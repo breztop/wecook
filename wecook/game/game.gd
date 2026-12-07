@@ -15,24 +15,29 @@ const HUD_SCENE := preload("res://ui/gameplay_hud.tscn")
 const PAUSE_SCENE := preload("res://ui/pause_menu.tscn")
 const PRACTICE_RESULT_SCENE := preload("res://ui/practice_result.tscn")
 const SHIFT_RESULT_SCENE := preload("res://ui/shift_result.tscn")
+const LEVEL_02_RULES := preload("res://levels/level_02/level_02.tres")
+const KITCHEN_PATHS := [
+	"res://levels/level_01/kitchen.tscn",
+	"res://levels/level_02/kitchen.tscn",
+]
 
 @export var level_rules: Kitchen.State.Rules = preload("res://levels/level_01/level_01.tres")
 @export var record_path := "user://level_01.cfg"
+@export var level_02_record_path := "user://level_02.cfg"
 
 var kitchen: Kitchen
 var page: Control
 var hud: HUD
 var records: Record
 var _presenter := Presenter.new()
+var _level_index := 0
+var _active_rules: Kitchen.State.Rules
 
 @onready var interface: CanvasLayer = $Interface
 
 
 func _ready() -> void:
 	Controls.new().install_actions()
-	records = Record.new(record_path)
-	if records.load_from_disk() != OK:
-		push_warning("Could not load the local level record.")
 	_show_home()
 
 
@@ -70,14 +75,28 @@ func _show_home() -> void:
 
 	var home: Home = HOME_SCENE.instantiate()
 	_set_page(home)
-	var error := level_rules.validation_error() if level_rules != null else "Assign a level resource."
-	if not error.is_empty():
-		home.show_configuration_error(error)
-		set_physics_process(false)
-		return
-	home.display(_presenter.briefing(level_rules), _presenter.best_scores(records))
+	home.level_requested.connect(_select_level)
 	home.start_requested.connect(_start_shift)
 	home.practice_requested.connect(_start_practice)
+	_select_level(_level_index)
+
+
+func _select_level(index: int) -> void:
+	if records == null or index != _level_index:
+		records = Record.new(record_path if index == 0 else level_02_record_path)
+		if records.load_from_disk() != OK:
+			push_warning("Could not load the local level record.")
+	_level_index = index
+	_active_rules = level_rules if index == 0 else LEVEL_02_RULES
+
+	var home := page as Home
+	home.select_level(index)
+	var error := _active_rules.validation_error() if _active_rules != null else "Assign a level resource."
+	set_physics_process(error.is_empty())
+	if not error.is_empty():
+		home.show_configuration_error(error)
+		return
+	home.display(_presenter.briefing(_active_rules), _presenter.best_scores(records))
 
 
 func _start_solo() -> void:
@@ -99,9 +118,9 @@ func _restart() -> void:
 func _begin(local_co_op: bool, practice: bool) -> void:
 	_set_page(null)
 	if kitchen == null:
-		var scene := load("res://levels/level_01/kitchen.tscn") as PackedScene
+		var scene := load(KITCHEN_PATHS[_level_index]) as PackedScene
 		kitchen = scene.instantiate()
-		kitchen.level_rules = level_rules
+		kitchen.level_rules = _active_rules
 		add_child(kitchen)
 		kitchen.shift_finished.connect(_show_result)
 

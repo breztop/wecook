@@ -1,6 +1,6 @@
-$(head -n 1 README.md)
+# WeCook · Godot 3D 烹饪游戏
 
-WeCook 是一个 Godot 3D 烹饪游戏。目前第一关支持不限时练习、单人挑战和同屏双人。
+WeCook 是一个 Godot 3D 烹饪游戏。目前第一关支持不限时练习、单人挑战和同屏双人。玩法、键位和新增关卡流程见[关卡接入指南](docs/level_integration.md)。
 
 ## 工作区目录
 
@@ -11,19 +11,22 @@ WeCook 是一个 Godot 3D 烹饪游戏。目前第一关支持不限时练习、
 | `wecook/levels/`、`wecook/actors/` | 关卡场景与配置、可复用的厨师场景。 |
 | `wecook/kitchen/` | `rules/` 管理厨房状态、菜谱与计分，`world/` 管理 3D 工位、交互和物品显示。 |
 | `wecook/ui/`、`wecook/tests/` | UI 场景和显示逻辑、规则与流程测试。 |
+| `wecook/assets/` | 558 个按类别和子类归档的 GLB，使用 Git LFS。第一关当前仍使用工程内的占位模型。 |
 | `deps/netlink/`、`scripts/` | NetLink 源码子模块和插件同步脚本。 |
+| `docs/` | 关卡接入指南、素材说明和并行开发计划。见[文档索引](docs/README.md)。 |
 | `backup/`、`build/` | 本地原始压缩包、构建输出，均由 Git 忽略。 |
 
 ## 启动
 
-从 Git 克隆后，在工作区根目录初始化 NetLink，再生成 Godot 使用的插件目录。
+从 Git 克隆后，在工作区根目录初始化 Git LFS 和 NetLink，再生成 Godot 使用的插件目录。
 
 ```sh
+git lfs install --local
 git submodule update --init -- deps/netlink
 python3 scripts/sync_netlink.py
 ```
 
-第一关使用场景内的占位模型。
+运行 `git lfs pull` 获取 GLB 素材。
 
 用 Godot 4.7.2 的项目管理器导入 `wecook/project.godot`。首次打开时等待资源导入，按 F5 进入主页。
 

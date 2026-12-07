@@ -9,8 +9,8 @@
 ## 资源维护
 
 - 移动场景、资源或脚本时，同时检查 `project.godot`、场景与资源外部引用、脚本预加载和测试引用。资源已有 `.uid` 时随文件一起移动。
-- `wecook/assets/` 的入库文件为 GLB，沿用素材 ID 作为文件名。入库前确认 `git check-attr filter -- <GLB 路径>` 显示 `lfs`。Godot 缓存和自动生成的 `*.glb.import` 由 Git 忽略。
-- 更新模型时在 [素材资料](docs/README.md#素材资料) 记录来源和替换项。源文件、元数据及预览图放在工程外层。角色和工位接入时参考[第一关说明](docs/level_01.md#模型和联机接入)的锚点与碰撞约定。
+- `wecook/assets/` 中的 GLB 沿用素材 ID 作为文件名。关卡与素材的参考映射放在 `wecook/assets/scenes/themes/reference.json`。入库前确认 `git check-attr filter -- <GLB 路径>` 显示 `lfs`。Godot 缓存和自动生成的 `*.glb.import` 由 Git 忽略。
+- 更新模型时在 [素材资料](docs/README.md#素材资料) 记录来源和替换项。源文件、元数据及预览图放在工程外层。角色和工位接入时参考[关卡接入指南](docs/level_integration.md#模型和联机接入)的锚点与碰撞约定。
 
 ## NetLink 联调
 

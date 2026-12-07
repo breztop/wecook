@@ -1,7 +1,9 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Theme" path="res://ui/moon_dock_theme.tres" id="theme"]
 [ext_resource type="Script" path="res://ui/home.gd" id="page"]
+
+[sub_resource type="ButtonGroup" id="level_group"]
 
 [node name="Home" type="Control"]
 layout_mode = 3
@@ -49,13 +51,28 @@ theme_override_colors/font_color = Color(0.9451, 0.95294, 1, 1)
 theme_override_font_sizes/font_size = 54
 text = "Moon Dock Kitchen"
 
-[node name="Level" type="Label" parent="."]
+[node name="Level01" type="Button" parent="."]
+unique_name_in_owner = true
 offset_left = 247.0
 offset_top = 217.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.55686, 0.9451, 0.84706, 1)
-theme_override_font_sizes/font_size = 16
-text = "FIRST SHIFT"
+offset_right = 437.0
+offset_bottom = 249.0
+focus_mode = 0
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("level_group")
+text = "01  First Shift"
+
+[node name="Level02" type="Button" parent="."]
+unique_name_in_owner = true
+offset_left = 449.0
+offset_top = 217.0
+offset_right = 639.0
+offset_bottom = 249.0
+focus_mode = 0
+toggle_mode = true
+button_group = SubResource("level_group")
+text = "02  Relay Shift"
 
 [node name="Briefing" type="Panel" parent="."]
 offset_left = 242.0
@@ -126,3 +143,7 @@ text = "Practice  [T]"
 [connection signal="pressed" from="Briefing/CoOp" to="." method="_start_co_op"]
 
 [connection signal="pressed" from="Briefing/Practice" to="." method="_start_practice"]
+
+[connection signal="pressed" from="Level01" to="." method="_request_level" binds=[0]]
+
+[connection signal="pressed" from="Level02" to="." method="_request_level" binds=[1]]
