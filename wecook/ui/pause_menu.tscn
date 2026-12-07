@@ -1,0 +1,76 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Theme" path="res://ui/moon_dock_theme.tres" id="theme"]
+[ext_resource type="Script" path="res://ui/pause_menu.gd" id="page"]
+
+[node name="PauseMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("page")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+color = Color(0.031373, 0.058824, 0.10588, 0.50196)
+
+[node name="Dialog" type="Panel" parent="."]
+offset_left = 172.0
+offset_top = 177.0
+offset_right = 822.0
+offset_bottom = 523.0
+mouse_filter = 2
+theme_type_variation = &"DialogPanel"
+
+[node name="Heading" type="Label" parent="Dialog"]
+unique_name_in_owner = true
+offset_left = 26.0
+offset_top = 20.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.9451, 0.95294, 1, 1)
+theme_override_font_sizes/font_size = 31
+text = "Shift paused"
+
+[node name="Details" type="Label" parent="Dialog"]
+unique_name_in_owner = true
+offset_left = 27.0
+offset_top = 72.0
+offset_right = 623.0
+offset_bottom = 102.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.68235, 0.73333, 0.83922, 1)
+theme_override_font_sizes/font_size = 17
+text = "The kitchen and order timers are paused.\n\nPress Esc or choose Resume to get back to the galley."
+autowrap_mode = 2
+
+[node name="Primary" type="Button" parent="Dialog"]
+unique_name_in_owner = true
+offset_left = 26.0
+offset_top = 274.0
+offset_right = 212.0
+offset_bottom = 322.0
+focus_mode = 0
+text = "Resume"
+
+[node name="Secondary" type="Button" parent="Dialog"]
+unique_name_in_owner = true
+offset_left = 224.0
+offset_top = 274.0
+offset_right = 410.0
+offset_bottom = 322.0
+focus_mode = 0
+text = "Restart shift"
+
+[connection signal="pressed" from="Dialog/Primary" to="." method="_resume"]
+
+[connection signal="pressed" from="Dialog/Secondary" to="." method="_restart"]

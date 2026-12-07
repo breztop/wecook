@@ -1,0 +1,208 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Theme" path="res://ui/moon_dock_theme.tres" id="theme"]
+[ext_resource type="Script" path="res://ui/kitchen_hud.gd" id="page"]
+[ext_resource type="PackedScene" path="res://ui/order_card.tscn" id="order"]
+
+[node name="GameplayHUD" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("page")
+
+[node name="Top" type="Panel" parent="."]
+offset_left = 24.0
+offset_top = 16.0
+offset_right = 1256.0
+offset_bottom = 88.0
+mouse_filter = 2
+theme_type_variation = &"Panel"
+
+[node name="Title" type="Label" parent="Top"]
+offset_left = 18.0
+offset_top = 8.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.9451, 0.95294, 1, 1)
+theme_override_font_sizes/font_size = 27
+text = "01   MOON DOCK"
+
+[node name="ShiftName" type="Label" parent="Top"]
+offset_left = 21.0
+offset_top = 43.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.55686, 0.9451, 0.84706, 1)
+theme_override_font_sizes/font_size = 13
+text = "FIRST SHIFT"
+
+[node name="Controls" type="Label" parent="Top"]
+unique_name_in_owner = true
+offset_left = 322.0
+offset_top = 17.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.68235, 0.73333, 0.83922, 1)
+theme_override_font_sizes/font_size = 14
+text = "WASD or Arrows  Move     E or Space  Use\nEsc  Pause     R  Restart"
+
+[node name="TimeLabel" type="Label" parent="Top"]
+offset_left = 886.0
+offset_top = 8.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.68235, 0.73333, 0.83922, 1)
+theme_override_font_sizes/font_size = 12
+text = "TIME LEFT"
+
+[node name="Clock" type="Label" parent="Top"]
+unique_name_in_owner = true
+offset_left = 886.0
+offset_top = 25.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.9451, 0.95294, 1, 1)
+theme_override_font_sizes/font_size = 30
+text = "02:45"
+
+[node name="ScoreLabel" type="Label" parent="Top"]
+offset_left = 1022.0
+offset_top = 8.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.68235, 0.73333, 0.83922, 1)
+theme_override_font_sizes/font_size = 12
+text = "SCORE"
+
+[node name="Score" type="Label" parent="Top"]
+unique_name_in_owner = true
+offset_left = 1022.0
+offset_top = 25.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.81176, 0.5098, 1)
+theme_override_font_sizes/font_size = 26
+text = "0   ☆☆☆"
+
+[node name="Rail" type="Panel" parent="."]
+offset_left = 994.0
+offset_top = 104.0
+offset_right = 1256.0
+offset_bottom = 618.0
+mouse_filter = 2
+theme_type_variation = &"Panel"
+
+[node name="OrdersLabel" type="Label" parent="Rail"]
+offset_left = 16.0
+offset_top = 14.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.55686, 0.9451, 0.84706, 1)
+theme_override_font_sizes/font_size = 16
+text = "ACTIVE ORDERS"
+
+[node name="EmptyOrders" type="Label" parent="Rail"]
+unique_name_in_owner = true
+offset_left = 16.0
+offset_top = 61.0
+offset_right = 240.0
+offset_bottom = 85.0
+visible = false
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.68235, 0.73333, 0.83922, 1)
+text = "Waiting for orders"
+
+[node name="Order1" instance=ExtResource("order") parent="Rail"]
+unique_name_in_owner = true
+offset_left = 14.0
+offset_top = 45.0
+offset_right = 248.0
+offset_bottom = 104.0
+
+[node name="Order2" instance=ExtResource("order") parent="Rail"]
+unique_name_in_owner = true
+offset_left = 14.0
+offset_top = 112.0
+offset_right = 248.0
+offset_bottom = 171.0
+
+[node name="Order3" instance=ExtResource("order") parent="Rail"]
+unique_name_in_owner = true
+offset_left = 14.0
+offset_top = 179.0
+offset_right = 248.0
+offset_bottom = 238.0
+
+[node name="Order4" instance=ExtResource("order") parent="Rail"]
+unique_name_in_owner = true
+offset_left = 14.0
+offset_top = 246.0
+offset_right = 248.0
+offset_bottom = 305.0
+
+[node name="KitchenLabel" type="Label" parent="Rail"]
+offset_left = 16.0
+offset_top = 324.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.55686, 0.9451, 0.84706, 1)
+theme_override_font_sizes/font_size = 13
+text = "KITCHEN"
+
+[node name="Inventory" type="Label" parent="Rail"]
+unique_name_in_owner = true
+offset_left = 16.0
+offset_top = 348.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.9451, 0.95294, 1, 1)
+theme_override_font_sizes/font_size = 15
+text = "2 clean • 0 to wash\nP1: Empty hands"
+
+[node name="ServiceLog" type="Label" parent="Rail"]
+unique_name_in_owner = true
+offset_left = 16.0
+offset_top = 425.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.68235, 0.73333, 0.83922, 1)
+theme_override_font_sizes/font_size = 14
+text = "0 served  /  0 expired\n0 order streak"
+
+[node name="Goals" type="Label" parent="Rail"]
+unique_name_in_owner = true
+offset_left = 16.0
+offset_top = 476.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.81176, 0.5098, 1)
+theme_override_font_sizes/font_size = 14
+text = "Clear: 0/3 served  •  340 pts"
+
+[node name="Actions" type="Panel" parent="."]
+offset_left = 24.0
+offset_top = 625.0
+offset_right = 1256.0
+offset_bottom = 703.0
+mouse_filter = 2
+theme_type_variation = &"Panel"
+
+[node name="Coach" type="Label" parent="Actions"]
+unique_name_in_owner = true
+offset_left = 17.0
+offset_top = 6.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.81176, 0.5098, 1)
+theme_override_font_sizes/font_size = 16
+text = "Check the ticket and pick up an ingredient."
+
+[node name="PlayerOneHint" type="Label" parent="Actions"]
+unique_name_in_owner = true
+offset_left = 17.0
+offset_top = 30.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.55686, 0.9451, 0.84706, 1)
+theme_override_font_sizes/font_size = 15
+text = "Move toward a work station"
+
+[node name="PlayerTwoHint" type="Label" parent="Actions"]
+unique_name_in_owner = true
+offset_left = 17.0
+offset_top = 51.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.6549, 0.76863, 1, 1)
+theme_override_font_sizes/font_size = 15
+text = ""

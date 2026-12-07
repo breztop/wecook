@@ -1,0 +1,41 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Theme" path="res://ui/moon_dock_theme.tres" id="theme"]
+[ext_resource type="Script" path="res://ui/order_card.gd" id="card"]
+
+[node name="OrderCard" type="Panel"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 234.0
+offset_bottom = 59.0
+mouse_filter = 2
+theme = ExtResource("theme")
+theme_type_variation = &"OrderPanel"
+script = ExtResource("card")
+
+[node name="Text" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = 11.0
+offset_top = 3.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.9451, 0.95294, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "Pepper roast  •  45s\n1 roasted pepper"
+
+[node name="Track" type="ColorRect" parent="."]
+unique_name_in_owner = true
+offset_left = 11.0
+offset_top = 48.0
+offset_right = 223.0
+offset_bottom = 53.0
+mouse_filter = 2
+color = Color(0.25098, 0.32157, 0.43922, 1)
+
+[node name="Fill" type="ColorRect" parent="Track"]
+unique_name_in_owner = true
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 150.0
+offset_bottom = 5.0
+mouse_filter = 2
+color = Color(0.55686, 0.9451, 0.84706, 1)

@@ -1,0 +1,57 @@
+extends RefCounted
+
+const State := preload("res://kitchen/rules/kitchen_state.gd")
+
+
+func guidance(state: State, actor_id: int) -> String:
+	if state.served > 0 and state.practice:
+		return "7/7  Hold Use at the sink with empty hands to wash the plate."
+	if not state.practice:
+		return _shift_tip(state, actor_id)
+
+	var held := state.held_item(actor_id)
+	if held == State.Item.PLATED_PEPPER:
+		return "6/7  Deliver the plated pepper at the courier hatch."
+	if held == State.Item.BURNT:
+		return "Discard the burnt food at the waste chute, then try another ingredient."
+	if held == State.Item.CUT_PEPPER:
+		return "3/7  Put the chopped pepper on either stove."
+	if held == State.Item.PEPPER:
+		return "2/7  Put the pepper on the prep board and keep holding Use."
+	for slot in state.slots.values():
+		if slot.kind == State.Kind.STOVE and slot.item in [State.Item.CUT_PEPPER, State.Item.ROAST_PEPPER]:
+			if held == State.Item.PLATE:
+				return "5/7  When the stove says READY, use it again to plate the roast."
+			return "4/7  Take a clean plate from the rack while the pepper roasts."
+	for slot in state.slots.values():
+		if slot.kind == State.Kind.PREP and slot.item == State.Item.CUT_PEPPER:
+			return "2/7  Release Use, then press again to pick up the chopped pepper."
+		if slot.kind == State.Kind.PREP and slot.item == State.Item.PEPPER:
+			return "2/7  Hold Use with empty hands until the pepper is chopped."
+		if slot.kind == State.Kind.COUNTER and slot.item == State.Item.PLATED_PEPPER:
+			return "6/7  Pick up the pepper plate from the bench and deliver it at the hatch."
+	if held == State.Item.PLATE:
+		return "1/7  Set your plate on the bench or return it to the rack, then grab a pepper."
+	if held != State.Item.EMPTY:
+		return "1/7  Set down or discard the other ingredient before taking a red pepper."
+	return "1/7  Press Use at the red pepper crate."
+
+
+func _shift_tip(state: State, actor_id: int) -> String:
+	var held := state.held_item(actor_id)
+	if state.matching_order(held) >= 0:
+		return "Your dish matches a ticket. Take it to the courier hatch."
+	if state.clean_plates == 0 and state.dirty_plates > 0 and held == State.Item.EMPTY:
+		return "Plate rack empty? Hold Use at the wash sink with empty hands."
+	for order in state.orders:
+		if order.recipe.components == (State.Recipe.PEPPER | State.Recipe.MUSHROOM):
+			return "Dockside duo: add one roast to the plate, then use that plate on the other roast."
+	if held in State.RAW:
+		return "Put the ingredient on the prep board and keep holding Use."
+	if held in State.CHOPPED:
+		return "Put the chopped ingredient on either stove."
+	if held == State.Item.PLATE:
+		return "Use a stove with a ready roast to plate it."
+	if held == State.Item.BURNT:
+		return "Discard burnt food at the waste chute."
+	return "Check the tickets. Consecutive deliveries earn a streak bonus."

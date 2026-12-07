@@ -1,0 +1,3 @@
+[submodule "deps/netlink"]
+	path = deps/netlink
+	url = git@github.com:breztop/netlink.git

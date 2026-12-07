@@ -1,0 +1,54 @@
+extends RefCounted
+
+const State := preload("res://kitchen/rules/kitchen_state.gd")
+
+var _data := ConfigFile.new()
+var _path: String
+
+
+func _init(path: String) -> void:
+	_path = path
+
+
+func load_from_disk() -> Error:
+	var error := _data.load(_path)
+	return OK if error == ERR_FILE_NOT_FOUND else error
+
+
+func score(co_op: bool) -> int:
+	return _read_int("best_scores", co_op)
+
+
+func stars(co_op: bool) -> int:
+	return clampi(_read_int("best_stars", co_op), 0, 3)
+
+
+func save_result(state: State, co_op: bool) -> Error:
+	if state.practice or state.phase != State.Phase.FINISHED:
+		return OK
+	var previous_score := score(co_op)
+	var previous_stars := stars(co_op)
+	var best_score := maxi(previous_score, state.score)
+	var best_stars := maxi(previous_stars, state.stars())
+	if best_score == previous_score and best_stars == previous_stars:
+		return OK
+	var key := _mode_key(co_op)
+	_data.set_value("best_scores", key, best_score)
+	_data.set_value("best_stars", key, best_stars)
+	var temporary := _path + ".tmp"
+	var error := _data.save(temporary)
+	if error == OK:
+		error = DirAccess.rename_absolute(temporary, _path)
+	if error != OK:
+		_data.set_value("best_scores", key, previous_score)
+		_data.set_value("best_stars", key, previous_stars)
+	return error
+
+
+func _read_int(section: String, co_op: bool) -> int:
+	var value: Variant = _data.get_value(section, _mode_key(co_op), 0)
+	return maxi(value, 0) if value is int else 0
+
+
+func _mode_key(co_op: bool) -> String:
+	return "co_op" if co_op else "solo"

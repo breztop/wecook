@@ -1,0 +1,46 @@
+$(head -n 1 README.md)
+
+WeCook 是一个 Godot 3D 烹饪游戏。目前第一关支持不限时练习、单人挑战和同屏双人。
+
+## 工作区目录
+
+| 路径 | 用途 |
+| --- | --- |
+| `wecook/` | Godot 工程根目录，`res://` 从这里开始。 |
+| `wecook/game/` | 启动场景、页面与关卡切换、本地输入和纪录。 |
+| `wecook/levels/`、`wecook/actors/` | 关卡场景与配置、可复用的厨师场景。 |
+| `wecook/kitchen/` | `rules/` 管理厨房状态、菜谱与计分，`world/` 管理 3D 工位、交互和物品显示。 |
+| `wecook/ui/`、`wecook/tests/` | UI 场景和显示逻辑、规则与流程测试。 |
+| `deps/netlink/`、`scripts/` | NetLink 源码子模块和插件同步脚本。 |
+| `backup/`、`build/` | 本地原始压缩包、构建输出，均由 Git 忽略。 |
+
+## 启动
+
+从 Git 克隆后，在工作区根目录初始化 NetLink，再生成 Godot 使用的插件目录。
+
+```sh
+git submodule update --init -- deps/netlink
+python3 scripts/sync_netlink.py
+```
+
+第一关使用场景内的占位模型。
+
+用 Godot 4.7.2 的项目管理器导入 `wecook/project.godot`。首次打开时等待资源导入，按 F5 进入主页。
+
+## NetLink 联调
+
+修改 NetLink 时，在 `deps/netlink/` 创建开发分支并编辑 `addons/netlink/` 下的源码。每次修改后，在工作区根目录运行 `python3 scripts/sync_netlink.py`。同步使用当前源码工作区，包含未提交的改动，并按源目录更新 `wecook/addons/netlink/`。Godot 在该目录加载 NetLink 并注册 `NLNetwork`。
+
+依赖变更先提交并推送到 NetLink，再在 WeCook 更新 `deps/netlink` 的子模块指针。构建环境按上面的初始化命令检出固定提交并生成插件目录。
+
+## 验证
+
+在工作区根目录运行以下命令。最后一项使用独立的测试存档。
+
+```sh
+godot --headless --path wecook --import
+godot --headless --path wecook --script res://tests/kitchen_rules_test.gd
+godot --headless --fixed-fps 60 --path wecook --script res://tests/level_01_flow.gd
+```
+
+开发时先看[工作区协作约定](AGENTS.md)。

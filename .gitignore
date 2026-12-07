@@ -1,0 +1,12 @@
+# Godot 缓存与 GLB 导入记录
+/wecook/.godot/
+/wecook/assets/**/*.glb.import
+
+# 从 NetLink 子模块同步生成的插件
+/wecook/addons/netlink/
+
+# 本地构建、备份与临时文件
+/build/
+/backup/
+/tmp/
+*.zip

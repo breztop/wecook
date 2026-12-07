@@ -1,0 +1,87 @@
+[gd_resource type="Theme" load_steps=7 format=3]
+
+[sub_resource type="StyleBoxFlat" id="panel"]
+bg_color = Color(0.062745, 0.098039, 0.16078, 0.93333)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.27059, 0.32941, 0.46667, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_left = 7
+corner_radius_bottom_right = 7
+
+[sub_resource type="StyleBoxFlat" id="dialog"]
+bg_color = Color(0.078431, 0.12157, 0.2, 0.98039)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.27059, 0.32941, 0.46667, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_left = 7
+corner_radius_bottom_right = 7
+
+[sub_resource type="StyleBoxFlat" id="ticket"]
+bg_color = Color(0.12549, 0.17647, 0.27059, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.27059, 0.32941, 0.46667, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_left = 7
+corner_radius_bottom_right = 7
+
+[sub_resource type="StyleBoxFlat" id="button"]
+bg_color = Color(0.55686, 0.9451, 0.84706, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.55686, 0.9451, 0.84706, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_left = 7
+corner_radius_bottom_right = 7
+
+[sub_resource type="StyleBoxFlat" id="button_hover"]
+bg_color = Color(0.76471, 1, 0.93725, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.55686, 0.9451, 0.84706, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_left = 7
+corner_radius_bottom_right = 7
+
+[sub_resource type="StyleBoxFlat" id="button_pressed"]
+bg_color = Color(0.40784, 0.78824, 0.69412, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.55686, 0.9451, 0.84706, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_left = 7
+corner_radius_bottom_right = 7
+
+[resource]
+Label/colors/font_color = Color(0.9451, 0.95294, 1, 1)
+Panel/styles/panel = SubResource("panel")
+DialogPanel/base_type = &"Panel"
+DialogPanel/styles/panel = SubResource("dialog")
+OrderPanel/base_type = &"Panel"
+OrderPanel/styles/panel = SubResource("ticket")
+Button/colors/font_color = Color(0.062745, 0.098039, 0.16078, 1)
+Button/colors/font_hover_color = Color(0.062745, 0.098039, 0.16078, 1)
+Button/colors/font_pressed_color = Color(0.062745, 0.098039, 0.16078, 1)
+Button/styles/normal = SubResource("button")
+Button/styles/hover = SubResource("button_hover")
+Button/styles/pressed = SubResource("button_pressed")

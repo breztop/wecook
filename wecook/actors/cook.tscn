@@ -1,0 +1,169 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://actors/kitchen_player.gd" id="player"]
+[ext_resource type="Script" path="res://kitchen/world/kitchen_item_view.gd" id="item"]
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.090196, 0.13725, 0.19608, 1)
+roughness = 0.62
+metallic = 0.16
+
+[sub_resource type="StandardMaterial3D" id="trim"]
+albedo_color = Color(0.45098, 0.5098, 0.59608, 1)
+roughness = 0.58
+metallic = 0.24
+
+[sub_resource type="StandardMaterial3D" id="rim"]
+albedo_color = Color(0.17647, 0.23529, 0.33333, 1)
+roughness = 0.6
+metallic = 0.2
+
+[sub_resource type="StandardMaterial3D" id="glass"]
+albedo_color = Color(0.19216, 0.18431, 0.35294, 1)
+roughness = 0.39
+metallic = 0.15
+
+[sub_resource type="StandardMaterial3D" id="violet"]
+albedo_color = Color(0.57255, 0.46275, 0.83922, 1)
+roughness = 0.5
+metallic = 0.18
+
+[sub_resource type="StandardMaterial3D" id="pearl"]
+albedo_color = Color(0.88627, 0.90196, 0.94118, 1)
+roughness = 0.52
+metallic = 0.05
+
+[sub_resource type="StandardMaterial3D" id="mint"]
+albedo_color = Color(0.41176, 0.88235, 0.79216, 1)
+roughness = 0.48
+metallic = 0
+emission_enabled = true
+emission = Color(0.41176, 0.88235, 0.79216, 1)
+emission_energy_multiplier = 0.46
+
+[sub_resource type="StandardMaterial3D" id="orange"]
+albedo_color = Color(0.96471, 0.72157, 0.44706, 1)
+roughness = 0.56
+metallic = 0
+emission_enabled = true
+emission = Color(0.96471, 0.72157, 0.44706, 1)
+emission_energy_multiplier = 0.46
+
+[sub_resource type="BoxMesh" id="box"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="CylinderMesh" id="cylinder"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 24
+
+[sub_resource type="SphereMesh" id="sphere"]
+radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="CapsuleShape3D" id="cook_shape"]
+radius = 0.29
+height = 1.13
+
+[node name="Cook" type="CharacterBody3D"]
+collision_layer = 2
+floor_snap_length = 0.19
+script = ExtResource("player")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.58, 0)
+shape = SubResource("cook_shape")
+
+[node name="Avatar" type="Node3D" parent="."]
+
+
+[node name="Model" type="Node3D" parent="Avatar"]
+
+[node name="Torso" type="MeshInstance3D" parent="Avatar/Model"]
+position = Vector3(0, 0.43, 0)
+scale = Vector3(0.54, 0.56, 0.44)
+mesh = SubResource("sphere")
+material_override = SubResource("violet")
+
+[node name="AirPack" type="MeshInstance3D" parent="Avatar/Model"]
+position = Vector3(0, 0.45, -0.238)
+scale = Vector3(0.37, 0.42, 0.21)
+mesh = SubResource("box")
+material_override = SubResource("rim")
+
+[node name="Apron" type="MeshInstance3D" parent="Avatar/Model"]
+position = Vector3(0, 0.45, 0.197)
+scale = Vector3(0.34, 0.44, 0.1)
+mesh = SubResource("sphere")
+material_override = SubResource("pearl")
+
+[node name="Helmet" type="MeshInstance3D" parent="Avatar/Model"]
+position = Vector3(0, 0.9, 0)
+scale = Vector3(0.65, 0.6, 0.59)
+mesh = SubResource("sphere")
+material_override = SubResource("pearl")
+
+[node name="Visor" type="MeshInstance3D" parent="Avatar/Model"]
+position = Vector3(0, 0.918, 0.209)
+scale = Vector3(0.54, 0.35, 0.235)
+mesh = SubResource("sphere")
+material_override = SubResource("glass")
+
+[node name="VisorGlint" type="MeshInstance3D" parent="Avatar/Model"]
+position = Vector3(0.094, 0.951, 0.316)
+scale = Vector3(0.175, 0.038, 0.018)
+mesh = SubResource("sphere")
+material_override = SubResource("mint")
+
+[node name="Antenna" type="MeshInstance3D" parent="Avatar/Model"]
+position = Vector3(0.242, 1.21, -0.015)
+scale = Vector3(0.036, 0.168, 0.036)
+mesh = SubResource("cylinder")
+material_override = SubResource("trim")
+rotation = Vector3(0, 0, -0.24)
+
+[node name="Beacon" type="MeshInstance3D" parent="Avatar/Model"]
+position = Vector3(0.259, 1.302, -0.015)
+scale = Vector3(0.08, 0.08, 0.08)
+mesh = SubResource("sphere")
+material_override = SubResource("orange")
+
+[node name="Boot0" type="MeshInstance3D" parent="Avatar/Model"]
+position = Vector3(-0.165, 0.106, 0.045)
+scale = Vector3(0.22, 0.22, 0.28)
+mesh = SubResource("sphere")
+material_override = SubResource("dark")
+
+[node name="Boot1" type="MeshInstance3D" parent="Avatar/Model"]
+position = Vector3(0.165, 0.106, 0.045)
+scale = Vector3(0.22, 0.22, 0.28)
+mesh = SubResource("sphere")
+material_override = SubResource("dark")
+
+[node name="Glove0" type="MeshInstance3D" parent="Avatar/Model"]
+position = Vector3(-0.275, 0.446, 0.19)
+scale = Vector3(0.19, 0.2, 0.22)
+mesh = SubResource("sphere")
+material_override = SubResource("violet")
+
+[node name="Glove1" type="MeshInstance3D" parent="Avatar/Model"]
+position = Vector3(0.275, 0.446, 0.19)
+scale = Vector3(0.19, 0.2, 0.22)
+mesh = SubResource("sphere")
+material_override = SubResource("violet")
+
+[node name="HandAnchor" type="Node3D" parent="Avatar"]
+position = Vector3(0, 0.52, 0.435)
+script = ExtResource("item")
+
+[node name="Number" type="Label3D" parent="."]
+position = Vector3(0, 1.53, 0)
+pixel_size = 0.005
+billboard = 1
+no_depth_test = true
+font_size = 42
+outline_size = 12
+text = "P1"
