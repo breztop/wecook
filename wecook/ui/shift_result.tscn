@@ -22,54 +22,111 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 0
-color = Color(0.031373, 0.058824, 0.10588, 0.50196)
+color = Color(0.031373, 0.054902, 0.101961, 0.639216)
 
 [node name="Dialog" type="Panel" parent="."]
-offset_left = 172.0
-offset_top = 177.0
-offset_right = 822.0
-offset_bottom = 523.0
+offset_left = 292.0
+offset_top = 88.0
+offset_right = 988.0
+offset_bottom = 632.0
 mouse_filter = 2
 theme_type_variation = &"DialogPanel"
 
 [node name="Heading" type="Label" parent="Dialog"]
 unique_name_in_owner = true
-offset_left = 26.0
-offset_top = 20.0
+offset_left = 32.0
+offset_top = 26.0
+offset_right = 620.0
+offset_bottom = 66.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.9451, 0.95294, 1, 1)
-theme_override_font_sizes/font_size = 31
+theme_override_colors/font_color = Color(0.964706, 0.945098, 0.901961, 1)
+theme_override_font_sizes/font_size = 30
 text = "Shift results"
 
-[node name="Details" type="Label" parent="Dialog"]
+[node name="Score" type="Label" parent="Dialog"]
 unique_name_in_owner = true
-offset_left = 27.0
-offset_top = 72.0
-offset_right = 623.0
-offset_bottom = 102.0
+offset_left = 32.0
+offset_top = 70.0
+offset_right = 300.0
+offset_bottom = 130.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.68235, 0.73333, 0.83922, 1)
+theme_override_colors/font_color = Color(1, 0.764706, 0.454902, 1)
+theme_override_font_sizes/font_size = 46
+text = "0"
+
+[node name="Stars" type="Label" parent="Dialog"]
+unique_name_in_owner = true
+offset_left = 32.0
+offset_top = 132.0
+offset_right = 300.0
+offset_bottom = 160.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.764706, 0.454902, 1)
+theme_override_font_sizes/font_size = 20
+text = "☆☆☆"
+
+[node name="Verdict" type="Label" parent="Dialog"]
+unique_name_in_owner = true
+offset_left = 32.0
+offset_top = 166.0
+offset_right = 664.0
+offset_bottom = 212.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.964706, 0.945098, 0.901961, 1)
 theme_override_font_sizes/font_size = 17
-text = "Order totals, points, streak and stars appear here after a shift."
+text = "All three stars earned."
 autowrap_mode = 2
+
+[node name="Divider" type="ColorRect" parent="Dialog"]
+offset_left = 32.0
+offset_top = 220.0
+offset_right = 664.0
+offset_bottom = 221.0
+mouse_filter = 2
+color = Color(0.270588, 0.329412, 0.466667, 0.588235)
+
+[node name="Stats" type="GridContainer" parent="Dialog"]
+unique_name_in_owner = true
+offset_left = 32.0
+offset_top = 228.0
+offset_right = 664.0
+offset_bottom = 400.0
+mouse_filter = 2
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 2
+columns = 2
+
+[node name="Best" type="Label" parent="Dialog"]
+unique_name_in_owner = true
+offset_left = 32.0
+offset_top = 424.0
+offset_right = 664.0
+offset_bottom = 448.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.54902, 0.603922, 0.705882, 1)
+theme_override_font_sizes/font_size = 14
+text = "Best 0 pts"
+text_overrun_behavior = 3
 
 [node name="Primary" type="Button" parent="Dialog"]
 unique_name_in_owner = true
-offset_left = 26.0
-offset_top = 274.0
+offset_left = 32.0
+offset_top = 464.0
 offset_right = 212.0
-offset_bottom = 322.0
+offset_bottom = 510.0
 focus_mode = 0
+theme_type_variation = &"ActionPrimary"
 text = "Play again"
 
 [node name="Secondary" type="Button" parent="Dialog"]
 unique_name_in_owner = true
 offset_left = 224.0
-offset_top = 274.0
-offset_right = 410.0
-offset_bottom = 322.0
+offset_top = 464.0
+offset_right = 404.0
+offset_bottom = 510.0
 focus_mode = 0
-text = "Back to home"
+theme_type_variation = &"ActionSecondary"
+text = "Back to levels"
 
 [connection signal="pressed" from="Dialog/Primary" to="." method="_restart"]
 

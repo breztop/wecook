@@ -1,30 +1,37 @@
-[gd_resource type="Resource" load_steps=6 format=3]
+[gd_resource type="Resource" format=3 uid="uid://dtqdjykcrbp0x"]
 
-[ext_resource type="Script" path="res://kitchen/rules/kitchen_level.gd" id="rules"]
-[ext_resource type="Script" path="res://kitchen/rules/kitchen_recipe.gd" id="recipe"]
+[ext_resource type="PackedScene" uid="uid://wyq3p3y0xcks" path="res://assets/dishes/sushi/D_SUSHI_FISH_SASHIMI.glb" id="dish_fish"]
+[ext_resource type="PackedScene" uid="uid://c3f3su3ebiwdb" path="res://assets/dishes/sushi/D_SUSHI_SHRIMP_SASHIMI.glb" id="dish_shrimp"]
+[ext_resource type="Resource" path="res://kitchen/rules/ingredients/fish.tres" id="fish"]
+[ext_resource type="Script" uid="uid://dwygoq31phssq" path="res://kitchen/rules/kitchen_ingredient.gd" id="ingredient"]
+[ext_resource type="Script" uid="uid://bojo0af03sotj" path="res://kitchen/rules/kitchen_recipe.gd" id="recipe"]
+[ext_resource type="Script" uid="uid://b1v4ae5hhte83" path="res://kitchen/rules/kitchen_level.gd" id="rules"]
+[ext_resource type="Resource" path="res://kitchen/rules/ingredients/shrimp.tres" id="shrimp"]
 
-[sub_resource type="Resource" id="pepper"]
+[sub_resource type="Resource" id="raw_fish"]
 script = ExtResource("recipe")
-title = "Pepper roast"
-ingredients = "1 roasted pepper"
-components = 1
-points = 100
+title = "Raw fish"
+components = Array[StringName]([&"fish"])
+points = 60
+dish_model = ExtResource("dish_fish")
 
-[sub_resource type="Resource" id="mushroom"]
+[sub_resource type="Resource" id="raw_shrimp"]
 script = ExtResource("recipe")
-title = "Mooncap roast"
-ingredients = "1 roasted mooncap"
-components = 2
-points = 100
-
-[sub_resource type="Resource" id="duo"]
-script = ExtResource("recipe")
-title = "Dockside duo"
-ingredients = "Pepper + mooncap on one plate"
-components = 3
-points = 140
+title = "Raw shrimp"
+components = Array[StringName]([&"shrimp"])
+points = 60
+dish_model = ExtResource("dish_shrimp")
 
 [resource]
 script = ExtResource("rules")
-recipes = Array[ExtResource("recipe")]([SubResource("pepper"), SubResource("mushroom"), SubResource("duo")])
-order_schedule = Array[Vector2i]([Vector2i(0, 0), Vector2i(19, 1), Vector2i(39, 0), Vector2i(58, 2), Vector2i(81, 1), Vector2i(100, 2), Vector2i(126, 0)])
+ingredients = Array[ExtResource("ingredient")]([ExtResource("fish"), ExtResource("shrimp")])
+recipes = Array[ExtResource("recipe")]([SubResource("raw_fish"), SubResource("raw_shrimp")])
+duration = 150.0
+ticket_lifetime = 58.0
+chop_time = 1.1
+plate_slots = Array[StringName]([&"island_a", &"island_b", &"island_c", &"island_d"])
+plate_return_time = 5.0
+star_scores = Vector3i(180, 320, 460)
+expiry_penalty = 12
+start_on_first_serve = true
+order_schedule = Array[Vector2i]([Vector2i(0, 0), Vector2i(14, 1), Vector2i(30, 0), Vector2i(46, 1), Vector2i(63, 0), Vector2i(80, 1), Vector2i(98, 0), Vector2i(116, 1)])

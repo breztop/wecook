@@ -25,6 +25,7 @@
 ## 工程接入
 
 - GLB 使用 Y 向上，按米标注。常规模型以底面中心作为原点，拼装格距为 0.60 m。
+- 已经拼好的工位布景放在 `wecook/levels/components/`，用到的素材和缩放见[关卡组件](../level_integration.md#关卡组件)。
 - 关卡场景负责碰撞、交互范围、动画和烹饪状态。替换模型时沿用工位的 `ItemAnchor` 和角色的 `Avatar/HandAnchor`，并按模型尺寸调整碰撞。见[关卡模型接入](../level_integration.md#模型和联机接入)。
 - 锅内内容物挂在 `K_PAN_content` 或 `K_POT_content` 下，以导入节点的局部变换为准。`PC_PATTY_*` 与 `PC_SOUP_*` 各有生、熟、焦三个状态。
 - v3 备料箱为空腔结构，货物放到 `contents` 挂点，`K_CRATE_LINER` 可用作内衬。复现样例时从原包核对落位高度和内容物最大高度。

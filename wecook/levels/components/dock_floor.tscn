@@ -1,0 +1,55 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" uid="uid://cwxmxghloa7w6" path="res://assets/modules/floors/T_TILE_A.glb" id="1_tile_a"]
+[ext_resource type="PackedScene" uid="uid://de2r6ld8dxkue" path="res://assets/modules/floors/T_TILE_B.glb" id="2_tile_b"]
+[ext_resource type="Script" path="res://levels/components/component_tag.gd" id="tag"]
+
+[sub_resource type="StandardMaterial3D" id="stone"]
+albedo_color = Color(0.831373, 0.623529, 0.552941, 1)
+roughness = 0.72
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="frame"]
+albedo_color = Color(0.482353, 0.294118, 0.207843, 1)
+roughness = 0.75
+metallic = 0
+
+[node name="DockFloor" type="Node3D"]
+
+[node name="TileA0" parent="." instance=ExtResource("1_tile_a")]
+position = Vector3(-0.3, 0, -0.3)
+
+[node name="TileB0" parent="." instance=ExtResource("2_tile_b")]
+position = Vector3(0.3, 0, -0.3)
+
+[node name="TileB1" parent="." instance=ExtResource("2_tile_b")]
+position = Vector3(-0.3, 0, 0.3)
+
+[node name="TileA1" parent="." instance=ExtResource("1_tile_a")]
+position = Vector3(0.3, 0, 0.3)
+
+[node name="T_TILE_A_body" parent="TileA0/T_TILE_A" index="0"]
+surface_material_override/0 = SubResource("stone")
+surface_material_override/1 = SubResource("frame")
+
+[node name="T_TILE_A_body" parent="TileA1/T_TILE_A" index="0"]
+surface_material_override/0 = SubResource("stone")
+surface_material_override/1 = SubResource("frame")
+
+[node name="T_TILE_B_body" parent="TileB0/T_TILE_B" index="0"]
+surface_material_override/0 = SubResource("stone")
+surface_material_override/1 = SubResource("frame")
+
+[node name="T_TILE_B_body" parent="TileB1/T_TILE_B" index="0"]
+surface_material_override/0 = SubResource("stone")
+surface_material_override/1 = SubResource("frame")
+
+
+[node name="Tag" type="Label3D" parent="."]
+position = Vector3(0, 1.20, 0)
+pixel_size = 0.006
+billboard = 1
+no_depth_test = true
+font_size = 40
+outline_size = 12
+script = ExtResource("tag")

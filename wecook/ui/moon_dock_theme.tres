@@ -1,52 +1,76 @@
-[gd_resource type="Theme" load_steps=7 format=3]
+[gd_resource type="Theme" format=3 uid="uid://cshcy8d74qje7"]
 
-[sub_resource type="StyleBoxFlat" id="panel"]
-bg_color = Color(0.062745, 0.098039, 0.16078, 0.93333)
+[sub_resource type="StyleBoxFlat" id="action_primary_hover"]
+bg_color = Color(1, 0.847059, 0.635294, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.27059, 0.32941, 0.46667, 1)
+border_color = Color(1, 0.847059, 0.635294, 1)
 corner_radius_top_left = 7
 corner_radius_top_right = 7
-corner_radius_bottom_left = 7
 corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
 
-[sub_resource type="StyleBoxFlat" id="dialog"]
-bg_color = Color(0.078431, 0.12157, 0.2, 0.98039)
+[sub_resource type="StyleBoxFlat" id="action_primary"]
+bg_color = Color(1, 0.764706, 0.454902, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.27059, 0.32941, 0.46667, 1)
+border_color = Color(1, 0.764706, 0.454902, 1)
 corner_radius_top_left = 7
 corner_radius_top_right = 7
-corner_radius_bottom_left = 7
 corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
 
-[sub_resource type="StyleBoxFlat" id="ticket"]
-bg_color = Color(0.12549, 0.17647, 0.27059, 1)
+[sub_resource type="StyleBoxFlat" id="action_primary_pressed"]
+bg_color = Color(0.898039, 0.658824, 0.360784, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.27059, 0.32941, 0.46667, 1)
+border_color = Color(0.898039, 0.658824, 0.360784, 1)
 corner_radius_top_left = 7
 corner_radius_top_right = 7
-corner_radius_bottom_left = 7
 corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
 
-[sub_resource type="StyleBoxFlat" id="button"]
-bg_color = Color(0.55686, 0.9451, 0.84706, 1)
+[sub_resource type="StyleBoxFlat" id="action_secondary_hover"]
+bg_color = Color(0.129412, 0.192157, 0.301961, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.55686, 0.9451, 0.84706, 1)
+border_color = Color(0.431373, 0.509804, 0.662745, 1)
 corner_radius_top_left = 7
 corner_radius_top_right = 7
-corner_radius_bottom_left = 7
 corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="action_secondary"]
+bg_color = Color(0.086275, 0.133333, 0.215686, 0.882353)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.309804, 0.380392, 0.529412, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="action_secondary_pressed"]
+bg_color = Color(0.176471, 0.247059, 0.376471, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.431373, 0.509804, 0.662745, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
 
 [sub_resource type="StyleBoxFlat" id="button_hover"]
 bg_color = Color(0.76471, 1, 0.93725, 1)
@@ -57,8 +81,20 @@ border_width_bottom = 1
 border_color = Color(0.55686, 0.9451, 0.84706, 1)
 corner_radius_top_left = 7
 corner_radius_top_right = 7
-corner_radius_bottom_left = 7
 corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="button"]
+bg_color = Color(0.55686, 0.9451, 0.84706, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.55686, 0.9451, 0.84706, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
 
 [sub_resource type="StyleBoxFlat" id="button_pressed"]
 bg_color = Color(0.40784, 0.78824, 0.69412, 1)
@@ -69,19 +105,96 @@ border_width_bottom = 1
 border_color = Color(0.55686, 0.9451, 0.84706, 1)
 corner_radius_top_left = 7
 corner_radius_top_right = 7
-corner_radius_bottom_left = 7
 corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="dialog"]
+bg_color = Color(0.078431, 0.12157, 0.2, 0.98039)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.27059, 0.32941, 0.46667, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="hud"]
+bg_color = Color(0.043137, 0.070588, 0.12549, 0.741176)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.27059, 0.32941, 0.46667, 0.439216)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="ticket"]
+bg_color = Color(0.12549, 0.17647, 0.27059, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.27059, 0.32941, 0.46667, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="panel"]
+bg_color = Color(0.062745, 0.098039, 0.16078, 0.93333)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.27059, 0.32941, 0.46667, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="seat"]
+bg_color = Color(0.062745, 0.098039, 0.16078, 0.623529)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
 
 [resource]
-Label/colors/font_color = Color(0.9451, 0.95294, 1, 1)
-Panel/styles/panel = SubResource("panel")
-DialogPanel/base_type = &"Panel"
-DialogPanel/styles/panel = SubResource("dialog")
-OrderPanel/base_type = &"Panel"
-OrderPanel/styles/panel = SubResource("ticket")
+ActionPrimary/base_type = &"Button"
+ActionPrimary/colors/font_color = Color(0.062745, 0.098039, 0.16078, 1)
+ActionPrimary/colors/font_hover_color = Color(0.062745, 0.098039, 0.16078, 1)
+ActionPrimary/colors/font_pressed_color = Color(0.062745, 0.098039, 0.16078, 1)
+ActionPrimary/font_sizes/font_size = 16
+ActionPrimary/styles/focus = SubResource("action_primary_hover")
+ActionPrimary/styles/hover = SubResource("action_primary_hover")
+ActionPrimary/styles/normal = SubResource("action_primary")
+ActionPrimary/styles/pressed = SubResource("action_primary_pressed")
+ActionSecondary/base_type = &"Button"
+ActionSecondary/colors/font_color = Color(0.964706, 0.945098, 0.901961, 1)
+ActionSecondary/colors/font_hover_color = Color(1, 1, 1, 1)
+ActionSecondary/colors/font_pressed_color = Color(0.964706, 0.945098, 0.901961, 1)
+ActionSecondary/font_sizes/font_size = 16
+ActionSecondary/styles/focus = SubResource("action_secondary_hover")
+ActionSecondary/styles/hover = SubResource("action_secondary_hover")
+ActionSecondary/styles/normal = SubResource("action_secondary")
+ActionSecondary/styles/pressed = SubResource("action_secondary_pressed")
 Button/colors/font_color = Color(0.062745, 0.098039, 0.16078, 1)
 Button/colors/font_hover_color = Color(0.062745, 0.098039, 0.16078, 1)
 Button/colors/font_pressed_color = Color(0.062745, 0.098039, 0.16078, 1)
-Button/styles/normal = SubResource("button")
 Button/styles/hover = SubResource("button_hover")
+Button/styles/normal = SubResource("button")
 Button/styles/pressed = SubResource("button_pressed")
+DialogPanel/base_type = &"Panel"
+DialogPanel/styles/panel = SubResource("dialog")
+HudPanel/base_type = &"Panel"
+HudPanel/styles/panel = SubResource("hud")
+Label/colors/font_color = Color(0.964706, 0.945098, 0.901961, 1)
+OrderPanel/base_type = &"Panel"
+OrderPanel/styles/panel = SubResource("ticket")
+Panel/styles/panel = SubResource("panel")
+SeatPanel/base_type = &"Panel"
+SeatPanel/styles/panel = SubResource("seat")

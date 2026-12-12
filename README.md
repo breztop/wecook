@@ -1,6 +1,6 @@
 # WeCook · Godot 3D 烹饪游戏
 
-WeCook 是一个 Godot 3D 烹饪游戏。目前第一关支持不限时练习、单人挑战和同屏双人。玩法、键位和新增关卡流程见[关卡接入指南](docs/level_integration.md)。
+WeCook 是一个 Godot 3D 烹饪游戏。两张厨房地图支持不限时练习、单人挑战、同屏双人和 2–4 人联机。玩法、键位和新增关卡流程见[关卡接入指南](docs/level_integration.md)。
 
 ## 工作区目录
 
@@ -36,14 +36,20 @@ python3 scripts/sync_netlink.py
 
 依赖变更先提交并推送到 NetLink，再在 WeCook 更新 `deps/netlink` 的子模块指针。构建环境按上面的初始化命令检出固定提交并生成插件目录。
 
+主页点 **Online** 进入联机。局域网默认使用 UDP 7790，房主选择人数并创建房间，客机填房主地址和同一端口。房主选关，等所有人加载后开始。
+
+桌面邀请码房间需要把 WebRTC native 扩展装到 `wecook/addons/webrtc_native/`，服务使用当前 NetLink 子模块中的信令。把生产信令的 `wss://` 地址写入项目设置 `wecook/online/signal_url`，或用 `WECOOK_SIGNAL_URL` 设置联调地址。本机可使用 `ws://127.0.0.1:8080`。信令与 TURN 的部署步骤见 [NetLink 公网部署](deps/netlink/docs/coop.md)。
+
 ## 验证
 
-在工作区根目录运行以下命令。最后一项使用独立的测试存档。
+在工作区根目录运行以下命令。流程测试使用独立的测试存档。联机测试启动多个进程，默认覆盖 2、3、4 人局域网。启动本地信令并安装 WebRTC 扩展后，可加 `--signal-url ws://127.0.0.1:8080` 跑邀请码流程。用 `--players 2 --mismatch` 验证关卡配置不一致时的处理。
 
 ```sh
 godot --headless --path wecook --import
 godot --headless --path wecook --script res://tests/kitchen_rules_test.gd
 godot --headless --fixed-fps 60 --path wecook --script res://tests/level_01_flow.gd
+godot --headless --fixed-fps 60 --path wecook --script res://tests/level_select_flow.gd
+python3 scripts/test_online.py --godot godot
 ```
 
 开发时先看[工作区协作约定](AGENTS.md)。

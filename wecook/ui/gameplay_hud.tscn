@@ -15,194 +15,253 @@ mouse_filter = 2
 theme = ExtResource("theme")
 script = ExtResource("page")
 
-[node name="Top" type="Panel" parent="."]
+[node name="MapLabel" type="Label" parent="."]
 offset_left = 24.0
+offset_top = 12.0
+offset_right = 320.0
+offset_bottom = 30.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.54902, 0.603922, 0.705882, 1)
+theme_override_font_sizes/font_size = 12
+text = "MOON DOCK"
+
+[node name="ShiftName" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = 24.0
+offset_top = 30.0
+offset_right = 460.0
+offset_bottom = 66.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.964706, 0.945098, 0.901961, 1)
+theme_override_font_sizes/font_size = 24
+text = "First Shift"
+
+[node name="Coach" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = 320.0
+offset_top = 18.0
+offset_right = 790.0
+offset_bottom = 66.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.811765, 0.847059, 0.917647, 1)
+theme_override_font_sizes/font_size = 15
+text = "Check the tickets. Consecutive deliveries earn a streak bonus."
+autowrap_mode = 2
+
+[node name="Tickets" type="GridContainer" parent="."]
+offset_left = 814.0
 offset_top = 16.0
 offset_right = 1256.0
-offset_bottom = 88.0
+offset_bottom = 194.0
 mouse_filter = 2
-theme_type_variation = &"Panel"
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+columns = 2
 
-[node name="Title" type="Label" parent="Top"]
-offset_left = 18.0
-offset_top = 8.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.9451, 0.95294, 1, 1)
-theme_override_font_sizes/font_size = 27
-text = "01   MOON DOCK"
-
-[node name="ShiftName" type="Label" parent="Top"]
-offset_left = 21.0
-offset_top = 43.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.55686, 0.9451, 0.84706, 1)
-theme_override_font_sizes/font_size = 13
-text = "FIRST SHIFT"
-
-[node name="Controls" type="Label" parent="Top"]
+[node name="Order1" instance=ExtResource("order") parent="Tickets"]
 unique_name_in_owner = true
-offset_left = 322.0
-offset_top = 17.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.68235, 0.73333, 0.83922, 1)
-theme_override_font_sizes/font_size = 14
-text = "WASD or Arrows  Move     E or Space  Use\nEsc  Pause     R  Restart"
 
-[node name="TimeLabel" type="Label" parent="Top"]
-offset_left = 886.0
-offset_top = 8.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.68235, 0.73333, 0.83922, 1)
-theme_override_font_sizes/font_size = 12
-text = "TIME LEFT"
-
-[node name="Clock" type="Label" parent="Top"]
+[node name="Order2" instance=ExtResource("order") parent="Tickets"]
 unique_name_in_owner = true
-offset_left = 886.0
-offset_top = 25.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.9451, 0.95294, 1, 1)
-theme_override_font_sizes/font_size = 30
-text = "02:45"
 
-[node name="ScoreLabel" type="Label" parent="Top"]
-offset_left = 1022.0
-offset_top = 8.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.68235, 0.73333, 0.83922, 1)
-theme_override_font_sizes/font_size = 12
-text = "SCORE"
-
-[node name="Score" type="Label" parent="Top"]
+[node name="Order3" instance=ExtResource("order") parent="Tickets"]
 unique_name_in_owner = true
-offset_left = 1022.0
-offset_top = 25.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.81176, 0.5098, 1)
-theme_override_font_sizes/font_size = 26
-text = "0   ☆☆☆"
 
-[node name="Rail" type="Panel" parent="."]
-offset_left = 994.0
-offset_top = 104.0
+[node name="Order4" instance=ExtResource("order") parent="Tickets"]
+unique_name_in_owner = true
+
+[node name="EmptyOrders" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = 814.0
+offset_top = 74.0
 offset_right = 1256.0
-offset_bottom = 618.0
-mouse_filter = 2
-theme_type_variation = &"Panel"
-
-[node name="OrdersLabel" type="Label" parent="Rail"]
-offset_left = 16.0
-offset_top = 14.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.55686, 0.9451, 0.84706, 1)
-theme_override_font_sizes/font_size = 16
-text = "ACTIVE ORDERS"
-
-[node name="EmptyOrders" type="Label" parent="Rail"]
-unique_name_in_owner = true
-offset_left = 16.0
-offset_top = 61.0
-offset_right = 240.0
-offset_bottom = 85.0
+offset_bottom = 98.0
 visible = false
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.68235, 0.73333, 0.83922, 1)
-text = "Waiting for orders"
-
-[node name="Order1" instance=ExtResource("order") parent="Rail"]
-unique_name_in_owner = true
-offset_left = 14.0
-offset_top = 45.0
-offset_right = 248.0
-offset_bottom = 104.0
-
-[node name="Order2" instance=ExtResource("order") parent="Rail"]
-unique_name_in_owner = true
-offset_left = 14.0
-offset_top = 112.0
-offset_right = 248.0
-offset_bottom = 171.0
-
-[node name="Order3" instance=ExtResource("order") parent="Rail"]
-unique_name_in_owner = true
-offset_left = 14.0
-offset_top = 179.0
-offset_right = 248.0
-offset_bottom = 238.0
-
-[node name="Order4" instance=ExtResource("order") parent="Rail"]
-unique_name_in_owner = true
-offset_left = 14.0
-offset_top = 246.0
-offset_right = 248.0
-offset_bottom = 305.0
-
-[node name="KitchenLabel" type="Label" parent="Rail"]
-offset_left = 16.0
-offset_top = 324.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.55686, 0.9451, 0.84706, 1)
+theme_override_colors/font_color = Color(0.54902, 0.603922, 0.705882, 1)
 theme_override_font_sizes/font_size = 13
-text = "KITCHEN"
+text = "Service complete"
+horizontal_alignment = 1
 
-[node name="Inventory" type="Label" parent="Rail"]
-unique_name_in_owner = true
-offset_left = 16.0
-offset_top = 348.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.9451, 0.95294, 1, 1)
-theme_override_font_sizes/font_size = 15
-text = "2 clean • 0 to wash\nP1: Empty hands"
-
-[node name="ServiceLog" type="Label" parent="Rail"]
-unique_name_in_owner = true
-offset_left = 16.0
-offset_top = 425.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.68235, 0.73333, 0.83922, 1)
-theme_override_font_sizes/font_size = 14
-text = "0 served  /  0 expired\n0 order streak"
-
-[node name="Goals" type="Label" parent="Rail"]
-unique_name_in_owner = true
-offset_left = 16.0
-offset_top = 476.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.81176, 0.5098, 1)
-theme_override_font_sizes/font_size = 14
-text = "Clear: 0/3 served  •  340 pts"
-
-[node name="Actions" type="Panel" parent="."]
+[node name="Status" type="Panel" parent="."]
 offset_left = 24.0
-offset_top = 625.0
-offset_right = 1256.0
-offset_bottom = 703.0
+offset_top = 606.0
+offset_right = 716.0
+offset_bottom = 704.0
 mouse_filter = 2
-theme_type_variation = &"Panel"
+theme_type_variation = &"HudPanel"
 
-[node name="Coach" type="Label" parent="Actions"]
+[node name="Clock" type="Label" parent="Status"]
 unique_name_in_owner = true
-offset_left = 17.0
-offset_top = 6.0
+offset_left = 18.0
+offset_top = 4.0
+offset_right = 170.0
+offset_bottom = 54.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.81176, 0.5098, 1)
+theme_override_colors/font_color = Color(0.964706, 0.945098, 0.901961, 1)
+theme_override_font_sizes/font_size = 34
+text = "02:45"
+
+[node name="Score" type="Label" parent="Status"]
+unique_name_in_owner = true
+offset_left = 178.0
+offset_top = 10.0
+offset_right = 330.0
+offset_bottom = 50.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.764706, 0.454902, 1)
+theme_override_font_sizes/font_size = 26
+text = "0"
+
+[node name="Stars" type="Label" parent="Status"]
+unique_name_in_owner = true
+offset_left = 336.0
+offset_top = 18.0
+offset_right = 500.0
+offset_bottom = 48.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.764706, 0.454902, 1)
 theme_override_font_sizes/font_size = 16
-text = "Check the ticket and pick up an ingredient."
+text = "☆☆☆"
 
-[node name="PlayerOneHint" type="Label" parent="Actions"]
+[node name="Supply" type="Label" parent="Status"]
 unique_name_in_owner = true
-offset_left = 17.0
-offset_top = 30.0
+offset_left = 18.0
+offset_top = 56.0
+offset_right = 340.0
+offset_bottom = 74.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.55686, 0.9451, 0.84706, 1)
-theme_override_font_sizes/font_size = 15
-text = "Move toward a work station"
+theme_override_colors/font_color = Color(0.54902, 0.603922, 0.705882, 1)
+theme_override_font_sizes/font_size = 12
+text = "Plates 2 clean · 0 to wash"
 
-[node name="PlayerTwoHint" type="Label" parent="Actions"]
+[node name="Goals" type="Label" parent="Status"]
 unique_name_in_owner = true
-offset_left = 17.0
-offset_top = 51.0
+offset_left = 342.0
+offset_top = 56.0
+offset_right = 676.0
+offset_bottom = 74.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.6549, 0.76863, 1, 1)
-theme_override_font_sizes/font_size = 15
-text = ""
+theme_override_colors/font_color = Color(1, 0.764706, 0.454902, 1)
+theme_override_font_sizes/font_size = 12
+text = "Clear 0/3 · 340 pts"
+
+[node name="Controls" type="Label" parent="Status"]
+unique_name_in_owner = true
+offset_left = 18.0
+offset_top = 74.0
+offset_right = 676.0
+offset_bottom = 92.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.54902, 0.603922, 0.705882, 1)
+theme_override_font_sizes/font_size = 12
+text = "WASD Move · E Use · Esc Pause · R Restart"
+
+[node name="Seats" type="HBoxContainer" parent="."]
+offset_left = 724.0
+offset_top = 664.0
+offset_right = 1256.0
+offset_bottom = 698.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 2
+
+[node name="Seat1" type="Panel" parent="Seats"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(128, 30)
+mouse_filter = 2
+theme_type_variation = &"SeatPanel"
+
+[node name="Dot" type="ColorRect" parent="Seats/Seat1"]
+offset_left = 10.0
+offset_top = 11.0
+offset_right = 20.0
+offset_bottom = 21.0
+mouse_filter = 2
+color = Color(0.556863, 0.945098, 0.847059, 1)
+
+[node name="Name" type="Label" parent="Seats/Seat1"]
+offset_left = 26.0
+offset_top = 5.0
+offset_right = 122.0
+offset_bottom = 25.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.556863, 0.945098, 0.847059, 1)
+theme_override_font_sizes/font_size = 12
+text = "P1  Empty"
+text_overrun_behavior = 3
+
+[node name="Seat2" type="Panel" parent="Seats"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(128, 30)
+mouse_filter = 2
+theme_type_variation = &"SeatPanel"
+
+[node name="Dot" type="ColorRect" parent="Seats/Seat2"]
+offset_left = 10.0
+offset_top = 11.0
+offset_right = 20.0
+offset_bottom = 21.0
+mouse_filter = 2
+color = Color(0.654902, 0.768627, 1, 1)
+
+[node name="Name" type="Label" parent="Seats/Seat2"]
+offset_left = 26.0
+offset_top = 5.0
+offset_right = 122.0
+offset_bottom = 25.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.654902, 0.768627, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "P2  Empty"
+text_overrun_behavior = 3
+
+[node name="Seat3" type="Panel" parent="Seats"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(128, 30)
+mouse_filter = 2
+theme_type_variation = &"SeatPanel"
+
+[node name="Dot" type="ColorRect" parent="Seats/Seat3"]
+offset_left = 10.0
+offset_top = 11.0
+offset_right = 20.0
+offset_bottom = 21.0
+mouse_filter = 2
+color = Color(1, 0.764706, 0.454902, 1)
+
+[node name="Name" type="Label" parent="Seats/Seat3"]
+offset_left = 26.0
+offset_top = 5.0
+offset_right = 122.0
+offset_bottom = 25.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.764706, 0.454902, 1)
+theme_override_font_sizes/font_size = 12
+text = "P3  Empty"
+text_overrun_behavior = 3
+
+[node name="Seat4" type="Panel" parent="Seats"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(128, 30)
+mouse_filter = 2
+theme_type_variation = &"SeatPanel"
+
+[node name="Dot" type="ColorRect" parent="Seats/Seat4"]
+offset_left = 10.0
+offset_top = 11.0
+offset_right = 20.0
+offset_bottom = 21.0
+mouse_filter = 2
+color = Color(0.937255, 0.654902, 0.913725, 1)
+
+[node name="Name" type="Label" parent="Seats/Seat4"]
+offset_left = 26.0
+offset_top = 5.0
+offset_right = 122.0
+offset_bottom = 25.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.937255, 0.654902, 0.913725, 1)
+theme_override_font_sizes/font_size = 12
+text = "P4  Empty"
+text_overrun_behavior = 3

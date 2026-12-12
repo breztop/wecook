@@ -1,5 +1,7 @@
 extends RefCounted
 
+const CookInput := preload("res://game/cook_input.gd")
+
 const KEYS := {
 	&"move_left": [KEY_A],
 	&"move_right": [KEY_D],
@@ -39,3 +41,8 @@ func movement(actor_id: int, co_op: bool) -> Vector2:
 
 func use_action(actor_id: int) -> StringName:
 	return &"use_station_p2" if actor_id == 2 else &"use_station"
+
+
+func sample(actor_id: int, co_op: bool) -> CookInput:
+	var action := use_action(actor_id)
+	return CookInput.new(movement(actor_id, co_op), Input.is_action_just_pressed(action), Input.is_action_pressed(action))

@@ -1,0 +1,169 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="PackedScene" path="res://levels/components/prep_counter.tscn" id="1_prep"]
+[ext_resource type="PackedScene" path="res://levels/components/stove_counter.tscn" id="2_stove"]
+[ext_resource type="PackedScene" path="res://levels/components/ingredient_counter.tscn" id="3_ingredient"]
+[ext_resource type="PackedScene" path="res://levels/components/transfer_counter.tscn" id="4_transfer"]
+[ext_resource type="PackedScene" path="res://levels/components/sink_counter.tscn" id="5_sink"]
+[ext_resource type="PackedScene" path="res://levels/components/serving_counter.tscn" id="6_serving"]
+[ext_resource type="PackedScene" path="res://levels/components/dock_floor.tscn" id="7_floor"]
+[ext_resource type="PackedScene" path="res://levels/components/dock_edge.tscn" id="8_edge"]
+[ext_resource type="Script" path="res://levels/components/component_tag.gd" id="tag"]
+
+[sub_resource type="Environment" id="ambient"]
+background_mode = 1
+background_color = Color(0.168627, 0.109804, 0.0941176, 1)
+ambient_light_source = 2
+ambient_light_color = Color(1, 0.909804, 0.815686, 1)
+ambient_light_energy = 0.85
+tonemap_mode = 2
+tonemap_white = 5.0
+ssao_enabled = true
+ssao_radius = 0.9
+ssao_intensity = 2.2
+ssao_power = 1.6
+
+[sub_resource type="StandardMaterial3D" id="floor"]
+albedo_color = Color(0.203922, 0.141176, 0.121569, 1)
+roughness = 0.9
+metallic = 0
+
+[sub_resource type="BoxMesh" id="floor_box"]
+size = Vector3(30, 0.2, 20)
+
+[node name="ComponentPreview" type="Node3D"]
+
+[node name="World" type="Node3D" parent="."]
+
+[node name="Environment" type="WorldEnvironment" parent="World"]
+environment = SubResource("ambient")
+
+[node name="Sun" type="DirectionalLight3D" parent="World"]
+rotation = Vector3(-0.94, -0.62, -0.12)
+light_color = Color(1, 0.83529, 0.69412, 1)
+light_energy = 1.3
+shadow_enabled = true
+
+[node name="Fill" type="DirectionalLight3D" parent="World"]
+rotation = Vector3(-0.62, 2.52, 0)
+light_color = Color(0.65882, 0.77647, 1, 1)
+light_energy = 0.39
+
+[node name="Deck" type="MeshInstance3D" parent="World"]
+position = Vector3(6.0, -0.105, 2)
+mesh = SubResource("floor_box")
+material_override = SubResource("floor")
+
+[node name="Camera" type="Camera3D" parent="World"]
+position = Vector3(6.0, 15.0, 13.2)
+rotation = Vector3(-0.838, 0, 0)
+projection = 1
+size = 9.2
+current = true
+
+[node name="Prep" parent="World" instance=ExtResource("1_prep")]
+position = Vector3(0, 0, 0)
+
+[node name="PrepLabel" type="Label3D" parent="World/Prep"]
+position = Vector3(0, 2.25, 0)
+pixel_size = 0.006
+billboard = 1
+no_depth_test = true
+font_size = 40
+outline_size = 12
+text = "prep_counter"
+script = ExtResource("tag")
+
+[node name="Stove" parent="World" instance=ExtResource("2_stove")]
+position = Vector3(2.4, 0, 0)
+
+[node name="StoveLabel" type="Label3D" parent="World/Stove"]
+position = Vector3(0, 2.25, 0)
+pixel_size = 0.006
+billboard = 1
+no_depth_test = true
+font_size = 40
+outline_size = 12
+text = "stove_counter"
+script = ExtResource("tag")
+
+[node name="Ingredient" parent="World" instance=ExtResource("3_ingredient")]
+position = Vector3(4.8, 0, 0)
+
+[node name="IngredientLabel" type="Label3D" parent="World/Ingredient"]
+position = Vector3(0, 2.25, 0)
+pixel_size = 0.006
+billboard = 1
+no_depth_test = true
+font_size = 40
+outline_size = 12
+text = "ingredient_counter"
+script = ExtResource("tag")
+
+[node name="Transfer" parent="World" instance=ExtResource("4_transfer")]
+position = Vector3(7.2, 0, 0)
+
+[node name="TransferLabel" type="Label3D" parent="World/Transfer"]
+position = Vector3(0, 2.25, 0)
+pixel_size = 0.006
+billboard = 1
+no_depth_test = true
+font_size = 40
+outline_size = 12
+text = "transfer_counter"
+script = ExtResource("tag")
+
+[node name="Sink" parent="World" instance=ExtResource("5_sink")]
+position = Vector3(9.6, 0, 0)
+
+[node name="SinkLabel" type="Label3D" parent="World/Sink"]
+position = Vector3(0, 2.25, 0)
+pixel_size = 0.006
+billboard = 1
+no_depth_test = true
+font_size = 40
+outline_size = 12
+text = "sink_counter"
+script = ExtResource("tag")
+
+[node name="Serving" parent="World" instance=ExtResource("6_serving")]
+position = Vector3(12, 0, 0)
+
+[node name="ServingLabel" type="Label3D" parent="World/Serving"]
+position = Vector3(0, 2.25, 0)
+pixel_size = 0.006
+billboard = 1
+no_depth_test = true
+font_size = 40
+outline_size = 12
+text = "serving_counter"
+script = ExtResource("tag")
+
+[node name="FloorA" parent="World" instance=ExtResource("7_floor")]
+position = Vector3(0, 0, 3.2)
+
+[node name="FloorB" parent="World" instance=ExtResource("7_floor")]
+position = Vector3(1.2, 0, 3.2)
+
+[node name="FloorLabel" type="Label3D" parent="World/FloorA"]
+position = Vector3(0.6, 2.25, 0)
+pixel_size = 0.006
+billboard = 1
+no_depth_test = true
+font_size = 40
+outline_size = 12
+text = "dock_floor x2"
+script = ExtResource("tag")
+
+[node name="Edge" parent="World" instance=ExtResource("8_edge")]
+position = Vector3(0.6, 0, 3.3)
+
+[node name="EdgeLabel" type="Label3D" parent="World/Edge"]
+position = Vector3(2.1, 2.25, 0)
+pixel_size = 0.006
+billboard = 1
+no_depth_test = true
+font_size = 40
+outline_size = 12
+text = "dock_edge"
+script = ExtResource("tag")

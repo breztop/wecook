@@ -1,43 +1,1406 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://c1n1x1twect7m"]
 
-[ext_resource type="PackedScene" path="res://levels/level_01/kitchen.tscn" id="base"]
-[ext_resource type="Resource" path="res://levels/level_02/level_02.tres" id="rules"]
+[ext_resource type="PackedScene" path="res://actors/cook.tscn" id="cook_scene"]
+[ext_resource type="PackedScene" path="res://levels/components/fish_crate.tscn" id="fish_crate"]
+[ext_resource type="Script" uid="uid://diaxe2f8p357m" path="res://kitchen/world/kitchen_item_view.gd" id="item"]
+[ext_resource type="PackedScene" path="res://levels/components/nori_crate.tscn" id="nori_crate"]
+[ext_resource type="PackedScene" path="res://levels/components/plate_return.tscn" id="plate_return"]
+[ext_resource type="PackedScene" path="res://levels/components/pot_stove.tscn" id="pot_stove"]
+[ext_resource type="PackedScene" path="res://levels/components/prep_counter.tscn" id="prep_counter"]
+[ext_resource type="PackedScene" path="res://levels/components/rice_crate.tscn" id="rice_crate"]
+[ext_resource type="PackedScene" path="res://levels/components/serving_counter.tscn" id="serving_counter"]
+[ext_resource type="Script" uid="uid://bv4qemx6iqq5h" path="res://kitchen/world/kitchen.gd" id="session"]
+[ext_resource type="Script" uid="uid://bnt0qyif45dih" path="res://kitchen/world/kitchen_station.gd" id="station"]
+[ext_resource type="PackedScene" uid="uid://e84cxvi6ubn7" path="res://assets/scenes/themes/S_CITY_STREET_FOOD.glb" id="street"]
+[ext_resource type="PackedScene" path="res://levels/components/transfer_counter.tscn" id="transfer_counter"]
+[ext_resource type="PackedScene" path="res://levels/components/trash_bin.tscn" id="trash_bin"]
 
-[node name="RelayKitchen" instance=ExtResource("base")]
-level_rules = ExtResource("rules")
+[sub_resource type="Environment" id="ambient"]
+background_mode = 1
+background_color = Color(0.168627, 0.109804, 0.0941176, 1)
+ambient_light_source = 2
+ambient_light_color = Color(1, 0.909804, 0.815686, 1)
+ambient_light_energy = 0.36
+tonemap_mode = 2
+tonemap_white = 5.0
+ssao_enabled = true
+ssao_radius = 0.9
+ssao_intensity = 2.8
+ssao_power = 1.6
+glow_enabled = true
+glow_intensity = 0.35
+glow_bloom = 0.04
 
-[node name="Spawn" parent="World" index="4"]
-position = Vector3(-2.6, 0.025, 0)
+[sub_resource type="BoxShape3D" id="floor_shape"]
+size = Vector3(14.4, 0.23, 8.2)
 
-[node name="Spawn2" parent="World" index="5"]
-position = Vector3(2.6, 0.025, 0)
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.227451, 0.156863, 0.12549, 1)
+roughness = 0.8
 
-[node name="RedCrate" parent="World/Stations" index="0"]
-position = Vector3(-5.55, 0, -2.65)
+[sub_resource type="BoxMesh" id="box"]
 
-[node name="MoonCrate" parent="World/Stations" index="1"]
-position = Vector3(-5.55, 0, 2.65)
+[sub_resource type="StandardMaterial3D" id="rim"]
+albedo_color = Color(0.482353, 0.294118, 0.207843, 1)
+roughness = 0.75
 
-[node name="Prep" parent="World/Stations" index="2"]
-position = Vector3(-3.25, 0, -2.65)
+[sub_resource type="StandardMaterial3D" id="floor"]
+albedo_color = Color(0.290196, 0.211765, 0.180392, 1)
+roughness = 0.9
 
-[node name="GalleyStove" parent="World/Stations" index="3"]
-position = Vector3(1, 0, -2.65)
+[sub_resource type="Shader" id="tile_shader"]
+code = "shader_type spatial;
+render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx;
+uniform vec3 tint : source_color = vec3(0.85, 0.65, 0.58);
+uniform vec3 grout : source_color = vec3(0.33, 0.22, 0.19);
+uniform float seam : hint_range(0.0, 0.2) = 0.045;
+uniform float vary : hint_range(0.0, 0.4) = 0.16;
+uniform float cells : hint_range(1.0, 4.0) = 2.0;
+varying vec3 local;
+varying vec3 origin;
+void vertex() {
+	// BoxMesh UVs are a 3x2 atlas, so the seam has to come from the unit box.
+	local = VERTEX;
+	origin = MODEL_MATRIX[3].xyz;
+}
+float hash(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+void fragment() {
+	vec2 grid = (local.xz + 0.5) * cells;
+	vec2 id = floor(grid);
+	vec2 cell = fract(grid);
+	float edge = min(min(cell.x, 1.0 - cell.x), min(cell.y, 1.0 - cell.y));
+	float body = smoothstep(seam * 0.3, seam, edge);
+	float h = hash(floor(origin.xz * 7.0 + 0.5) * 4.0 + id);
+	vec3 stone = tint * (1.0 - vary + vary * 2.0 * h);
+	// a lit bevel just inside the seam sells the paver thickness
+	float lip = smoothstep(seam * 2.6, seam, edge) * (1.0 - body);
+	stone += lip * 0.1;
+	ALBEDO = mix(grout, stone, body);
+	ROUGHNESS = mix(0.95, 0.72, body);
+	METALLIC = 0.0;
+}"
 
-[node name="CourierHatch" parent="World/Stations" index="4"]
-position = Vector3(5.55, 0, -2.65)
+[sub_resource type="ShaderMaterial" id="panel_b"]
+render_priority = 0
+shader = SubResource("tile_shader")
+shader_parameter/tint = Color(0.745098, 0.533333, 0.470588, 1)
+shader_parameter/grout = Color(0.32549, 0.219608, 0.192157, 1)
+shader_parameter/seam = 0.045
+shader_parameter/vary = 0.16
+shader_parameter/cells = 2.0
 
-[node name="WasteChute" parent="World/Stations" index="5"]
-position = Vector3(5.55, 0, 2.65)
+[sub_resource type="ShaderMaterial" id="panel_a"]
+render_priority = 0
+shader = SubResource("tile_shader")
+shader_parameter/tint = Color(0.831373, 0.623529, 0.552941, 1)
+shader_parameter/grout = Color(0.32549, 0.219608, 0.192157, 1)
+shader_parameter/seam = 0.045
+shader_parameter/vary = 0.16
+shader_parameter/cells = 2.0
 
-[node name="PackingBench" parent="World/Stations" index="6"]
-position = Vector3(1, 0, 2.65)
+[sub_resource type="BoxShape3D" id="wall_x"]
+size = Vector3(0.3, 1.3, 8.55)
 
-[node name="WashSink" parent="World/Stations" index="7"]
-position = Vector3(3.25, 0, 2.65)
+[sub_resource type="BoxShape3D" id="wall_z"]
+size = Vector3(14.7, 1.3, 0.3)
 
-[node name="ServiceBench" parent="World/Stations" index="8"]
-position = Vector3(0, 0, 0)
+[sub_resource type="StandardMaterial3D" id="cabinet"]
+albedo_color = Color(0.662745, 0.360784, 0.235294, 1)
+roughness = 0.7
 
-[node name="AuxBurner" parent="World/Stations" index="9"]
-position = Vector3(3.25, 0, -2.65)
+[sub_resource type="StandardMaterial3D" id="mint"]
+albedo_color = Color(0.41176, 0.88235, 0.79216, 1)
+roughness = 0.48
+emission_enabled = true
+emission = Color(0.41176, 0.88235, 0.79216, 1)
+emission_energy_multiplier = 0.46
+
+[sub_resource type="StandardMaterial3D" id="orange"]
+albedo_color = Color(0.96471, 0.72157, 0.44706, 1)
+roughness = 0.56
+emission_enabled = true
+emission = Color(0.96471, 0.72157, 0.44706, 1)
+emission_energy_multiplier = 0.46
+
+[sub_resource type="StandardMaterial3D" id="window"]
+albedo_color = Color(0.960784, 0.686275, 0.494118, 1)
+roughness = 0.9
+emission_enabled = true
+emission = Color(0.960784, 0.686275, 0.494118, 1)
+emission_energy_multiplier = 0.55
+
+[sub_resource type="StandardMaterial3D" id="ground"]
+albedo_color = Color(0.45098, 0.329412, 0.278431, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="moon"]
+albedo_color = Color(0.67843, 0.67451, 0.76863, 1)
+roughness = 0.86
+
+[sub_resource type="SphereMesh" id="sphere"]
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="crater"]
+albedo_color = Color(0.44706, 0.4549, 0.55686, 1)
+roughness = 0.9
+
+[sub_resource type="BoxShape3D" id="station_shape"]
+size = Vector3(1.65, 0.9, 1.15)
+
+[node name="MoonDockKitchen" type="Node3D" unique_id=651363309]
+script = ExtResource("session")
+
+[node name="World" type="Node3D" parent="." unique_id=1862812301]
+
+[node name="Environment" type="WorldEnvironment" parent="World" unique_id=131686879]
+environment = SubResource("ambient")
+
+[node name="Sun" type="DirectionalLight3D" parent="World" unique_id=1347835190]
+transform = Transform3D(0.7518543, 0.5632765, -0.34268758, -0.07060482, 0.5855466, 0.8075581, 0.6555381, -0.5829706, 0.48001578, 0, 0, 0)
+light_color = Color(1, 0.92549, 0.819608, 1)
+light_energy = 1.02
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_blur = 2.2
+directional_shadow_max_distance = 45.0
+
+[node name="GlowLeft" type="OmniLight3D" parent="World" unique_id=1497994754]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 2.4, 0.2)
+light_color = Color(1, 0.729412, 0.45098, 1)
+light_energy = 2.2
+omni_range = 9.0
+omni_attenuation = 1.4
+
+[node name="GlowRight" type="OmniLight3D" parent="World" unique_id=326466592]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 2.4, 0.2)
+light_color = Color(1, 0.729412, 0.45098, 1)
+light_energy = 2.2
+omni_range = 9.0
+omni_attenuation = 1.4
+
+[node name="GlowBack" type="OmniLight3D" parent="World" unique_id=1633671249]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -3.4)
+light_color = Color(1, 0.803922, 0.560784, 1)
+light_energy = 1.8
+omni_range = 8.0
+omni_attenuation = 1.4
+
+[node name="Fill" type="DirectionalLight3D" parent="World" unique_id=332761445]
+transform = Transform3D(-0.81295204, -0.33835456, 0.47394636, 0, 0.8138785, 0.58103514, -0.58233064, 0.4723537, -0.66164416, 0, 0, 0)
+light_color = Color(1, 0.803922, 0.686275, 1)
+light_energy = 0.2
+
+[node name="Camera" type="Camera3D" parent="World" unique_id=470474568]
+transform = Transform3D(1, 0, 0, 0, 0.5403023, 0.84147096, 0, -0.84147096, 0.5403023, 0, 13.4, 9.6)
+h_offset = 0.2
+v_offset = 0.8
+current = true
+fov = 40.0
+
+[node name="Spawn" type="Marker3D" parent="World" unique_id=740959436]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 0.025, -1.4)
+
+[node name="Spawn2" type="Marker3D" parent="World" unique_id=73596946]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 0.025, -1.4)
+
+[node name="Structure" type="Node3D" parent="World" unique_id=2092453558]
+
+[node name="Deck" type="StaticBody3D" parent="World/Structure" unique_id=968616236]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.115, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="World/Structure/Deck" unique_id=399544890]
+shape = SubResource("floor_shape")
+
+[node name="Base" type="MeshInstance3D" parent="World/Structure" unique_id=1774947419]
+transform = Transform3D(14.9, 0, 0, 0, 0.65, 0, 0, 0, 8.7, 0, -0.32, 0)
+material_override = SubResource("dark")
+mesh = SubResource("box")
+
+[node name="Lip" type="MeshInstance3D" parent="World/Structure" unique_id=1222630538]
+transform = Transform3D(14.75, 0, 0, 0, 0.31, 0, 0, 0, 8.54, 0, -0.165, 0)
+material_override = SubResource("rim")
+mesh = SubResource("box")
+
+[node name="Subfloor" type="MeshInstance3D" parent="World/Structure" unique_id=1709315855]
+transform = Transform3D(14.38, 0, 0, 0, 0.12, 0, 0, 0, 8.18, 0, -0.055, 0)
+material_override = SubResource("floor")
+mesh = SubResource("box")
+
+[node name="Tile00" type="MeshInstance3D" parent="World/Structure" unique_id=1125097850]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, -6.39, 0.005, -3.23)
+material_override = SubResource("panel_b")
+mesh = SubResource("box")
+
+[node name="Tile01" type="MeshInstance3D" parent="World/Structure" unique_id=806515184]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, -4.795, 0.005, -3.23)
+material_override = SubResource("panel_a")
+mesh = SubResource("box")
+
+[node name="Tile02" type="MeshInstance3D" parent="World/Structure" unique_id=1913537881]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, -3.2, 0.005, -3.23)
+material_override = SubResource("panel_a")
+mesh = SubResource("box")
+
+[node name="Tile03" type="MeshInstance3D" parent="World/Structure" unique_id=838814321]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, -1.605, 0.005, -3.23)
+material_override = SubResource("panel_b")
+mesh = SubResource("box")
+
+[node name="Tile04" type="MeshInstance3D" parent="World/Structure" unique_id=743583715]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, -0.01, 0.005, -3.23)
+material_override = SubResource("panel_a")
+mesh = SubResource("box")
+
+[node name="Tile05" type="MeshInstance3D" parent="World/Structure" unique_id=464583826]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, 1.585, 0.005, -3.23)
+material_override = SubResource("panel_a")
+mesh = SubResource("box")
+
+[node name="Tile06" type="MeshInstance3D" parent="World/Structure" unique_id=1272189914]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, 3.18, 0.005, -3.23)
+material_override = SubResource("panel_b")
+mesh = SubResource("box")
+
+[node name="Tile07" type="MeshInstance3D" parent="World/Structure" unique_id=820329900]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, 4.775, 0.005, -3.23)
+material_override = SubResource("panel_a")
+mesh = SubResource("box")
+
+[node name="Tile08" type="MeshInstance3D" parent="World/Structure" unique_id=1733653928]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, 6.37, 0.005, -3.23)
+material_override = SubResource("panel_a")
+mesh = SubResource("box")
+
+[node name="Tile10" type="MeshInstance3D" parent="World/Structure" unique_id=2110097396]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, -6.39, 0.005, -1.62)
+material_override = SubResource("panel_a")
+mesh = SubResource("box")
+
+[node name="Tile11" type="MeshInstance3D" parent="World/Structure" unique_id=586353869]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, -4.795, 0.005, -1.62)
+material_override = SubResource("panel_a")
+mesh = SubResource("box")
+
+[node name="Tile12" type="MeshInstance3D" parent="World/Structure" unique_id=1048529886]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, -3.2, 0.005, -1.62)
+material_override = SubResource("panel_b")
+mesh = SubResource("box")
+
+[node name="Tile13" type="MeshInstance3D" parent="World/Structure" unique_id=2081374750]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, -1.605, 0.005, -1.62)
+material_override = SubResource("panel_a")
+mesh = SubResource("box")
+
+[node name="Tile14" type="MeshInstance3D" parent="World/Structure" unique_id=1582267132]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, -0.01, 0.005, -1.62)
+material_override = SubResource("panel_a")
+mesh = SubResource("box")
+
+[node name="Tile15" type="MeshInstance3D" parent="World/Structure" unique_id=696705104]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, 1.585, 0.005, -1.62)
+material_override = SubResource("panel_b")
+mesh = SubResource("box")
+
+[node name="Tile16" type="MeshInstance3D" parent="World/Structure" unique_id=1967967592]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, 3.18, 0.005, -1.62)
+material_override = SubResource("panel_a")
+mesh = SubResource("box")
+
+[node name="Tile17" type="MeshInstance3D" parent="World/Structure" unique_id=126311920]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, 4.775, 0.005, -1.62)
+material_override = SubResource("panel_a")
+mesh = SubResource("box")
+
+[node name="Tile18" type="MeshInstance3D" parent="World/Structure" unique_id=1974184498]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, 6.37, 0.005, -1.62)
+material_override = SubResource("panel_b")
+mesh = SubResource("box")
+
+[node name="Tile20" type="MeshInstance3D" parent="World/Structure" unique_id=1606871576]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, -6.39, 0.005, -0.01)
+material_override = SubResource("panel_a")
+mesh = SubResource("box")
+
+[node name="Tile21" type="MeshInstance3D" parent="World/Structure" unique_id=1131841012]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, -4.795, 0.005, -0.01)
+material_override = SubResource("panel_b")
+mesh = SubResource("box")
+
+[node name="Tile22" type="MeshInstance3D" parent="World/Structure" unique_id=570437788]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, -3.2, 0.005, -0.01)
+material_override = SubResource("panel_a")
+mesh = SubResource("box")
+
+[node name="Tile23" type="MeshInstance3D" parent="World/Structure" unique_id=2081529749]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, -1.605, 0.005, -0.01)
+material_override = SubResource("panel_a")
+mesh = SubResource("box")
+
+[node name="Tile24" type="MeshInstance3D" parent="World/Structure" unique_id=762140267]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, -0.01, 0.005, -0.01)
+material_override = SubResource("panel_b")
+mesh = SubResource("box")
+
+[node name="Tile25" type="MeshInstance3D" parent="World/Structure" unique_id=66606145]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, 1.585, 0.005, -0.01)
+material_override = SubResource("panel_a")
+mesh = SubResource("box")
+
+[node name="Tile26" type="MeshInstance3D" parent="World/Structure" unique_id=2141251145]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, 3.18, 0.005, -0.01)
+material_override = SubResource("panel_a")
+mesh = SubResource("box")
+
+[node name="Tile27" type="MeshInstance3D" parent="World/Structure" unique_id=191601060]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, 4.775, 0.005, -0.01)
+material_override = SubResource("panel_b")
+mesh = SubResource("box")
+
+[node name="Tile28" type="MeshInstance3D" parent="World/Structure" unique_id=1335220528]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, 6.37, 0.005, -0.01)
+material_override = SubResource("panel_a")
+mesh = SubResource("box")
+
+[node name="Tile30" type="MeshInstance3D" parent="World/Structure" unique_id=1099385244]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, -6.39, 0.005, 1.6)
+material_override = SubResource("panel_b")
+mesh = SubResource("box")
+
+[node name="Tile31" type="MeshInstance3D" parent="World/Structure" unique_id=2002536753]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, -4.795, 0.005, 1.6)
+material_override = SubResource("panel_a")
+mesh = SubResource("box")
+
+[node name="Tile32" type="MeshInstance3D" parent="World/Structure" unique_id=1362246664]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, -3.2, 0.005, 1.6)
+material_override = SubResource("panel_a")
+mesh = SubResource("box")
+
+[node name="Tile33" type="MeshInstance3D" parent="World/Structure" unique_id=1096437995]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, -1.605, 0.005, 1.6)
+material_override = SubResource("panel_b")
+mesh = SubResource("box")
+
+[node name="Tile34" type="MeshInstance3D" parent="World/Structure" unique_id=158167093]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, -0.01, 0.005, 1.6)
+material_override = SubResource("panel_a")
+mesh = SubResource("box")
+
+[node name="Tile35" type="MeshInstance3D" parent="World/Structure" unique_id=332489878]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, 1.585, 0.005, 1.6)
+material_override = SubResource("panel_a")
+mesh = SubResource("box")
+
+[node name="Tile36" type="MeshInstance3D" parent="World/Structure" unique_id=1104958823]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, 3.18, 0.005, 1.6)
+material_override = SubResource("panel_b")
+mesh = SubResource("box")
+
+[node name="Tile37" type="MeshInstance3D" parent="World/Structure" unique_id=1637520352]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, 4.775, 0.005, 1.6)
+material_override = SubResource("panel_a")
+mesh = SubResource("box")
+
+[node name="Tile38" type="MeshInstance3D" parent="World/Structure" unique_id=2087760797]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, 6.37, 0.005, 1.6)
+material_override = SubResource("panel_a")
+mesh = SubResource("box")
+
+[node name="Tile40" type="MeshInstance3D" parent="World/Structure" unique_id=1546067469]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, -6.39, 0.005, 3.21)
+material_override = SubResource("panel_a")
+mesh = SubResource("box")
+
+[node name="Tile41" type="MeshInstance3D" parent="World/Structure" unique_id=1309657815]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, -4.795, 0.005, 3.21)
+material_override = SubResource("panel_a")
+mesh = SubResource("box")
+
+[node name="Tile42" type="MeshInstance3D" parent="World/Structure" unique_id=257504709]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, -3.2, 0.005, 3.21)
+material_override = SubResource("panel_b")
+mesh = SubResource("box")
+
+[node name="Tile43" type="MeshInstance3D" parent="World/Structure" unique_id=1633029843]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, -1.605, 0.005, 3.21)
+material_override = SubResource("panel_a")
+mesh = SubResource("box")
+
+[node name="Tile44" type="MeshInstance3D" parent="World/Structure" unique_id=13880306]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, -0.01, 0.005, 3.21)
+material_override = SubResource("panel_a")
+mesh = SubResource("box")
+
+[node name="Tile45" type="MeshInstance3D" parent="World/Structure" unique_id=2100955041]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, 1.585, 0.005, 3.21)
+material_override = SubResource("panel_b")
+mesh = SubResource("box")
+
+[node name="Tile46" type="MeshInstance3D" parent="World/Structure" unique_id=735095427]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, 3.18, 0.005, 3.21)
+material_override = SubResource("panel_a")
+mesh = SubResource("box")
+
+[node name="Tile47" type="MeshInstance3D" parent="World/Structure" unique_id=2075048472]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, 4.775, 0.005, 3.21)
+material_override = SubResource("panel_a")
+mesh = SubResource("box")
+
+[node name="Tile48" type="MeshInstance3D" parent="World/Structure" unique_id=1698081685]
+transform = Transform3D(1.556, 0, 0, 0, 0.019, 0, 0, 0, 1.565, 6.37, 0.005, 3.21)
+material_override = SubResource("panel_b")
+mesh = SubResource("box")
+
+[node name="WestWall" type="StaticBody3D" parent="World/Structure" unique_id=2136933441]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.32, 0.64, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="World/Structure/WestWall" unique_id=1665622911]
+shape = SubResource("wall_x")
+
+[node name="EastWall" type="StaticBody3D" parent="World/Structure" unique_id=1475025583]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.32, 0.64, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="World/Structure/EastWall" unique_id=1364678566]
+shape = SubResource("wall_x")
+
+[node name="AftWall" type="StaticBody3D" parent="World/Structure" unique_id=1670656489]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.64, -4.24)
+
+[node name="Collision" type="CollisionShape3D" parent="World/Structure/AftWall" unique_id=1940917907]
+shape = SubResource("wall_z")
+
+[node name="ForeWall" type="StaticBody3D" parent="World/Structure" unique_id=1269092448]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.64, 4.24)
+
+[node name="Collision" type="CollisionShape3D" parent="World/Structure/ForeWall" unique_id=59185997]
+shape = SubResource("wall_z")
+
+[node name="WestRail" type="MeshInstance3D" parent="World/Structure" unique_id=557896204]
+transform = Transform3D(0.23, 0, 0, 0, 0.44, 0, 0, 0, 8.5, -7.28, 0.2, 0)
+material_override = SubResource("cabinet")
+mesh = SubResource("box")
+
+[node name="WestLight" type="MeshInstance3D" parent="World/Structure" unique_id=598061909]
+transform = Transform3D(0.085, 0, 0, 0, 0.025, 0, 0, 0, 7.6, -7.28, 0.43, 0)
+material_override = SubResource("mint")
+mesh = SubResource("box")
+
+[node name="EastRail" type="MeshInstance3D" parent="World/Structure" unique_id=2047563951]
+transform = Transform3D(0.23, 0, 0, 0, 0.44, 0, 0, 0, 8.5, 7.28, 0.2, 0)
+material_override = SubResource("cabinet")
+mesh = SubResource("box")
+
+[node name="EastLight" type="MeshInstance3D" parent="World/Structure" unique_id=1531270366]
+transform = Transform3D(0.085, 0, 0, 0, 0.025, 0, 0, 0, 7.6, 7.28, 0.43, 0)
+material_override = SubResource("mint")
+mesh = SubResource("box")
+
+[node name="ForeRail" type="MeshInstance3D" parent="World/Structure" unique_id=1747737903]
+transform = Transform3D(14.7, 0, 0, 0, 0.21, 0, 0, 0, 0.22, 0, 0.105, 4.23)
+material_override = SubResource("cabinet")
+mesh = SubResource("box")
+
+[node name="DeckPilot0" type="MeshInstance3D" parent="World/Structure" unique_id=243443059]
+transform = Transform3D(0.54, 0, 0, 0, 0.024, 0, 0, 0, 0.09, -6.4, 0.22, 4.23)
+material_override = SubResource("orange")
+mesh = SubResource("box")
+
+[node name="DeckPilot1" type="MeshInstance3D" parent="World/Structure" unique_id=403107023]
+transform = Transform3D(0.54, 0, 0, 0, 0.024, 0, 0, 0, 0.09, -4.2, 0.22, 4.23)
+material_override = SubResource("orange")
+mesh = SubResource("box")
+
+[node name="DeckPilot2" type="MeshInstance3D" parent="World/Structure" unique_id=1146868164]
+transform = Transform3D(0.54, 0, 0, 0, 0.024, 0, 0, 0, 0.09, -2.1, 0.22, 4.23)
+material_override = SubResource("orange")
+mesh = SubResource("box")
+
+[node name="DeckPilot3" type="MeshInstance3D" parent="World/Structure" unique_id=1305077776]
+transform = Transform3D(0.54, 0, 0, 0, 0.024, 0, 0, 0, 0.09, 0, 0.22, 4.23)
+material_override = SubResource("orange")
+mesh = SubResource("box")
+
+[node name="DeckPilot4" type="MeshInstance3D" parent="World/Structure" unique_id=1510795518]
+transform = Transform3D(0.54, 0, 0, 0, 0.024, 0, 0, 0, 0.09, 2.1, 0.22, 4.23)
+material_override = SubResource("orange")
+mesh = SubResource("box")
+
+[node name="DeckPilot5" type="MeshInstance3D" parent="World/Structure" unique_id=654823478]
+transform = Transform3D(0.54, 0, 0, 0, 0.024, 0, 0, 0, 0.09, 4.2, 0.22, 4.23)
+material_override = SubResource("orange")
+mesh = SubResource("box")
+
+[node name="DeckPilot6" type="MeshInstance3D" parent="World/Structure" unique_id=100099084]
+transform = Transform3D(0.54, 0, 0, 0, 0.024, 0, 0, 0, 0.09, 6.4, 0.22, 4.23)
+material_override = SubResource("orange")
+mesh = SubResource("box")
+
+[node name="AftBulkhead" type="MeshInstance3D" parent="World/Structure" unique_id=2060265573]
+transform = Transform3D(14.64, 0, 0, 0, 1.44, 0, 0, 0, 0.35, 0, 0.72, -4.18)
+material_override = SubResource("rim")
+mesh = SubResource("box")
+
+[node name="Panorama" type="MeshInstance3D" parent="World/Structure" unique_id=1810354229]
+transform = Transform3D(10.87, 0, 0, 0, 1.35, 0, 0, 0, 0.28, 0, 1.59, -4.27)
+material_override = SubResource("window")
+mesh = SubResource("box")
+
+[node name="WindowPost0" type="MeshInstance3D" parent="World/Structure" unique_id=1831029709]
+transform = Transform3D(0.13, 0, 0, 0, 1.46, 0, 0, 0, 0.24, -5.48, 1.6, -4.092)
+material_override = SubResource("cabinet")
+mesh = SubResource("box")
+
+[node name="WindowPost1" type="MeshInstance3D" parent="World/Structure" unique_id=1201280408]
+transform = Transform3D(0.13, 0, 0, 0, 1.46, 0, 0, 0, 0.24, -2.72, 1.6, -4.092)
+material_override = SubResource("cabinet")
+mesh = SubResource("box")
+
+[node name="WindowPost2" type="MeshInstance3D" parent="World/Structure" unique_id=1287447514]
+transform = Transform3D(0.13, 0, 0, 0, 1.46, 0, 0, 0, 0.24, 0, 1.6, -4.092)
+material_override = SubResource("cabinet")
+mesh = SubResource("box")
+
+[node name="WindowPost3" type="MeshInstance3D" parent="World/Structure" unique_id=1086429500]
+transform = Transform3D(0.13, 0, 0, 0, 1.46, 0, 0, 0, 0.24, 2.72, 1.6, -4.092)
+material_override = SubResource("cabinet")
+mesh = SubResource("box")
+
+[node name="WindowPost4" type="MeshInstance3D" parent="World/Structure" unique_id=902982975]
+transform = Transform3D(0.13, 0, 0, 0, 1.46, 0, 0, 0, 0.24, 5.48, 1.6, -4.092)
+material_override = SubResource("cabinet")
+mesh = SubResource("box")
+
+[node name="WindowHead" type="MeshInstance3D" parent="World/Structure" unique_id=1460127040]
+transform = Transform3D(11.1, 0, 0, 0, 0.13, 0, 0, 0, 0.24, 0, 2.31, -4.1)
+material_override = SubResource("cabinet")
+mesh = SubResource("box")
+
+[node name="WindowSill" type="MeshInstance3D" parent="World/Structure" unique_id=603659824]
+transform = Transform3D(11.1, 0, 0, 0, 0.13, 0, 0, 0, 0.28, 0, 0.98, -4.09)
+material_override = SubResource("cabinet")
+mesh = SubResource("box")
+
+[node name="SillLight" type="MeshInstance3D" parent="World/Structure" unique_id=1817417603]
+transform = Transform3D(10.93, 0, 0, 0, 0.022, 0, 0, 0, 0.02, 0, 1.06, -3.94)
+material_override = SubResource("mint")
+mesh = SubResource("box")
+
+[node name="Ground" type="MeshInstance3D" parent="World/Structure" unique_id=1701276427]
+transform = Transform3D(80, 0, 0, 0, 0.02, 0, 0, 0, 80, 0, -0.66, 0)
+material_override = SubResource("ground")
+mesh = SubResource("box")
+
+[node name="StreetBack0" parent="World/Structure" unique_id=543192274 instance=ExtResource("street")]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, -7.2, -0.3, -6.1)
+
+[node name="StreetBack1" parent="World/Structure" unique_id=1774811267 instance=ExtResource("street")]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, -2.4, -0.3, -6.1)
+
+[node name="StreetBack2" parent="World/Structure" unique_id=391550537 instance=ExtResource("street")]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 2.4, -0.3, -6.1)
+
+[node name="StreetBack3" parent="World/Structure" unique_id=956435039 instance=ExtResource("street")]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 7.2, -0.3, -6.1)
+
+[node name="StreetLeft0" parent="World/Structure" unique_id=443532964 instance=ExtResource("street")]
+transform = Transform3D(-6.9938224e-08, 0, 1.6, 0, 1.6, 0, -1.6, 0, -6.9938224e-08, -9.6, -0.3, -2.6)
+
+[node name="StreetLeft1" parent="World/Structure" unique_id=1298358459 instance=ExtResource("street")]
+transform = Transform3D(-6.9938224e-08, 0, 1.6, 0, 1.6, 0, -1.6, 0, -6.9938224e-08, -9.6, -0.3, 2)
+
+[node name="StreetRight0" parent="World/Structure" unique_id=602017787 instance=ExtResource("street")]
+transform = Transform3D(-6.9938224e-08, 0, -1.6, 0, 1.6, 0, 1.6, 0, -6.9938224e-08, 9.6, -0.3, -2.6)
+
+[node name="StreetRight1" parent="World/Structure" unique_id=923534507 instance=ExtResource("street")]
+transform = Transform3D(-6.9938224e-08, 0, -1.6, 0, 1.6, 0, 1.6, 0, -6.9938224e-08, 9.6, -0.3, 2)
+
+[node name="Moon" type="MeshInstance3D" parent="World/Structure" unique_id=2067273698]
+transform = Transform3D(0.62, 0, 0, 0, 0.62, 0, 0, 0, 0.1, 3.92, 1.66, -4.08)
+material_override = SubResource("moon")
+mesh = SubResource("sphere")
+
+[node name="Crater0" type="MeshInstance3D" parent="World/Structure" unique_id=421546149]
+transform = Transform3D(0.13, 0, 0, 0, 0.13, 0, 0, 0, 0.022, 4.03, 1.77, -4.03)
+material_override = SubResource("crater")
+mesh = SubResource("sphere")
+
+[node name="Crater1" type="MeshInstance3D" parent="World/Structure" unique_id=1923977129]
+transform = Transform3D(0.17, 0, 0, 0, 0.17, 0, 0, 0, 0.022, 3.82, 1.63, -4.03)
+material_override = SubResource("crater")
+mesh = SubResource("sphere")
+
+[node name="Crater2" type="MeshInstance3D" parent="World/Structure" unique_id=2100299633]
+transform = Transform3D(0.075, 0, 0, 0, 0.075, 0, 0, 0, 0.022, 4.08, 1.57, -4.03)
+material_override = SubResource("crater")
+mesh = SubResource("sphere")
+
+[node name="Star0" type="MeshInstance3D" parent="World/Structure" unique_id=1121622499]
+transform = Transform3D(0.022779, 0, 0, 0, 0.022779, 0, 0, 0, 0.015, 4.8387, 1.2918, -4.117)
+material_override = SubResource("moon")
+mesh = SubResource("sphere")
+
+[node name="Star1" type="MeshInstance3D" parent="World/Structure" unique_id=1242641278]
+transform = Transform3D(0.02598, 0, 0, 0, 0.02598, 0, 0, 0, 0.015, 5.2655, 1.3361, -4.117)
+material_override = SubResource("moon")
+mesh = SubResource("sphere")
+
+[node name="Star2" type="MeshInstance3D" parent="World/Structure" unique_id=1992320369]
+transform = Transform3D(0.051355, 0, 0, 0, 0.051355, 0, 0, 0, 0.015, 1.599, 1.4991, -4.117)
+material_override = SubResource("moon")
+mesh = SubResource("sphere")
+
+[node name="Star3" type="MeshInstance3D" parent="World/Structure" unique_id=420243191]
+transform = Transform3D(0.032542, 0, 0, 0, 0.032542, 0, 0, 0, 0.015, -2.8328, 2.1191, -4.117)
+material_override = SubResource("moon")
+mesh = SubResource("sphere")
+
+[node name="Star4" type="MeshInstance3D" parent="World/Structure" unique_id=109573026]
+transform = Transform3D(0.044614, 0, 0, 0, 0.044614, 0, 0, 0, 0.015, 1.0681, 2.0914, -4.117)
+material_override = SubResource("moon")
+mesh = SubResource("sphere")
+
+[node name="Star5" type="MeshInstance3D" parent="World/Structure" unique_id=1878662628]
+transform = Transform3D(0.023599, 0, 0, 0, 0.023599, 0, 0, 0, 0.015, 4.4758, 1.8652, -4.117)
+material_override = SubResource("moon")
+mesh = SubResource("sphere")
+
+[node name="Star7" type="MeshInstance3D" parent="World/Structure" unique_id=386019702]
+transform = Transform3D(0.050044, 0, 0, 0, 0.050044, 0, 0, 0, 0.015, -1.9992, 1.342, -4.117)
+material_override = SubResource("moon")
+mesh = SubResource("sphere")
+
+[node name="Star8" type="MeshInstance3D" parent="World/Structure" unique_id=1935644320]
+transform = Transform3D(0.04754, 0, 0, 0, 0.04754, 0, 0, 0, 0.015, 0.87462, 2.0974, -4.117)
+material_override = SubResource("moon")
+mesh = SubResource("sphere")
+
+[node name="Star9" type="MeshInstance3D" parent="World/Structure" unique_id=786668318]
+transform = Transform3D(0.045047, 0, 0, 0, 0.045047, 0, 0, 0, 0.015, 4.8702, 1.722, -4.117)
+material_override = SubResource("moon")
+mesh = SubResource("sphere")
+
+[node name="Star10" type="MeshInstance3D" parent="World/Structure" unique_id=1419711486]
+transform = Transform3D(0.053572, 0, 0, 0, 0.053572, 0, 0, 0, 0.015, 1.1861, 1.411, -4.117)
+material_override = SubResource("moon")
+mesh = SubResource("sphere")
+
+[node name="Star11" type="MeshInstance3D" parent="World/Structure" unique_id=1290565721]
+transform = Transform3D(0.053503, 0, 0, 0, 0.053503, 0, 0, 0, 0.015, -1.9803, 1.9389, -4.117)
+material_override = SubResource("moon")
+mesh = SubResource("sphere")
+
+[node name="Star12" type="MeshInstance3D" parent="World/Structure" unique_id=1474913787]
+transform = Transform3D(0.049232, 0, 0, 0, 0.049232, 0, 0, 0, 0.015, 1.5933, 1.2936, -4.117)
+material_override = SubResource("moon")
+mesh = SubResource("sphere")
+
+[node name="Star13" type="MeshInstance3D" parent="World/Structure" unique_id=960076102]
+transform = Transform3D(0.023621, 0, 0, 0, 0.023621, 0, 0, 0, 0.015, 1.7688, 1.3369, -4.117)
+material_override = SubResource("moon")
+mesh = SubResource("sphere")
+
+[node name="Star14" type="MeshInstance3D" parent="World/Structure" unique_id=1198170450]
+transform = Transform3D(0.052528, 0, 0, 0, 0.052528, 0, 0, 0, 0.015, 0.33598, 1.1826, -4.117)
+material_override = SubResource("moon")
+mesh = SubResource("sphere")
+
+[node name="Star15" type="MeshInstance3D" parent="World/Structure" unique_id=908394565]
+transform = Transform3D(0.035512, 0, 0, 0, 0.035512, 0, 0, 0, 0.015, 0.066313, 1.6725, -4.117)
+material_override = SubResource("moon")
+mesh = SubResource("sphere")
+
+[node name="Star16" type="MeshInstance3D" parent="World/Structure" unique_id=1426331507]
+transform = Transform3D(0.032141, 0, 0, 0, 0.032141, 0, 0, 0, 0.015, 1.7002, 2.0756, -4.117)
+material_override = SubResource("moon")
+mesh = SubResource("sphere")
+
+[node name="Star17" type="MeshInstance3D" parent="World/Structure" unique_id=758563418]
+transform = Transform3D(0.031812, 0, 0, 0, 0.031812, 0, 0, 0, 0.015, -1.3329, 1.7384, -4.117)
+material_override = SubResource("moon")
+mesh = SubResource("sphere")
+
+[node name="Star18" type="MeshInstance3D" parent="World/Structure" unique_id=1515330390]
+transform = Transform3D(0.036305, 0, 0, 0, 0.036305, 0, 0, 0, 0.015, 1.0099, 1.6986, -4.117)
+material_override = SubResource("moon")
+mesh = SubResource("sphere")
+
+[node name="Star19" type="MeshInstance3D" parent="World/Structure" unique_id=1628533621]
+transform = Transform3D(0.024908, 0, 0, 0, 0.024908, 0, 0, 0, 0.015, 1.8294, 1.6835, -4.117)
+material_override = SubResource("moon")
+mesh = SubResource("sphere")
+
+[node name="Star20" type="MeshInstance3D" parent="World/Structure" unique_id=569849536]
+transform = Transform3D(0.036248, 0, 0, 0, 0.036248, 0, 0, 0, 0.015, 5.2429, 1.5093, -4.117)
+material_override = SubResource("moon")
+mesh = SubResource("sphere")
+
+[node name="Star21" type="MeshInstance3D" parent="World/Structure" unique_id=1303376666]
+transform = Transform3D(0.053421, 0, 0, 0, 0.053421, 0, 0, 0, 0.015, -1.0264, 2.0888, -4.117)
+material_override = SubResource("moon")
+mesh = SubResource("sphere")
+
+[node name="Star22" type="MeshInstance3D" parent="World/Structure" unique_id=831003458]
+transform = Transform3D(0.025187, 0, 0, 0, 0.025187, 0, 0, 0, 0.015, 0.12665, 1.5547, -4.117)
+material_override = SubResource("moon")
+mesh = SubResource("sphere")
+
+[node name="Star24" type="MeshInstance3D" parent="World/Structure" unique_id=2128677958]
+transform = Transform3D(0.032834, 0, 0, 0, 0.032834, 0, 0, 0, 0.015, 0.49237, 1.5026, -4.117)
+material_override = SubResource("moon")
+mesh = SubResource("sphere")
+
+[node name="Star25" type="MeshInstance3D" parent="World/Structure" unique_id=875229484]
+transform = Transform3D(0.02322, 0, 0, 0, 0.02322, 0, 0, 0, 0.015, -1.5079, 1.3432, -4.117)
+material_override = SubResource("moon")
+mesh = SubResource("sphere")
+
+[node name="Star26" type="MeshInstance3D" parent="World/Structure" unique_id=1284367290]
+transform = Transform3D(0.043354, 0, 0, 0, 0.043354, 0, 0, 0, 0.015, 0.37438, 1.9539, -4.117)
+material_override = SubResource("moon")
+mesh = SubResource("sphere")
+
+[node name="Star27" type="MeshInstance3D" parent="World/Structure" unique_id=1515234719]
+transform = Transform3D(0.023719, 0, 0, 0, 0.023719, 0, 0, 0, 0.015, -3.1521, 1.8506, -4.117)
+material_override = SubResource("moon")
+mesh = SubResource("sphere")
+
+[node name="Star28" type="MeshInstance3D" parent="World/Structure" unique_id=1332567412]
+transform = Transform3D(0.052393, 0, 0, 0, 0.052393, 0, 0, 0, 0.015, -0.94252, 1.9864, -4.117)
+material_override = SubResource("moon")
+mesh = SubResource("sphere")
+
+[node name="Star29" type="MeshInstance3D" parent="World/Structure" unique_id=495169638]
+transform = Transform3D(0.038452, 0, 0, 0, 0.038452, 0, 0, 0, 0.015, -0.41632, 2.005, -4.117)
+material_override = SubResource("moon")
+mesh = SubResource("sphere")
+
+[node name="Star30" type="MeshInstance3D" parent="World/Structure" unique_id=2078770818]
+transform = Transform3D(0.054712, 0, 0, 0, 0.054712, 0, 0, 0, 0.015, 0.25297, 1.7404, -4.117)
+material_override = SubResource("moon")
+mesh = SubResource("sphere")
+
+[node name="Star31" type="MeshInstance3D" parent="World/Structure" unique_id=203520441]
+transform = Transform3D(0.045999, 0, 0, 0, 0.045999, 0, 0, 0, 0.015, 2.5732, 1.6278, -4.117)
+material_override = SubResource("moon")
+mesh = SubResource("sphere")
+
+[node name="Star32" type="MeshInstance3D" parent="World/Structure" unique_id=236641740]
+transform = Transform3D(0.047878, 0, 0, 0, 0.047878, 0, 0, 0, 0.015, 1.5129, 1.5073, -4.117)
+material_override = SubResource("moon")
+mesh = SubResource("sphere")
+
+[node name="Star33" type="MeshInstance3D" parent="World/Structure" unique_id=1926086753]
+transform = Transform3D(0.05311, 0, 0, 0, 0.05311, 0, 0, 0, 0.015, 3.377, 1.7645, -4.117)
+material_override = SubResource("moon")
+mesh = SubResource("sphere")
+
+[node name="Star34" type="MeshInstance3D" parent="World/Structure" unique_id=455868239]
+transform = Transform3D(0.042941, 0, 0, 0, 0.042941, 0, 0, 0, 0.015, -5.0879, 1.655, -4.117)
+material_override = SubResource("moon")
+mesh = SubResource("sphere")
+
+[node name="Star35" type="MeshInstance3D" parent="World/Structure" unique_id=639095305]
+transform = Transform3D(0.044839, 0, 0, 0, 0.044839, 0, 0, 0, 0.015, -1.6835, 1.3231, -4.117)
+material_override = SubResource("moon")
+mesh = SubResource("sphere")
+
+[node name="LandingMark0" type="MeshInstance3D" parent="World/Structure" unique_id=1896599177]
+transform = Transform3D(0.09492355, 0, 0.12582663, 0, 0.018, 0, -0.031456657, 0, 0.3796942, 3.18, 0.024, 2.92)
+material_override = SubResource("dark")
+mesh = SubResource("box")
+
+[node name="LandingMark1" type="MeshInstance3D" parent="World/Structure" unique_id=1890652030]
+transform = Transform3D(0.09492355, 0, 0.12582663, 0, 0.018, 0, -0.031456657, 0, 0.3796942, 3.4, 0.024, 2.92)
+material_override = SubResource("orange")
+mesh = SubResource("box")
+
+[node name="LandingMark2" type="MeshInstance3D" parent="World/Structure" unique_id=1177210794]
+transform = Transform3D(0.09492355, 0, 0.12582663, 0, 0.018, 0, -0.031456657, 0, 0.3796942, 3.62, 0.024, 2.92)
+material_override = SubResource("dark")
+mesh = SubResource("box")
+
+[node name="LandingMark3" type="MeshInstance3D" parent="World/Structure" unique_id=975303876]
+transform = Transform3D(0.09492355, 0, 0.12582663, 0, 0.018, 0, -0.031456657, 0, 0.3796942, 3.84, 0.024, 2.92)
+material_override = SubResource("orange")
+mesh = SubResource("box")
+
+[node name="LandingMark4" type="MeshInstance3D" parent="World/Structure" unique_id=1410078964]
+transform = Transform3D(0.09492355, 0, 0.12582663, 0, 0.018, 0, -0.031456657, 0, 0.3796942, 4.06, 0.024, 2.92)
+material_override = SubResource("dark")
+mesh = SubResource("box")
+
+[node name="LandingMark5" type="MeshInstance3D" parent="World/Structure" unique_id=1300241369]
+transform = Transform3D(0.09492355, 0, 0.12582663, 0, 0.018, 0, -0.031456657, 0, 0.3796942, 4.28, 0.024, 2.92)
+material_override = SubResource("orange")
+mesh = SubResource("box")
+
+[node name="LandingMark6" type="MeshInstance3D" parent="World/Structure" unique_id=36380151]
+transform = Transform3D(0.09492355, 0, 0.12582663, 0, 0.018, 0, -0.031456657, 0, 0.3796942, 4.5, 0.024, 2.92)
+material_override = SubResource("dark")
+mesh = SubResource("box")
+
+[node name="LandingMark7" type="MeshInstance3D" parent="World/Structure" unique_id=1384353439]
+transform = Transform3D(0.09492355, 0, 0.12582663, 0, 0.018, 0, -0.031456657, 0, 0.3796942, 4.72, 0.024, 2.92)
+material_override = SubResource("orange")
+mesh = SubResource("box")
+
+[node name="LandingMark8" type="MeshInstance3D" parent="World/Structure" unique_id=271619550]
+transform = Transform3D(0.09492355, 0, 0.12582663, 0, 0.018, 0, -0.031456657, 0, 0.3796942, 4.94, 0.024, 2.92)
+material_override = SubResource("dark")
+mesh = SubResource("box")
+
+[node name="LandingMark9" type="MeshInstance3D" parent="World/Structure" unique_id=1511668531]
+transform = Transform3D(0.09492355, 0, 0.12582663, 0, 0.018, 0, -0.031456657, 0, 0.3796942, 5.16, 0.024, 2.92)
+material_override = SubResource("orange")
+mesh = SubResource("box")
+
+[node name="LandingMark10" type="MeshInstance3D" parent="World/Structure" unique_id=1305574761]
+transform = Transform3D(0.09492355, 0, 0.12582663, 0, 0.018, 0, -0.031456657, 0, 0.3796942, 5.38, 0.024, 2.92)
+material_override = SubResource("dark")
+mesh = SubResource("box")
+
+[node name="LandingMark11" type="MeshInstance3D" parent="World/Structure" unique_id=2061885754]
+transform = Transform3D(0.09492355, 0, 0.12582663, 0, 0.018, 0, -0.031456657, 0, 0.3796942, 5.6, 0.024, 2.92)
+material_override = SubResource("orange")
+mesh = SubResource("box")
+
+[node name="LandingMark12" type="MeshInstance3D" parent="World/Structure" unique_id=1454267499]
+transform = Transform3D(0.09492355, 0, 0.12582663, 0, 0.018, 0, -0.031456657, 0, 0.3796942, 5.82, 0.024, 2.92)
+material_override = SubResource("dark")
+mesh = SubResource("box")
+
+[node name="LandingMark13" type="MeshInstance3D" parent="World/Structure" unique_id=2119834206]
+transform = Transform3D(0.09492355, 0, 0.12582663, 0, 0.018, 0, -0.031456657, 0, 0.3796942, 6.04, 0.024, 2.92)
+material_override = SubResource("orange")
+mesh = SubResource("box")
+
+[node name="Stations" type="Node3D" parent="World" unique_id=1223237995]
+
+[node name="FishCrate" type="StaticBody3D" parent="World/Stations" unique_id=1955424703]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, 0, 0)
+script = ExtResource("station")
+station_id = &"fish"
+crate_ingredient = &"fish"
+station_label = "RAW FISH"
+
+[node name="Collision" type="CollisionShape3D" parent="World/Stations/FishCrate" unique_id=226786405]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("station_shape")
+
+[node name="Visual" type="Node3D" parent="World/Stations/FishCrate" unique_id=1592700421]
+
+[node name="Component" parent="World/Stations/FishCrate/Visual" unique_id=410856713 instance=ExtResource("fish_crate")]
+
+[node name="Selection" type="MeshInstance3D" parent="World/Stations/FishCrate" unique_id=1902234522]
+transform = Transform3D(1.79, 0, 0, 0, 0.045, 0, 0, 0, 1.28, 0, 0.041, 0)
+visible = false
+material_override = SubResource("mint")
+mesh = SubResource("box")
+
+[node name="ItemAnchor" type="Node3D" parent="World/Stations/FishCrate" unique_id=836875359]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.976, 0)
+script = ExtResource("item")
+
+[node name="Title" type="Label3D" parent="World/Stations/FishCrate" unique_id=1321324393]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.13, 0.8)
+billboard = 1
+no_depth_test = true
+font_size = 36
+
+[node name="Status" type="Label3D" parent="World/Stations/FishCrate" unique_id=1957150721]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.72, -0.07)
+billboard = 1
+no_depth_test = true
+font_size = 42
+
+[node name="RiceCrate" type="StaticBody3D" parent="World/Stations" unique_id=1585714905]
+script = ExtResource("station")
+station_id = &"rice"
+crate_ingredient = &"rice"
+station_label = "RICE"
+
+[node name="Collision" type="CollisionShape3D" parent="World/Stations/RiceCrate" unique_id=1842519647]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("station_shape")
+
+[node name="Visual" type="Node3D" parent="World/Stations/RiceCrate" unique_id=1782964066]
+
+[node name="Component" parent="World/Stations/RiceCrate/Visual" unique_id=71897566 instance=ExtResource("rice_crate")]
+
+[node name="Selection" type="MeshInstance3D" parent="World/Stations/RiceCrate" unique_id=1931618420]
+transform = Transform3D(1.79, 0, 0, 0, 0.045, 0, 0, 0, 1.28, 0, 0.041, 0)
+visible = false
+material_override = SubResource("mint")
+mesh = SubResource("box")
+
+[node name="ItemAnchor" type="Node3D" parent="World/Stations/RiceCrate" unique_id=931509736]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.976, 0)
+script = ExtResource("item")
+
+[node name="Title" type="Label3D" parent="World/Stations/RiceCrate" unique_id=1616864471]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.13, 0.8)
+billboard = 1
+no_depth_test = true
+font_size = 36
+
+[node name="Status" type="Label3D" parent="World/Stations/RiceCrate" unique_id=1578909753]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.72, -0.07)
+billboard = 1
+no_depth_test = true
+font_size = 42
+
+[node name="NoriCrate" type="StaticBody3D" parent="World/Stations" unique_id=1210869041]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, 0, 0)
+script = ExtResource("station")
+station_id = &"nori"
+crate_ingredient = &"nori"
+station_label = "NORI"
+
+[node name="Collision" type="CollisionShape3D" parent="World/Stations/NoriCrate" unique_id=2137755843]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("station_shape")
+
+[node name="Visual" type="Node3D" parent="World/Stations/NoriCrate" unique_id=1499580620]
+
+[node name="Component" parent="World/Stations/NoriCrate/Visual" unique_id=890855751 instance=ExtResource("nori_crate")]
+
+[node name="Selection" type="MeshInstance3D" parent="World/Stations/NoriCrate" unique_id=364652707]
+transform = Transform3D(1.79, 0, 0, 0, 0.045, 0, 0, 0, 1.28, 0, 0.041, 0)
+visible = false
+material_override = SubResource("mint")
+mesh = SubResource("box")
+
+[node name="ItemAnchor" type="Node3D" parent="World/Stations/NoriCrate" unique_id=889380919]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.976, 0)
+script = ExtResource("item")
+
+[node name="Title" type="Label3D" parent="World/Stations/NoriCrate" unique_id=1799170885]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.13, 0.8)
+billboard = 1
+no_depth_test = true
+font_size = 36
+
+[node name="Status" type="Label3D" parent="World/Stations/NoriCrate" unique_id=1714435553]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.72, -0.07)
+billboard = 1
+no_depth_test = true
+font_size = 42
+
+[node name="BoardA" type="StaticBody3D" parent="World/Stations" unique_id=800518025]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.55, 0, -2.65)
+script = ExtResource("station")
+station_id = &"board_a"
+kind = 1
+station_label = "CHOP"
+
+[node name="Collision" type="CollisionShape3D" parent="World/Stations/BoardA" unique_id=57780085]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("station_shape")
+
+[node name="Visual" type="Node3D" parent="World/Stations/BoardA" unique_id=1245227186]
+
+[node name="Component" parent="World/Stations/BoardA/Visual" unique_id=1889216434 instance=ExtResource("prep_counter")]
+
+[node name="Selection" type="MeshInstance3D" parent="World/Stations/BoardA" unique_id=1221680917]
+transform = Transform3D(1.79, 0, 0, 0, 0.045, 0, 0, 0, 1.28, 0, 0.041, 0)
+visible = false
+material_override = SubResource("mint")
+mesh = SubResource("box")
+
+[node name="ItemAnchor" type="Node3D" parent="World/Stations/BoardA" unique_id=880215040]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.976, 0)
+script = ExtResource("item")
+
+[node name="Title" type="Label3D" parent="World/Stations/BoardA" unique_id=1136644464]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.13, 0.8)
+billboard = 1
+no_depth_test = true
+font_size = 36
+
+[node name="Status" type="Label3D" parent="World/Stations/BoardA" unique_id=1297158852]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.72, -0.07)
+billboard = 1
+no_depth_test = true
+font_size = 42
+
+[node name="BoardB" type="StaticBody3D" parent="World/Stations" unique_id=1986961431]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.9, 0, -2.65)
+script = ExtResource("station")
+station_id = &"board_b"
+kind = 1
+station_label = "CHOP"
+
+[node name="Collision" type="CollisionShape3D" parent="World/Stations/BoardB" unique_id=1871428490]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("station_shape")
+
+[node name="Visual" type="Node3D" parent="World/Stations/BoardB" unique_id=1330236324]
+
+[node name="Component" parent="World/Stations/BoardB/Visual" unique_id=2071807342 instance=ExtResource("prep_counter")]
+
+[node name="Selection" type="MeshInstance3D" parent="World/Stations/BoardB" unique_id=1853547507]
+transform = Transform3D(1.79, 0, 0, 0, 0.045, 0, 0, 0, 1.28, 0, 0.041, 0)
+visible = false
+material_override = SubResource("mint")
+mesh = SubResource("box")
+
+[node name="ItemAnchor" type="Node3D" parent="World/Stations/BoardB" unique_id=1799471940]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.976, 0)
+script = ExtResource("item")
+
+[node name="Title" type="Label3D" parent="World/Stations/BoardB" unique_id=427093113]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.13, 0.8)
+billboard = 1
+no_depth_test = true
+font_size = 36
+
+[node name="Status" type="Label3D" parent="World/Stations/BoardB" unique_id=1052917116]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.72, -0.07)
+billboard = 1
+no_depth_test = true
+font_size = 42
+
+[node name="BoardC" type="StaticBody3D" parent="World/Stations" unique_id=250267941]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 0, -2.65)
+script = ExtResource("station")
+station_id = &"board_c"
+kind = 1
+station_label = "CHOP"
+
+[node name="Collision" type="CollisionShape3D" parent="World/Stations/BoardC" unique_id=1539445151]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("station_shape")
+
+[node name="Visual" type="Node3D" parent="World/Stations/BoardC" unique_id=242604866]
+
+[node name="Component" parent="World/Stations/BoardC/Visual" unique_id=1341688184 instance=ExtResource("prep_counter")]
+
+[node name="Selection" type="MeshInstance3D" parent="World/Stations/BoardC" unique_id=1263530890]
+transform = Transform3D(1.79, 0, 0, 0, 0.045, 0, 0, 0, 1.28, 0, 0.041, 0)
+visible = false
+material_override = SubResource("mint")
+mesh = SubResource("box")
+
+[node name="ItemAnchor" type="Node3D" parent="World/Stations/BoardC" unique_id=1037743513]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.976, 0)
+script = ExtResource("item")
+
+[node name="Title" type="Label3D" parent="World/Stations/BoardC" unique_id=1924993780]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.13, 0.8)
+billboard = 1
+no_depth_test = true
+font_size = 36
+
+[node name="Status" type="Label3D" parent="World/Stations/BoardC" unique_id=1130538495]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.72, -0.07)
+billboard = 1
+no_depth_test = true
+font_size = 42
+
+[node name="TopPlateA" type="StaticBody3D" parent="World/Stations" unique_id=1922858679]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, -2.65)
+script = ExtResource("station")
+station_id = &"top_plate_a"
+kind = 4
+
+[node name="Collision" type="CollisionShape3D" parent="World/Stations/TopPlateA" unique_id=342219677]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("station_shape")
+
+[node name="Visual" type="Node3D" parent="World/Stations/TopPlateA" unique_id=1183442541]
+
+[node name="Component" parent="World/Stations/TopPlateA/Visual" unique_id=64383659 instance=ExtResource("transfer_counter")]
+
+[node name="Selection" type="MeshInstance3D" parent="World/Stations/TopPlateA" unique_id=1049423062]
+transform = Transform3D(1.79, 0, 0, 0, 0.045, 0, 0, 0, 1.28, 0, 0.041, 0)
+visible = false
+material_override = SubResource("mint")
+mesh = SubResource("box")
+
+[node name="ItemAnchor" type="Node3D" parent="World/Stations/TopPlateA" unique_id=1442257726]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.976, 0)
+script = ExtResource("item")
+
+[node name="Title" type="Label3D" parent="World/Stations/TopPlateA" unique_id=205059119]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.13, 0.8)
+billboard = 1
+no_depth_test = true
+font_size = 36
+
+[node name="Status" type="Label3D" parent="World/Stations/TopPlateA" unique_id=560803259]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.72, -0.07)
+billboard = 1
+no_depth_test = true
+font_size = 42
+
+[node name="Hatch" type="StaticBody3D" parent="World/Stations" unique_id=429686268]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 0, -2.65)
+script = ExtResource("station")
+station_id = &"hatch"
+kind = 3
+station_label = "SERVE"
+
+[node name="Collision" type="CollisionShape3D" parent="World/Stations/Hatch" unique_id=619344087]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("station_shape")
+
+[node name="Visual" type="Node3D" parent="World/Stations/Hatch" unique_id=896217505]
+
+[node name="Component" parent="World/Stations/Hatch/Visual" unique_id=1231340469 instance=ExtResource("serving_counter")]
+
+[node name="Selection" type="MeshInstance3D" parent="World/Stations/Hatch" unique_id=1525310397]
+transform = Transform3D(1.79, 0, 0, 0, 0.045, 0, 0, 0, 1.28, 0, 0.041, 0)
+visible = false
+material_override = SubResource("mint")
+mesh = SubResource("box")
+
+[node name="ItemAnchor" type="Node3D" parent="World/Stations/Hatch" unique_id=1745468749]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.976, 0)
+script = ExtResource("item")
+
+[node name="Title" type="Label3D" parent="World/Stations/Hatch" unique_id=576153561]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.13, 0.8)
+billboard = 1
+no_depth_test = true
+font_size = 36
+
+[node name="Status" type="Label3D" parent="World/Stations/Hatch" unique_id=244880175]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.72, -0.07)
+billboard = 1
+no_depth_test = true
+font_size = 42
+
+[node name="PlateReturn" type="StaticBody3D" parent="World/Stations" unique_id=1820626967]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 0, -2.65)
+script = ExtResource("station")
+station_id = &"plates"
+kind = 6
+station_label = "PLATES"
+
+[node name="Collision" type="CollisionShape3D" parent="World/Stations/PlateReturn" unique_id=141905592]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("station_shape")
+
+[node name="Visual" type="Node3D" parent="World/Stations/PlateReturn" unique_id=1783560349]
+
+[node name="Component" parent="World/Stations/PlateReturn/Visual" unique_id=60617108 instance=ExtResource("plate_return")]
+
+[node name="Selection" type="MeshInstance3D" parent="World/Stations/PlateReturn" unique_id=1414411840]
+transform = Transform3D(1.79, 0, 0, 0, 0.045, 0, 0, 0, 1.28, 0, 0.041, 0)
+visible = false
+material_override = SubResource("mint")
+mesh = SubResource("box")
+
+[node name="ItemAnchor" type="Node3D" parent="World/Stations/PlateReturn" unique_id=1605029467]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.976, 0)
+script = ExtResource("item")
+
+[node name="Title" type="Label3D" parent="World/Stations/PlateReturn" unique_id=482869505]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.13, 0.8)
+billboard = 1
+no_depth_test = true
+font_size = 36
+
+[node name="Status" type="Label3D" parent="World/Stations/PlateReturn" unique_id=732083145]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.72, -0.07)
+billboard = 1
+no_depth_test = true
+font_size = 42
+
+[node name="TopPlateB" type="StaticBody3D" parent="World/Stations" unique_id=1143485971]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.35, 0, -2.65)
+script = ExtResource("station")
+station_id = &"top_plate_b"
+kind = 4
+
+[node name="Collision" type="CollisionShape3D" parent="World/Stations/TopPlateB" unique_id=2127543538]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("station_shape")
+
+[node name="Visual" type="Node3D" parent="World/Stations/TopPlateB" unique_id=595033717]
+
+[node name="Component" parent="World/Stations/TopPlateB/Visual" unique_id=823967373 instance=ExtResource("transfer_counter")]
+
+[node name="Selection" type="MeshInstance3D" parent="World/Stations/TopPlateB" unique_id=113896836]
+transform = Transform3D(1.79, 0, 0, 0, 0.045, 0, 0, 0, 1.28, 0, 0.041, 0)
+visible = false
+material_override = SubResource("mint")
+mesh = SubResource("box")
+
+[node name="ItemAnchor" type="Node3D" parent="World/Stations/TopPlateB" unique_id=527755720]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.976, 0)
+script = ExtResource("item")
+
+[node name="Title" type="Label3D" parent="World/Stations/TopPlateB" unique_id=619807566]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.13, 0.8)
+billboard = 1
+no_depth_test = true
+font_size = 36
+
+[node name="Status" type="Label3D" parent="World/Stations/TopPlateB" unique_id=937990391]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.72, -0.07)
+billboard = 1
+no_depth_test = true
+font_size = 42
+
+[node name="PotStove" type="StaticBody3D" parent="World/Stations" unique_id=1691987949]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.55, 0, 2.65)
+script = ExtResource("station")
+station_id = &"stove"
+kind = 2
+station_label = "BOIL"
+
+[node name="Collision" type="CollisionShape3D" parent="World/Stations/PotStove" unique_id=2033242238]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("station_shape")
+
+[node name="Visual" type="Node3D" parent="World/Stations/PotStove" unique_id=1039564710]
+
+[node name="Component" parent="World/Stations/PotStove/Visual" unique_id=648704119 instance=ExtResource("pot_stove")]
+
+[node name="Selection" type="MeshInstance3D" parent="World/Stations/PotStove" unique_id=345071294]
+transform = Transform3D(1.79, 0, 0, 0, 0.045, 0, 0, 0, 1.28, 0, 0.041, 0)
+visible = false
+material_override = SubResource("mint")
+mesh = SubResource("box")
+
+[node name="ItemAnchor" type="Node3D" parent="World/Stations/PotStove" unique_id=246257635]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.976, 0)
+script = ExtResource("item")
+
+[node name="Title" type="Label3D" parent="World/Stations/PotStove" unique_id=189131511]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.13, 0.8)
+billboard = 1
+no_depth_test = true
+font_size = 36
+
+[node name="Status" type="Label3D" parent="World/Stations/PotStove" unique_id=593479484]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.72, -0.07)
+billboard = 1
+no_depth_test = true
+font_size = 42
+
+[node name="BottomPlateA" type="StaticBody3D" parent="World/Stations" unique_id=2036920968]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.55, 0, 2.65)
+script = ExtResource("station")
+station_id = &"bottom_plate_a"
+kind = 4
+
+[node name="Collision" type="CollisionShape3D" parent="World/Stations/BottomPlateA" unique_id=1965702671]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("station_shape")
+
+[node name="Visual" type="Node3D" parent="World/Stations/BottomPlateA" unique_id=1531763819]
+
+[node name="Component" parent="World/Stations/BottomPlateA/Visual" unique_id=1315709389 instance=ExtResource("transfer_counter")]
+
+[node name="Selection" type="MeshInstance3D" parent="World/Stations/BottomPlateA" unique_id=806629057]
+transform = Transform3D(1.79, 0, 0, 0, 0.045, 0, 0, 0, 1.28, 0, 0.041, 0)
+visible = false
+material_override = SubResource("mint")
+mesh = SubResource("box")
+
+[node name="ItemAnchor" type="Node3D" parent="World/Stations/BottomPlateA" unique_id=239333090]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.976, 0)
+script = ExtResource("item")
+
+[node name="Title" type="Label3D" parent="World/Stations/BottomPlateA" unique_id=1182344112]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.13, 0.8)
+billboard = 1
+no_depth_test = true
+font_size = 36
+
+[node name="Status" type="Label3D" parent="World/Stations/BottomPlateA" unique_id=1222383140]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.72, -0.07)
+billboard = 1
+no_depth_test = true
+font_size = 42
+
+[node name="Bin" type="StaticBody3D" parent="World/Stations" unique_id=925300798]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.65)
+script = ExtResource("station")
+station_id = &"bin"
+kind = 5
+station_label = "BIN"
+
+[node name="Collision" type="CollisionShape3D" parent="World/Stations/Bin" unique_id=364411529]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("station_shape")
+
+[node name="Visual" type="Node3D" parent="World/Stations/Bin" unique_id=1183235389]
+
+[node name="Component" parent="World/Stations/Bin/Visual" unique_id=1503595391 instance=ExtResource("trash_bin")]
+
+[node name="Selection" type="MeshInstance3D" parent="World/Stations/Bin" unique_id=662639527]
+transform = Transform3D(1.79, 0, 0, 0, 0.045, 0, 0, 0, 1.28, 0, 0.041, 0)
+visible = false
+material_override = SubResource("mint")
+mesh = SubResource("box")
+
+[node name="ItemAnchor" type="Node3D" parent="World/Stations/Bin" unique_id=396118106]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.976, 0)
+script = ExtResource("item")
+
+[node name="Title" type="Label3D" parent="World/Stations/Bin" unique_id=115212891]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.13, 0.8)
+billboard = 1
+no_depth_test = true
+font_size = 36
+
+[node name="Status" type="Label3D" parent="World/Stations/Bin" unique_id=1173432442]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.72, -0.07)
+billboard = 1
+no_depth_test = true
+font_size = 42
+
+[node name="BottomPlateB" type="StaticBody3D" parent="World/Stations" unique_id=503598635]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, 0, 2.65)
+script = ExtResource("station")
+station_id = &"bottom_plate_b"
+kind = 4
+
+[node name="Collision" type="CollisionShape3D" parent="World/Stations/BottomPlateB" unique_id=74756325]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("station_shape")
+
+[node name="Visual" type="Node3D" parent="World/Stations/BottomPlateB" unique_id=1253446437]
+
+[node name="Component" parent="World/Stations/BottomPlateB/Visual" unique_id=17150330 instance=ExtResource("transfer_counter")]
+
+[node name="Selection" type="MeshInstance3D" parent="World/Stations/BottomPlateB" unique_id=898554064]
+transform = Transform3D(1.79, 0, 0, 0, 0.045, 0, 0, 0, 1.28, 0, 0.041, 0)
+visible = false
+material_override = SubResource("mint")
+mesh = SubResource("box")
+
+[node name="ItemAnchor" type="Node3D" parent="World/Stations/BottomPlateB" unique_id=1646833364]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.976, 0)
+script = ExtResource("item")
+
+[node name="Title" type="Label3D" parent="World/Stations/BottomPlateB" unique_id=64392530]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.13, 0.8)
+billboard = 1
+no_depth_test = true
+font_size = 36
+
+[node name="Status" type="Label3D" parent="World/Stations/BottomPlateB" unique_id=1010306171]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.72, -0.07)
+billboard = 1
+no_depth_test = true
+font_size = 42
+
+[node name="Spawn3" type="Marker3D" parent="World" unique_id=1217077651]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 0.025, 1.4)
+
+[node name="Spawn4" type="Marker3D" parent="World" unique_id=1739960869]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 0.025, 1.4)
+
+[node name="Cook" parent="World" unique_id=1772739518 instance=ExtResource("cook_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 0.025, -1.4)
+
+[node name="Cook2" parent="World" unique_id=885792039 instance=ExtResource("cook_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 0.025, -1.4)
+cook_number = 2

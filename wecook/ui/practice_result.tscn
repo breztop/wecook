@@ -22,54 +22,69 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 0
-color = Color(0.031373, 0.058824, 0.10588, 0.50196)
+color = Color(0.031373, 0.054902, 0.101961, 0.639216)
 
 [node name="Dialog" type="Panel" parent="."]
-offset_left = 172.0
-offset_top = 177.0
-offset_right = 822.0
-offset_bottom = 523.0
+offset_left = 292.0
+offset_top = 150.0
+offset_right = 988.0
+offset_bottom = 570.0
 mouse_filter = 2
 theme_type_variation = &"DialogPanel"
 
 [node name="Heading" type="Label" parent="Dialog"]
 unique_name_in_owner = true
-offset_left = 26.0
-offset_top = 20.0
+offset_left = 32.0
+offset_top = 30.0
+offset_right = 620.0
+offset_bottom = 70.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.9451, 0.95294, 1, 1)
-theme_override_font_sizes/font_size = 31
+theme_override_colors/font_color = Color(0.556863, 0.945098, 0.847059, 1)
+theme_override_font_sizes/font_size = 30
 text = "Practice complete"
 
-[node name="Details" type="Label" parent="Dialog"]
+[node name="Note" type="Label" parent="Dialog"]
 unique_name_in_owner = true
-offset_left = 27.0
-offset_top = 72.0
-offset_right = 623.0
-offset_bottom = 102.0
+offset_left = 32.0
+offset_top = 82.0
+offset_right = 664.0
+offset_bottom = 150.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.68235, 0.73333, 0.83922, 1)
-theme_override_font_sizes/font_size = 17
-text = "You filled a ticket and washed the plate.\n\nThe real shift adds expiring tickets and a two-roast recipe."
+theme_override_colors/font_color = Color(0.811765, 0.847059, 0.917647, 1)
+theme_override_font_sizes/font_size = 15
+text = "Practice is untimed. A scored shift adds expiring tickets, star targets and the two-roast duo."
 autowrap_mode = 2
+
+[node name="Stats" type="GridContainer" parent="Dialog"]
+unique_name_in_owner = true
+offset_left = 32.0
+offset_top = 168.0
+offset_right = 664.0
+offset_bottom = 300.0
+mouse_filter = 2
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 2
+columns = 2
 
 [node name="Primary" type="Button" parent="Dialog"]
 unique_name_in_owner = true
-offset_left = 26.0
-offset_top = 274.0
-offset_right = 212.0
-offset_bottom = 322.0
+offset_left = 32.0
+offset_top = 344.0
+offset_right = 232.0
+offset_bottom = 390.0
 focus_mode = 0
+theme_type_variation = &"ActionPrimary"
 text = "Start solo shift"
 
 [node name="Secondary" type="Button" parent="Dialog"]
 unique_name_in_owner = true
-offset_left = 224.0
-offset_top = 274.0
-offset_right = 410.0
-offset_bottom = 322.0
+offset_left = 244.0
+offset_top = 344.0
+offset_right = 424.0
+offset_bottom = 390.0
 focus_mode = 0
-text = "Back to home"
+theme_type_variation = &"ActionSecondary"
+text = "Back to levels"
 
 [connection signal="pressed" from="Dialog/Primary" to="." method="_start"]
 

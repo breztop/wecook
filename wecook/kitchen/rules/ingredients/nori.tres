@@ -1,0 +1,21 @@
+[gd_resource type="Resource" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://kitchen/rules/kitchen_ingredient.gd" id="script"]
+[ext_resource type="PackedScene" path="res://assets/ingredients/sheet/F_SHEET_NORI_SEAWEED_RAW.glb" id="raw"]
+[ext_resource type="PackedScene" path="res://assets/ingredients/sheet/F_SHEET_NORI_SEAWEED_CUT.glb" id="cut"]
+[ext_resource type="PackedScene" path="res://assets/ingredients/sheet/F_SHEET_NORI_SEAWEED_COOK.glb" id="cook"]
+[ext_resource type="PackedScene" path="res://assets/ingredients/sheet/F_SHEET_NORI_SEAWEED_BURN.glb" id="burn"]
+
+[resource]
+script = ExtResource("script")
+id = &"nori"
+title = "Nori"
+plate_form = 0
+can_chop = false
+can_cook = false
+cook_form = 0
+cook_verb = "Boil"
+raw_model = ExtResource("raw")
+cut_model = ExtResource("cut")
+cook_model = ExtResource("cook")
+burn_model = ExtResource("burn")

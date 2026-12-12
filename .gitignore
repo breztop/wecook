@@ -4,6 +4,7 @@
 
 # 从 NetLink 子模块同步生成的插件
 /wecook/addons/netlink/
+/wecook/addons/webrtc_native/
 
 # 本地构建、备份与临时文件
 /build/

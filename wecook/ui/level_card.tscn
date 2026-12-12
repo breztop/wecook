@@ -1,0 +1,102 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/level_card.gd" id="card"]
+
+[node name="LevelCard" type="Panel"]
+custom_minimum_size = Vector2(0, 152)
+size_flags_horizontal = 3
+script = ExtResource("card")
+
+[node name="Accent" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+offset_left = 1.0
+offset_top = 9.0
+offset_right = 7.0
+offset_bottom = 143.0
+mouse_filter = 2
+color = Color(0.55686, 0.9451, 0.84706, 1)
+
+[node name="Header" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 26.0
+offset_top = 14.0
+offset_right = -160.0
+offset_bottom = 56.0
+focus_mode = 0
+toggle_mode = true
+text = "Shift"
+alignment = 0
+
+[node name="Goal" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 26.0
+offset_top = 64.0
+offset_right = -160.0
+offset_bottom = 90.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.55686, 0.9451, 0.84706, 1)
+theme_override_font_sizes/font_size = 15
+text = "Serve 3 dishes  ·  340 pts to clear  ·  165s shift"
+
+[node name="Record" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 26.0
+offset_top = 98.0
+offset_right = -160.0
+offset_bottom = 142.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.68235, 0.73333, 0.83922, 1)
+theme_override_font_sizes/font_size = 14
+text = "Solo best  0 pts ☆☆☆     Co-op best  0 pts ☆☆☆"
+autowrap_mode = 2
+
+[node name="Solo" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -144.0
+offset_top = 14.0
+offset_right = -20.0
+offset_bottom = 50.0
+focus_mode = 0
+text = "Solo"
+
+[node name="CoOp" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -144.0
+offset_top = 58.0
+offset_right = -20.0
+offset_bottom = 94.0
+focus_mode = 0
+text = "Co-op"
+
+[node name="Practice" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -144.0
+offset_top = 102.0
+offset_right = -20.0
+offset_bottom = 138.0
+focus_mode = 0
+text = "Practice"
+
+[connection signal="pressed" from="Header" to="." method="_pick"]
+
+[connection signal="pressed" from="Solo" to="." method="_start" binds=[false]]
+
+[connection signal="pressed" from="CoOp" to="." method="_start" binds=[true]]
+
+[connection signal="pressed" from="Practice" to="." method="_start_practice"]

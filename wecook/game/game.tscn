@@ -1,9 +1,13 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://game/game.gd" id="game"]
+[ext_resource type="Script" path="res://game/level_definition.gd" id="definition"]
+[ext_resource type="Resource" path="res://levels/level_01/definition.tres" id="level_01"]
+[ext_resource type="Resource" path="res://levels/level_02/definition.tres" id="level_02"]
 
 [node name="Game" type="Node"]
 process_physics_priority = -10
 script = ExtResource("game")
+level_definitions = Array[ExtResource("definition")]([ExtResource("level_01"), ExtResource("level_02")])
 
 [node name="Interface" type="CanvasLayer" parent="."]

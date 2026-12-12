@@ -1,0 +1,51 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" uid="uid://q4wdbi3wybul" path="res://assets/furniture/furnishings/FU_COUNTER.glb" id="1_counter"]
+[ext_resource type="PackedScene" uid="uid://b0l2xamuevuvo" path="res://assets/equipment/appliances/K_SINK.glb" id="2_sink"]
+[ext_resource type="Script" path="res://levels/components/component_tag.gd" id="tag"]
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.662745, 0.360784, 0.235294, 1)
+roughness = 0.7
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="steel"]
+albedo_color = Color(0.760784, 0.772549, 0.796078, 1)
+roughness = 0.35
+metallic = 0.55
+
+[sub_resource type="StandardMaterial3D" id="water"]
+albedo_color = Color(0.396078, 0.741176, 0.92549, 1)
+roughness = 0.12
+metallic = 0
+
+[node name="SinkCounter" type="Node3D"]
+
+[node name="Plinth" parent="." instance=ExtResource("1_counter")]
+position = Vector3(0, 0, 0)
+scale = Vector3(2.9464286, 0.3333333, 2.0535714)
+
+[node name="Sink" parent="." instance=ExtResource("2_sink")]
+position = Vector3(0, 0.12, 0)
+scale = Vector3(2.6041667, 1.6483212, 2.0192308)
+
+[node name="Surface" type="Marker3D" parent="."]
+position = Vector3(0, 0.976, 0)
+
+[node name="FU_COUNTER_body" parent="Plinth/FU_COUNTER" index="0"]
+surface_material_override/0 = SubResource("wood")
+surface_material_override/1 = SubResource("wood")
+
+[node name="K_SINK_body" parent="Sink/K_SINK" index="0"]
+surface_material_override/0 = SubResource("steel")
+surface_material_override/1 = SubResource("water")
+
+
+[node name="Tag" type="Label3D" parent="."]
+position = Vector3(0, 1.90, 0)
+pixel_size = 0.006
+billboard = 1
+no_depth_test = true
+font_size = 40
+outline_size = 12
+script = ExtResource("tag")

@@ -1,0 +1,59 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="PackedScene" uid="uid://q4wdbi3wybul" path="res://assets/furniture/furnishings/FU_COUNTER.glb" id="1_counter"]
+[ext_resource type="PackedScene" uid="uid://1sdrh5dh2mm8" path="res://assets/equipment/utensils/K_CUTTING_BOARD.glb" id="2_board"]
+[ext_resource type="PackedScene" uid="uid://dupbad3jnrljy" path="res://assets/equipment/utensils/K_KNIFE.glb" id="3_knife"]
+[ext_resource type="Script" path="res://levels/components/component_tag.gd" id="tag"]
+
+[sub_resource type="StandardMaterial3D" id="board_wood"]
+albedo_color = Color(0.407843, 0.278431, 0.203922, 1)
+roughness = 0.72
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="top"]
+albedo_color = Color(0.823529, 0.196078, 0.160784, 1)
+roughness = 0.45
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.662745, 0.360784, 0.235294, 1)
+roughness = 0.7
+metallic = 0
+
+[node name="PrepCounter" type="Node3D"]
+
+[node name="Counter" parent="." instance=ExtResource("1_counter")]
+position = Vector3(0, 0, 0)
+scale = Vector3(2.9464286, 2.5194444, 2.0535714)
+
+[node name="Board" parent="." instance=ExtResource("2_board")]
+position = Vector3(0, 0.907, 0)
+scale = Vector3(2.12, 2.3793, 1.8611)
+
+[node name="Knife" parent="." instance=ExtResource("3_knife")]
+position = Vector3(0, 0.976, -0.14)
+rotation = Vector3(0, -0.3, 0)
+scale = Vector3(2.52, 2.52, 2.52)
+
+[node name="Surface" type="Marker3D" parent="."]
+position = Vector3(0, 0.976, 0)
+
+[node name="K_CUTTING_BOARD_body" parent="Board/K_CUTTING_BOARD" index="0"]
+material_override = SubResource("board_wood")
+
+[node name="K_CUTTING_BOARD_knife" parent="Board/K_CUTTING_BOARD" index="2"]
+visible = false
+
+[node name="FU_COUNTER_body" parent="Counter/FU_COUNTER" index="0"]
+surface_material_override/0 = SubResource("top")
+surface_material_override/1 = SubResource("wood")
+
+
+[node name="Tag" type="Label3D" parent="."]
+position = Vector3(0, 1.90, 0)
+pixel_size = 0.006
+billboard = 1
+no_depth_test = true
+font_size = 40
+outline_size = 12
+script = ExtResource("tag")

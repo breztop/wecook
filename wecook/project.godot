@@ -1,26 +1,48 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
 config_version=5
 
 [application]
-config/name="Moon Dock Kitchen"
+
+config/name="wecook"
+config/description="wecook — 作者：微风中的快乐"
+config/version="1.0.0"
 run/main_scene="res://game/game.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
-boot_splash/bg_color=Color(0.042, 0.062, 0.11, 1)
+boot_splash/bg_color=Color(0.996078, 0.945098, 0.862745, 1)
+boot_splash/show_image=false
 
 [autoload]
+
 NLNetwork="*res://addons/netlink/nodes/nl_network.gd"
 
 [display]
+
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/size/window_width_override=1280
 window/size/window_height_override=720
 window/stretch/mode="canvas_items"
-window/stretch/aspect="keep"
 
 [editor_plugins]
+
 enabled=PackedStringArray("res://addons/netlink/plugin.cfg")
 
 [rendering]
+
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 anti_aliasing/quality/msaa_3d=1
+
+[wecook]
+
+online/signal_url=""
+author="微风中的快乐"
+game_title="wecook"
+debug/component_labels=false

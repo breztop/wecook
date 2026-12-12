@@ -1,0 +1,46 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" uid="uid://d3tesjwynn0my" path="res://assets/equipment/appliances/K_SERVING_COUNTER.glb" id="1_serving"]
+[ext_resource type="Script" path="res://levels/components/component_tag.gd" id="tag"]
+
+[sub_resource type="StandardMaterial3D" id="top"]
+albedo_color = Color(0.823529, 0.196078, 0.160784, 1)
+roughness = 0.45
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.662745, 0.360784, 0.235294, 1)
+roughness = 0.7
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="tray"]
+albedo_color = Color(0.941176, 0.862745, 0.721569, 1)
+roughness = 0.6
+metallic = 0
+
+[node name="ServingCounter" type="Node3D"]
+
+[node name="Serving" parent="." instance=ExtResource("1_serving")]
+rotation = Vector3(0, 3.1415927, 0)
+scale = Vector3(1.7553191, 2.4646465, 1.7829457)
+
+[node name="Surface" type="Marker3D" parent="."]
+position = Vector3(0, 0.976, 0)
+
+[node name="TrayZone" type="Marker3D" parent="."]
+position = Vector3(0, 0.966, 0)
+
+[node name="K_SERVING_COUNTER_body" parent="Serving/K_SERVING_COUNTER" index="0"]
+surface_material_override/0 = SubResource("wood")
+surface_material_override/1 = SubResource("top")
+surface_material_override/2 = SubResource("tray")
+
+
+[node name="Tag" type="Label3D" parent="."]
+position = Vector3(0, 1.90, 0)
+pixel_size = 0.006
+billboard = 1
+no_depth_test = true
+font_size = 40
+outline_size = 12
+script = ExtResource("tag")

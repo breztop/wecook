@@ -1,33 +1,30 @@
-[gd_resource type="Resource" load_steps=6 format=3]
+[gd_resource type="Resource" format=3 uid="uid://d4boelt51l27x"]
 
-[ext_resource type="Script" path="res://kitchen/rules/kitchen_level.gd" id="rules"]
-[ext_resource type="Script" path="res://kitchen/rules/kitchen_recipe.gd" id="recipe"]
+[ext_resource type="PackedScene" uid="uid://drom2563em57s" path="res://assets/dishes/sushi/D_SUSHI_FISH_SUSHI.glb" id="dish_sushi"]
+[ext_resource type="Resource" path="res://kitchen/rules/ingredients/fish.tres" id="fish"]
+[ext_resource type="Script" uid="uid://dwygoq31phssq" path="res://kitchen/rules/kitchen_ingredient.gd" id="ingredient"]
+[ext_resource type="Resource" path="res://kitchen/rules/ingredients/nori.tres" id="nori"]
+[ext_resource type="Script" uid="uid://bojo0af03sotj" path="res://kitchen/rules/kitchen_recipe.gd" id="recipe"]
+[ext_resource type="Resource" path="res://kitchen/rules/ingredients/rice.tres" id="rice"]
+[ext_resource type="Script" uid="uid://b1v4ae5hhte83" path="res://kitchen/rules/kitchen_level.gd" id="rules"]
 
-[sub_resource type="Resource" id="pepper"]
+[sub_resource type="Resource" id="fish_sushi"]
 script = ExtResource("recipe")
-title = "Pepper roast"
-ingredients = "1 roasted pepper"
-components = 1
-points = 100
-
-[sub_resource type="Resource" id="mushroom"]
-script = ExtResource("recipe")
-title = "Mooncap roast"
-ingredients = "1 roasted mooncap"
-components = 2
-points = 100
-
-[sub_resource type="Resource" id="duo"]
-script = ExtResource("recipe")
-title = "Dockside duo"
-ingredients = "Pepper + mooncap on one plate"
-components = 3
-points = 140
+title = "Fish sushi"
+components = Array[StringName]([&"fish", &"rice", &"nori"])
+points = 120
+dish_model = ExtResource("dish_sushi")
 
 [resource]
 script = ExtResource("rules")
-duration = 150.0
-ticket_lifetime = 44.0
-star_scores = Vector3i(340, 560, 740)
-recipes = Array[ExtResource("recipe")]([SubResource("pepper"), SubResource("mushroom"), SubResource("duo")])
-order_schedule = Array[Vector2i]([Vector2i(0, 0), Vector2i(18, 1), Vector2i(38, 2), Vector2i(62, 0), Vector2i(83, 2), Vector2i(104, 1)])
+ingredients = Array[ExtResource("ingredient")]([ExtResource("fish"), ExtResource("rice"), ExtResource("nori")])
+recipes = Array[ExtResource("recipe")]([SubResource("fish_sushi")])
+ticket_lifetime = 66.0
+chop_time = 1.1
+cook_time = 5.0
+burn_grace = 18.0
+plate_slots = Array[StringName]([&"top_plate_a", &"top_plate_b", &"bottom_plate_a", &"bottom_plate_b"])
+plate_return_time = 5.0
+star_scores = Vector3i(300, 520, 720)
+start_on_first_serve = true
+order_schedule = Array[Vector2i]([Vector2i(0, 0), Vector2i(20, 0), Vector2i(40, 0), Vector2i(62, 0), Vector2i(84, 0), Vector2i(106, 0), Vector2i(128, 0)])

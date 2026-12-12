@@ -1,57 +1,114 @@
 extends RefCounted
 
+## Context hints for the cook. Reads the level's own ingredient and recipe
+## resources, so a hint never names an ingredient the current level does not
+## stock. Practice walks the player through the recipe step by step; a scored
+## shift only points at the next thing worth doing.
+
 const State := preload("res://kitchen/rules/kitchen_state.gd")
+const Ingredient := preload("res://kitchen/rules/kitchen_ingredient.gd")
 
 
 func guidance(state: State, actor_id: int) -> String:
-	if state.served > 0 and state.practice:
-		return "7/7  Hold Use at the sink with empty hands to wash the plate."
-	if not state.practice:
-		return _shift_tip(state, actor_id)
+	if state.practice:
+		return _practice_tip(state, actor_id)
+	return _shift_tip(state, actor_id)
 
+
+func _practice_tip(state: State, actor_id: int) -> String:
 	var held := state.held_item(actor_id)
-	if held == State.Item.PLATED_PEPPER:
-		return "6/7  Deliver the plated pepper at the courier hatch."
-	if held == State.Item.BURNT:
-		return "Discard the burnt food at the waste chute, then try another ingredient."
-	if held == State.Item.CUT_PEPPER:
-		return "3/7  Put the chopped pepper on either stove."
-	if held == State.Item.PEPPER:
-		return "2/7  Put the pepper on the prep board and keep holding Use."
-	for slot in state.slots.values():
-		if slot.kind == State.Kind.STOVE and slot.item in [State.Item.CUT_PEPPER, State.Item.ROAST_PEPPER]:
-			if held == State.Item.PLATE:
-				return "5/7  When the stove says READY, use it again to plate the roast."
-			return "4/7  Take a clean plate from the rack while the pepper roasts."
-	for slot in state.slots.values():
-		if slot.kind == State.Kind.PREP and slot.item == State.Item.CUT_PEPPER:
-			return "2/7  Release Use, then press again to pick up the chopped pepper."
-		if slot.kind == State.Kind.PREP and slot.item == State.Item.PEPPER:
-			return "2/7  Hold Use with empty hands until the pepper is chopped."
-		if slot.kind == State.Kind.COUNTER and slot.item == State.Item.PLATED_PEPPER:
-			return "6/7  Pick up the pepper plate from the bench and deliver it at the hatch."
-	if held == State.Item.PLATE:
-		return "1/7  Set your plate on the bench or return it to the rack, then grab a pepper."
-	if held != State.Item.EMPTY:
-		return "1/7  Set down or discard the other ingredient before taking a red pepper."
-	return "1/7  Press Use at the red pepper crate."
+	if state.served > 0:
+		if state.rules.plate_return_time > 0.0:
+			return "Practice order served. The plate comes back clean on its own."
+		return "Practice order served. Hold Use at the sink with empty hands to wash the plate."
+	if state.is_plated(held) and state.matching_order(held) >= 0:
+		return _step(state, "Deliver the dish at the serving hatch.")
+	var order := state.orders[0] if not state.orders.is_empty() else null
+	if order == null:
+		return _step(state, "Waiting for the first ticket.")
+
+	if held == State.PLATE:
+		var missing := _missing_part(state, order, 0)
+		if missing != "":
+			return _step(state, "Set the plate on a bench, then bring %s." % missing)
+		return _step(state, "Add the last ingredient to the plate.")
+	if State.is_single(held):
+		var found := state.ingredient(held)
+		if found != null and not _ready_for_plate(found, State.single_form(held)):
+			return _step(state, _prepare_hint(found))
+		return _step(state, "Carry it to a plate.")
+
+	var slot_hint := _slot_hint(state, order)
+	if slot_hint != "":
+		return _step(state, slot_hint)
+	return _step(state, "Take %s from its crate." % _first_component_title(state, order))
 
 
 func _shift_tip(state: State, actor_id: int) -> String:
 	var held := state.held_item(actor_id)
 	if state.matching_order(held) >= 0:
-		return "Your dish matches a ticket. Take it to the courier hatch."
-	if state.clean_plates == 0 and state.dirty_plates > 0 and held == State.Item.EMPTY:
-		return "Plate rack empty? Hold Use at the wash sink with empty hands."
-	for order in state.orders:
-		if order.recipe.components == (State.Recipe.PEPPER | State.Recipe.MUSHROOM):
-			return "Dockside duo: add one roast to the plate, then use that plate on the other roast."
-	if held in State.RAW:
-		return "Put the ingredient on the prep board and keep holding Use."
-	if held in State.CHOPPED:
-		return "Put the chopped ingredient on either stove."
-	if held == State.Item.PLATE:
-		return "Use a stove with a ready roast to plate it."
-	if held == State.Item.BURNT:
-		return "Discard burnt food at the waste chute."
+		return "Your dish matches a ticket. Take it to the serving hatch."
+	if state.clean_plates == 0 and state.dirty_plates > 0 and held == State.EMPTY:
+		if state.rules.plate_return_time > 0.0:
+			return "No clean plates yet. A served plate comes back by itself."
+		return "No clean plates. Hold Use at the sink with empty hands to wash one."
+	if not state.orders.is_empty():
+		var order := state.orders[0]
+		if order.recipe.components.size() > 1:
+			return "%s needs %s on one plate." % [order.recipe.title, state.rules.recipe_line(order.recipe)]
+	if State.is_single(held):
+		var found := state.ingredient(held)
+		if found != null and not _ready_for_plate(found, State.single_form(held)):
+			return _prepare_hint(found)
+	if State.is_plate(held):
+		return "Carry the plate to a bench or straight to a ready ingredient."
 	return "Check the tickets. Consecutive deliveries earn a streak bonus."
+
+
+## Names the next ingredient a ticket still needs, or "" when the plate is done.
+func _missing_part(state: State, order: State.Ticket, mask: int) -> String:
+	for id in order.recipe.components:
+		var index := state.rules.ingredient_index(id)
+		if index < 0 or mask & (1 << index):
+			continue
+		var ingredient := state.rules.ingredients[index]
+		return "the %s" % ingredient.label(ingredient.plate_form).to_lower()
+	return ""
+
+
+func _ready_for_plate(ingredient: Ingredient, form: int) -> bool:
+	return form == ingredient.plate_form
+
+
+func _prepare_hint(ingredient: Ingredient) -> String:
+	if ingredient.can_chop and ingredient.plate_form == Ingredient.CUT:
+		return "Put the %s on a chopping board and keep holding Use." % ingredient.title.to_lower()
+	if ingredient.can_cook and ingredient.plate_form == Ingredient.COOKED:
+		return "Put the %s on a stove and wait for it to cook." % ingredient.title.to_lower()
+	return "Bring the %s to a plate." % ingredient.title.to_lower()
+
+
+## Looks for a station that already holds something the ticket still needs.
+func _slot_hint(state: State, order: State.Ticket) -> String:
+	for slot in state.slots.values():
+		if not State.is_single(slot.item):
+			continue
+		var ingredient := state.ingredient(slot.item)
+		if ingredient == null or not _ready_for_plate(ingredient, State.single_form(slot.item)):
+			continue
+		if order.recipe.components.has(ingredient.id):
+			return "The %s is ready. Bring a plate and use the station to plate it." % ingredient.title.to_lower()
+	return ""
+
+
+func _first_component_title(state: State, order: State.Ticket) -> String:
+	for id in order.recipe.components:
+		var index := state.rules.ingredient_index(id)
+		if index >= 0:
+			return state.rules.ingredients[index].title.to_lower()
+	return "an ingredient"
+
+
+## Practice keeps a running step counter so the walkthrough reads as a list.
+func _step(state: State, text: String) -> String:
+	return "%d  %s" % [mini(state.served * 3 + 1, 9), text]

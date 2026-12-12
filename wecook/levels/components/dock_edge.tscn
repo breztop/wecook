@@ -1,0 +1,44 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" uid="uid://bgtryqwiqucr4" path="res://assets/modules/walls/W_WALL_LOW.glb" id="1_rail"]
+[ext_resource type="PackedScene" uid="uid://cdbilaookqmb1" path="res://assets/modules/walls/W_POST.glb" id="2_post"]
+[ext_resource type="PackedScene" uid="uid://cv7mn8ri0dwgq" path="res://assets/furniture/props/P_CRATE.glb" id="3_crate"]
+[ext_resource type="PackedScene" uid="uid://dvlmyh6kawjhv" path="res://assets/furniture/props/P_BARREL.glb" id="4_barrel"]
+[ext_resource type="Script" path="res://levels/components/component_tag.gd" id="tag"]
+
+[node name="DockEdge" type="Node3D"]
+
+[node name="Rail0" parent="." instance=ExtResource("1_rail")]
+position = Vector3(-0.9, 0, 0)
+
+[node name="Rail1" parent="." instance=ExtResource("1_rail")]
+position = Vector3(-0.3, 0, 0)
+
+[node name="Rail2" parent="." instance=ExtResource("1_rail")]
+position = Vector3(0.3, 0, 0)
+
+[node name="Rail3" parent="." instance=ExtResource("1_rail")]
+position = Vector3(0.9, 0, 0)
+
+[node name="Post0" parent="." instance=ExtResource("2_post")]
+position = Vector3(-1.5, 0, 0)
+
+[node name="Post1" parent="." instance=ExtResource("2_post")]
+position = Vector3(1.5, 0, 0)
+
+[node name="Crate" parent="." instance=ExtResource("3_crate")]
+position = Vector3(-0.5, 0, -0.58)
+rotation = Vector3(0, 0.35, 0)
+
+[node name="Barrel" parent="." instance=ExtResource("4_barrel")]
+position = Vector3(0.45, 0, -0.6)
+
+
+[node name="Tag" type="Label3D" parent="."]
+position = Vector3(0, 1.90, 0)
+pixel_size = 0.006
+billboard = 1
+no_depth_test = true
+font_size = 40
+outline_size = 12
+script = ExtResource("tag")

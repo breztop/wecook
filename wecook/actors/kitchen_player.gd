@@ -4,6 +4,7 @@ const ItemView := preload("res://kitchen/world/kitchen_item_view.gd")
 const SPEED := 4.8
 const ACCELERATION := 34.0
 const GRAVITY := 25.0
+const COLORS := [Color("#8ef1d8"), Color("#a7c4ff"), Color("#ffc374"), Color("#efa7e9")]
 
 @export var cook_number := 1
 
@@ -15,11 +16,11 @@ var facing := Vector3.BACK
 func _ready() -> void:
 	var number: Label3D = $Number
 	number.text = "P%d" % cook_number
-	number.modulate = Color("#8ef1d8") if cook_number == 1 else Color("#a7c4ff")
+	number.modulate = COLORS[cook_number - 1]
 	var torso := get_node_or_null("Avatar/Model/Torso") as MeshInstance3D
-	if cook_number == 2 and torso != null and torso.material_override is StandardMaterial3D:
+	if cook_number > 1 and torso != null and torso.material_override is StandardMaterial3D:
 		var suit := torso.material_override.duplicate() as StandardMaterial3D
-		suit.albedo_color = Color("#417bb0")
+		suit.albedo_color = Color("#417bb0") if cook_number == 2 else COLORS[cook_number - 1].darkened(0.28)
 		torso.material_override = suit
 
 

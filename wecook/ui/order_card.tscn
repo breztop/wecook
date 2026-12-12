@@ -1,41 +1,105 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Theme" path="res://ui/moon_dock_theme.tres" id="theme"]
 [ext_resource type="Script" path="res://ui/order_card.gd" id="card"]
 
+[sub_resource type="StyleBoxFlat" id="badge"]
+bg_color = Color(1, 0.615686, 0.568627, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
+
 [node name="OrderCard" type="Panel"]
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 234.0
-offset_bottom = 59.0
+custom_minimum_size = Vector2(216, 84)
+offset_right = 216.0
+offset_bottom = 84.0
 mouse_filter = 2
 theme = ExtResource("theme")
 theme_type_variation = &"OrderPanel"
 script = ExtResource("card")
 
-[node name="Text" type="Label" parent="."]
+[node name="Accent" type="ColorRect" parent="."]
 unique_name_in_owner = true
-offset_left = 11.0
-offset_top = 3.0
+offset_left = 1.0
+offset_top = 7.0
+offset_right = 5.0
+offset_bottom = 77.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.9451, 0.95294, 1, 1)
+color = Color(1, 0.541176, 0.447059, 1)
+
+[node name="Dish" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = 14.0
+offset_top = 6.0
+offset_right = 144.0
+offset_bottom = 32.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.964706, 0.945098, 0.901961, 1)
+theme_override_font_sizes/font_size = 16
+text = "Pepper roast"
+text_overrun_behavior = 3
+
+[node name="Badge" type="Panel" parent="."]
+unique_name_in_owner = true
+visible = false
+offset_left = 148.0
+offset_top = 8.0
+offset_right = 164.0
+offset_bottom = 26.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("badge")
+
+[node name="Mark" type="Label" parent="Badge"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.062745, 0.098039, 0.16078, 1)
 theme_override_font_sizes/font_size = 13
-text = "Pepper roast  •  45s\n1 roasted pepper"
+text = "!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Time" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = 166.0
+offset_top = 6.0
+offset_right = 204.0
+offset_bottom = 32.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.764706, 0.454902, 1)
+theme_override_font_sizes/font_size = 14
+text = "45s"
+horizontal_alignment = 2
+
+[node name="Ingredients" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = 14.0
+offset_top = 34.0
+offset_right = 204.0
+offset_bottom = 54.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.54902, 0.603922, 0.705882, 1)
+theme_override_font_sizes/font_size = 12
+text = "Red pepper"
+text_overrun_behavior = 3
 
 [node name="Track" type="ColorRect" parent="."]
 unique_name_in_owner = true
-offset_left = 11.0
-offset_top = 48.0
-offset_right = 223.0
-offset_bottom = 53.0
+offset_left = 14.0
+offset_top = 62.0
+offset_right = 204.0
+offset_bottom = 66.0
 mouse_filter = 2
-color = Color(0.25098, 0.32157, 0.43922, 1)
+color = Color(0.192157, 0.247059, 0.345098, 1)
 
 [node name="Fill" type="ColorRect" parent="Track"]
 unique_name_in_owner = true
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 150.0
-offset_bottom = 5.0
+offset_right = 120.0
+offset_bottom = 4.0
 mouse_filter = 2
-color = Color(0.55686, 0.9451, 0.84706, 1)
+color = Color(1, 0.764706, 0.454902, 1)

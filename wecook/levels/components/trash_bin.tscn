@@ -1,0 +1,50 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/furniture/furnishings/FU_COUNTER.glb" id="1_counter"]
+[ext_resource type="PackedScene" path="res://assets/equipment/containers/K_BIN.glb" id="2_bin"]
+[ext_resource type="Script" path="res://levels/components/component_tag.gd" id="tag"]
+[sub_resource type="StandardMaterial3D" id="top"]
+albedo_color = Color(0.823529, 0.196078, 0.160784, 1)
+roughness = 0.45
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.662745, 0.360784, 0.235294, 1)
+roughness = 0.7
+metallic = 0
+
+[node name="TrashBin" type="Node3D"]
+[node name="Body" parent="." instance=ExtResource("1_counter")]
+scale = Vector3(2.8357143, 2.5194444, 1.975)
+
+[node name="Top" parent="." instance=ExtResource("1_counter")]
+position = Vector3(0, 0.907, 0)
+scale = Vector3(2.9464286, 0.1916667, 2.0535714)
+
+[node name="FU_COUNTER_body" parent="Body/FU_COUNTER" index="0"]
+surface_material_override/0 = SubResource("wood")
+surface_material_override/1 = SubResource("wood")
+
+[node name="FU_COUNTER_body" parent="Top/FU_COUNTER" index="0"]
+surface_material_override/0 = SubResource("top")
+surface_material_override/1 = SubResource("top")
+
+
+[node name="Bin" parent="." instance=ExtResource("2_bin")]
+position = Vector3(0, 0.9, 0)
+scale = Vector3(2.4, 2.4, 2.4)
+
+[node name="K_BIN_lid" parent="Bin/K_BIN" index="2"]
+visible = false
+
+[node name="Surface" type="Marker3D" parent="."]
+position = Vector3(0, 0.976, 0)
+
+[node name="Tag" type="Label3D" parent="."]
+position = Vector3(0, 1.90, 0)
+pixel_size = 0.006
+billboard = 1
+no_depth_test = true
+font_size = 40
+outline_size = 12
+script = ExtResource("tag")

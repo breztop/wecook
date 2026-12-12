@@ -1,6 +1,8 @@
 extends StaticBody3D
 
 const State := preload("res://kitchen/rules/kitchen_state.gd")
+const Ingredient := preload("res://kitchen/rules/kitchen_ingredient.gd")
+const Cook := preload("res://actors/kitchen_player.gd")
 const ItemView := preload("res://kitchen/world/kitchen_item_view.gd")
 const MINT := Color("#8ef1d8")
 const GOLD := Color("#ffcf82")
@@ -9,7 +11,8 @@ const BLUE := Color("#a7c4ff")
 
 @export var station_id: StringName
 @export var kind: State.Kind
-@export var crate_item: State.Item
+## Ingredient id a crate hands out. Ignored by every other station kind.
+@export var crate_ingredient: StringName
 @export var station_label: String
 @export var reach_size := Vector2(1.65, 1.15)
 
@@ -34,34 +37,47 @@ func horizontal_offset(from: Vector3) -> Vector3:
 
 func render_slot(state: State, focus_mask: int) -> void:
 	selection.visible = focus_mask != 0
-	title.modulate = [Color("#e1e7f9"), MINT, BLUE, GOLD][focus_mask]
+	var color_count := 0
+	var focus_color := Color("#e1e7f9")
+	for seat in Cook.COLORS.size():
+		if focus_mask & (1 << seat):
+			focus_color = Cook.COLORS[seat]
+			color_count += 1
+	title.modulate = GOLD if color_count > 1 else focus_color
 	var slot := state.slots[station_id]
 	var shown := slot.item
 	if kind == State.Kind.CRATE:
-		shown = crate_item
+		shown = slot.stock
 	elif kind == State.Kind.PLATES:
-		shown = State.Item.PLATE if state.clean_plates > 0 else State.Item.EMPTY
+		shown = State.PLATE if state.clean_plates > 0 else State.EMPTY
 	item_view.show_item(shown)
 	var text := ""
 	var color := MINT
 	match kind:
 		State.Kind.PREP:
-			if slot.item in State.RAW:
-				text = "CHOPPING  %d%%" % floori(slot.timer / state.rules.chop_time * 100)
-				color = GOLD
-			elif slot.item in State.CHOPPED:
-				text = "CHOPPED"
+			if State.is_single(slot.item):
+				if State.single_form(slot.item) == Ingredient.RAW:
+					text = "CHOPPING  %d%%" % floori(slot.timer / state.rules.chop_time * 100)
+					color = GOLD
+				else:
+					text = "CHOPPED"
 		State.Kind.STOVE:
-			if slot.item in State.CHOPPED:
-				text = "ROASTING  %d%%" % floori(slot.timer / state.rules.cook_time * 100)
-				color = GOLD
-			elif slot.item in State.DISHES:
-				var remaining := state.rules.cook_time + state.rules.burn_grace - slot.timer
-				text = "READY FOR PLATE" if remaining > 3.0 else "BURNS IN %ds" % ceili(remaining)
-				color = MINT if remaining > 3.0 else PINK
-			elif slot.item == State.Item.BURNT:
-				text = "BURNT"
-				color = PINK
+			if State.is_single(slot.item):
+				var form := State.single_form(slot.item)
+				var ingredient := state.ingredient(slot.item)
+				if form == Ingredient.BURNT:
+					text = "BURNT"
+					color = PINK
+				elif form == Ingredient.COOKED:
+					var remaining := state.rules.cook_time + state.rules.burn_grace - slot.timer
+					text = "READY FOR PLATE" if remaining > 3.0 else "BURNS IN %ds" % ceili(remaining)
+					color = MINT if remaining > 3.0 else PINK
+				else:
+					text = "%s  %d%%" % [
+						(ingredient.cook_verb if ingredient != null else "COOKING").to_upper() + "ING",
+						floori(slot.timer / state.rules.cook_time * 100),
+					]
+					color = GOLD
 		State.Kind.PLATES:
 			text = "%d CLEAN" % state.clean_plates
 			color = MINT if state.clean_plates > 0 else PINK

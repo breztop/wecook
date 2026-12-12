@@ -22,54 +22,69 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 0
-color = Color(0.031373, 0.058824, 0.10588, 0.50196)
+color = Color(0.031373, 0.054902, 0.101961, 0.419608)
 
 [node name="Dialog" type="Panel" parent="."]
-offset_left = 172.0
-offset_top = 177.0
-offset_right = 822.0
-offset_bottom = 523.0
+offset_left = 380.0
+offset_top = 200.0
+offset_right = 900.0
+offset_bottom = 520.0
 mouse_filter = 2
 theme_type_variation = &"DialogPanel"
 
 [node name="Heading" type="Label" parent="Dialog"]
 unique_name_in_owner = true
-offset_left = 26.0
-offset_top = 20.0
+offset_left = 28.0
+offset_top = 22.0
+offset_right = 492.0
+offset_bottom = 62.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.9451, 0.95294, 1, 1)
-theme_override_font_sizes/font_size = 31
+theme_override_colors/font_color = Color(0.964706, 0.945098, 0.901961, 1)
+theme_override_font_sizes/font_size = 28
 text = "Shift paused"
 
 [node name="Details" type="Label" parent="Dialog"]
 unique_name_in_owner = true
-offset_left = 27.0
+offset_left = 28.0
 offset_top = 72.0
-offset_right = 623.0
-offset_bottom = 102.0
+offset_right = 492.0
+offset_bottom = 152.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.68235, 0.73333, 0.83922, 1)
-theme_override_font_sizes/font_size = 17
-text = "The kitchen and order timers are paused.\n\nPress Esc or choose Resume to get back to the galley."
+theme_override_colors/font_color = Color(0.811765, 0.847059, 0.917647, 1)
+theme_override_font_sizes/font_size = 15
+text = "The kitchen is on hold. The shift clock and every ticket timer stopped with it."
 autowrap_mode = 2
 
 [node name="Primary" type="Button" parent="Dialog"]
 unique_name_in_owner = true
-offset_left = 26.0
-offset_top = 274.0
-offset_right = 212.0
-offset_bottom = 322.0
+offset_left = 28.0
+offset_top = 196.0
+offset_right = 256.0
+offset_bottom = 244.0
 focus_mode = 0
+theme_type_variation = &"ActionPrimary"
 text = "Resume"
 
 [node name="Secondary" type="Button" parent="Dialog"]
 unique_name_in_owner = true
-offset_left = 224.0
-offset_top = 274.0
-offset_right = 410.0
-offset_bottom = 322.0
+offset_left = 270.0
+offset_top = 196.0
+offset_right = 498.0
+offset_bottom = 244.0
 focus_mode = 0
+theme_type_variation = &"ActionSecondary"
 text = "Restart shift"
+
+[node name="Note" type="Label" parent="Dialog"]
+unique_name_in_owner = true
+offset_left = 28.0
+offset_top = 262.0
+offset_right = 492.0
+offset_bottom = 286.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.54902, 0.603922, 0.705882, 1)
+theme_override_font_sizes/font_size = 13
+text = "Esc resumes · R restarts"
 
 [connection signal="pressed" from="Dialog/Primary" to="." method="_resume"]
 
