@@ -107,7 +107,7 @@ S_CITY_STREET_FOOD / S_OC1_STREET_FOOD、S_CAMPSITE_TREEHOUSE / S_FOREST_FLOOR_T
 - **主题可以平铺，但有方向**。一块 5×5 格 = 2.985 m，两块按 3.000 m 并排时接缝
   与内部砖缝同为 15 mm（`M7`）；背板压在自身地砖内、不越界（`M8`）。
   X 向可以自由并；Y 向并会在地块之间留一堵背板，要连通就改用场景模块。
-- **关卡主题映射在 `meta/levels.json`**：44 关 OC2 + 95 关 DLC，逐关写 `themeId` 与
+- **关卡主题映射在 [关卡映射](../../../../wecook/assets/scenes/themes/reference.json)**：44 关 OC2 + 95 关 DLC，逐关写 `themeId` 与
   `themeMatch`（exact / reuse）。动态主题与 Kevin 关复用最接近的一套，不另建场景。
 - **机关的面数高在细节**：传送带 2760 面是因为履带分节 + 滚筒，远处可以换低模；
   `meta.triClass` 标了面数档，批量降级按它筛。

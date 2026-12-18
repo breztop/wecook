@@ -79,7 +79,7 @@ python3 projects/food/scripts/check_food.py --require-full    # A–T 全部断�
 `out/scene/`（主题 + 机关）、`out/mod/`（场景模块）、`out/fur/`（家具）、
 `out/prep/`（锅内状态 + 半成品）、`out/blend/`（逐件 .blend）、
 `out/food_meta/components.json`（尺寸 / 包围盒 / 逐节点包围盒 / 材质 / 关节 / 体积 / 连通岛）、
-`out/food_meta/levels.json`（139 关）、`out/food_meta/layouts.json`（3 套厨房）、
+[关卡映射](../../../../wecook/assets/scenes/themes/reference.json)（139 关）、`out/food_meta/layouts.json`（3 套厨房）、
 `out/food_meta/catalog.json`（558 条索引）、`out/food_meta/first_kitchen.json`（验收场 + 首批配方）、
 `out/food_preview/`。
 
@@ -334,7 +334,7 @@ SHEET / BOTTLE / CHUNK / COMPOUND 天然到不了 3k（薄片、空瓶、小碎�
 - **53 条配方变体现有独立 GLB**。`D_V_*` 按英文名命名，meta 带 `variantOf` / `recipeCn`；
   173 = 108 + 12 + 53。参数复用仍留在配方层，但资产层不再出现「有配方没文件」。
 - **逐关菜名 100% 落到资产**。139 关的 `all` / `new` 共 79 个菜名词条，全部由
-  `scripts/level_dishes.py` 映射到 67 件菜品；`meta/levels.json` 每关带 `dishes`，
+  `scripts/level_dishes.py` 映射到 67 件菜品；[关卡映射](../../../../wecook/assets/scenes/themes/reference.json) 每关带 `dishes`，
   `check_food` 的 `R1–R4` 逐条验，解析不出来的词直接红。
 - **杯径已改为 Ø0.13**（0.22 格），20 件杯装菜全部重建；契约 `cup_diameter = 0.13`。
 - **主题接缝已验证**。`M7` 卡地砖 2.985×2.985（5 格 − 1 条 15 mm 缝），`M8` 卡背板不超出
@@ -342,7 +342,7 @@ SHEET / BOTTLE / CHUNK / COMPOUND 天然到不了 3k（薄片、空瓶、小碎�
   需要连通时改用场景模块。
 - **主题层和家具层分开**：主题只出 floor / backdrop / props / sign；桌子、椅子、架子用
   `fur_kit` 摆，台面、灶台、水槽用 `cw_kit` 摆。换主题不重摆家具，家具换色走材质槽。
-- **关卡清单与 3 套布局已出**：`meta/levels.json` 44 关 OC2 + 95 关 DLC（主题映射到 `S_*`，
+- **关卡清单与 3 套布局已出**：[关卡映射](../../../../wecook/assets/scenes/themes/reference.json) 44 关 OC2 + 95 关 DLC（主题映射到 `S_*`，
   每关带 `dishes`），`meta/layouts.json` 三套可拼装厨房（模块 + 厨具 + 家具 + 推荐订单）。
   订单流程、出餐判定、客人 AI 仍在引擎侧。
 - **角色一个都没建**。238 件口径本来就不含角色；身高目标 0.78 m 已反解好，

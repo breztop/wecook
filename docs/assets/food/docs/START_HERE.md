@@ -1,5 +1,7 @@
 # Overcooked 复刻 · 工程资源包（纯文本，不含任何素材文件）
 
+> wecook 已合并原交付包。139 关的主题与菜品统一从[关卡映射](../../../../wecook/assets/scenes/themes/reference.json)读取。以下目录说明保留上游工程背景，当前路径见[素材概览](../../README.md)。
+
 > 这是一个**完整的 Godot 4.7 工程**：299 个资源、226 条菜名枚举、2 个场景、14 个脚本、
 > 口径数据、文档全部就位。**唯一缺的是素材文件本身**——因为包内不装 GLB。
 >
@@ -12,11 +14,10 @@
 ```
 food_project/
   START_HERE.md          本文件
-  manifest.json          清单：每个文件的字节数 + sha256
   docs/                  13 份文档（口径、模块、菜品、资源库、菜名对照表）
   src/gen_res.py         资源库生成器（改口径后重跑，重建 299 个 .tres）
   data/food_index.json   唯一真源：配方 / 变体 / 工序 / 关卡
-  data/meta/             components / catalog / levels / layouts / first_kitchen
+  data/meta/             components / catalog / layouts / first_kitchen
   godot/                 Godot 4.7 工程，可直接打开
     project.godot
     scenes/level_kit.tscn        资源库装配场景（默认入口）

@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """gen_res.py — 把口径数据生成 Godot 资源（.tres）
 
-    python3 projects/food/scripts/gen_res.py
+    python3 docs/assets/food/src/gen_res.py
 
-产物（都在 Godot 工程里，**不是交付物**，pack_food.py 不会带上）：
+样例产物位于 docs/assets/food/ 下：
     godot/resources/ingredients/*.tres    69 件食材（四态链）
     godot/resources/recipes/*.tres        32 组菜谱（内嵌 144 条变体）
     godot/resources/processes/*.tres      12 道工序
@@ -16,13 +16,14 @@
 资源是产物不是手写源：口径改了重跑本脚本，不要手改 .tres。
 
 数据源（只读）：
-    projects/food/src/food_index.json       recipes / variants / processes / items
-    dist/food/meta/catalog.json             558 件的 id / kind / 尺寸 / 中英文
-    dist/food/meta/components.json          主题的节点名 / 材质 / 台面高
-    dist/food/meta/levels.json              139 关（已解析主题与菜名）
+    docs/assets/food/data/food_index.json         recipes / variants / processes / items
+    docs/assets/food/data/meta/catalog.json       558 件的 id / kind / 尺寸 / 中英文
+    docs/assets/food/data/meta/components.json    主题的节点名 / 材质 / 台面高
+    wecook/assets/scenes/themes/reference.json    139 关（已解析主题与菜名）
 """
 import json
 import os
+from pathlib import Path
 import re
 import sys
 
@@ -63,8 +64,9 @@ CAT_P = _pick_file(os.path.join(META_DIR, 'catalog.json'),
                    os.path.join(WS, 'dist', 'food', 'meta', 'catalog.json'))
 COMP_P = _pick_file(os.path.join(META_DIR, 'components.json'),
                     os.path.join(WS, 'dist', 'food', 'meta', 'components.json'))
-LVL_P = _pick_file(os.path.join(META_DIR, 'levels.json'),
-                   os.path.join(WS, 'dist', 'food', 'meta', 'levels.json'))
+# 样例生成器与工程共用同一份关卡映射，从脚本位置定位仓库。
+REPO = Path(__file__).resolve().parents[4]
+LVL_P = _pick_file(REPO / 'wecook/assets/scenes/themes/reference.json')
 
 S_RES = 'res://scripts/res/'
 SCRIPT = {

@@ -1,5 +1,7 @@
 # 交付包索引 INDEX
 
+> wecook 已合并原交付包。139 关的主题与菜品统一从[关卡映射](../../../../wecook/assets/scenes/themes/reference.json)读取。以下目录说明保留上游工程背景，当前路径见[素材概览](../../README.md)。
+
 > 《胡闹厨房》物品库 **v3**：558 个 GLB + 558 个同名 .blend，不含角色。
 > 校验 10,463 项通过 / 0 失败；全部 `DRACO = 0`，引擎可直接读。
 > 只含模型：引擎侧样例工程不进包。
@@ -24,12 +26,10 @@ food_kit_v3/
   meta/
     components.json  逐件技术参数：尺寸/包围盒/材质/关节/节点/内容物挂点
     catalog.json     逐件索引：558 条，中英文名 + 说明 + 交叉引用
-    levels.json      139 关：主题映射 + 每关菜品 ID
     layouts.json     3 套可拼装厨房：模块/工作站/家具/订单
     first_kitchen.json  首间厨房验收场：布局 + 首批配方步骤 + 三态链
     schema.json      components 字段注释
   docs/            本文件与下列 10 份说明
-  manifest.json    文件清单、sha256、校验结果
 ```
 
 ## 2. 文档导航

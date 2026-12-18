@@ -16,6 +16,8 @@
 
 [关卡素材参考](../../wecook/assets/scenes/themes/reference.json)保留原素材包的 44 个本体关卡和 95 个 DLC 关卡映射，可按关卡查找主题 ID 和菜品 ID。
 
+[样例生成器](food/src/gen_res.py)直接读取这份映射。在仓库根目录运行 `python3 docs/assets/food/src/gen_res.py` 可重新生成 `docs/assets/food/godot/` 下的样例资源及配套说明。当前两关的游戏规则仍在 `wecook/levels/` 中维护。
+
 ## 来源与版本
 
 修复版 v2 提供 548 个基线模型。v3 新增 10 个 ID，并同名替换 `K_PAN`、`K_POT`、`K_INGREDIENT_CRATE`。工程沿用素材 ID，可以据此对照素材包内的文件和元数据。

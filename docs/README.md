@@ -31,6 +31,7 @@
 | --- | --- |
 | 选关模型与布局资料 | [地图资料](assets/map/docs/README.md) |
 | HUD 样稿接入 | [局内界面](assets/hud/README.md) |
+| 139 关主题与菜品参考 | [关卡素材映射](../wecook/assets/scenes/themes/reference.json) |
 | 食材数据与资源定义 | [主清单](assets/food/data/meta/catalog.json) |
 | 652 个 GLB 的分类、来源、版本及原创模型生成方法 | [GLB 素材概览](assets/README.md) |
 | 食材四态和成品菜逐件说明 | [食材与成品菜](assets/food.md) |

@@ -36,7 +36,7 @@ ID 前缀决定类别：`F_` 食材、`K_` 厨具与容器、`D_` 成品菜、
 | 家具 | 13 | 5,500 | 0.17 MB | [9-家具](#9-家具) |
 | **合计** | **558** | **1,446,363** | **33.37 MB** | |
 
-另有 **139 关**关卡清单（`meta/levels.json`）与 **3 套**可拼装厨房（`meta/layouts.json`），见第 10、11 节。
+另有 **139 关**关卡清单（[关卡映射](../../../../wecook/assets/scenes/themes/reference.json)）与 **3 套**可拼装厨房（`meta/layouts.json`），见第 10、11 节。
 
 ## 2. 食材 69 件 / 276 GLB
 
@@ -301,7 +301,7 @@ ID 前缀决定类别：`F_` 食材、`K_` 厨具与容器、`D_` 成品菜、
 | `D_TACO_TACO` | 塔可 | Taco | 塔可 | 盘 / 堆心 | 面团、牛肉、生菜、奶酪、番茄 | 1,492 | 1 | 补缺原型 |
 
 > `关卡` 列 = 139 关里引用到这道菜的关数（0 表示只有配方表收录，
-> 关卡表没点名）。逐关清单在 `meta/levels.json` 的 `dishes` 字段。
+> 关卡表没点名）。逐关清单在 [关卡映射](../../../../wecook/assets/scenes/themes/reference.json) 的 `dishes` 字段。
 
 ## 4. 厨具与容器 26 件
 
@@ -394,7 +394,7 @@ ID 前缀决定类别：`F_` 食材、`K_` 厨具与容器、`D_` 成品菜、
 | `S_WINTER_WONDERLAND` | 冬日仙境 | Winter Wonderland | 冬日 | 2.985 × 2.160 × 2.985 | 5 | 1,952 |
 
 > 21 套资产对 35 个主题名：多数 exact，少数 reuse（例如 The Peckening
-> 复用马戏嘉年华）。逐关映射在 `meta/levels.json` 的 `themeId`。
+> 复用马戏嘉年华）。逐关映射在 [关卡映射](../../../../wecook/assets/scenes/themes/reference.json) 的 `themeId`。
 
 ## 7. 机关 19 件
 
@@ -475,7 +475,7 @@ ID 前缀决定类别：`F_` 食材、`K_` 厨具与容器、`D_` 成品菜、
 
 ## 10. 关卡与主题映射（139 关）
 
-139 = 本体 44 + DLC 95。每关在 `meta/levels.json` 里有 `dishes`，
+139 = 本体 44 + DLC 95。每关在 [关卡映射](../../../../wecook/assets/scenes/themes/reference.json) 里有 `dishes`，
 是这道关会用到的菜品 ID 集合。下表按**主题名**汇总：同一个主题资产
 可能服务多个主题名，`匹配` 标 exact / reuse。
 
@@ -517,7 +517,7 @@ ID 前缀决定类别：`F_` 食材、`K_` 厨具与容器、`D_` 成品菜、
 | 虫洞（动态） | `S_GOURMET_GALAXY` 太空餐厅 | reuse | 1 | 5-6 |
 | 马戏团 | `S_BIG_TOP_FAIRGROUND` 马戏大帐篷 | reuse | 3 | D1·3-1 D1·3-2 D1·3-3 |
 
-> DLC 关号写作 `D<编号>·<关卡>`：编号是按 `levels.json` 出现顺序编的 DLC 序号，
+> DLC 关号写作 `D<编号>·<关卡>`：编号是按 `reference.json` 出现顺序编的 DLC 序号，
 > 关卡号在各 DLC 内独立从 1-1 开始，不加前缀会重名。
 
 ## 11. 三套可拼装厨房

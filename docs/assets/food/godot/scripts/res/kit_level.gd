@@ -2,7 +2,7 @@ extends Resource
 class_name KitLevel
 ## 关卡规则：这一关做什么（订单池、主题、新增菜），**不含布局**。
 ##
-## 数据源 dist/food/meta/levels.json（44 关本体 + 95 关 DLC），由 gen_res.py 生成。
+## 数据源 wecook/assets/scenes/themes/reference.json（44 关本体 + 95 关 DLC），由 gen_res.py 生成。
 ## 布局用 tscn 手搓，这里只留规则 —— 按你的要求，不放布局路径。
 
 @export var id: String = ""

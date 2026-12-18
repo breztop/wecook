@@ -29,19 +29,13 @@
 `K_PAN` / `K_POT` 只是多了挂点空节点，几何没动；`K_INGREDIENT_CRATE` 是
 实心块改空腔，**必须换**，否则开盖仍是一块木头。
 
-## 3. 怎么并进已有工程
+## 3. 工程接入
 
-```
-1) models/*.glb 覆盖到工程的模型目录（13 个同名文件）
-2) components.delta.json 按 id 覆盖 components.json 的同名条目，
-   再把 prepIds 合并进去（新增 9 个 id）
-3) 锅内内容物挂到 K_PAN_content / K_POT_content 节点下，
-   位置用 contentSocket.loc（煎锅 z=0.010 / 汤锅 z=0.014）
-4) 备料箱存货按 crate.floorZ 落位，总高不超过 crate.maxContentH
-```
+已将 13 个模型的元数据和 9 个半成品 ID 合并到 [components.json](data/meta/components.json)。新增和替换的模型沿用原 ID，路径见[模型索引](../../../wecook/assets/models.json)。
 
-`first_kitchen.json` 一并给了：14 个站位 + 两道首批配方步骤 + 四条链，
-用来核对这 13 件摆进厨房后是否对得上。它引用的盘/食材不在本包内。
+- 锅内内容物挂到 `K_PAN_content` 或 `K_POT_content` 节点下，位置取 `contentSocket.loc`，煎锅 z=0.010，汤锅 z=0.014。
+- 备料箱存货按 `crate.floorZ` 落位，总高不超过 `crate.maxContentH`。
+- 在[厨房样例](data/meta/first_kitchen.json)中核对 14 个站位、两道配方和四条加工链。
 
 ## 4. 合计
 

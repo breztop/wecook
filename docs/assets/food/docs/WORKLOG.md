@@ -185,7 +185,7 @@ v3 的交付物是 **558 GLB + 558 .blend + meta 口径**，不含引擎工程�
 
 ### 4.1 139 关清单
 
-`meta/levels.json`：本体 44 关 + DLC 95 关，逐关记录：
+[关卡映射](../../../../wecook/assets/scenes/themes/reference.json)：本体 44 关 + DLC 95 关，逐关记录：
 
 - `level` / `world` / `dlc` / `theme` / `themeId` / `themeMatch`
 - `all` / `new`（这一关会出现的菜）
@@ -254,7 +254,7 @@ v3 的交付物是 **558 GLB + 558 .blend + meta 口径**，不含引擎工程�
 
 | 脚本 | 作用 |
 | --- | --- |
-| `gen_level_meta.py` | 关卡清单 + 3 套布局 → `meta/levels.json` / `layouts.json` |
+| `gen_level_meta.py` | 关卡清单 + 3 套布局 → [关卡映射](../../../../wecook/assets/scenes/themes/reference.json) / `layouts.json` |
 | `level_dishes.py` | 139 关菜名词条 → 菜品 ID，解析失败即报错 |
 | `mod_layout.py` | 布局校验：占地/重叠/落位/家具 |
 | `assemble_mod.py` | 读布局拼整关，出 GLB + 预览图 |
