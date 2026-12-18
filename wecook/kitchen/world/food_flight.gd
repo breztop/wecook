@@ -9,6 +9,8 @@ const PICKUP := 0.82
 
 signal landed(station: StringName)
 signal caught(actor: int)
+signal thrown(actor: int)
+signal picked(actor: int)
 
 var food := Pass.new()
 var views := {}
@@ -81,6 +83,7 @@ func launch(actor: int, axis: Vector2) -> bool:
 	var direction: Vector3 = cook.facing if axis.is_zero_approx() else Vector3(axis.x, 0, axis.y).normalized()
 	if not food.launch(world.state, _path(actor, direction)):
 		return false
+	thrown.emit(actor)
 	cook.face(direction)
 	cook.reach()
 	return true
@@ -109,6 +112,7 @@ func nearby(actor: int) -> int:
 func pick(actor: int, id: int) -> bool:
 	if id <= 0 or nearby(actor) != id:
 		return false
+	picked.emit(actor)
 	world.cooks[actor].reach()
 	return food.collect(world.state, actor, id)
 

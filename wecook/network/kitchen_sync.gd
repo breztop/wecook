@@ -2,6 +2,8 @@ extends RefCounted
 
 const Kitchen := preload("res://kitchen/world/kitchen.gd")
 const State := Kitchen.State
+const Pass := preload("res://kitchen/rules/food_pass.gd")
+const PARCEL_FIELDS := 9
 const COUNTERS := [
 	"score", "served", "missed", "unserved", "streak", "best_streak", "clean_plates", "dirty_plates",
 	"plates_washed", "food_burned", "food_discarded", "late_deductions",
@@ -18,7 +20,13 @@ func _init(world: Kitchen) -> void:
 	kitchen = world
 	stations.assign(world.stations.keys())
 	stations.sort()
+	world.flight.landed.connect(_landed)
 	reset()
+
+
+func _landed(id: StringName) -> void:
+	if id != &"":
+		revisions[id] += 1
 
 
 func reset() -> void:
@@ -59,15 +67,51 @@ func snapshot(epoch: int, sequence: int) -> PackedByteArray:
 	for ticket in s.orders:
 		values.append(s.rules.recipes.find(ticket.recipe))
 		values.append(roundi(ticket.expires_at * 1000))
-	return var_to_bytes([values, s.notice_for(1), s.notice_for(2)])
+	var loose := PackedInt32Array()
+	for id in kitchen.flight.food.parcels:
+		var p := kitchen.flight.food.parcels[id]
+		loose.append_array(PackedInt32Array([id, p.item, p.owner, roundi(p.age * 1000),
+				roundi(p.origin.x * 1000), roundi(p.origin.z * 1000), roundi(p.target.x * 1000),
+				roundi(p.target.z * 1000), stations.find(p.station)]))
+	return var_to_bytes([values, s.notice_for(1), s.notice_for(2), loose, kitchen.cues])
+
+
+func _decode_loose(data: PackedInt32Array) -> Pass:
+	if data.size() % PARCEL_FIELDS or data.size() > PARCEL_FIELDS * Pass.LIMIT:
+		return null
+	var food := Pass.new()
+	for i in range(0, data.size(), PARCEL_FIELDS):
+		var id := data[i]
+		var p := Pass.Parcel.new()
+		p.item = data[i + 1]
+		p.owner = data[i + 2]
+		p.age = data[i + 3] / 1000.0
+		p.origin = Vector3(data[i + 4], 610, data[i + 5]) / 1000.0
+		p.target = Vector3(data[i + 6], 0, data[i + 7]) / 1000.0
+		var index := data[i + 8]
+		if id <= 0 or food.parcels.has(id) or p.owner not in [1, 2] or p.age < 0 or p.age > Pass.TIME:
+			return null
+		if (p.item not in State.RAW and p.item not in State.CHOPPED) or index < -1 or index >= stations.size():
+			return null
+		for point in [p.origin, p.target]:
+			if absf(point.x) > 7.5 or absf(point.z) > 4.5:
+				return null
+		if index >= 0:
+			p.station = stations[index]
+			p.target.y = kitchen.stations[p.station].item_view.global_position.y
+		food.parcels[id] = p
+		food.serial = maxi(food.serial, id)
+	return food
 
 
 func apply(data: PackedByteArray, epoch: int, previous: int) -> int:
 	if data.size() > 1200:
 		return previous
 	var packet = bytes_to_var(data)
-	if not packet is Array or packet.size() != 3 or not packet[0] is PackedInt32Array \
+	if not packet is Array or packet.size() != 5 or not packet[0] is PackedInt32Array \
 			or not packet[1] is String or not packet[2] is String:
+		return previous
+	if not packet[3] is PackedInt32Array or not packet[4] is PackedInt32Array or packet[4].size() != kitchen.cues.size():
 		return previous
 	var v: PackedInt32Array = packet[0]
 	var s := kitchen.state
@@ -86,6 +130,11 @@ func apply(data: PackedByteArray, epoch: int, previous: int) -> int:
 	for i in [base - 4, base - 2]:
 		if v[i] < 0 or v[i] >= State.ITEM_NAMES.size() or v[i + 1] >= stations.size() or v[i + 1] < -1:
 			return previous
+	var food := _decode_loose(packet[3])
+	if food == null:
+		return previous
+	kitchen.flight.food = food
+	kitchen.cues = packet[4]
 	kitchen.shift_paused = bool(v[2])
 	s.phase = v[3] as State.Phase
 	s.elapsed = v[4] / 1000.0

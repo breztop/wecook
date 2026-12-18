@@ -75,6 +75,16 @@ func _run() -> void:
 	_check(not hud.players[0].get_rect().intersects(hud.players[1].get_rect()), "separate players")
 	_check(not hud.bottom.get_node("Feedback").get_rect().intersects(hud.players[0].get_rect()), "coach fit")
 	_check(hud.top.get_rect().end.x <= hud.size.x and hud.bottom.get_rect().end.y <= hud.size.y, "viewport bounds")
+	for i in 16:
+		state.hands[1] = State.Item.MUSHROOM
+		_check(kitchen.flight.launch(1, Vector2.RIGHT), "launch at capacity")
+	state.hands[1] = State.Item.PEPPER
+	_check(not kitchen.flight.launch(1, Vector2.RIGHT) and state.held_item(1) == State.Item.PEPPER, "floor full")
+	var full := sync.snapshot(2, 6)
+	print("max load snapshot ", full.size())
+	_check(full.size() <= 1200, "network budget")
+	kitchen.flight.reset()
+	_check(sync.apply(full, 2, 5) == 6 and kitchen.flight.food.parcels.size() == 16, "flight round trip")
 	state.orders.clear()
 	game._refresh_hud()
 	_check(hud.empty.visible and not hud.cards[0].visible, "no orders")

@@ -10,8 +10,9 @@ signal disconnected(message: String)
 const Kitchen := preload("res://kitchen/world/kitchen.gd")
 const Player := preload("res://network/player_sync.gd")
 const Replica := preload("res://network/kitchen_sync.gd")
-const VERSION := 1
-enum Message { HELLO = 101, LOAD, READY, START, UPDATE, BARRIER, USE, REJECT }
+const VERSION := 2
+enum Message { HELLO = 101, LOAD, READY, START, UPDATE, BARRIER, USE, REJECT, ACTION }
+enum Action { DASH, THROW, PICK }
 
 var active := false
 var hosting := false
@@ -46,6 +47,7 @@ func _ready() -> void:
 	commands.define(Message.UPDATE, "state", _receive, {"host_only": true, "reliable": false})
 	commands.define(Message.BARRIER, "transition", _receive, {"host_only": true})
 	commands.define(Message.REJECT, "reject", _rejected, {"host_only": true})
+	net.define_action(Message.ACTION, "action", _on_action)
 	net.define_action(Message.USE, "use", _on_use)
 	net.session_started.connect(_connected)
 	net.peer_left.connect(_lost)
@@ -127,7 +129,7 @@ func attach(kitchen: Kitchen) -> void:
 		player.name = "CookSync%d" % actor
 		world.add_child(player)
 		players.append(player)
-		var error := player.setup(world, actor, 1 if actor == 1 else guest)
+		var error := player.setup(world, actor, 1 if actor == 1 else guest, hosting)
 		if not error.is_empty():
 			push_error(error)
 			fail("Could not synchronize the kitchen.")
@@ -179,9 +181,20 @@ func _tick(tick: int) -> void:
 	if not active or epoch == 0 or world.shift_paused or world.state.phase != Kitchen.State.Phase.RUNNING:
 		return
 	var actor := 1 if hosting else 2
+	world.flight.aiming[actor] = world.controls.throwing(1)
+	var axis := world.controls.movement(1, false)
+	if world.controls.dash_pressed(1):
+		_request(Action.DASH, axis, 0)
+	elif world.controls.released_throw(1):
+		_request(Action.THROW, axis, world.state.held_item(actor))
+	if not hosting:
+		world.flight.render()
 	var pressed := world.controls.use_held(1) or world.controls.use_pressed(1)
 	if pressed != _held:
 		_held = pressed
+		var ground := world.flight.nearby(actor) if pressed else 0
+		if ground:
+			_request(Action.PICK, Vector2.ZERO, ground)
 		var station := world.target_for(world.cooks[actor]) if pressed else &""
 		var index := replica.stations.find(station)
 		var revision: int = replica.revisions.get(station, 0)
@@ -197,6 +210,41 @@ func _tick(tick: int) -> void:
 			_publish(false)
 
 
+func _request(action: Action, axis: Vector2, expected: int) -> void:
+	var payload := PackedInt32Array([epoch, action, roundi(axis.x * 100), roundi(axis.y * 100), expected])
+	var request: int = net.request_action(Message.ACTION, payload.to_byte_array())
+	if request > 0:
+		_pending[request] = epoch
+
+
+func _on_action(sender: int, data: PackedByteArray) -> StringName:
+	if not active or not hosting or epoch == 0 or sender not in [1, guest] or world.shift_paused:
+		return &"inactive"
+	if data.size() != 20 or data.decode_s32(0) != epoch:
+		return &"old_round"
+	var actor := 1 if sender == 1 else 2
+	var axis := Vector2(data.decode_s32(8), data.decode_s32(12)) / 100
+	var expected := data.decode_s32(16)
+	if axis.length() > 1.02:
+		return &"invalid"
+	match data.decode_s32(4):
+		Action.DASH:
+			if not world.try_dash(actor, axis):
+				return &"cooldown"
+		Action.THROW:
+			if expected != world.state.held_item(actor) or not world.flight.launch(actor, axis):
+				return &"cannot_throw"
+		Action.PICK:
+			if not world.flight.pick(actor, expected):
+				return &"out_of_range"
+		_:
+			return &"invalid"
+	replica.holds.erase(actor)
+	world.refresh_world()
+	_publish(false)
+	return &""
+
+
 func _reset_inputs() -> void:
 	_held = world != null and world.controls.use_held(1)
 	_pending.clear()
@@ -210,6 +258,10 @@ func _on_action_result(request: int, reason: StringName) -> void:
 	if reason == &"":
 		return
 	_action_error = "Move closer" if reason == &"out_of_range" else "Station changed. Try again."
+	if reason == &"cooldown":
+		_action_error = "Dash recharging"
+	elif reason == &"cannot_throw":
+		_action_error = "Check ingredient or clear floor"
 	_error_until = Time.get_ticks_msec() + 1200
 
 

@@ -19,7 +19,7 @@ func _run() -> void:
 	game.level_02_record_path = "user://test_lan2.cfg"
 	root.add_child(game)
 	game.lan.disconnected.connect(func(message): print("DISCONNECT ", message))
-	create_timer(20).timeout.connect(func(): push_error("LAN test timed out"); quit(1))
+	create_timer(26).timeout.connect(func(): push_error("LAN test timed out"); quit(1))
 	for level in [0, 1]:
 		if not host:
 			await create_timer(0.6).timeout
@@ -82,7 +82,21 @@ func _run() -> void:
 			await game.lan.started
 		_check(state.clean_plates == 2 and state.held_item(2) == State.Item.EMPTY, "restart")
 		if host:
-			await create_timer(0.3).timeout
+			state.hands[2] = State.Item.PEPPER
+			await create_timer(2.2).timeout
+		else:
+			await create_timer(0.38).timeout
+			Input.action_press("throw_food")
+			await create_timer(0.13).timeout
+			Input.action_release("throw_food")
+			await create_timer(0.25).timeout
+			Input.action_press("dash")
+			await create_timer(0.1).timeout
+			Input.action_release("dash")
+			await create_timer(0.87).timeout
+		_check(world.flight.food.parcels.size() == 1 and state.held_item(2) == State.Item.EMPTY, "LAN throw")
+		_check(world.cooks[2].position.z > start.z + 0.85, "LAN dash")
+		if host:
 			state.hands[1] = State.Item.PLATED_PEPPER
 			state.interact(1, &"hatch")
 			state.advance(state.rules.duration, {})

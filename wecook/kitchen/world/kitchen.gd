@@ -13,6 +13,9 @@ const REACH := 0.84
 
 @export var level_rules: State.Rules = FIRST_SHIFT
 
+# Per-actor monotonic counters survive dropped snapshots. Never emit from movement replay.
+enum Cue { DASH, THROW, CATCH, PICK, COUNT }
+var cues := PackedInt32Array()
 var flight := preload("res://kitchen/world/food_flight.gd").new()
 var state: State
 var controls := Controls.new()
@@ -31,6 +34,9 @@ var networked := false
 
 func _ready() -> void:
 	add_child(flight)
+	flight.caught.connect(mark.bind(Cue.CATCH))
+	flight.thrown.connect(mark.bind(Cue.THROW))
+	flight.picked.connect(mark.bind(Cue.PICK))
 	controls.install_actions()
 	if level_rules == null:
 		push_error("Assign a level resource to the kitchen scene.")
@@ -77,7 +83,13 @@ func set_shift_paused(paused: bool) -> void:
 	refresh_world()
 
 
+func mark(actor: int, cue: Cue) -> void:
+	cues[(actor - 1) * Cue.COUNT + cue] += 1
+
+
 func _reset_cooks() -> void:
+	cues.resize(2 * Cue.COUNT)
+	cues.fill(0)
 	flight.reset()
 	focused.clear()
 	_hold_targets.clear()
@@ -124,6 +136,7 @@ func try_dash(actor: int, direction: Vector2) -> bool:
 	var cook := cooks[actor]
 	if cook.cooldown > 0.0001:
 		return false
+	mark(actor, Cue.DASH)
 	cook.dash(Vector3(direction.x, 0, direction.y))
 	return true
 
