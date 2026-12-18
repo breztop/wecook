@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="KitLevel" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_level.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "LV_CAMPFIRE_COOK_OFF_2_3"
+code = "2-3"
+world = "Campfire Cook Off"
+kind = "dlc"
+dlc = "Campfire Cook Off"
+theme_id = "S_CAMPSITE_TREEHOUSE"
+theme_match = "exact"
+dishes = PackedStringArray("D_SMOOTHIE_BASIC_S_MORE")
+new_text = "—"
+new_count = 0
+precision = "菜品级"
+note = "香蕉/草莓/巧克力组合"

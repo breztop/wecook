@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="KitRecipe" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_recipe.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/res/kit_recipe_variant.gd" id="2_variant"]
+
+[sub_resource type="Resource" id="Variant_41"]
+script = ExtResource("2_variant")
+no = 41
+cn = "基础披萨"
+en = "Margherita Pizza"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_BOTTLE_KETCHUP", "F_CHUNK_CHEESE", "F_DOUGH_DOUGH")
+ingredient_cn = PackedStringArray("番茄酱", "奶酪", "面团")
+composition = "面团 + 番茄酱 + 奶酪（均切，烤）"
+container_id = "K_PLATE"
+tools = "砧板、烤箱"
+param_only = true
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_42"]
+script = ExtResource("2_variant")
+no = 42
+cn = "辣肠披萨"
+en = "Pepperoni Pizza"
+dish_id = "D_PIZZA_PEPPERONI_PIZZA"
+ingredient_ids = PackedStringArray("F_BOTTLE_KETCHUP", "F_CHUNK_CHEESE", "F_DOUGH_DOUGH", "F_SWEEP_PEPPERONI")
+ingredient_cn = PackedStringArray("番茄酱", "奶酪", "面团", "意大利辣香肠")
+composition = "面团 + 番茄酱 + 奶酪 + 辣肠（均切，烤）"
+container_id = "K_PLATE"
+tools = "砧板、烤箱"
+param_only = false
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_43"]
+script = ExtResource("2_variant")
+no = 43
+cn = "鸡肉披萨"
+en = "Chicken Pizza"
+dish_id = "D_PIZZA_CHICKEN_PIZZA"
+ingredient_ids = PackedStringArray("F_BOTTLE_KETCHUP", "F_CHUNK_CHEESE", "F_CHUNK_CHICKEN", "F_DOUGH_DOUGH")
+ingredient_cn = PackedStringArray("番茄酱", "奶酪", "鸡肉", "面团")
+composition = "面团 + 番茄酱 + 奶酪 + 鸡肉（均切，烤）"
+container_id = "K_PLATE"
+tools = "砧板、烤箱"
+param_only = false
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_44"]
+script = ExtResource("2_variant")
+no = 44
+cn = "蘑菇披萨"
+en = "Mushroom Pizza"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_BOTTLE_KETCHUP", "F_CHUNK_CHEESE", "F_COMPOUND_MUSHROOM", "F_DOUGH_DOUGH")
+ingredient_cn = PackedStringArray("番茄酱", "奶酪", "蘑菇", "面团")
+composition = "面团 + 番茄酱 + 奶酪 + 蘑菇（均切，烤）"
+container_id = "K_PLATE"
+tools = "砧板、烤箱"
+param_only = true
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_45"]
+script = ExtResource("2_variant")
+no = 45
+cn = "橄榄披萨"
+en = "Olive Pizza"
+dish_id = "D_PIZZA_OLIVE_PIZZA"
+ingredient_ids = PackedStringArray("F_BOTTLE_KETCHUP", "F_CHUNK_CHEESE", "F_BULB_OLIVES", "F_DOUGH_DOUGH")
+ingredient_cn = PackedStringArray("番茄酱", "奶酪", "橄榄", "面团")
+composition = "面团 + 番茄酱 + 奶酪 + 橄榄（均切，烤）"
+container_id = "K_PLATE"
+tools = "砧板、烤箱"
+param_only = false
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[resource]
+script = ExtResource("1_script")
+id = "R_PIZZA"
+no = 10
+group = "披萨"
+en = "Pizza"
+src = "OC2本体"
+pri = "P0 核心"
+confidence = "高"
+first = "3-1"
+must = "面团 Dough + 番茄酱 + 奶酪"
+optional = "辣肠/香肠、鸡肉、蘑菇、橄榄"
+steps = "切 → 铺料 → 烤 → 装盘"
+process_ids = PackedStringArray("CHOP", "BAKE", "PLATE")
+extra_steps = PackedStringArray("铺料")
+tool_ids = PackedStringArray("K_CUTTING_BOARD", "K_OVEN")
+container_cn = "盘子"
+container_id = "K_PLATE"
+note = "未烤披萨不要放盘子，会与成品混淆"
+variants = [SubResource("Variant_41"), SubResource("Variant_42"), SubResource("Variant_43"), SubResource("Variant_44"), SubResource("Variant_45")]

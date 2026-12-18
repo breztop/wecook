@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="KitRecipe" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_recipe.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/res/kit_recipe_variant.gd" id="2_variant"]
+
+[sub_resource type="Resource" id="Variant_139"]
+script = ExtResource("2_variant")
+no = 139
+cn = "烤火鸡"
+en = "Roast Turkey"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_CHUNK_CHICKEN")
+ingredient_cn = PackedStringArray("鸡肉")
+composition = "火鸡/鸡肉（喷火烤）"
+container_id = "K_PLATE"
+tools = "砧板、火焰喷射器"
+param_only = true
+needs_new_model = false
+src = "OC1 / Festive Seasoning"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_140"]
+script = ExtResource("2_variant")
+no = 140
+cn = "火鸡配胡萝卜"
+en = "Turkey with Carrot"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_SWEEP_CARROT")
+ingredient_cn = PackedStringArray("胡萝卜")
+composition = "火鸡 + 胡萝卜（切、喷火烤）"
+container_id = "K_PLATE"
+tools = "砧板、火焰喷射器"
+param_only = true
+needs_new_model = false
+src = "OC1 / Festive Seasoning"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_141"]
+script = ExtResource("2_variant")
+no = 141
+cn = "火鸡配土豆"
+en = "Turkey with Potato"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_BULB_POTATO")
+ingredient_cn = PackedStringArray("土豆")
+composition = "火鸡 + 土豆（切、喷火烤）"
+container_id = "K_PLATE"
+tools = "砧板、火焰喷射器"
+param_only = true
+needs_new_model = false
+src = "OC1 / Festive Seasoning"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_142"]
+script = ExtResource("2_variant")
+no = 142
+cn = "火鸡全餐"
+en = "Turkey Dinner"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_SWEEP_CARROT", "F_BULB_POTATO")
+ingredient_cn = PackedStringArray("胡萝卜", "土豆")
+composition = "火鸡 + 胡萝卜 + 土豆（切、喷火烤）"
+container_id = "K_PLATE"
+tools = "砧板、火焰喷射器"
+param_only = true
+needs_new_model = false
+src = "OC1 / Festive Seasoning"
+confidence = "高"
+
+[resource]
+script = ExtResource("1_script")
+id = "R_ROAST_2"
+no = 30
+group = "火鸡大餐"
+en = "Turkey Dinner"
+src = "OC1 / Festive Seasoning"
+pri = "P2 扩展"
+confidence = "高"
+first = "OC1 Festive Seasoning 1-5"
+must = "火鸡/鸡肉"
+optional = "胡萝卜、土豆"
+steps = "切菜 → 喷火烤"
+process_ids = PackedStringArray("CHOP", "FIRE_ROAST")
+extra_steps = PackedStringArray()
+tool_ids = PackedStringArray("K_CUTTING_BOARD", "M_FLAME_THROWER")
+container_cn = "盘子"
+container_id = "K_PLATE"
+note = "蔬菜要先切，肉可直接烤"
+variants = [SubResource("Variant_139"), SubResource("Variant_140"), SubResource("Variant_141"), SubResource("Variant_142")]

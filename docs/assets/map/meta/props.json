@@ -1,0 +1,2132 @@
+{
+ "LS_FLAG_BASE": {
+  "id": "LS_FLAG_BASE",
+  "group": "骨架",
+  "file": "LS_FLAG_BASE.glb",
+  "tri": 944,
+  "bytes": 43128,
+  "cells": 1,
+  "flat": true,
+  "size": [
+   0.732,
+   2.4949,
+   0.732
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_gold",
+   "M_Map_gold_dark",
+   "M_Map_black"
+  ]
+ },
+ "LS_CS_SHOP_B": {
+  "id": "LS_CS_SHOP_B",
+  "group": "W1",
+  "file": "LS_CS_SHOP_B.glb",
+  "tri": 2440,
+  "bytes": 133288,
+  "cells": 5,
+  "flat": true,
+  "size": [
+   3.12,
+   2.6579,
+   2.645
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_cream",
+   "M_Map_stone_dark",
+   "M_Map_metal_dark",
+   "M_Map_red",
+   "M_Map_ink",
+   "M_Map_metal",
+   "M_Map_wood",
+   "M_Map_glass",
+   "M_Map_white"
+  ]
+ },
+ "LS_CS_LANTERN_STRING": {
+  "id": "LS_CS_LANTERN_STRING",
+  "group": "W1",
+  "file": "LS_CS_LANTERN_STRING.glb",
+  "tri": 2148,
+  "bytes": 91588,
+  "cells": 3,
+  "flat": true,
+  "size": [
+   6.1929,
+   3.09,
+   0.3022
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_ink",
+   "M_Map_lantern",
+   "M_Map_gold_dark",
+   "M_Map_gold",
+   "M_Map_wood"
+  ]
+ },
+ "LS_CS_VENDING": {
+  "id": "LS_CS_VENDING",
+  "group": "W1",
+  "file": "LS_CS_VENDING.glb",
+  "tri": 600,
+  "bytes": 39408,
+  "cells": 2,
+  "flat": true,
+  "size": [
+   1.027,
+   1.805,
+   0.66
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_cream",
+   "M_Map_glass",
+   "M_Map_metal",
+   "M_Map_red",
+   "M_Map_orange",
+   "M_Map_pine",
+   "M_Map_lamp",
+   "M_Map_ink",
+   "M_Map_metal_dark"
+  ]
+ },
+ "LS_CS_BILLBOARD": {
+  "id": "LS_CS_BILLBOARD",
+  "group": "W1",
+  "file": "LS_CS_BILLBOARD.glb",
+  "tri": 1200,
+  "bytes": 69412,
+  "cells": 4,
+  "flat": true,
+  "size": [
+   0.5,
+   3.02,
+   2.48
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_metal_dark",
+   "M_Map_ink",
+   "M_Map_glass",
+   "M_Map_neon",
+   "M_Map_neon_pink"
+  ]
+ },
+ "LS_CS_AWNING": {
+  "id": "LS_CS_AWNING",
+  "group": "W1",
+  "file": "LS_CS_AWNING.glb",
+  "tri": 1332,
+  "bytes": 73856,
+  "cells": 3,
+  "flat": true,
+  "size": [
+   2.1564,
+   2.4516,
+   1.705
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_red",
+   "M_Map_cream",
+   "M_Map_wood",
+   "M_Map_gold",
+   "M_Map_wood_light"
+  ]
+ },
+ "LS_CS_BLOSSOM_TREE": {
+  "id": "LS_CS_BLOSSOM_TREE",
+  "group": "W1",
+  "file": "LS_CS_BLOSSOM_TREE.glb",
+  "tri": 1132,
+  "bytes": 31076,
+  "cells": 1,
+  "flat": true,
+  "size": [
+   1.8769,
+   2.141,
+   1.5
+  ],
+  "zmin": 0.0,
+  "joints": [
+   {
+    "node": "LS_CS_BLOSSOM_TREE_trunk",
+    "pivot": [
+     0,
+     0,
+     0
+    ],
+    "axisBlender": "Y",
+    "axisGodot": "Z"
+   }
+  ],
+  "slots": [
+   "M_Map_wood",
+   "M_Map_pink",
+   "M_Map_pink_light"
+  ]
+ },
+ "LS_VAN": {
+  "id": "LS_VAN",
+  "group": "骨架",
+  "file": "LS_VAN.glb",
+  "tri": 1632,
+  "bytes": 94596,
+  "cells": 3,
+  "flat": true,
+  "size": [
+   2.46,
+   0.915,
+   1.237
+  ],
+  "zmin": 0.32,
+  "joints": [
+   {
+    "node": "LS_VAN_door",
+    "pivot": [
+     0.06,
+     -0.598,
+     0.82
+    ],
+    "axisBlender": "Z",
+    "axisGodot": "Y"
+   }
+  ],
+  "slots": [
+   "M_Map_metal_dark",
+   "M_Map_orange_deep",
+   "M_Map_orange",
+   "M_Map_cream",
+   "M_Map_glass",
+   "M_Map_lamp",
+   "M_Map_metal",
+   "M_Map_ink",
+   "M_Map_red"
+  ]
+ },
+ "LS_VAN_WHEEL": {
+  "id": "LS_VAN_WHEEL",
+  "group": "骨架",
+  "file": "LS_VAN_WHEEL.glb",
+  "tri": 368,
+  "bytes": 21500,
+  "cells": 1,
+  "flat": true,
+  "size": [
+   0.326,
+   0.326,
+   0.1596
+  ],
+  "zmin": -0.163,
+  "joints": [],
+  "slots": [
+   "M_Map_tire",
+   "M_Map_metal",
+   "M_Map_metal_dark"
+  ]
+ },
+ "LS_FLAG_NORMAL": {
+  "id": "LS_FLAG_NORMAL",
+  "group": "骨架",
+  "file": "LS_FLAG_NORMAL.glb",
+  "tri": 80,
+  "bytes": 6944,
+  "cells": 1,
+  "flat": true,
+  "size": [
+   1.1947,
+   0.8052,
+   0.0354
+  ],
+  "zmin": 1.1712,
+  "joints": [],
+  "slots": [
+   "M_Map_gold_dark",
+   "M_Map_white",
+   "M_Map_red"
+  ]
+ },
+ "LS_FLAG_DYNAMIC": {
+  "id": "LS_FLAG_DYNAMIC",
+  "group": "骨架",
+  "file": "LS_FLAG_DYNAMIC.glb",
+  "tri": 80,
+  "bytes": 6960,
+  "cells": 1,
+  "flat": true,
+  "size": [
+   1.1947,
+   0.8052,
+   0.0354
+  ],
+  "zmin": 1.1712,
+  "joints": [],
+  "slots": [
+   "M_Map_gold_dark",
+   "M_Map_white",
+   "M_Map_gold"
+  ]
+ },
+ "LS_FLAG_KEVIN": {
+  "id": "LS_FLAG_KEVIN",
+  "group": "骨架",
+  "file": "LS_FLAG_KEVIN.glb",
+  "tri": 160,
+  "bytes": 10316,
+  "cells": 1,
+  "flat": true,
+  "size": [
+   1.1947,
+   0.8052,
+   0.0415
+  ],
+  "zmin": 1.1712,
+  "joints": [],
+  "slots": [
+   "M_Map_gold_dark",
+   "M_Map_white",
+   "M_Map_black"
+  ]
+ },
+ "LS_FLAG_HORDE": {
+  "id": "LS_FLAG_HORDE",
+  "group": "骨架",
+  "file": "LS_FLAG_HORDE.glb",
+  "tri": 92,
+  "bytes": 7592,
+  "cells": 1,
+  "flat": true,
+  "size": [
+   1.1947,
+   0.8052,
+   0.0354
+  ],
+  "zmin": 1.1712,
+  "joints": [],
+  "slots": [
+   "M_Map_gold_dark",
+   "M_Map_white",
+   "M_Map_ink"
+  ]
+ },
+ "LS_GATE": {
+  "id": "LS_GATE",
+  "group": "骨架",
+  "file": "LS_GATE.glb",
+  "tri": 1212,
+  "bytes": 69076,
+  "cells": 5,
+  "flat": true,
+  "size": [
+   0.56,
+   3.02,
+   3.24
+  ],
+  "zmin": 0.0,
+  "joints": [
+   {
+    "node": "LS_GATE_hinge",
+    "pivot": [
+     0,
+     0.98,
+     0
+    ],
+    "axisBlender": "Z",
+    "axisGodot": "Y"
+   }
+  ],
+  "slots": [
+   "M_Map_stone",
+   "M_Map_stone_light",
+   "M_Map_stone_dark",
+   "M_Map_gold",
+   "M_Map_metal_dark"
+  ]
+ },
+ "LS_LOCK": {
+  "id": "LS_LOCK",
+  "group": "骨架",
+  "file": "LS_LOCK.glb",
+  "tri": 364,
+  "bytes": 20472,
+  "cells": 1,
+  "flat": true,
+  "size": [
+   0.44,
+   0.5854,
+   0.215
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_gold_dark",
+   "M_Map_metal",
+   "M_Map_ink"
+  ]
+ },
+ "LS_SIGNPOST": {
+  "id": "LS_SIGNPOST",
+  "group": "骨架",
+  "file": "LS_SIGNPOST.glb",
+  "tri": 944,
+  "bytes": 54072,
+  "cells": 1,
+  "flat": true,
+  "size": [
+   1.11,
+   1.6,
+   1.08
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_wood",
+   "M_Map_wood_light",
+   "M_Map_ink",
+   "M_Map_metal"
+  ]
+ },
+ "LS_TREE": {
+  "id": "LS_TREE",
+  "group": "骨架",
+  "file": "LS_TREE.glb",
+  "tri": 1488,
+  "bytes": 39356,
+  "cells": 1,
+  "flat": true,
+  "size": [
+   2.34,
+   2.518,
+   1.827
+  ],
+  "zmin": 0.0,
+  "joints": [
+   {
+    "node": "LS_TREE_trunk",
+    "pivot": [
+     0,
+     0,
+     0
+    ],
+    "axisBlender": "Y",
+    "axisGodot": "Z"
+   }
+  ],
+  "slots": [
+   "M_Map_wood",
+   "M_Map_pink",
+   "M_Map_pink_light"
+  ]
+ },
+ "LS_PINE": {
+  "id": "LS_PINE",
+  "group": "骨架",
+  "file": "LS_PINE.glb",
+  "tri": 532,
+  "bytes": 30528,
+  "cells": 1,
+  "flat": true,
+  "size": [
+   2.0617,
+   2.455,
+   2.0304
+  ],
+  "zmin": 0.005,
+  "joints": [],
+  "slots": [
+   "M_Map_wood",
+   "M_Map_pine",
+   "M_Map_pine_dark"
+  ]
+ },
+ "LS_ROCK": {
+  "id": "LS_ROCK",
+  "group": "骨架",
+  "file": "LS_ROCK.glb",
+  "tri": 240,
+  "bytes": 20696,
+  "cells": 1,
+  "flat": true,
+  "size": [
+   1.6817,
+   0.6233,
+   1.1471
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_stone",
+   "M_Map_stone_light"
+  ]
+ },
+ "LS_BRIDGE": {
+  "id": "LS_BRIDGE",
+  "group": "骨架",
+  "file": "LS_BRIDGE.glb",
+  "tri": 932,
+  "bytes": 53120,
+  "cells": 4,
+  "flat": true,
+  "size": [
+   2.22,
+   1.6,
+   1.92
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_stone",
+   "M_Map_road",
+   "M_Map_stone_light",
+   "M_Map_cream"
+  ]
+ },
+ "LS_PIER": {
+  "id": "LS_PIER",
+  "group": "骨架",
+  "file": "LS_PIER.glb",
+  "tri": 1708,
+  "bytes": 92208,
+  "cells": 4,
+  "flat": true,
+  "size": [
+   3.2,
+   0.995,
+   1.6
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_wood_light",
+   "M_Map_wood"
+  ]
+ },
+ "LS_HOUSE_A": {
+  "id": "LS_HOUSE_A",
+  "group": "骨架",
+  "file": "LS_HOUSE_A.glb",
+  "tri": 800,
+  "bytes": 49016,
+  "cells": 4,
+  "flat": true,
+  "size": [
+   2.8525,
+   2.9157,
+   2.74
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_cream",
+   "M_Map_stone_dark",
+   "M_Map_red",
+   "M_Map_wood",
+   "M_Map_stone_light",
+   "M_Map_glass",
+   "M_Map_stone"
+  ]
+ },
+ "LS_HOUSE_B": {
+  "id": "LS_HOUSE_B",
+  "group": "骨架",
+  "file": "LS_HOUSE_B.glb",
+  "tri": 1364,
+  "bytes": 78928,
+  "cells": 4,
+  "flat": true,
+  "size": [
+   3.42,
+   2.15,
+   2.58
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_stone_light",
+   "M_Map_stone_dark",
+   "M_Map_stone",
+   "M_Map_wood",
+   "M_Map_red",
+   "M_Map_glass",
+   "M_Map_pine",
+   "M_Map_cream",
+   "M_Map_metal",
+   "M_Map_ink"
+  ]
+ },
+ "LS_TENT": {
+  "id": "LS_TENT",
+  "group": "骨架",
+  "file": "LS_TENT.glb",
+  "tri": 616,
+  "bytes": 37368,
+  "cells": 4,
+  "flat": true,
+  "size": [
+   3.5396,
+   3.37,
+   3.4791
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_sand",
+   "M_Map_cream",
+   "M_Map_red",
+   "M_Map_ink",
+   "M_Map_gold"
+  ]
+ },
+ "LS_ARCH": {
+  "id": "LS_ARCH",
+  "group": "骨架",
+  "file": "LS_ARCH.glb",
+  "tri": 828,
+  "bytes": 46704,
+  "cells": 6,
+  "flat": true,
+  "size": [
+   0.7,
+   2.725,
+   3.14
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_stone_light",
+   "M_Map_stone",
+   "M_Map_stone_dark"
+  ]
+ },
+ "LS_FERRIS": {
+  "id": "LS_FERRIS",
+  "group": "骨架",
+  "file": "LS_FERRIS.glb",
+  "tri": 3048,
+  "bytes": 159948,
+  "cells": 7,
+  "flat": true,
+  "size": [
+   6.22,
+   6.345,
+   2.2
+  ],
+  "zmin": 0.0,
+  "joints": [
+   {
+    "node": "LS_FERRIS_rotor",
+    "pivot": [
+     0,
+     0,
+     3.47
+    ],
+    "axisBlender": "Y",
+    "axisGodot": "Z"
+   }
+  ],
+  "slots": [
+   "M_Map_stone_dark",
+   "M_Map_metal_dark",
+   "M_Map_metal",
+   "M_Map_red",
+   "M_Map_cream"
+  ]
+ },
+ "LS_WINDMILL": {
+  "id": "LS_WINDMILL",
+  "group": "骨架",
+  "file": "LS_WINDMILL.glb",
+  "tri": 1192,
+  "bytes": 69312,
+  "cells": 6,
+  "flat": true,
+  "size": [
+   2.6,
+   6.4,
+   4.6
+  ],
+  "zmin": 0.0,
+  "joints": [
+   {
+    "node": "LS_WINDMILL_rotor",
+    "pivot": [
+     0.94,
+     0,
+     4.1
+    ],
+    "axisBlender": "X",
+    "axisGodot": "X"
+   }
+  ],
+  "slots": [
+   "M_Map_stone_dark",
+   "M_Map_cream",
+   "M_Map_red",
+   "M_Map_wood",
+   "M_Map_glass",
+   "M_Map_metal"
+  ]
+ },
+ "LS_CS_SHOP_A": {
+  "id": "LS_CS_SHOP_A",
+  "group": "W1",
+  "file": "LS_CS_SHOP_A.glb",
+  "tri": 2380,
+  "bytes": 132504,
+  "cells": 5,
+  "flat": true,
+  "size": [
+   3.22,
+   3.26,
+   2.8
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_orange",
+   "M_Map_metal",
+   "M_Map_stone_dark",
+   "M_Map_cream",
+   "M_Map_ink",
+   "M_Map_glass",
+   "M_Map_metal_dark",
+   "M_Map_pine_dark",
+   "M_Map_white",
+   "M_Map_wood_light",
+   "M_Map_red"
+  ]
+ },
+ "LS_CS_RAMEN_STALL": {
+  "id": "LS_CS_RAMEN_STALL",
+  "group": "W1",
+  "file": "LS_CS_RAMEN_STALL.glb",
+  "tri": 2480,
+  "bytes": 137292,
+  "cells": 4,
+  "flat": true,
+  "size": [
+   2.66,
+   2.7275,
+   1.74
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_wood",
+   "M_Map_wood_light",
+   "M_Map_red_dark",
+   "M_Map_red",
+   "M_Map_cream",
+   "M_Map_ink",
+   "M_Map_tire",
+   "M_Map_metal",
+   "M_Map_metal_dark"
+  ]
+ },
+ "LS_CS_SUSHI_CART": {
+  "id": "LS_CS_SUSHI_CART",
+  "group": "W1",
+  "file": "LS_CS_SUSHI_CART.glb",
+  "tri": 1976,
+  "bytes": 110336,
+  "cells": 2,
+  "flat": true,
+  "size": [
+   1.4019,
+   1.13,
+   0.8
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_orange",
+   "M_Map_cream",
+   "M_Map_orange_deep",
+   "M_Map_tire",
+   "M_Map_metal",
+   "M_Map_metal_dark",
+   "M_Map_white",
+   "M_Map_pine_dark",
+   "M_Map_wood_light",
+   "M_Map_ink",
+   "M_Map_wood"
+  ]
+ },
+ "LS_FR_GIANT_TREE": {
+  "id": "LS_FR_GIANT_TREE",
+  "group": "W2",
+  "file": "LS_FR_GIANT_TREE.glb",
+  "tri": 1408,
+  "bytes": 41900,
+  "cells": 4,
+  "flat": true,
+  "size": [
+   6.561,
+   12.5942,
+   6.2685
+  ],
+  "zmin": -0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_wood",
+   "M_Map_pine",
+   "M_Map_pine_dark"
+  ]
+ },
+ "LS_FR_TREEHOUSE": {
+  "id": "LS_FR_TREEHOUSE",
+  "group": "W2",
+  "file": "LS_FR_TREEHOUSE.glb",
+  "tri": 1420,
+  "bytes": 77684,
+  "cells": 4,
+  "flat": true,
+  "size": [
+   2.56,
+   4.1363,
+   2.56
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_wood",
+   "M_Map_wood_light",
+   "M_Map_red",
+   "M_Map_ink",
+   "M_Map_glass",
+   "M_Map_lamp"
+  ]
+ },
+ "LS_FR_MUSHROOM": {
+  "id": "LS_FR_MUSHROOM",
+  "group": "W2",
+  "file": "LS_FR_MUSHROOM.glb",
+  "tri": 752,
+  "bytes": 26408,
+  "cells": 1,
+  "flat": true,
+  "size": [
+   1.3145,
+   0.7624,
+   1.14
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_cream",
+   "M_Map_red"
+  ]
+ },
+ "LS_FR_BOARDWALK": {
+  "id": "LS_FR_BOARDWALK",
+  "group": "W2",
+  "file": "LS_FR_BOARDWALK.glb",
+  "tri": 216,
+  "bytes": 12760,
+  "cells": 3,
+  "flat": true,
+  "size": [
+   3.96,
+   0.535,
+   1.5
+  ],
+  "zmin": 0.09,
+  "joints": [],
+  "slots": [
+   "M_Map_wood_light",
+   "M_Map_wood"
+  ]
+ },
+ "LS_FR_ROPE_BRIDGE": {
+  "id": "LS_FR_ROPE_BRIDGE",
+  "group": "W2",
+  "file": "LS_FR_ROPE_BRIDGE.glb",
+  "tri": 908,
+  "bytes": 41964,
+  "cells": 4,
+  "flat": true,
+  "size": [
+   5.8473,
+   1.704,
+   1.5273
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_wood",
+   "M_Map_wood_light",
+   "M_Map_cream"
+  ]
+ },
+ "LS_FR_CAMPFIRE": {
+  "id": "LS_FR_CAMPFIRE",
+  "group": "W2",
+  "file": "LS_FR_CAMPFIRE.glb",
+  "tri": 800,
+  "bytes": 34656,
+  "cells": 1,
+  "flat": true,
+  "size": [
+   1.1017,
+   0.614,
+   1.1066
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_stone",
+   "M_Map_stone_dark",
+   "M_Map_wood",
+   "M_Map_orange",
+   "M_Map_lamp"
+  ]
+ },
+ "LS_FR_LOG_FENCE": {
+  "id": "LS_FR_LOG_FENCE",
+  "group": "W2",
+  "file": "LS_FR_LOG_FENCE.glb",
+  "tri": 564,
+  "bytes": 31240,
+  "cells": 2,
+  "flat": true,
+  "size": [
+   1.93,
+   0.98,
+   0.17
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_wood",
+   "M_Map_wood_light"
+  ]
+ },
+ "LS_FG_BIG_TOP": {
+  "id": "LS_FG_BIG_TOP",
+  "group": "W3",
+  "file": "LS_FG_BIG_TOP.glb",
+  "tri": 1500,
+  "bytes": 79360,
+  "cells": 7,
+  "flat": true,
+  "size": [
+   6.4106,
+   5.97,
+   6.4045
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_cream",
+   "M_Map_red_dark",
+   "M_Map_red",
+   "M_Map_gold",
+   "M_Map_pink",
+   "M_Map_ink"
+  ]
+ },
+ "LS_FG_CAROUSEL": {
+  "id": "LS_FG_CAROUSEL",
+  "group": "W3",
+  "file": "LS_FG_CAROUSEL.glb",
+  "tri": 3152,
+  "bytes": 167144,
+  "cells": 5,
+  "flat": true,
+  "size": [
+   3.7431,
+   3.33,
+   3.7431
+  ],
+  "zmin": 0.0,
+  "joints": [
+   {
+    "node": "LS_FG_CAROUSEL_spin",
+    "pivot": [
+     0,
+     0,
+     0.34
+    ],
+    "axisBlender": "Z",
+    "axisGodot": "Y"
+   }
+  ],
+  "slots": [
+   "M_Map_stone_light",
+   "M_Map_cream",
+   "M_Map_gold",
+   "M_Map_pink",
+   "M_Map_white",
+   "M_Map_red"
+  ]
+ },
+ "LS_FG_TICKET_BOOTH": {
+  "id": "LS_FG_TICKET_BOOTH",
+  "group": "W3",
+  "file": "LS_FG_TICKET_BOOTH.glb",
+  "tri": 1028,
+  "bytes": 61904,
+  "cells": 3,
+  "flat": true,
+  "size": [
+   1.8625,
+   2.0175,
+   1.26
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_cream",
+   "M_Map_red_dark",
+   "M_Map_glass",
+   "M_Map_wood_light",
+   "M_Map_red",
+   "M_Map_ink",
+   "M_Map_wood",
+   "M_Map_gold"
+  ]
+ },
+ "LS_FG_BALLOON_CART": {
+  "id": "LS_FG_BALLOON_CART",
+  "group": "W3",
+  "file": "LS_FG_BALLOON_CART.glb",
+  "tri": 1968,
+  "bytes": 75544,
+  "cells": 2,
+  "flat": true,
+  "size": [
+   1.4442,
+   2.3708,
+   0.8349
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_orange",
+   "M_Map_cream",
+   "M_Map_red",
+   "M_Map_tire",
+   "M_Map_metal",
+   "M_Map_metal_dark",
+   "M_Map_pink",
+   "M_Map_neon_pink",
+   "M_Map_gold",
+   "M_Map_pink_light"
+  ]
+ },
+ "LS_FG_POPCORN_CART": {
+  "id": "LS_FG_POPCORN_CART",
+  "group": "W3",
+  "file": "LS_FG_POPCORN_CART.glb",
+  "tri": 2064,
+  "bytes": 100784,
+  "cells": 2,
+  "flat": true,
+  "size": [
+   1.69,
+   2.1019,
+   1.0275
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_red",
+   "M_Map_cream",
+   "M_Map_tire",
+   "M_Map_metal",
+   "M_Map_metal_dark",
+   "M_Map_gold"
+  ]
+ },
+ "LS_FG_LIGHT_ARCH": {
+  "id": "LS_FG_LIGHT_ARCH",
+  "group": "W3",
+  "file": "LS_FG_LIGHT_ARCH.glb",
+  "tri": 1772,
+  "bytes": 78668,
+  "cells": 3,
+  "flat": true,
+  "size": [
+   3.9994,
+   3.6404,
+   0.4171
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_wood",
+   "M_Map_gold",
+   "M_Map_gold_dark",
+   "M_Map_lamp"
+  ]
+ },
+ "LS_FG_CLOWN_SIGN": {
+  "id": "LS_FG_CLOWN_SIGN",
+  "group": "W3",
+  "file": "LS_FG_CLOWN_SIGN.glb",
+  "tri": 964,
+  "bytes": 53492,
+  "cells": 1,
+  "flat": true,
+  "size": [
+   0.54,
+   1.995,
+   0.98
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_wood",
+   "M_Map_gold_dark",
+   "M_Map_red",
+   "M_Map_cream",
+   "M_Map_pink",
+   "M_Map_gold"
+  ]
+ },
+ "LS_CASTLE_KEEP": {
+  "id": "LS_CASTLE_KEEP",
+  "group": "W6",
+  "file": "LS_CASTLE_KEEP.glb",
+  "tri": 5102,
+  "bytes": 280400,
+  "cells": 9,
+  "flat": true,
+  "size": [
+   3.875,
+   6.5,
+   3.875
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_castle_dark",
+   "M_Map_castle_lit",
+   "M_Map_castle",
+   "M_Map_teal_dark",
+   "M_Map_teal_roof",
+   "M_Map_ink",
+   "M_Map_lamp",
+   "M_Map_metal_dark",
+   "M_Map_banner",
+   "M_Map_gold"
+  ]
+ },
+ "LS_CASTLE_ROUND": {
+  "id": "LS_CASTLE_ROUND",
+  "group": "W6",
+  "file": "LS_CASTLE_ROUND.glb",
+  "tri": 2532,
+  "bytes": 136916,
+  "cells": 5,
+  "flat": true,
+  "size": [
+   2.2816,
+   3.14,
+   2.244
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_castle_dark",
+   "M_Map_castle",
+   "M_Map_castle_lit",
+   "M_Map_castle_deep",
+   "M_Map_ink",
+   "M_Map_lamp"
+  ]
+ },
+ "LS_CASTLE_GATE": {
+  "id": "LS_CASTLE_GATE",
+  "group": "W6",
+  "file": "LS_CASTLE_GATE.glb",
+  "tri": 4060,
+  "bytes": 223484,
+  "cells": 7,
+  "flat": true,
+  "size": [
+   2.761,
+   5.5338,
+   2.4266
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_castle_dark",
+   "M_Map_castle",
+   "M_Map_castle_lit",
+   "M_Map_ink",
+   "M_Map_metal_dark",
+   "M_Map_teal_roof",
+   "M_Map_teal_dark",
+   "M_Map_lamp"
+  ]
+ },
+ "LS_CASTLE_WALL": {
+  "id": "LS_CASTLE_WALL",
+  "group": "W6",
+  "file": "LS_CASTLE_WALL.glb",
+  "tri": 1658,
+  "bytes": 92268,
+  "cells": 3,
+  "flat": true,
+  "size": [
+   2.6078,
+   2.36,
+   0.74
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_castle_dark",
+   "M_Map_castle",
+   "M_Map_castle_lit"
+  ]
+ },
+ "LS_CASTLE_TOWER": {
+  "id": "LS_CASTLE_TOWER",
+  "group": "W6",
+  "file": "LS_CASTLE_TOWER.glb",
+  "tri": 2402,
+  "bytes": 132152,
+  "cells": 4,
+  "flat": true,
+  "size": [
+   2.244,
+   5.2961,
+   2.244
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_castle_dark",
+   "M_Map_castle",
+   "M_Map_castle_lit",
+   "M_Map_teal_roof",
+   "M_Map_teal_dark",
+   "M_Map_ink",
+   "M_Map_lamp"
+  ]
+ },
+ "LS_MN_WATERWHEEL": {
+  "id": "LS_MN_WATERWHEEL",
+  "group": "W4",
+  "file": "LS_MN_WATERWHEEL.glb",
+  "tri": 1508,
+  "bytes": 85372,
+  "cells": 6,
+  "flat": true,
+  "size": [
+   3.44,
+   3.255,
+   2.14
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_stone_dark",
+   "M_Map_wood",
+   "M_Map_sea",
+   "M_Map_wood_light",
+   "M_Map_metal_dark"
+  ]
+ },
+ "LS_SP_ROCKET": {
+  "id": "LS_SP_ROCKET",
+  "group": "W5",
+  "file": "LS_SP_ROCKET.glb",
+  "tri": 2092,
+  "bytes": 112852,
+  "cells": 3,
+  "flat": true,
+  "size": [
+   2.2618,
+   3.685,
+   2.32
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_stone_dark",
+   "M_Map_metal_dark",
+   "M_Map_hull",
+   "M_Map_red",
+   "M_Map_hull_blue",
+   "M_Map_glass"
+  ]
+ },
+ "LS_CASTLE_BRIDGE": {
+  "id": "LS_CASTLE_BRIDGE",
+  "group": "W6",
+  "file": "LS_CASTLE_BRIDGE.glb",
+  "tri": 2222,
+  "bytes": 124064,
+  "cells": 7,
+  "flat": true,
+  "size": [
+   5.9,
+   2.06,
+   2.12
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_castle_lit",
+   "M_Map_castle",
+   "M_Map_castle_dark",
+   "M_Map_castle_deep",
+   "M_Map_road",
+   "M_Map_water"
+  ]
+ },
+ "LS_DL_MOON_RABBIT": {
+  "id": "LS_DL_MOON_RABBIT",
+  "group": "DLC",
+  "file": "LS_DL_MOON_RABBIT.glb",
+  "tri": 1452,
+  "bytes": 45168,
+  "cells": 1,
+  "flat": true,
+  "size": [
+   0.8,
+   1.27,
+   0.8
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_stone_dark",
+   "M_Map_gold",
+   "M_Map_white",
+   "M_Map_pink",
+   "M_Map_ink",
+   "M_Map_moon"
+  ]
+ },
+ "LS_PROP_LAMP": {
+  "id": "LS_PROP_LAMP",
+  "group": "B7",
+  "file": "LS_PROP_LAMP.glb",
+  "tri": 216,
+  "bytes": 13488,
+  "cells": 1,
+  "flat": true,
+  "size": [
+   0.4102,
+   2.23,
+   0.4716
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_metal_dark",
+   "M_Map_lamp"
+  ]
+ },
+ "LS_MN_ENTRANCE": {
+  "id": "LS_MN_ENTRANCE",
+  "group": "W4",
+  "file": "LS_MN_ENTRANCE.glb",
+  "tri": 988,
+  "bytes": 56964,
+  "cells": 6,
+  "flat": true,
+  "size": [
+   3.6,
+   2.0,
+   2.745
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_stone_dark",
+   "M_Map_sand_dark",
+   "M_Map_coal",
+   "M_Map_wood",
+   "M_Map_lamp",
+   "M_Map_metal_dark"
+  ]
+ },
+ "LS_MN_CART": {
+  "id": "LS_MN_CART",
+  "group": "W4",
+  "file": "LS_MN_CART.glb",
+  "tri": 1052,
+  "bytes": 61628,
+  "cells": 1,
+  "flat": true,
+  "size": [
+   1.2671,
+   1.0081,
+   1.1026
+  ],
+  "zmin": 0.02,
+  "joints": [],
+  "slots": [
+   "M_Map_rust",
+   "M_Map_metal_dark",
+   "M_Map_coal",
+   "M_Map_ore_gold",
+   "M_Map_tire",
+   "M_Map_metal"
+  ]
+ },
+ "LS_MN_HEADFRAME": {
+  "id": "LS_MN_HEADFRAME",
+  "group": "W4",
+  "file": "LS_MN_HEADFRAME.glb",
+  "tri": 1176,
+  "bytes": 67560,
+  "cells": 3,
+  "flat": true,
+  "size": [
+   2.3,
+   3.66,
+   2.3
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_stone_dark",
+   "M_Map_wood",
+   "M_Map_metal_dark",
+   "M_Map_metal",
+   "M_Map_coal",
+   "M_Map_lamp"
+  ]
+ },
+ "LS_MN_SIGN": {
+  "id": "LS_MN_SIGN",
+  "group": "W4",
+  "file": "LS_MN_SIGN.glb",
+  "tri": 1032,
+  "bytes": 59572,
+  "cells": 2,
+  "flat": true,
+  "size": [
+   0.345,
+   2.065,
+   1.74
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_wood",
+   "M_Map_stone_dark",
+   "M_Map_ink",
+   "M_Map_wood_light",
+   "M_Map_ore_gold",
+   "M_Map_lamp"
+  ]
+ },
+ "LS_MN_ORE": {
+  "id": "LS_MN_ORE",
+  "group": "W4",
+  "file": "LS_MN_ORE.glb",
+  "tri": 848,
+  "bytes": 52040,
+  "cells": 2,
+  "flat": true,
+  "size": [
+   1.696,
+   1.5004,
+   1.2437
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_stone_dark",
+   "M_Map_ore_gold",
+   "M_Map_space_teal",
+   "M_Map_wood",
+   "M_Map_metal_dark",
+   "M_Map_lamp"
+  ]
+ },
+ "LS_SP_DOME": {
+  "id": "LS_SP_DOME",
+  "group": "W5",
+  "file": "LS_SP_DOME.glb",
+  "tri": 1780,
+  "bytes": 87744,
+  "cells": 5,
+  "flat": true,
+  "size": [
+   3.28,
+   2.8178,
+   3.24
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_stone_dark",
+   "M_Map_metal_dark",
+   "M_Map_hull",
+   "M_Map_hull_blue",
+   "M_Map_glass",
+   "M_Map_space_teal"
+  ]
+ },
+ "LS_SP_ROVER": {
+  "id": "LS_SP_ROVER",
+  "group": "W5",
+  "file": "LS_SP_ROVER.glb",
+  "tri": 1484,
+  "bytes": 82808,
+  "cells": 2,
+  "flat": true,
+  "size": [
+   1.72,
+   1.95,
+   1.34
+  ],
+  "zmin": 0.02,
+  "joints": [],
+  "slots": [
+   "M_Map_metal_dark",
+   "M_Map_hull",
+   "M_Map_hull_blue",
+   "M_Map_glass",
+   "M_Map_tire",
+   "M_Map_space_teal"
+  ]
+ },
+ "LS_SP_CRYSTAL": {
+  "id": "LS_SP_CRYSTAL",
+  "group": "W5",
+  "file": "LS_SP_CRYSTAL.glb",
+  "tri": 976,
+  "bytes": 54116,
+  "cells": 2,
+  "flat": true,
+  "size": [
+   1.5272,
+   2.5053,
+   1.2044
+  ],
+  "zmin": -0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_stone_dark",
+   "M_Map_space_teal"
+  ]
+ },
+ "LS_SP_ANTENNA": {
+  "id": "LS_SP_ANTENNA",
+  "group": "W5",
+  "file": "LS_SP_ANTENNA.glb",
+  "tri": 876,
+  "bytes": 47516,
+  "cells": 2,
+  "flat": true,
+  "size": [
+   2.11,
+   2.5514,
+   1.6922
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_stone_dark",
+   "M_Map_metal_dark",
+   "M_Map_metal",
+   "M_Map_hull",
+   "M_Map_space_teal",
+   "M_Map_hull_blue"
+  ]
+ },
+ "LS_CASTLE_TURRET": {
+  "id": "LS_CASTLE_TURRET",
+  "group": "W6",
+  "file": "LS_CASTLE_TURRET.glb",
+  "tri": 2216,
+  "bytes": 123640,
+  "cells": 2,
+  "flat": true,
+  "size": [
+   1.5556,
+   3.745,
+   1.5556
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_castle_dark",
+   "M_Map_castle",
+   "M_Map_castle_lit",
+   "M_Map_teal_roof",
+   "M_Map_teal_dark",
+   "M_Map_castle_deep"
+  ]
+ },
+ "LS_DL_MOON_LANTERN": {
+  "id": "LS_DL_MOON_LANTERN",
+  "group": "DLC",
+  "file": "LS_DL_MOON_LANTERN.glb",
+  "tri": 2064,
+  "bytes": 97540,
+  "cells": 1,
+  "flat": true,
+  "size": [
+   1.3091,
+   3.565,
+   0.6749
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_stone_dark",
+   "M_Map_wood",
+   "M_Map_lantern",
+   "M_Map_gold_dark",
+   "M_Map_gold",
+   "M_Map_moon"
+  ]
+ },
+ "LS_DL_MOONCAKE": {
+  "id": "LS_DL_MOONCAKE",
+  "group": "DLC",
+  "file": "LS_DL_MOONCAKE.glb",
+  "tri": 2936,
+  "bytes": 156836,
+  "cells": 2,
+  "flat": true,
+  "size": [
+   2.3,
+   2.205,
+   1.63
+  ],
+  "zmin": 0.12,
+  "joints": [],
+  "slots": [
+   "M_Map_wood",
+   "M_Map_wood_light",
+   "M_Map_red",
+   "M_Map_cream",
+   "M_Map_cookie",
+   "M_Map_moon"
+  ]
+ },
+ "LS_DL_WIN_TREE": {
+  "id": "LS_DL_WIN_TREE",
+  "group": "DLC",
+  "file": "LS_DL_WIN_TREE.glb",
+  "tri": 1592,
+  "bytes": 75256,
+  "cells": 2,
+  "flat": true,
+  "size": [
+   2.0103,
+   3.2455,
+   2.1137
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_pine_dark",
+   "M_Map_pine",
+   "M_Map_snow",
+   "M_Map_gold",
+   "M_Map_red",
+   "M_Map_cream"
+  ]
+ },
+ "LS_DL_WIN_GINGER": {
+  "id": "LS_DL_WIN_GINGER",
+  "group": "DLC",
+  "file": "LS_DL_WIN_GINGER.glb",
+  "tri": 1380,
+  "bytes": 77828,
+  "cells": 3,
+  "flat": true,
+  "size": [
+   2.3625,
+   2.0557,
+   1.83
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_cookie",
+   "M_Map_cream",
+   "M_Map_snow",
+   "M_Map_white",
+   "M_Map_red",
+   "M_Map_gold"
+  ]
+ },
+ "LS_DL_WIN_SLED": {
+  "id": "LS_DL_WIN_SLED",
+  "group": "DLC",
+  "file": "LS_DL_WIN_SLED.glb",
+  "tri": 1440,
+  "bytes": 81024,
+  "cells": 1,
+  "flat": true,
+  "size": [
+   1.8018,
+   1.03,
+   0.77
+  ],
+  "zmin": 0.02,
+  "joints": [],
+  "slots": [
+   "M_Map_wood",
+   "M_Map_gold",
+   "M_Map_wood_light",
+   "M_Map_red"
+  ]
+ },
+ "LS_DL_SPR_PAIFANG": {
+  "id": "LS_DL_SPR_PAIFANG",
+  "group": "DLC",
+  "file": "LS_DL_SPR_PAIFANG.glb",
+  "tri": 3016,
+  "bytes": 155464,
+  "cells": 4,
+  "flat": true,
+  "size": [
+   1.7117,
+   3.2557,
+   4.16
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_stone_dark",
+   "M_Map_red",
+   "M_Map_gold",
+   "M_Map_lantern",
+   "M_Map_gold_dark",
+   "M_Map_ink"
+  ]
+ },
+ "LS_DL_SPR_DRAGON": {
+  "id": "LS_DL_SPR_DRAGON",
+  "group": "DLC",
+  "file": "LS_DL_SPR_DRAGON.glb",
+  "tri": 2060,
+  "bytes": 103316,
+  "cells": 5,
+  "flat": true,
+  "size": [
+   3.9507,
+   1.6544,
+   0.674
+  ],
+  "zmin": 0.0,
+  "joints": [
+   {
+    "node": "LS_DL_SPR_DRAGON_head",
+    "pivot": [
+     0.36,
+     0,
+     1.2
+    ],
+    "axisBlender": "Z",
+    "axisGodot": "Y"
+   },
+   {
+    "node": "LS_DL_SPR_DRAGON_tail",
+    "pivot": [
+     -1.36,
+     0,
+     1.04
+    ],
+    "axisBlender": "Z",
+    "axisGodot": "Y"
+   }
+  ],
+  "slots": [
+   "M_Map_wood",
+   "M_Map_red",
+   "M_Map_gold",
+   "M_Map_ink",
+   "M_Map_white"
+  ]
+ },
+ "LS_DL_SPR_WOK": {
+  "id": "LS_DL_SPR_WOK",
+  "group": "DLC",
+  "file": "LS_DL_SPR_WOK.glb",
+  "tri": 2344,
+  "bytes": 121936,
+  "cells": 2,
+  "flat": true,
+  "size": [
+   2.14,
+   1.985,
+   1.38
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_stone_dark",
+   "M_Map_metal_dark",
+   "M_Map_lantern",
+   "M_Map_wood_light",
+   "M_Map_wood",
+   "M_Map_red"
+  ]
+ },
+ "LS_DL_BCH_PALM": {
+  "id": "LS_DL_BCH_PALM",
+  "group": "DLC",
+  "file": "LS_DL_BCH_PALM.glb",
+  "tri": 1020,
+  "bytes": 51316,
+  "cells": 2,
+  "flat": true,
+  "size": [
+   2.0893,
+   2.1493,
+   2.0722
+  ],
+  "zmin": -0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_wood",
+   "M_Map_pine",
+   "M_Map_pine_dark",
+   "M_Map_wood_light"
+  ]
+ },
+ "LS_DL_BCH_UMBRELLA": {
+  "id": "LS_DL_BCH_UMBRELLA",
+  "group": "DLC",
+  "file": "LS_DL_BCH_UMBRELLA.glb",
+  "tri": 552,
+  "bytes": 23832,
+  "cells": 2,
+  "flat": true,
+  "size": [
+   2.5168,
+   2.53,
+   2.47
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_wood",
+   "M_Map_red",
+   "M_Map_cream",
+   "M_Map_gold",
+   "M_Map_sea"
+  ]
+ },
+ "LS_DL_BCH_CHAIR": {
+  "id": "LS_DL_BCH_CHAIR",
+  "group": "DLC",
+  "file": "LS_DL_BCH_CHAIR.glb",
+  "tri": 736,
+  "bytes": 43264,
+  "cells": 1,
+  "flat": true,
+  "size": [
+   1.7361,
+   0.8757,
+   0.775
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_wood_light",
+   "M_Map_wood",
+   "M_Map_cream",
+   "M_Map_red",
+   "M_Map_sea"
+  ]
+ },
+ "LS_DL_CMP_RV": {
+  "id": "LS_DL_CMP_RV",
+  "group": "DLC",
+  "file": "LS_DL_CMP_RV.glb",
+  "tri": 1380,
+  "bytes": 77608,
+  "cells": 4,
+  "flat": true,
+  "size": [
+   3.2553,
+   1.97,
+   2.665
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_metal_dark",
+   "M_Map_cream",
+   "M_Map_orange",
+   "M_Map_glass",
+   "M_Map_tire",
+   "M_Map_red"
+  ]
+ },
+ "LS_DL_CMP_BENCH": {
+  "id": "LS_DL_CMP_BENCH",
+  "group": "DLC",
+  "file": "LS_DL_CMP_BENCH.glb",
+  "tri": 1112,
+  "bytes": 60464,
+  "cells": 1,
+  "flat": true,
+  "size": [
+   1.415,
+   0.49,
+   1.2
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_wood",
+   "M_Map_wood_light",
+   "M_Map_lantern"
+  ]
+ },
+ "LS_DL_CMP_FIRE": {
+  "id": "LS_DL_CMP_FIRE",
+  "group": "DLC",
+  "file": "LS_DL_CMP_FIRE.glb",
+  "tri": 1084,
+  "bytes": 67108,
+  "cells": 2,
+  "flat": true,
+  "size": [
+   1.4065,
+   0.8206,
+   1.3383
+  ],
+  "zmin": -0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_stone",
+   "M_Map_stone_dark",
+   "M_Map_wood",
+   "M_Map_lantern",
+   "M_Map_metal",
+   "M_Map_metal_dark"
+  ]
+ },
+ "LS_DL_CRY_TOMB": {
+  "id": "LS_DL_CRY_TOMB",
+  "group": "DLC",
+  "file": "LS_DL_CRY_TOMB.glb",
+  "tri": 692,
+  "bytes": 39584,
+  "cells": 1,
+  "flat": true,
+  "size": [
+   0.86,
+   1.31,
+   0.52
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_stone_dark",
+   "M_Map_stone",
+   "M_Map_stone_light",
+   "M_Map_grass_dark",
+   "M_Map_wood",
+   "M_Map_red"
+  ]
+ },
+ "LS_DL_CRY_GATE": {
+  "id": "LS_DL_CRY_GATE",
+  "group": "DLC",
+  "file": "LS_DL_CRY_GATE.glb",
+  "tri": 1168,
+  "bytes": 62588,
+  "cells": 2,
+  "flat": true,
+  "size": [
+   0.42,
+   2.11,
+   2.32
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_stone_dark",
+   "M_Map_stone",
+   "M_Map_stone_light",
+   "M_Map_metal_dark",
+   "M_Map_cream",
+   "M_Map_ink"
+  ]
+ },
+ "LS_DL_CRY_TREE": {
+  "id": "LS_DL_CRY_TREE",
+  "group": "DLC",
+  "file": "LS_DL_CRY_TREE.glb",
+  "tri": 1008,
+  "bytes": 55632,
+  "cells": 2,
+  "flat": true,
+  "size": [
+   1.5335,
+   2.6436,
+   0.8561
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_wood"
+  ]
+ },
+ "LS_DL_CRY_CANDLE": {
+  "id": "LS_DL_CRY_CANDLE",
+  "group": "DLC",
+  "file": "LS_DL_CRY_CANDLE.glb",
+  "tri": 1756,
+  "bytes": 97460,
+  "cells": 1,
+  "flat": true,
+  "size": [
+   0.6399,
+   1.57,
+   0.6728
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_metal_dark",
+   "M_Map_metal",
+   "M_Map_cream",
+   "M_Map_lantern",
+   "M_Map_moon"
+  ]
+ },
+ "LS_PROP_CRATE": {
+  "id": "LS_PROP_CRATE",
+  "group": "B7",
+  "file": "LS_PROP_CRATE.glb",
+  "tri": 156,
+  "bytes": 10392,
+  "cells": 1,
+  "flat": true,
+  "size": [
+   0.66,
+   0.58,
+   0.66
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_wood",
+   "M_Map_wood_light"
+  ]
+ },
+ "LS_PROP_BARREL": {
+  "id": "LS_PROP_BARREL",
+  "group": "B7",
+  "file": "LS_PROP_BARREL.glb",
+  "tri": 112,
+  "bytes": 7712,
+  "cells": 1,
+  "flat": true,
+  "size": [
+   0.59,
+   0.69,
+   0.59
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_wood",
+   "M_Map_metal_dark",
+   "M_Map_wood_light"
+  ]
+ },
+ "LS_PROP_BUSH": {
+  "id": "LS_PROP_BUSH",
+  "group": "B7",
+  "file": "LS_PROP_BUSH.glb",
+  "tri": 60,
+  "bytes": 6664,
+  "cells": 1,
+  "flat": true,
+  "size": [
+   1.1086,
+   0.6838,
+   0.7382
+  ],
+  "zmin": -0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_pine",
+   "M_Map_pine_dark"
+  ]
+ },
+ "LS_PROP_FLOWER": {
+  "id": "LS_PROP_FLOWER",
+  "group": "B7",
+  "file": "LS_PROP_FLOWER.glb",
+  "tri": 180,
+  "bytes": 7980,
+  "cells": 1,
+  "flat": true,
+  "size": [
+   0.4699,
+   0.33,
+   0.327
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_pine_dark",
+   "M_Map_pink",
+   "M_Map_pink_light",
+   "M_Map_red",
+   "M_Map_pine"
+  ]
+ },
+ "LS_PROP_STUMP": {
+  "id": "LS_PROP_STUMP",
+  "group": "B7",
+  "file": "LS_PROP_STUMP.glb",
+  "tri": 92,
+  "bytes": 6568,
+  "cells": 1,
+  "flat": true,
+  "size": [
+   0.8471,
+   0.4495,
+   0.7862
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_wood",
+   "M_Map_wood_light"
+  ]
+ },
+ "LS_PROP_FENCE": {
+  "id": "LS_PROP_FENCE",
+  "group": "B7",
+  "file": "LS_PROP_FENCE.glb",
+  "tri": 48,
+  "bytes": 4232,
+  "cells": 2,
+  "flat": true,
+  "size": [
+   1.29,
+   0.9,
+   0.09
+  ],
+  "zmin": 0.0,
+  "joints": [],
+  "slots": [
+   "M_Map_wood",
+   "M_Map_wood_light"
+  ]
+ }
+}

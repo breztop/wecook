@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="KitCookware" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_cookware.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "K_CONVEYOR_BELT"
+cn = "传送带"
+en = "Conveyor Belt"
+role = "belt"
+cells = Vector2(1.83, 1.0)
+size = Vector3(1.098, 0.1911, 0.6)
+capacity = 1
+accepts = PackedStringArray()

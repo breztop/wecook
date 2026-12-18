@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="KitCookware" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_cookware.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "K_OVEN"
+cn = "烤箱"
+en = "Oven"
+role = "station"
+cells = Vector2(0.96, 0.84)
+size = Vector3(0.576, 0.4596, 0.5024)
+capacity = 1
+accepts = PackedStringArray("BAKE")

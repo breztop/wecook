@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="KitProcess" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_process.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "CAMPFIRE"
+cn = "篝火烤"
+en = "Grilling"
+tools = "篝火 + 烤叉"
+target = "棉花糖"
+note = "Campfire DLC 专属，火力衰减"

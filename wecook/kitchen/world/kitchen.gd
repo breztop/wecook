@@ -21,6 +21,7 @@ var _hold_targets: Dictionary[int, StringName] = {}
 var actor_ids: Array[int] = [1]
 var co_op := false
 var shift_paused := false
+var networked := false
 
 @onready var cooks: Dictionary[int, Cook] = {1: $World/Cook, 2: $World/Cook2}
 @onready var spawns: Dictionary[int, Marker3D] = {1: $World/Spawn, 2: $World/Spawn2}
@@ -51,13 +52,13 @@ func _ready() -> void:
 	for cook in cooks.values():
 		cook.hand_view.models = item_models
 	_reset_cooks()
-	_refresh_world()
+	refresh_world()
 
 
 func _physics_process(delta: float) -> void:
-	if state.phase == State.Phase.RUNNING and not shift_paused:
+	if not networked and state.phase == State.Phase.RUNNING and not shift_paused:
 		_step(delta)
-		_refresh_world()
+		refresh_world()
 
 
 func start_shift(local_co_op: bool = false, practice_mode: bool = false) -> void:
@@ -71,7 +72,7 @@ func start_shift(local_co_op: bool = false, practice_mode: bool = false) -> void
 func set_shift_paused(paused: bool) -> void:
 	shift_paused = paused
 	_hold_targets.clear()
-	_refresh_world()
+	refresh_world()
 
 
 func _reset_cooks() -> void:
@@ -88,43 +89,43 @@ func _reset_cooks() -> void:
 
 
 func _step(delta: float) -> void:
+	for actor_id in actor_ids:
+		drive_actor(actor_id, controls.movement(actor_id, co_op), delta)
+	for actor_id in actor_ids:
+		if controls.use_pressed(actor_id):
+			_hold_targets[actor_id] = target_for(cooks[actor_id])
+		if not controls.use_held(actor_id):
+			_hold_targets.erase(actor_id)
+	advance_work(delta, _hold_targets)
+	for actor_id in actor_ids:
+		if state.phase != State.Phase.RUNNING:
+			break
+		if controls.use_pressed(actor_id):
+			try_interact(actor_id, focused[actor_id])
+
+
+func drive_actor(actor_id: int, motion: Vector2, delta: float) -> void:
 	var right := camera.global_basis.x.slide(Vector3.UP).normalized()
 	var back := camera.global_basis.z.slide(Vector3.UP).normalized()
-	for actor_id in actor_ids:
-		var motion := controls.movement(actor_id, co_op)
-		cooks[actor_id].drive(right * motion.x + back * motion.y, delta)
+	cooks[actor_id].drive(right * motion.x + back * motion.y, delta)
 
-	var work: Dictionary[int, StringName] = {}
+
+# Network presses are resolved once by the host. Held work still uses the same
+# range and station checks as keyboard input.
+func advance_work(delta: float, holds: Dictionary[int, StringName]) -> void:
 	for actor_id in actor_ids:
 		var cook := cooks[actor_id]
-		var target := _target_for(cook)
-		var action := controls.use_action(actor_id)
-		if Input.is_action_just_pressed(action):
-			_hold_targets[actor_id] = target
-		if Input.is_action_pressed(action):
-			var locked: StringName = _hold_targets.get(actor_id, &"")
-			if _can_reach(cook, locked):
-				target = locked
-				work[actor_id] = locked
-			else:
-				_hold_targets.erase(actor_id)
+		var locked: StringName = holds.get(actor_id, &"")
+		if _can_reach(cook, locked):
+			focused[actor_id] = locked
 		else:
-			_hold_targets.erase(actor_id)
-		focused[actor_id] = target
-
-	state.advance(delta, work)
+			holds.erase(actor_id)
+			focused[actor_id] = target_for(cook)
+	state.advance(delta, holds)
 	if state.phase == State.Phase.FINISHED:
 		_on_shift_finished()
-		return
-
-	for actor_id in actor_ids:
-		if Input.is_action_just_pressed(controls.use_action(actor_id)):
-			try_interact(actor_id, focused[actor_id])
-			if state.phase == State.Phase.FINISHED:
-				return
 
 
-# A future host may call this with its own authoritative actor and station IDs.
 func try_interact(actor_id: int, station_id: StringName) -> bool:
 	if state.phase != State.Phase.RUNNING or shift_paused or actor_id not in actor_ids:
 		return false
@@ -141,7 +142,7 @@ func _can_reach(cook: Cook, station_id: StringName) -> bool:
 	return station != null and station.horizontal_offset(cook.global_position).length() <= REACH
 
 
-func _target_for(cook: Cook) -> StringName:
+func target_for(cook: Cook) -> StringName:
 	var best_rank := INF
 	var best: StringName = &""
 	for id in stations:
@@ -162,7 +163,7 @@ func _on_shift_finished() -> void:
 	shift_finished.emit()
 
 
-func _refresh_world() -> void:
+func refresh_world() -> void:
 	for id in stations:
 		var focus_mask := 0
 		if not shift_paused and state.phase == State.Phase.RUNNING:

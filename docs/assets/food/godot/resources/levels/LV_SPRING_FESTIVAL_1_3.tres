@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="KitLevel" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_level.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "LV_SPRING_FESTIVAL_1_3"
+code = "1-3"
+world = "Spring Festival"
+kind = "dlc"
+dlc = "Spring Festival"
+theme_id = "S_SPRING_FESTIVAL"
+theme_match = "reuse"
+dishes = PackedStringArray("D_HOTDRINK_HOT_CHOCOLATE", "D_STEAM_BEEF_DUMPLINGS", "D_SUSHI_FISH_SASHIMI")
+new_text = "—"
+new_count = 0
+precision = "菜类级"
+note = ""

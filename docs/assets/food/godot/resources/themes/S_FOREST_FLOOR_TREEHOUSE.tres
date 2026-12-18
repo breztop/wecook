@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="KitTheme" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_theme.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "S_FOREST_FLOOR_TREEHOUSE"
+cn = "森林树屋"
+en = "Forest Floor & Treehouse"
+world = "World 2"
+cells = Vector2(5.3, 4.97)
+scene_height = 2.1995
+floor_z = 0.0
+materials = PackedStringArray("M_Food_Brown2", "M_Food_Cream", "M_Food_Green2", "M_Kit_Wood", "M_Scn_Grass", "M_Scn_Rock")

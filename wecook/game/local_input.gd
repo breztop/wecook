@@ -39,3 +39,11 @@ func movement(actor_id: int, co_op: bool) -> Vector2:
 
 func use_action(actor_id: int) -> StringName:
 	return &"use_station_p2" if actor_id == 2 else &"use_station"
+
+
+func use_pressed(actor_id: int) -> bool:
+	return Input.is_action_just_pressed(use_action(actor_id))
+
+
+func use_held(actor_id: int) -> bool:
+	return Input.is_action_pressed(use_action(actor_id))

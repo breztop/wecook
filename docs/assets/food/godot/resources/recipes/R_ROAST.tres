@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="KitRecipe" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_recipe.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/res/kit_recipe_variant.gd" id="2_variant"]
+
+[sub_resource type="Resource" id="Variant_55"]
+script = ExtResource("2_variant")
+no = 55
+cn = "烤鸡配土豆胡萝卜"
+en = "Roasted Chicken with Potato and Carrot"
+dish_id = "D_ROAST_ROASTED_CHICKEN_POTATO_CARROT"
+ingredient_ids = PackedStringArray("F_SWEEP_CARROT", "F_CHUNK_CHICKEN", "F_BULB_POTATO")
+ingredient_cn = PackedStringArray("胡萝卜", "鸡肉", "土豆")
+composition = "鸡肉 + 土豆（切）+ 胡萝卜（切）→ 烤"
+container_id = "K_PLATE"
+tools = "砧板、烤箱、烤盘、熔炉"
+param_only = false
+needs_new_model = false
+src = "Hangry Horde"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_56"]
+script = ExtResource("2_variant")
+no = 56
+cn = "烤牛肉配土豆胡萝卜"
+en = "Roasted Pork with Potato and Carrot"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_SWEEP_CARROT", "F_CHUNK_BEEF", "F_BULB_POTATO")
+ingredient_cn = PackedStringArray("胡萝卜", "牛肉", "土豆")
+composition = "牛肉 + 土豆（切）+ 胡萝卜（切）→ 烤"
+container_id = "K_PLATE"
+tools = "砧板、烤箱、烤盘、熔炉"
+param_only = true
+needs_new_model = false
+src = "Hangry Horde"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_57"]
+script = ExtResource("2_variant")
+no = 57
+cn = "烤鸡加西兰花"
+en = "Roasted Chicken with Potato, Carrot and Broccoli"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_COMPOUND_BROCCOLI", "F_SWEEP_CARROT", "F_CHUNK_CHICKEN", "F_BULB_POTATO")
+ingredient_cn = PackedStringArray("西兰花", "胡萝卜", "鸡肉", "土豆")
+composition = "鸡肉 + 土豆 + 胡萝卜 + 西兰花（切）→ 烤"
+container_id = "K_PLATE"
+tools = "砧板、烤箱、烤盘、熔炉"
+param_only = true
+needs_new_model = false
+src = "Hangry Horde"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_58"]
+script = ExtResource("2_variant")
+no = 58
+cn = "烤牛肉加西兰花"
+en = "Roasted Pork with Potato, Carrot and Broccoli"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_COMPOUND_BROCCOLI", "F_SWEEP_CARROT", "F_CHUNK_BEEF", "F_BULB_POTATO")
+ingredient_cn = PackedStringArray("西兰花", "胡萝卜", "牛肉", "土豆")
+composition = "牛肉 + 土豆 + 胡萝卜 + 西兰花（切）→ 烤"
+container_id = "K_PLATE"
+tools = "砧板、烤箱、烤盘、熔炉"
+param_only = true
+needs_new_model = false
+src = "Hangry Horde"
+confidence = "高"
+
+[resource]
+script = ExtResource("1_script")
+id = "R_ROAST"
+no = 13
+group = "烤肉大餐"
+en = "Roast Dinner"
+src = "Hangry Horde"
+pri = "P1 重要"
+confidence = "高"
+first = "Hangry Horde 1-2"
+must = "土豆 + 胡萝卜 + 鸡肉或牛肉"
+optional = "西兰花 Broccoli"
+steps = "切菜 → 入烤盘 → 烤 → 装盘"
+process_ids = PackedStringArray("CHOP", "BAKE", "PLATE")
+extra_steps = PackedStringArray()
+tool_ids = PackedStringArray("K_CUTTING_BOARD", "K_OVEN", "K_OVEN", "K_OVEN")
+container_cn = "盘子"
+container_id = "K_PLATE"
+note = "肉类不用切；熔炉需加煤加速"
+variants = [SubResource("Variant_55"), SubResource("Variant_56"), SubResource("Variant_57"), SubResource("Variant_58")]

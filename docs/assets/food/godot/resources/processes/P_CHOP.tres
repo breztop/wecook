@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="KitProcess" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_process.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "CHOP"
+cn = "切"
+en = "Chopping"
+tools = "砧板 + 刀具"
+target = "蔬菜、肉、鱼、虾、水果、巧克力、棉花糖等"
+note = "切好是独立状态模型/贴图；切错或切焦需重做"

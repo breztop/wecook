@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="KitRecipe" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_recipe.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/res/kit_recipe_variant.gd" id="2_variant"]
+
+[sub_resource type="Resource" id="Variant_126"]
+script = ExtResource("2_variant")
+no = 126
+cn = "洋葱玉米沙拉"
+en = "Onion and Corn Salad"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_COMPOUND_CORN", "F_BULB_ONION")
+ingredient_cn = PackedStringArray("玉米", "洋葱")
+composition = "洋葱 + 玉米（切）"
+container_id = "K_PLATE"
+tools = "砧板、盘子"
+param_only = true
+needs_new_model = false
+src = "Sun's Out, Buns Out"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_127"]
+script = ExtResource("2_variant")
+no = 127
+cn = "洋葱黄瓜沙拉"
+en = "Onion and Cucumber Salad"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_SWEEP_CUCUMBER", "F_BULB_ONION")
+ingredient_cn = PackedStringArray("黄瓜", "洋葱")
+composition = "洋葱 + 黄瓜（切）"
+container_id = "K_PLATE"
+tools = "砧板、盘子"
+param_only = true
+needs_new_model = false
+src = "Sun's Out, Buns Out"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_128"]
+script = ExtResource("2_variant")
+no = 128
+cn = "洋葱生菜沙拉"
+en = "Onion and Lettuce Salad"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_LEAF_LETTUCE", "F_BULB_ONION")
+ingredient_cn = PackedStringArray("生菜", "洋葱")
+composition = "洋葱 + 生菜（切）"
+container_id = "K_PLATE"
+tools = "砧板、盘子"
+param_only = true
+needs_new_model = false
+src = "Sun's Out, Buns Out"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_129"]
+script = ExtResource("2_variant")
+no = 129
+cn = "洋葱番茄沙拉"
+en = "Onion and Tomato Salad"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_BULB_TOMATO", "F_BULB_ONION")
+ingredient_cn = PackedStringArray("番茄", "洋葱")
+composition = "洋葱 + 番茄（切）"
+container_id = "K_PLATE"
+tools = "砧板、盘子"
+param_only = true
+needs_new_model = false
+src = "Sun's Out, Buns Out"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_130"]
+script = ExtResource("2_variant")
+no = 130
+cn = "全料夏日沙拉"
+en = "Summer Salad"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_LEAF_LETTUCE", "F_SWEEP_CUCUMBER", "F_COMPOUND_CORN", "F_BULB_TOMATO", "F_BULB_ONION")
+ingredient_cn = PackedStringArray("生菜", "黄瓜", "玉米", "番茄", "洋葱")
+composition = "洋葱 + 玉米 + 黄瓜 + 生菜 + 番茄（均切）"
+container_id = "K_PLATE"
+tools = "砧板、盘子"
+param_only = true
+needs_new_model = false
+src = "Sun's Out, Buns Out"
+confidence = "高"
+
+[resource]
+script = ExtResource("1_script")
+id = "R_SALAD_2"
+no = 27
+group = "夏日沙拉"
+en = "Summer Salad"
+src = "Sun's Out, Buns Out"
+pri = "P1 重要"
+confidence = "高"
+first = "Sun's Out 1-3"
+must = "洋葱 Onion"
+optional = "玉米、黄瓜、生菜、番茄"
+steps = "切 → 装盘"
+process_ids = PackedStringArray("CHOP", "PLATE")
+extra_steps = PackedStringArray()
+tool_ids = PackedStringArray("K_CUTTING_BOARD", "K_PLATE")
+container_cn = "盘子"
+container_id = "K_PLATE"
+note = "只在 1-3 出现，与普通沙拉是不同配方"
+variants = [SubResource("Variant_126"), SubResource("Variant_127"), SubResource("Variant_128"), SubResource("Variant_129"), SubResource("Variant_130")]

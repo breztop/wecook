@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="KitLevel" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_level.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "LV_NIGHT_OF_THE_HANGRY_HORDE_Horde 5"
+code = "Horde 5"
+world = "Night of the Hangry Horde"
+kind = "dlc"
+dlc = "Night of the Hangry Horde"
+theme_id = "S_COURTYARD_THE_KEEP"
+theme_match = "exact"
+dishes = PackedStringArray("D_PIE_FRUIT_PIE", "D_SOUP_ONION_POTATO_CARROT_SOUP")
+new_text = "—"
+new_count = 0
+precision = "待核对"
+note = "狂潮模式"

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="KitIngredient" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_ingredient.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "F_CHUNK_BEEF"
+cn = "牛肉"
+en = "Beef"
+sub = "肉蛋鱼"
+family = "CHUNK"
+cookable = true
+heavy = false
+states = {
+"RAW": "F_CHUNK_BEEF_RAW",
+"CUT": "F_CHUNK_BEEF_CUT",
+"COOK": "F_CHUNK_BEEF_COOK",
+"BURN": "F_CHUNK_BEEF_BURN"
+}

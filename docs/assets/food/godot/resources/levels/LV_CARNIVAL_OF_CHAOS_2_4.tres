@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="KitLevel" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_level.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "LV_CARNIVAL_OF_CHAOS_2_4"
+code = "2-4"
+world = "Carnival of Chaos"
+kind = "dlc"
+dlc = "Carnival of Chaos"
+theme_id = "S_FAIRGROUND"
+theme_match = "exact"
+dishes = PackedStringArray("D_HOTDOG_BASIC_HOT_DOG")
+new_text = "—"
+new_count = 0
+precision = "菜品级"
+note = ""

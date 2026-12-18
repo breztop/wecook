@@ -16,7 +16,7 @@ func select_level(index: int) -> void:
 
 
 func display(description: String, best_scores: String) -> void:
-	title.text = "Moon Dock Kitchen"
+	title.text = "wecook"
 	details.text = description
 	record.text = best_scores
 	for button in start_buttons:

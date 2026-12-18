@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="KitRecipe" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_recipe.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/res/kit_recipe_variant.gd" id="2_variant"]
+
+[sub_resource type="Resource" id="Variant_105"]
+script = ExtResource("2_variant")
+no = 105
+cn = "树莓甜甜圈"
+en = "Raspberry Donut"
+dish_id = "D_DONUT_RASPBERRY_DONUT"
+ingredient_ids = PackedStringArray("F_BULB_EGG", "F_COMPOUND_RASPBERRY", "F_GRAIN_FLOUR")
+ingredient_cn = PackedStringArray("鸡蛋", "树莓", "面粉")
+composition = "面粉 + 鸡蛋 + 树莓（切、搅、炸）"
+container_id = "K_PLATE"
+tools = "搅拌机、炸锅"
+param_only = false
+needs_new_model = false
+src = "Carnival of Chaos"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_106"]
+script = ExtResource("2_variant")
+no = 106
+cn = "蜂蜜甜甜圈"
+en = "Honey Donut"
+dish_id = "D_DONUT_HONEY_DONUT"
+ingredient_ids = PackedStringArray("F_BULB_EGG", "F_GRAIN_FLOUR", "F_BOTTLE_HONEY")
+ingredient_cn = PackedStringArray("鸡蛋", "面粉", "蜂蜜")
+composition = "面粉 + 鸡蛋 + 蜂蜜（切、搅、炸）"
+container_id = "K_PLATE"
+tools = "搅拌机、炸锅"
+param_only = false
+needs_new_model = false
+src = "Carnival of Chaos"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_107"]
+script = ExtResource("2_variant")
+no = 107
+cn = "巧克力甜甜圈"
+en = "Chocolate Donut"
+dish_id = "D_DONUT_CHOCOLATE_DONUT"
+ingredient_ids = PackedStringArray("F_SHEET_CHOCOLATE", "F_BULB_EGG", "F_GRAIN_FLOUR")
+ingredient_cn = PackedStringArray("巧克力", "鸡蛋", "面粉")
+composition = "面粉 + 鸡蛋 + 巧克力（切、搅、炸）"
+container_id = "K_PLATE"
+tools = "搅拌机、炸锅"
+param_only = false
+needs_new_model = false
+src = "Carnival of Chaos"
+confidence = "高"
+
+[resource]
+script = ExtResource("1_script")
+id = "R_DONUT"
+no = 21
+group = "甜甜圈"
+en = "Donut"
+src = "Carnival of Chaos"
+pri = "P1 重要"
+confidence = "高"
+first = "Carnival 2-1"
+must = "面粉 + 鸡蛋"
+optional = "巧克力、蜂蜜、树莓"
+steps = "切 → 搅拌 → 油炸"
+process_ids = PackedStringArray("CHOP", "MIX", "DEEP_FRY")
+extra_steps = PackedStringArray()
+tool_ids = PackedStringArray("K_BLENDER", "K_FRYER")
+container_cn = "盘子"
+container_id = "K_PLATE"
+note = "口味由入锅前的配料决定"
+variants = [SubResource("Variant_105"), SubResource("Variant_106"), SubResource("Variant_107")]

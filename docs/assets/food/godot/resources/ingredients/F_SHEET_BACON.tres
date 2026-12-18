@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="KitIngredient" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_ingredient.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "F_SHEET_BACON"
+cn = "培根"
+en = "Bacon"
+sub = "肉蛋鱼"
+family = "SHEET"
+cookable = true
+heavy = false
+states = {
+"RAW": "F_SHEET_BACON_RAW",
+"CUT": "F_SHEET_BACON_CUT",
+"COOK": "F_SHEET_BACON_COOK",
+"BURN": "F_SHEET_BACON_BURN"
+}

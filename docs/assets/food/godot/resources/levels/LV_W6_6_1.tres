@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="KitLevel" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_level.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "LV_W6_6_1"
+code = "6-1"
+world = "世界6"
+kind = "base"
+dlc = ""
+theme_id = "S_BLIZZARD_BATTLEMENTS_KEEP"
+theme_match = "exact"
+dishes = PackedStringArray("D_CAKE_CARROT_CAKE", "D_CAKE_CHOCOLATE_CAKE", "D_CAKE_HONEY_CAKE")
+new_text = "Carrot cake; Chocolate cake; Honey cake"
+new_count = 3
+precision = ""
+note = "首次蛋糕"

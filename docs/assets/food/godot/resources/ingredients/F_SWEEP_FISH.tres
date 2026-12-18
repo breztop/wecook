@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="KitIngredient" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_ingredient.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "F_SWEEP_FISH"
+cn = "鱼"
+en = "Fish"
+sub = "肉蛋鱼"
+family = "SWEEP"
+cookable = true
+heavy = false
+states = {
+"RAW": "F_SWEEP_FISH_RAW",
+"CUT": "F_SWEEP_FISH_CUT",
+"COOK": "F_SWEEP_FISH_COOK",
+"BURN": "F_SWEEP_FISH_BURN"
+}

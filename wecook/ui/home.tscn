@@ -49,7 +49,7 @@ offset_top = 139.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.9451, 0.95294, 1, 1)
 theme_override_font_sizes/font_size = 54
-text = "Moon Dock Kitchen"
+text = "wecook"
 
 [node name="Level01" type="Button" parent="."]
 unique_name_in_owner = true
@@ -137,6 +137,14 @@ offset_right = 730.0
 offset_bottom = 272.0
 focus_mode = 0
 text = "Practice  [T]"
+
+[node name="Multiplayer" type="Button" parent="Briefing"]
+offset_left = 517.0
+offset_top = 18.0
+offset_right = 765.0
+offset_bottom = 59.0
+focus_mode = 0
+text = "Multiplayer   ·   LAN"
 
 [connection signal="pressed" from="Briefing/Solo" to="." method="_start_solo"]
 

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="KitIngredient" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_ingredient.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "F_CHUNK_ICE"
+cn = "冰块"
+en = "Ice"
+sub = "糖油调味"
+family = "CHUNK"
+cookable = false
+heavy = false
+states = {
+"RAW": "F_CHUNK_ICE_RAW",
+"CUT": "F_CHUNK_ICE_CUT",
+"COOK": "F_CHUNK_ICE_COOK",
+"BURN": "F_CHUNK_ICE_BURN"
+}

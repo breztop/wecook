@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="KitIngredient" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_ingredient.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "F_GRAIN_RICE"
+cn = "大米"
+en = "Rice"
+sub = "面包谷物"
+family = "GRAIN"
+cookable = false
+heavy = false
+states = {
+"RAW": "F_GRAIN_RICE_RAW",
+"CUT": "F_GRAIN_RICE_CUT",
+"COOK": "F_GRAIN_RICE_COOK",
+"BURN": "F_GRAIN_RICE_BURN"
+}

@@ -1,0 +1,121 @@
+[gd_resource type="Resource" script_class="KitRecipe" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_recipe.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/res/kit_recipe_variant.gd" id="2_variant"]
+
+[sub_resource type="Resource" id="Variant_35"]
+script = ExtResource("2_variant")
+no = 35
+cn = "薯条"
+en = "Fries"
+dish_id = "D_FRIED_FRIES"
+ingredient_ids = PackedStringArray("F_BULB_POTATO")
+ingredient_cn = PackedStringArray("土豆")
+composition = "土豆（切、炸）"
+container_id = "K_PLATE"
+tools = "砧板、炸锅"
+param_only = false
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_36"]
+script = ExtResource("2_variant")
+no = 36
+cn = "炸鱼"
+en = "Fried Fish"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_SWEEP_FISH")
+ingredient_cn = PackedStringArray("鱼")
+composition = "鱼肉（切、炸）"
+container_id = "K_PLATE"
+tools = "砧板、炸锅"
+param_only = true
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_37"]
+script = ExtResource("2_variant")
+no = 37
+cn = "炸鸡"
+en = "Fried Chicken"
+dish_id = "D_FRIED_FRIED_CHICKEN"
+ingredient_ids = PackedStringArray("F_CHUNK_CHICKEN")
+ingredient_cn = PackedStringArray("鸡肉")
+composition = "鸡肉（切、炸）"
+container_id = "K_PLATE"
+tools = "砧板、炸锅"
+param_only = false
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_38"]
+script = ExtResource("2_variant")
+no = 38
+cn = "炸鸡薯条"
+en = "Fried Chicken with Fries"
+dish_id = "D_FRIED_FRIED_CHICKEN_FRIES"
+ingredient_ids = PackedStringArray("F_CHUNK_CHICKEN", "F_BULB_POTATO")
+ingredient_cn = PackedStringArray("鸡肉", "土豆")
+composition = "鸡肉（切、炸）+ 土豆（切、炸）"
+container_id = "K_PLATE"
+tools = "砧板、炸锅"
+param_only = false
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_39"]
+script = ExtResource("2_variant")
+no = 39
+cn = "炸鱼薯条"
+en = "Fish and Chips"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_BULB_POTATO", "F_SWEEP_FISH")
+ingredient_cn = PackedStringArray("土豆", "鱼")
+composition = "鱼肉（切、炸）+ 土豆（切、炸）"
+container_id = "K_PLATE"
+tools = "砧板、炸锅"
+param_only = true
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_40"]
+script = ExtResource("2_variant")
+no = 40
+cn = "洋葱圈"
+en = "Onion Rings"
+dish_id = "D_FRIED_ONION_RINGS"
+ingredient_ids = PackedStringArray("F_BULB_ONION")
+ingredient_cn = PackedStringArray("洋葱")
+composition = "洋葱（切、炸）"
+container_id = "K_PLATE"
+tools = "砧板、炸锅"
+param_only = false
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[resource]
+script = ExtResource("1_script")
+id = "R_FRIED"
+no = 9
+group = "炸物"
+en = "Fast Food"
+src = "OC2本体"
+pri = "P0 核心"
+confidence = "高"
+first = "2-1"
+must = "土豆/鱼/鸡肉"
+optional = "可双拼（薯条+炸物）"
+steps = "切 → 油炸 → 装盘"
+process_ids = PackedStringArray("CHOP", "DEEP_FRY", "PLATE")
+extra_steps = PackedStringArray()
+tool_ids = PackedStringArray("K_CUTTING_BOARD", "K_FRYER")
+container_cn = "盘子"
+container_id = "K_PLATE"
+note = "拿着盘子到炸锅接出锅食物"
+variants = [SubResource("Variant_35"), SubResource("Variant_36"), SubResource("Variant_37"), SubResource("Variant_38"), SubResource("Variant_39"), SubResource("Variant_40")]

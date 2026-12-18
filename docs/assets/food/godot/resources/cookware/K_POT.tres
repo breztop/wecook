@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="KitCookware" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_cookware.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "K_POT"
+cn = "汤锅"
+en = "Pot"
+role = "container"
+cells = Vector2(0.96, 0.76)
+size = Vector3(0.576, 0.299, 0.454)
+capacity = 4
+accepts = PackedStringArray()

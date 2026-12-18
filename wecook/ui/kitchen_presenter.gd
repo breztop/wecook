@@ -10,14 +10,22 @@ const SHIFT_GUIDE := "Take ingredients   →   Chop   →   Roast   →   Plate 
 var _coach := Coach.new()
 
 
-func hud_view(state: State, focused: Dictionary[int, StringName], paused: bool, co_op: bool) -> HUD.View:
+func hud_view(state: State, focused: Dictionary[int, StringName], paused: bool, co_op: bool, local_player := 0) -> HUD.View:
 	var view := HUD.View.new()
+	view.missed = state.missed
+	view.served = state.served
+	view.elapsed = state.elapsed
 	var remaining := maxi(0, ceili(state.rules.duration - state.elapsed))
-	view.clock = "Untimed" if state.practice else "%02d:%02d" % [floori(remaining / 60.0), remaining % 60]
+	view.clock = "∞" if state.practice else "%02d:%02d" % [floori(remaining / 60.0), remaining % 60]
 	view.clock_urgent = not state.practice and remaining < 15
-	view.score = "Practice" if state.practice else "%d   %s" % [state.score, _stars(state.stars())]
-	view.controls = "P1  WASD + E     P2  Arrows + / or KP 0\nEsc  Pause     R  Restart" if co_op else (
-		"WASD or Arrows  Move     E or Space  Use\nEsc  Pause     R  Restart")
+	view.score = "" if state.practice else str(state.score)
+	view.stars = "" if state.practice else _stars(state.stars())
+	view.controls = "WASD / Arrows   Move      E / Space   Use"
+	view.shortcuts = "Esc   Pause       R   Restart"
+	if local_player == 2:
+		view.shortcuts = "Esc   Leave game"
+	elif co_op and local_player == 0:
+		view.controls = "P1  WASD + E    P2  Arrows + / or KP 0"
 	view.empty_orders = "Service complete" if state.phase == State.Phase.FINISHED else "Waiting for orders"
 
 	var held_one := state.held_item(1)
@@ -28,32 +36,29 @@ func hud_view(state: State, focused: Dictionary[int, StringName], paused: bool, 
 		var order := state.orders[index]
 		var ticket := HUD.TicketView.new()
 		ticket.timed = not state.practice
-		var timer := ""
+		ticket.title = order.recipe.title
+		ticket.components = order.recipe.components
+		ticket.ingredients = order.recipe.ingredients.replace(" on one plate", "")
 		if ticket.timed:
 			var time_left := order.expires_at - state.elapsed
-			timer = "  •  %ds" % ceili(time_left)
+			ticket.remaining = "%ds" % ceili(time_left)
 			ticket.urgent = time_left <= 8
 			ticket.fraction = time_left / state.rules.ticket_lifetime
-		ticket.text = order.recipe.title + timer + "\n" + order.recipe.ingredients
 		ticket.can_serve = match_one == index or match_two == index
 		view.tickets.append(ticket)
 
-	view.inventory = "%d clean  •  %d to wash\nP1: %s" % [
-		state.clean_plates, state.dirty_plates, State.ITEM_NAMES[held_one],
-	]
-	if co_op:
-		view.inventory += "\nP2: " + State.ITEM_NAMES[held_two]
-	view.service_log = "%d served  /  %d expired\n%d order streak" % [state.served, state.missed, state.streak]
-	view.goals = "Deliver a dish and wash its plate" if state.practice else (
-		"Clear: %d/%d served  •  %d pts" % [
+	view.inventory = "%d clean plates    /    %d to wash" % [state.clean_plates, state.dirty_plates]
+	view.service_log = "%d served   %d expired   %d streak" % [state.served, state.missed, state.streak]
+	view.goals = "Serve once and wash a plate" if state.practice else (
+		"GOAL   %d/%d served  ·  %d pts" % [
 			mini(state.served, state.rules.minimum_deliveries), state.rules.minimum_deliveries, state.rules.star_scores.x,
 		])
-	view.coach = SHIFT_GUIDE
-	if state.phase == State.Phase.RUNNING and not paused:
-		view.coach = _coach.guidance(state, 1)
-		view.player_one_hint = _actor_hint(state, focused, 1, co_op)
-		if co_op:
-			view.player_two_hint = _actor_hint(state, focused, 2, co_op)
+	var actor := maxi(1, local_player)
+	view.heading = "READY TO SERVE" if state.matching_order(state.held_item(actor)) >= 0 else "KITCHEN GUIDE"
+	view.coach = SHIFT_GUIDE if paused else _coach.guidance(state, actor)
+	for id in range(1, 3 if co_op else 2):
+		view.held.append(State.ITEM_NAMES[state.held_item(id)].to_upper())
+		view.hints.append(_actor_hint(state, focused, id))
 	return view
 
 
@@ -64,8 +69,9 @@ func briefing(rules: State.Rules) -> String:
 
 
 func best_scores(records: Record) -> String:
-	return "Solo best  %d pts %s     Co-op best  %d pts %s" % [
+	return "Solo best  %d pts %s     Local  %d pts %s     LAN  %d pts %s" % [
 		records.score(false), _stars(records.stars(false)), records.score(true), _stars(records.stars(true)),
+		records.score(true, true), _stars(records.stars(true, true)),
 	]
 
 
@@ -87,13 +93,12 @@ func shift_summary(state: State, best_score: int) -> String:
 		])
 
 
-func _actor_hint(state: State, focused: Dictionary[int, StringName], actor_id: int, co_op: bool) -> String:
-	var prefix := "P%d   " % actor_id if co_op else ""
+func _actor_hint(state: State, focused: Dictionary[int, StringName], actor_id: int) -> String:
 	var notice := state.notice_for(actor_id)
 	if not notice.is_empty():
-		return prefix + notice
+		return notice
 	var contextual := state.action_hint(actor_id, focused.get(actor_id, &""))
-	return prefix + (contextual if not contextual.is_empty() else "Move toward a work station")
+	return (contextual if not contextual.is_empty() else "Move toward a work station")
 
 
 func _stars(count: int) -> String:

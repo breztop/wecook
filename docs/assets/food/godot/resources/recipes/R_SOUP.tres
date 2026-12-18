@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="KitRecipe" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_recipe.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/res/kit_recipe_variant.gd" id="2_variant"]
+
+[sub_resource type="Resource" id="Variant_16"]
+script = ExtResource("2_variant")
+no = 16
+cn = "洋葱土豆胡萝卜汤"
+en = "Onion, Potato and Carrot Soup"
+dish_id = "D_SOUP_ONION_POTATO_CARROT_SOUP"
+ingredient_ids = PackedStringArray("F_SWEEP_CARROT", "F_BULB_POTATO", "F_BULB_ONION")
+ingredient_cn = PackedStringArray("胡萝卜", "土豆", "洋葱")
+composition = "洋葱 + 土豆 + 胡萝卜（均切，煮）"
+container_id = "K_BOWL"
+tools = "汤锅、砧板"
+param_only = false
+needs_new_model = false
+src = "Hangry Horde（OC1已有）"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_17"]
+script = ExtResource("2_variant")
+no = 17
+cn = "洋葱土豆韭葱汤"
+en = "Onion, Potato and Leek Soup"
+dish_id = "D_SOUP_ONION_POTATO_LEEK_SOUP"
+ingredient_ids = PackedStringArray("F_BULB_POTATO", "F_SWEEP_LEEK", "F_BULB_ONION")
+ingredient_cn = PackedStringArray("土豆", "韭葱", "洋葱")
+composition = "洋葱 + 土豆 + 韭葱（均切，煮）"
+container_id = "K_BOWL"
+tools = "汤锅、砧板"
+param_only = false
+needs_new_model = false
+src = "Hangry Horde（OC1已有）"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_18"]
+script = ExtResource("2_variant")
+no = 18
+cn = "洋葱西兰花奶酪汤"
+en = "Onion, Broccoli and Cheese Soup"
+dish_id = "D_SOUP_ONION_BROCCOLI_CHEESE_SOUP"
+ingredient_ids = PackedStringArray("F_COMPOUND_BROCCOLI", "F_CHUNK_CHEESE", "F_BULB_ONION")
+ingredient_cn = PackedStringArray("西兰花", "奶酪", "洋葱")
+composition = "洋葱 + 西兰花 + 奶酪（均切，煮）"
+container_id = "K_BOWL"
+tools = "汤锅、砧板"
+param_only = false
+needs_new_model = false
+src = "Hangry Horde（OC1已有）"
+confidence = "高"
+
+[resource]
+script = ExtResource("1_script")
+id = "R_SOUP"
+no = 4
+group = "汤"
+en = "Soup"
+src = "Hangry Horde（OC1已有）"
+pri = "P2 扩展"
+confidence = "高"
+first = "Hangry Horde 1-1（OC1 1-1）"
+must = "洋葱 Onion + 两种配料"
+optional = "土豆、胡萝卜、韭葱、西兰花、奶酪、芹菜"
+steps = "切 → 下锅煮 → 装盘"
+process_ids = PackedStringArray("CHOP", "BOIL", "PLATE")
+extra_steps = PackedStringArray()
+tool_ids = PackedStringArray("K_POT", "K_CUTTING_BOARD")
+container_cn = "碗/盘子"
+container_id = "K_BOWL"
+note = "Wiki 列 3 种 OC2 汤；Horde 版所有汤都含洋葱"
+variants = [SubResource("Variant_16"), SubResource("Variant_17"), SubResource("Variant_18")]

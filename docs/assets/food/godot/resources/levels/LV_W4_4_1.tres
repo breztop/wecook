@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="KitLevel" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_level.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "LV_W4_4_1"
+code = "4-1"
+world = "世界4"
+kind = "base"
+dlc = ""
+theme_id = "S_RAPIDS_MINES"
+theme_match = "exact"
+dishes = PackedStringArray("D_SUSHI_CUCUMBER_SUSHI", "D_SUSHI_FISH_SASHIMI", "D_SUSHI_FISH_SUSHI", "D_SUSHI_SHRIMP_SASHIMI")
+new_text = "—"
+new_count = 0
+precision = ""
+note = ""

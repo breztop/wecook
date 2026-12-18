@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="KitCookware" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_cookware.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "K_KNIFE"
+cn = "刀具"
+en = "Knife"
+role = "tool"
+cells = Vector2(0.45, 0.06)
+size = Vector3(0.27, 0.03, 0.038)
+capacity = 1
+accepts = PackedStringArray("CHOP")

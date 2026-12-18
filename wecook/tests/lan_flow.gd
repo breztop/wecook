@@ -1,0 +1,106 @@
+extends SceneTree
+
+const Game := preload("res://game/game.gd")
+const State := Game.Kitchen.State
+var game: Game
+var host: bool
+var failures := 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var args := OS.get_cmdline_user_args()
+	host = args[0] == "host"
+	game = load("res://game/game.tscn").instantiate()
+	game.record_path = "user://test_lan1.cfg"
+	game.level_02_record_path = "user://test_lan2.cfg"
+	root.add_child(game)
+	game.lan.disconnected.connect(func(message): print("DISCONNECT ", message))
+	create_timer(20).timeout.connect(func(): push_error("LAN test timed out"); quit(1))
+	for level in [0, 1]:
+		if not host:
+			await create_timer(0.6).timeout
+		game._open_lobby()
+		game.page.port.text = args[level + 1]
+		if host:
+			game.page.level.select(level)
+			game.page.host.pressed.emit()
+			await game.lan.ready_to_start
+			game.page.start.pressed.emit()
+		else:
+			game.page.address.text = "127.0.0.1"
+			game.page.join.pressed.emit()
+			await game.lan.started
+		print("START ", level)
+		_check(game._level_index == level and game.kitchen.networked, "selected level")
+		var world := game.kitchen
+		var state := world.state
+		var start := world.cooks[2].position
+		if not host:
+			Input.action_press("move_back" if level else "move_right")
+			await create_timer(0.21).timeout
+			Input.action_release("move_back" if level else "move_right")
+			if level:
+				Input.action_press("move_left")
+				await create_timer(0.28).timeout
+				Input.action_release("move_left")
+				Input.action_press("move_back")
+				await create_timer(0.12).timeout
+				Input.action_release("move_back")
+			await create_timer(0.3).timeout
+			print("P2 ", world.cooks[2].position, " target ", world.focused)
+			Input.action_press("use_station")
+			await create_timer(0.08).timeout
+			Input.action_release("use_station")
+		else:
+			Input.action_press("move_left")
+			await create_timer(0.15).timeout
+			Input.action_release("move_left")
+			await create_timer(2.1).timeout
+			game.lan.set_paused(true)
+		if not host:
+			await game.lan.paused_changed
+		print("PAUSED ", state.elapsed, " ", world.cooks[2].position, " ", state.hands)
+		_check(world.cooks[1].position.x < world.spawns[1].position.x - 0.2, "P1 movement")
+		_check(world.cooks[2].position.distance_to(start) > 0.3, "movement")
+		_check(world.shift_paused and state.held_item(2) == State.Item.PLATE and state.clean_plates == 1, "plate")
+		var frozen := state.elapsed
+		await create_timer(0.18).timeout
+		_check(state.elapsed == frozen, "pause")
+		if host:
+			await create_timer(0.4).timeout
+			game._resume()
+			await create_timer(0.35).timeout
+			game._restart()
+		else:
+			await game.lan.started
+		_check(state.clean_plates == 2 and state.held_item(2) == State.Item.EMPTY, "restart")
+		if host:
+			await create_timer(0.3).timeout
+			state.hands[1] = State.Item.PLATED_PEPPER
+			state.interact(1, &"hatch")
+			state.advance(state.rules.duration, {})
+			world._on_shift_finished()
+		else:
+			await game.lan.finished
+		_check(state.phase == State.Phase.FINISHED and state.served == 1, "result")
+		_check(game.records.score(true, true) == state.score and game.records.score(true) == 0, "LAN record")
+		print("RESULT ", state.score, " ", state.missed, " ", game.lan.net.connection_info(game.lan.guest if host else 1))
+		if host == (level == 0):
+			await create_timer(0.65).timeout
+			game._show_home()
+		else:
+			await game.lan.disconnected
+			_check(game.kitchen == null and game.page is Game.Lobby, "disconnect")
+		await create_timer(0.2).timeout
+	print("LAN tests: %d failures" % failures)
+	quit(int(failures != 0))
+
+
+func _check(ok: bool, label: String) -> void:
+	if not ok:
+		failures += 1
+		push_error(label)

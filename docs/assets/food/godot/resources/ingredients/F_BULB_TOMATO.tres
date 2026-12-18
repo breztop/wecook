@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="KitIngredient" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_ingredient.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "F_BULB_TOMATO"
+cn = "番茄"
+en = "Tomato"
+sub = "蔬菜"
+family = "BULB"
+cookable = true
+heavy = false
+states = {
+"RAW": "F_BULB_TOMATO_RAW",
+"CUT": "F_BULB_TOMATO_CUT",
+"COOK": "F_BULB_TOMATO_COOK",
+"BURN": "F_BULB_TOMATO_BURN"
+}

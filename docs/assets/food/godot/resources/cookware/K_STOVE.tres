@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="KitCookware" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_cookware.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "K_STOVE"
+cn = "灶台"
+en = "Stove"
+role = "station"
+cells = Vector2(0.96, 0.87)
+size = Vector3(0.576, 0.443, 0.522)
+capacity = 1
+accepts = PackedStringArray("FRY")

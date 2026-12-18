@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="KitIngredient" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_ingredient.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "F_BULB_BLUEBERRY"
+cn = "蓝莓"
+en = "Blueberry"
+sub = "水果"
+family = "BULB"
+cookable = false
+heavy = false
+states = {
+"RAW": "F_BULB_BLUEBERRY_RAW",
+"CUT": "F_BULB_BLUEBERRY_CUT",
+"COOK": "F_BULB_BLUEBERRY_COOK",
+"BURN": "F_BULB_BLUEBERRY_BURN"
+}

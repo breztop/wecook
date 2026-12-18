@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="KitRecipe" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_recipe.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/res/kit_recipe_variant.gd" id="2_variant"]
+
+[sub_resource type="Resource" id="Variant_87"]
+script = ExtResource("2_variant")
+no = 87
+cn = "薄煎饼"
+en = "Pancake"
+dish_id = "D_PANCAKE_PANCAKE"
+ingredient_ids = PackedStringArray("F_BULB_EGG", "F_GRAIN_FLOUR")
+ingredient_cn = PackedStringArray("鸡蛋", "面粉")
+composition = "面粉 + 鸡蛋（搅）→ 煎"
+container_id = "K_PLATE"
+tools = "搅拌机、平底锅"
+param_only = false
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_88"]
+script = ExtResource("2_variant")
+no = 88
+cn = "巧克力薄煎饼"
+en = "Chocolate Pancake"
+dish_id = "D_PANCAKE_CHOCOLATE_PANCAKE"
+ingredient_ids = PackedStringArray("F_SHEET_CHOCOLATE", "F_BULB_EGG", "F_GRAIN_FLOUR")
+ingredient_cn = PackedStringArray("巧克力", "鸡蛋", "面粉")
+composition = "面粉 + 鸡蛋 + 巧克力（切、搅）→ 煎"
+container_id = "K_PLATE"
+tools = "搅拌机、平底锅"
+param_only = false
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_89"]
+script = ExtResource("2_variant")
+no = 89
+cn = "蜂蜜薄煎饼"
+en = "Honey Pancake"
+dish_id = "D_PANCAKE_HONEY_PANCAKE"
+ingredient_ids = PackedStringArray("F_BULB_EGG", "F_GRAIN_FLOUR", "F_BOTTLE_HONEY")
+ingredient_cn = PackedStringArray("鸡蛋", "面粉", "蜂蜜")
+composition = "面粉 + 鸡蛋 + 蜂蜜（搅）→ 煎"
+container_id = "K_PLATE"
+tools = "搅拌机、平底锅"
+param_only = false
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_90"]
+script = ExtResource("2_variant")
+no = 90
+cn = "草莓薄煎饼"
+en = "Strawberry Pancake"
+dish_id = "D_PANCAKE_STRAWBERRY_PANCAKE"
+ingredient_ids = PackedStringArray("F_BULB_EGG", "F_BULB_STRAWBERRY", "F_GRAIN_FLOUR")
+ingredient_cn = PackedStringArray("鸡蛋", "草莓", "面粉")
+composition = "面粉 + 鸡蛋 + 草莓（切、搅）→ 煎"
+container_id = "K_PLATE"
+tools = "搅拌机、平底锅"
+param_only = false
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_91"]
+script = ExtResource("2_variant")
+no = 91
+cn = "蓝莓薄煎饼"
+en = "Blueberry Pancake"
+dish_id = "D_PANCAKE_BLUEBERRY_PANCAKE"
+ingredient_ids = PackedStringArray("F_BULB_EGG", "F_BULB_BLUEBERRY", "F_GRAIN_FLOUR")
+ingredient_cn = PackedStringArray("鸡蛋", "蓝莓", "面粉")
+composition = "面粉 + 鸡蛋 + 蓝莓（切、搅）→ 煎"
+container_id = "K_PLATE"
+tools = "搅拌机、平底锅"
+param_only = false
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[resource]
+script = ExtResource("1_script")
+id = "R_PANCAKE"
+no = 17
+group = "煎饼"
+en = "Pancake"
+src = "OC2本体"
+pri = "P0 核心"
+confidence = "高"
+first = "5-4"
+must = "面粉 Flour + 鸡蛋 Egg"
+optional = "巧克力、蓝莓、草莓、蜂蜜"
+steps = "切 → 搅拌 → 煎"
+process_ids = PackedStringArray("CHOP", "MIX", "FRY")
+extra_steps = PackedStringArray()
+tool_ids = PackedStringArray("K_BLENDER", "K_PAN")
+container_cn = "盘子"
+container_id = "K_PLATE"
+note = "巧克力煎饼本体有；草莓来自 SnT，蓝莓来自 Campfire"
+variants = [SubResource("Variant_87"), SubResource("Variant_88"), SubResource("Variant_89"), SubResource("Variant_90"), SubResource("Variant_91")]

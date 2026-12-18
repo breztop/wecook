@@ -1,5 +1,7 @@
 extends Node
 
+const Session := preload("res://network/network_session.gd")
+const Lobby := preload("res://ui/network_lobby.gd")
 const Kitchen := preload("res://kitchen/world/kitchen.gd")
 const Controls := preload("res://game/local_input.gd")
 const Record := preload("res://game/kitchen_record.gd")
@@ -25,6 +27,7 @@ const KITCHEN_PATHS := [
 @export var record_path := "user://level_01.cfg"
 @export var level_02_record_path := "user://level_02.cfg"
 
+var lan := Session.new()
 var kitchen: Kitchen
 var page: Control
 var hud: HUD
@@ -38,10 +41,32 @@ var _active_rules: Kitchen.State.Rules
 
 func _ready() -> void:
 	Controls.new().install_actions()
+	lan.name = "NetworkSession"
+	add_child(lan)
+	lan.prepared.connect(_prepare_network)
+	lan.ready_to_start.connect(_ready_to_start)
+	lan.started.connect(_show_round)
+	lan.finished.connect(_show_result)
+	lan.paused_changed.connect(_pause_screen)
+	lan.disconnected.connect(_open_lobby)
 	_show_home()
 
 
 func _physics_process(_delta: float) -> void:
+	if page is Lobby:
+		if Input.is_action_just_pressed(&"pause_shift"):
+			_show_home()
+		return
+	if lan.active:
+		if Input.is_action_just_pressed(&"pause_shift"):
+			if not lan.hosting:
+				_show_home()
+			elif kitchen.state.phase == Kitchen.State.Phase.RUNNING:
+				lan.set_paused(not kitchen.shift_paused)
+		elif lan.hosting and (Input.is_action_just_pressed(&"restart_shift") or (
+				kitchen.state.phase == Kitchen.State.Phase.FINISHED and Input.is_action_just_pressed(&"start_shift"))):
+			lan.start_round()
+		return
 	if kitchen == null:
 		if Input.is_action_just_pressed(&"practice_shift"):
 			_start_practice()
@@ -65,7 +90,8 @@ func _process(_delta: float) -> void:
 		_refresh_hud()
 
 
-func _show_home() -> void:
+func _clear_game() -> void:
+	lan.close()
 	_set_page(null)
 	if kitchen != null:
 		_remove(kitchen)
@@ -73,15 +99,55 @@ func _show_home() -> void:
 		kitchen = null
 		hud = null
 
+
+func _show_home() -> void:
+	_clear_game()
 	var home: Home = HOME_SCENE.instantiate()
 	_set_page(home)
+	home.get_node("Briefing/Multiplayer").pressed.connect(_open_lobby)
 	home.level_requested.connect(_select_level)
 	home.start_requested.connect(_start_shift)
 	home.practice_requested.connect(_start_practice)
 	_select_level(_level_index)
 
 
-func _select_level(index: int) -> void:
+func _open_lobby(message := "") -> void:
+	_clear_game()
+	var lobby := Lobby.new()
+	_set_page(lobby)
+	lobby.level.select(_level_index)
+	lobby.status.text = message if message else "Host a game or enter your teammate's IP and port."
+	lobby.requested.connect(lan.open)
+	lobby.cancelled.connect(_show_home)
+	lobby.start_requested.connect(lan.start_round)
+
+
+func _prepare_network(index: int) -> void:
+	_load_level(index)
+	if _active_rules == null or not _active_rules.validation_error().is_empty():
+		lan.fail("Level configuration error.")
+		return
+	_create_kitchen()
+	kitchen.hide()
+	hud.hide()
+	page.level.select(index)
+	page.status.text = "Both kitchens loaded. Waiting for the host…"
+	lan.attach(kitchen)
+
+
+func _ready_to_start() -> void:
+	page.status.text = "P2 connected. Ready to start."
+	page.start.show()
+
+
+func _show_round() -> void:
+	_set_page(null)
+	kitchen.show()
+	hud.show()
+	_refresh_hud()
+
+
+func _load_level(index: int) -> void:
 	if records == null or index != _level_index:
 		records = Record.new(record_path if index == 0 else level_02_record_path)
 		if records.load_from_disk() != OK:
@@ -89,6 +155,9 @@ func _select_level(index: int) -> void:
 	_level_index = index
 	_active_rules = level_rules if index == 0 else LEVEL_02_RULES
 
+
+func _select_level(index: int) -> void:
+	_load_level(index)
 	var home := page as Home
 	home.select_level(index)
 	var error := _active_rules.validation_error() if _active_rules != null else "Assign a level resource."
@@ -112,38 +181,64 @@ func _start_practice() -> void:
 
 
 func _restart() -> void:
+	if lan.active:
+		lan.start_round()
+		return
 	_begin(kitchen.co_op, kitchen.state.practice)
 
 
 func _begin(local_co_op: bool, practice: bool) -> void:
 	_set_page(null)
 	if kitchen == null:
-		var scene := load(KITCHEN_PATHS[_level_index]) as PackedScene
-		kitchen = scene.instantiate()
-		kitchen.level_rules = _active_rules
-		add_child(kitchen)
-		kitchen.shift_finished.connect(_show_result)
-
-		hud = HUD_SCENE.instantiate()
-		interface.add_child(hud)
-
+		_create_kitchen()
 	kitchen.start_shift(local_co_op, practice)
 	_refresh_hud()
 
 
+func _create_kitchen() -> void:
+	var scene := load(KITCHEN_PATHS[_level_index]) as PackedScene
+	kitchen = scene.instantiate()
+	kitchen.level_rules = _active_rules
+	add_child(kitchen)
+	kitchen.shift_finished.connect(_show_result)
+
+	hud = HUD_SCENE.instantiate()
+	interface.add_child(hud)
+
+
 func _pause() -> void:
-	kitchen.set_shift_paused(true)
+	_pause_screen(true)
+
+
+func _pause_screen(paused: bool) -> void:
+	kitchen.set_shift_paused(paused)
+	if not paused:
+		_set_page(null)
+		_refresh_hud()
+		return
 	_refresh_hud()
 	var menu: PauseMenu = PAUSE_SCENE.instantiate()
 	menu.resume_requested.connect(_resume)
 	menu.restart_requested.connect(_restart)
 	_set_page(menu)
+	if lan.active and not lan.hosting:
+		menu.get_node("Dialog/Primary").hide()
+		menu.get_node("Dialog/Secondary").hide()
+		menu.get_node("Dialog/Details").text = "Waiting for the host to resume. Esc leaves the game."
+	if lan.active:
+		var leave := Button.new()
+		leave.text = "Leave game"
+		leave.position = Vector2(422, 274)
+		leave.size = Vector2(186, 48)
+		leave.pressed.connect(_show_home)
+		menu.get_node("Dialog").add_child(leave)
 
 
 func _resume() -> void:
-	kitchen.set_shift_paused(false)
-	_set_page(null)
-	_refresh_hud()
+	if lan.active:
+		lan.set_paused(false)
+	else:
+		_pause_screen(false)
 
 
 func _show_result() -> void:
@@ -156,13 +251,17 @@ func _show_result() -> void:
 		return
 
 	var state := kitchen.state
-	if records.save_result(state, kitchen.co_op) != OK:
+	if lan.active:
+		lan.finish_round()
+	if records.save_result(state, kitchen.co_op, lan.active) != OK:
 		push_warning("Could not save the local level record.")
 	var result: ShiftResult = SHIFT_RESULT_SCENE.instantiate()
 	result.restart_requested.connect(_restart)
 	result.home_requested.connect(_show_home)
 	_set_page(result)
-	result.display(_presenter.shift_title(state), _presenter.shift_summary(state, records.score(kitchen.co_op)))
+	result.display(_presenter.shift_title(state), _presenter.shift_summary(state, records.score(kitchen.co_op, lan.active)))
+	if lan.active and not lan.hosting:
+		result.get_node("Dialog/Primary").hide()
 
 
 func _set_page(next: Control) -> void:
@@ -174,7 +273,11 @@ func _set_page(next: Control) -> void:
 
 
 func _refresh_hud() -> void:
-	hud.display(_presenter.hud_view(kitchen.state, kitchen.focused, kitchen.shift_paused, kitchen.co_op))
+	var actor := (1 if lan.hosting else 2) if lan.active else 0
+	var view := _presenter.hud_view(kitchen.state, kitchen.focused, kitchen.shift_paused, kitchen.co_op, actor)
+	if lan.active and not lan.action_error().is_empty():
+		view.hints[actor - 1] = lan.action_error()
+	hud.display(view, _level_index, lan.status() if lan.active else "")
 
 
 func _remove(node: Node) -> void:

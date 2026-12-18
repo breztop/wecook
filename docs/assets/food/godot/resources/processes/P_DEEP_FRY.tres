@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="KitProcess" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_process.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "DEEP_FRY"
+cn = "炸"
+en = "Deep Frying"
+tools = "炸锅"
+target = "土豆、鸡肉、鱼肉、洋葱、甜甜圈、芝士"
+note = "炸篮与油锅分离，出锅进盘子"

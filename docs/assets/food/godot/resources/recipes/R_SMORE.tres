@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="KitRecipe" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_recipe.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/res/kit_recipe_variant.gd" id="2_variant"]
+
+[sub_resource type="Resource" id="Variant_100"]
+script = ExtResource("2_variant")
+no = 100
+cn = "基础斯慕"
+en = "Basic S'more"
+dish_id = "D_SMOOTHIE_BASIC_S_MORE"
+ingredient_ids = PackedStringArray("F_SHEET_GRAHAM_CRACKER", "F_DOUGH_MARSHMALLOW")
+ingredient_cn = PackedStringArray("全麦饼干", "棉花糖")
+composition = "全麦饼干 + 棉花糖（切、烤）"
+container_id = "K_PLATE"
+tools = "棉花糖烤叉、篝火"
+param_only = false
+needs_new_model = false
+src = "Campfire Cook Off"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_101"]
+script = ExtResource("2_variant")
+no = 101
+cn = "巧克力斯慕"
+en = "Chocolate S'more"
+dish_id = "D_SMOOTHIE_CHOCOLATE_S_MORE"
+ingredient_ids = PackedStringArray("F_SHEET_GRAHAM_CRACKER", "F_SHEET_CHOCOLATE", "F_DOUGH_MARSHMALLOW")
+ingredient_cn = PackedStringArray("全麦饼干", "巧克力", "棉花糖")
+composition = "全麦饼干 + 棉花糖（烤）+ 巧克力（切）"
+container_id = "K_PLATE"
+tools = "棉花糖烤叉、篝火"
+param_only = false
+needs_new_model = false
+src = "Campfire Cook Off"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_102"]
+script = ExtResource("2_variant")
+no = 102
+cn = "香蕉斯慕"
+en = "Banana S'more"
+dish_id = "D_SMOOTHIE_BANANA_S_MORE"
+ingredient_ids = PackedStringArray("F_SHEET_GRAHAM_CRACKER", "F_DOUGH_MARSHMALLOW", "F_SWEEP_BANANA")
+ingredient_cn = PackedStringArray("全麦饼干", "棉花糖", "香蕉")
+composition = "全麦饼干 + 棉花糖（烤）+ 香蕉（切）"
+container_id = "K_PLATE"
+tools = "棉花糖烤叉、篝火"
+param_only = false
+needs_new_model = false
+src = "Campfire Cook Off"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_103"]
+script = ExtResource("2_variant")
+no = 103
+cn = "草莓斯慕"
+en = "Strawberry S'more"
+dish_id = "D_SMOOTHIE_STRAWBERRY_S_MORE"
+ingredient_ids = PackedStringArray("F_SHEET_GRAHAM_CRACKER", "F_DOUGH_MARSHMALLOW", "F_BULB_STRAWBERRY")
+ingredient_cn = PackedStringArray("全麦饼干", "棉花糖", "草莓")
+composition = "全麦饼干 + 棉花糖（烤）+ 草莓（切）"
+container_id = "K_PLATE"
+tools = "棉花糖烤叉、篝火"
+param_only = false
+needs_new_model = false
+src = "Campfire Cook Off"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_104"]
+script = ExtResource("2_variant")
+no = 104
+cn = "水果斯慕"
+en = "Fruit S'more"
+dish_id = "D_SMOOTHIE_FRUIT_S_MORE"
+ingredient_ids = PackedStringArray("F_SHEET_GRAHAM_CRACKER", "F_DOUGH_MARSHMALLOW")
+ingredient_cn = PackedStringArray("全麦饼干", "棉花糖")
+composition = "全麦饼干 + 棉花糖（烤）+ 混合水果（切）"
+container_id = "K_PLATE"
+tools = "棉花糖烤叉、篝火"
+param_only = false
+needs_new_model = false
+src = "Campfire Cook Off"
+confidence = "高"
+
+[resource]
+script = ExtResource("1_script")
+id = "R_SMORE"
+no = 20
+group = "烤棉花糖饼干"
+en = "S'more"
+src = "Campfire Cook Off"
+pri = "P1 重要"
+confidence = "高"
+first = "Campfire 1-1"
+must = "全麦饼干 Crackers + 棉花糖 Marshmallow"
+optional = "香蕉、巧克力、草莓"
+steps = "切 → 篝火烤 → 组装"
+process_ids = PackedStringArray("CHOP", "CAMPFIRE")
+extra_steps = PackedStringArray("组装")
+tool_ids = PackedStringArray("K_MARSHMALLOW_ROASTING_STICK", "K_GRILL")
+container_cn = "盘子"
+container_id = "K_PLATE"
+note = "篝火火力随时间衰减"
+variants = [SubResource("Variant_100"), SubResource("Variant_101"), SubResource("Variant_102"), SubResource("Variant_103"), SubResource("Variant_104")]

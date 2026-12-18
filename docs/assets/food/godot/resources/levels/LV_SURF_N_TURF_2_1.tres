@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="KitLevel" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_level.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "LV_SURF_N_TURF_2_1"
+code = "2-1"
+world = "Surf 'n' Turf"
+kind = "dlc"
+dlc = "Surf 'n' Turf"
+theme_id = "S_THE_BEACH_RESORT"
+theme_match = "reuse"
+dishes = PackedStringArray("D_KEBAB_PINEAPPLE_MUSHROOM_BEEF_KEBAB")
+new_text = "Kebabs"
+new_count = 0
+precision = "菜品级"
+note = "肉串首发：鸡肉番茄/鸡肉番茄牛肉等"

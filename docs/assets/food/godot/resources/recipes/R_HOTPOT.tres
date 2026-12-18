@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="KitRecipe" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_recipe.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/res/kit_recipe_variant.gd" id="2_variant"]
+
+[sub_resource type="Resource" id="Variant_51"]
+script = ExtResource("2_variant")
+no = 51
+cn = "基础火锅"
+en = "Basic Hot Pot"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_LEAF_BOK_CHOY", "F_DOUGH_NOODLES")
+ingredient_cn = PackedStringArray("小白菜", "面条")
+composition = "面条 + 小白菜（切、煮）"
+container_id = "K_BOWL"
+tools = "砧板、锅(Wok)"
+param_only = true
+needs_new_model = false
+src = "Chinese New Year"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_52"]
+script = ExtResource("2_variant")
+no = 52
+cn = "牛肉火锅"
+en = "Beef Hot Pot"
+dish_id = "D_HOTPOT_BEEF_HOT_POT"
+ingredient_ids = PackedStringArray("F_LEAF_BOK_CHOY", "F_CHUNK_BEEF", "F_DOUGH_NOODLES")
+ingredient_cn = PackedStringArray("小白菜", "牛肉", "面条")
+composition = "面条 + 小白菜 + 牛肉（切、煮）"
+container_id = "K_BOWL"
+tools = "砧板、锅(Wok)"
+param_only = false
+needs_new_model = false
+src = "Chinese New Year"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_53"]
+script = ExtResource("2_variant")
+no = 53
+cn = "虾肉火锅"
+en = "Shrimp Hot Pot"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_LEAF_BOK_CHOY", "F_DOUGH_NOODLES", "F_SWEEP_SHRIMP")
+ingredient_cn = PackedStringArray("小白菜", "面条", "虾")
+composition = "面条 + 小白菜 + 虾（切、煮）"
+container_id = "K_BOWL"
+tools = "砧板、锅(Wok)"
+param_only = true
+needs_new_model = false
+src = "Chinese New Year"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_54"]
+script = ExtResource("2_variant")
+no = 54
+cn = "什锦火锅"
+en = "Mixed Hot Pot"
+dish_id = "D_HOTPOT_MIXED_HOT_POT"
+ingredient_ids = PackedStringArray("F_LEAF_BOK_CHOY", "F_CHUNK_BEEF", "F_DOUGH_NOODLES", "F_SWEEP_SHRIMP")
+ingredient_cn = PackedStringArray("小白菜", "牛肉", "面条", "虾")
+composition = "面条 + 小白菜 + 牛肉 + 虾（切、煮）"
+container_id = "K_BOWL"
+tools = "砧板、锅(Wok)"
+param_only = false
+needs_new_model = false
+src = "Chinese New Year"
+confidence = "高"
+
+[resource]
+script = ExtResource("1_script")
+id = "R_HOTPOT"
+no = 12
+group = "火锅"
+en = "Hot Pot"
+src = "Chinese New Year"
+pri = "P1 重要"
+confidence = "高"
+first = "Chinese New Year 1-2"
+must = "面条 Noodles + 小白菜 Bok Choy"
+optional = "牛肉、虾"
+steps = "切 → 下锅煮 → 装碗"
+process_ids = PackedStringArray("CHOP", "BOIL", "PLATE")
+extra_steps = PackedStringArray()
+tool_ids = PackedStringArray("K_CUTTING_BOARD", "K_POT")
+container_cn = "碗"
+container_id = "K_BOWL"
+note = "节日免费更新新增"
+variants = [SubResource("Variant_51"), SubResource("Variant_52"), SubResource("Variant_53"), SubResource("Variant_54")]

@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="KitRecipe" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_recipe.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/res/kit_recipe_variant.gd" id="2_variant"]
+
+[sub_resource type="Resource" id="Variant_121"]
+script = ExtResource("2_variant")
+no = 121
+cn = "果干圣诞甜点"
+en = "Christmas Dessert"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_BULB_EGG", "F_SHEET_DRIED_FRUIT", "F_GRAIN_FLOUR")
+ingredient_cn = PackedStringArray("鸡蛋", "果干", "面粉")
+composition = "面粉 + 鸡蛋 + 果干（切、搅、烤）"
+container_id = "K_PLATE"
+tools = "搅拌机、烤箱"
+param_only = true
+needs_new_model = false
+src = "Christmas Cracker / Winter Wonderland"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_122"]
+script = ExtResource("2_variant")
+no = 122
+cn = "香橙果干甜点"
+en = "Christmas Dessert with Orange"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_BULB_EGG", "F_BULB_ORANGE", "F_SHEET_DRIED_FRUIT", "F_GRAIN_FLOUR")
+ingredient_cn = PackedStringArray("鸡蛋", "橙子", "果干", "面粉")
+composition = "面粉 + 鸡蛋 + 果干 + 橙子（切、搅、烤）"
+container_id = "K_PLATE"
+tools = "搅拌机、烤箱"
+param_only = true
+needs_new_model = false
+src = "Christmas Cracker / Winter Wonderland"
+confidence = "高"
+
+[resource]
+script = ExtResource("1_script")
+id = "R_DESSERT"
+no = 25
+group = "圣诞甜点"
+en = "Christmas Dessert"
+src = "Christmas Cracker / Winter Wonderland"
+pri = "P1 重要"
+confidence = "高"
+first = "Christmas Cracker 1-2"
+must = "面粉 + 鸡蛋 + 果干"
+optional = "橙子"
+steps = "切 → 搅拌 → 烤"
+process_ids = PackedStringArray("CHOP", "MIX", "BAKE")
+extra_steps = PackedStringArray()
+tool_ids = PackedStringArray("K_BLENDER", "K_OVEN")
+container_cn = "盘子"
+container_id = "K_PLATE"
+note = "对应肉馅派/圣诞布丁类"
+variants = [SubResource("Variant_121"), SubResource("Variant_122")]

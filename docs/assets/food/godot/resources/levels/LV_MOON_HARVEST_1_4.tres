@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="KitLevel" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_level.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "LV_MOON_HARVEST_1_4"
+code = "1-4"
+world = "Moon Harvest"
+kind = "dlc"
+dlc = "Moon Harvest"
+theme_id = "S_MOON_HARVEST"
+theme_match = "exact"
+dishes = PackedStringArray("D_SUSHI_FISH_SASHIMI", "D_V_CHOCOLATE_MOONCAKE")
+new_text = "—"
+new_count = 0
+precision = "菜类级"
+note = ""

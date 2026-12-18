@@ -1,0 +1,575 @@
+{
+  "generated": "2026-12-09T03:09:34Z",
+  "note": "结构由产物反推（类型 + 样例值），notes 是人工补充的语义说明。",
+  "root": {
+    "type": "object",
+    "properties": {
+      "LS_FLAG_BASE": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_CS_SHOP_B": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_CS_LANTERN_STRING": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_CS_VENDING": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_CS_BILLBOARD": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_CS_AWNING": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_CS_BLOSSOM_TREE": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_VAN": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_VAN_WHEEL": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_FLAG_NORMAL": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_FLAG_DYNAMIC": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_FLAG_KEVIN": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_FLAG_HORDE": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_GATE": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_LOCK": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_SIGNPOST": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_TREE": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_PINE": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_ROCK": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_BRIDGE": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_PIER": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_HOUSE_A": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_HOUSE_B": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_TENT": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_ARCH": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_FERRIS": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_WINDMILL": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_CS_SHOP_A": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_CS_RAMEN_STALL": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_CS_SUSHI_CART": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_FR_GIANT_TREE": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_FR_TREEHOUSE": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_FR_MUSHROOM": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_FR_BOARDWALK": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_FR_ROPE_BRIDGE": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_FR_CAMPFIRE": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_FR_LOG_FENCE": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_FG_BIG_TOP": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_FG_CAROUSEL": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      },
+      "LS_FG_TICKET_BOOTH": {
+        "type": "object",
+        "keys": [
+          "id",
+          "group",
+          "file",
+          "tri",
+          "bytes",
+          "cells",
+          "flat",
+          "size"
+        ]
+      }
+    }
+  },
+  "notes": {
+    "[*].id": "件 ID，与 GLB 文件名同源（LS_ 前缀 = Level Select）",
+    "[*].group": "分组：骨架 / W1–W6 / DLC / B7",
+    "[*].file": "对应 models/ 下的 GLB 文件名",
+    "[*].tri": "三角面数",
+    "[*].bytes": "GLB 字节数",
+    "[*].cells": "占几格（flat-top hex，R=1.00 m），落位校验用",
+    "[*].flat": "是否要求同层落位（88 件当前全为 true）",
+    "[*].size": "包围盒 [宽X, 高Y, 深Z]，**Godot 轴序**，不是 Blender 的 XYZ",
+    "[*].zmin": "底面 z 最小值；0 = 落地。车轮为负（原点在轴心），旗布为 +1.171（挂在杆上）",
+    "[*].joints": "关节空节点名列表（<ID>_<joint>），全库 9 个",
+    "[*].slots": "材质槽名列表，纯色 PBR，无贴图"
+  },
+  "kind": "map-props",
+  "count": 88,
+  "tris": 116488,
+  "scatter": {
+    "file": "scatter.json",
+    "count": 129,
+    "kinds": {
+      "LS_PINE": 39,
+      "LS_TREE": 6,
+      "LS_ROCK": 30,
+      "LS_PROP_BUSH": 20,
+      "LS_PROP_FLOWER": 16,
+      "LS_PROP_CRATE": 5,
+      "LS_PROP_BARREL": 5,
+      "LS_PROP_STUMP": 6,
+      "LS_PROP_FENCE": 2
+    },
+    "item": [
+      "id",
+      "x",
+      "y",
+      "yaw",
+      "scale"
+    ],
+    "notes": {
+      "item[0]": "件 ID，取 models/ 里同名 GLB",
+      "item[1]": "x（米），Blender 轴序，与 map_data.gd 同原点",
+      "item[2]": "y（米），Blender 轴序；Godot 侧换算 (x, y) → (x, 0, -y)",
+      "item[3]": "绕竖轴 yaw（度，0–360 随机）",
+      "item[4]": "均匀缩放（0.80–1.26 随机）"
+    },
+    "source": "render_select.py 的 scatter()，写入 godot/assets/meta/scatter.json，引擎 props.gd 读同一份 → 渲染图与引擎位置逐点一致"
+  }
+}

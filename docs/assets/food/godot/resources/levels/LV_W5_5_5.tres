@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="KitLevel" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_level.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "LV_W5_5_5"
+code = "5-5"
+world = "世界5"
+kind = "base"
+dlc = ""
+theme_id = "S_GOURMET_GALAXY"
+theme_match = "exact"
+dishes = PackedStringArray("D_PASTA_BEEF_PASTA", "D_PASTA_MUSHROOM_PASTA", "D_PASTA_TOMATO_PASTA")
+new_text = "—"
+new_count = 0
+precision = ""
+note = ""

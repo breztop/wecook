@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="KitProcess" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_process.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "POUR"
+cn = "倒杯"
+en = "Pouring"
+tools = "杯子 + 饮料机"
+target = "奶昔、热巧克力、冰淇淋苏打"
+note = "饮品必须装杯，不能装盘"

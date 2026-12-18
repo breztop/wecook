@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="KitIngredient" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_ingredient.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "F_LEAF_BOK_CHOY"
+cn = "小白菜"
+en = "Bok Choy"
+sub = "蔬菜"
+family = "LEAF"
+cookable = true
+heavy = false
+states = {
+"RAW": "F_LEAF_BOK_CHOY_RAW",
+"CUT": "F_LEAF_BOK_CHOY_CUT",
+"COOK": "F_LEAF_BOK_CHOY_COOK",
+"BURN": "F_LEAF_BOK_CHOY_BURN"
+}

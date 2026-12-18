@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="KitRecipe" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_recipe.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/res/kit_recipe_variant.gd" id="2_variant"]
+
+[sub_resource type="Resource" id="Variant_27"]
+script = ExtResource("2_variant")
+no = 27
+cn = "基础汉堡"
+en = "Basic Burger"
+dish_id = "D_BURGER_BASIC_BURGER"
+ingredient_ids = PackedStringArray("F_DOUGH_BUN", "F_CHUNK_BEEF")
+ingredient_cn = PackedStringArray("汉堡面包", "牛肉")
+composition = "汉堡面包 + 牛肉饼（切、煎）"
+container_id = "K_PLATE"
+tools = "砧板、平底锅"
+param_only = false
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_28"]
+script = ExtResource("2_variant")
+no = 28
+cn = "芝士汉堡"
+en = "Cheeseburger"
+dish_id = "D_BURGER_CHEESEBURGER"
+ingredient_ids = PackedStringArray("F_DOUGH_BUN", "F_CHUNK_CHEESE", "F_CHUNK_BEEF")
+ingredient_cn = PackedStringArray("汉堡面包", "奶酪", "牛肉")
+composition = "汉堡面包 + 牛肉饼（煎）+ 奶酪（切）"
+container_id = "K_PLATE"
+tools = "砧板、平底锅"
+param_only = false
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_29"]
+script = ExtResource("2_variant")
+no = 29
+cn = "芝士生菜汉堡"
+en = "Cheeseburger with Lettuce"
+dish_id = "D_BURGER_CHEESEBURGER_LETTUCE"
+ingredient_ids = PackedStringArray("F_DOUGH_BUN", "F_CHUNK_CHEESE", "F_CHUNK_BEEF", "F_LEAF_LETTUCE")
+ingredient_cn = PackedStringArray("汉堡面包", "奶酪", "牛肉", "生菜")
+composition = "汉堡面包 + 牛肉饼（煎）+ 奶酪 + 生菜（切）"
+container_id = "K_PLATE"
+tools = "砧板、平底锅"
+param_only = false
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_30"]
+script = ExtResource("2_variant")
+no = 30
+cn = "全套汉堡"
+en = "Complete Burger"
+dish_id = "D_BURGER_COMPLETE_BURGER"
+ingredient_ids = PackedStringArray("F_DOUGH_BUN", "F_CHUNK_BEEF", "F_LEAF_LETTUCE", "F_BULB_TOMATO")
+ingredient_cn = PackedStringArray("汉堡面包", "牛肉", "生菜", "番茄")
+composition = "汉堡面包 + 牛肉饼（煎）+ 番茄 + 生菜（切）"
+container_id = "K_PLATE"
+tools = "砧板、平底锅"
+param_only = false
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_31"]
+script = ExtResource("2_variant")
+no = 31
+cn = "双层菠萝肉饼汉堡"
+en = "Double Patty with Pineapple Burger"
+dish_id = "D_BURGER_DOUBLE_PATTY_PINEAPPLE_BURGER"
+ingredient_ids = PackedStringArray("F_COMPOUND_PINEAPPLE", "F_DOUGH_BUN", "F_CHUNK_BEEF")
+ingredient_cn = PackedStringArray("菠萝", "汉堡面包", "牛肉")
+composition = "双肉饼（煎）+ 菠萝（切）+ 面包"
+container_id = "K_PLATE"
+tools = "砧板、平底锅"
+param_only = false
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[resource]
+script = ExtResource("1_script")
+id = "R_BURGER"
+no = 7
+group = "汉堡"
+en = "Burger"
+src = "OC2本体"
+pri = "P0 核心"
+confidence = "高"
+first = "2-6"
+must = "汉堡面包 Bun + 牛肉饼 Beef"
+optional = "奶酪、生菜、番茄；鸡肉可替肉饼"
+steps = "切 → 煎肉饼 → 组装"
+process_ids = PackedStringArray("CHOP", "FRY")
+extra_steps = PackedStringArray("组装")
+tool_ids = PackedStringArray("K_CUTTING_BOARD", "K_PAN")
+container_cn = "手拿/盘子"
+container_id = "K_PLATE"
+note = "面包可直接堆叠食材，不必占盘子"
+variants = [SubResource("Variant_27"), SubResource("Variant_28"), SubResource("Variant_29"), SubResource("Variant_30"), SubResource("Variant_31")]

@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="KitRecipe" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_recipe.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/res/kit_recipe_variant.gd" id="2_variant"]
+
+[sub_resource type="Resource" id="Variant_117"]
+script = ExtResource("2_variant")
+no = 117
+cn = "巧克力橙味苏打"
+en = "Chocolate Milkshake with Orange Ice Cream"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_SHEET_CHOCOLATE", "F_BOTTLE_MILK", "F_CHUNK_ICE")
+ingredient_cn = PackedStringArray("巧克力", "牛奶", "冰块")
+composition = "冰 + 牛奶 + 巧克力（切、搅）+ 橙味汽水"
+container_id = "K_CUP"
+tools = "搅拌机、饮料机"
+param_only = true
+needs_new_model = false
+src = "Sun's Out, Buns Out"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_118"]
+script = ExtResource("2_variant")
+no = 118
+cn = "巧克力樱桃苏打"
+en = "Chocolate Milkshake with Cherry Ice Cream"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_BOTTLE_CHERRY_SODA", "F_SHEET_CHOCOLATE", "F_BOTTLE_MILK", "F_CHUNK_ICE")
+ingredient_cn = PackedStringArray("樱桃汽水", "巧克力", "牛奶", "冰块")
+composition = "冰 + 牛奶 + 巧克力（切、搅）+ 樱桃汽水"
+container_id = "K_CUP"
+tools = "搅拌机、饮料机"
+param_only = true
+needs_new_model = false
+src = "Sun's Out, Buns Out"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_119"]
+script = ExtResource("2_variant")
+no = 119
+cn = "香草橙味苏打"
+en = "Vanilla Milkshake with Orange Ice Cream"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_BOTTLE_MILK", "F_SWEEP_VANILLA", "F_CHUNK_ICE")
+ingredient_cn = PackedStringArray("牛奶", "香草", "冰块")
+composition = "冰 + 牛奶 + 香草（切、搅）+ 橙味汽水"
+container_id = "K_CUP"
+tools = "搅拌机、饮料机"
+param_only = true
+needs_new_model = false
+src = "Sun's Out, Buns Out"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_120"]
+script = ExtResource("2_variant")
+no = 120
+cn = "香草樱桃苏打"
+en = "Vanilla Milkshake with Cherry Ice Cream"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_BOTTLE_CHERRY_SODA", "F_BOTTLE_MILK", "F_SWEEP_VANILLA", "F_CHUNK_ICE")
+ingredient_cn = PackedStringArray("樱桃汽水", "牛奶", "香草", "冰块")
+composition = "冰 + 牛奶 + 香草（切、搅）+ 樱桃汽水"
+container_id = "K_CUP"
+tools = "搅拌机、饮料机"
+param_only = true
+needs_new_model = false
+src = "Sun's Out, Buns Out"
+confidence = "高"
+
+[resource]
+script = ExtResource("1_script")
+id = "R_FLOAT"
+no = 24
+group = "冰淇淋苏打"
+en = "Ice Cream Float"
+src = "Sun's Out, Buns Out"
+pri = "P1 重要"
+confidence = "高"
+first = "Sun's Out 1-2"
+must = "冰块 + 牛奶 + 汽水"
+optional = "巧克力、香草"
+steps = "切冰 → 搅拌 → 倒杯 → 加汽水"
+process_ids = PackedStringArray("CHOP", "MIX", "POUR")
+extra_steps = PackedStringArray()
+tool_ids = PackedStringArray("K_BLENDER", "M_DRINK_DISPENSER")
+container_cn = "杯子"
+container_id = "K_CUP"
+note = "汽水可选可乐或橙味"
+variants = [SubResource("Variant_117"), SubResource("Variant_118"), SubResource("Variant_119"), SubResource("Variant_120")]

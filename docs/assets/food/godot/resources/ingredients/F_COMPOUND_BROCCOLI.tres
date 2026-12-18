@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="KitIngredient" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_ingredient.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "F_COMPOUND_BROCCOLI"
+cn = "西兰花"
+en = "Broccoli"
+sub = "蔬菜"
+family = "COMPOUND"
+cookable = true
+heavy = true
+states = {
+"RAW": "F_COMPOUND_BROCCOLI_RAW",
+"CUT": "F_COMPOUND_BROCCOLI_CUT",
+"COOK": "F_COMPOUND_BROCCOLI_COOK",
+"BURN": "F_COMPOUND_BROCCOLI_BURN"
+}

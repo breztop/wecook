@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="KitIngredient" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_ingredient.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "F_BOTTLE_CREAM"
+cn = "奶油"
+en = "Cream"
+sub = "乳制品"
+family = "BOTTLE"
+cookable = false
+heavy = false
+states = {
+"RAW": "F_BOTTLE_CREAM_RAW",
+"CUT": "F_BOTTLE_CREAM_CUT",
+"COOK": "F_BOTTLE_CREAM_COOK",
+"BURN": "F_BOTTLE_CREAM_BURN"
+}

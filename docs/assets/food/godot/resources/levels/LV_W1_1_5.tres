@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="KitLevel" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_level.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "LV_W1_1_5"
+code = "1-5"
+world = "世界1"
+kind = "base"
+dlc = ""
+theme_id = "S_FAIRGROUND"
+theme_match = "reuse"
+dishes = PackedStringArray("D_PASTA_TOMATO_PASTA")
+new_text = "Tomato pasta"
+new_count = 1
+precision = ""
+note = "首次意面；双气球平台"

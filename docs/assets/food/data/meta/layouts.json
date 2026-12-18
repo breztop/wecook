@@ -1,0 +1,973 @@
+{
+ "kit": "overcooked-layouts",
+ "version": "v1",
+ "cell": 0.6,
+ "layouts": [
+  {
+   "id": "L_KITCHEN_SOLO",
+   "name": "单人 5×5 厨房",
+   "grid": [
+    5,
+    5
+   ],
+   "theme": "S_CITY_STREET_FOOD",
+   "cell": 0.6,
+   "cells": [
+    {
+     "id": "W_WALL",
+     "gx": 0,
+     "gy": 1,
+     "rot": 90
+    },
+    {
+     "id": "W_WALL",
+     "gx": 4,
+     "gy": 1,
+     "rot": 90
+    },
+    {
+     "id": "W_WALL",
+     "gx": 0,
+     "gy": 2,
+     "rot": 90
+    },
+    {
+     "id": "W_WALL",
+     "gx": 4,
+     "gy": 2,
+     "rot": 90
+    },
+    {
+     "id": "W_WALL",
+     "gx": 0,
+     "gy": 3,
+     "rot": 90
+    },
+    {
+     "id": "W_WALL",
+     "gx": 4,
+     "gy": 3,
+     "rot": 90
+    },
+    {
+     "id": "W_WALL",
+     "gx": 1,
+     "gy": 4,
+     "rot": 0
+    },
+    {
+     "id": "W_WALL_LOW",
+     "gx": 1,
+     "gy": 0,
+     "rot": 0
+    },
+    {
+     "id": "W_DOOR",
+     "gx": 2,
+     "gy": 4,
+     "rot": 0
+    },
+    {
+     "id": "W_WALL_LOW",
+     "gx": 2,
+     "gy": 0,
+     "rot": 0
+    },
+    {
+     "id": "W_WALL",
+     "gx": 3,
+     "gy": 4,
+     "rot": 0
+    },
+    {
+     "id": "W_WALL_LOW",
+     "gx": 3,
+     "gy": 0,
+     "rot": 0
+    },
+    {
+     "id": "W_CORNER",
+     "gx": 0,
+     "gy": 0,
+     "rot": 90
+    },
+    {
+     "id": "W_CORNER",
+     "gx": 4,
+     "gy": 0,
+     "rot": 180
+    },
+    {
+     "id": "W_CORNER",
+     "gx": 0,
+     "gy": 4,
+     "rot": 0
+    },
+    {
+     "id": "W_CORNER",
+     "gx": 4,
+     "gy": 4,
+     "rot": 270
+    },
+    {
+     "id": "T_TILE_A",
+     "gx": 1,
+     "gy": 1,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_B",
+     "gx": 2,
+     "gy": 1,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_A",
+     "gx": 3,
+     "gy": 1,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_B",
+     "gx": 1,
+     "gy": 2,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_A",
+     "gx": 2,
+     "gy": 2,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_B",
+     "gx": 3,
+     "gy": 2,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_A",
+     "gx": 1,
+     "gy": 3,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_B",
+     "gx": 2,
+     "gy": 3,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_A",
+     "gx": 3,
+     "gy": 3,
+     "rot": 0
+    }
+   ],
+   "stations": [
+    {
+     "id": "K_CUTTING_BOARD",
+     "gx": 1,
+     "gy": 2,
+     "rot": 0
+    },
+    {
+     "id": "K_STOVE",
+     "gx": 2,
+     "gy": 2,
+     "rot": 180
+    },
+    {
+     "id": "K_PLATE",
+     "gx": 3,
+     "gy": 1,
+     "rot": 0
+    },
+    {
+     "id": "K_BIN",
+     "gx": 1,
+     "gy": 3,
+     "rot": 0
+    }
+   ],
+   "furniture": [
+    {
+     "id": "FU_PLANT",
+     "gx": 3,
+     "gy": 3,
+     "rot": 0
+    }
+   ],
+   "orders": [
+    "D_SALAD_LETTUCE_SALAD",
+    "D_BURGER_BASIC_BURGER",
+    "D_SUSHI_FISH_SASHIMI"
+   ]
+  },
+  {
+   "id": "L_KITCHEN_DUO",
+   "name": "双人 7×6 厨房",
+   "grid": [
+    7,
+    6
+   ],
+   "theme": "S_FOREST_FLOOR_TREEHOUSE",
+   "cell": 0.6,
+   "cells": [
+    {
+     "id": "W_WALL",
+     "gx": 0,
+     "gy": 1,
+     "rot": 90
+    },
+    {
+     "id": "W_WALL",
+     "gx": 6,
+     "gy": 1,
+     "rot": 90
+    },
+    {
+     "id": "W_WALL",
+     "gx": 0,
+     "gy": 2,
+     "rot": 90
+    },
+    {
+     "id": "W_WALL",
+     "gx": 6,
+     "gy": 2,
+     "rot": 90
+    },
+    {
+     "id": "W_WALL",
+     "gx": 0,
+     "gy": 3,
+     "rot": 90
+    },
+    {
+     "id": "W_WALL",
+     "gx": 6,
+     "gy": 3,
+     "rot": 90
+    },
+    {
+     "id": "W_WALL",
+     "gx": 0,
+     "gy": 4,
+     "rot": 90
+    },
+    {
+     "id": "W_WALL",
+     "gx": 6,
+     "gy": 4,
+     "rot": 90
+    },
+    {
+     "id": "W_WALL",
+     "gx": 1,
+     "gy": 5,
+     "rot": 0
+    },
+    {
+     "id": "W_WALL_LOW",
+     "gx": 1,
+     "gy": 0,
+     "rot": 0
+    },
+    {
+     "id": "W_WALL",
+     "gx": 2,
+     "gy": 5,
+     "rot": 0
+    },
+    {
+     "id": "W_WALL_LOW",
+     "gx": 2,
+     "gy": 0,
+     "rot": 0
+    },
+    {
+     "id": "W_DOOR",
+     "gx": 3,
+     "gy": 5,
+     "rot": 0
+    },
+    {
+     "id": "W_WALL_LOW",
+     "gx": 3,
+     "gy": 0,
+     "rot": 0
+    },
+    {
+     "id": "W_WALL",
+     "gx": 4,
+     "gy": 5,
+     "rot": 0
+    },
+    {
+     "id": "W_WALL_LOW",
+     "gx": 4,
+     "gy": 0,
+     "rot": 0
+    },
+    {
+     "id": "W_WALL",
+     "gx": 5,
+     "gy": 5,
+     "rot": 0
+    },
+    {
+     "id": "W_WALL_LOW",
+     "gx": 5,
+     "gy": 0,
+     "rot": 0
+    },
+    {
+     "id": "W_CORNER",
+     "gx": 0,
+     "gy": 0,
+     "rot": 90
+    },
+    {
+     "id": "W_CORNER",
+     "gx": 6,
+     "gy": 0,
+     "rot": 180
+    },
+    {
+     "id": "W_CORNER",
+     "gx": 0,
+     "gy": 5,
+     "rot": 0
+    },
+    {
+     "id": "W_CORNER",
+     "gx": 6,
+     "gy": 5,
+     "rot": 270
+    },
+    {
+     "id": "T_TILE_B",
+     "gx": 2,
+     "gy": 1,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_A",
+     "gx": 3,
+     "gy": 1,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_B",
+     "gx": 1,
+     "gy": 2,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_A",
+     "gx": 2,
+     "gy": 2,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_B",
+     "gx": 3,
+     "gy": 2,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_A",
+     "gx": 1,
+     "gy": 3,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_B",
+     "gx": 2,
+     "gy": 3,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_A",
+     "gx": 3,
+     "gy": 3,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_B",
+     "gx": 1,
+     "gy": 4,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_A",
+     "gx": 2,
+     "gy": 4,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_B",
+     "gx": 3,
+     "gy": 4,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_A",
+     "gx": 4,
+     "gy": 4,
+     "rot": 0
+    },
+    {
+     "id": "T_PLATFORM_2X2",
+     "gx": 4,
+     "gy": 2,
+     "rot": 0
+    },
+    {
+     "id": "C_STAIR_2X1",
+     "gx": 4,
+     "gy": 1,
+     "rot": 0
+    },
+    {
+     "id": "P_CRATE",
+     "gx": 5,
+     "gy": 4,
+     "rot": 0
+    },
+    {
+     "id": "P_PLANT",
+     "gx": 1,
+     "gy": 1,
+     "rot": 0
+    }
+   ],
+   "stations": [
+    {
+     "id": "K_CUTTING_BOARD",
+     "gx": 2,
+     "gy": 1,
+     "rot": 0
+    },
+    {
+     "id": "K_STOVE",
+     "gx": 3,
+     "gy": 1,
+     "rot": 180
+    },
+    {
+     "id": "K_POT",
+     "gx": 1,
+     "gy": 2,
+     "rot": 0
+    },
+    {
+     "id": "K_PLATE",
+     "gx": 2,
+     "gy": 2,
+     "rot": 0
+    },
+    {
+     "id": "K_INGREDIENT_CRATE",
+     "gx": 1,
+     "gy": 4,
+     "rot": 0
+    },
+    {
+     "id": "K_SINK",
+     "gx": 2,
+     "gy": 4,
+     "rot": 0
+    },
+    {
+     "id": "K_BIN",
+     "gx": 3,
+     "gy": 4,
+     "rot": 0
+    }
+   ],
+   "furniture": [
+    {
+     "id": "FU_TABLE_ROUND",
+     "gx": 3,
+     "gy": 2,
+     "rot": 0
+    },
+    {
+     "id": "FU_STOOL",
+     "gx": 3,
+     "gy": 3,
+     "rot": 0
+    }
+   ],
+   "orders": [
+    "D_BURGER_CHEESEBURGER",
+    "D_PIZZA_MARGHERITA_PIZZA",
+    "D_PANCAKE_PANCAKE",
+    "D_BURRITO_BEEF_BURRITO"
+   ]
+  },
+  {
+   "id": "L_KITCHEN_TEAM",
+   "name": "四人 9×7 厨房",
+   "grid": [
+    9,
+    7
+   ],
+   "theme": "S_GOURMET_GALAXY",
+   "cell": 0.6,
+   "cells": [
+    {
+     "id": "W_WALL",
+     "gx": 0,
+     "gy": 1,
+     "rot": 90
+    },
+    {
+     "id": "W_WALL",
+     "gx": 8,
+     "gy": 1,
+     "rot": 90
+    },
+    {
+     "id": "W_WALL",
+     "gx": 0,
+     "gy": 2,
+     "rot": 90
+    },
+    {
+     "id": "W_WALL",
+     "gx": 8,
+     "gy": 2,
+     "rot": 90
+    },
+    {
+     "id": "W_WALL",
+     "gx": 0,
+     "gy": 3,
+     "rot": 90
+    },
+    {
+     "id": "W_WALL",
+     "gx": 8,
+     "gy": 3,
+     "rot": 90
+    },
+    {
+     "id": "W_WALL",
+     "gx": 0,
+     "gy": 4,
+     "rot": 90
+    },
+    {
+     "id": "W_WALL",
+     "gx": 8,
+     "gy": 4,
+     "rot": 90
+    },
+    {
+     "id": "W_WALL",
+     "gx": 0,
+     "gy": 5,
+     "rot": 90
+    },
+    {
+     "id": "W_WALL",
+     "gx": 8,
+     "gy": 5,
+     "rot": 90
+    },
+    {
+     "id": "W_WALL",
+     "gx": 1,
+     "gy": 6,
+     "rot": 0
+    },
+    {
+     "id": "W_WALL_LOW",
+     "gx": 1,
+     "gy": 0,
+     "rot": 0
+    },
+    {
+     "id": "W_WALL",
+     "gx": 2,
+     "gy": 6,
+     "rot": 0
+    },
+    {
+     "id": "W_WALL_LOW",
+     "gx": 2,
+     "gy": 0,
+     "rot": 0
+    },
+    {
+     "id": "W_WALL",
+     "gx": 3,
+     "gy": 6,
+     "rot": 0
+    },
+    {
+     "id": "W_WALL_LOW",
+     "gx": 3,
+     "gy": 0,
+     "rot": 0
+    },
+    {
+     "id": "W_DOOR",
+     "gx": 4,
+     "gy": 6,
+     "rot": 0
+    },
+    {
+     "id": "W_WALL_LOW",
+     "gx": 4,
+     "gy": 0,
+     "rot": 0
+    },
+    {
+     "id": "W_WALL",
+     "gx": 5,
+     "gy": 6,
+     "rot": 0
+    },
+    {
+     "id": "W_WALL_LOW",
+     "gx": 5,
+     "gy": 0,
+     "rot": 0
+    },
+    {
+     "id": "W_WALL",
+     "gx": 6,
+     "gy": 6,
+     "rot": 0
+    },
+    {
+     "id": "W_WALL_LOW",
+     "gx": 6,
+     "gy": 0,
+     "rot": 0
+    },
+    {
+     "id": "W_WALL",
+     "gx": 7,
+     "gy": 6,
+     "rot": 0
+    },
+    {
+     "id": "W_WALL_LOW",
+     "gx": 7,
+     "gy": 0,
+     "rot": 0
+    },
+    {
+     "id": "W_CORNER",
+     "gx": 0,
+     "gy": 0,
+     "rot": 90
+    },
+    {
+     "id": "W_CORNER",
+     "gx": 8,
+     "gy": 0,
+     "rot": 180
+    },
+    {
+     "id": "W_CORNER",
+     "gx": 0,
+     "gy": 6,
+     "rot": 0
+    },
+    {
+     "id": "W_CORNER",
+     "gx": 8,
+     "gy": 6,
+     "rot": 270
+    },
+    {
+     "id": "T_TILE_B",
+     "gx": 2,
+     "gy": 1,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_A",
+     "gx": 3,
+     "gy": 1,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_B",
+     "gx": 4,
+     "gy": 1,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_A",
+     "gx": 5,
+     "gy": 1,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_B",
+     "gx": 6,
+     "gy": 1,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_A",
+     "gx": 7,
+     "gy": 1,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_B",
+     "gx": 1,
+     "gy": 2,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_A",
+     "gx": 2,
+     "gy": 2,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_B",
+     "gx": 3,
+     "gy": 2,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_A",
+     "gx": 6,
+     "gy": 2,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_A",
+     "gx": 1,
+     "gy": 3,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_B",
+     "gx": 2,
+     "gy": 3,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_A",
+     "gx": 3,
+     "gy": 3,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_B",
+     "gx": 6,
+     "gy": 3,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_A",
+     "gx": 7,
+     "gy": 3,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_B",
+     "gx": 1,
+     "gy": 4,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_A",
+     "gx": 2,
+     "gy": 4,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_B",
+     "gx": 3,
+     "gy": 4,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_A",
+     "gx": 6,
+     "gy": 4,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_B",
+     "gx": 7,
+     "gy": 4,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_A",
+     "gx": 1,
+     "gy": 5,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_B",
+     "gx": 2,
+     "gy": 5,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_A",
+     "gx": 3,
+     "gy": 5,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_B",
+     "gx": 4,
+     "gy": 5,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_A",
+     "gx": 5,
+     "gy": 5,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_B",
+     "gx": 6,
+     "gy": 5,
+     "rot": 0
+    },
+    {
+     "id": "T_TILE_A",
+     "gx": 7,
+     "gy": 5,
+     "rot": 0
+    },
+    {
+     "id": "T_PLATFORM_2X2",
+     "gx": 4,
+     "gy": 3,
+     "rot": 0
+    },
+    {
+     "id": "C_STAIR_2X1",
+     "gx": 4,
+     "gy": 2,
+     "rot": 0
+    },
+    {
+     "id": "P_CRATE",
+     "gx": 7,
+     "gy": 2,
+     "rot": 0
+    },
+    {
+     "id": "P_BARREL",
+     "gx": 1,
+     "gy": 1,
+     "rot": 0
+    }
+   ],
+   "stations": [
+    {
+     "id": "K_CUTTING_BOARD",
+     "gx": 2,
+     "gy": 1,
+     "rot": 0
+    },
+    {
+     "id": "K_CUTTING_BOARD",
+     "gx": 6,
+     "gy": 1,
+     "rot": 180
+    },
+    {
+     "id": "K_STOVE",
+     "gx": 3,
+     "gy": 1,
+     "rot": 180
+    },
+    {
+     "id": "K_OVEN",
+     "gx": 5,
+     "gy": 1,
+     "rot": 180
+    },
+    {
+     "id": "K_POT",
+     "gx": 7,
+     "gy": 1,
+     "rot": 180
+    },
+    {
+     "id": "K_PLATE",
+     "gx": 1,
+     "gy": 3,
+     "rot": 0
+    },
+    {
+     "id": "K_PLATE",
+     "gx": 7,
+     "gy": 5,
+     "rot": 180
+    },
+    {
+     "id": "K_INGREDIENT_CRATE",
+     "gx": 1,
+     "gy": 5,
+     "rot": 0
+    },
+    {
+     "id": "K_SINK",
+     "gx": 2,
+     "gy": 5,
+     "rot": 0
+    },
+    {
+     "id": "K_BIN",
+     "gx": 3,
+     "gy": 5,
+     "rot": 0
+    }
+   ],
+   "furniture": [
+    {
+     "id": "FU_TABLE_LONG",
+     "gx": 2,
+     "gy": 3,
+     "rot": 0
+    },
+    {
+     "id": "FU_CHAIR",
+     "gx": 2,
+     "gy": 4,
+     "rot": 0
+    },
+    {
+     "id": "FU_CHAIR",
+     "gx": 3,
+     "gy": 4,
+     "rot": 0
+    },
+    {
+     "id": "FU_SHELF",
+     "gx": 6,
+     "gy": 2,
+     "rot": 0
+    }
+   ],
+   "orders": [
+    "D_BURGER_COMPLETE_BURGER",
+    "D_PIZZA_MARGHERITA_PIZZA",
+    "D_HOTDOG_HOT_DOG_KETCHUP",
+    "D_CAKE_CHOCOLATE_CAKE",
+    "D_BURRITO_CHICKEN_BURRITO"
+   ]
+  }
+ ]
+}

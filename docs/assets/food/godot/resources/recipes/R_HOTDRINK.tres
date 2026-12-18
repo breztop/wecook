@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="KitRecipe" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_recipe.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/res/kit_recipe_variant.gd" id="2_variant"]
+
+[sub_resource type="Resource" id="Variant_113"]
+script = ExtResource("2_variant")
+no = 113
+cn = "基础热巧克力"
+en = "Hot Chocolate"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_SHEET_CHOCOLATE", "F_BOTTLE_MILK")
+ingredient_cn = PackedStringArray("巧克力", "牛奶")
+composition = "牛奶 + 巧克力（切、煮）"
+container_id = "K_CUP"
+tools = "汤锅、砧板"
+param_only = true
+needs_new_model = false
+src = "Kevin's Christmas Cracker"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_114"]
+script = ExtResource("2_variant")
+no = 114
+cn = "奶油热巧克力"
+en = "Hot Chocolate with Whipped Cream"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_SHEET_CHOCOLATE", "F_BOTTLE_MILK", "F_BOTTLE_CREAM")
+ingredient_cn = PackedStringArray("巧克力", "牛奶", "奶油")
+composition = "牛奶 + 巧克力 + 奶油（切、煮）"
+container_id = "K_CUP"
+tools = "汤锅、砧板"
+param_only = true
+needs_new_model = false
+src = "Kevin's Christmas Cracker"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_115"]
+script = ExtResource("2_variant")
+no = 115
+cn = "棉花糖热巧克力"
+en = "Hot Chocolate with Marshmallow"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_SHEET_CHOCOLATE", "F_DOUGH_MARSHMALLOW", "F_BOTTLE_MILK")
+ingredient_cn = PackedStringArray("巧克力", "棉花糖", "牛奶")
+composition = "牛奶 + 巧克力 + 棉花糖（切、煮）"
+container_id = "K_CUP"
+tools = "汤锅、砧板"
+param_only = true
+needs_new_model = false
+src = "Kevin's Christmas Cracker"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_116"]
+script = ExtResource("2_variant")
+no = 116
+cn = "全料热巧克力"
+en = "Hot Chocolate with Cream and Marshmallow"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_SHEET_CHOCOLATE", "F_DOUGH_MARSHMALLOW", "F_BOTTLE_MILK", "F_BOTTLE_CREAM")
+ingredient_cn = PackedStringArray("巧克力", "棉花糖", "牛奶", "奶油")
+composition = "牛奶 + 巧克力 + 奶油 + 棉花糖（切、煮）"
+container_id = "K_CUP"
+tools = "汤锅、砧板"
+param_only = true
+needs_new_model = false
+src = "Kevin's Christmas Cracker"
+confidence = "高"
+
+[resource]
+script = ExtResource("1_script")
+id = "R_HOTDRINK"
+no = 23
+group = "热巧克力"
+en = "Hot Chocolate"
+src = "Kevin's Christmas Cracker"
+pri = "P1 重要"
+confidence = "高"
+first = "Christmas Cracker 1-1"
+must = "牛奶 Milk + 巧克力 Chocolate"
+optional = "奶油、棉花糖"
+steps = "切 → 煮 → 倒杯"
+process_ids = PackedStringArray("CHOP", "BOIL", "POUR")
+extra_steps = PackedStringArray()
+tool_ids = PackedStringArray("K_POT", "K_CUTTING_BOARD")
+container_cn = "杯子"
+container_id = "K_CUP"
+note = "冬季仙境 DLC 也出现"
+variants = [SubResource("Variant_113"), SubResource("Variant_114"), SubResource("Variant_115"), SubResource("Variant_116")]

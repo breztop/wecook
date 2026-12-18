@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="KitRecipe" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_recipe.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/res/kit_recipe_variant.gd" id="2_variant"]
+
+[sub_resource type="Resource" id="Variant_144"]
+script = ExtResource("2_variant")
+no = 144
+cn = "热茶"
+en = "Tea"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_BOTTLE_HOT_WATER", "F_GRAIN_TEA_LEAVES")
+ingredient_cn = PackedStringArray("热水", "茶叶")
+composition = "热水 + 茶叶（煮、倒杯）"
+container_id = "K_CUP"
+tools = "汤锅"
+param_only = true
+needs_new_model = false
+src = "OC1 / All You Can Eat"
+confidence = "中"
+
+[resource]
+script = ExtResource("1_script")
+id = "R_HOTDRINK_2"
+no = 32
+group = "茶"
+en = "Tea"
+src = "OC1 / All You Can Eat"
+pri = "P2 扩展"
+confidence = "中"
+first = "OC1（AYCE 重制）"
+must = "热水 Hot Water + 茶叶 Tea Leaves"
+optional = "无"
+steps = "煮水 → 浸泡 → 倒杯"
+process_ids = PackedStringArray("BOIL", "POUR")
+extra_steps = PackedStringArray("浸泡")
+tool_ids = PackedStringArray("K_POT")
+container_cn = "杯子"
+container_id = "K_CUP"
+note = "OC1 食材表含茶叶与热水，AYCE 配方列表列名"
+variants = [SubResource("Variant_144")]

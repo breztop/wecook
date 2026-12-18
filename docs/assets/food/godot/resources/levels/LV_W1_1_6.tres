@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="KitLevel" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_level.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "LV_W1_1_6"
+code = "1-6"
+world = "世界1"
+kind = "base"
+dlc = ""
+theme_id = "S_CITY_STREET_FOOD"
+theme_match = "reuse"
+dishes = PackedStringArray("D_SALAD_LETTUCE_SALAD", "D_SALAD_LETTUCE_TOMATO_CUCUMBER_SALAD", "D_SALAD_LETTUCE_TOMATO_SALAD", "D_SUSHI_CUCUMBER_SUSHI", "D_SUSHI_FISH_SUSHI")
+new_text = "salad; salad + tomato; salad + tomato + cucumber"
+new_count = 3
+precision = ""
+note = "动态关：气球坠毁+风暴火球"

@@ -1,6 +1,6 @@
-# WeCook · Godot 3D 烹饪游戏
+# wecook · Godot 3D 烹饪游戏
 
-WeCook 是一个 Godot 3D 烹饪游戏。目前第一关支持不限时练习、单人挑战和同屏双人。玩法、键位和新增关卡流程见[关卡接入指南](docs/level_integration.md)。
+wecook 是一个 Godot 3D 烹饪游戏。两关均支持不限时练习、单人挑战、同屏双人和[双人局域网直连](docs/network/README.md)。玩法、键位和新增关卡流程见[关卡接入指南](docs/level_integration.md)。
 
 ## 工作区目录
 
@@ -10,11 +10,12 @@ WeCook 是一个 Godot 3D 烹饪游戏。目前第一关支持不限时练习、
 | `wecook/game/` | 启动场景、页面与关卡切换、本地输入和纪录。 |
 | `wecook/levels/`、`wecook/actors/` | 关卡场景与配置、可复用的厨师场景。 |
 | `wecook/kitchen/` | `rules/` 管理厨房状态、菜谱与计分，`world/` 管理 3D 工位、交互和物品显示。 |
+| `wecook/network/` | NetLink 会话、角色和厨房同步。见[对局架构](docs/architecture/README.md)。 |
 | `wecook/ui/`、`wecook/tests/` | UI 场景和显示逻辑、规则与流程测试。 |
-| `wecook/assets/` | 558 个按类别和子类归档的 GLB，使用 Git LFS。第一关当前仍使用工程内的占位模型。 |
+| `wecook/assets/` | 558 个厨房 GLB 和 88 个地图 GLB，使用 Git LFS。两关当前仍使用工程内的占位模型。 |
 | `deps/netlink/`、`scripts/` | NetLink 源码子模块和插件同步脚本。 |
 | `docs/` | 关卡接入指南、素材说明和并行开发计划。见[文档索引](docs/README.md)。 |
-| `backup/`、`build/` | 本地原始压缩包、构建输出，均由 Git 忽略。 |
+| `backup/`、`build/` | 本地源文件与验收备份、构建输出，均由 Git 忽略。 |
 
 ## 启动
 
@@ -28,22 +29,28 @@ python3 scripts/sync_netlink.py
 
 运行 `git lfs pull` 获取 GLB 素材。
 
-用 Godot 4.7.2 的项目管理器导入 `wecook/project.godot`。首次打开时等待资源导入，按 F5 进入主页。
+用 Godot 4.8（工程配置为 4.7） 的项目管理器导入 `wecook/project.godot`。首次打开时等待资源导入，按 F5 进入主页。
 
 ## NetLink 联调
 
 修改 NetLink 时，在 `deps/netlink/` 创建开发分支并编辑 `addons/netlink/` 下的源码。每次修改后，在工作区根目录运行 `python3 scripts/sync_netlink.py`。同步使用当前源码工作区，包含未提交的改动，并按源目录更新 `wecook/addons/netlink/`。Godot 在该目录加载 NetLink 并注册 `NLNetwork`。
 
-依赖变更先提交并推送到 NetLink，再在 WeCook 更新 `deps/netlink` 的子模块指针。构建环境按上面的初始化命令检出固定提交并生成插件目录。
+依赖变更先提交并推送到 NetLink，再在 wecook 更新 `deps/netlink` 的子模块指针。构建环境按上面的初始化命令检出固定提交并生成插件目录。
 
 ## 验证
 
-在工作区根目录运行以下命令。最后一项使用独立的测试存档。
+在工作区根目录运行以下命令。对局测试使用独立存档。
 
 ```sh
+python3 scripts/check_models.py
 godot --headless --path wecook --import
+godot --headless --path wecook --quit-after 5
 godot --headless --path wecook --script res://tests/kitchen_rules_test.gd
 godot --headless --fixed-fps 60 --path wecook --script res://tests/level_01_flow.gd
+godot --headless --fixed-fps 60 --path wecook --script res://tests/level_02_flow.gd
+godot --headless --path wecook --script res://tests/session_test.gd
+python3 scripts/test_lan.py
+python3 scripts/test_lan.py --weak
 ```
 
 开发时先看[工作区协作约定](AGENTS.md)。

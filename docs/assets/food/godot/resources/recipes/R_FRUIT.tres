@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="KitRecipe" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_recipe.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/res/kit_recipe_variant.gd" id="2_variant"]
+
+[sub_resource type="Resource" id="Variant_96"]
+script = ExtResource("2_variant")
+no = 96
+cn = "橙桃拼盘"
+en = "Orange and Peach Platter"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_BULB_PEACH", "F_BULB_ORANGE")
+ingredient_cn = PackedStringArray("桃子", "橙子")
+composition = "橙子（切）+ 桃子（切）"
+container_id = "K_PLATE"
+tools = "砧板、盘子"
+param_only = true
+needs_new_model = false
+src = "Chinese New Year 等"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_97"]
+script = ExtResource("2_variant")
+no = 97
+cn = "橙葡拼盘"
+en = "Orange and Grape Platter"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_BULB_ORANGE", "F_COMPOUND_GRAPES")
+ingredient_cn = PackedStringArray("橙子", "葡萄")
+composition = "橙子（切）+ 葡萄（切）"
+container_id = "K_PLATE"
+tools = "砧板、盘子"
+param_only = true
+needs_new_model = false
+src = "Chinese New Year 等"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_98"]
+script = ExtResource("2_variant")
+no = 98
+cn = "桃葡拼盘"
+en = "Peach and Grape Platter"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_BULB_PEACH", "F_COMPOUND_GRAPES")
+ingredient_cn = PackedStringArray("桃子", "葡萄")
+composition = "桃子（切）+ 葡萄（切）"
+container_id = "K_PLATE"
+tools = "砧板、盘子"
+param_only = true
+needs_new_model = false
+src = "Chinese New Year 等"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_99"]
+script = ExtResource("2_variant")
+no = 99
+cn = "三色水果拼盘"
+en = "Fruit Platter"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_BULB_PEACH", "F_BULB_ORANGE", "F_COMPOUND_GRAPES")
+ingredient_cn = PackedStringArray("桃子", "橙子", "葡萄")
+composition = "橙子 + 桃子 + 葡萄（均切）"
+container_id = "K_PLATE"
+tools = "砧板、盘子"
+param_only = true
+needs_new_model = false
+src = "Chinese New Year 等"
+confidence = "高"
+
+[resource]
+script = ExtResource("1_script")
+id = "R_FRUIT"
+no = 19
+group = "水果拼盘"
+en = "Fruit Platter"
+src = "Chinese New Year 等"
+pri = "P1 重要"
+confidence = "高"
+first = "Chinese New Year 1-1"
+must = "橙子/桃子/葡萄 选 2~3 种"
+optional = "无"
+steps = "切 → 装盘"
+process_ids = PackedStringArray("CHOP", "PLATE")
+extra_steps = PackedStringArray()
+tool_ids = PackedStringArray("K_CUTTING_BOARD", "K_PLATE")
+container_cn = "盘子"
+container_id = "K_PLATE"
+note = "也出现在春节、中秋等节庆更新"
+variants = [SubResource("Variant_96"), SubResource("Variant_97"), SubResource("Variant_98"), SubResource("Variant_99")]

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="KitProcess" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_process.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "BOIL"
+cn = "煮"
+en = "Boiling"
+tools = "汤锅 / Wok"
+target = "米饭、意面、汤、火锅、热巧克力、香肠"
+note = "容器内的食材可读进度，煮熟后变色"

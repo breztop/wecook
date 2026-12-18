@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="KitRecipe" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_recipe.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/res/kit_recipe_variant.gd" id="2_variant"]
+
+[sub_resource type="Resource" id="Variant_135"]
+script = ExtResource("2_variant")
+no = 135
+cn = "土豆炖牛肉"
+en = "Beef Stew"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_CHUNK_BEEF", "F_BULB_POTATO")
+ingredient_cn = PackedStringArray("牛肉", "土豆")
+composition = "土豆（切）+ 牛肉（切、煮）"
+container_id = "K_PLATE"
+tools = "砧板、汤锅"
+param_only = true
+needs_new_model = false
+src = "OC1 / Festive Seasoning"
+confidence = "中"
+
+[sub_resource type="Resource" id="Variant_136"]
+script = ExtResource("2_variant")
+no = 136
+cn = "土豆胡萝卜炖菜"
+en = "Potato and Carrot Stew"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_SWEEP_CARROT", "F_BULB_POTATO")
+ingredient_cn = PackedStringArray("胡萝卜", "土豆")
+composition = "土豆 + 胡萝卜（切、煮）"
+container_id = "K_PLATE"
+tools = "砧板、汤锅"
+param_only = true
+needs_new_model = false
+src = "OC1 / Festive Seasoning"
+confidence = "中"
+
+[sub_resource type="Resource" id="Variant_137"]
+script = ExtResource("2_variant")
+no = 137
+cn = "土豆洋葱炖菜"
+en = "Potato and Onion Stew"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_BULB_POTATO", "F_BULB_ONION")
+ingredient_cn = PackedStringArray("土豆", "洋葱")
+composition = "土豆 + 洋葱（切、煮）"
+container_id = "K_PLATE"
+tools = "砧板、汤锅"
+param_only = true
+needs_new_model = false
+src = "OC1 / Festive Seasoning"
+confidence = "中"
+
+[sub_resource type="Resource" id="Variant_138"]
+script = ExtResource("2_variant")
+no = 138
+cn = "什锦炖菜"
+en = "Mixed Stew"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_SWEEP_CARROT", "F_CHUNK_BEEF", "F_BULB_POTATO", "F_BULB_ONION")
+ingredient_cn = PackedStringArray("胡萝卜", "牛肉", "土豆", "洋葱")
+composition = "土豆 + 牛肉 + 胡萝卜 + 洋葱（切、煮）"
+container_id = "K_PLATE"
+tools = "砧板、汤锅"
+param_only = true
+needs_new_model = false
+src = "OC1 / Festive Seasoning"
+confidence = "中"
+
+[resource]
+script = ExtResource("1_script")
+id = "R_STEW"
+no = 29
+group = "炖菜"
+en = "Stew"
+src = "OC1 / Festive Seasoning"
+pri = "P2 扩展"
+confidence = "中"
+first = "OC1 Festive Seasoning 1-1"
+must = "土豆 Potato"
+optional = "牛肉、胡萝卜、洋葱"
+steps = "切 → 煮 → 装盘"
+process_ids = PackedStringArray("CHOP", "BOIL", "PLATE")
+extra_steps = PackedStringArray()
+tool_ids = PackedStringArray("K_CUTTING_BOARD", "K_POT")
+container_cn = "盘子"
+container_id = "K_PLATE"
+note = "OC1 变体多；AYCE 重制版精简"
+variants = [SubResource("Variant_135"), SubResource("Variant_136"), SubResource("Variant_137"), SubResource("Variant_138")]

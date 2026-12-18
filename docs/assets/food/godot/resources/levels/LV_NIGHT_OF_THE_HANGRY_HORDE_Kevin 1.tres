@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="KitLevel" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_level.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "LV_NIGHT_OF_THE_HANGRY_HORDE_Kevin 1"
+code = "Kevin 1"
+world = "Night of the Hangry Horde"
+kind = "dlc"
+dlc = "Night of the Hangry Horde"
+theme_id = "S_FAIRGROUND"
+theme_match = "reuse"
+dishes = PackedStringArray("D_STEAM_BEEF_DUMPLINGS")
+new_text = "—"
+new_count = 0
+precision = "菜类级"
+note = "隐藏关"

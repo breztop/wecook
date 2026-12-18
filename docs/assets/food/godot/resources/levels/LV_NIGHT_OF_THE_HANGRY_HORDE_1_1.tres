@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="KitLevel" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_level.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "LV_NIGHT_OF_THE_HANGRY_HORDE_1_1"
+code = "1-1"
+world = "Night of the Hangry Horde"
+kind = "dlc"
+dlc = "Night of the Hangry Horde"
+theme_id = "S_COURTYARD_THE_KEEP"
+theme_match = "reuse"
+dishes = PackedStringArray("D_PIE_FRUIT_PIE", "D_ROAST_ROASTED_CHICKEN_POTATO_CARROT", "D_SOUP_ONION_POTATO_CARROT_SOUP")
+new_text = "Soup、Roasted、Fruit Pie"
+new_count = 0
+precision = "待核对"
+note = "DLC 新增三大菜类：汤、烤肉、水果派"

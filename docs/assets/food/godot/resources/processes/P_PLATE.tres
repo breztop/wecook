@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="KitProcess" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_process.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "PLATE"
+cn = "装盘"
+en = "Plating"
+tools = "盘子 / 托盘"
+target = "几乎所有固体菜"
+note = "脏盘要回收清洗，是核心压力来源"

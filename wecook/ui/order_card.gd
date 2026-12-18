@@ -1,17 +1,22 @@
 extends Panel
 
-const PAPER := Color("#f1f3ff")
+const ICONS := {
+	1: preload("res://ui/icons/pepper.svg"),
+	2: preload("res://ui/icons/mooncap.svg"),
+	3: preload("res://ui/icons/duo.svg"),
+}
 const MINT := Color("#8ef1d8")
 const CORAL := Color("#ff9d91")
 
-@onready var text: Label = %Text
-@onready var track: ColorRect = %Track
-@onready var bar: ColorRect = %Fill
 
-
-func display(label: String, timed: bool, remaining: float, urgent: bool, can_serve: bool) -> void:
-	text.text = label
-	text.modulate = CORAL if urgent else (MINT if can_serve else PAPER)
-	track.visible = timed
-	bar.size.x = track.size.x * clampf(remaining, 0.0, 1.0)
-	bar.color = CORAL if urgent else MINT
+func display(ticket) -> void:
+	var color := CORAL if ticket.urgent else MINT
+	$IngredientArt.texture = ICONS[ticket.components]
+	$DishName.text = ticket.title
+	$DishName.add_theme_color_override("font_color", MINT if ticket.can_serve else Color.WHITE)
+	$Recipe.text = ticket.ingredients
+	$Remaining.text = ticket.remaining
+	$Remaining.add_theme_color_override("font_color", color)
+	$Patience.visible = ticket.timed
+	$Patience.value = ticket.fraction * 100.0
+	$Patience.modulate = Color(1, 0.35, 0.35) if ticket.urgent else Color.WHITE

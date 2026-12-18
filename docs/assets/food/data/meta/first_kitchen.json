@@ -1,0 +1,392 @@
+{
+ "kit": "overcooked-items",
+ "version": "1.0",
+ "kind": "first_kitchen",
+ "cell": 0.6,
+ "room": {
+  "name": "首间厨房 · 验收场",
+  "grid": [
+   7,
+   4
+  ],
+  "floor": [
+   "T_TILE_A",
+   "T_TILE_B"
+  ],
+  "wall": "W_WALL",
+  "wallLow": "W_WALL_LOW",
+  "counter": "FU_COUNTER",
+  "counterTop": 0.36
+ },
+ "plate": {
+  "pitch": 0.022,
+  "wellZ": 0.017,
+  "height": 0.035
+ },
+ "stations": [
+  {
+   "id": "clean_plates",
+   "gx": 0,
+   "gy": 0,
+   "kind": "plate_stack",
+   "plate": "K_PLATE",
+   "count": 6,
+   "capacity": 6,
+   "dirty": false,
+   "label": "干净盘",
+   "note": "满堆"
+  },
+  {
+   "id": "empty_stack",
+   "gx": 1,
+   "gy": 0,
+   "kind": "plate_stack",
+   "plate": "K_PLATE",
+   "count": 0,
+   "capacity": 6,
+   "dirty": false,
+   "label": "空盘堆",
+   "note": "0 只，只剩台面"
+  },
+  {
+   "id": "plate_single",
+   "gx": 2,
+   "gy": 0,
+   "kind": "plate_stack",
+   "plate": "K_PLATE",
+   "count": 1,
+   "capacity": 6,
+   "dirty": false,
+   "label": "单只盘",
+   "note": "1 只"
+  },
+  {
+   "id": "pan",
+   "gx": 3,
+   "gy": 0,
+   "kind": "container",
+   "rot": 180,
+   "asset": "K_PAN",
+   "states": [
+    "PC_PATTY_RAW",
+    "PC_PATTY_COOKED",
+    "PC_PATTY_BURNT"
+   ],
+   "shown": 1,
+   "label": "煎锅"
+  },
+  {
+   "id": "pot",
+   "gx": 4,
+   "gy": 0,
+   "kind": "container",
+   "rot": 180,
+   "lidOpen": true,
+   "asset": "K_POT",
+   "states": [
+    "PC_SOUP_RAW",
+    "PC_SOUP_COOKED",
+    "PC_SOUP_BURNT"
+   ],
+   "shown": 1,
+   "label": "汤锅"
+  },
+  {
+   "id": "dirty_plates",
+   "gx": 5,
+   "gy": 0,
+   "kind": "plate_stack",
+   "plate": "K_PLATE_DIRTY",
+   "count": 3,
+   "capacity": 6,
+   "dirty": true,
+   "label": "脏盘"
+  },
+  {
+   "id": "crate",
+   "gx": 6,
+   "gy": 0,
+   "kind": "crate",
+   "rot": 180,
+   "asset": "K_INGREDIENT_CRATE",
+   "liner": "K_CRATE_LINER",
+   "stock": [
+    "F_BULB_ONION_RAW",
+    "F_CHUNK_BEEF_RAW"
+   ],
+   "lidOpen": true,
+   "label": "备料箱",
+   "note": "掀盖看内衬与存货"
+  },
+  {
+   "id": "serve_burger",
+   "gx": 0,
+   "gy": 1,
+   "kind": "holder",
+   "items": [
+    "D_BURGER_CHEESEBURGER_LETTUCE"
+   ],
+   "label": "汉堡成品"
+  },
+  {
+   "id": "serve_soup",
+   "gx": 1,
+   "gy": 1,
+   "kind": "holder",
+   "items": [
+    "D_SOUP_ONION_POTATO_CARROT_SOUP"
+   ],
+   "label": "汤成品"
+  },
+  {
+   "id": "half_base",
+   "gx": 2,
+   "gy": 1,
+   "kind": "holder",
+   "items": [
+    "H_BURGER_BASE",
+    "H_BURGER_OPEN"
+   ],
+   "label": "半成品1",
+   "note": "点一下推进阶段"
+  },
+  {
+   "id": "half_open",
+   "gx": 3,
+   "gy": 1,
+   "kind": "holder",
+   "items": [
+    "H_BURGER_OPEN"
+   ],
+   "label": "半成品2"
+  },
+  {
+   "id": "soup_prep",
+   "gx": 4,
+   "gy": 1,
+   "kind": "holder",
+   "items": [
+    "H_SOUP_PREP"
+   ],
+   "label": "汤料盘"
+  },
+  {
+   "id": "board",
+   "gx": 5,
+   "gy": 1,
+   "kind": "holder",
+   "items": [
+    "K_CUTTING_BOARD"
+   ],
+   "label": "切配"
+  },
+  {
+   "id": "plate_spot",
+   "gx": 6,
+   "gy": 1,
+   "kind": "holder",
+   "items": [],
+   "accepts": "plate",
+   "label": "空台面",
+   "note": "盘可以放到这里再拿起来"
+  }
+ ],
+ "recipes": [
+  {
+   "id": "D_BURGER_CHEESEBURGER_LETTUCE",
+   "name": "芝士生菜汉堡",
+   "pri": "P0",
+   "steps": [
+    {
+     "n": 1,
+     "at": "crate",
+     "act": "取料",
+     "item": "F_CHUNK_BEEF_RAW",
+     "note": "从备料箱抓一块牛肉"
+    },
+    {
+     "n": 2,
+     "at": "board",
+     "act": "切",
+     "item": "F_CHUNK_BEEF_RAW",
+     "to": "F_CHUNK_BEEF_CUT",
+     "note": "切碎后团成肉饼"
+    },
+    {
+     "n": 3,
+     "at": "pan",
+     "act": "下锅",
+     "item": "PC_PATTY_RAW",
+     "to": "PC_PATTY_RAW",
+     "note": "生肉饼落在锅沿以内"
+    },
+    {
+     "n": 4,
+     "at": "pan",
+     "act": "煎",
+     "item": "PC_PATTY_RAW",
+     "to": "PC_PATTY_COOKED",
+     "note": "生 -> 熟"
+    },
+    {
+     "n": 5,
+     "at": "plate",
+     "act": "合成",
+     "item": "PC_PATTY_COOKED",
+     "to": "H_BURGER_BASE",
+     "note": "面包底 + 肉饼"
+    },
+    {
+     "n": 6,
+     "at": "plate",
+     "act": "加料",
+     "item": "H_BURGER_BASE",
+     "to": "H_BURGER_OPEN",
+     "note": "芝士 + 生菜"
+    },
+    {
+     "n": 7,
+     "at": "plate",
+     "act": "盖顶",
+     "item": "H_BURGER_OPEN",
+     "to": "D_BURGER_CHEESEBURGER_LETTUCE",
+     "note": "盖面包顶出成品"
+    },
+    {
+     "n": 8,
+     "at": "serve",
+     "act": "出餐",
+     "item": "K_PLATE",
+     "to": "D_BURGER_CHEESEBURGER_LETTUCE",
+     "note": "端盘送单"
+    }
+   ],
+   "fail": {
+    "at": "pan",
+    "item": "PC_PATTY_BURNT",
+    "note": "煎过头 -> 焦饼进垃圾桶"
+   }
+  },
+  {
+   "id": "D_SOUP_ONION_POTATO_CARROT_SOUP",
+   "name": "洋葱土豆胡萝卜汤",
+   "pri": "P0",
+   "steps": [
+    {
+     "n": 1,
+     "at": "crate",
+     "act": "取料",
+     "item": "F_SWEEP_CARROT/ F_BULB_POTATO/ F_BULB_ONION",
+     "note": "三样各取一份"
+    },
+    {
+     "n": 2,
+     "at": "board",
+     "act": "切丁",
+     "item": "*_RAW",
+     "to": "*_CUT",
+     "note": "三样都切到 CUT"
+    },
+    {
+     "n": 3,
+     "at": "plate",
+     "act": "装盘",
+     "item": "*_CUT",
+     "to": "H_SOUP_PREP",
+     "note": "切料装成一小盘，可端走"
+    },
+    {
+     "n": 4,
+     "at": "pot",
+     "act": "下锅",
+     "item": "H_SOUP_PREP",
+     "to": "PC_SOUP_RAW",
+     "note": "汤面与浮料在锅沿以内"
+    },
+    {
+     "n": 5,
+     "at": "pot",
+     "act": "煮",
+     "item": "PC_SOUP_RAW",
+     "to": "PC_SOUP_COOKED",
+     "note": "生 -> 熟，浮料变多"
+    },
+    {
+     "n": 6,
+     "at": "plate",
+     "act": "装盘",
+     "item": "PC_SOUP_COOKED",
+     "to": "D_SOUP_ONION_POTATO_CARROT_SOUP",
+     "note": "舀进汤碗出餐"
+    }
+   ],
+   "fail": {
+    "at": "pot",
+    "item": "PC_SOUP_BURNT",
+    "note": "煮过头 -> 汤面塌到 0.104，浮料变黑"
+   }
+  }
+ ],
+ "chains": [
+  {
+   "id": "patty",
+   "name": "肉饼",
+   "container": "K_PAN",
+   "socket": "K_PAN_content",
+   "seq": [
+    "PC_PATTY_RAW",
+    "PC_PATTY_COOKED",
+    "PC_PATTY_BURNT"
+   ],
+   "grabbable": [
+    "PC_PATTY_RAW",
+    "PC_PATTY_COOKED",
+    "PC_PATTY_BURNT"
+   ]
+  },
+  {
+   "id": "soup",
+   "name": "汤",
+   "container": "K_POT",
+   "socket": "K_POT_content",
+   "seq": [
+    "PC_SOUP_RAW",
+    "PC_SOUP_COOKED",
+    "PC_SOUP_BURNT"
+   ],
+   "grabbable": []
+  },
+  {
+   "id": "burger",
+   "name": "汉堡半成品",
+   "container": "K_PLATE",
+   "socket": null,
+   "seq": [
+    "PC_PATTY_COOKED",
+    "H_BURGER_BASE",
+    "H_BURGER_OPEN",
+    "D_BURGER_CHEESEBURGER_LETTUCE"
+   ],
+   "grabbable": [
+    "H_BURGER_BASE",
+    "H_BURGER_OPEN"
+   ]
+  },
+  {
+   "id": "soup_prep",
+   "name": "汤料",
+   "container": "K_PLATE",
+   "socket": null,
+   "seq": [
+    "H_SOUP_PREP",
+    "PC_SOUP_RAW",
+    "PC_SOUP_COOKED",
+    "D_SOUP_ONION_POTATO_CARROT_SOUP"
+   ],
+   "grabbable": [
+    "H_SOUP_PREP"
+   ]
+  }
+ ],
+ "note": "首间厨房验收场：盘堆取放 / 锅内三态 / 半成品搬运 / 备料箱开盖"
+}

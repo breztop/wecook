@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="KitRecipe" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_recipe.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/res/kit_recipe_variant.gd" id="2_variant"]
+
+[sub_resource type="Resource" id="Variant_12"]
+script = ExtResource("2_variant")
+no = 12
+cn = "鱼肉寿司"
+en = "Fish Sushi"
+dish_id = "D_SUSHI_FISH_SUSHI"
+ingredient_ids = PackedStringArray("F_SHEET_NORI_SEAWEED", "F_SWEEP_FISH", "F_GRAIN_RICE")
+ingredient_cn = PackedStringArray("海苔", "鱼", "大米")
+composition = "海苔 + 米饭（煮）+ 鱼肉（切）"
+container_id = "K_PLATE"
+tools = "汤锅、砧板、盘子"
+param_only = false
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_13"]
+script = ExtResource("2_variant")
+no = 13
+cn = "黄瓜寿司"
+en = "Cucumber Sushi"
+dish_id = "D_SUSHI_CUCUMBER_SUSHI"
+ingredient_ids = PackedStringArray("F_SWEEP_CUCUMBER", "F_SHEET_NORI_SEAWEED", "F_GRAIN_RICE")
+ingredient_cn = PackedStringArray("黄瓜", "海苔", "大米")
+composition = "海苔 + 米饭（煮）+ 黄瓜（切）"
+container_id = "K_PLATE"
+tools = "汤锅、砧板、盘子"
+param_only = false
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_14"]
+script = ExtResource("2_variant")
+no = 14
+cn = "黄瓜鱼肉什锦寿司"
+en = "Fish and Cucumber Sushi"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_SWEEP_CUCUMBER", "F_SHEET_NORI_SEAWEED", "F_SWEEP_FISH", "F_GRAIN_RICE")
+ingredient_cn = PackedStringArray("黄瓜", "海苔", "鱼", "大米")
+composition = "海苔 + 米饭（煮）+ 黄瓜（切）+ 鱼肉（切）"
+container_id = "K_PLATE"
+tools = "汤锅、砧板、盘子"
+param_only = true
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_15"]
+script = ExtResource("2_variant")
+no = 15
+cn = "虾肉寿司"
+en = "Prawn Sushi"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_SHEET_NORI_SEAWEED", "F_SWEEP_SHRIMP", "F_GRAIN_RICE")
+ingredient_cn = PackedStringArray("海苔", "虾", "大米")
+composition = "海苔 + 米饭（煮）+ 虾肉（切）"
+container_id = "K_PLATE"
+tools = "汤锅、砧板、盘子"
+param_only = true
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[resource]
+script = ExtResource("1_script")
+id = "R_SUSHI_2"
+no = 3
+group = "寿司"
+en = "Sushi"
+src = "OC2本体"
+pri = "P0 核心"
+confidence = "高"
+first = "1-2"
+must = "大米 Rice、海苔 Nori、鱼和/或黄瓜"
+optional = "虾 Prawn"
+steps = "煮饭 + 切馅 → 装盘"
+process_ids = PackedStringArray("BOIL", "CHOP", "PLATE")
+extra_steps = PackedStringArray()
+tool_ids = PackedStringArray("K_POT", "K_CUTTING_BOARD", "K_PLATE")
+container_cn = "盘子"
+container_id = "K_PLATE"
+note = "饭可直接扔进锅；盘子可先装海苔和馅料"
+variants = [SubResource("Variant_12"), SubResource("Variant_13"), SubResource("Variant_14"), SubResource("Variant_15")]

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="KitLevel" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_level.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "LV_CAMPFIRE_COOK_OFF_3_2"
+code = "3-2"
+world = "Campfire Cook Off"
+kind = "dlc"
+dlc = "Campfire Cook Off"
+theme_id = "S_CAMPSITE_TREEHOUSE"
+theme_match = "reuse"
+dishes = PackedStringArray("D_PIZZA_MARGHERITA_PIZZA")
+new_text = "—"
+new_count = 0
+precision = "菜品级"
+note = "鸡肉/辣肠/橄榄披萨"

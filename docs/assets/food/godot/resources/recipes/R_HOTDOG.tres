@@ -1,0 +1,137 @@
+[gd_resource type="Resource" script_class="KitRecipe" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_recipe.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/res/kit_recipe_variant.gd" id="2_variant"]
+
+[sub_resource type="Resource" id="Variant_80"]
+script = ExtResource("2_variant")
+no = 80
+cn = "基础热狗"
+en = "Basic Hot Dog"
+dish_id = "D_HOTDOG_BASIC_HOT_DOG"
+ingredient_ids = PackedStringArray("F_DOUGH_HOT_DOG_BUN", "F_SWEEP_SAUSAGE")
+ingredient_cn = PackedStringArray("热狗面包", "香肠")
+composition = "热狗面包（切）+ 香肠（煮）"
+container_id = "K_PLATE"
+tools = "砧板、汤锅、酱汁机"
+param_only = false
+needs_new_model = false
+src = "Carnival of Chaos"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_81"]
+script = ExtResource("2_variant")
+no = 81
+cn = "番茄酱热狗"
+en = "Hot Dog with Ketchup"
+dish_id = "D_HOTDOG_HOT_DOG_KETCHUP"
+ingredient_ids = PackedStringArray("F_DOUGH_HOT_DOG_BUN", "F_BOTTLE_KETCHUP", "F_SWEEP_SAUSAGE")
+ingredient_cn = PackedStringArray("热狗面包", "番茄酱", "香肠")
+composition = "热狗面包 + 香肠 + 番茄酱"
+container_id = "K_PLATE"
+tools = "砧板、汤锅、酱汁机"
+param_only = false
+needs_new_model = false
+src = "Carnival of Chaos"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_82"]
+script = ExtResource("2_variant")
+no = 82
+cn = "芥末热狗"
+en = "Hot Dog with Mustard"
+dish_id = "D_HOTDOG_HOT_DOG_MUSTARD"
+ingredient_ids = PackedStringArray("F_DOUGH_HOT_DOG_BUN", "F_SWEEP_SAUSAGE", "F_BOTTLE_MUSTARD")
+ingredient_cn = PackedStringArray("热狗面包", "香肠", "芥末酱")
+composition = "热狗面包 + 香肠 + 芥末"
+container_id = "K_PLATE"
+tools = "砧板、汤锅、酱汁机"
+param_only = false
+needs_new_model = false
+src = "Carnival of Chaos"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_83"]
+script = ExtResource("2_variant")
+no = 83
+cn = "双酱热狗"
+en = "Hot Dog with Ketchup and Mustard"
+dish_id = "D_HOTDOG_HOT_DOG_KETCHUP_MUSTARD"
+ingredient_ids = PackedStringArray("F_DOUGH_HOT_DOG_BUN", "F_BOTTLE_KETCHUP", "F_SWEEP_SAUSAGE", "F_BOTTLE_MUSTARD")
+ingredient_cn = PackedStringArray("热狗面包", "番茄酱", "香肠", "芥末酱")
+composition = "热狗面包 + 香肠 + 番茄酱 + 芥末"
+container_id = "K_PLATE"
+tools = "砧板、汤锅、酱汁机"
+param_only = false
+needs_new_model = false
+src = "Carnival of Chaos"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_84"]
+script = ExtResource("2_variant")
+no = 84
+cn = "洋葱热狗"
+en = "Hot Dog with Onion"
+dish_id = "D_HOTDOG_HOT_DOG_ONION"
+ingredient_ids = PackedStringArray("F_DOUGH_HOT_DOG_BUN", "F_SWEEP_SAUSAGE", "F_BULB_ONION")
+ingredient_cn = PackedStringArray("热狗面包", "香肠", "洋葱")
+composition = "热狗面包 + 香肠 + 洋葱（切、煎）"
+container_id = "K_PLATE"
+tools = "砧板、汤锅、酱汁机"
+param_only = false
+needs_new_model = false
+src = "Carnival of Chaos"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_85"]
+script = ExtResource("2_variant")
+no = 85
+cn = "洋葱番茄酱热狗"
+en = "Hot Dog with Onion and Ketchup"
+dish_id = "D_HOTDOG_HOT_DOG_ONION_KETCHUP"
+ingredient_ids = PackedStringArray("F_DOUGH_HOT_DOG_BUN", "F_BOTTLE_KETCHUP", "F_SWEEP_SAUSAGE", "F_BULB_ONION")
+ingredient_cn = PackedStringArray("热狗面包", "番茄酱", "香肠", "洋葱")
+composition = "热狗面包 + 香肠 + 洋葱 + 番茄酱"
+container_id = "K_PLATE"
+tools = "砧板、汤锅、酱汁机"
+param_only = false
+needs_new_model = false
+src = "Carnival of Chaos"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_86"]
+script = ExtResource("2_variant")
+no = 86
+cn = "洋葱芥末热狗"
+en = "Hot Dog with Onion and Mustard"
+dish_id = "D_HOTDOG_HOT_DOG_ONION_MUSTARD"
+ingredient_ids = PackedStringArray("F_DOUGH_HOT_DOG_BUN", "F_SWEEP_SAUSAGE", "F_BULB_ONION", "F_BOTTLE_MUSTARD")
+ingredient_cn = PackedStringArray("热狗面包", "香肠", "洋葱", "芥末酱")
+composition = "热狗面包 + 香肠 + 洋葱 + 芥末"
+container_id = "K_PLATE"
+tools = "砧板、汤锅、酱汁机"
+param_only = false
+needs_new_model = false
+src = "Carnival of Chaos"
+confidence = "高"
+
+[resource]
+script = ExtResource("1_script")
+id = "R_HOTDOG"
+no = 16
+group = "热狗"
+en = "Hot Dog"
+src = "Carnival of Chaos"
+pri = "P1 重要"
+confidence = "高"
+first = "Carnival 1-4"
+must = "热狗面包 + 香肠"
+optional = "番茄酱、芥末、洋葱"
+steps = "切面包 → 煮香肠 → 加酱 → 装盘"
+process_ids = PackedStringArray("CHOP", "BOIL", "PLATE")
+extra_steps = PackedStringArray("加酱")
+tool_ids = PackedStringArray("K_CUTTING_BOARD", "K_POT", "M_SAUCE_DISPENSER")
+container_cn = "盘子"
+container_id = "K_PLATE"
+note = "酱料由酱汁机挤出"
+variants = [SubResource("Variant_80"), SubResource("Variant_81"), SubResource("Variant_82"), SubResource("Variant_83"), SubResource("Variant_84"), SubResource("Variant_85"), SubResource("Variant_86")]

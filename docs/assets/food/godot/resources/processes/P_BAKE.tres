@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="KitProcess" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_process.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "BAKE"
+cn = "烤"
+en = "Baking"
+tools = "烤箱 / 烤盘 / 熔炉"
+target = "披萨、蛋糕、月饼、水果派、烤肉大餐"
+note = "烤箱有计时与烧焦；熔炉需加煤"

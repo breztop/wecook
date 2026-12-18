@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="KitLevel" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_level.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "LV_KEVIN_Kevin 2"
+code = "Kevin 2"
+world = "Kevin关"
+kind = "base"
+dlc = ""
+theme_id = "S_FAIRGROUND"
+theme_match = "reuse"
+dishes = PackedStringArray("D_RAVIOLI_BEEF_RAVIOLI", "D_RAVIOLI_CARROT_RAVIOLI", "D_RAVIOLI_SHRIMP_RAVIOLI", "D_STEAM_STEAMED_FISH")
+new_text = "Shrimp raviolis"
+new_count = 1
+precision = ""
+note = "2-2 达成连击解锁"

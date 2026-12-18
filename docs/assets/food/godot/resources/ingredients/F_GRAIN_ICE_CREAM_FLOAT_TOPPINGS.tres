@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="KitIngredient" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_ingredient.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "F_GRAIN_ICE_CREAM_FLOAT_TOPPINGS"
+cn = "冰淇淋苏打配料"
+en = "Ice Cream Float Toppings"
+sub = "糖油调味"
+family = "GRAIN"
+cookable = false
+heavy = false
+states = {
+"RAW": "F_GRAIN_ICE_CREAM_FLOAT_TOPPINGS_RAW",
+"CUT": "F_GRAIN_ICE_CREAM_FLOAT_TOPPINGS_CUT",
+"COOK": "F_GRAIN_ICE_CREAM_FLOAT_TOPPINGS_COOK",
+"BURN": "F_GRAIN_ICE_CREAM_FLOAT_TOPPINGS_BURN"
+}

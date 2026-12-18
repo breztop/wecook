@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="KitProcess" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_process.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "FRY"
+cn = "煎"
+en = "Frying"
+tools = "平底锅 / 四格锅"
+target = "肉饼、培根、香肠、鸡蛋、意面配料"
+note = "有烧焦计时；四格锅可并行煎 4 种"

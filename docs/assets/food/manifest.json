@@ -1,0 +1,1840 @@
+{
+  "project": "food_project",
+  "version": "v1",
+  "generated": "2026-12-07T06:14:43Z",
+  "generator": "projects/food/scripts/pack_project.py",
+  "binary": false,
+  "note": "纯文本工程包：不含 GLB / blend / 图片。资源只引用模型名词，名词→文件的映射在 godot/scripts/res/kit_models.gd 的 DIR 一行。素材就位后改 DIR（或启动参数 --models=）即可，资源无需改动。",
+  "layout": {
+    "docs/": "13 份文档，START_HERE.md 是入口",
+    "src/": "gen_res.py：改口径后重跑，重建 299 个 .tres",
+    "data/": "food_index.json（唯一真源）+ meta/*.json（机读口径）",
+    "godot/": "Godot 4.7 工程：2 场景 / 14 脚本 / 299 资源"
+  },
+  "counts": {
+    "tres": 299,
+    "enum": 226,
+    "scripts": 13,
+    "docs": 13,
+    "data": 6
+  },
+  "files_total": 354,
+  "bytes_total": 2909636,
+  "extensions": {
+    ".json": 11,
+    ".md": 14,
+    ".godot": 1,
+    ".tres": 299,
+    ".tscn": 2,
+    ".gd": 13,
+    ".uid": 13,
+    ".py": 1
+  },
+  "checks": [
+    {
+      "script": "pack_project.textonly",
+      "status": "pass",
+      "failed": 0,
+      "tail": "354 个文件，扩展名 {'.json': 11, '.md': 14, '.godot': 1, '.tres': 299, '.tscn': 2, '.gd': 13, '.uid': 13, '.py': 1}"
+    },
+    {
+      "script": "pack_project.no-model-path",
+      "status": "pass",
+      "failed": 0,
+      "tail": "resources/ 与 scripts/ 无 .glb / assets/models 字面量"
+    },
+    {
+      "script": "check_tres.py",
+      "status": "pass",
+      "exitCode": 0,
+      "failed": 0,
+      "tail": "TRESCHECK OK 全部通过"
+    },
+    {
+      "script": "check_res.gd（无头，仅名词）",
+      "status": "pass",
+      "exitCode": 0,
+      "failed": 0,
+      "tail": "RESCHECK 总数 299 / RESCHECK OK 全部通过"
+    },
+    {
+      "script": "level_kit.tscn（无头）",
+      "status": "pass",
+      "exitCode": 0,
+      "failed": 0,
+      "tail": "KITLEVEL 解出配方 2 道（其中拼装 0 道），仅资产 0 道 / KITLEVEL OK  全部通过"
+    }
+  ],
+  "files": [
+    {
+      "path": "data/food_index.json",
+      "bytes": 232175,
+      "sha256": "054cb1ab142afc14a68f3e217bc3af51ad2b7ff5547c66733d1ffad9d2bc21b2"
+    },
+    {
+      "path": "data/meta/catalog.json",
+      "bytes": 344290,
+      "sha256": "c5310ab2fb2bfeba2959c2c126536d18e3f6b9d21bdb7809b09e285449bbfd81"
+    },
+    {
+      "path": "data/meta/components.json",
+      "bytes": 646275,
+      "sha256": "31e84409afa3fd0684fbb13a31b012d9f863f05ecac572cb7dae346412154e2c"
+    },
+    {
+      "path": "data/meta/first_kitchen.json",
+      "bytes": 6996,
+      "sha256": "585b566d1572aab8a59da773e3dda088b5122531f0db4bcd515f843e5c273a9d"
+    },
+    {
+      "path": "data/meta/layouts.json",
+      "bytes": 12897,
+      "sha256": "1fda265429395cc8dc1da774f39026829ca8695544508b15ed4295b4ccaf41ee"
+    },
+    {
+      "path": "data/meta/levels.json",
+      "bytes": 58015,
+      "sha256": "559a6bd5058d3b5fe55458f52ca17f95bbccc1bda7c754f27a63a5128707ffed"
+    },
+    {
+      "path": "docs/CATALOG.md",
+      "bytes": 59632,
+      "sha256": "3a6627ec0b1d6e42f653fdb1e0f782bdbc20bdd13419cf7ad98ab6ca1b5cdcc0"
+    },
+    {
+      "path": "docs/CONT_KIT.md",
+      "bytes": 3681,
+      "sha256": "4ef500cf0c610ba2d4e473e50ba2f33e6596cb74229a84f32c051555acbea157"
+    },
+    {
+      "path": "docs/DISH_KIT.md",
+      "bytes": 36732,
+      "sha256": "ab68cf5fddc46a29c4f7abb200e408fadbe06f391527814828d4ab61d259cdfa"
+    },
+    {
+      "path": "docs/FUR_KIT.md",
+      "bytes": 4340,
+      "sha256": "4278a0a9535e6019c5d737ec06154fefab4dbaedd4d57fa048f7732fa7f6eacc"
+    },
+    {
+      "path": "docs/INDEX.md",
+      "bytes": 4921,
+      "sha256": "1575ed30ea6d7bd03dffd59d953616e47bc9b46f0b66ea31b01caa346aeead07"
+    },
+    {
+      "path": "docs/MOD_KIT.md",
+      "bytes": 10455,
+      "sha256": "d173564e515593cf14a537d6e9abdafddec74dc792fba6eff4f2c30fff650d7b"
+    },
+    {
+      "path": "docs/PREP_KIT.md",
+      "bytes": 5789,
+      "sha256": "9494785967782c87ea582c21629cb96134509c0462dbebdc0ba8fa9dfcfd8a0b"
+    },
+    {
+      "path": "docs/README.md",
+      "bytes": 24731,
+      "sha256": "9ad628c14cc42609020f30d8a3c16670f02a3091ebcf5b15b4d730a15d1c460d"
+    },
+    {
+      "path": "docs/RES_DISHES.md",
+      "bytes": 29832,
+      "sha256": "dad7a0ea5b74209b1684b62916718510843991234f317aa0c2894aaef91aa4fb"
+    },
+    {
+      "path": "docs/RES_KIT.md",
+      "bytes": 4427,
+      "sha256": "b60eb073c012a0454cfbc2f7e07b6cf7be6dfd710b107b21e568b2c1854e1fd2"
+    },
+    {
+      "path": "docs/SCENE_KIT.md",
+      "bytes": 10726,
+      "sha256": "8baf814da1b0be7af0616881731d23902079c2813fcd559b8e2c2de18d0b8768"
+    },
+    {
+      "path": "docs/START_HERE.md",
+      "bytes": 5526,
+      "sha256": "d5edf31039f57b10b93dd6a4c7eeed616939f26d55ab9d3cad632345f9b177c1"
+    },
+    {
+      "path": "docs/WORKLOG.md",
+      "bytes": 15679,
+      "sha256": "27e7a210395c3e97348186c651bf291d85fc9700d612eec008895438ac7e7d73"
+    },
+    {
+      "path": "godot/README.md",
+      "bytes": 8303,
+      "sha256": "942f1de078541ca68e65870056a50bc369e7b43ce120cc5163d83816f26604f8"
+    },
+    {
+      "path": "godot/assets/meta/catalog.json",
+      "bytes": 336371,
+      "sha256": "c7f7a479a4f0bb23bdb3b4cb886bfc590160b134e2adf8cdc92871e3d598ae17"
+    },
+    {
+      "path": "godot/assets/meta/components.json",
+      "bytes": 646275,
+      "sha256": "31e84409afa3fd0684fbb13a31b012d9f863f05ecac572cb7dae346412154e2c"
+    },
+    {
+      "path": "godot/assets/meta/first_kitchen.json",
+      "bytes": 6996,
+      "sha256": "585b566d1572aab8a59da773e3dda088b5122531f0db4bcd515f843e5c273a9d"
+    },
+    {
+      "path": "godot/assets/meta/layouts.json",
+      "bytes": 12897,
+      "sha256": "1fda265429395cc8dc1da774f39026829ca8695544508b15ed4295b4ccaf41ee"
+    },
+    {
+      "path": "godot/project.godot",
+      "bytes": 959,
+      "sha256": "a6d54c35aec91e13ae9caa79d70b148c2d040ed0e5f8dcda8c373cb1a97ad6ba"
+    },
+    {
+      "path": "godot/resources/.gen_res_manifest.json",
+      "bytes": 13929,
+      "sha256": "0d5c47df991ad2b3bf9b79f6ec6084993a13338bbc2eadd3d225a1453ec34bad"
+    },
+    {
+      "path": "godot/resources/cookware/K_BAMBOO_BASKET.tres",
+      "bytes": 401,
+      "sha256": "6df557517f3e08deaf190b51dcf1050032f444f0e3713c49dfa8040a9d935d8e"
+    },
+    {
+      "path": "godot/resources/cookware/K_BIN.tres",
+      "bytes": 371,
+      "sha256": "3d6b59291e5f4656dd77c3d082b62f64cde666285214603398da3bf49ed29504"
+    },
+    {
+      "path": "godot/resources/cookware/K_BLENDER.tres",
+      "bytes": 387,
+      "sha256": "cda0d3f814f824029753eede1422730bac55f760c8ab9003ef6cd348312ad374"
+    },
+    {
+      "path": "godot/resources/cookware/K_BOWL.tres",
+      "bytes": 370,
+      "sha256": "910d95d122ff2b869955a29729b4be3e92b92c7bdb228a2ed28c99302df5dfde"
+    },
+    {
+      "path": "godot/resources/cookware/K_CONVEYOR_BELT.tres",
+      "bytes": 389,
+      "sha256": "4f0594091fc58ab4a3fb95da1e37e51f989911b789bbff6b6a8aea58f5e839ae"
+    },
+    {
+      "path": "godot/resources/cookware/K_CRATE_LINER.tres",
+      "bytes": 398,
+      "sha256": "fe5121ded6f4a1a740f97fc304694a61c420af2ecbb8cb5f7fd4f9d08a148649"
+    },
+    {
+      "path": "godot/resources/cookware/K_CUP.tres",
+      "bytes": 374,
+      "sha256": "88244a5f0ee596ebe8b55a1bae05bc57b8b3e10fdbe51ac083fac0ad72feff05"
+    },
+    {
+      "path": "godot/resources/cookware/K_CUTTING_BOARD.tres",
+      "bytes": 395,
+      "sha256": "ef3cffa0a0dcfc6a937941028ee0505f5b6336c5c920ed2968ff4071201dd28e"
+    },
+    {
+      "path": "godot/resources/cookware/K_FIRE_EXTINGUISHER.tres",
+      "bytes": 398,
+      "sha256": "9682b39ca3caa2e937a1718d4210ec2591d7a12e99287434e56f1a8364339f5d"
+    },
+    {
+      "path": "godot/resources/cookware/K_FRYER.tres",
+      "bytes": 384,
+      "sha256": "e843b546a75e59084df9b729ae8f483afb1013babf6975c1580236994dec7c03"
+    },
+    {
+      "path": "godot/resources/cookware/K_GRILL.tres",
+      "bytes": 381,
+      "sha256": "f59ede362270d049a05c21bff5446554012cc55ef70b0126b3b16a2869ace755"
+    },
+    {
+      "path": "godot/resources/cookware/K_INGREDIENT_CRATE.tres",
+      "bytes": 405,
+      "sha256": "e5f615bde469a7f5bf68823909a635a5b3d2877fbb130e5c3e84c7a7b9ed4cfd"
+    },
+    {
+      "path": "godot/resources/cookware/K_KNIFE.tres",
+      "bytes": 376,
+      "sha256": "62076e46529335d39391957c6649fab8b8538131b60acc4e042e1b1370abf8fc"
+    },
+    {
+      "path": "godot/resources/cookware/K_MARSHMALLOW_ROASTING_STICK.tres",
+      "bytes": 432,
+      "sha256": "a76ea53131fa4e6114be203c8204e6e3fbdfff7f35c0f9c42503dfbd9a33875d"
+    },
+    {
+      "path": "godot/resources/cookware/K_MULTIPAN.tres",
+      "bytes": 385,
+      "sha256": "7962f23b7fb48ae88dc746582c3bb1490a4be30cf9cd13452b6c480b5e35627e"
+    },
+    {
+      "path": "godot/resources/cookware/K_OVEN.tres",
+      "bytes": 381,
+      "sha256": "043798579880b9d609dcde257261e8c57d0375d1bf17f133f96ccf16a33bb0ee"
+    },
+    {
+      "path": "godot/resources/cookware/K_PAN.tres",
+      "bytes": 376,
+      "sha256": "cb8e616fde226e6920608e3c40273db1c0e1b044368f5643f8ffe507c71de5ce"
+    },
+    {
+      "path": "godot/resources/cookware/K_PLATE.tres",
+      "bytes": 374,
+      "sha256": "68ee3c784c72cedba9730e7df041732ecf280a4cb5576282bf87b00e59d84721"
+    },
+    {
+      "path": "godot/resources/cookware/K_PLATE_DIRTY.tres",
+      "bytes": 379,
+      "sha256": "6fe19c11216f3f2055ebbf8299081abe4271afd84a0bad47221637582ff40a24"
+    },
+    {
+      "path": "godot/resources/cookware/K_PLATE_RETURN.tres",
+      "bytes": 400,
+      "sha256": "2b75fe2062af362983ad4b163a5fb1ac77f0149f6e962e653d90d0421969dff3"
+    },
+    {
+      "path": "godot/resources/cookware/K_POT.tres",
+      "bytes": 373,
+      "sha256": "a16b19d4207b6828af4ddd493a6ec64c48649b450df94530a284e7084760f533"
+    },
+    {
+      "path": "godot/resources/cookware/K_SERVING_COUNTER.tres",
+      "bytes": 397,
+      "sha256": "b5d65cb85815523e8f0b22b9b6d4f0254569a0776419d9da935c66c79ca746e5"
+    },
+    {
+      "path": "godot/resources/cookware/K_SINK.tres",
+      "bytes": 375,
+      "sha256": "0aff7a524584c34cd4f3346035858ea25556f3cea36084becf7c060cfb3d1a96"
+    },
+    {
+      "path": "godot/resources/cookware/K_STAND_MIXER.tres",
+      "bytes": 398,
+      "sha256": "51ec4541e8b2eb56b6a3d0569963920cb19090871c19521868cb6e0cf8edabda"
+    },
+    {
+      "path": "godot/resources/cookware/K_STOVE.tres",
+      "bytes": 380,
+      "sha256": "9f3a54b45bf113a64694d4cfa4fd5c1b437a405a40ad5a610345c6c44530cf39"
+    },
+    {
+      "path": "godot/resources/cookware/K_TRAY.tres",
+      "bytes": 372,
+      "sha256": "7c91dfa8b194d28ea40307ad6cf9cec9a7101971f1faf6ca0757a33c1c1b64c6"
+    },
+    {
+      "path": "godot/resources/ingredients/F_BOTTLE_CHERRY_SODA.tres",
+      "bytes": 506,
+      "sha256": "7cc9735934bef0dcd9d336bb5536845fb97bd7b90087093b5ab45fee304a9827"
+    },
+    {
+      "path": "godot/resources/ingredients/F_BOTTLE_CREAM.tres",
+      "bytes": 461,
+      "sha256": "31c172164608997da625e995c1f882c1ec0970232b2908b684492c536d3f1991"
+    },
+    {
+      "path": "godot/resources/ingredients/F_BOTTLE_GREEN_SODA.tres",
+      "bytes": 500,
+      "sha256": "54e6ccb017d0fb3992f3b73f2a4bd5d27dfda9ddaa4db0d348ed5f4212060b8b"
+    },
+    {
+      "path": "godot/resources/ingredients/F_BOTTLE_HONEY.tres",
+      "bytes": 464,
+      "sha256": "985620619398601e8942b84ebd078ab31b6a3240f985e36156a86a03d81a0ade"
+    },
+    {
+      "path": "godot/resources/ingredients/F_BOTTLE_HOT_WATER.tres",
+      "bytes": 488,
+      "sha256": "85b2da85eb1ededcd336faab2570bfc1d18b6dfd7e55ab4701f9304853dd5667"
+    },
+    {
+      "path": "godot/resources/ingredients/F_BOTTLE_KETCHUP.tres",
+      "bytes": 479,
+      "sha256": "b263a4a4bde5ad900906b49d77a473f1de281f2024d2efbe65b7b10a9c85b9c8"
+    },
+    {
+      "path": "godot/resources/ingredients/F_BOTTLE_MILK.tres",
+      "bytes": 455,
+      "sha256": "8a8a738fea157ff6de76a0452217265e21d6083971665e5f41d0f728f820f3fe"
+    },
+    {
+      "path": "godot/resources/ingredients/F_BOTTLE_MUSTARD.tres",
+      "bytes": 479,
+      "sha256": "38339618edfdf7917571c49254d7a1dfb151cdd512ec789ec9c614928635bb5b"
+    },
+    {
+      "path": "godot/resources/ingredients/F_BOTTLE_ORANGE_SODA.tres",
+      "bytes": 506,
+      "sha256": "eb2ae7e15c657bdccfdeb2b9e1dc4d7681fe63af40a6169a534e71a16e132841"
+    },
+    {
+      "path": "godot/resources/ingredients/F_BOTTLE_RED_SODA.tres",
+      "bytes": 488,
+      "sha256": "4f06de28e905726a17874733ad90686568ebbf4c36712d91084e2a9f5180663a"
+    },
+    {
+      "path": "godot/resources/ingredients/F_BOTTLE_YELLOW_SODA.tres",
+      "bytes": 506,
+      "sha256": "82bb320107c2aa99a06c72059f17395b73667880c02c43d814f32f4b64c11de2"
+    },
+    {
+      "path": "godot/resources/ingredients/F_BULB_APPLE.tres",
+      "bytes": 445,
+      "sha256": "1e25aa8736d2667438c7c2c712fcc7edf364e500d99e900d6405e88605be84c0"
+    },
+    {
+      "path": "godot/resources/ingredients/F_BULB_BLUEBERRY.tres",
+      "bytes": 470,
+      "sha256": "8533d4962315910292e247d6273ff04aff09560e4457374176fbc3b026b319c6"
+    },
+    {
+      "path": "godot/resources/ingredients/F_BULB_CHERRY.tres",
+      "bytes": 452,
+      "sha256": "98053c3339a5ae2568f39f575cd4ac478e6a6239185336ab552c895c7b1ccd42"
+    },
+    {
+      "path": "godot/resources/ingredients/F_BULB_EGG.tres",
+      "bytes": 436,
+      "sha256": "e391889edf39edffe6b99904858a2ba7e481a1d229bc6ec3081f49721222767d"
+    },
+    {
+      "path": "godot/resources/ingredients/F_BULB_OLIVES.tres",
+      "bytes": 451,
+      "sha256": "1e3dfc7fde7bdfee1b10d9b5431cb0ea4e0d74010a95439bca7e02c15563af78"
+    },
+    {
+      "path": "godot/resources/ingredients/F_BULB_ONION.tres",
+      "bytes": 445,
+      "sha256": "b3b24cb48eed0e430475c92428a34f1eb5cd826ee11689745c8b559391f9092e"
+    },
+    {
+      "path": "godot/resources/ingredients/F_BULB_ORANGE.tres",
+      "bytes": 452,
+      "sha256": "96246408b5473c9a33cd6c03e0ff978d561728842e4741675197888daffb1904"
+    },
+    {
+      "path": "godot/resources/ingredients/F_BULB_PEACH.tres",
+      "bytes": 445,
+      "sha256": "99f2a54c24e48bd0cb8157fe5cdaa7323143ed40395cce341fab873c82be93ea"
+    },
+    {
+      "path": "godot/resources/ingredients/F_BULB_POTATO.tres",
+      "bytes": 457,
+      "sha256": "b1d6aaed6c804a0f38800469bf030ecd6ab0b3226350d3dbf5dfe44597953b0d"
+    },
+    {
+      "path": "godot/resources/ingredients/F_BULB_STRAWBERRY.tres",
+      "bytes": 476,
+      "sha256": "84366702b3eae4f48af6ec4ce154f9009125bb86c4c4ad370e4236bb36439415"
+    },
+    {
+      "path": "godot/resources/ingredients/F_BULB_TOMATO.tres",
+      "bytes": 451,
+      "sha256": "754680c616ca17d80f0ccdd7996404abea2694fd06a7ef1c2791f2af969c10bd"
+    },
+    {
+      "path": "godot/resources/ingredients/F_BULB_WATERMELON.tres",
+      "bytes": 475,
+      "sha256": "be38252d03b4c4152c832452bc1994fba8625aca27097ea7c084c11be7f3d3f8"
+    },
+    {
+      "path": "godot/resources/ingredients/F_CHUNK_BEEF.tres",
+      "bytes": 448,
+      "sha256": "7ad39b1aead95c523253c138492f2c67d88e69acbd76e66c4fa369861ff5731d"
+    },
+    {
+      "path": "godot/resources/ingredients/F_CHUNK_BEEF_JOINT.tres",
+      "bytes": 489,
+      "sha256": "d0376eb03fa006a71493a5d9cc7143069b3258b76dafb8ceab4760bac0b37b4e"
+    },
+    {
+      "path": "godot/resources/ingredients/F_CHUNK_CHEESE.tres",
+      "bytes": 460,
+      "sha256": "9f60553ef0cae559937b516ba02e95fd2a017e12f9b19f741c83acb657d2fa6d"
+    },
+    {
+      "path": "godot/resources/ingredients/F_CHUNK_CHICKEN.tres",
+      "bytes": 465,
+      "sha256": "552c29ae56c905d6a9cc4bec25c8e030724c1a6529714a4b52b83d411ed4fd81"
+    },
+    {
+      "path": "godot/resources/ingredients/F_CHUNK_ICE.tres",
+      "bytes": 446,
+      "sha256": "0f1f5b099fa05f3b04fb00f8d42847b1d0d99380779032634eb5d70403722931"
+    },
+    {
+      "path": "godot/resources/ingredients/F_CHUNK_PORK.tres",
+      "bytes": 448,
+      "sha256": "192ef2e3aac09eca88f5282233bdec23364a4357b541d727e2d14f110af11eb5"
+    },
+    {
+      "path": "godot/resources/ingredients/F_COMPOUND_BLACKBERRY.tres",
+      "bytes": 500,
+      "sha256": "93bb3503c25e89e266f706969103909e12ca67d2f514d801f9b14e1d17d35f46"
+    },
+    {
+      "path": "godot/resources/ingredients/F_COMPOUND_BROCCOLI.tres",
+      "bytes": 489,
+      "sha256": "24cb1fb90097a5b6727af817e61f9157697e6530c5c5325da36c3f0284d097c7"
+    },
+    {
+      "path": "godot/resources/ingredients/F_COMPOUND_CHOPPED_FRUIT.tres",
+      "bytes": 524,
+      "sha256": "e38307c1a6e40a55b030aa805daa1a2e9a5260f21d4a9397aa88bd52cfda39ba"
+    },
+    {
+      "path": "godot/resources/ingredients/F_COMPOUND_CORN.tres",
+      "bytes": 463,
+      "sha256": "f330dd7a8c574cba3cb3770e3c2747b997715443c3ff0e584bfd34693e1f3c3f"
+    },
+    {
+      "path": "godot/resources/ingredients/F_COMPOUND_GRAPES.tres",
+      "bytes": 476,
+      "sha256": "e6472bd264c7933903504aa857aceed225e892e6221a6d5e0b4f84ed8ba6b998"
+    },
+    {
+      "path": "godot/resources/ingredients/F_COMPOUND_MUSHROOM.tres",
+      "bytes": 487,
+      "sha256": "e631a564be6f0762622f300e6c15d15bb984034775437c5a00e075d0006b9d36"
+    },
+    {
+      "path": "godot/resources/ingredients/F_COMPOUND_PINEAPPLE.tres",
+      "bytes": 492,
+      "sha256": "98987894388e19580caead0ee11b3e871c65443d160d2141fd0ec650069510ca"
+    },
+    {
+      "path": "godot/resources/ingredients/F_COMPOUND_RASPBERRY.tres",
+      "bytes": 494,
+      "sha256": "931a62033ac42b308a12e3f7bf457ef54de4f4f4f81683b8b014dd44e2db0856"
+    },
+    {
+      "path": "godot/resources/ingredients/F_DOUGH_BUN.tres",
+      "bytes": 451,
+      "sha256": "627e7e149f55b9b8b85e9b0a8174715a752e248e2c5358dccee7beaa1b5fb831"
+    },
+    {
+      "path": "godot/resources/ingredients/F_DOUGH_DOUGH.tres",
+      "bytes": 457,
+      "sha256": "f74a2657d535f15536444e64234631ed1af8d591243a4d41df438038e71020b0"
+    },
+    {
+      "path": "godot/resources/ingredients/F_DOUGH_HOT_DOG_BUN.tres",
+      "bytes": 499,
+      "sha256": "7cc961efca8ef21e1f498430998f7b7479d131027079a6d4768a48478cba4ccc"
+    },
+    {
+      "path": "godot/resources/ingredients/F_DOUGH_MARSHMALLOW.tres",
+      "bytes": 496,
+      "sha256": "01388b0f265733f397c6f4b838940444aa1f9815312ad434f7295f73b6b396a0"
+    },
+    {
+      "path": "godot/resources/ingredients/F_DOUGH_NOODLES.tres",
+      "bytes": 469,
+      "sha256": "5ca76222364ca288e9a2bc251c0e8924b013c2c1366072516f11b6fe7aeb4faa"
+    },
+    {
+      "path": "godot/resources/ingredients/F_DOUGH_PASTA.tres",
+      "bytes": 457,
+      "sha256": "b8a41574b4c2e083c5b66147e448f26c6420a7b3517978dcb5ed86a5e4f26cd6"
+    },
+    {
+      "path": "godot/resources/ingredients/F_DOUGH_WHIPPED_CREAM.tres",
+      "bytes": 509,
+      "sha256": "af05688f4c3f5c614c908f350250d69678a6559a2ca76dbea0b422ed009f15ae"
+    },
+    {
+      "path": "godot/resources/ingredients/F_GRAIN_BEANS.tres",
+      "bytes": 458,
+      "sha256": "69073a2c739b9751770e8eb5f0ea24f0fff325da02a125ffa3c7ac0fb1c8227f"
+    },
+    {
+      "path": "godot/resources/ingredients/F_GRAIN_FLOUR.tres",
+      "bytes": 458,
+      "sha256": "ef444d1568b7085615b1c3a935a97946e0e1f16657069c210256764bf9d317c3"
+    },
+    {
+      "path": "godot/resources/ingredients/F_GRAIN_ICE_CREAM_FLOAT_TOPPINGS.tres",
+      "bytes": 587,
+      "sha256": "1438a447d172f088c8f81df94c6285cdc49c4f3f3f077a06884f09ceed956a61"
+    },
+    {
+      "path": "godot/resources/ingredients/F_GRAIN_RICE.tres",
+      "bytes": 452,
+      "sha256": "02388ed4c7ff58e525a1af77761a604ffc8ac529f51c1d7e872664b78c966c73"
+    },
+    {
+      "path": "godot/resources/ingredients/F_GRAIN_SPICES.tres",
+      "bytes": 464,
+      "sha256": "b4eee32377020c25053a8930b4a02fcafdadf93ea327c84bf3cc0311bf5c9738"
+    },
+    {
+      "path": "godot/resources/ingredients/F_GRAIN_TEA_LEAVES.tres",
+      "bytes": 488,
+      "sha256": "dcc3fa57f3798cb459d1f4eabef39f471ea3cd3d99bacc44805d6ff8283ca4cc"
+    },
+    {
+      "path": "godot/resources/ingredients/F_LEAF_BOK_CHOY.tres",
+      "bytes": 466,
+      "sha256": "08b5042bf9e84613f81c1ee7abd2119c7a0734d8a1035dbf4b52e35d6e33931f"
+    },
+    {
+      "path": "godot/resources/ingredients/F_LEAF_LETTUCE.tres",
+      "bytes": 457,
+      "sha256": "22fb72337b77d237bec323575c200c5974c25919e998fe99604dfecd9b82267f"
+    },
+    {
+      "path": "godot/resources/ingredients/F_LEAF_SPRING_ONION.tres",
+      "bytes": 484,
+      "sha256": "eb7160d15ffcaea03bc6632eaa0422a5f2a3a2ea242766feeada09c827a9ca79"
+    },
+    {
+      "path": "godot/resources/ingredients/F_SHEET_BACON.tres",
+      "bytes": 454,
+      "sha256": "be31c5a0421c23ce3bdf5ad138eb04e5c4946131276d3119047436babd9963e5"
+    },
+    {
+      "path": "godot/resources/ingredients/F_SHEET_CHOCOLATE.tres",
+      "bytes": 485,
+      "sha256": "4986aa8d3755a3b26124b0cf7544c9df1619035da77932b811e413033f4be65f"
+    },
+    {
+      "path": "godot/resources/ingredients/F_SHEET_DRIED_FRUIT.tres",
+      "bytes": 488,
+      "sha256": "2dff3b3b03410c76931f4606d8d7ea0b2abf0f451a8ec8e45aa6a2a6fa4fd1a4"
+    },
+    {
+      "path": "godot/resources/ingredients/F_SHEET_FAJITA.tres",
+      "bytes": 484,
+      "sha256": "d40c6bc0dcf49704ea8866c62fca4f0cb155ae5e4b07ead4a71e852e71b18848"
+    },
+    {
+      "path": "godot/resources/ingredients/F_SHEET_GRAHAM_CRACKER.tres",
+      "bytes": 518,
+      "sha256": "44f0220e24548b06069a0424086e0efbfdb41178691dda20deb9161884537aea"
+    },
+    {
+      "path": "godot/resources/ingredients/F_SHEET_NORI_SEAWEED.tres",
+      "bytes": 494,
+      "sha256": "23bb7f2386b83db00833ffe67cc1a71e38e528dccc41dab786d487f73e7954ce"
+    },
+    {
+      "path": "godot/resources/ingredients/F_SHEET_SLICED_BUN.tres",
+      "bytes": 494,
+      "sha256": "005f21b9de656479edd2bde47ca743662dcf57d2418d3f682e336fb1f826e104"
+    },
+    {
+      "path": "godot/resources/ingredients/F_SWEEP_BANANA.tres",
+      "bytes": 457,
+      "sha256": "a165146eaf71c8b3a6f9247af349eb80e7b63b57e5ce794753e5d894e43f798a"
+    },
+    {
+      "path": "godot/resources/ingredients/F_SWEEP_CARROT.tres",
+      "bytes": 460,
+      "sha256": "d76f7407507a259f3750f09a5218ee96d6f6b557483210578b2e829b8653d054"
+    },
+    {
+      "path": "godot/resources/ingredients/F_SWEEP_CUCUMBER.tres",
+      "bytes": 469,
+      "sha256": "441f13eaa8f9d33b77f8c094f2d5fe7642668444b735346a27eae46005b80ded"
+    },
+    {
+      "path": "godot/resources/ingredients/F_SWEEP_FISH.tres",
+      "bytes": 445,
+      "sha256": "abdd45010ef9d6407d70decf91612eb0833cd97d54498e8fce2220e8de8ceac0"
+    },
+    {
+      "path": "godot/resources/ingredients/F_SWEEP_LEEK.tres",
+      "bytes": 445,
+      "sha256": "ea7658075b0f9b086500861c46f9196e030436b929705af9215adeb29343bcc2"
+    },
+    {
+      "path": "godot/resources/ingredients/F_SWEEP_PEPPERONI.tres",
+      "bytes": 490,
+      "sha256": "583e281cb1fd9a36ce770e507a3dec650286b562ecf8d29acbe081a0bda0332f"
+    },
+    {
+      "path": "godot/resources/ingredients/F_SWEEP_SAUSAGE.tres",
+      "bytes": 466,
+      "sha256": "9b6b4365bfbd3349bdb3a8415c91a324cce13537b6d3438f165fb239709d83f0"
+    },
+    {
+      "path": "godot/resources/ingredients/F_SWEEP_SHRIMP.tres",
+      "bytes": 465,
+      "sha256": "89898bb0da2af3d313da86a4e00f61a8a83ade2642afdb8f6701b71768df9ffe"
+    },
+    {
+      "path": "godot/resources/ingredients/F_SWEEP_VANILLA.tres",
+      "bytes": 464,
+      "sha256": "6cb5330755bf7b94b2a0af88b91bc28128ed100d261dceafabdcf9cf7825da22"
+    },
+    {
+      "path": "godot/resources/levels/LV_CAMPFIRE_COOK_OFF_1_1.tres",
+      "bytes": 521,
+      "sha256": "66029a38c00e2ae4e1448e923c259a7a5bd2a4ba8f65a10606bcfde771b16677"
+    },
+    {
+      "path": "godot/resources/levels/LV_CAMPFIRE_COOK_OFF_1_2.tres",
+      "bytes": 562,
+      "sha256": "0e99ea4bc5355f6921596389c31795cd451abe661c243cfc487fd24821918701"
+    },
+    {
+      "path": "godot/resources/levels/LV_CAMPFIRE_COOK_OFF_1_3.tres",
+      "bytes": 511,
+      "sha256": "4953de37126da6da904084d1ec097a7cda60b8dcd5914be7bc70ab9849179e95"
+    },
+    {
+      "path": "godot/resources/levels/LV_CAMPFIRE_COOK_OFF_1_4.tres",
+      "bytes": 513,
+      "sha256": "06128ad39dfd346a5df019fe34e042ee7776225b17fcf13471eb8dc2eb3be33c"
+    },
+    {
+      "path": "godot/resources/levels/LV_CAMPFIRE_COOK_OFF_2_1.tres",
+      "bytes": 528,
+      "sha256": "83c02aaa3b4e23a1150efcdbafb6ca7e1de3442348cddfd90146cc73f5f0956b"
+    },
+    {
+      "path": "godot/resources/levels/LV_CAMPFIRE_COOK_OFF_2_2.tres",
+      "bytes": 509,
+      "sha256": "446d4fac47536c4f8ac1acc9ebfa3e88f987d6549db7b19bf92e2ca477572a52"
+    },
+    {
+      "path": "godot/resources/levels/LV_CAMPFIRE_COOK_OFF_2_3.tres",
+      "bytes": 519,
+      "sha256": "9dc0d037308df0bbcbefccf53a821491f85c8cfb7f257dac8c52c7ff331130a7"
+    },
+    {
+      "path": "godot/resources/levels/LV_CAMPFIRE_COOK_OFF_2_4.tres",
+      "bytes": 497,
+      "sha256": "2901f977bdd787990243b0c382cfc9380d7c8e24019722e498449ec328dad888"
+    },
+    {
+      "path": "godot/resources/levels/LV_CAMPFIRE_COOK_OFF_3_1.tres",
+      "bytes": 507,
+      "sha256": "88c769b9500c2d9e7efdf56b55d91903e8334e2725271076faf1b48c753731ec"
+    },
+    {
+      "path": "godot/resources/levels/LV_CAMPFIRE_COOK_OFF_3_2.tres",
+      "bytes": 517,
+      "sha256": "47be1434fab307ce0fbe419d2391278ba5b949c1d2f2a7236e2e3216973e169e"
+    },
+    {
+      "path": "godot/resources/levels/LV_CAMPFIRE_COOK_OFF_3_3.tres",
+      "bytes": 490,
+      "sha256": "a8c0abe45b2e7255d2cb5a489a5c8ee63839400e85fb2796d0392b08fb990758"
+    },
+    {
+      "path": "godot/resources/levels/LV_CAMPFIRE_COOK_OFF_3_4.tres",
+      "bytes": 539,
+      "sha256": "19f6299482d0e4eaab29f7685ef7430bc35d86532deac76f328417daa30c7ef4"
+    },
+    {
+      "path": "godot/resources/levels/LV_CAMPFIRE_COOK_OFF_Kevin 1.tres",
+      "bytes": 498,
+      "sha256": "bf8b875f218b8ad5b449191b4ce1a3f285df22f21f64813544f8f3dda059c430"
+    },
+    {
+      "path": "godot/resources/levels/LV_CAMPFIRE_COOK_OFF_Kevin 2.tres",
+      "bytes": 522,
+      "sha256": "0d696fe2cc579e0d3103aaf8eb15a66c64a67a7fc9036a7291be53d5ab21423d"
+    },
+    {
+      "path": "godot/resources/levels/LV_CAMPFIRE_COOK_OFF_Kevin 3.tres",
+      "bytes": 498,
+      "sha256": "fe5cfe052a705b38ac761231d97514419678cc7396e19843021f27dd87607dac"
+    },
+    {
+      "path": "godot/resources/levels/LV_CARNIVAL_OF_CHAOS_1_1.tres",
+      "bytes": 521,
+      "sha256": "4d91acea80ef3246ebfff6fcdbcebfeab62a46d022791a319002561b1a867bfa"
+    },
+    {
+      "path": "godot/resources/levels/LV_CARNIVAL_OF_CHAOS_1_2.tres",
+      "bytes": 500,
+      "sha256": "630bf4a4cab625a54402d5d5b19ad02964d684f7f5727c19fe0d8e568cf14c62"
+    },
+    {
+      "path": "godot/resources/levels/LV_CARNIVAL_OF_CHAOS_1_3.tres",
+      "bytes": 501,
+      "sha256": "a51465066f8447cdab427e9c59c6f9b90020952b53f1081e3956c0737785c34d"
+    },
+    {
+      "path": "godot/resources/levels/LV_CARNIVAL_OF_CHAOS_1_4.tres",
+      "bytes": 552,
+      "sha256": "1b2b56e7a904734b0304a03980090f5948a00456d7a7f635c86816cd8a1d3da8"
+    },
+    {
+      "path": "godot/resources/levels/LV_CARNIVAL_OF_CHAOS_2_1.tres",
+      "bytes": 523,
+      "sha256": "f275f9eec5a24648988c76b661be92c9e98b2d4b2dc74ee0d9ff8213e2d59bc3"
+    },
+    {
+      "path": "godot/resources/levels/LV_CARNIVAL_OF_CHAOS_2_2.tres",
+      "bytes": 505,
+      "sha256": "f3fba408c14841ed2ebb0039ca3fd2bd72556b720bff46f3746599046e78604a"
+    },
+    {
+      "path": "godot/resources/levels/LV_CARNIVAL_OF_CHAOS_2_3.tres",
+      "bytes": 487,
+      "sha256": "063bc61a4957859ede41459f54a9669907dffe6a513173bc9d9a0909489afa50"
+    },
+    {
+      "path": "godot/resources/levels/LV_CARNIVAL_OF_CHAOS_2_4.tres",
+      "bytes": 481,
+      "sha256": "1099ded8e13b5883c11f54bca530f35b2e4471cf81360d47487f0c187874cfca"
+    },
+    {
+      "path": "godot/resources/levels/LV_CARNIVAL_OF_CHAOS_3_1.tres",
+      "bytes": 548,
+      "sha256": "73e3ae6ab271c60eefd4027314e1fb663b5bcec2b4a180362ffe4b4af10d6c27"
+    },
+    {
+      "path": "godot/resources/levels/LV_CARNIVAL_OF_CHAOS_3_2.tres",
+      "bytes": 506,
+      "sha256": "76c9fc969c29085b2afcfa3c2134ee1059bebf305865b6298ff78cffeb0fc886"
+    },
+    {
+      "path": "godot/resources/levels/LV_CARNIVAL_OF_CHAOS_3_3.tres",
+      "bytes": 554,
+      "sha256": "c72540f9173f103422430c9a896038545f2744369e1c75fa518925a853e40d28"
+    },
+    {
+      "path": "godot/resources/levels/LV_CARNIVAL_OF_CHAOS_3_4.tres",
+      "bytes": 521,
+      "sha256": "85ff102f5ebe3df10b0fc1c3d7f34c12077efa2c389b40fd9c7d4cbecf761393"
+    },
+    {
+      "path": "godot/resources/levels/LV_CARNIVAL_OF_CHAOS_Kevin 1.tres",
+      "bytes": 498,
+      "sha256": "d21cce3d5519e69610d74d1503dadaf42c23c5f5e48e7363c6cfa6ce37e67a4f"
+    },
+    {
+      "path": "godot/resources/levels/LV_CARNIVAL_OF_CHAOS_Kevin 2.tres",
+      "bytes": 498,
+      "sha256": "372f517119f9acdd59dc4642ba1bf4d3f7cdab0de7e354b825bc7de67942f2f1"
+    },
+    {
+      "path": "godot/resources/levels/LV_CARNIVAL_OF_CHAOS_Kevin 3.tres",
+      "bytes": 498,
+      "sha256": "ac229dea50ec9d4140baae1a76971f84858989b2db0a057b515a3166197569c2"
+    },
+    {
+      "path": "godot/resources/levels/LV_CHINESE_NEW_YEAR_1_1.tres",
+      "bytes": 608,
+      "sha256": "b273d2a48c2cfde3a9683b815079b0d66be9da9516ee1a7973bc7e1d89acec4c"
+    },
+    {
+      "path": "godot/resources/levels/LV_CHINESE_NEW_YEAR_1_2.tres",
+      "bytes": 534,
+      "sha256": "cd780d328fa831839964d5290ce9a9404610cdef32eec32ca0e2541f18cbdfc3"
+    },
+    {
+      "path": "godot/resources/levels/LV_CHINESE_NEW_YEAR_1_3.tres",
+      "bytes": 534,
+      "sha256": "727dd2783f3bcf0a570f9bcfdda97a2283671f460ff772901fe232c6c5f7f887"
+    },
+    {
+      "path": "godot/resources/levels/LV_CHINESE_NEW_YEAR_1_4.tres",
+      "bytes": 534,
+      "sha256": "d12cf5c1d3a487e608c0e5091e9f35d704ad8186677e1fb984cc40525e33ca36"
+    },
+    {
+      "path": "godot/resources/levels/LV_CHINESE_NEW_YEAR_1_5.tres",
+      "bytes": 534,
+      "sha256": "273d353fc1dc552aa9a6f268e1f3ab4f3e0e5d16b071b904dcb704ab98e7eebf"
+    },
+    {
+      "path": "godot/resources/levels/LV_CHINESE_NEW_YEAR_1_6.tres",
+      "bytes": 534,
+      "sha256": "20b8806b71a2fb68583bef5433a041dc73c4a7831380602352e5fa8cfd1cc8e8"
+    },
+    {
+      "path": "godot/resources/levels/LV_CHINESE_NEW_YEAR_1_7.tres",
+      "bytes": 534,
+      "sha256": "0775d3efcc020a5480d3324a3a2c5080edaa8d94b705844315dfc973a46f82f9"
+    },
+    {
+      "path": "godot/resources/levels/LV_KEVIN_Kevin 1.tres",
+      "bytes": 513,
+      "sha256": "f646f4700aaa35fb9a60de52bd3d50d8783107cf586fc4c35cf2168a426c0c0f"
+    },
+    {
+      "path": "godot/resources/levels/LV_KEVIN_Kevin 2.tres",
+      "bytes": 557,
+      "sha256": "e873d42d12c542a3a4e6fd3037dd55d7b9900ca1bded59f4508f95edec926870"
+    },
+    {
+      "path": "godot/resources/levels/LV_KEVIN_Kevin 3.tres",
+      "bytes": 539,
+      "sha256": "d9b24fdbcc3766317ffc53363effe4636c40006b69cbcfb2559e0d6200336b28"
+    },
+    {
+      "path": "godot/resources/levels/LV_KEVIN_Kevin 4.tres",
+      "bytes": 539,
+      "sha256": "5d78b143a11e65b97ff662e5421f119b6d7ff8f98746f2b80a0eba5612a5d588"
+    },
+    {
+      "path": "godot/resources/levels/LV_KEVIN_Kevin 5.tres",
+      "bytes": 539,
+      "sha256": "5ff992ec2725e6c5a414b58cf7d93b546e6499ac7776efdf83c9852b99723414"
+    },
+    {
+      "path": "godot/resources/levels/LV_KEVIN_Kevin 6.tres",
+      "bytes": 539,
+      "sha256": "d81649223a129faab3015edb0056c12b3efc321b8961b5efea0e917d5ed474e7"
+    },
+    {
+      "path": "godot/resources/levels/LV_KEVIN_Kevin 7.tres",
+      "bytes": 539,
+      "sha256": "58f9709410297d740ada424da03cc109193965d5326d9cb5f615f82c2bc99f30"
+    },
+    {
+      "path": "godot/resources/levels/LV_KEVIN_Kevin 8.tres",
+      "bytes": 539,
+      "sha256": "0a0c4979a58fe2fbd747f81a6171b86409c8c01eb2f58ded5289caeae2894605"
+    },
+    {
+      "path": "godot/resources/levels/LV_KEVIN_S_CHRISTMAS_CRACKER_1_1.tres",
+      "bytes": 658,
+      "sha256": "a8d08981c137b2bb64930c5034e267395137b7e305b11675c8b44fb88097879c"
+    },
+    {
+      "path": "godot/resources/levels/LV_KEVIN_S_CHRISTMAS_CRACKER_1_2.tres",
+      "bytes": 584,
+      "sha256": "d58088e3df36596ab4429fea40123a922cf0782dfea07c87c8adf7616dfdab91"
+    },
+    {
+      "path": "godot/resources/levels/LV_KEVIN_S_CHRISTMAS_CRACKER_1_3.tres",
+      "bytes": 584,
+      "sha256": "708cc3c6ecdd067dd0f161462deebc69249cda7d297cf6bf24aa01acaecd3fb7"
+    },
+    {
+      "path": "godot/resources/levels/LV_KEVIN_S_CHRISTMAS_CRACKER_1_4.tres",
+      "bytes": 584,
+      "sha256": "986eb803af0470f7c1ae49cad3a96c3fa90af72debdbca99cbf4dc6ecd40049e"
+    },
+    {
+      "path": "godot/resources/levels/LV_KEVIN_S_CHRISTMAS_CRACKER_1_5.tres",
+      "bytes": 584,
+      "sha256": "77f24c015cd55695f0ad45b146e2218b05b07e6b65c7ea016b592f6176c84a06"
+    },
+    {
+      "path": "godot/resources/levels/LV_MOON_HARVEST_1_1.tres",
+      "bytes": 534,
+      "sha256": "8f63a35e1d185b7bb653fd8880170b89e2cdc94b1bfb34fd7badabeabd95c4bd"
+    },
+    {
+      "path": "godot/resources/levels/LV_MOON_HARVEST_1_2.tres",
+      "bytes": 492,
+      "sha256": "a7ed4f44a7793e3277b848fc0e11ed9af08e84d4fe54399329ffbf44b7ab5f01"
+    },
+    {
+      "path": "godot/resources/levels/LV_MOON_HARVEST_1_3.tres",
+      "bytes": 492,
+      "sha256": "e69646ad50750c09d78872d8806c1bc7aad646b234959122e59056918f8e9950"
+    },
+    {
+      "path": "godot/resources/levels/LV_MOON_HARVEST_1_4.tres",
+      "bytes": 492,
+      "sha256": "0d21995dc3d35e298236180c86167d80fc2ca37712bc5c7a60aaf50556d868c2"
+    },
+    {
+      "path": "godot/resources/levels/LV_MOON_HARVEST_1_5.tres",
+      "bytes": 492,
+      "sha256": "07816021136519cf1073ee2d14618d934c7745a62858341ba89e1a4ea0f6b9b1"
+    },
+    {
+      "path": "godot/resources/levels/LV_NIGHT_OF_THE_HANGRY_HORDE_1_1.tres",
+      "bytes": 654,
+      "sha256": "e09e6162dfc3247d6a7b355b77860b6efa5e34b3e624139aa0aec90b32e9e989"
+    },
+    {
+      "path": "godot/resources/levels/LV_NIGHT_OF_THE_HANGRY_HORDE_1_2.tres",
+      "bytes": 593,
+      "sha256": "5269e33952fcfc700c69756b02e35d0a9a0877aa75d1647556ed97336419b4e3"
+    },
+    {
+      "path": "godot/resources/levels/LV_NIGHT_OF_THE_HANGRY_HORDE_1_3.tres",
+      "bytes": 553,
+      "sha256": "664ec2311806fdbd6c08c410d0b5dd33ecfe3ee4f1fadcf5f7f98b4f71db0151"
+    },
+    {
+      "path": "godot/resources/levels/LV_NIGHT_OF_THE_HANGRY_HORDE_2_1.tres",
+      "bytes": 555,
+      "sha256": "6b4b21084cad0a27afb5a7c95bb037138f1a7330c0306ae423519617636e3d58"
+    },
+    {
+      "path": "godot/resources/levels/LV_NIGHT_OF_THE_HANGRY_HORDE_2_2.tres",
+      "bytes": 522,
+      "sha256": "8cc8ef01c3a759eff5bd2a3028d8d66d6a248c8d0c0ab6a850cde30e544701dd"
+    },
+    {
+      "path": "godot/resources/levels/LV_NIGHT_OF_THE_HANGRY_HORDE_2_3.tres",
+      "bytes": 513,
+      "sha256": "151f5599ad730e6c0c0ebbc3128492f6eff76942e49470d0e62680f049a7acd5"
+    },
+    {
+      "path": "godot/resources/levels/LV_NIGHT_OF_THE_HANGRY_HORDE_3_1.tres",
+      "bytes": 506,
+      "sha256": "4c662a853b4f9c9c35cdb5fdd3af58db9dd7b6a262f8f0915d0c4ed8701c1976"
+    },
+    {
+      "path": "godot/resources/levels/LV_NIGHT_OF_THE_HANGRY_HORDE_3_2.tres",
+      "bytes": 563,
+      "sha256": "33daefda4596c01b1d0dfbfa82aa7a69bf6fbfd74ddf0b55cdb54d125f5cd82d"
+    },
+    {
+      "path": "godot/resources/levels/LV_NIGHT_OF_THE_HANGRY_HORDE_3_3.tres",
+      "bytes": 541,
+      "sha256": "7414302cd097cf9dbb347e7bfbc6bbbcd32e96b8d7540866118d22c403ea5bfd"
+    },
+    {
+      "path": "godot/resources/levels/LV_NIGHT_OF_THE_HANGRY_HORDE_Horde 1.tres",
+      "bytes": 592,
+      "sha256": "ff51f7afde06b64d3c895885bda6e10ae61af75265f8704ec5a2e7de0519f9f2"
+    },
+    {
+      "path": "godot/resources/levels/LV_NIGHT_OF_THE_HANGRY_HORDE_Horde 2.tres",
+      "bytes": 567,
+      "sha256": "22edb5fc4c52ac75e505c9e6f0d922e3bf4285ca70e4cc3a47387b4580c64395"
+    },
+    {
+      "path": "godot/resources/levels/LV_NIGHT_OF_THE_HANGRY_HORDE_Horde 3.tres",
+      "bytes": 583,
+      "sha256": "b1d482abc041404f6c0dc51736d6a36eda9f135bcef387f1e374d4c393d31e0b"
+    },
+    {
+      "path": "godot/resources/levels/LV_NIGHT_OF_THE_HANGRY_HORDE_Horde 4.tres",
+      "bytes": 586,
+      "sha256": "f162beb27d56d85dec3c744944f25072ecf17e487c30003fd9671feee7dfff16"
+    },
+    {
+      "path": "godot/resources/levels/LV_NIGHT_OF_THE_HANGRY_HORDE_Horde 5.tres",
+      "bytes": 561,
+      "sha256": "eb7e04b29ece00428c8f5856f26493051d78f4498acbd15001ad78590a3402c8"
+    },
+    {
+      "path": "godot/resources/levels/LV_NIGHT_OF_THE_HANGRY_HORDE_Horde 6.tres",
+      "bytes": 548,
+      "sha256": "fe7e0dd4b208ca76982d977331e94f804be17a7b6697ddc2a5e80368a0b5a9f7"
+    },
+    {
+      "path": "godot/resources/levels/LV_NIGHT_OF_THE_HANGRY_HORDE_Horde 7.tres",
+      "bytes": 567,
+      "sha256": "1de0c6914b4bcc9dfaf62d00743444d43cd1b4853c9b4a5feae7c98ad52285e7"
+    },
+    {
+      "path": "godot/resources/levels/LV_NIGHT_OF_THE_HANGRY_HORDE_Horde 8.tres",
+      "bytes": 589,
+      "sha256": "d008c9535c0c4a5d3ba3e70a9d8a41eefdbce03a1837013eccec2d8a5724ccf4"
+    },
+    {
+      "path": "godot/resources/levels/LV_NIGHT_OF_THE_HANGRY_HORDE_Kevin 1.tres",
+      "bytes": 522,
+      "sha256": "264fbff73746c653c5ad49d76cc15a76a09c54aa624c4bcf0eabc7b222e99d1e"
+    },
+    {
+      "path": "godot/resources/levels/LV_NIGHT_OF_THE_HANGRY_HORDE_Kevin 2.tres",
+      "bytes": 546,
+      "sha256": "e7a1c3a59f1c98c76a9ec0cf9b279fb2bdf4fc554e9b0f45cc2ecf0c27690f8b"
+    },
+    {
+      "path": "godot/resources/levels/LV_NIGHT_OF_THE_HANGRY_HORDE_Kevin 3.tres",
+      "bytes": 522,
+      "sha256": "7168e08a9478764c6c9aeabf54a66949d1ca9e0e43cdb33989258038b6115a88"
+    },
+    {
+      "path": "godot/resources/levels/LV_SPRING_FESTIVAL_1_1.tres",
+      "bytes": 574,
+      "sha256": "e1f95f1ccd4b0efcff98254a7184fd22bf1dde3895996680a23ec91fb7a62115"
+    },
+    {
+      "path": "godot/resources/levels/LV_SPRING_FESTIVAL_1_2.tres",
+      "bytes": 532,
+      "sha256": "b84596618e510dae1acacfb59f5e1f2204fdb1c89289ea7779339ffcc363daa9"
+    },
+    {
+      "path": "godot/resources/levels/LV_SPRING_FESTIVAL_1_3.tres",
+      "bytes": 532,
+      "sha256": "b4a02923177fe663246d629680efaa1cead9e77548b856ac5712b749a0c24c2a"
+    },
+    {
+      "path": "godot/resources/levels/LV_SPRING_FESTIVAL_1_4.tres",
+      "bytes": 532,
+      "sha256": "d8271c448984bc616ccc23b1714efda804343d2a7db01a7c66b77c739a792aca"
+    },
+    {
+      "path": "godot/resources/levels/LV_SPRING_FESTIVAL_1_5.tres",
+      "bytes": 532,
+      "sha256": "18c9140d8932f7cd47b5174550102372fef369cd241f66aed2cd4899c7fcd584"
+    },
+    {
+      "path": "godot/resources/levels/LV_SUN_S_OUT_BUNS_OUT_1_1.tres",
+      "bytes": 604,
+      "sha256": "f16b13088b9de0e4761407a88acfea72448d098c5a74daa504e5ee15777a2e17"
+    },
+    {
+      "path": "godot/resources/levels/LV_SUN_S_OUT_BUNS_OUT_1_2.tres",
+      "bytes": 552,
+      "sha256": "f495a03a8cfc079c2df0652ebc9e7f499ad347cb59727052ae7438949900ce69"
+    },
+    {
+      "path": "godot/resources/levels/LV_SUN_S_OUT_BUNS_OUT_1_3.tres",
+      "bytes": 552,
+      "sha256": "69c6499c6b928f8fab207ef3ca708f14aa7aa4adbe5df14c78e6cc64eaf270ce"
+    },
+    {
+      "path": "godot/resources/levels/LV_SUN_S_OUT_BUNS_OUT_1_4.tres",
+      "bytes": 552,
+      "sha256": "97aed5047e9535186c65ec0cd691963e2c57ca81bde80ae4c3c1041e2753423f"
+    },
+    {
+      "path": "godot/resources/levels/LV_SUN_S_OUT_BUNS_OUT_1_5.tres",
+      "bytes": 552,
+      "sha256": "aac84c613b9cf5a6c89351ebdcd7da377a633dca20ab6197eccbb21e29b335d8"
+    },
+    {
+      "path": "godot/resources/levels/LV_SURF_N_TURF_1_1.tres",
+      "bytes": 528,
+      "sha256": "c4eec28ac04f0f3d25122130e22681388c83382606f8c694efe5af3dffe5129d"
+    },
+    {
+      "path": "godot/resources/levels/LV_SURF_N_TURF_1_2.tres",
+      "bytes": 653,
+      "sha256": "e27e1aa49b945f169f0379aa92c4e0e8fc0beec53a22f57be4dfea5358b15179"
+    },
+    {
+      "path": "godot/resources/levels/LV_SURF_N_TURF_1_3.tres",
+      "bytes": 501,
+      "sha256": "fda162e0bd2c009be32329a68d5e7f07a76b7760cb9b639c6c6433144980d2dc"
+    },
+    {
+      "path": "godot/resources/levels/LV_SURF_N_TURF_1_4.tres",
+      "bytes": 478,
+      "sha256": "128e81430fdc404aae1d3fee58a1db3fa3777c8942834025222ef1311e5173e8"
+    },
+    {
+      "path": "godot/resources/levels/LV_SURF_N_TURF_2_1.tres",
+      "bytes": 540,
+      "sha256": "2b9f19a4ae2623950c9c2b2447a188bf17d7e289327dc089afa46d7fece593e9"
+    },
+    {
+      "path": "godot/resources/levels/LV_SURF_N_TURF_2_2.tres",
+      "bytes": 514,
+      "sha256": "5bf09c83a2b252b2be0d5c10c76d6ab1875f19430d12f3246707ce5a11c572a1"
+    },
+    {
+      "path": "godot/resources/levels/LV_SURF_N_TURF_2_3.tres",
+      "bytes": 511,
+      "sha256": "9f6ef3f21410bf0ca770885a62ae53957b1fbeaa2b6b475da8f4d0269447efc0"
+    },
+    {
+      "path": "godot/resources/levels/LV_SURF_N_TURF_2_4.tres",
+      "bytes": 470,
+      "sha256": "3481cc7a42cc00a415cd65d95e0c0e7d2bfd59562fd60f38fc66e403f2ed967c"
+    },
+    {
+      "path": "godot/resources/levels/LV_SURF_N_TURF_3_1.tres",
+      "bytes": 490,
+      "sha256": "7c7ab909f3d2307de510384642ff5b7d0aed43b00fe16e9d9892b2008a612a8a"
+    },
+    {
+      "path": "godot/resources/levels/LV_SURF_N_TURF_3_2.tres",
+      "bytes": 533,
+      "sha256": "68ca3dcb0f1c00246544800fa246ce7ece13025d573f1fd738c4f6c7f57132c3"
+    },
+    {
+      "path": "godot/resources/levels/LV_SURF_N_TURF_3_3.tres",
+      "bytes": 475,
+      "sha256": "8d7213b27473168277a987cab6c3948b6c29007ac36de9c8caf523e60bc3b8dc"
+    },
+    {
+      "path": "godot/resources/levels/LV_SURF_N_TURF_3_4.tres",
+      "bytes": 561,
+      "sha256": "1e1108db9caf1e9d1181c90d7aac6cce66bf264c2845a45d30e709d9fb2d84b0"
+    },
+    {
+      "path": "godot/resources/levels/LV_SURF_N_TURF_Kevin 1.tres",
+      "bytes": 520,
+      "sha256": "821b7adc38d959c7e6a836bcc67e032b825230ea21fac5c99c86b487aa9bfa91"
+    },
+    {
+      "path": "godot/resources/levels/LV_W1_1_1.tres",
+      "bytes": 505,
+      "sha256": "b0266e69d953f22701b55c911ffb417cddee737af09c29c95afc2ea543cb0a6a"
+    },
+    {
+      "path": "godot/resources/levels/LV_W1_1_2.tres",
+      "bytes": 458,
+      "sha256": "07d5137552f0e5932c36a6ffe2b3c6050d684cc5ae4e6c3077b04a48eaeb5c9f"
+    },
+    {
+      "path": "godot/resources/levels/LV_W1_1_3.tres",
+      "bytes": 492,
+      "sha256": "31935ebe31b5725a1fe971c4c4e9903cecd8dab4d27c3f3392370266cb45351b"
+    },
+    {
+      "path": "godot/resources/levels/LV_W1_1_4.tres",
+      "bytes": 474,
+      "sha256": "27a81f3212375329afdcb1d126a088ea49212129e7474f396a484098ba49fafc"
+    },
+    {
+      "path": "godot/resources/levels/LV_W1_1_5.tres",
+      "bytes": 468,
+      "sha256": "4bbf23b546b7c7f787b66a9b579a6f2e26fd1c187e15aee55570fde3949b1620"
+    },
+    {
+      "path": "godot/resources/levels/LV_W1_1_6.tres",
+      "bytes": 639,
+      "sha256": "293d19665e37be448bd6b1be29914ed948193d69d459a3660087ec05d57b13d1"
+    },
+    {
+      "path": "godot/resources/levels/LV_W2_2_1.tres",
+      "bytes": 533,
+      "sha256": "5ad7fb102024ecb2f8c8d2716d38b198e3a22d98edc5c808cb8111e6fe796773"
+    },
+    {
+      "path": "godot/resources/levels/LV_W2_2_2.tres",
+      "bytes": 483,
+      "sha256": "ec8de93ee88eff69ac142e632e7d8d7c2ee74aaf01c6f253633c47c22c7d9e19"
+    },
+    {
+      "path": "godot/resources/levels/LV_W2_2_3.tres",
+      "bytes": 476,
+      "sha256": "2dd4d1aae45e47687ff6bbb79ccfb2f77e95efacfa6eb403a42f25629895e59c"
+    },
+    {
+      "path": "godot/resources/levels/LV_W2_2_4.tres",
+      "bytes": 512,
+      "sha256": "f0b7e32933981596febb58c663a02f73dfcffe374867bd9f21732902d1a356cc"
+    },
+    {
+      "path": "godot/resources/levels/LV_W2_2_5.tres",
+      "bytes": 484,
+      "sha256": "60d7db2e71cc05b6fca29df4a7c73225716d1bcdb8c051265a4230c85bcff81f"
+    },
+    {
+      "path": "godot/resources/levels/LV_W2_2_6.tres",
+      "bytes": 496,
+      "sha256": "d0949e1580e19edf70a0b401c53f74d46e6c7b2dc62040b1144090f5d2e60429"
+    },
+    {
+      "path": "godot/resources/levels/LV_W3_3_1.tres",
+      "bytes": 462,
+      "sha256": "e37a564b9f051d8040ea1849f0841e45b74cadc3f7b1a0d6902532026b93f13f"
+    },
+    {
+      "path": "godot/resources/levels/LV_W3_3_2.tres",
+      "bytes": 499,
+      "sha256": "6021d3c3eea591427a44902528a868a5e63407c1e1ec07b7e21765ae9bdd85df"
+    },
+    {
+      "path": "godot/resources/levels/LV_W3_3_3.tres",
+      "bytes": 476,
+      "sha256": "5d3a15424220e2bcdfafc188a238b25c049b1a7538d492bdbb9229b642ff9013"
+    },
+    {
+      "path": "godot/resources/levels/LV_W3_3_4.tres",
+      "bytes": 562,
+      "sha256": "c9cde4143903e3e825ac216dc35fa9f0f8cc16a1bcb5317003c4645f2cdc7662"
+    },
+    {
+      "path": "godot/resources/levels/LV_W3_3_5.tres",
+      "bytes": 466,
+      "sha256": "c8e848a16770e292cc657d13413cdb5429ad5f4351d470c9795ef7f2c9974e25"
+    },
+    {
+      "path": "godot/resources/levels/LV_W3_3_6.tres",
+      "bytes": 495,
+      "sha256": "78a46cca2d2a37ccda8f1c746eff2c9dca3081b7cb69d157ccf1e01c2e5a3dc0"
+    },
+    {
+      "path": "godot/resources/levels/LV_W4_4_1.tres",
+      "bytes": 505,
+      "sha256": "7132a0323871660d92cf85eb1d5354019ad7671eafbaf5e77b388f606a81deeb"
+    },
+    {
+      "path": "godot/resources/levels/LV_W4_4_2.tres",
+      "bytes": 525,
+      "sha256": "ad6c388d8557c17690e166a87d5c78661c670b140a866876342741c76494fa9b"
+    },
+    {
+      "path": "godot/resources/levels/LV_W4_4_3.tres",
+      "bytes": 482,
+      "sha256": "36d20751bc006d81765248a9ccbb5099dd79887e8444f0516222f2bf69eb03ba"
+    },
+    {
+      "path": "godot/resources/levels/LV_W4_4_4.tres",
+      "bytes": 468,
+      "sha256": "62afc88c519bcafd378ad77bb06604072e28d1833cbf63e5caf2e6413f560f6f"
+    },
+    {
+      "path": "godot/resources/levels/LV_W4_4_5.tres",
+      "bytes": 528,
+      "sha256": "72fd3f7f37d5c2cd3b926661d0b4b28996b66665bce63c46a72832781b762e1c"
+    },
+    {
+      "path": "godot/resources/levels/LV_W4_4_6.tres",
+      "bytes": 492,
+      "sha256": "aff97aa5d93673f8f45b6c44be99239feae80a6e305083cfcd43940c0f99a0f7"
+    },
+    {
+      "path": "godot/resources/levels/LV_W5_5_1.tres",
+      "bytes": 513,
+      "sha256": "91aece5c7b8585843b1bf712b46df8e201ab6cf3a6eb0e70a42ef2fef6403dea"
+    },
+    {
+      "path": "godot/resources/levels/LV_W5_5_2.tres",
+      "bytes": 544,
+      "sha256": "30d8d36c277ab0ab04664dc7f17bf384075535e61ee6090c43e06a923bf67aff"
+    },
+    {
+      "path": "godot/resources/levels/LV_W5_5_3.tres",
+      "bytes": 494,
+      "sha256": "5c03db86b1ff4c68ee1b6a10de811b07205d6871d7ec00ec8e43dc9a2025a48d"
+    },
+    {
+      "path": "godot/resources/levels/LV_W5_5_4.tres",
+      "bytes": 514,
+      "sha256": "64b6c21bc22200181a71cc56475f6a31c2d36406ca233e63e7ce8c7d0a0e1cfb"
+    },
+    {
+      "path": "godot/resources/levels/LV_W5_5_5.tres",
+      "bytes": 481,
+      "sha256": "d1a219187291cf11dc3b5d5825895d0b560c442f8fb313d415d4bd97e228580e"
+    },
+    {
+      "path": "godot/resources/levels/LV_W5_5_6.tres",
+      "bytes": 530,
+      "sha256": "c78238f0397621001f06630713b1014ccb9a167624dfc98e8ceb3c37011b8531"
+    },
+    {
+      "path": "godot/resources/levels/LV_W6_6_1.tres",
+      "bytes": 536,
+      "sha256": "165081091fa0a28c00405282c290e6f286c6b1b42007527c959917647bc654f8"
+    },
+    {
+      "path": "godot/resources/levels/LV_W6_6_2.tres",
+      "bytes": 533,
+      "sha256": "6b72aa7fa95695fd0c473db876ddfed142cd84d7eb7e5a1ec176416680fb1b46"
+    },
+    {
+      "path": "godot/resources/levels/LV_W6_6_3.tres",
+      "bytes": 511,
+      "sha256": "c954e0bb5729921f175371f4863f47f7da95b861accb6c4f2be5c01d107117b1"
+    },
+    {
+      "path": "godot/resources/levels/LV_W6_6_4.tres",
+      "bytes": 642,
+      "sha256": "739c2b482529d81827419f0936718296bf00e762134805a7a42e84b6253890ce"
+    },
+    {
+      "path": "godot/resources/levels/LV_W6_6_5.tres",
+      "bytes": 463,
+      "sha256": "8e84ad55cf67be59dc160b35261813333dbd5b105302d97336d8a889a4b73bb6"
+    },
+    {
+      "path": "godot/resources/levels/LV_W6_6_6.tres",
+      "bytes": 1069,
+      "sha256": "391dedacd8c3b4628883e69bfcb6a225133d88f3ffbd868ac781fd748ed9ed1c"
+    },
+    {
+      "path": "godot/resources/levels/LV_WINTER_WONDERLAND_1_1.tres",
+      "bytes": 673,
+      "sha256": "a13dff3994bda33ee61b499417bbbee313d0af5c91bad2331f4f6da5669b83c4"
+    },
+    {
+      "path": "godot/resources/levels/LV_WINTER_WONDERLAND_1_2.tres",
+      "bytes": 602,
+      "sha256": "459382acb06109914cd789f123d7f15fd4b0ce27db131b53c6b54d74a5c5968e"
+    },
+    {
+      "path": "godot/resources/levels/LV_WINTER_WONDERLAND_1_3.tres",
+      "bytes": 602,
+      "sha256": "95172a224c8e9e475f1ecb90d155fc0f1b4ed2aec539b8149f8e24503edae49d"
+    },
+    {
+      "path": "godot/resources/levels/LV_WINTER_WONDERLAND_1_4.tres",
+      "bytes": 602,
+      "sha256": "cf07ca11c6c08c1fe94d6e9327847309eb5a2c9256739dbff3db92e985192ce8"
+    },
+    {
+      "path": "godot/resources/levels/LV_WINTER_WONDERLAND_1_5.tres",
+      "bytes": 602,
+      "sha256": "af294ea186b3e3e972b8097b779452146ce34bde3e6905ab2ad6728bb93da57d"
+    },
+    {
+      "path": "godot/resources/processes/P_BAKE.tres",
+      "bytes": 394,
+      "sha256": "6e3ced45b37991bd93a12c45f74d6749f52bb35da21bf5332ab719a7fd4a23b1"
+    },
+    {
+      "path": "godot/resources/processes/P_BBQ.tres",
+      "bytes": 343,
+      "sha256": "0fcea9efd2698bf83a4417a90e963048297b092a0b7b4b0ba54bc87e2021c882"
+    },
+    {
+      "path": "godot/resources/processes/P_BOIL.tres",
+      "bytes": 392,
+      "sha256": "53fd4fb4c7ad6fe54acd22399ab54932fb524b79e5d7160bd7cd6befffc02738"
+    },
+    {
+      "path": "godot/resources/processes/P_CAMPFIRE.tres",
+      "bytes": 347,
+      "sha256": "243085c1acdeab18e885aaebcbdae1f649b46459cef7a499930410cb5da2566b"
+    },
+    {
+      "path": "godot/resources/processes/P_CHOP.tres",
+      "bytes": 415,
+      "sha256": "f412c0522339032c57f6cc57e6fe8ab785c3df3a699e5ca043e7169984fc8b19"
+    },
+    {
+      "path": "godot/resources/processes/P_DEEP_FRY.tres",
+      "bytes": 385,
+      "sha256": "37fc1b5cfaa458fe5c282c9b35970e5e89cf019bc28c8d1cb45ac28d95cc774f"
+    },
+    {
+      "path": "godot/resources/processes/P_FIRE_ROAST.tres",
+      "bytes": 354,
+      "sha256": "4b6cce0629e11e963dc9645610747f00cfdaf31055704fd7820f0a607a1b8a3a"
+    },
+    {
+      "path": "godot/resources/processes/P_FRY.tres",
+      "bytes": 390,
+      "sha256": "2c109a9ca16471cc3fd3b958e2e961e12a53f10891b84595fe645c76942eeaae"
+    },
+    {
+      "path": "godot/resources/processes/P_MIX.tres",
+      "bytes": 394,
+      "sha256": "2551a42fc267a1491800657e70c604cf40a188860c04ceec639553de29df4554"
+    },
+    {
+      "path": "godot/resources/processes/P_PLATE.tres",
+      "bytes": 363,
+      "sha256": "36dfe9ee8942ea2b9eacabdf4a1624650829d0f2b1be9f5c2afdd6dae474080e"
+    },
+    {
+      "path": "godot/resources/processes/P_POUR.tres",
+      "bytes": 371,
+      "sha256": "8c457724e32c73b2b956864c7dffef3b74608b5c8908cc99e82c92db0d607966"
+    },
+    {
+      "path": "godot/resources/processes/P_STEAM.tres",
+      "bytes": 328,
+      "sha256": "4097cb573d46eea63f4a06aded8ca7f2ec7c63f65c84529736a2ffc9f57db5eb"
+    },
+    {
+      "path": "godot/resources/recipes/R_BREAKFAST.tres",
+      "bytes": 3736,
+      "sha256": "ed4288d1adcfec3aefff151be4d1b5959140f7d0dd4dff95c7428c36160b8883"
+    },
+    {
+      "path": "godot/resources/recipes/R_BURGER.tres",
+      "bytes": 3676,
+      "sha256": "abac8fa8791adf303006ab8a15fc6b63304608b32acc6c0bd51231451944a528"
+    },
+    {
+      "path": "godot/resources/recipes/R_BURRITO.tres",
+      "bytes": 2542,
+      "sha256": "69cb76de56e9818499d2b38c2043f8486096bb3b37fe24c9887df82140158fc1"
+    },
+    {
+      "path": "godot/resources/recipes/R_CAKE.tres",
+      "bytes": 3076,
+      "sha256": "89519771b6bcbb0214c1110cf3a8bc00303fbe3e8c00c85d0bda5355e6e0afc3"
+    },
+    {
+      "path": "godot/resources/recipes/R_CAKE_2.tres",
+      "bytes": 2368,
+      "sha256": "f5af93d079976b800a1b24d042e5b0760ed447e1ddbdb57169975cbc5e91f8cf"
+    },
+    {
+      "path": "godot/resources/recipes/R_COMBO.tres",
+      "bytes": 9776,
+      "sha256": "97d439b3deab8908c2c044164a31b8e43c29d3158e5df263fdc8988d8c612808"
+    },
+    {
+      "path": "godot/resources/recipes/R_CURRY.tres",
+      "bytes": 1154,
+      "sha256": "b2d75d615ec742ba177ba9e03f5a01614c17707b3baee4f18bf7f5a0aebae62b"
+    },
+    {
+      "path": "godot/resources/recipes/R_DESSERT.tres",
+      "bytes": 1982,
+      "sha256": "5c47213cdf861e4ed5e0d1a53f050e88618aa15a0b53206f809c31bac2b811c6"
+    },
+    {
+      "path": "godot/resources/recipes/R_DONUT.tres",
+      "bytes": 2462,
+      "sha256": "986f3170605d0b9b7c5405d82bed0fdba5fb34e1a180d0a0a4a5ac5f971f20da"
+    },
+    {
+      "path": "godot/resources/recipes/R_FLOAT.tres",
+      "bytes": 3198,
+      "sha256": "a9dbd0d1eef8c222d05b18e6ad0f4162f4dd23c690f041d3997ec59e8f0b29f8"
+    },
+    {
+      "path": "godot/resources/recipes/R_FRIED.tres",
+      "bytes": 3554,
+      "sha256": "6d32b1c6dfc23d7a83904a342b460aaff2494c7711fa0c23790cd3725af160cf"
+    },
+    {
+      "path": "godot/resources/recipes/R_FRUIT.tres",
+      "bytes": 2813,
+      "sha256": "591a36de16133ce9751e51d12f0b61eaf2c4e9773651fea8ae4172070aac8ffb"
+    },
+    {
+      "path": "godot/resources/recipes/R_HOTDOG.tres",
+      "bytes": 4990,
+      "sha256": "63f2bd82cc4e02c2aeddfd1427d4e48404b1079a48b9dbeca5b52f1ef48e2850"
+    },
+    {
+      "path": "godot/resources/recipes/R_HOTDRINK.tres",
+      "bytes": 3071,
+      "sha256": "2e7f794df7d5aec53ab807e114c384f1066fa731c75f8916e4cbd163674c092a"
+    },
+    {
+      "path": "godot/resources/recipes/R_HOTDRINK_2.tres",
+      "bytes": 1275,
+      "sha256": "d4fbbc3a35c8593c5ab418a63d094788e47168ea7fb1636d7873891aa327ad82"
+    },
+    {
+      "path": "godot/resources/recipes/R_HOTPOT.tres",
+      "bytes": 2927,
+      "sha256": "677ca1a5cdc855927fef94361fdcf4b222e3660cd561a0dae864e31928c67432"
+    },
+    {
+      "path": "godot/resources/recipes/R_KEBAB.tres",
+      "bytes": 3716,
+      "sha256": "4118a4553d0f4c7d0751acc1a4c75552076e3f24261d44618e718c6f12665c6d"
+    },
+    {
+      "path": "godot/resources/recipes/R_MILKSHAKE.tres",
+      "bytes": 3395,
+      "sha256": "cb68415d4f1c3995e88d7bad2eb6d176c823ab55f0c5befbdf02a20016675cf7"
+    },
+    {
+      "path": "godot/resources/recipes/R_PANCAKE.tres",
+      "bytes": 3518,
+      "sha256": "df0a7cf9ea666988199a4e0bc416cc043109ac8f02edea622ef81343b1e6dd65"
+    },
+    {
+      "path": "godot/resources/recipes/R_PASTA.tres",
+      "bytes": 2883,
+      "sha256": "8b5746b46acea20b69e7d7a31642beaca881263904e644edc0f0d63d62d61fc3"
+    },
+    {
+      "path": "godot/resources/recipes/R_PIE.tres",
+      "bytes": 2967,
+      "sha256": "4d6795788155a116ec743533f053342d913bebaa48941a527929cd2eea551587"
+    },
+    {
+      "path": "godot/resources/recipes/R_PIZZA.tres",
+      "bytes": 3673,
+      "sha256": "b7e5993030d70c6d216082ff892985443604af72c2cff64edd764077afd7e564"
+    },
+    {
+      "path": "godot/resources/recipes/R_ROAST.tres",
+      "bytes": 3306,
+      "sha256": "1e7e6e3c7dfcf5e216a892d910cade8b282b4b23b67deeed23e1a8916771a79f"
+    },
+    {
+      "path": "godot/resources/recipes/R_ROAST_2.tres",
+      "bytes": 2778,
+      "sha256": "7154f91506173d9ff6dbd336cddb96627b54a72b85830d1039ad8c2e07ac0dd1"
+    },
+    {
+      "path": "godot/resources/recipes/R_SALAD.tres",
+      "bytes": 5824,
+      "sha256": "63b7e48802f46ecb12d51447b3bd41e6b043c662ea62cc881e04b6cfdfc53df9"
+    },
+    {
+      "path": "godot/resources/recipes/R_SALAD_2.tres",
+      "bytes": 3384,
+      "sha256": "6be5e46e5c2dc55e3ef9b77e2422b2181dede14d35933c2c43b362c32ac48187"
+    },
+    {
+      "path": "godot/resources/recipes/R_SMORE.tres",
+      "bytes": 3751,
+      "sha256": "4f22deb9ec2ed2cde963fffe7f82bad5a9708f120c6c071b42d7b447aa753fe6"
+    },
+    {
+      "path": "godot/resources/recipes/R_SOUP.tres",
+      "bytes": 2654,
+      "sha256": "eacb6344742553bd092ad0dac0c42aee2173e53900097fb44f5ac5ffed9f7837"
+    },
+    {
+      "path": "godot/resources/recipes/R_STEAM.tres",
+      "bytes": 2930,
+      "sha256": "dc2f8168dbfed48e969488fb91e3b9d8f3a15581a919e2de6af0d7f4d26bfebb"
+    },
+    {
+      "path": "godot/resources/recipes/R_STEW.tres",
+      "bytes": 2874,
+      "sha256": "826066cc50506a4632da31c0517d5e201f46b1172ad10a7c18dbba6383ce63ec"
+    },
+    {
+      "path": "godot/resources/recipes/R_SUSHI.tres",
+      "bytes": 1630,
+      "sha256": "72d647ae009b347df7966882190a197f33e78a8b8c429a99207b293ee8c9c789"
+    },
+    {
+      "path": "godot/resources/recipes/R_SUSHI_2.tres",
+      "bytes": 3013,
+      "sha256": "0cf99c51d9847c59286a18eb0dce703f85c38a568dfa9a24d694fa7039a01a71"
+    },
+    {
+      "path": "godot/resources/themes/S_BIG_TOP_FAIRGROUND.tres",
+      "bytes": 507,
+      "sha256": "d3d3b8834cc45ab16da0c4b113c2646c8beed866bc4e8a4fb8d38996e981e1ab"
+    },
+    {
+      "path": "godot/resources/themes/S_BLIZZARD_BATTLEMENTS_KEEP.tres",
+      "bytes": 492,
+      "sha256": "61b15b903fc37cd7a3235e3621a3c497db928d8c25402191e74ecf1d6e9055df"
+    },
+    {
+      "path": "godot/resources/themes/S_CAMPSITE_TREEHOUSE.tres",
+      "bytes": 482,
+      "sha256": "2d15146d58d387e93f06219584d537b4af56d029f32ca9fadb87488f7ef4e526"
+    },
+    {
+      "path": "godot/resources/themes/S_CITY_STREET_FOOD.tres",
+      "bytes": 506,
+      "sha256": "485ec827ed9d7e27a710aa36ef87fb9640c5a0ef67dc53f6f0c2b22969a47faf"
+    },
+    {
+      "path": "godot/resources/themes/S_COURTYARD_THE_KEEP.tres",
+      "bytes": 490,
+      "sha256": "9851b1d88aca301d019d4b3729f8f5039e602eb0c99c864eaa366af0f701d03e"
+    },
+    {
+      "path": "godot/resources/themes/S_FAIRGROUND.tres",
+      "bytes": 489,
+      "sha256": "20cf1242370292b721613957705a22045a4f9c69e460972aa8575dc99b1898e5"
+    },
+    {
+      "path": "godot/resources/themes/S_FOREST_FLOOR_TREEHOUSE.tres",
+      "bytes": 491,
+      "sha256": "c738e34b6b19f0cd8b24a81e663cea189133c9c9bb1201cd0a7e1eea69a9b81b"
+    },
+    {
+      "path": "godot/resources/themes/S_GOURMET_GALAXY.tres",
+      "bytes": 479,
+      "sha256": "130f4341c7fbeb7909377ac1ffa69f78bfa6abd8da9a3cff3b776a3a6d3624ac"
+    },
+    {
+      "path": "godot/resources/themes/S_KEVIN_S_CHRISTMAS_CRACKER.tres",
+      "bytes": 509,
+      "sha256": "349b93c0d595e7e7cfee9452955a22a6d39b84c482bf4851ecc51139f2d592fb"
+    },
+    {
+      "path": "godot/resources/themes/S_MOON_HARVEST.tres",
+      "bytes": 468,
+      "sha256": "852df7136af2550f89d8e140c62b30eb2c9f33446826ac612b8d18b3c392ea73"
+    },
+    {
+      "path": "godot/resources/themes/S_OC1_CIRCUS.tres",
+      "bytes": 492,
+      "sha256": "5d074e51427fa2316fcb187ad83a4cc84ac46e29f9b8efd103e830a8ca495663"
+    },
+    {
+      "path": "godot/resources/themes/S_OC1_HAUNTED_HOUSE.tres",
+      "bytes": 487,
+      "sha256": "01aae20f77391e9850f2bd65fb0c2b1bc5889773e8e58e5bba1a44697bc07322"
+    },
+    {
+      "path": "godot/resources/themes/S_OC1_PIRATE_SHIP.tres",
+      "bytes": 476,
+      "sha256": "9b6e4ac1de0d97e14caed7f5c41db357bd3a5f15dc5eb4c0ed4db63fe8777dc0"
+    },
+    {
+      "path": "godot/resources/themes/S_OC1_SNOWY_KITCHEN.tres",
+      "bytes": 474,
+      "sha256": "5cda6542d69af4bbed79f8b7bc569a6ca927b7655c2b9abd34ea2dcda1e613ff"
+    },
+    {
+      "path": "godot/resources/themes/S_OC1_SPACE_KITCHEN.tres",
+      "bytes": 485,
+      "sha256": "4a236ba50d5d68586f474fb3f53500b1eaa55fd5b29a42b1e53f45e912f74c9c"
+    },
+    {
+      "path": "godot/resources/themes/S_OC1_STREET_FOOD.tres",
+      "bytes": 507,
+      "sha256": "f264cfa2d362ba3eb3fb60908ca41673f2ad694a83ff7bc250769a9bf645a4b6"
+    },
+    {
+      "path": "godot/resources/themes/S_RAPIDS_MINES.tres",
+      "bytes": 483,
+      "sha256": "46a3a66fe7a2c7c7b4f5ec4cbd4faa5d863c48ca8a3f331713af6f33d2c86232"
+    },
+    {
+      "path": "godot/resources/themes/S_SPRING_FESTIVAL.tres",
+      "bytes": 475,
+      "sha256": "ded881a12855c6ee07e0229d5bfb68f3bf569c9b4ff9593df2f8a37af86c2273"
+    },
+    {
+      "path": "godot/resources/themes/S_SUN_S_OUT.tres",
+      "bytes": 453,
+      "sha256": "a6a5b9715232f4947fbb5eaf6a1f0394c197f5c051c8bf4b2499cfbba1528010"
+    },
+    {
+      "path": "godot/resources/themes/S_THE_BEACH_RESORT.tres",
+      "bytes": 462,
+      "sha256": "5897139d4fc1283f9f801d0b67703644f0005b6480b1bd15a5e664332fe27580"
+    },
+    {
+      "path": "godot/resources/themes/S_WINTER_WONDERLAND.tres",
+      "bytes": 473,
+      "sha256": "d020b777e232cf355873e819710973d8c1eb6171d8370371fd3225da38d3d2a2"
+    },
+    {
+      "path": "godot/scenes/first_kitchen.tscn",
+      "bytes": 186,
+      "sha256": "9cde8342c33807f2ed414bda68aea85ad931a22dba7fb47fa43d26bea844282e"
+    },
+    {
+      "path": "godot/scenes/level_kit.tscn",
+      "bytes": 178,
+      "sha256": "696030e356469472db6849d721e147901df853fe5465d9d214e43959929c7b78"
+    },
+    {
+      "path": "godot/scripts/first_kitchen.gd",
+      "bytes": 25176,
+      "sha256": "82635c370b71d5e27564aebdd130d6721d4214baa73e56250cfbb03d350f4855"
+    },
+    {
+      "path": "godot/scripts/first_kitchen.gd.uid",
+      "bytes": 20,
+      "sha256": "9d035f4d2a768af44c262d6beb724408043f6dbfd11495a8898db66987ce071f"
+    },
+    {
+      "path": "godot/scripts/kitchen_builder.gd",
+      "bytes": 8085,
+      "sha256": "79c1631b0c6b3ca8dd90981b66859004175118be83782ada6647029de51f8986"
+    },
+    {
+      "path": "godot/scripts/kitchen_builder.gd.uid",
+      "bytes": 20,
+      "sha256": "f80fb8bf781b069630f96801adc2ae8e47cb17892c07069d336be8a28bf89f69"
+    },
+    {
+      "path": "godot/scripts/level_kit.gd",
+      "bytes": 7963,
+      "sha256": "2955415d3fb84a57a261718b8065622d39dd9cd208e1c852dbdac94173f1839d"
+    },
+    {
+      "path": "godot/scripts/level_kit.gd.uid",
+      "bytes": 19,
+      "sha256": "80e9143ca20e307b4481e4651244b17490c4c529d3afbaac482bbc0f7c1d01cd"
+    },
+    {
+      "path": "godot/scripts/plate_stack.gd",
+      "bytes": 3170,
+      "sha256": "3e32fbee606bae54fbea0cf406d37e6ac98bdcb94ce2a6548199083810082e9b"
+    },
+    {
+      "path": "godot/scripts/plate_stack.gd.uid",
+      "bytes": 20,
+      "sha256": "0fa8b8fa373d5ba0aab188c22c1860d52b9b4fea03a86b0ecda28ddf7ac68c0c"
+    },
+    {
+      "path": "godot/scripts/res/kit_cookware.gd",
+      "bytes": 1351,
+      "sha256": "f0a0b2a6520f7928d45091318c62a290761ecedb45f2352875310b3b0b8ed4d7"
+    },
+    {
+      "path": "godot/scripts/res/kit_cookware.gd.uid",
+      "bytes": 20,
+      "sha256": "39a3472dce77456d35044c9c8019ea02134b55b799f75fc2746335ff27c1a8af"
+    },
+    {
+      "path": "godot/scripts/res/kit_dish.gd",
+      "bytes": 32336,
+      "sha256": "b54716c5e64f7ba6454b68006adb65fcf9782e78fe999471286b09c635566164"
+    },
+    {
+      "path": "godot/scripts/res/kit_dish.gd.uid",
+      "bytes": 20,
+      "sha256": "1d9229b3f98f1070d97b0d094ad4cad01ce9cdb28e675d9c6ca201933a72f176"
+    },
+    {
+      "path": "godot/scripts/res/kit_ingredient.gd",
+      "bytes": 1444,
+      "sha256": "362394afa6ab396a2ee537d2c91e2658e59ba791c8b11734970478bc7c86596e"
+    },
+    {
+      "path": "godot/scripts/res/kit_ingredient.gd.uid",
+      "bytes": 20,
+      "sha256": "17c8d60335b3d40c5915f66b1e69bf61215f94de7a63b18407ed4190b1fa5e0b"
+    },
+    {
+      "path": "godot/scripts/res/kit_level.gd",
+      "bytes": 1274,
+      "sha256": "e6eb6e5c5f62ec5699f4d09845dcecba48b2d94643ad939cfc018eea93f8a94a"
+    },
+    {
+      "path": "godot/scripts/res/kit_level.gd.uid",
+      "bytes": 20,
+      "sha256": "bc462c3d16abe3774018b8d47fc49f45f66764681d21cc3cdedbdd7894fccbed"
+    },
+    {
+      "path": "godot/scripts/res/kit_models.gd",
+      "bytes": 2870,
+      "sha256": "ddd23052ec888179f57494519347235e8131f3a791949a07a317c10d21106318"
+    },
+    {
+      "path": "godot/scripts/res/kit_models.gd.uid",
+      "bytes": 20,
+      "sha256": "8f6ef99050e235102503fc6dd20f9ad4735b2dc1d345712dc7c34a9718143294"
+    },
+    {
+      "path": "godot/scripts/res/kit_process.gd",
+      "bytes": 670,
+      "sha256": "ae06026548a8ade12f9873023242a36b3d5a6e09fcbe98fbb40d8ab1f3c45d7c"
+    },
+    {
+      "path": "godot/scripts/res/kit_process.gd.uid",
+      "bytes": 20,
+      "sha256": "2c376f97a88ed057f52a04af29cd074f49320c9969753cb55450e1179e6e1f07"
+    },
+    {
+      "path": "godot/scripts/res/kit_recipe.gd",
+      "bytes": 2556,
+      "sha256": "31c2b9a67217878313512a9d2e6f746489a5bf7a84fcd1b438db94d36bfd1ead"
+    },
+    {
+      "path": "godot/scripts/res/kit_recipe.gd.uid",
+      "bytes": 20,
+      "sha256": "915f8547045a62c364ad8e73c9ded583ec11a8cf35a5f30c99e4bd84e5096c95"
+    },
+    {
+      "path": "godot/scripts/res/kit_recipe_variant.gd",
+      "bytes": 1439,
+      "sha256": "5c03a94f4e3936cef62b33b67debc2b5befa95fec38c3e80f5acb45059f12bd0"
+    },
+    {
+      "path": "godot/scripts/res/kit_recipe_variant.gd.uid",
+      "bytes": 20,
+      "sha256": "77000c1fc01c6e4bc06ee4e4834a9ca412a4b5bc43720c0a06f1a419398e0b4c"
+    },
+    {
+      "path": "godot/scripts/res/kit_theme.gd",
+      "bytes": 1252,
+      "sha256": "898b4b492e6225e4df4f7b4f24f07d6d2d571e0f26bdeee56fc663753e44cd3f"
+    },
+    {
+      "path": "godot/scripts/res/kit_theme.gd.uid",
+      "bytes": 20,
+      "sha256": "5e100a19f079fb6536f034ac839705d09734a08692f149a0e27d895142c84b59"
+    },
+    {
+      "path": "src/gen_res.py",
+      "bytes": 39879,
+      "sha256": "1ee925d5fb665663d719c6617f5be12729e854449654dfb3057bc662225aa86c"
+    }
+  ]
+}

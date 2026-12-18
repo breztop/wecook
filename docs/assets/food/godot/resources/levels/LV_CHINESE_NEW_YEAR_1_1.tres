@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="KitLevel" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_level.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "LV_CHINESE_NEW_YEAR_1_1"
+code = "1-1"
+world = "Chinese New Year"
+kind = "dlc"
+dlc = "Chinese New Year"
+theme_id = "S_SPRING_FESTIVAL"
+theme_match = "exact"
+dishes = PackedStringArray("D_FRUIT_FRUIT_PLATTER", "D_HOTPOT_MIXED_HOT_POT", "D_STEAM_BEEF_DUMPLINGS")
+new_text = "Hot Pot、Fruit Platter"
+new_count = 0
+precision = "菜类级"
+note = "节庆菜类首发：火锅、水果拼盘；含蒸饺"

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="KitIngredient" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_ingredient.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "F_SHEET_GRAHAM_CRACKER"
+cn = "全麦饼干"
+en = "Graham Cracker"
+sub = "面包谷物"
+family = "SHEET"
+cookable = false
+heavy = false
+states = {
+"RAW": "F_SHEET_GRAHAM_CRACKER_RAW",
+"CUT": "F_SHEET_GRAHAM_CRACKER_CUT",
+"COOK": "F_SHEET_GRAHAM_CRACKER_COOK",
+"BURN": "F_SHEET_GRAHAM_CRACKER_BURN"
+}

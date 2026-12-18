@@ -1,0 +1,169 @@
+[gd_resource type="Resource" script_class="KitRecipe" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_recipe.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/res/kit_recipe_variant.gd" id="2_variant"]
+
+[sub_resource type="Resource" id="Variant_1"]
+script = ExtResource("2_variant")
+no = 1
+cn = "生菜沙拉"
+en = "Lettuce Salad"
+dish_id = "D_SALAD_LETTUCE_SALAD"
+ingredient_ids = PackedStringArray("F_LEAF_LETTUCE")
+ingredient_cn = PackedStringArray("生菜")
+composition = "生菜（切）"
+container_id = "K_PLATE"
+tools = "砧板、盘子"
+param_only = false
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_2"]
+script = ExtResource("2_variant")
+no = 2
+cn = "生菜番茄沙拉"
+en = "Lettuce and Tomato Salad"
+dish_id = "D_SALAD_LETTUCE_TOMATO_SALAD"
+ingredient_ids = PackedStringArray("F_LEAF_LETTUCE", "F_BULB_TOMATO")
+ingredient_cn = PackedStringArray("生菜", "番茄")
+composition = "生菜（切）+ 番茄（切）"
+container_id = "K_PLATE"
+tools = "砧板、盘子"
+param_only = false
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_3"]
+script = ExtResource("2_variant")
+no = 3
+cn = "生菜番茄黄瓜沙拉"
+en = "Lettuce, Tomato and Cucumber Salad"
+dish_id = "D_SALAD_LETTUCE_TOMATO_CUCUMBER_SALAD"
+ingredient_ids = PackedStringArray("F_LEAF_LETTUCE", "F_SWEEP_CUCUMBER", "F_BULB_TOMATO")
+ingredient_cn = PackedStringArray("生菜", "黄瓜", "番茄")
+composition = "生菜 + 番茄 + 黄瓜（均切）"
+container_id = "K_PLATE"
+tools = "砧板、盘子"
+param_only = false
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_4"]
+script = ExtResource("2_variant")
+no = 4
+cn = "生菜玉米洋葱沙拉"
+en = "Lettuce, Corn and Onion Salad"
+dish_id = "D_SALAD_LETTUCE_CORN_ONION_SALAD"
+ingredient_ids = PackedStringArray("F_LEAF_LETTUCE", "F_COMPOUND_CORN", "F_BULB_ONION")
+ingredient_cn = PackedStringArray("生菜", "玉米", "洋葱")
+composition = "生菜 + 玉米 + 洋葱（均切）"
+container_id = "K_PLATE"
+tools = "砧板、盘子"
+param_only = false
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_5"]
+script = ExtResource("2_variant")
+no = 5
+cn = "生菜黄瓜洋葱沙拉"
+en = "Lettuce, Cucumber and Onion Salad"
+dish_id = "D_SALAD_LETTUCE_CUCUMBER_ONION_SALAD"
+ingredient_ids = PackedStringArray("F_LEAF_LETTUCE", "F_SWEEP_CUCUMBER", "F_BULB_ONION")
+ingredient_cn = PackedStringArray("生菜", "黄瓜", "洋葱")
+composition = "生菜 + 黄瓜 + 洋葱（均切）"
+container_id = "K_PLATE"
+tools = "砧板、盘子"
+param_only = false
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_6"]
+script = ExtResource("2_variant")
+no = 6
+cn = "生菜番茄洋葱沙拉"
+en = "Lettuce, Tomato and Onion Salad"
+dish_id = "D_SALAD_LETTUCE_TOMATO_ONION_SALAD"
+ingredient_ids = PackedStringArray("F_LEAF_LETTUCE", "F_BULB_TOMATO", "F_BULB_ONION")
+ingredient_cn = PackedStringArray("生菜", "番茄", "洋葱")
+composition = "生菜 + 番茄 + 洋葱（均切）"
+container_id = "K_PLATE"
+tools = "砧板、盘子"
+param_only = false
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_7"]
+script = ExtResource("2_variant")
+no = 7
+cn = "番茄玉米洋葱沙拉"
+en = "Tomato, Corn and Onion Salad"
+dish_id = "D_SALAD_TOMATO_CORN_ONION_SALAD"
+ingredient_ids = PackedStringArray("F_COMPOUND_CORN", "F_BULB_TOMATO", "F_BULB_ONION")
+ingredient_cn = PackedStringArray("玉米", "番茄", "洋葱")
+composition = "番茄 + 玉米 + 洋葱（均切）"
+container_id = "K_PLATE"
+tools = "砧板、盘子"
+param_only = false
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_8"]
+script = ExtResource("2_variant")
+no = 8
+cn = "番茄黄瓜洋葱沙拉"
+en = "Tomato, Cucumber and Onion Salad"
+dish_id = "D_SALAD_TOMATO_CUCUMBER_ONION_SALAD"
+ingredient_ids = PackedStringArray("F_SWEEP_CUCUMBER", "F_BULB_TOMATO", "F_BULB_ONION")
+ingredient_cn = PackedStringArray("黄瓜", "番茄", "洋葱")
+composition = "番茄 + 黄瓜 + 洋葱（均切）"
+container_id = "K_PLATE"
+tools = "砧板、盘子"
+param_only = false
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_9"]
+script = ExtResource("2_variant")
+no = 9
+cn = "生菜番茄黄瓜洋葱沙拉"
+en = "Lettuce, Tomato, Cucumber and Onion Salad"
+dish_id = "D_SALAD_LETTUCE_TOMATO_CUCUMBER_ONION_SALAD"
+ingredient_ids = PackedStringArray("F_LEAF_LETTUCE", "F_SWEEP_CUCUMBER", "F_BULB_TOMATO", "F_BULB_ONION")
+ingredient_cn = PackedStringArray("生菜", "黄瓜", "番茄", "洋葱")
+composition = "生菜 + 番茄 + 黄瓜 + 洋葱（均切）"
+container_id = "K_PLATE"
+tools = "砧板、盘子"
+param_only = false
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[resource]
+script = ExtResource("1_script")
+id = "R_SALAD"
+no = 1
+group = "沙拉"
+en = "Salad"
+src = "OC2本体"
+pri = "P0 核心"
+confidence = "高"
+first = "教程 / 1-6"
+must = "生菜 Lettuce"
+optional = "番茄 Tomato、黄瓜 Cucumber、玉米 Corn、洋葱 Onion"
+steps = "切 → 装盘"
+process_ids = PackedStringArray("CHOP", "PLATE")
+extra_steps = PackedStringArray()
+tool_ids = PackedStringArray("K_CUTTING_BOARD", "K_PLATE")
+container_cn = "盘子"
+container_id = "K_PLATE"
+note = "OC1 教学关卡已出现，OC2 正式关卡 1-6 首发"
+variants = [SubResource("Variant_1"), SubResource("Variant_2"), SubResource("Variant_3"), SubResource("Variant_4"), SubResource("Variant_5"), SubResource("Variant_6"), SubResource("Variant_7"), SubResource("Variant_8"), SubResource("Variant_9")]

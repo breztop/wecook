@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="KitIngredient" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_ingredient.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "F_GRAIN_BEANS"
+cn = "豆子"
+en = "Beans"
+sub = "块茎豆类"
+family = "GRAIN"
+cookable = false
+heavy = false
+states = {
+"RAW": "F_GRAIN_BEANS_RAW",
+"CUT": "F_GRAIN_BEANS_CUT",
+"COOK": "F_GRAIN_BEANS_COOK",
+"BURN": "F_GRAIN_BEANS_BURN"
+}

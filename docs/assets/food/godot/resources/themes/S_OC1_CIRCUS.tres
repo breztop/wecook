@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="KitTheme" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_theme.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "S_OC1_CIRCUS"
+cn = "OC1马戏团"
+en = "OC1 Circus"
+world = "OC1 马戏团"
+cells = Vector2(5.19, 5.12)
+scene_height = 2.1
+floor_z = 0.0
+materials = PackedStringArray("M_Food_Cream", "M_Food_White", "M_Kit_Metal", "M_Kit_Wood", "M_Scn_Fabric_Blue", "M_Scn_Fabric_Red", "M_Scn_Glow")

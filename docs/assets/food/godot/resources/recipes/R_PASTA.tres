@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="KitRecipe" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_recipe.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/res/kit_recipe_variant.gd" id="2_variant"]
+
+[sub_resource type="Resource" id="Variant_19"]
+script = ExtResource("2_variant")
+no = 19
+cn = "番茄意面"
+en = "Tomato Pasta"
+dish_id = "D_PASTA_TOMATO_PASTA"
+ingredient_ids = PackedStringArray("F_BULB_TOMATO", "F_DOUGH_PASTA")
+ingredient_cn = PackedStringArray("番茄", "意面")
+composition = "意面（煮）+ 番茄（切、煎）"
+container_id = "K_PLATE"
+tools = "汤锅、砧板、平底锅"
+param_only = false
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_20"]
+script = ExtResource("2_variant")
+no = 20
+cn = "牛肉意面"
+en = "Beef Pasta"
+dish_id = "D_PASTA_BEEF_PASTA"
+ingredient_ids = PackedStringArray("F_CHUNK_BEEF", "F_DOUGH_PASTA")
+ingredient_cn = PackedStringArray("牛肉", "意面")
+composition = "意面（煮）+ 牛肉（切、煎）"
+container_id = "K_PLATE"
+tools = "汤锅、砧板、平底锅"
+param_only = false
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_21"]
+script = ExtResource("2_variant")
+no = 21
+cn = "蘑菇意面"
+en = "Mushroom Pasta"
+dish_id = "D_PASTA_MUSHROOM_PASTA"
+ingredient_ids = PackedStringArray("F_COMPOUND_MUSHROOM", "F_DOUGH_PASTA")
+ingredient_cn = PackedStringArray("蘑菇", "意面")
+composition = "意面（煮）+ 蘑菇（切、煎）"
+container_id = "K_PLATE"
+tools = "汤锅、砧板、平底锅"
+param_only = false
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_22"]
+script = ExtResource("2_variant")
+no = 22
+cn = "鱼肉虾肉意面"
+en = "Fish and Prawn Pasta"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_DOUGH_PASTA", "F_SWEEP_FISH", "F_SWEEP_SHRIMP")
+ingredient_cn = PackedStringArray("意面", "鱼", "虾")
+composition = "意面（煮）+ 鱼肉 + 虾肉（切、煎）"
+container_id = "K_PLATE"
+tools = "汤锅、砧板、平底锅"
+param_only = true
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[resource]
+script = ExtResource("1_script")
+id = "R_PASTA"
+no = 5
+group = "意面"
+en = "Pasta"
+src = "OC2本体"
+pri = "P0 核心"
+confidence = "高"
+first = "1-5"
+must = "意面 Pasta"
+optional = "番茄、牛肉、蘑菇、鱼+虾"
+steps = "煮面 → 切配料 → 煎 → 装盘"
+process_ids = PackedStringArray("BOIL", "CHOP", "FRY", "PLATE")
+extra_steps = PackedStringArray()
+tool_ids = PackedStringArray("K_POT", "K_CUTTING_BOARD", "K_PAN")
+container_cn = "盘子"
+container_id = "K_PLATE"
+note = "拿着盘子接面和配料效率最高"
+variants = [SubResource("Variant_19"), SubResource("Variant_20"), SubResource("Variant_21"), SubResource("Variant_22")]

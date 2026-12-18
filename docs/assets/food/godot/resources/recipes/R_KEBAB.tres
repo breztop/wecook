@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="KitRecipe" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_recipe.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/res/kit_recipe_variant.gd" id="2_variant"]
+
+[sub_resource type="Resource" id="Variant_46"]
+script = ExtResource("2_variant")
+no = 46
+cn = "菠萝蘑菇番茄串"
+en = "Pineapple, Mushroom and Tomato Kebab"
+dish_id = "D_KEBAB_PINEAPPLE_MUSHROOM_TOMATO_KEBAB"
+ingredient_ids = PackedStringArray("F_BULB_TOMATO", "F_COMPOUND_MUSHROOM", "F_COMPOUND_PINEAPPLE")
+ingredient_cn = PackedStringArray("番茄", "蘑菇", "菠萝")
+composition = "菠萝 + 蘑菇 + 番茄（切、串、烤）"
+container_id = "K_PLATE"
+tools = "砧板、烤架、鼓风机"
+param_only = false
+needs_new_model = false
+src = "Surf 'n' Turf"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_47"]
+script = ExtResource("2_variant")
+no = 47
+cn = "菠萝蘑菇牛肉串"
+en = "Pineapple, Mushroom and Beef Kebab"
+dish_id = "D_KEBAB_PINEAPPLE_MUSHROOM_BEEF_KEBAB"
+ingredient_ids = PackedStringArray("F_CHUNK_BEEF", "F_COMPOUND_MUSHROOM", "F_COMPOUND_PINEAPPLE")
+ingredient_cn = PackedStringArray("牛肉", "蘑菇", "菠萝")
+composition = "菠萝 + 蘑菇 + 牛肉（切、串、烤）"
+container_id = "K_PLATE"
+tools = "砧板、烤架、鼓风机"
+param_only = false
+needs_new_model = false
+src = "Surf 'n' Turf"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_48"]
+script = ExtResource("2_variant")
+no = 48
+cn = "番茄鸡肉牛肉串"
+en = "Tomato, Chicken and Beef Kebab"
+dish_id = "D_KEBAB_TOMATO_CHICKEN_BEEF_KEBAB"
+ingredient_ids = PackedStringArray("F_CHUNK_BEEF", "F_CHUNK_CHICKEN", "F_BULB_TOMATO")
+ingredient_cn = PackedStringArray("牛肉", "鸡肉", "番茄")
+composition = "番茄 + 鸡肉 + 牛肉（切、串、烤）"
+container_id = "K_PLATE"
+tools = "砧板、烤架、鼓风机"
+param_only = false
+needs_new_model = false
+src = "Surf 'n' Turf"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_49"]
+script = ExtResource("2_variant")
+no = 49
+cn = "番茄鸡肉串"
+en = "Tomato and Chicken Kebab"
+dish_id = "D_KEBAB_TOMATO_CHICKEN_KEBAB"
+ingredient_ids = PackedStringArray("F_CHUNK_CHICKEN", "F_BULB_TOMATO")
+ingredient_cn = PackedStringArray("鸡肉", "番茄")
+composition = "番茄 + 鸡肉（切、串、烤）"
+container_id = "K_PLATE"
+tools = "砧板、烤架、鼓风机"
+param_only = false
+needs_new_model = false
+src = "Surf 'n' Turf"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_50"]
+script = ExtResource("2_variant")
+no = 50
+cn = "牛肉蘑菇番茄串"
+en = "Beef, Mushroom and Tomato Kebab"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_CHUNK_BEEF", "F_BULB_TOMATO", "F_COMPOUND_MUSHROOM")
+ingredient_cn = PackedStringArray("牛肉", "番茄", "蘑菇")
+composition = "牛肉 + 蘑菇 + 番茄（切、串、烤）"
+container_id = "K_PLATE"
+tools = "砧板、烤架、鼓风机"
+param_only = true
+needs_new_model = false
+src = "Surf 'n' Turf"
+confidence = "高"
+
+[resource]
+script = ExtResource("1_script")
+id = "R_KEBAB"
+no = 11
+group = "烤串"
+en = "Kebab"
+src = "Surf 'n' Turf"
+pri = "P1 重要"
+confidence = "高"
+first = "Surf 'n' Turf 2-1"
+must = "从牛肉/鸡肉/蘑菇/菠萝/番茄中任选 3 种"
+optional = "无"
+steps = "切 → 串签 → 烤"
+process_ids = PackedStringArray("CHOP", "BBQ", "BAKE")
+extra_steps = PackedStringArray()
+tool_ids = PackedStringArray("K_CUTTING_BOARD", "K_GRILL", "M_BELLOWS")
+container_cn = "盘子"
+container_id = "K_PLATE"
+note = "烤架需鼓风机加炭"
+variants = [SubResource("Variant_46"), SubResource("Variant_47"), SubResource("Variant_48"), SubResource("Variant_49"), SubResource("Variant_50")]

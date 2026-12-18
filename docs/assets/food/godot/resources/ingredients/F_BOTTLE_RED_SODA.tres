@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="KitIngredient" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_ingredient.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "F_BOTTLE_RED_SODA"
+cn = "红色汽水"
+en = "Red Soda"
+sub = "糖油调味"
+family = "BOTTLE"
+cookable = false
+heavy = false
+states = {
+"RAW": "F_BOTTLE_RED_SODA_RAW",
+"CUT": "F_BOTTLE_RED_SODA_CUT",
+"COOK": "F_BOTTLE_RED_SODA_COOK",
+"BURN": "F_BOTTLE_RED_SODA_BURN"
+}

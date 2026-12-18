@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="KitIngredient" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_ingredient.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "F_DOUGH_MARSHMALLOW"
+cn = "棉花糖"
+en = "Marshmallow"
+sub = "糖油调味"
+family = "DOUGH"
+cookable = true
+heavy = false
+states = {
+"RAW": "F_DOUGH_MARSHMALLOW_RAW",
+"CUT": "F_DOUGH_MARSHMALLOW_CUT",
+"COOK": "F_DOUGH_MARSHMALLOW_COOK",
+"BURN": "F_DOUGH_MARSHMALLOW_BURN"
+}

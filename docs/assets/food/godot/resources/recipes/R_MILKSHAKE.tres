@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="KitRecipe" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_recipe.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/res/kit_recipe_variant.gd" id="2_variant"]
+
+[sub_resource type="Resource" id="Variant_108"]
+script = ExtResource("2_variant")
+no = 108
+cn = "草莓奶昔"
+en = "Strawberry Smoothie"
+dish_id = "D_MILKSHAKE_STRAWBERRY_SMOOTHIE"
+ingredient_ids = PackedStringArray("F_BULB_STRAWBERRY")
+ingredient_cn = PackedStringArray("草莓")
+composition = "草莓 ×3（切、搅、倒杯）"
+container_id = "K_CUP"
+tools = "砧板、搅拌机"
+param_only = false
+needs_new_model = false
+src = "Surf 'n' Turf"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_109"]
+script = ExtResource("2_variant")
+no = 109
+cn = "香蕉奶昔"
+en = "Banana Smoothie"
+dish_id = "D_MILKSHAKE_BANANA_SMOOTHIE"
+ingredient_ids = PackedStringArray("F_SWEEP_BANANA")
+ingredient_cn = PackedStringArray("香蕉")
+composition = "香蕉 ×3（切、搅、倒杯）"
+container_id = "K_CUP"
+tools = "砧板、搅拌机"
+param_only = false
+needs_new_model = false
+src = "Surf 'n' Turf"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_110"]
+script = ExtResource("2_variant")
+no = 110
+cn = "西瓜奶昔"
+en = "Watermelon Smoothie"
+dish_id = "D_MILKSHAKE_WATERMELON_SMOOTHIE"
+ingredient_ids = PackedStringArray("F_BULB_WATERMELON")
+ingredient_cn = PackedStringArray("西瓜")
+composition = "西瓜 ×3（切、搅、倒杯）"
+container_id = "K_CUP"
+tools = "砧板、搅拌机"
+param_only = false
+needs_new_model = false
+src = "Surf 'n' Turf"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_111"]
+script = ExtResource("2_variant")
+no = 111
+cn = "香蕉菠萝奶昔"
+en = "Pineapple and Banana Smoothie"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_SWEEP_BANANA", "F_COMPOUND_PINEAPPLE")
+ingredient_cn = PackedStringArray("香蕉", "菠萝")
+composition = "香蕉 ×2 + 菠萝 ×2（切、搅、倒杯）"
+container_id = "K_CUP"
+tools = "砧板、搅拌机"
+param_only = true
+needs_new_model = false
+src = "Surf 'n' Turf"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_112"]
+script = ExtResource("2_variant")
+no = 112
+cn = "热带水果奶昔"
+en = "Tropical Smoothie"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_BULB_WATERMELON", "F_SWEEP_BANANA", "F_COMPOUND_PINEAPPLE", "F_BULB_STRAWBERRY")
+ingredient_cn = PackedStringArray("西瓜", "香蕉", "菠萝", "草莓")
+composition = "草莓 + 香蕉 + 西瓜 + 菠萝 各 1（切、搅、倒杯）"
+container_id = "K_CUP"
+tools = "砧板、搅拌机"
+param_only = true
+needs_new_model = false
+src = "Surf 'n' Turf"
+confidence = "高"
+
+[resource]
+script = ExtResource("1_script")
+id = "R_MILKSHAKE"
+no = 22
+group = "奶昔"
+en = "Smoothie"
+src = "Surf 'n' Turf"
+pri = "P1 重要"
+confidence = "高"
+first = "Surf 'n' Turf 1-1"
+must = "草莓/香蕉/西瓜/菠萝（按组合）"
+optional = "无"
+steps = "切 → 搅拌 → 倒杯"
+process_ids = PackedStringArray("CHOP", "MIX", "POUR")
+extra_steps = PackedStringArray()
+tool_ids = PackedStringArray("K_CUTTING_BOARD", "K_BLENDER")
+container_cn = "杯子"
+container_id = "K_CUP"
+note = "必须装杯，不能装盘"
+variants = [SubResource("Variant_108"), SubResource("Variant_109"), SubResource("Variant_110"), SubResource("Variant_111"), SubResource("Variant_112")]

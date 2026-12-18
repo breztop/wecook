@@ -20,7 +20,9 @@
 
 修复版 v2 提供 548 个基线模型。v3 新增 10 个 ID，并同名替换 `K_PAN`、`K_POT`、`K_INGREDIENT_CRATE`。工程沿用素材 ID，可以据此对照素材包内的文件和元数据。
 
-本地 `backup/food_kit_v2_repaired.zip` 和 `backup/food_delta_v3.zip` 保留原说明、逐件元数据和厨房样例。v3 包另附 13 个 Blender 源文件。
+[修复说明](food/REPAIRS.md)、[增量说明](food/DELTA.md)、[逐件元数据](food/data/meta/components.json)和[厨房样例数据](food/data/meta/first_kitchen.json)已合并。13 个 Blender 源文件在本地 `backup/sources/blend/`，由 Git 忽略。
+
+另有 88 个选关模型位于 `wecook/assets/map/`，来源为 map_select_v1。见[道具清单](map/meta/props.json)和[接入评估](../architecture/README.md)。
 
 ## 工程接入
 

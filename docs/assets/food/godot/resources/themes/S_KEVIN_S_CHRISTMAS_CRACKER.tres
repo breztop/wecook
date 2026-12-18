@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="KitTheme" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_theme.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "S_KEVIN_S_CHRISTMAS_CRACKER"
+cn = "圣诞主题"
+en = "Kevin's Christmas Cracker"
+world = "圣诞"
+cells = Vector2(4.97, 4.97)
+scene_height = 2.1
+floor_z = 0.0
+materials = PackedStringArray("M_Food_Brown2", "M_Food_Cream", "M_Kit_Dark", "M_Kit_Wood", "M_Scn_Fabric_Red", "M_Scn_Glow", "M_Scn_Grass")

@@ -1,0 +1,244 @@
+{
+  "generated": "2026-12-02T06:54:30Z",
+  "note": "结构由产物反推（类型 + 样例值），notes 是人工补充的语义说明。",
+  "root": {
+    "type": "object",
+    "properties": {
+      "kit": {
+        "type": "string",
+        "sample": "overcooked-items"
+      },
+      "version": {
+        "type": "string",
+        "sample": "1.0"
+      },
+      "contract": {
+        "type": "object",
+        "keys": [
+          "unit",
+          "axes",
+          "cell",
+          "ground_top_z",
+          "module",
+          "counter_top",
+          "food_landing_z",
+          "plate_diameter"
+        ]
+      },
+      "axis": {
+        "type": "string",
+        "sample": "glTF Y-up; 原点=底面中心; +X 正面"
+      },
+      "draco": {
+        "type": "boolean"
+      },
+      "palette": {
+        "type": "object",
+        "keys": [
+          "M_Food_Red1",
+          "M_Food_Red2",
+          "M_Food_Orange",
+          "M_Food_Yellow",
+          "M_Food_Cheese",
+          "M_Food_Green1",
+          "M_Food_Green2",
+          "M_Food_Green3"
+        ]
+      },
+      "budget": {
+        "type": "object",
+        "keys": [
+          "BULB",
+          "SWEEP",
+          "LEAF",
+          "SHEET",
+          "CHUNK",
+          "GRAIN",
+          "BOTTLE",
+          "COMPOUND"
+        ]
+      },
+      "spec": {
+        "type": "object",
+        "keys": [
+          "F_BULB_TOMATO",
+          "F_BULB_POTATO",
+          "F_LEAF_LETTUCE",
+          "F_SWEEP_FISH",
+          "F_DOUGH_BUN",
+          "F_CHUNK_CHEESE",
+          "F_BULB_APPLE",
+          "F_BULB_ORANGE"
+        ]
+      },
+      "components": {
+        "type": "object",
+        "keys": [
+          "F_BULB_TOMATO_RAW",
+          "F_BULB_TOMATO_CUT",
+          "F_BULB_TOMATO_COOK",
+          "F_BULB_TOMATO_BURN",
+          "F_BULB_POTATO_RAW",
+          "F_BULB_POTATO_CUT",
+          "F_BULB_POTATO_COOK",
+          "F_BULB_POTATO_BURN"
+        ]
+      },
+      "total": {
+        "type": "object",
+        "keys": [
+          "n",
+          "tris",
+          "bytes"
+        ]
+      },
+      "dishTri": {
+        "type": "object",
+        "keys": [
+          "cup",
+          "bowl",
+          "plate",
+          "pot",
+          "tray"
+        ]
+      },
+      "dishCInfo": {
+        "type": "object",
+        "keys": [
+          "plate",
+          "tray",
+          "bowl",
+          "cup",
+          "pot"
+        ]
+      },
+      "modSlots": {
+        "type": "object",
+        "keys": [
+          "base",
+          "wall",
+          "trim"
+        ]
+      },
+      "modTheme": {
+        "type": "object",
+        "keys": [
+          "S_CITY_STREET_FOOD",
+          "S_FOREST_FLOOR_TREEHOUSE",
+          "S_FAIRGROUND",
+          "S_RAPIDS_MINES",
+          "S_GOURMET_GALAXY",
+          "S_BLIZZARD_BATTLEMENTS_KEEP",
+          "S_THE_BEACH_RESORT",
+          "S_CAMPSITE_TREEHOUSE"
+        ]
+      },
+      "modCell": {
+        "type": "number",
+        "sample": 0.6
+      },
+      "modTile": {
+        "type": "number",
+        "sample": 0.585
+      },
+      "modGap": {
+        "type": "number",
+        "sample": 0.015
+      },
+      "modWallH": {
+        "type": "number",
+        "sample": 1.2
+      },
+      "modPlatformH": {
+        "type": "number",
+        "sample": 0.3
+      },
+      "modIds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "sample": "T_TILE_A"
+        }
+      },
+      "modUv": {
+        "type": "object",
+        "keys": [
+          "channel",
+          "mode",
+          "unit",
+          "note"
+        ]
+      },
+      "furIds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "sample": "FU_TABLE_ROUND"
+        }
+      },
+      "furGrid": {
+        "type": "object",
+        "keys": [
+          "FU_TABLE_ROUND",
+          "FU_TABLE_LONG",
+          "FU_CHAIR",
+          "FU_STOOL",
+          "FU_BENCH",
+          "FU_BOOTH",
+          "FU_SHELF",
+          "FU_CABINET"
+        ]
+      },
+      "furCell": {
+        "type": "number",
+        "sample": 0.6
+      },
+      "containerIds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "sample": "K_PLATE_DIRTY"
+        }
+      }
+    }
+  },
+  "notes": {
+    "kit": "物品库标识",
+    "version": "口径版本",
+    "contract": "尺度契约：cell 格距 / counter_top 台面高 / food_landing_z 落位高度",
+    "contract.cell": "格距，米。厨具与场景组件按此对齐",
+    "contract.counter_top": "厨具台面高，食材落位基准",
+    "axis": "Blender 轴向约定（glTF 为 Y-up，导出时换算）",
+    "draco": "是否 Draco 压缩；交付恒为 0（Godot 4.x 读不了）",
+    "palette": "主题色表",
+    "budget": "单件面数上限",
+    "components": "逐件表，键为 ID，值为该件记录",
+    "components.*.file": "GLB 文件名，包内 `models/` 下同名",
+    "components.*.kind": "ingredient / cookware / dish / theme / mechanism / module / furniture",
+    "catalog": "逐件索引：一条记录对应一个 GLB，含中英文名、说明、尺寸、面数与交叉引用",
+    "components.*.state": "四态 RAW / CUT / COOK / BURN；菜品另有 cut×cooked 十二种",
+    "components.*.bboxGltf": "glTF 坐标包围盒 [min, max]（Y 上），米",
+    "components.*.size": "宽 × 高 × 深，米",
+    "components.*.tris": "三角面数",
+    "components.*.bytes": "GLB 字节数",
+    "components.*.grid": "场景组件的占地格数（仅 module）",
+    "components.*.uv": "场景组件的 UV 约定（仅 module）",
+    "modSlots": "场景组件三材质槽：base / wall / trim",
+    "modTheme": "场景组件主题色",
+    "total": "件数 / 面数 / 字节合计",
+    "dishCInfo": "菜品容器与装填信息",
+    "levels": "关卡清单：主题映射到 S_* 主题资产",
+    "layouts": "三套可拼装厨房：模块格位 + 厨具工作站 + 家具 + 推荐订单",
+    "containerIds": "基础容器清单（4 件：脏盘/碗/杯/托盘）",
+    "catalog.items": "548 条物品记录，与 components 一一对应",
+    "furIds": "家具清单（13 件）",
+    "furGrid": "家具占地格数（键为 ID）",
+    "dishCoverage": "关卡菜名覆盖：79 条词条全部落到已建菜品",
+    "components.*.surfaceZ": "工作面在 glTF/Godot 坐标中的 Y 高度。带站立挂点的移动件使用挂点变换。",
+    "components.*.joints.*.range": "绕 axisGodot 正轴的有符号角度（度）或距离（米），以导入静止姿态为零。",
+    "components.*.nodes.*.position": "特定锚点的 glTF/Godot 父级局部坐标（米）。",
+    "components.*.visualAliasOf": "与该 ID 共用外观，保留各自的订单与资源 ID。",
+    "components.*.appearance": "修复资产的外观说明，原 layout 字段继续表示构建方式。"
+  },
+  "idPrefix": "F_ 食材 / K_ 厨具 / D_ 菜品 / S_ 主题 / M_ 机关 / T_ W_ C_ P_ 场景组件 / FU_ 家具"
+}

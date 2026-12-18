@@ -15,24 +15,24 @@ func load_from_disk() -> Error:
 	return OK if error == ERR_FILE_NOT_FOUND else error
 
 
-func score(co_op: bool) -> int:
-	return _read_int("best_scores", co_op)
+func score(co_op: bool, online := false) -> int:
+	return _read_int("best_scores", co_op, online)
 
 
-func stars(co_op: bool) -> int:
-	return clampi(_read_int("best_stars", co_op), 0, 3)
+func stars(co_op: bool, online := false) -> int:
+	return clampi(_read_int("best_stars", co_op, online), 0, 3)
 
 
-func save_result(state: State, co_op: bool) -> Error:
+func save_result(state: State, co_op: bool, online := false) -> Error:
 	if state.practice or state.phase != State.Phase.FINISHED:
 		return OK
-	var previous_score := score(co_op)
-	var previous_stars := stars(co_op)
+	var previous_score := score(co_op, online)
+	var previous_stars := stars(co_op, online)
 	var best_score := maxi(previous_score, state.score)
 	var best_stars := maxi(previous_stars, state.stars())
 	if best_score == previous_score and best_stars == previous_stars:
 		return OK
-	var key := _mode_key(co_op)
+	var key := _mode_key(co_op, online)
 	_data.set_value("best_scores", key, best_score)
 	_data.set_value("best_stars", key, best_stars)
 	var temporary := _path + ".tmp"
@@ -45,10 +45,12 @@ func save_result(state: State, co_op: bool) -> Error:
 	return error
 
 
-func _read_int(section: String, co_op: bool) -> int:
-	var value: Variant = _data.get_value(section, _mode_key(co_op), 0)
+func _read_int(section: String, co_op: bool, online := false) -> int:
+	var value: Variant = _data.get_value(section, _mode_key(co_op, online), 0)
 	return maxi(value, 0) if value is int else 0
 
 
-func _mode_key(co_op: bool) -> String:
+func _mode_key(co_op: bool, online := false) -> String:
+	if online:
+		return "lan"
 	return "co_op" if co_op else "solo"

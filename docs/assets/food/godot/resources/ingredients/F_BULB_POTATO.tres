@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="KitIngredient" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_ingredient.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "F_BULB_POTATO"
+cn = "土豆"
+en = "Potato"
+sub = "块茎豆类"
+family = "BULB"
+cookable = true
+heavy = false
+states = {
+"RAW": "F_BULB_POTATO_RAW",
+"CUT": "F_BULB_POTATO_CUT",
+"COOK": "F_BULB_POTATO_COOK",
+"BURN": "F_BULB_POTATO_BURN"
+}

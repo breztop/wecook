@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="KitCookware" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_cookware.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "K_FRYER"
+cn = "炸锅"
+en = "Fryer"
+role = "station"
+cells = Vector2(0.93, 0.93)
+size = Vector3(0.56, 0.4606, 0.56)
+capacity = 1
+accepts = PackedStringArray("DEEP_FRY")

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="KitLevel" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_level.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "LV_W6_6_5"
+code = "6-5"
+world = "世界6"
+kind = "base"
+dlc = ""
+theme_id = "S_COURTYARD_THE_KEEP"
+theme_match = "reuse"
+dishes = PackedStringArray("D_BURGER_CHEESEBURGER", "D_SALAD_LETTUCE_SALAD")
+new_text = "—"
+new_count = 0
+precision = ""
+note = ""

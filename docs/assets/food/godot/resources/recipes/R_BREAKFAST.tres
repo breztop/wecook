@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="KitRecipe" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_recipe.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/res/kit_recipe_variant.gd" id="2_variant"]
+
+[sub_resource type="Resource" id="Variant_59"]
+script = ExtResource("2_variant")
+no = 59
+cn = "培根鸡蛋早餐"
+en = "Bacon and Egg Breakfast"
+dish_id = "D_BREAKFAST_BACON_EGG_BREAKFAST"
+ingredient_ids = PackedStringArray("F_SHEET_BACON", "F_BULB_EGG")
+ingredient_cn = PackedStringArray("培根", "鸡蛋")
+composition = "培根（切、煎）+ 鸡蛋（煎）"
+container_id = "K_PLATE"
+tools = "砧板、四格平底锅"
+param_only = false
+needs_new_model = false
+src = "Campfire Cook Off"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_60"]
+script = ExtResource("2_variant")
+no = 60
+cn = "豆子香肠早餐"
+en = "Beans and Sausage Breakfast"
+dish_id = "D_BREAKFAST_BEANS_SAUSAGE_BREAKFAST"
+ingredient_ids = PackedStringArray("F_SWEEP_SAUSAGE", "F_GRAIN_BEANS")
+ingredient_cn = PackedStringArray("香肠", "豆子")
+composition = "香肠（切、煎）+ 豆子（煎）"
+container_id = "K_PLATE"
+tools = "砧板、四格平底锅"
+param_only = false
+needs_new_model = false
+src = "Campfire Cook Off"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_61"]
+script = ExtResource("2_variant")
+no = 61
+cn = "培根鸡蛋香肠早餐"
+en = "Bacon, Egg and Sausage Breakfast"
+dish_id = "D_BREAKFAST_BACON_EGG_SAUSAGE_BREAKFAST"
+ingredient_ids = PackedStringArray("F_SWEEP_SAUSAGE", "F_SHEET_BACON", "F_BULB_EGG", "F_GRAIN_BEANS")
+ingredient_cn = PackedStringArray("香肠", "培根", "鸡蛋", "豆子")
+composition = "培根 + 香肠（切、煎）+ 鸡蛋 + 豆子（煎）"
+container_id = "K_PLATE"
+tools = "砧板、四格平底锅"
+param_only = false
+needs_new_model = false
+src = "Campfire Cook Off"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_62"]
+script = ExtResource("2_variant")
+no = 62
+cn = "豆子鸡蛋香肠早餐"
+en = "Beans, Egg and Sausage Breakfast"
+dish_id = "D_BREAKFAST_BEANS_EGG_SAUSAGE_BREAKFAST"
+ingredient_ids = PackedStringArray("F_SWEEP_SAUSAGE", "F_BULB_EGG", "F_GRAIN_BEANS")
+ingredient_cn = PackedStringArray("香肠", "鸡蛋", "豆子")
+composition = "香肠（切、煎）+ 豆子 + 鸡蛋（煎）"
+container_id = "K_PLATE"
+tools = "砧板、四格平底锅"
+param_only = false
+needs_new_model = false
+src = "Campfire Cook Off"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_63"]
+script = ExtResource("2_variant")
+no = 63
+cn = "全套早餐"
+en = "Complete Breakfast"
+dish_id = "D_BREAKFAST_COMPLETE_BREAKFAST"
+ingredient_ids = PackedStringArray("F_SWEEP_SAUSAGE", "F_SHEET_BACON", "F_BULB_EGG", "F_GRAIN_BEANS")
+ingredient_cn = PackedStringArray("香肠", "培根", "鸡蛋", "豆子")
+composition = "培根 + 香肠（切、煎）+ 豆子 + 鸡蛋（煎）"
+container_id = "K_PLATE"
+tools = "砧板、四格平底锅"
+param_only = false
+needs_new_model = false
+src = "Campfire Cook Off"
+confidence = "高"
+
+[resource]
+script = ExtResource("1_script")
+id = "R_BREAKFAST"
+no = 14
+group = "英式早餐"
+en = "Cooked Breakfast"
+src = "Campfire Cook Off"
+pri = "P1 重要"
+confidence = "高"
+first = "Campfire 2-1"
+must = "培根/香肠/豆子/鸡蛋 组合"
+optional = "无"
+steps = "切 → 四格锅煎"
+process_ids = PackedStringArray("CHOP", "FRY")
+extra_steps = PackedStringArray()
+tool_ids = PackedStringArray("K_CUTTING_BOARD", "K_MULTIPAN")
+container_cn = "盘子"
+container_id = "K_PLATE"
+note = "专用四格锅同时煎多种配料"
+variants = [SubResource("Variant_59"), SubResource("Variant_60"), SubResource("Variant_61"), SubResource("Variant_62"), SubResource("Variant_63")]

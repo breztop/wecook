@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="KitCookware" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_cookware.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "K_STAND_MIXER"
+cn = "立式搅拌机"
+en = "Stand Mixer"
+role = "station"
+cells = Vector2(0.61, 0.5)
+size = Vector3(0.365, 0.272, 0.3)
+capacity = 1
+accepts = PackedStringArray("MIX")

@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="KitRecipe" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_recipe.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/res/kit_recipe_variant.gd" id="2_variant"]
+
+[sub_resource type="Resource" id="Variant_32"]
+script = ExtResource("2_variant")
+no = 32
+cn = "牛肉卷饼"
+en = "Beef Burrito"
+dish_id = "D_BURRITO_BEEF_BURRITO"
+ingredient_ids = PackedStringArray("F_CHUNK_BEEF", "F_GRAIN_RICE", "F_SHEET_FAJITA")
+ingredient_cn = PackedStringArray("牛肉", "大米", "墨西哥薄饼")
+composition = "薄饼 + 米饭（煮）+ 牛肉（切、煎）"
+container_id = "K_PLATE"
+tools = "汤锅、砧板、平底锅"
+param_only = false
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_33"]
+script = ExtResource("2_variant")
+no = 33
+cn = "鸡肉卷饼"
+en = "Chicken Burrito"
+dish_id = "D_BURRITO_CHICKEN_BURRITO"
+ingredient_ids = PackedStringArray("F_CHUNK_CHICKEN", "F_GRAIN_RICE", "F_SHEET_FAJITA")
+ingredient_cn = PackedStringArray("鸡肉", "大米", "墨西哥薄饼")
+composition = "薄饼 + 米饭（煮）+ 鸡肉（切、煎）"
+container_id = "K_PLATE"
+tools = "汤锅、砧板、平底锅"
+param_only = false
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_34"]
+script = ExtResource("2_variant")
+no = 34
+cn = "蘑菇卷饼"
+en = "Mushroom Burrito"
+dish_id = "D_BURRITO_MUSHROOM_BURRITO"
+ingredient_ids = PackedStringArray("F_COMPOUND_MUSHROOM", "F_GRAIN_RICE", "F_SHEET_FAJITA")
+ingredient_cn = PackedStringArray("蘑菇", "大米", "墨西哥薄饼")
+composition = "薄饼 + 米饭（煮）+ 蘑菇（切、煎）"
+container_id = "K_PLATE"
+tools = "汤锅、砧板、平底锅"
+param_only = false
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[resource]
+script = ExtResource("1_script")
+id = "R_BURRITO"
+no = 8
+group = "卷饼"
+en = "Burrito"
+src = "OC2本体"
+pri = "P0 核心"
+confidence = "高"
+first = "2-4"
+must = "米饭 Rice + 墨西哥薄饼 Tortilla"
+optional = "牛肉、鸡肉、蘑菇"
+steps = "煮饭 → 切 → 煎 → 组装"
+process_ids = PackedStringArray("BOIL", "CHOP", "FRY")
+extra_steps = PackedStringArray("组装")
+tool_ids = PackedStringArray("K_POT", "K_CUTTING_BOARD", "K_PAN")
+container_cn = "手拿/盘子"
+container_id = "K_PLATE"
+note = "薄饼可直接放在桌面堆叠；蘑菇卷饼仅 OC2"
+variants = [SubResource("Variant_32"), SubResource("Variant_33"), SubResource("Variant_34")]

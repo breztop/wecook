@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="KitRecipe" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_recipe.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/res/kit_recipe_variant.gd" id="2_variant"]
+
+[sub_resource type="Resource" id="Variant_131"]
+script = ExtResource("2_variant")
+no = 131
+cn = "苹果派"
+en = "Apple Pie"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_BULB_EGG", "F_BULB_APPLE", "F_GRAIN_FLOUR")
+ingredient_cn = PackedStringArray("鸡蛋", "苹果", "面粉")
+composition = "面粉 + 鸡蛋 + 苹果（切、搅、烤）"
+container_id = "K_PLATE"
+tools = "砧板（或闸刀）、搅拌机、烤箱/熔炉"
+param_only = true
+needs_new_model = false
+src = "Hangry Horde"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_132"]
+script = ExtResource("2_variant")
+no = 132
+cn = "黑莓派"
+en = "Blackberry Pie"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_BULB_EGG", "F_COMPOUND_BLACKBERRY", "F_GRAIN_FLOUR")
+ingredient_cn = PackedStringArray("鸡蛋", "黑莓", "面粉")
+composition = "面粉 + 鸡蛋 + 黑莓（切、搅、烤）"
+container_id = "K_PLATE"
+tools = "砧板（或闸刀）、搅拌机、烤箱/熔炉"
+param_only = true
+needs_new_model = false
+src = "Hangry Horde"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_133"]
+script = ExtResource("2_variant")
+no = 133
+cn = "樱桃派"
+en = "Cherry Pie"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_BULB_EGG", "F_BULB_CHERRY", "F_GRAIN_FLOUR")
+ingredient_cn = PackedStringArray("鸡蛋", "樱桃", "面粉")
+composition = "面粉 + 鸡蛋 + 樱桃（切、搅、烤）"
+container_id = "K_PLATE"
+tools = "砧板（或闸刀）、搅拌机、烤箱/熔炉"
+param_only = true
+needs_new_model = false
+src = "Hangry Horde"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_134"]
+script = ExtResource("2_variant")
+no = 134
+cn = "双果派"
+en = "Mixed Fruit Pie"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_BULB_EGG", "F_GRAIN_FLOUR")
+ingredient_cn = PackedStringArray("鸡蛋", "面粉")
+composition = "面粉 + 鸡蛋 + 两种水果（切、搅、烤）"
+container_id = "K_PLATE"
+tools = "砧板（或闸刀）、搅拌机、烤箱/熔炉"
+param_only = true
+needs_new_model = false
+src = "Hangry Horde"
+confidence = "高"
+
+[resource]
+script = ExtResource("1_script")
+id = "R_PIE"
+no = 28
+group = "水果派"
+en = "Fruit Pie"
+src = "Hangry Horde"
+pri = "P1 重要"
+confidence = "高"
+first = "Hangry Horde 2-2"
+must = "面粉 + 鸡蛋"
+optional = "苹果、黑莓、樱桃"
+steps = "切 → 搅拌 → 烤"
+process_ids = PackedStringArray("CHOP", "MIX", "BAKE")
+extra_steps = PackedStringArray()
+tool_ids = PackedStringArray("K_CUTTING_BOARD", "K_BLENDER", "K_OVEN", "K_OVEN")
+container_cn = "盘子"
+container_id = "K_PLATE"
+note = "水果可用闸刀切"
+variants = [SubResource("Variant_131"), SubResource("Variant_132"), SubResource("Variant_133"), SubResource("Variant_134")]

@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="KitRecipe" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_recipe.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/res/kit_recipe_variant.gd" id="2_variant"]
+
+[sub_resource type="Resource" id="Variant_92"]
+script = ExtResource("2_variant")
+no = 92
+cn = "蜂蜜蛋糕"
+en = "Honey Cake"
+dish_id = "D_CAKE_HONEY_CAKE"
+ingredient_ids = PackedStringArray("F_BULB_EGG", "F_GRAIN_FLOUR", "F_BOTTLE_HONEY")
+ingredient_cn = PackedStringArray("鸡蛋", "面粉", "蜂蜜")
+composition = "面粉 + 鸡蛋 + 蜂蜜（切、搅）→ 烤"
+container_id = "K_PLATE"
+tools = "搅拌机、烤箱"
+param_only = false
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_93"]
+script = ExtResource("2_variant")
+no = 93
+cn = "胡萝卜蛋糕"
+en = "Carrot Cake"
+dish_id = "D_CAKE_CARROT_CAKE"
+ingredient_ids = PackedStringArray("F_SWEEP_CARROT", "F_BULB_EGG", "F_GRAIN_FLOUR", "F_BOTTLE_HONEY")
+ingredient_cn = PackedStringArray("胡萝卜", "鸡蛋", "面粉", "蜂蜜")
+composition = "面粉 + 鸡蛋 + 蜂蜜 + 胡萝卜（切、搅）→ 烤"
+container_id = "K_PLATE"
+tools = "搅拌机、烤箱"
+param_only = false
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_94"]
+script = ExtResource("2_variant")
+no = 94
+cn = "巧克力蛋糕"
+en = "Chocolate Cake"
+dish_id = "D_CAKE_CHOCOLATE_CAKE"
+ingredient_ids = PackedStringArray("F_SHEET_CHOCOLATE", "F_BULB_EGG", "F_GRAIN_FLOUR", "F_BOTTLE_HONEY")
+ingredient_cn = PackedStringArray("巧克力", "鸡蛋", "面粉", "蜂蜜")
+composition = "面粉 + 鸡蛋 + 蜂蜜 + 巧克力（切、搅）→ 烤"
+container_id = "K_PLATE"
+tools = "搅拌机、烤箱"
+param_only = false
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_95"]
+script = ExtResource("2_variant")
+no = 95
+cn = "樱桃蛋糕"
+en = "Cherry Cake"
+dish_id = "D_CAKE_CHERRY_CAKE"
+ingredient_ids = PackedStringArray("F_BULB_EGG", "F_BULB_CHERRY", "F_GRAIN_FLOUR", "F_BOTTLE_HONEY")
+ingredient_cn = PackedStringArray("鸡蛋", "樱桃", "面粉", "蜂蜜")
+composition = "面粉 + 鸡蛋 + 蜂蜜 + 樱桃（切、搅）→ 烤"
+container_id = "K_PLATE"
+tools = "搅拌机、烤箱"
+param_only = false
+needs_new_model = false
+src = "OC2本体"
+confidence = "高"
+
+[resource]
+script = ExtResource("1_script")
+id = "R_CAKE"
+no = 18
+group = "蛋糕"
+en = "Cake"
+src = "OC2本体"
+pri = "P0 核心"
+confidence = "高"
+first = "6-1"
+must = "面粉 + 鸡蛋 + 蜂蜜"
+optional = "胡萝卜、巧克力"
+steps = "切 → 搅拌 → 烤 → 装盘"
+process_ids = PackedStringArray("CHOP", "MIX", "BAKE", "PLATE")
+extra_steps = PackedStringArray()
+tool_ids = PackedStringArray("K_BLENDER", "K_OVEN")
+container_cn = "盘子"
+container_id = "K_PLATE"
+note = "烤的时候连搅拌碗一起入炉，出餐后记得取出碗"
+variants = [SubResource("Variant_92"), SubResource("Variant_93"), SubResource("Variant_94"), SubResource("Variant_95")]

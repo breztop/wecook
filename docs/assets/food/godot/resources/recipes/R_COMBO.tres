@@ -1,0 +1,281 @@
+[gd_resource type="Resource" script_class="KitRecipe" load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://scripts/res/kit_recipe.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/res/kit_recipe_variant.gd" id="2_variant"]
+
+[sub_resource type="Resource" id="Variant_64"]
+script = ExtResource("2_variant")
+no = 64
+cn = "汉堡薯条"
+en = "Burger with Fries"
+dish_id = "D_COMBO_BURGER_FRIES"
+ingredient_ids = PackedStringArray("F_CHUNK_BEEF")
+ingredient_cn = PackedStringArray("牛肉")
+composition = "汉堡（牛肉饼）+ 薯条"
+container_id = "K_TRAY"
+tools = "砧板、平底锅、炸锅、饮料机"
+param_only = false
+needs_new_model = false
+src = "Carnival of Chaos"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_65"]
+script = ExtResource("2_variant")
+no = 65
+cn = "汉堡洋葱"
+en = "Burger with Onion"
+dish_id = "D_COMBO_BURGER_ONION"
+ingredient_ids = PackedStringArray("F_CHUNK_BEEF", "F_BULB_ONION")
+ingredient_cn = PackedStringArray("牛肉", "洋葱")
+composition = "汉堡（牛肉饼）+ 洋葱圈"
+container_id = "K_TRAY"
+tools = "砧板、平底锅、炸锅、饮料机"
+param_only = false
+needs_new_model = false
+src = "Carnival of Chaos"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_66"]
+script = ExtResource("2_variant")
+no = 66
+cn = "芝士汉堡薯条"
+en = "Burger with Cheese and Fries"
+dish_id = "D_COMBO_BURGER_CHEESE_FRIES"
+ingredient_ids = PackedStringArray("F_CHUNK_CHEESE")
+ingredient_cn = PackedStringArray("奶酪")
+composition = "芝士汉堡 + 薯条"
+container_id = "K_TRAY"
+tools = "砧板、平底锅、炸锅、饮料机"
+param_only = false
+needs_new_model = false
+src = "Carnival of Chaos"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_67"]
+script = ExtResource("2_variant")
+no = 67
+cn = "芝士汉堡洋葱"
+en = "Burger with Cheese and Onion"
+dish_id = "D_COMBO_BURGER_CHEESE_ONION"
+ingredient_ids = PackedStringArray("F_BULB_ONION", "F_CHUNK_CHEESE")
+ingredient_cn = PackedStringArray("洋葱", "奶酪")
+composition = "芝士汉堡 + 洋葱圈"
+container_id = "K_TRAY"
+tools = "砧板、平底锅、炸锅、饮料机"
+param_only = false
+needs_new_model = false
+src = "Carnival of Chaos"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_68"]
+script = ExtResource("2_variant")
+no = 68
+cn = "汉堡红汽水"
+en = "Burger with Red Soda"
+dish_id = "D_COMBO_BURGER_RED_SODA"
+ingredient_ids = PackedStringArray("F_CHUNK_BEEF", "F_BOTTLE_RED_SODA")
+ingredient_cn = PackedStringArray("牛肉", "红色汽水")
+composition = "汉堡（牛肉饼）+ 红汽水"
+container_id = "K_TRAY"
+tools = "砧板、平底锅、炸锅、饮料机"
+param_only = false
+needs_new_model = false
+src = "Carnival of Chaos"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_69"]
+script = ExtResource("2_variant")
+no = 69
+cn = "汉堡洋葱红汽水"
+en = "Burger with Onion and Red Soda"
+dish_id = "D_COMBO_BURGER_ONION_RED_SODA"
+ingredient_ids = PackedStringArray("F_BULB_ONION", "F_BOTTLE_RED_SODA")
+ingredient_cn = PackedStringArray("洋葱", "红色汽水")
+composition = "汉堡 + 洋葱圈 + 红汽水"
+container_id = "K_TRAY"
+tools = "砧板、平底锅、炸锅、饮料机"
+param_only = false
+needs_new_model = false
+src = "Carnival of Chaos"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_70"]
+script = ExtResource("2_variant")
+no = 70
+cn = "芝士汉堡黄汽水"
+en = "Burger with Cheese and Yellow Soda"
+dish_id = "D_COMBO_BURGER_CHEESE_YELLOW_SODA"
+ingredient_ids = PackedStringArray("F_CHUNK_CHEESE", "F_BOTTLE_YELLOW_SODA")
+ingredient_cn = PackedStringArray("奶酪", "黄色汽水")
+composition = "芝士汉堡 + 黄汽水"
+container_id = "K_TRAY"
+tools = "砧板、平底锅、炸锅、饮料机"
+param_only = false
+needs_new_model = false
+src = "Carnival of Chaos"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_71"]
+script = ExtResource("2_variant")
+no = 71
+cn = "汉堡薯条绿汽水"
+en = "Burger with Fries and Green Soda"
+dish_id = "D_COMBO_BURGER_FRIES_GREEN_SODA"
+ingredient_ids = PackedStringArray("F_BOTTLE_GREEN_SODA")
+ingredient_cn = PackedStringArray("绿色汽水")
+composition = "汉堡 + 薯条 + 绿汽水"
+container_id = "K_TRAY"
+tools = "砧板、平底锅、炸锅、饮料机"
+param_only = false
+needs_new_model = false
+src = "Carnival of Chaos"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_72"]
+script = ExtResource("2_variant")
+no = 72
+cn = "鸡肉汉堡洋葱"
+en = "Chicken Burger with Onion"
+dish_id = "D_COMBO_CHICKEN_BURGER_ONION"
+ingredient_ids = PackedStringArray("F_CHUNK_CHICKEN", "F_BULB_ONION")
+ingredient_cn = PackedStringArray("鸡肉", "洋葱")
+composition = "鸡肉汉堡 + 洋葱圈"
+container_id = "K_TRAY"
+tools = "砧板、平底锅、炸锅、饮料机"
+param_only = false
+needs_new_model = false
+src = "Carnival of Chaos"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_73"]
+script = ExtResource("2_variant")
+no = 73
+cn = "鸡肉汉堡芝士"
+en = "Chicken Burger with Cheese"
+dish_id = "D_COMBO_CHICKEN_BURGER_CHEESE"
+ingredient_ids = PackedStringArray("F_CHUNK_CHICKEN", "F_CHUNK_CHEESE")
+ingredient_cn = PackedStringArray("鸡肉", "奶酪")
+composition = "鸡肉汉堡 + 芝士"
+container_id = "K_TRAY"
+tools = "砧板、平底锅、炸锅、饮料机"
+param_only = false
+needs_new_model = false
+src = "Carnival of Chaos"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_74"]
+script = ExtResource("2_variant")
+no = 74
+cn = "鸡肉汉堡洋葱薯条"
+en = "Chicken Burger with Onion and Fries"
+dish_id = "D_COMBO_CHICKEN_BURGER_ONION_FRIES"
+ingredient_ids = PackedStringArray("F_CHUNK_CHICKEN", "F_BULB_ONION")
+ingredient_cn = PackedStringArray("鸡肉", "洋葱")
+composition = "鸡肉汉堡 + 洋葱圈 + 薯条"
+container_id = "K_TRAY"
+tools = "砧板、平底锅、炸锅、饮料机"
+param_only = false
+needs_new_model = false
+src = "Carnival of Chaos"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_75"]
+script = ExtResource("2_variant")
+no = 75
+cn = "鸡肉汉堡芝士薯条"
+en = "Chicken Burger with Cheese and Fries"
+dish_id = "D_COMBO_CHICKEN_BURGER_CHEESE_FRIES"
+ingredient_ids = PackedStringArray("F_CHUNK_CHICKEN", "F_CHUNK_CHEESE")
+ingredient_cn = PackedStringArray("鸡肉", "奶酪")
+composition = "鸡肉汉堡 + 芝士 + 薯条"
+container_id = "K_TRAY"
+tools = "砧板、平底锅、炸锅、饮料机"
+param_only = false
+needs_new_model = false
+src = "Carnival of Chaos"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_76"]
+script = ExtResource("2_variant")
+no = 76
+cn = "鸡肉汉堡黄汽水"
+en = "Chicken Burger with Yellow Soda"
+dish_id = "D_COMBO_CHICKEN_BURGER_YELLOW_SODA"
+ingredient_ids = PackedStringArray("F_CHUNK_CHICKEN", "F_BOTTLE_YELLOW_SODA")
+ingredient_cn = PackedStringArray("鸡肉", "黄色汽水")
+composition = "鸡肉汉堡 + 黄汽水"
+container_id = "K_TRAY"
+tools = "砧板、平底锅、炸锅、饮料机"
+param_only = false
+needs_new_model = false
+src = "Carnival of Chaos"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_77"]
+script = ExtResource("2_variant")
+no = 77
+cn = "鸡肉汉堡薯条绿汽水"
+en = "Chicken Burger with Fries and Green Soda"
+dish_id = "D_COMBO_CHICKEN_BURGER_FRIES_GREEN_SODA"
+ingredient_ids = PackedStringArray("F_CHUNK_CHICKEN", "F_BOTTLE_GREEN_SODA")
+ingredient_cn = PackedStringArray("鸡肉", "绿色汽水")
+composition = "鸡肉汉堡 + 薯条 + 绿汽水"
+container_id = "K_TRAY"
+tools = "砧板、平底锅、炸锅、饮料机"
+param_only = false
+needs_new_model = false
+src = "Carnival of Chaos"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_78"]
+script = ExtResource("2_variant")
+no = 78
+cn = "鸡肉汉堡洋葱红汽水"
+en = "Chicken Burger with Onion and Red Soda"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_CHUNK_CHICKEN", "F_BULB_ONION", "F_BOTTLE_RED_SODA")
+ingredient_cn = PackedStringArray("鸡肉", "洋葱", "红色汽水")
+composition = "鸡肉汉堡 + 洋葱圈 + 红汽水"
+container_id = "K_TRAY"
+tools = "砧板、平底锅、炸锅、饮料机"
+param_only = true
+needs_new_model = false
+src = "Carnival of Chaos"
+confidence = "高"
+
+[sub_resource type="Resource" id="Variant_79"]
+script = ExtResource("2_variant")
+no = 79
+cn = "鸡肉汉堡芝士绿汽水"
+en = "Chicken Burger with Cheese and Green Soda"
+dish_id = ""
+ingredient_ids = PackedStringArray("F_CHUNK_CHICKEN", "F_CHUNK_CHEESE", "F_BOTTLE_GREEN_SODA")
+ingredient_cn = PackedStringArray("鸡肉", "奶酪", "绿色汽水")
+composition = "鸡肉汉堡 + 芝士 + 绿汽水"
+container_id = "K_TRAY"
+tools = "砧板、平底锅、炸锅、饮料机"
+param_only = true
+needs_new_model = false
+src = "Carnival of Chaos"
+confidence = "高"
+
+[resource]
+script = ExtResource("1_script")
+id = "R_COMBO"
+no = 15
+group = "套餐拼盘"
+en = "Meal Deal"
+src = "Carnival of Chaos"
+pri = "P1 重要"
+confidence = "高"
+first = "Carnival 1-1"
+must = "汉堡面包 + 牛肉饼/鸡肉饼"
+optional = "奶酪、土豆、洋葱、汽水"
+steps = "切 → 煎/炸 → 装托盘"
+process_ids = PackedStringArray("CHOP", "FRY", "DEEP_FRY", "PLATE")
+extra_steps = PackedStringArray()
+tool_ids = PackedStringArray("K_CUTTING_BOARD", "K_PAN", "K_FRYER", "M_DRINK_DISPENSER")
+container_cn = "托盘"
+container_id = "K_TRAY"
+note = "所有套餐都含一个汉堡"
+variants = [SubResource("Variant_64"), SubResource("Variant_65"), SubResource("Variant_66"), SubResource("Variant_67"), SubResource("Variant_68"), SubResource("Variant_69"), SubResource("Variant_70"), SubResource("Variant_71"), SubResource("Variant_72"), SubResource("Variant_73"), SubResource("Variant_74"), SubResource("Variant_75"), SubResource("Variant_76"), SubResource("Variant_77"), SubResource("Variant_78"), SubResource("Variant_79")]
