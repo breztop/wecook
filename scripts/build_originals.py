@@ -22,6 +22,11 @@ def material(name):
         mat = bpy.data.materials.new(name)
         mat.diffuse_color = [((v / 255 + .055) / 1.055) ** 2.4 for v in bytes.fromhex(PALETTE[name])] + [1]
         mat.roughness = .37 if name in ("Bell", "Ink", "Gold") else .68
+        # glTF reads the Principled shader, not the viewport display swatch.
+        mat.use_nodes = True
+        shader = mat.node_tree.nodes.get("Principled BSDF")
+        shader.inputs["Base Color"].default_value = mat.diffuse_color
+        shader.inputs["Roughness"].default_value = mat.roughness
         MATS[name] = mat
     return MATS[name]
 
@@ -118,7 +123,19 @@ def chef(fox):
         oval("Cream", (.139 * sign, -.245, .943), (.052, .021, .018), sign * 12)
     oval("Cream", (0, -.287, .744), (.127, .083, .079))
     oval("Ink", (0, -.364, .78), (.043, .025, .027))
-    oval("Cocoa", (0, -.364, .721), (.023, .006, .01))
+    # A recessed smile, highlights and tapered tufts read in the menu close-up.
+    oval("Icing", (-.012, -.387, .79), (.009, .003, .005))
+    oval("Cocoa", (0, -.366, .719), (.037, .008, .023))
+    oval("Peach", (0, -.370, .709), (.024, .005, .011))
+    for sign in (-1, 1):
+        oval("Sugar", (.138 * sign + .009, -.304, .833), (.005, .004, .006), segments=12)
+        for x, y, z in [(.052, -.361, .745), (.072, -.355, .737), (.061, -.357, .753)]:
+            oval(dark, (sign * x, y, z), (.004, .004, .004), segments=12)
+        for i in range(2):
+            oval("Cream" if fox else dark, (sign * (.294 - i * .023), -.117, .761 - i * .039),
+                 (.091 - i * .009, .045, .036), sign * (-12 - i * 13))
+        for i in range(3):
+            oval("Cream", (sign * (.22 + .014 * (i - 1)), -.262, .765), (.003, .003, .008), 23, 12)
     lathe("Sugar", [(1.021, .194, .174), (1.062, .214, .19), (1.21, .225, .20)])
     lathe(scarf, [(1.069, .216, .192), (1.116, .22, .197)])
     for i in range(7):
@@ -126,6 +143,12 @@ def chef(fox):
         oval("Sugar", (.163 * cos(t), .142 * sin(t), 1.238), (.125, .124, .125))
     oval("Sugar", (0, 0, 1.289), (.218, .203, .135))
     oval("Gold", (0, -.199, 1.098), (.037, .014, .039))
+    oval(scarf, (0, -.211, 1.098), (.024, .005, .026))
+    oval("Gold", (0, -.216, 1.098), (.009, .004, .011))
+    for i in range(-8, 9):
+        t = i * .155
+        seam = oval("Cream", (.219 * sin(t), -.196 * cos(t), 1.082), (.009, .002, .0025), segments=12)
+        seam.rotation_euler.z = t
     part("Head", (0, 0, .59))
     for sign, side in [(-1, "L"), (1, "R")]:
         x = sign * .25

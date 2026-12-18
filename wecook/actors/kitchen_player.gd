@@ -5,6 +5,7 @@ const CHEFS := [
 	preload("res://assets/original/WC_CHEF_EMBER.glb"),
 	preload("res://assets/original/WC_CHEF_TIDE.glb"),
 ]
+const REST_PITCH := -0.32
 const SPEED := 4.8
 const ACCELERATION := 34.0
 const GRAVITY := 25.0
@@ -28,7 +29,9 @@ var _tail: Node3D
 
 
 func _ready() -> void:
+	add_child(preload("res://kitchen/world/contact_shadow.gd").new(1.05, 0.82))
 	var number: Label3D = $Number
+	number.font = preload("res://ui/fonts/LilitaOne-Regular.ttf")
 	number.text = "P%d" % cook_number
 	number.modulate = Color("#8ef1d8") if cook_number == 1 else Color("#a7c4ff")
 	model = CHEFS[cook_number - 1].instantiate()
@@ -57,7 +60,7 @@ func _process(delta: float) -> void:
 	var bob := absf(wave) * 0.046 + sin(_phase) * 0.008
 	model.position.y = bob
 	_head.rotation.z = wave * 0.074
-	_head.rotation.x = 0.06 + 0.07 * _stride + 0.14 * _carry
+	_head.rotation.x = REST_PITCH + 0.105 * _stride + 0.18 * _carry
 	_tail.rotation.y = sin(_phase * 0.55) * 0.28
 	hand_view.position.y = 0.481 + bob
 	for side in 2:
@@ -88,6 +91,7 @@ func reset_to(marker: Marker3D) -> void:
 	_reach = 0.0
 	_stride = 0.0
 	_phase = 0.0
+	_head.rotation.x = REST_PITCH
 	work_time = -1.0
 	velocity = Vector3.ZERO
 	facing = global_basis.z

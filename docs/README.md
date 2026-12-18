@@ -8,6 +8,8 @@
 
 ## 素材资料
 
+[原创角色和食材](assets/README.md#wecook-原创模型)记录两名厨师与四态红椒的 Blender 源码、材质导出与验收方法。
+
 | 内容 | 入口 |
 | --- | --- |
 | 选关模型与布局资料 | [地图资料](assets/map/docs/README.md) |

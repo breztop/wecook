@@ -74,6 +74,7 @@ func _run() -> void:
 	_check(game.page.scene_file_path == "res://ui/home.tscn" and game.kitchen == null and game.hud == null,
 		"return to home unloads gameplay")
 	_check(not completed_kitchen.is_inside_tree(), "finished level is removed from the scene tree")
+	game.page.get_node("Briefing/Play").pressed.emit()
 	game.page.get_node("Briefing/CoOp").pressed.emit()
 	kitchen = game.kitchen
 	_check(kitchen.state.clean_plates == 2 and kitchen.state.served == 0, "new kitchen starts with reset gameplay")

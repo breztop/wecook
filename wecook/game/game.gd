@@ -13,6 +13,8 @@ const PracticeResult := preload("res://ui/practice_result.gd")
 const ShiftResult := preload("res://ui/shift_result.gd")
 
 const HOME_SCENE := preload("res://ui/home.tscn")
+const MAP_SCENE := preload("res://ui/level_select.tscn")
+const LOBBY_SCENE := preload("res://ui/network_lobby.tscn")
 const HUD_SCENE := preload("res://ui/gameplay_hud.tscn")
 const PAUSE_SCENE := preload("res://ui/pause_menu.tscn")
 const PRACTICE_RESULT_SCENE := preload("res://ui/practice_result.tscn")
@@ -34,6 +36,7 @@ var hud: HUD
 var records: Record
 var _presenter := Presenter.new()
 var _level_index := 0
+var _level_valid := false
 var _active_rules: Kitchen.State.Rules
 
 @onready var interface: CanvasLayer = $Interface
@@ -68,7 +71,11 @@ func _physics_process(_delta: float) -> void:
 			lan.start_round()
 		return
 	if kitchen == null:
-		if Input.is_action_just_pressed(&"practice_shift"):
+		if Input.is_action_just_pressed(&"pause_shift") and not page is Home:
+			_show_home()
+		elif not _level_valid:
+			return
+		elif Input.is_action_just_pressed(&"practice_shift"):
 			_start_practice()
 		elif Input.is_action_just_pressed(&"start_shift") or Input.is_action_just_pressed(&"restart_shift"):
 			_start_solo()
@@ -104,16 +111,24 @@ func _show_home() -> void:
 	_clear_game()
 	var home: Home = HOME_SCENE.instantiate()
 	_set_page(home)
-	home.get_node("Briefing/Multiplayer").pressed.connect(_open_lobby)
-	home.level_requested.connect(_select_level)
-	home.start_requested.connect(_start_shift)
-	home.practice_requested.connect(_start_practice)
+	home.multiplayer_requested.connect(_open_lobby)
+	home.play_requested.connect(_show_map)
+	_select_level(_level_index)
+
+
+func _show_map() -> void:
+	var map := MAP_SCENE.instantiate()
+	_set_page(map)
+	map.level_requested.connect(_select_level)
+	map.start_requested.connect(_start_shift)
+	map.practice_requested.connect(_start_practice)
+	map.cancelled.connect(_show_home)
 	_select_level(_level_index)
 
 
 func _open_lobby(message := "") -> void:
 	_clear_game()
-	var lobby := Lobby.new()
+	var lobby: Lobby = LOBBY_SCENE.instantiate()
 	_set_page(lobby)
 	lobby.level.select(_level_index)
 	lobby.status.text = message if message else "Host a game or enter your teammate's IP and port."
@@ -130,6 +145,7 @@ func _prepare_network(index: int) -> void:
 	_create_kitchen()
 	kitchen.hide()
 	hud.hide()
+	page.connected_to_partner()
 	page.level.select(index)
 	page.status.text = "Both kitchens loaded. Waiting for the host…"
 	lan.attach(kitchen)
@@ -137,12 +153,13 @@ func _prepare_network(index: int) -> void:
 
 func _ready_to_start() -> void:
 	page.status.text = "P2 connected. Ready to start."
-	page.start.show()
+	page.ready_to_start()
 
 
 func _show_round() -> void:
 	_set_page(null)
 	kitchen.show()
+	kitchen.camera.make_current()
 	hud.show()
 	_refresh_hud()
 
@@ -158,14 +175,15 @@ func _load_level(index: int) -> void:
 
 func _select_level(index: int) -> void:
 	_load_level(index)
-	var home := page as Home
-	home.select_level(index)
+	if not page is Home:
+		page.select_level(index)
 	var error := _active_rules.validation_error() if _active_rules != null else "Assign a level resource."
-	set_physics_process(error.is_empty())
+	_level_valid = error.is_empty()
 	if not error.is_empty():
-		home.show_configuration_error(error)
+		page.show_configuration_error(error)
 		return
-	home.display(_presenter.briefing(_active_rules), _presenter.best_scores(records))
+	if not page is Home:
+		page.display(_presenter.briefing(_active_rules), _presenter.best_scores(records))
 
 
 func _start_solo() -> void:
@@ -204,10 +222,15 @@ func _create_kitchen() -> void:
 
 	hud = HUD_SCENE.instantiate()
 	interface.add_child(hud)
+	hud.top.get_node("Pause").pressed.connect(_pause)
+	hud.top.get_node("Pause").visible = not lan.active or lan.hosting
 
 
 func _pause() -> void:
-	_pause_screen(true)
+	if lan.active:
+		lan.set_paused(true)
+	else:
+		_pause_screen(true)
 
 
 func _pause_screen(paused: bool) -> void:
@@ -221,17 +244,12 @@ func _pause_screen(paused: bool) -> void:
 	menu.resume_requested.connect(_resume)
 	menu.restart_requested.connect(_restart)
 	_set_page(menu)
+	menu.get_node("Dialog/Details").text = hud.pause_details
 	if lan.active and not lan.hosting:
 		menu.get_node("Dialog/Primary").hide()
 		menu.get_node("Dialog/Secondary").hide()
 		menu.get_node("Dialog/Details").text = "Waiting for the host to resume. Esc leaves the game."
-	if lan.active:
-		var leave := Button.new()
-		leave.text = "Leave game"
-		leave.position = Vector2(422, 274)
-		leave.size = Vector2(186, 48)
-		leave.pressed.connect(_show_home)
-		menu.get_node("Dialog").add_child(leave)
+	menu.get_node("Dialog/Leave").pressed.connect(_show_home)
 
 
 func _resume() -> void:

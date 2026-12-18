@@ -1,0 +1,262 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/moon_dock_theme.tres" id="theme"]
+[ext_resource type="Script" path="res://ui/network_lobby.gd" id="page"]
+[ext_resource type="Script" path="res://ui/menu_stage.gd" id="stage"]
+[ext_resource type="Texture2D" path="res://ui/icons/back.svg" id="back"]
+
+[node name="NetworkLobby" type="Control"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("page")
+
+[node name="Stage" type="Node3D" parent="."]
+script = ExtResource("stage")
+lobby = true
+
+[node name="Back" type="Button" parent="."]
+offset_left = 24.0
+offset_top = 23.0
+offset_right = 149.0
+offset_bottom = 75.0
+focus_mode = 0
+theme_type_variation = &"Paper"
+theme_override_font_sizes/font_size = 22
+text = "Back"
+icon = ExtResource("back")
+
+[node name="Heading" type="Label" parent="."]
+offset_left = 390.0
+offset_top = 43.0
+offset_right = 890.0
+offset_bottom = 126.0
+mouse_filter = 2
+theme_type_variation = &"Display"
+theme_override_colors/font_color = Color(1.0, 0.9922, 0.949, 1.0)
+theme_override_font_sizes/font_size = 64
+text = "LAN co-op"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/outline_size = 14
+theme_override_colors/font_outline_color = Color(0.2235, 0.1412, 0.2196, 1.0)
+theme_override_constants/shadow_offset_y = 5
+theme_override_constants/shadow_outline_size = 14
+theme_override_colors/font_shadow_color = Color(0.2235, 0.1412, 0.2196, 1.0)
+
+[node name="Card" type="Panel" parent="."]
+offset_left = 400.0
+offset_top = 148.0
+offset_right = 880.0
+offset_bottom = 641.0
+mouse_filter = 2
+theme_type_variation = &"DialogPanel"
+
+[node name="Local" type="Label" parent="Card"]
+offset_left = 32.0
+offset_top = 20.0
+offset_right = 119.0
+offset_bottom = 50.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.0, 0.4745, 0.4784, 1.0)
+theme_override_font_sizes/font_size = 16
+text = "YOUR IP"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="IP" type="Label" parent="Card"]
+offset_left = 116.0
+offset_top = 20.0
+offset_right = 447.0
+offset_bottom = 50.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.2235, 0.1412, 0.2196, 1.0)
+theme_override_font_sizes/font_size = 18
+text = ""
+horizontal_alignment = 2
+vertical_alignment = 1
+clip_text = true
+
+[node name="Kitchen" type="Label" parent="Card"]
+offset_left = 32.0
+offset_top = 64.0
+offset_right = 337.0
+offset_bottom = 84.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.0, 0.4745, 0.4784, 1.0)
+theme_override_font_sizes/font_size = 15
+text = "HOST KITCHEN"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Level" type="OptionButton" parent="Card"]
+offset_left = 29.0
+offset_top = 90.0
+offset_right = 451.0
+offset_bottom = 147.0
+alignment = 1
+
+[node name="AddressLabel" type="Label" parent="Card"]
+offset_left = 32.0
+offset_top = 169.0
+offset_right = 262.0
+offset_bottom = 190.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.0, 0.4745, 0.4784, 1.0)
+theme_override_font_sizes/font_size = 15
+text = "HOST IP TO JOIN"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="PortLabel" type="Label" parent="Card"]
+offset_left = 335.0
+offset_top = 169.0
+offset_right = 445.0
+offset_bottom = 190.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.0, 0.4745, 0.4784, 1.0)
+theme_override_font_sizes/font_size = 15
+text = "PORT"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Address" type="LineEdit" parent="Card"]
+offset_left = 30.0
+offset_top = 197.0
+offset_right = 316.0
+offset_bottom = 249.0
+placeholder_text = "192.168.1.10"
+alignment = 1
+max_length = 45
+
+[node name="Port" type="LineEdit" parent="Card"]
+offset_left = 327.0
+offset_top = 197.0
+offset_right = 450.0
+offset_bottom = 249.0
+text = "27200"
+alignment = 1
+max_length = 5
+
+[node name="Host" type="Button" parent="Card"]
+offset_left = 30.0
+offset_top = 278.0
+offset_right = 232.0
+offset_bottom = 347.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 25
+text = "Host game"
+
+[node name="Join" type="Button" parent="Card"]
+offset_left = 246.0
+offset_top = 278.0
+offset_right = 450.0
+offset_bottom = 347.0
+focus_mode = 0
+theme_type_variation = &"Paper"
+theme_override_font_sizes/font_size = 25
+text = "Join game"
+
+[node name="Start" type="Button" parent="Card"]
+offset_left = 30.0
+offset_top = 278.0
+offset_right = 450.0
+offset_bottom = 347.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 30
+text = "Start shift"
+visible = false
+
+[node name="Waiting" type="Label" parent="Card"]
+offset_left = 30.0
+offset_top = 278.0
+offset_right = 450.0
+offset_bottom = 347.0
+mouse_filter = 2
+theme_type_variation = &"Display"
+theme_override_colors/font_color = Color(0.0, 0.4745, 0.4784, 1.0)
+theme_override_font_sizes/font_size = 27
+text = "Connecting..."
+horizontal_alignment = 1
+vertical_alignment = 1
+visible = false
+
+[node name="Status" type="Label" parent="Card"]
+offset_left = 26.0
+offset_top = 362.0
+offset_right = 454.0
+offset_bottom = 459.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.2235, 0.1412, 0.2196, 1.0)
+theme_override_font_sizes/font_size = 17
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Seat0" type="Panel" parent="."]
+offset_left = 90.0
+offset_top = 527.0
+offset_right = 325.0
+offset_bottom = 603.0
+mouse_filter = 2
+theme_type_variation = &"Chip"
+
+[node name="Player" type="Label" parent="Seat0"]
+offset_left = 0.0
+offset_top = 3.0
+offset_right = 235.0
+offset_bottom = 39.0
+mouse_filter = 2
+theme_type_variation = &"Display"
+theme_override_colors/font_color = Color(1.0, 0.7686, 0.2745, 1.0)
+theme_override_font_sizes/font_size = 25
+text = "P1   Ember"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="State" type="Label" parent="Seat0"]
+offset_left = 0.0
+offset_top = 37.0
+offset_right = 235.0
+offset_bottom = 64.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.9922, 0.949, 1.0)
+theme_override_font_sizes/font_size = 16
+text = "Host"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Seat1" type="Panel" parent="."]
+offset_left = 955.0
+offset_top = 527.0
+offset_right = 1190.0
+offset_bottom = 603.0
+mouse_filter = 2
+theme_type_variation = &"Chip"
+
+[node name="Player" type="Label" parent="Seat1"]
+offset_left = 0.0
+offset_top = 3.0
+offset_right = 235.0
+offset_bottom = 39.0
+mouse_filter = 2
+theme_type_variation = &"Display"
+theme_override_colors/font_color = Color(0.4627, 0.8941, 0.8627, 1.0)
+theme_override_font_sizes/font_size = 25
+text = "P2   Tide"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="State" type="Label" parent="Seat1"]
+offset_left = 0.0
+offset_top = 37.0
+offset_right = 235.0
+offset_bottom = 64.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.0, 0.9922, 0.949, 1.0)
+theme_override_font_sizes/font_size = 16
+text = "Guest"
+horizontal_alignment = 1
+vertical_alignment = 1

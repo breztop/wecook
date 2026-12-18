@@ -7,6 +7,7 @@ func _run() -> void:
 	game.level_02_record_path = "user://second_%d.cfg" % Time.get_ticks_usec()
 	root.add_child(game)
 	await _frames(3)
+	game.page.get_node("Briefing/Play").pressed.emit()
 	game.page.get_node("Level02").pressed.emit()
 	game.page.get_node("Briefing/Practice").pressed.emit()
 	kitchen = game.kitchen
@@ -30,6 +31,7 @@ func _run() -> void:
 	_check(kitchen.state.phase == State.Phase.FINISHED and kitchen.state.stars() == 3, "second shift cleared")
 	_check(game.records.score(false) == 890 and not FileAccess.file_exists(game.record_path), "isolated score")
 	game._show_home()
+	game.page.get_node("Briefing/Play").pressed.emit()
 	game.page.get_node("Briefing/CoOp").pressed.emit()
 	kitchen = game.kitchen
 	_check(game.hud.players[1].visible, "two status panels")

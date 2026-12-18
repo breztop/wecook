@@ -29,6 +29,8 @@ func _run() -> void:
 			game.page.level.select(level)
 			game.page.host.pressed.emit()
 			await game.lan.ready_to_start
+			_check(root.get_camera_3d() == game.page.get_node("Stage/Camera"), "lobby camera until start")
+			_check(game.page.start.visible and not game.kitchen.visible, "ready to launch")
 			game.page.start.pressed.emit()
 		else:
 			game.page.address.text = "127.0.0.1"
@@ -37,6 +39,7 @@ func _run() -> void:
 		print("START ", level)
 		_check(game._level_index == level and game.kitchen.networked, "selected level")
 		var world := game.kitchen
+		_check(root.get_camera_3d() == world.camera, "LAN kitchen camera")
 		var state := world.state
 		var start := world.cooks[2].position
 		if not host:
@@ -60,7 +63,7 @@ func _run() -> void:
 			await create_timer(0.15).timeout
 			Input.action_release("move_left")
 			await create_timer(2.1).timeout
-			game.lan.set_paused(true)
+			game.hud.top.get_node("Pause").pressed.emit()
 		if not host:
 			await game.lan.paused_changed
 		print("PAUSED ", state.elapsed, " ", world.cooks[2].position, " ", state.hands)

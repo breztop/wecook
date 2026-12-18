@@ -2,17 +2,11 @@
 
 [ext_resource type="Theme" path="res://ui/moon_dock_theme.tres" id="theme"]
 [ext_resource type="Script" path="res://ui/home.gd" id="page"]
-[ext_resource type="Script" path="res://ui/route_map.gd" id="map"]
-[ext_resource type="Texture2D" path="res://ui/icons/duo.svg" id="duo"]
-
-[sub_resource type="ButtonGroup" id="level_group"]
-
-[sub_resource type="StyleBoxFlat" id="pin"]
-bg_color = Color(0.075, 0.145, 0.23, 0.95)
-corner_radius_top_left = 18
-corner_radius_top_right = 18
-corner_radius_bottom_left = 18
-corner_radius_bottom_right = 18
+[ext_resource type="Script" path="res://ui/menu_stage.gd" id="stage"]
+[ext_resource type="Texture2D" path="res://ui/icons/toque.svg" id="hat"]
+[ext_resource type="Texture2D" path="res://ui/icons/play.svg" id="play"]
+[ext_resource type="Texture2D" path="res://ui/icons/lan.svg" id="lan"]
+[ext_resource type="Texture2D" path="res://ui/icons/star.svg" id="star"]
 
 [node name="Home" type="Control"]
 anchor_right = 1.0
@@ -21,152 +15,147 @@ mouse_filter = 2
 theme = ExtResource("theme")
 script = ExtResource("page")
 
-[node name="Route" type="Node3D" parent="."]
-script = ExtResource("map")
+[node name="Stage" type="Node3D" parent="."]
+script = ExtResource("stage")
 
-[node name="Backdrop" type="ColorRect" parent="."]
-offset_right = 400.0
-anchor_bottom = 1.0
-color = Color(0.052, 0.087, 0.155, 1)
+[node name="Logo" type="Control" parent="."]
+offset_left = 42.0
+offset_top = 88.0
+offset_right = 576.0
+offset_bottom = 288.0
+mouse_filter = 2
+rotation = -0.085
+pivot_offset = Vector2(267, 100)
 
-[node name="BrandIcon" type="TextureRect" parent="."]
-offset_left = 32.0
-offset_top = 38.0
-offset_right = 100.0
-offset_bottom = 102.0
-texture = ExtResource("duo")
+[node name="Sticker" type="Label" parent="Logo"]
+offset_left = 0.0
+offset_top = 7.0
+offset_right = 534.0
+offset_bottom = 207.0
+mouse_filter = 2
+theme_type_variation = &"Display"
+theme_override_colors/font_color = Color(0.2235, 0.1412, 0.2196, 1.0)
+theme_override_font_sizes/font_size = 151
+text = "wecook"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/outline_size = 47
+theme_override_colors/font_outline_color = Color(1.0, 0.9922, 0.949, 1.0)
+
+[node name="Depth" type="Label" parent="Logo"]
+offset_left = 0.0
+offset_top = 11.0
+offset_right = 534.0
+offset_bottom = 211.0
+mouse_filter = 2
+theme_type_variation = &"Display"
+theme_override_colors/font_color = Color(0.2235, 0.1412, 0.2196, 1.0)
+theme_override_font_sizes/font_size = 151
+text = "wecook"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/outline_size = 34
+theme_override_colors/font_outline_color = Color(0.2235, 0.1412, 0.2196, 1.0)
+
+[node name="Title" type="Label" parent="Logo"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 534.0
+offset_bottom = 200.0
+mouse_filter = 2
+theme_type_variation = &"Display"
+theme_override_colors/font_color = Color(1.0, 0.7686, 0.2745, 1.0)
+theme_override_font_sizes/font_size = 151
+text = "wecook"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/outline_size = 30
+theme_override_colors/font_outline_color = Color(0.2235, 0.1412, 0.2196, 1.0)
+
+[node name="Toque" type="TextureRect" parent="Logo"]
+offset_left = 13.0
+offset_top = -27.0
+offset_right = 134.0
+offset_bottom = 80.0
+mouse_filter = 2
+texture = ExtResource("hat")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Title" type="Label" parent="."]
-unique_name_in_owner = true
-offset_left = 112.0
-offset_top = 29.0
-theme_override_font_sizes/font_size = 51
-text = "wecook"
-
-[node name="Accent" type="ColorRect" parent="."]
-offset_left = 36.0
-offset_top = 118.0
-offset_right = 364.0
-offset_bottom = 120.0
-color = Color(0.34, 0.76, 0.69, 0.6)
-
-[node name="MapTitle" type="Label" parent="."]
-offset_left = 436.0
-offset_top = 31.0
-theme_override_font_sizes/font_size = 26
-text = "Choose a kitchen"
-
-[node name="Hint" type="Label" parent="."]
-offset_right = 1244.0
-offset_left = 872.0
-offset_top = 41.0
-horizontal_alignment = 2
-theme_override_colors/font_color = Color(0.75, 0.89, 0.94, 1)
-theme_override_font_sizes/font_size = 15
-text = "←   →    Select shift        Enter    Start solo"
-
-[node name="Level01" type="Button" parent="."]
-unique_name_in_owner = true
-offset_left = 604.0
-offset_top = 402.0
-offset_right = 792.0
-offset_bottom = 444.0
-focus_mode = 0
-toggle_mode = true
-button_pressed = true
-button_group = SubResource("level_group")
-theme_override_styles/normal = SubResource("pin")
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-text = "01   First Shift"
-
-[node name="Level02" type="Button" parent="."]
-unique_name_in_owner = true
-offset_left = 888.0
-offset_top = 402.0
-offset_right = 1076.0
-offset_bottom = 444.0
-focus_mode = 0
-toggle_mode = true
-button_group = SubResource("level_group")
-theme_override_styles/normal = SubResource("pin")
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-text = "02   Relay Shift"
+[node name="Spark" type="TextureRect" parent="Logo"]
+offset_left = 495.0
+offset_top = 22.0
+offset_right = 552.0
+offset_bottom = 79.0
+mouse_filter = 2
+texture = ExtResource("star")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Briefing" type="Control" parent="."]
-offset_left = 36.0
-offset_top = 151.0
-offset_right = 364.0
-offset_bottom = 696.0
+offset_left = 117.0
+offset_top = 342.0
+offset_right = 499.0
+offset_bottom = 530.0
 mouse_filter = 2
 
-[node name="District" type="Label" parent="Briefing"]
-theme_override_colors/font_color = Color(0.56, 0.94, 0.84, 1)
-theme_override_font_sizes/font_size = 14
-text = "01    /    ORBITAL PIER"
-
-[node name="Heading" type="Label" parent="Briefing"]
-offset_top = 23.0
-theme_override_font_sizes/font_size = 34
-text = "First Shift"
-
-[node name="Details" type="Label" parent="Briefing"]
-unique_name_in_owner = true
-offset_top = 88.0
-offset_right = 328.0
-offset_bottom = 184.0
-theme_override_colors/font_color = Color(0.78, 0.84, 0.92, 1)
-theme_override_font_sizes/font_size = 16
-autowrap_mode = 2
-
-[node name="Record" type="Label" parent="Briefing"]
-unique_name_in_owner = true
-offset_top = 197.0
-offset_right = 328.0
-offset_bottom = 275.0
-theme_override_colors/font_color = Color(1, 0.8, 0.49, 1)
-theme_override_font_sizes/font_size = 15
-
-[node name="Solo" type="Button" parent="Briefing"]
-unique_name_in_owner = true
-offset_top = 294.0
-offset_right = 328.0
-offset_bottom = 344.0
+[node name="Play" type="Button" parent="Briefing"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 382.0
+offset_bottom = 84.0
 focus_mode = 0
-text = "Start solo    [Enter]"
+theme_override_font_sizes/font_size = 39
+text = "Play"
 
-[node name="CoOp" type="Button" parent="Briefing"]
-unique_name_in_owner = true
-offset_top = 355.0
-offset_right = 328.0
-offset_bottom = 405.0
-focus_mode = 0
-theme_override_styles/normal = SubResource("pin")
-theme_override_colors/font_color = Color(0.85, 0.94, 1, 1)
-text = "Local co-op"
+[node name="Icon" type="TextureRect" parent="Briefing/Play"]
+offset_left = 34.0
+offset_top = 21.0
+offset_right = 72.0
+offset_bottom = 59.0
+mouse_filter = 2
+texture = ExtResource("play")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Multiplayer" type="Button" parent="Briefing"]
-offset_top = 416.0
-offset_right = 328.0
-offset_bottom = 466.0
+offset_left = 10.0
+offset_top = 101.0
+offset_right = 372.0
+offset_bottom = 175.0
 focus_mode = 0
-theme_override_styles/normal = SubResource("pin")
-theme_override_colors/font_color = Color(0.85, 0.94, 1, 1)
-text = "Multiplayer   ·   LAN"
+theme_type_variation = &"Paper"
+theme_override_font_sizes/font_size = 31
+text = "LAN co-op"
 
-[node name="Practice" type="Button" parent="Briefing"]
-unique_name_in_owner = true
-offset_top = 477.0
-offset_right = 328.0
-offset_bottom = 527.0
-focus_mode = 0
-theme_override_styles/normal = SubResource("pin")
-theme_override_colors/font_color = Color(0.85, 0.94, 1, 1)
-text = "Practice    [T]"
+[node name="Icon" type="TextureRect" parent="Briefing/Multiplayer"]
+offset_left = 34.0
+offset_top = 16.0
+offset_right = 72.0
+offset_bottom = 54.0
+mouse_filter = 2
+texture = ExtResource("lan")
+expand_mode = 1
+stretch_mode = 5
 
-[connection signal="pressed" from="Briefing/Solo" to="." method="_start_solo"]
-[connection signal="pressed" from="Briefing/CoOp" to="." method="_start_co_op"]
-[connection signal="pressed" from="Briefing/Practice" to="." method="_start_practice"]
-[connection signal="pressed" from="Level01" to="." method="_request_level" binds=[0]]
-[connection signal="pressed" from="Level02" to="." method="_request_level" binds=[1]]
+[node name="Error" type="Panel" parent="."]
+offset_left = 72.0
+offset_top = 541.0
+offset_right = 547.0
+offset_bottom = 634.0
+mouse_filter = 2
+theme_type_variation = &"Ticket"
+visible = false
+
+[node name="Message" type="Label" parent="Error"]
+offset_left = 14.0
+offset_top = 6.0
+offset_right = 461.0
+offset_bottom = 86.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.2235, 0.1412, 0.2196, 1.0)
+theme_override_font_sizes/font_size = 16
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2

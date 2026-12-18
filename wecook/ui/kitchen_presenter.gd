@@ -54,22 +54,26 @@ func hud_view(state: State, focused: Dictionary[int, StringName], paused: bool, 
 			mini(state.served, state.rules.minimum_deliveries), state.rules.minimum_deliveries, state.rules.star_scores.x,
 		])
 	var actor := maxi(1, local_player)
-	view.heading = "READY TO SERVE" if state.matching_order(state.held_item(actor)) >= 0 else "KITCHEN GUIDE"
 	view.coach = SHIFT_GUIDE if paused else _coach.guidance(state, actor)
 	for id in range(1, 3 if co_op else 2):
 		view.held.append(State.ITEM_NAMES[state.held_item(id)].to_upper())
-		view.hints.append(_actor_hint(state, focused, id))
+		var hint := _actor_hint(state, focused, id)
+		if state.elapsed < 7 and focused.get(id, &"") == &"" and state.notice_for(id).is_empty():
+			if co_op and local_player == 0:
+				hint = "WASD   Move      E   Use" if id == 1 else "Arrows   Move      /   Use"
+			elif local_player == 0 or local_player == id:
+				hint = "WASD   Move      E or Space   Use"
+		view.hints.append(hint)
 	return view
 
 
 func briefing(rules: State.Rules) -> String:
-	return ("Serve at least %d dishes and earn %d points.\n" % [rules.minimum_deliveries, rules.star_scores.x]
-		+ "Plate both roasts for a Dockside duo.\n"
-		+ "Learn the stations in untimed practice.")
+	return "Serve %d dishes   •   Earn %d pts   •   %d seconds" % [
+		rules.minimum_deliveries, rules.star_scores.x, int(rules.duration)]
 
 
 func best_scores(records: Record) -> String:
-	return "Solo best       %d pts    %s\nLocal best     %d pts    %s\nLAN best        %d pts    %s" % [
+	return "BEST     Solo  %d %s     Local  %d %s     LAN  %d %s" % [
 		records.score(false), _stars(records.stars(false)), records.score(true), _stars(records.stars(true)),
 		records.score(true, true), _stars(records.stars(true, true)),
 	]

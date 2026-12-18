@@ -14,6 +14,7 @@ const BLUE := Color("#a7c4ff")
 @export var reach_size := Vector2(1.65, 1.15)
 
 var knife: Node3D
+var trim := preload("res://kitchen/world/station_trim.gd").new()
 
 @onready var item_view: ItemView = $ItemAnchor
 @onready var title: Label3D = $Title
@@ -22,7 +23,12 @@ var knife: Node3D
 
 
 func _ready() -> void:
+	add_child(trim)
+	trim.dress(kind)
+	add_child(preload("res://kitchen/world/contact_shadow.gd").new(2.35, 1.79, 5.0))
 	title.text = station_label
+	title.font = preload("res://ui/fonts/LilitaOne-Regular.ttf")
+	status.font = title.font
 	if kind == State.Kind.CRATE:
 		# The stock crate is always open. The kit ships with its lid closed.
 		$Visual.find_child("K_INGREDIENT_CRATE_lid", true, false).hide()
@@ -41,6 +47,7 @@ func horizontal_offset(from: Vector3) -> Vector3:
 
 func render_slot(state: State, focus_mask: int) -> void:
 	selection.visible = focus_mask != 0
+	title.visible = selection.visible
 	title.modulate = [Color("#e1e7f9"), MINT, BLUE, GOLD][focus_mask]
 	var slot := state.slots[station_id]
 	match kind:
@@ -63,6 +70,7 @@ func render_slot(state: State, focus_mask: int) -> void:
 			elif slot.item in State.CHOPPED:
 				text = "CHOPPED"
 		State.Kind.STOVE:
+			trim.burner.visible = slot.item in State.CHOPPED or slot.item in State.DISHES
 			if slot.item in State.CHOPPED:
 				text = "ROASTING  %d%%" % floori(slot.timer / state.rules.cook_time * 100)
 				color = GOLD
@@ -81,6 +89,8 @@ func render_slot(state: State, focus_mask: int) -> void:
 			if slot.timer > 0.0:
 				text = "WASHING  %d%%" % floori(slot.timer / state.rules.wash_time * 100)
 			color = GOLD if state.dirty_plates > 0 else BLUE
+	status.visible = selection.visible or kind in [State.Kind.PREP, State.Kind.STOVE] or (
+			kind == State.Kind.SINK and state.dirty_plates > 0)
 	if status.text != text:
 		status.text = text
 	status.modulate = color

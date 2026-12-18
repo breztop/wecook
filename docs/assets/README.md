@@ -26,7 +26,7 @@
 
 ## wecook 原创模型
 
-原始交付包没有厨师与红椒。`wecook/assets/original/` 新增两名穿围裙和厨师帽的角色 Ember 与 Tide，以及红椒的生、切、熟、焦四态。建模源为 [Blender 生成脚本](../../scripts/build_originals.py)，使用 Blender 5.3 在工作区根目录重新生成。
+原始交付包没有厨师与红椒。`wecook/assets/original/` 新增两名穿围裙和厨师帽的角色 Ember 与 Tide，以及红椒的生、切、熟、焦四态。本次重建了上述六个 GLB，补充脸部细节和帽带缝线，并将颜色和粗糙度写入 Principled BSDF。模型校验脚本会检查导出后的材质颜色是否仍有区分。建模源为 [Blender 生成脚本](../../scripts/build_originals.py)，使用 Blender 5.3 在工作区根目录重新生成。
 
 ```sh
 blender --background --factory-startup -noaudio --python-exit-code 1 --python scripts/build_originals.py

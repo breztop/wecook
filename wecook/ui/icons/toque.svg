@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="242" height="214" viewBox="0 0 121 107">
+<g transform="rotate(-16 60 54)" stroke-linejoin="round">
+<path id="hat" d="M29 62C3 61 1 22 32 23C41-3 81-2 87 24C119 16 123 64 92 62L91 87Q60 80 29 87Z" fill="#fffdf3" stroke="#fffdf3" stroke-width="18"/>
+<path d="M29 62C3 61 1 22 32 23C41-3 81-2 87 24C119 16 123 64 92 62L91 87Q60 80 29 87Z" fill="#fffdf3" stroke="#392438" stroke-width="8"/>
+<path d="M33 61Q40 65 48 56L48 66Q68 61 88 65L87 81Q62 77 33 82Z" fill="#ffdbc0"/>
+<path d="M31 72Q60 65 88 71" stroke="#392438" stroke-width="4" fill="none"/>
+</g></svg>

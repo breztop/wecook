@@ -7,7 +7,7 @@
 1. 在 `levels/level_XX/` 建立 `kitchen.tscn` 和 `level_XX.tres`。可以像第二关一样继承已有厨房场景，覆盖工位和起点的位置，或按同样的节点接口搭建独立场景。
 2. 给场景指定 `level_rules`。场景使用 `kitchen/world/kitchen.gd`，并提供 `World/Stations`、`World/Camera`、`World/Cook`、`World/Cook2`、`World/Spawn` 和 `World/Spawn2`。每个工位配置唯一的 `station_id`、工位类型及适用的食材。
 3. 在规则资源配置班次时长、订单有效期、盘子数量、加工时间、菜谱和星级阈值。`order_schedule` 每项用 `Vector2i(出单秒数, 菜谱下标)` 表示，按时间排序，菜谱下标从 0 开始。当前练习流程要求首项菜谱为红椒，订单栏最多同时显示 4 张订单。主页通过 `validation_error()` 检查资源的配置。
-4. 在 `ui/home.tscn` 和 `ui/home.gd` 添加选关入口，在 `ui/route_map.gd` 添加对应的地图站点及标记，在 `game/game.gd` 将同一关卡索引绑定到厨房场景、规则资源和单独的 `user://` 纪录路径。当前 `KITCHEN_PATHS` 与 `_load_level()` 按两关接线，加入第三关时要一起扩展场景、规则和纪录的索引逻辑。
+4. 在 `ui/level_select.tscn` 和 `ui/level_select.gd` 添加关卡按钮并在 `ui/network_lobby.gd` 加入同一关卡，在 `ui/route_map.gd` 添加对应的地图站点及标记，在 `game/game.gd` 将同一关卡索引绑定到厨房场景、规则资源和单独的 `user://` 纪录路径。当前 `KITCHEN_PATHS` 与 `_load_level()` 按两关接线，加入第三关时要一起扩展场景、规则和纪录的索引逻辑。
 5. 从主页选择新关，分别确认练习、单人、同屏双人和局域网双人能使用正确的布局与规则。走通关键工位和出餐链，核对暂停、重开、结算、返回主页及纪录的读取。
 
 ## 现有关卡示例
@@ -50,6 +50,8 @@
 | 页面 | 场景 |
 | --- | --- |
 | 主页 | `ui/home.tscn` |
+| 双岛选关 | `ui/level_select.tscn` |
+| 局域网大厅 | `ui/network_lobby.tscn` |
 | 对局 HUD | `ui/gameplay_hud.tscn` |
 | 暂停菜单 | `ui/pause_menu.tscn` |
 | 练习结算 | `ui/practice_result.tscn` |

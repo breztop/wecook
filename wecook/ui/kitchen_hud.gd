@@ -31,20 +31,19 @@ class View:
 	var served: int
 	var elapsed: float
 	var coach: String
-	var heading: String
 	var held: Array[String] = []
 	var hints: Array[String] = []
 
 
 var cards: Array[Panel] = []
 var players: Array[Panel] = []
-var empty := Label.new()
 var _missed := 0
 var _served := 0
 var _feedback_until := 0.0
-var _feedback := ""
+var pause_details := ""
 @onready var top := $Layout/Top
-@onready var side := $Layout/Sidebar
+@onready var orders := $Layout/Orders
+@onready var empty := $Layout/Orders/Empty
 @onready var bottom := $Layout/Bottom
 
 
@@ -52,54 +51,48 @@ func _ready() -> void:
 	for index in LIMIT:
 		var card := CARD.instantiate() as Panel
 		card.hide()
-		side.add_child(card)
-		card.position.y = 45 + 75 * index
+		orders.add_child(card)
+		card.position.x = 216 * index
 		cards.append(card)
-	empty.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	side.add_child(empty)
-	empty.position = Vector2(16, 55)
 	var second := bottom.get_node("PlayerStatus").duplicate() as Panel
 	second.hide()
 	bottom.add_child(second)
+	second.position.x = 646
 	second.get_node("Player").text = "P2"
+	second.get_node("Player").add_theme_color_override("font_color", Color("#d34d3a"))
 	players.assign([bottom.get_node("PlayerStatus"), second])
 
 
 func display(view: View, level := 0, connection := "") -> void:
 	top.get_node("LevelBadge/Level").text = "%02d" % (level + 1)
-	top.get_node("Area").text = "wecook"
-	top.get_node("Shift").text = ["FIRST SHIFT", "RELAY SHIFT"][level] + "   " + connection
-	top.get_node("Keys").text = view.controls
-	top.get_node("PauseKeys").text = view.shortcuts
-	top.get_node("Time").text = view.clock
-	top.get_node("Time").modulate = Color("#ff9d91") if view.clock_urgent else Color.WHITE
-	top.get_node("Score").text = view.score
-	top.get_node("Stars").text = view.stars
-	for label in ["ScoreLabel", "TimeLabel", "Clock", "ScoreDivider"]:
-		top.get_node(label).visible = not view.score.is_empty()
-	empty.text = view.empty_orders
+	top.get_node("LevelBadge/Shift").text = ["Orbital Pier", "Blossom Market"][level]
+	top.get_node("Link").text = connection
+	bottom.get_node("Time").text = view.clock
+	bottom.get_node("Time").modulate = Color("#ff786b") if view.clock_urgent else Color.WHITE
+	bottom.get_node("ScoreBadge/Score").text = view.score
+	bottom.get_node("ScoreBadge/Stars").text = view.stars
+	bottom.get_node("ScoreBadge").visible = not view.score.is_empty()
+	empty.get_node("Message").text = view.empty_orders
 	empty.visible = view.tickets.is_empty()
-	side.get_node("OrderCount/Count").text = "%02d" % view.tickets.size()
 	for index in cards.size():
 		cards[index].visible = index < view.tickets.size()
 		if cards[index].visible:
 			cards[index].display(view.tickets[index])
-	side.get_node("KitchenStatus/Plates").text = view.inventory
-	side.get_node("KitchenStatus/Summary").text = view.service_log
-	side.get_node("KitchenStatus/TargetPanel/Goal").text = view.goals
 	if view.elapsed < 0.01:
 		_feedback_until = 0.0
 	elif view.missed > _missed or view.served > _served:
-		_feedback = "ORDER EXPIRED" if view.missed > _missed else "ORDER SERVED"
-		_feedback_until = view.elapsed + 2.0
+		$Toast/Message.text = "Order expired" if view.missed > _missed else "Order served!"
+		_feedback_until = view.elapsed + 1.6
 	_missed = view.missed
 	_served = view.served
-	bottom.get_node("ActionTitle").text = _feedback if view.elapsed < _feedback_until else view.heading
-	bottom.get_node("Feedback").text = view.coach
+	$Toast.visible = view.elapsed < _feedback_until
+	bottom.get_node("Feedback").visible = view.held.size() == 1
+	bottom.get_node("Feedback/Coach").text = view.coach
 	for i in players.size():
 		var panel := players[i]
 		panel.visible = i < view.held.size()
 		if panel.visible:
-			panel.position.x = bottom.size.x - 300 * (view.held.size() - i)
 			panel.get_node("HeldItem").text = view.held[i]
 			panel.get_node("InteractionHint").text = view.hints[i]
+	pause_details = "\n".join([view.controls, view.shortcuts, "", view.coach, "",
+			view.goals, view.inventory, view.service_log])

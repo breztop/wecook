@@ -1,6 +1,7 @@
 """Check the GLB index against the source catalogs and the working tree."""
 import json
 from pathlib import Path
+import struct
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -9,6 +10,21 @@ ASSETS = ROOT / "wecook/assets"
 
 def read_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def check_colors(path, stream):
+    stream.seek(12)
+    length, kind = struct.unpack("<I4s", stream.read(8))
+    if kind != b"JSON":
+        raise SystemExit(f"Missing glTF JSON chunk: {path}")
+    materials = json.loads(stream.read(length))["materials"]
+    colors = {
+        tuple(m["pbrMetallicRoughness"].get("baseColorFactor", [1, 1, 1, 1]))
+        for m in materials
+    }
+    minimum = 9 if path.stem.startswith("WC_CHEF") else 2
+    if len(colors) < minimum:
+        raise SystemExit(f"Lost glTF material colors in {path}")
 
 
 def main():
@@ -29,6 +45,8 @@ def main():
         with path.open("rb") as stream:
             if stream.read(4) != b"glTF":
                 raise SystemExit(f"Missing GLB data, check Git LFS: {path}")
+            if path.stem in originals:
+                check_colors(path, stream)
     attrs = subprocess.check_output(
         ["git", "check-attr", "filter", "--", *(str(p.relative_to(ROOT)) for p in files)],
         cwd=ROOT, text=True,

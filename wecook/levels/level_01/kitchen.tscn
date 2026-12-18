@@ -56,7 +56,10 @@ environment = SubResource("ambient")
 [node name="Sun" type="DirectionalLight3D" parent="World"]
 rotation = Vector3(-0.94, -0.62, -0.12)
 light_color = Color(1, 0.83529, 0.69412, 1)
-light_energy = 0.69
+light_energy = 0.64
+shadow_blur = 1.6
+shadow_opacity = 0.74
+directional_shadow_max_distance = 35.0
 shadow_enabled = true
 
 [node name="Fill" type="DirectionalLight3D" parent="World"]
@@ -65,12 +68,10 @@ light_color = Color(0.65882, 0.77647, 1, 1)
 light_energy = 0.19
 
 [node name="Camera" type="Camera3D" parent="World"]
-position = Vector3(0, 14.6, 13.2)
-rotation = Vector3(-0.89, 0, 0)
+position = Vector3(0, 15.6866, 12.8965)
+rotation = Vector3(-0.87, 0, 0)
 projection = 1
-size = 12.0
-h_offset = 1.72
-v_offset = 0.65
+size = 9.55
 current = true
 
 [node name="Spawn" type="Marker3D" parent="World"]

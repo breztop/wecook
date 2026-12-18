@@ -8,6 +8,7 @@ const RAIL := preload("res://assets/modules/walls/W_WALL_LOW.glb")
 
 
 func _ready() -> void:
+	_waterfront()
 	var tiles: Array[Transform3D] = []
 	var foundation: Array[Transform3D] = []
 	var rails: Array[Transform3D] = []
@@ -25,7 +26,7 @@ func _ready() -> void:
 		for col in 10:
 			rails.append(Transform3D(Basis.from_scale(Vector3(2.4, 0.85 if side > 0 else 1.65, 0.66)),
 					Vector3((col - 4.5) * 1.44, 0, side * 4.25)))
-	var colors := [Color("#957b65"), Color("#b49b78")] if market else [Color("#597989"), Color("#70919b")]
+	var colors := [Color("#a06d53"), Color("#bd9263")] if market else [Color("#507583"), Color("#658c96")]
 	_batch(TILE, tiles, colors)
 	_batch(PLATFORM, foundation)
 	_batch(RAIL, rails)
@@ -43,10 +44,38 @@ func _ready() -> void:
 			_prop(preload("res://assets/map/LS_SP_CRYSTAL.glb"), Vector3(side * 8.18, -1.03, -3.1), 1.2)
 
 
-func _prop(scene: PackedScene, at: Vector3, factor: float) -> void:
+func _waterfront() -> void:
+	var water := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(26, 26)
+	water.mesh = plane
+	water.position.y = -0.84
+	var waves := ShaderMaterial.new()
+	waves.shader = preload("res://assets/shaders/sea.gdshader")
+	water.material_override = waves
+	add_child(water)
+	for side: int in [-1, 1]:
+		var x := side * 8.27
+		for z in [-2.35, 0.54, 3.38]:
+			_prop(preload("res://assets/map/LS_PIER.glb"), Vector3(x, -1.14, z), 0.91, PI / 2)
+		_prop(preload("res://assets/map/LS_PROP_BARREL.glb"), Vector3(x, -0.27, 3.48), 1.28)
+		_prop(preload("res://assets/map/LS_PROP_CRATE.glb"), Vector3(x, -0.27, 2.6), 1.04, 0.23)
+		_prop(preload("res://assets/map/LS_PROP_LAMP.glb"), Vector3(x, -0.27, 1.71), 0.82)
+		if market:
+			_prop(preload("res://assets/map/LS_CS_BLOSSOM_TREE.glb"), Vector3(x, -0.29, -0.04), 1.13)
+			_prop(preload("res://assets/map/LS_CS_SUSHI_CART.glb"), Vector3(side * 2.15, -0.48, -5.39), 1.06)
+		else:
+			_prop(preload("res://assets/map/LS_SP_ROVER.glb"), Vector3(x, -0.27, -0.25), 0.84, side * 0.48)
+			_prop(preload("res://assets/map/LS_SP_CRYSTAL.glb"), Vector3(side * 3.64, -0.71, -5.58), 0.82)
+	for i in range(-2, 3):
+		_prop(preload("res://assets/map/LS_PIER.glb"), Vector3(i * 3.2, -1.45, -5.28), 1.0)
+
+
+func _prop(scene: PackedScene, at: Vector3, factor: float, yaw := 0.0) -> void:
 	var model := scene.instantiate() as Node3D
 	add_child(model)
 	model.position = at
+	model.rotation.y = yaw
 	model.scale = Vector3.ONE * factor
 
 

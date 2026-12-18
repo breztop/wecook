@@ -17,10 +17,22 @@ func _run() -> void:
 	game.level_02_record_path = "user://test_model_second.cfg"
 	root.add_child(game)
 	await process_frame
+	_check(root.get_camera_3d() == game.page.get_node("Stage/Camera"), "home stage")
+	_check_controls(game.page)
+	await _capture("home")
+	_click(game.page.get_node("Briefing/Multiplayer").get_global_rect().get_center())
+	await process_frame
+	_check(root.get_camera_3d() == game.page.get_node("Stage/Camera"), "lobby stage")
+	_check_controls(game.page)
+	await _capture("lobby")
+	_click(game.page.get_node("Back").get_global_rect().get_center())
+	_click(game.page.get_node("Briefing/Play").get_global_rect().get_center())
+	await process_frame
 	var route := game.page.get_node("Route")
 	_check(root.get_camera_3d() == route.camera, "map camera is active")
 	_check(route.wheels.size() == 4, "assembled van")
 	_check(game.page.details.get_rect().end.y <= game.page.record.position.y, "briefing fits")
+	_check_controls(game.page)
 	await _capture("map")
 	var arrow := InputEventKey.new()
 	arrow.keycode = KEY_RIGHT
@@ -30,15 +42,13 @@ func _run() -> void:
 	arrow.pressed = false
 	Input.parse_input_event(arrow)
 	_check(game._level_index == 1 and route.van.position.x > 2.0, "drive to relay shift")
-	var click := InputEventMouseButton.new()
-	click.pressed = true
-	click.position = Vector2(610, 310)
-	click.button_index = MOUSE_BUTTON_LEFT
-	game.page._unhandled_input(click)
+	_click(Vector2(352, 310))
 	_check(game._level_index == 0, "select first district")
 	for i in 2:
+		if i == 1:
+			_click(game.page.get_node("Briefing/Play").get_global_rect().get_center())
 		game._select_level(i)
-		game._start_shift(true)
+		_click(game.page.get_node("Briefing/CoOp").get_global_rect().get_center())
 		await process_frame
 		var kitchen := game.kitchen
 		_check(kitchen.camera == root.get_camera_3d(), "game camera active")
@@ -48,7 +58,8 @@ func _run() -> void:
 			var props: Array[Node] = station.get_node("Visual").get_children()
 			_check(not props.is_empty() and props[0].scene_file_path.ends_with(".glb"), station.station_label)
 			var point := kitchen.camera.unproject_position(station.title.global_position)
-			_check(Rect2(40, 96, 916, 512).has_point(point), "visible station " + str(point))
+			_check(Rect2(40, 110, 1200, 516).has_point(point), "visible station " + str(point))
+		_check_controls(game.hud)
 		await _capture("kitchen_%02d" % (i + 1))
 		var hand := kitchen.cooks[1].hand_view
 		for item in State.Item.values():
@@ -59,18 +70,42 @@ func _run() -> void:
 				_check(part.scene_file_path.ends_with(".glb"), "imported prop")
 		hand.show_item(State.Item.EMPTY)
 		var head := kitchen.cooks[1].model.get_node("Head")
+		var idle_angle: float = head.rotation.x
 		Input.action_press("move_left")
 		await create_timer(0.2).timeout
 		Input.action_release("move_left")
-		_check(head.rotation.x > 0.075, "moving chef")
-		game._pause()
+		_check(head.rotation.x > idle_angle + 0.075, "moving chef")
+		_click(game.hud.top.get_node("Pause").get_global_rect().get_center())
+		_check(kitchen.shift_paused, "pause button")
+		_check_controls(game.page)
 		var pose: Transform3D = head.global_transform
 		await create_timer(0.1).timeout
 		_check(head.global_transform.is_equal_approx(pose), "paused pose")
-		game._show_home()
+		_click(game.page.get_node("Dialog/Leave").get_global_rect().get_center())
 		await process_frame
 	print("model checks: %d failures" % errors)
 	quit(int(errors != 0))
+
+
+func _click(point: Vector2) -> void:
+	for down in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.position = point
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = down
+		root.push_input(event, true)
+
+
+func _check_controls(page: Control) -> void:
+	for node in page.find_children("*", "Control", true, false):
+		var control := node as Control
+		if not control.is_visible_in_tree():
+			continue
+		var bounds := control.get_global_rect()
+		_check(Rect2(-1, -1, 1282, 722).encloses(bounds), "%s outside screen %s" % [node.get_path(), bounds])
+		if node is Label and node.get_parent() is Panel:
+			_check(node.get_parent().get_global_rect().grow(1).encloses(bounds),
+					"%s outside panel %s" % [node.get_path(), bounds])
 
 
 func _capture(label: String) -> void:

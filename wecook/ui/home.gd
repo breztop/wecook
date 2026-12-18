@@ -1,60 +1,29 @@
 extends Control
 
-signal start_requested(local_co_op: bool)
-signal practice_requested
-signal level_requested(index: int)
+signal play_requested
+signal multiplayer_requested
 
-@onready var title: Label = %Title
-@onready var details: Label = %Details
-@onready var record: Label = %Record
-@onready var start_buttons: Array[Button] = [%Solo, %CoOp, %Practice]
+@onready var title: Label = $Logo/Title
 
 
-func select_level(index: int) -> void:
-	var button: Button = %Level01 if index == 0 else %Level02
-	button.set_pressed_no_signal(true)
-	$Route.select(index)
-	$Briefing/District.text = ["01    /    ORBITAL PIER", "02    /    BLOSSOM MARKET"][index]
-	$Briefing/Heading.text = ["First Shift", "Relay Shift"][index]
+func _ready() -> void:
+	$Briefing/Play.pressed.connect(play_requested.emit)
+	$Briefing/Multiplayer.pressed.connect(multiplayer_requested.emit)
+	var bob := create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+	bob.tween_property($Logo, "position:y", 78.0, 1.5)
+	bob.tween_property($Logo, "position:y", 88.0, 1.5)
+	for button in $Briefing.get_children():
+		button.pivot_offset = button.size / 2
+		button.mouse_entered.connect(_scale_button.bind(button, 1.055))
+		button.mouse_exited.connect(_scale_button.bind(button, 1.0))
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_left"):
-		_request_level(0)
-	elif event.is_action_pressed("ui_right"):
-		_request_level(1)
-	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		if Rect2(445, 115, 790, 440).has_point(event.position):
-			_request_level(0 if event.position.x < 840 else 1)
-
-
-func display(description: String, best_scores: String) -> void:
-	title.text = "wecook"
-	details.text = description
-	record.text = best_scores
-	for button in start_buttons:
-		button.disabled = false
+func _scale_button(button: Button, factor: float) -> void:
+	button.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(
+			button, "scale", Vector2.ONE * factor, 0.18)
 
 
 func show_configuration_error(message: String) -> void:
-	title.text = "Level configuration error"
-	details.text = message
-	record.text = ""
-	for button in start_buttons:
-		button.disabled = true
-
-
-func _request_level(index: int) -> void:
-	level_requested.emit(index)
-
-
-func _start_solo() -> void:
-	start_requested.emit(false)
-
-
-func _start_co_op() -> void:
-	start_requested.emit(true)
-
-
-func _start_practice() -> void:
-	practice_requested.emit()
+	$Error.show()
+	$Error/Message.text = message
+	$Briefing/Play.disabled = true

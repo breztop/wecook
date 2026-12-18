@@ -68,7 +68,10 @@ func _run() -> void:
 	await process_frame
 	var hud := game.hud
 	_check(hud.cards[3].visible and hud.cards[3].get_node("Remaining").text == "5s", "four live cards")
-	_check(hud.cards[3].get_rect().end.y <= hud.side.get_node("KitchenStatus").position.y, "sidebar fit")
+	_check(hud.cards[3].get_global_rect().end.x < hud.top.get_global_rect().position.x, "four tickets fit")
+	for i in 3:
+		_check(not hud.cards[i].get_rect().intersects(hud.cards[i + 1].get_rect()), "ticket gap")
+	_check(hud.orders.get_global_rect().end.y <= 110 and hud.bottom.position.y >= 630, "clear play area")
 	_check(not hud.players[0].get_rect().intersects(hud.players[1].get_rect()), "separate players")
 	_check(not hud.bottom.get_node("Feedback").get_rect().intersects(hud.players[0].get_rect()), "coach fit")
 	_check(hud.top.get_rect().end.x <= hud.size.x and hud.bottom.get_rect().end.y <= hud.size.y, "viewport bounds")

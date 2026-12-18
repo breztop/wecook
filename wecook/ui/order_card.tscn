@@ -1,101 +1,89 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://ui/order_card.gd" id="script"]
-
-[sub_resource type="StyleBoxFlat" id="Card"]
-bg_color = Color(0.12549, 0.17647, 0.26667, 1)
-border_color = Color(0.27451, 0.34902, 0.4549, 1)
-border_width_left = 1
-border_width_right = 1
-border_width_top = 1
-border_width_bottom = 1
-corner_radius_top_left = 9
-corner_radius_top_right = 9
-corner_radius_bottom_left = 9
-corner_radius_bottom_right = 9
-
-[sub_resource type="StyleBoxFlat" id="ProgressBG"]
-bg_color = Color(0.27451, 0.34118, 0.4549, 1)
-border_color = Color(0.27451, 0.34118, 0.4549, 1)
-border_width_left = 1
-border_width_right = 1
-border_width_top = 1
-border_width_bottom = 1
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_left = 2
-corner_radius_bottom_right = 2
-
-[sub_resource type="StyleBoxFlat" id="ProgressFill"]
-bg_color = Color(0.56863, 0.90588, 0.84706, 1)
-border_color = Color(0.56863, 0.90588, 0.84706, 1)
-border_width_left = 1
-border_width_right = 1
-border_width_top = 1
-border_width_bottom = 1
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_left = 2
-corner_radius_bottom_right = 2
+[ext_resource type="Theme" path="res://ui/moon_dock_theme.tres" id="theme"]
+[ext_resource type="Script" path="res://ui/order_card.gd" id="page"]
+[ext_resource type="Texture2D" path="res://ui/icons/plate.svg" id="plate"]
+[ext_resource type="Texture2D" path="res://ui/icons/beacon.svg" id="beacon"]
 
 [node name="OrderCard" type="Panel"]
-script = ExtResource("script")
+offset_right = 202.0
+offset_bottom = 89.0
+theme_type_variation = &"Ticket"
 mouse_filter = 2
-offset_left = 13.0
-offset_top = 0.0
-offset_right = 249.0
-offset_bottom = 66.0
-theme_override_styles/panel = SubResource("Card")
+theme = ExtResource("theme")
+script = ExtResource("page")
+
+[node name="Plate" type="TextureRect" parent="."]
+offset_left = 1.0
+offset_top = 11.0
+offset_right = 64.0
+offset_bottom = 65.0
+mouse_filter = 2
+texture = ExtResource("plate")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="IngredientArt" type="TextureRect" parent="."]
+offset_left = 2.0
+offset_top = 7.0
+offset_right = 63.0
+offset_bottom = 59.0
 mouse_filter = 2
-offset_left = 1.0
-offset_top = 10.0
-offset_right = 46.0
-offset_bottom = 45.0
-
+texture = ExtResource("plate")
 expand_mode = 1
 stretch_mode = 5
 
 [node name="DishName" type="Label" parent="."]
+offset_left = 60.0
+offset_top = 9.0
+offset_right = 195.0
+offset_bottom = 34.0
 mouse_filter = 2
-offset_left = 47.0
-offset_top = 5.0
-offset_right = 187.0
-offset_bottom = 26.0
-theme_override_colors/font_color = Color(0.92941, 0.94118, 0.97255, 1)
-theme_override_font_sizes/font_size = 15
-text = "Pepper roast"
+theme_type_variation = &"Display"
+theme_override_colors/font_color = Color(0.2235, 0.1412, 0.2196, 1.0)
+theme_override_font_sizes/font_size = 18
+text = ""
+horizontal_alignment = 0
+vertical_alignment = 1
 
 [node name="Recipe" type="Label" parent="."]
+offset_left = 60.0
+offset_top = 31.0
+offset_right = 195.0
+offset_bottom = 53.0
 mouse_filter = 2
-offset_left = 48.0
-offset_top = 26.0
-offset_right = 228.0
-offset_bottom = 47.0
-theme_override_colors/font_color = Color(0.69412, 0.7451, 0.83529, 1)
-theme_override_font_sizes/font_size = 12
-text = "1 roasted pepper"
+theme_override_colors/font_color = Color(0.2235, 0.1412, 0.2196, 1.0)
+theme_override_font_sizes/font_size = 13
+text = ""
+horizontal_alignment = 0
+vertical_alignment = 1
 
 [node name="Remaining" type="Label" parent="."]
+offset_left = 137.0
+offset_top = 53.0
+offset_right = 188.0
+offset_bottom = 77.0
 mouse_filter = 2
-offset_left = 173.0
-offset_top = 6.0
-offset_right = 221.0
-offset_bottom = 27.0
-theme_override_colors/font_color = Color(0.56863, 0.90588, 0.84706, 1)
-theme_override_font_sizes/font_size = 13
-text = "26 s"
+theme_override_colors/font_color = Color(0.2235, 0.1412, 0.2196, 1.0)
+theme_override_font_sizes/font_size = 16
+text = ""
 horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Alert" type="TextureRect" parent="."]
+offset_left = 104.0
+offset_top = 49.0
+offset_right = 142.0
+offset_bottom = 79.0
+mouse_filter = 2
+texture = ExtResource("beacon")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Patience" type="ProgressBar" parent="."]
+offset_left = 14.0
+offset_top = 63.0
+offset_right = 137.0
+offset_bottom = 73.0
 mouse_filter = 2
-offset_left = 11.0
-offset_top = 53.0
-offset_right = 225.0
-offset_bottom = 58.0
 show_percentage = false
-theme_override_styles/background = SubResource("ProgressBG")
-theme_override_styles/fill = SubResource("ProgressFill")
-value = 55.00000000000001
-modulate = Color(1.0, 1.0, 1.0, 1)

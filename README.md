@@ -29,7 +29,7 @@ python3 scripts/sync_netlink.py
 
 运行 `git lfs pull` 获取 GLB 素材。
 
-用 Godot 4.8（工程配置为 4.7）的项目管理器导入 `wecook/project.godot`。首次打开时等待资源导入，按 F5 进入 3D 地图。点击区域或用左右方向键选关，Enter 开始单人，T 进入练习。左侧可选同屏双人或局域网。
+用 Godot 4.8（工程配置为 4.7）的项目管理器导入 `wecook/project.godot`。首次打开时等待资源导入，按 F5 进入海边餐台主页。选择 **Play** 进入双岛地图，点击岛屿或用左右方向键选关。选择 **Practice** 练习、**Local duo** 同屏双人或 **Play solo** 单人挑战。主页和地图都可用 Enter 开始单人，T 进入练习。主页的 **LAN co-op** 打开局域网大厅。
 
 ## NetLink 联调
 
@@ -53,5 +53,7 @@ godot --headless --fixed-fps 60 --path wecook --script res://tests/model_flow.gd
 python3 scripts/test_lan.py
 python3 scripts/test_lan.py --weak
 ```
+
+在有图形显示的环境中，用 `godot --path wecook --fixed-fps 60 --script res://tests/model_flow.gd -- --capture` 保存主页、大厅、选关和两关双人画面到 `build/`。
 
 开发时先看[工作区协作约定](AGENTS.md)。

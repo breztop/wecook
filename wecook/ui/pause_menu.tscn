@@ -25,10 +25,10 @@ mouse_filter = 0
 color = Color(0.031373, 0.058824, 0.10588, 0.50196)
 
 [node name="Dialog" type="Panel" parent="."]
-offset_left = 172.0
-offset_top = 177.0
-offset_right = 822.0
-offset_bottom = 523.0
+offset_left = 315.0
+offset_top = 187.0
+offset_right = 965.0
+offset_bottom = 533.0
 mouse_filter = 2
 theme_type_variation = &"DialogPanel"
 
@@ -37,8 +37,8 @@ unique_name_in_owner = true
 offset_left = 26.0
 offset_top = 20.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.9451, 0.95294, 1, 1)
-theme_override_font_sizes/font_size = 31
+theme_type_variation = &"Display"
+theme_override_font_sizes/font_size = 38
 text = "Shift paused"
 
 [node name="Details" type="Label" parent="Dialog"]
@@ -46,10 +46,9 @@ unique_name_in_owner = true
 offset_left = 27.0
 offset_top = 72.0
 offset_right = 623.0
-offset_bottom = 102.0
+offset_bottom = 266.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.68235, 0.73333, 0.83922, 1)
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 16
 text = "The kitchen and order timers are paused.\n\nPress Esc or choose Resume to get back to the galley."
 autowrap_mode = 2
 
@@ -60,16 +59,29 @@ offset_top = 274.0
 offset_right = 212.0
 offset_bottom = 322.0
 focus_mode = 0
+theme_override_font_sizes/font_size = 20
 text = "Resume"
 
 [node name="Secondary" type="Button" parent="Dialog"]
 unique_name_in_owner = true
+theme_type_variation = &"Paper"
 offset_left = 224.0
 offset_top = 274.0
 offset_right = 410.0
 offset_bottom = 322.0
 focus_mode = 0
+theme_override_font_sizes/font_size = 20
 text = "Restart shift"
+
+[node name="Leave" type="Button" parent="Dialog"]
+offset_left = 422.0
+offset_top = 274.0
+offset_right = 608.0
+offset_bottom = 322.0
+focus_mode = 0
+theme_type_variation = &"Berry"
+theme_override_font_sizes/font_size = 20
+text = "Leave game"
 
 [connection signal="pressed" from="Dialog/Primary" to="." method="_resume"]
 
