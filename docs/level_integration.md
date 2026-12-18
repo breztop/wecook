@@ -70,9 +70,16 @@
 在工作区根目录运行以下命令。现有键盘流程测试覆盖两关，并使用单独的存档路径。新增关卡还需在联机大厅、握手范围及 HUD 关卡名中注册，并从主页选中该关，按接入步骤逐项验证。
 
 ```sh
+python3 scripts/check_models.py
+godot --headless --path wecook --import
+godot --headless --path wecook --quit-after 5
 godot --headless --path wecook --script res://tests/kitchen_rules_test.gd
 godot --headless --fixed-fps 60 --path wecook --script res://tests/level_01_flow.gd
 godot --headless --fixed-fps 60 --path wecook --script res://tests/level_02_flow.gd
+godot --headless --path wecook --script res://tests/session_test.gd
 godot --headless --fixed-fps 60 --path wecook --script res://tests/model_flow.gd
 python3 scripts/test_lan.py
+python3 scripts/test_lan.py --weak
 ```
+
+在有图形显示的环境中，先用 `mkdir -p build` 创建输出目录，再用 `godot --path wecook --fixed-fps 60 --script res://tests/model_flow.gd -- --capture` 保存主页、大厅、选关和两关双人画面到 `build/`。

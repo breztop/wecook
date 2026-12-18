@@ -6,6 +6,12 @@
 4. 双方加载完成后房主点击 **Start shift**。P1 为房主，P2 为客机。两台设备均用 WASD 或方向键移动，用 E 或空格交互，按住切菜和洗盘。
 5. 房主用 Esc 暂停或继续，R 重开。客机按 Esc 离开。任一人离开即结束本局，另一人回到大厅。连接失败时检查主机地址、UDP 端口、局域网隔离以及防火墙设置。
 
+## NetLink 联调
+
+修改 NetLink 时，在 `deps/netlink/` 创建开发分支并编辑 `addons/netlink/` 下的源码。每次修改后，在工作区根目录运行 `python3 scripts/sync_netlink.py`。同步使用当前源码工作区，包含未提交的改动，并按源目录更新 `wecook/addons/netlink/`。Godot 在该目录加载 NetLink 并注册 `NLNetwork`。
+
+依赖变更先提交并推送到 NetLink，再在 wecook 更新 `deps/netlink` 的子模块指针。构建环境按[初始化命令](../../README.md#启动)检出固定提交并生成插件目录。
+
 ## 同步方式
 
 NetLink 使用 ENet。应用层握手检查游戏协议版本和空位。房主确定关卡，双方按相同的工位 ID 顺序、菜谱顺序加载。改变工位、菜谱索引或网络字段时应同步更新 `NetworkSession.VERSION`。
