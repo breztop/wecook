@@ -31,6 +31,36 @@ func _run() -> void:
 	await create_timer(0.23).timeout
 	check(cook.impact == 1 and cook.position.z > -1.5, "counter blocks dash")
 	check(kitchen.state.held_item(1) == Item.PLATE, "retain item")
+	check(not kitchen.flight.launch(1, Vector2.RIGHT), "no flying plates")
+	kitchen.start_shift(true)
+	var peer := kitchen.cooks[2]
+	cook.position = Vector3(-3, 0, 0)
+	peer.position = Vector3(-0.2, 0, 0)
+	kitchen.state.hands[1] = Item.PEPPER
+	cook.face(Vector3.RIGHT)
+	Input.action_press("throw_food")
+	await process_frame
+	await process_frame
+	check(kitchen.flight.dots.has(1), "aim preview")
+	Input.action_release("throw_food")
+	await create_timer(0.12).timeout
+	kitchen.set_shift_paused(true)
+	await create_timer(0.55).timeout
+	check(kitchen.flight.food.parcels.size() == 1, "frozen flight")
+	kitchen.set_shift_paused(false)
+	await create_timer(0.4).timeout
+	check(kitchen.state.held_item(2) == Item.PEPPER and kitchen.flight.food.parcels.is_empty(), "catch")
+	check(kitchen.flight.launch(2, Vector2.RIGHT), "return throw")
+	await create_timer(0.5).timeout
+	cook.position = Vector3(4.35, 0, 0)
+	var id := kitchen.flight.nearby(1)
+	check(id > 0 and kitchen.flight.pick(1, id) and not kitchen.flight.pick(2, id), "unique pickup")
+	cook.position = Vector3(-2.92, 0, 0)
+	check(kitchen.flight.launch(1, Vector2.UP), "aim at prep")
+	await create_timer(0.5).timeout
+	check(kitchen.state.slots[&"prep"].item == Item.PEPPER, "land on prep")
+	kitchen.start_shift(false)
+	check(kitchen.flight.food.parcels.is_empty(), "clear throws")
 	print("action checks: %d failures" % failures)
 	quit(int(failures != 0))
 

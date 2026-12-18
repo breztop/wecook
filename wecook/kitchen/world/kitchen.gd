@@ -13,6 +13,7 @@ const REACH := 0.84
 
 @export var level_rules: State.Rules = FIRST_SHIFT
 
+var flight := preload("res://kitchen/world/food_flight.gd").new()
 var state: State
 var controls := Controls.new()
 var stations: Dictionary[StringName, Station] = {}
@@ -29,6 +30,7 @@ var networked := false
 
 
 func _ready() -> void:
+	add_child(flight)
 	controls.install_actions()
 	if level_rules == null:
 		push_error("Assign a level resource to the kitchen scene.")
@@ -76,6 +78,7 @@ func set_shift_paused(paused: bool) -> void:
 
 
 func _reset_cooks() -> void:
+	flight.reset()
 	focused.clear()
 	_hold_targets.clear()
 	for actor_id in cooks:
@@ -94,9 +97,13 @@ func _step(delta: float) -> void:
 		if controls.dash_pressed(actor_id) and try_dash(actor_id, direction):
 			_hold_targets.erase(actor_id)
 		drive_actor(actor_id, direction, delta)
+		flight.aiming[actor_id] = controls.throwing(actor_id)
+		if controls.released_throw(actor_id) and flight.launch(actor_id, direction):
+			_hold_targets.erase(actor_id)
 	for actor_id in actor_ids:
 		if controls.use_pressed(actor_id) and cooks[actor_id].dash_left <= 0:
-			_hold_targets[actor_id] = target_for(cooks[actor_id])
+			if flight.nearby(actor_id) == 0:
+				_hold_targets[actor_id] = target_for(cooks[actor_id])
 		if not controls.use_held(actor_id):
 			_hold_targets.erase(actor_id)
 	advance_work(delta, _hold_targets)
@@ -104,7 +111,11 @@ func _step(delta: float) -> void:
 		if state.phase != State.Phase.RUNNING:
 			break
 		if controls.use_pressed(actor_id) and cooks[actor_id].dash_left <= 0:
-			try_interact(actor_id, focused[actor_id])
+			var ground := flight.nearby(actor_id)
+			if ground:
+				flight.pick(actor_id, ground)
+			else:
+				try_interact(actor_id, focused[actor_id])
 
 
 func try_dash(actor: int, direction: Vector2) -> bool:
@@ -133,6 +144,7 @@ func advance_work(delta: float, holds: Dictionary[int, StringName]) -> void:
 			focused[actor_id] = locked
 		else:
 			holds.erase(actor_id)
+	flight.advance(delta, holds)
 	state.advance(delta, holds)
 	for actor_id in actor_ids:
 		if not holds.has(actor_id):
@@ -165,7 +177,7 @@ func _can_reach(cook: Cook, station_id: StringName) -> bool:
 
 
 func target_for(cook: Cook) -> StringName:
-	if cook.dash_left > 0:
+	if cook.dash_left > 0 or flight.nearby(cook.cook_number):
 		return &""
 	var best_rank := INF
 	var best: StringName = &""
@@ -186,12 +198,14 @@ func target_for(cook: Cook) -> StringName:
 
 
 func _on_shift_finished() -> void:
+	flight.reset()
 	focused.clear()
 	_hold_targets.clear()
 	shift_finished.emit()
 
 
 func refresh_world() -> void:
+	flight.render()
 	for id in stations:
 		var focus_mask := 0
 		if not shift_paused and state.phase == State.Phase.RUNNING:
