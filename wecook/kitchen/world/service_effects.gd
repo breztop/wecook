@@ -1,0 +1,192 @@
+extends MultiMeshInstance3D
+
+# Sample confirmed changes once, never from prediction or movement replay.
+signal sound(cue: StringName)
+
+const State := preload("res://kitchen/rules/kitchen_state.gd")
+const CAPACITY := 112
+const GOLD := Color("#ffbd23")
+const MINT := Color("#93ffca")
+const WATER := Color("#64daff")
+const CLOUD := Color("#ffefd1")
+const FIRE := Color("#ff6225")
+const SMOKE := Color("#44314e")
+
+class Puff:
+	var pos: Vector3
+	var speed: Vector3
+	var tint: Color
+	var age := 0.0
+	var size: float
+	var gravity: float
+	var life: float
+
+var particles: Array[Puff] = []
+var previous := {}
+var last_sound := {}
+var clock := 0.0
+var finished := false
+@onready var kitchen := get_parent()
+
+
+func _ready() -> void:
+	var ball := SphereMesh.new()
+	ball.radial_segments = 10
+	ball.rings = 5
+	var paint := StandardMaterial3D.new()
+	paint.vertex_color_use_as_albedo = true
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ball.material = paint
+	multimesh = MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.use_colors = true
+	multimesh.mesh = ball
+	multimesh.instance_count = CAPACITY
+	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	reset()
+
+
+func reset() -> void:
+	particles.clear()
+	multimesh.visible_instance_count = 0
+	previous.clear()
+	last_sound.clear()
+	clock = 0
+	finished = false
+
+
+func _process(delta: float) -> void:
+	if kitchen.shift_paused:
+		return
+	for i in range(particles.size() - 1, -1, -1):
+		var p := particles[i]
+		p.age += delta
+		if p.age >= p.life:
+			particles.remove_at(i)
+			continue
+		p.speed.y -= p.gravity * delta
+		p.pos += p.speed * delta
+	multimesh.visible_instance_count = particles.size()
+	for i in particles.size():
+		var p := particles[i]
+		var t := p.age / p.life
+		var size := p.size * (1.0 + t if p.gravity == 0 else 1.0 - t * 0.4)
+		var scale3 := Vector3.ONE * size
+		if p.tint == GOLD:
+			scale3.z *= 0.28
+		var basis := Basis(Vector3.UP, p.age * 12).scaled_local(scale3)
+		multimesh.set_instance_transform(i, Transform3D(basis, p.pos))
+		multimesh.set_instance_color(i, Color(p.tint, 1.0 - t * t))
+
+
+func _burst(at: Vector3, tint: Color, count: int, size: float, lift: float, gravity := 0.0) -> void:
+	for i in mini(count, CAPACITY - particles.size()):
+		var p := Puff.new()
+		p.pos = at + Vector3(randf_range(-0.15, 0.15), 0, randf_range(-0.13, 0.13))
+		p.tint = tint
+		p.size = size * randf_range(0.65, 1.2)
+		var spread := 0.27 if gravity == 0 else 1.32
+		p.speed = Vector3(randf_range(-spread, spread), lift * randf_range(0.7, 1.2), randf_range(-spread, spread))
+		p.gravity = gravity
+		p.life = 0.64 if gravity == 0 else clampf(2 * lift / gravity, 0.17, 0.8)
+		particles.append(p)
+
+
+func _change(key: String, value: int) -> bool:
+	var changed: bool = previous.get(key, 0) != value
+	previous[key] = value
+	return changed
+
+
+func _play(key: StringName, period := 0.06) -> void:
+	if clock >= last_sound.get(key, -1.0):
+		sound.emit(key)
+		last_sound[key] = clock + period
+
+
+func sample() -> void:
+	if kitchen.shift_paused or finished:
+		return
+	var state: State = kitchen.state
+	clock = state.elapsed
+	var beat := _change("beat", floori(clock * 15))
+	for actor in kitchen.actor_ids:
+		var cook = kitchen.cooks[actor]
+		var at: Vector3 = cook.position + Vector3.UP * 0.09
+		var held := state.held_item(actor)
+		var names := [&"dash", &"throw", &"catch", &"pickup"]
+		var special := false
+		for i in names.size():
+			var index: int = (actor - 1) * names.size() + i
+			if _change("event%d" % index, kitchen.cues[index]):
+				cook.gesture(names[i])
+				_play(names[i])
+				special = true
+				if i == 2:
+					_burst(at + Vector3.UP * 0.55, MINT, 8, 0.09, 1.5, 7)
+		if _change("hand%d" % actor, held) and not special:
+			cook.reach()
+			_play(&"place" if held == State.Item.EMPTY else &"pickup")
+		if _change("impact%d" % actor, cook.impact):
+			cook.gesture(&"hit")
+			_play(&"hit")
+			_burst(at, CLOUD, 7, 0.14, 1.1, 7)
+		if beat and cook.dash_left > 0:
+			_burst(at - cook.dash_direction * 0.31, CLOUD, 6, 0.18, 0.52)
+		elif cook.velocity.length() > 1.4:
+			_play(&"step", 0.225)
+	for id in kitchen.stations:
+		var station = kitchen.stations[id]
+		var slot := state.slots[id]
+		var at: Vector3 = station.item_view.global_position + Vector3.UP * 0.11
+		var changed := _change("item" + str(id), slot.item)
+		match slot.kind:
+			State.Kind.PREP:
+				if beat and slot.working and slot.item in State.RAW:
+					_burst(at, FIRE if slot.item == State.Item.PEPPER else MINT, 2, 0.059, 1.44, 10)
+					_play(&"chop", 0.19)
+			State.Kind.STOVE:
+				if slot.item in State.CHOPPED or slot.item in State.DISHES:
+					_play(&"sizzle", 0.41)
+					if beat:
+						_burst(at, CLOUD, 1, 0.102, 1.05)
+						_burst(at + Vector3(0, -0.12, 0.32), FIRE, 2, 0.088, 1.0, 10)
+						_burst(at, GOLD, 1, 0.047, 0.79, 8)
+					if slot.item in State.DISHES:
+						if changed:
+							_burst(at, MINT, 9, 0.09, 2.1, 8)
+							_play(&"ready")
+						var left := state.rules.cook_time + state.rules.burn_grace - slot.timer
+						if left <= 3:
+							_play(&"alarm", maxf(0.18, left * 0.28))
+				elif slot.item == State.Item.BURNT:
+					if changed:
+						_play(&"burn")
+					if beat:
+						_burst(at, SMOKE, 2, 0.235, 1.31)
+			State.Kind.SINK:
+				if beat and slot.working and slot.timer > 0:
+					_burst(at, WATER, 3, 0.103, 1.92, 8)
+					_burst(at, CLOUD, 1, 0.087, 0.82)
+					_play(&"wash", 0.34)
+				if _change("washed", state.plates_washed):
+					_burst(at, MINT, 12, 0.105, 2.4, 9)
+					_play(&"clean")
+			State.Kind.HATCH:
+				if _change("served", state.served):
+					_burst(at, GOLD, 16, 0.155, 3.25, 9)
+					_play(&"combo" if state.streak > 1 else &"serve")
+					for cook in kitchen.cooks.values():
+						if cook.position.distance_to(station.position) < 1.95:
+							cook.gesture(&"serve")
+	if _change("expired", state.missed):
+		_play(&"expired")
+	if _change("issued", state.orders.size() + state.served + state.missed) and state.phase == State.Phase.RUNNING:
+		_play(&"ticket")
+	var left := ceili(state.rules.duration - clock)
+	if not state.practice and _change("seconds", left) and left in range(1, 6):
+		_play(&"tick")
+	if state.phase == State.Phase.FINISHED:
+		finished = true
+		_play(&"win" if state.practice or state.stars() > 0 else &"expired")

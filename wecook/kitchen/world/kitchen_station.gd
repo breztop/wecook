@@ -13,6 +13,8 @@ const BLUE := Color("#a7c4ff")
 @export var station_label: String
 @export var reach_size := Vector2(1.65, 1.15)
 
+var meter := MeshInstance3D.new()
+var pan: Node3D
 var knife: Node3D
 var trim := preload("res://kitchen/world/station_trim.gd").new()
 
@@ -27,6 +29,16 @@ func _ready() -> void:
 	trim.dress(kind)
 	add_child(preload("res://kitchen/world/contact_shadow.gd").new(2.35, 1.79, 5.0))
 	selection.material_override = selection.material_override.duplicate()
+	var bar := BoxMesh.new()
+	bar.size = Vector3(1.08, 0.08, 0.07)
+	meter.mesh = bar
+	meter.position = Vector3(0, 1.47, 0.01)
+	var paint := StandardMaterial3D.new()
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	meter.material_override = paint
+	add_child(meter)
+	if kind == State.Kind.STOVE:
+		pan = $Visual/Pan
 	title.text = station_label
 	title.font = preload("res://ui/fonts/LilitaOne-Regular.ttf")
 	status.font = title.font
@@ -63,25 +75,32 @@ func render_slot(state: State, focus_mask: int) -> void:
 			item_view.show_item(State.Item.PLATE, state.dirty_plates, true)
 		_:
 			item_view.show_item(slot.item)
+	var progress := 0.0
 	var text := ""
 	var color := MINT
 	match kind:
 		State.Kind.PREP:
 			knife.rotation.z = -absf(sin(slot.timer * 13.0)) * 0.52 if slot.working and slot.item in State.RAW else 0.0
 			if slot.item in State.RAW:
+				progress = slot.timer / state.rules.chop_time
 				text = "CHOPPING  %d%%" % floori(slot.timer / state.rules.chop_time * 100)
 				color = GOLD
 			elif slot.item in State.CHOPPED:
 				text = "CHOPPED"
 		State.Kind.STOVE:
+			pan.rotation.z = 0.065 * sin(slot.timer * 8) if slot.item in State.CHOPPED else 0.0
 			trim.burner.visible = slot.item in State.CHOPPED or slot.item in State.DISHES
 			if slot.item in State.CHOPPED:
+				progress = slot.timer / state.rules.cook_time
 				text = "ROASTING  %d%%" % floori(slot.timer / state.rules.cook_time * 100)
 				color = GOLD
 			elif slot.item in State.DISHES:
 				var remaining := state.rules.cook_time + state.rules.burn_grace - slot.timer
 				text = "READY FOR PLATE" if remaining > 3.0 else "BURNS IN %ds" % ceili(remaining)
 				color = MINT if remaining > 3.0 else PINK
+				progress = minf(1.0, remaining / 3.0)
+				if remaining < 3 and sin(state.elapsed * 16) > 0:
+					color = Color("#ff3838")
 			elif slot.item == State.Item.BURNT:
 				text = "BURNT"
 				color = PINK
@@ -91,8 +110,14 @@ func render_slot(state: State, focus_mask: int) -> void:
 		State.Kind.SINK:
 			text = "%d TO WASH" % state.dirty_plates
 			if slot.timer > 0.0:
+				progress = slot.timer / state.rules.wash_time
 				text = "WASHING  %d%%" % floori(slot.timer / state.rules.wash_time * 100)
 			color = GOLD if state.dirty_plates > 0 else BLUE
+	meter.visible = progress > 0
+	if meter.visible:
+		meter.scale.x = progress
+		meter.position.x = 0.54 * (progress - 1)
+		meter.material_override.albedo_color = color
 	status.visible = selection.visible or kind in [State.Kind.PREP, State.Kind.STOVE] or (
 			kind == State.Kind.SINK and state.dirty_plates > 0)
 	if status.text != text:

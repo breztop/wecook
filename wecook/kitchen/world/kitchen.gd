@@ -16,6 +16,7 @@ const REACH := 0.84
 # Per-actor monotonic counters survive dropped snapshots. Never emit from movement replay.
 enum Cue { DASH, THROW, CATCH, PICK, COUNT }
 var cues := PackedInt32Array()
+var effects := preload("res://kitchen/world/service_effects.gd").new()
 var flight := preload("res://kitchen/world/food_flight.gd").new()
 var state: State
 var controls := Controls.new()
@@ -33,6 +34,7 @@ var networked := false
 
 
 func _ready() -> void:
+	add_child(effects)
 	add_child(flight)
 	flight.caught.connect(mark.bind(Cue.CATCH))
 	flight.thrown.connect(mark.bind(Cue.THROW))
@@ -88,6 +90,7 @@ func mark(actor: int, cue: Cue) -> void:
 
 
 func _reset_cooks() -> void:
+	effects.reset()
 	cues.resize(2 * Cue.COUNT)
 	cues.fill(0)
 	flight.reset()
@@ -228,10 +231,14 @@ func refresh_world() -> void:
 		stations[id].render_slot(state, focus_mask)
 	for actor_id in actor_ids:
 		var cook := cooks[actor_id]
-		cook.set_process(not shift_paused and state.phase == State.Phase.RUNNING)
+		cook.celebrating = state.phase == State.Phase.FINISHED and (state.practice or state.stars() > 0)
+		cook.aiming = flight.aiming[actor_id] and (state.held_item(actor_id) in State.RAW or state.held_item(actor_id) in State.CHOPPED)
+		cook.set_process(not shift_paused and (state.phase == State.Phase.RUNNING or cook.celebrating))
 		var slot: State.Slot = state.slots.get(focused.get(actor_id, &""))
 		cook.work_time = -1.0
 		if slot != null and slot.working and state.held_item(actor_id) == State.Item.EMPTY:
 			if (slot.kind == State.Kind.PREP and slot.item in State.RAW) or (slot.kind == State.Kind.SINK and state.dirty_plates > 0):
+				cook.washing = slot.kind == State.Kind.SINK
 				cook.work_time = slot.timer
 		cook.hand_view.show_item(state.held_item(actor_id))
+	effects.sample()

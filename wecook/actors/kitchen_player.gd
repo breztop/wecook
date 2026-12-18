@@ -20,6 +20,12 @@ var dash_left := 0.0
 var cooldown := 0.0
 var dash_direction := Vector3.ZERO
 var impact := 0
+var washing := false
+var aiming := false
+var celebrating := false
+var _action: StringName
+var _beat := 0.0
+var _meter := Label3D.new()
 var work_time := -1.0
 var model: Node3D
 var _phase := 0.0
@@ -39,6 +45,15 @@ func _ready() -> void:
 	add_child(preload("res://kitchen/world/contact_shadow.gd").new(1.05, 0.82))
 	var number: Label3D = $Number
 	number.font = preload("res://ui/fonts/LilitaOne-Regular.ttf")
+	add_child(_meter)
+	_meter.position = Vector3(0, 1.99, 0)
+	_meter.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_meter.no_depth_test = true
+	_meter.font = number.font
+	_meter.font_size = 30
+	_meter.outline_size = 10
+	_meter.pixel_size = 0.005
+	_meter.modulate = Color("#ffda65")
 	number.text = "P%d" % cook_number
 	number.modulate = Color("#8ef1d8") if cook_number == 1 else Color("#a7c4ff")
 	model = CHEFS[cook_number - 1].instantiate()
@@ -47,6 +62,11 @@ func _ready() -> void:
 	_feet.assign([model.get_node("BootL"), model.get_node("BootR")])
 	_head = model.get_node("Head")
 	_tail = model.get_node("Tail")
+
+
+func gesture(action: StringName) -> void:
+	_action = action
+	_beat = 1.0
 
 
 func reach() -> void:
@@ -65,19 +85,53 @@ func _process(delta: float) -> void:
 	_carry = move_toward(_carry, float(hand_view.get_child_count() > 0), delta * 9)
 	var wave := sin(_phase) * _stride
 	var bob := absf(wave) * 0.046 + sin(_phase) * 0.008
-	model.position.y = bob
+	_beat = move_toward(_beat, 0, delta * 2.65)
+	var pulse := sin(_beat * PI)
+	var rush := dash_left > 0
+	var happy := celebrating or _action == &"serve" and _beat > 0
+	if celebrating:
+		bob = absf(sin(_phase * 2.6)) * 0.21
+	elif happy:
+		bob += pulse * 0.19
+	var lean := 0.44 if rush else (0.16 if work_time >= 0 else 0.0)
+	if _action == &"catch" or _action == &"hit":
+		lean -= 0.2 * pulse
+	model.rotation.x = lerpf(model.rotation.x, lean, minf(1, delta * 20))
+	model.position.y = bob + 0.21 * absf(model.rotation.x)
+	_head.rotation.y = 0.11 * sin(_phase * 0.59) * (1.0 - _stride)
+	_meter.visible = cooldown > 0 or aiming
+	_meter.text = "AIM" if aiming else "%.1fs" % cooldown
 	_head.rotation.z = wave * 0.074
 	_head.rotation.x = REST_PITCH + 0.105 * _stride + 0.18 * _carry
 	_tail.rotation.y = sin(_phase * 0.55) * 0.28
-	hand_view.position.y = 0.481 + bob
+	hand_view.position.y = 0.481 + bob + _carry * 0.047 + 0.056 * _reach
+	hand_view.position.z = 0.505 + _reach * 0.135
+	hand_view.rotation.z = 0.046 * wave
 	for side in 2:
 		var step := wave if side == 0 else -wave
 		_feet[side].rotation.x = -step * 0.72
 		_feet[side].position.y = 0.225 + maxf(0, step) * 0.073 - bob
 		var swing := step * 0.53
+		swing = lerpf(swing, -1.22, maxf(_reach, _carry))
+		var spread := 0.0
 		if work_time >= 0:
-			swing = -1.16 + sin(work_time * 25.0 + side * PI) * 0.42
-		_arms[side].rotation.x = lerpf(swing, -1.19, maxf(_reach, _carry))
+			swing = -1.16 + sin(work_time * (15 if washing else 25) + side * PI) * (0.19 if washing else 0.47)
+			if washing:
+				spread = 0.32 * sin(work_time * 15)
+		elif happy:
+			swing = -2.57
+			spread = 0.61
+		elif aiming:
+			swing = -2.4 if side else -0.86
+		elif _action == &"throw" and side and _beat > 0:
+			swing = -2.6 * _beat
+		elif _action == &"catch":
+			swing -= pulse * 0.48
+			spread = pulse * 0.42
+		elif rush:
+			swing += 0.57 * (1.0 - _carry)
+		_arms[side].rotation.z = spread * (1 if side else -1)
+		_arms[side].rotation.x = swing
 
 
 func dash(direction: Vector3) -> void:
@@ -129,6 +183,12 @@ func reset_to(marker: Marker3D) -> void:
 	dash_left = 0
 	cooldown = 0
 	impact = 0
+	_beat = 0
+	_action = &""
+	celebrating = false
+	aiming = false
+	model.rotation.x = 0
+	_meter.hide()
 	_last_position = position
 	_carry = 0.0
 	_reach = 0.0
