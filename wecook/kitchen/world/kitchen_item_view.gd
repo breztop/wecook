@@ -1,85 +1,57 @@
 extends Node3D
 
 const State := preload("res://kitchen/rules/kitchen_state.gd")
-const PEPPER := Color("#ff7762")
-const MUSHROOM := Color("#c9a3fa")
-const CERAMIC := Color("#e9ecf9")
+const Item := State.Item
+const PLATE := preload("res://assets/equipment/containers/K_PLATE.glb")
+const DIRTY := preload("res://assets/equipment/containers/K_PLATE_DIRTY.glb")
+const FOOD := {
+	Item.PEPPER: preload("res://assets/original/WC_PEPPER_RAW.glb"),
+	Item.CUT_PEPPER: preload("res://assets/original/WC_PEPPER_CUT.glb"),
+	Item.ROAST_PEPPER: preload("res://assets/original/WC_PEPPER_COOK.glb"),
+	Item.BURNT: preload("res://assets/original/WC_PEPPER_BURN.glb"),
+	Item.MUSHROOM: preload("res://assets/ingredients/compound/F_COMPOUND_MUSHROOM_RAW.glb"),
+	Item.CUT_MUSHROOM: preload("res://assets/ingredients/compound/F_COMPOUND_MUSHROOM_CUT.glb"),
+	Item.ROAST_MUSHROOM: preload("res://assets/ingredients/compound/F_COMPOUND_MUSHROOM_COOK.glb"),
+}
 var models: Dictionary[State.Item, PackedScene] = {}
-var _displayed := State.Item.EMPTY
+var _displayed := Item.EMPTY
+var _count := 0
 
 
-func show_item(item: State.Item) -> void:
-	if item == _displayed:
+func show_item(item: State.Item, count := 1, dirty := false) -> void:
+	if item == _displayed and _count == count:
 		return
 	_displayed = item
+	_count = count
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()
-	if item == State.Item.EMPTY:
+	if item == Item.EMPTY or count == 0:
 		return
-
-	var model: PackedScene = models.get(item)
-	if model != null:
-		add_child(model.instantiate())
-		return
-
-	if item == State.Item.PLATE or item in State.PLATED:
-		_cylinder(Vector3(0, 0.04, 0), 0.28, 0.08, CERAMIC)
-		if item == State.Item.PLATE:
-			_cylinder(Vector3(0, 0.078, 0), 0.21, 0.016, CERAMIC.darkened(0.22))
-			return
-
-	if item == State.Item.PLATED_DUO:
-		_sphere(Vector3(-0.11, 0.12, -0.02), Vector3(0.2, 0.12, 0.19), PEPPER)
-		_sphere(Vector3(0.07, 0.12, -0.09), Vector3(0.16, 0.12, 0.14), MUSHROOM)
-		_sphere(Vector3(0.11, 0.12, 0.08), Vector3(0.18, 0.10, 0.13), PEPPER.darkened(0.15))
-		_sphere(Vector3(-0.06, 0.12, 0.10), Vector3(0.14, 0.11, 0.14), MUSHROOM.lightened(0.12))
-		return
-
-	var pepper_items := [
-		State.Item.PEPPER, State.Item.CUT_PEPPER, State.Item.ROAST_PEPPER, State.Item.PLATED_PEPPER,
-	]
-	var color := PEPPER if item in pepper_items else MUSHROOM
-	if item == State.Item.BURNT:
-		color = Color("#3a3340")
-	if item == State.Item.PEPPER:
-		_sphere(Vector3(-0.08, 0.13, 0), Vector3(0.21, 0.25, 0.22), color)
-		_sphere(Vector3(0.07, 0.13, 0), Vector3(0.23, 0.27, 0.22), color)
-		_cylinder(Vector3(0, 0.27, 0), 0.028, 0.12, Color("#72e2b2"))
-	elif item == State.Item.MUSHROOM:
-		_cylinder(Vector3(0, 0.08, 0), 0.062, 0.15, CERAMIC)
-		_sphere(Vector3(0, 0.17, 0), Vector3(0.30, 0.15, 0.26), color)
+	if models.get(item) != null:
+		add_child(models[item].instantiate())
+	elif item in State.PLATE_ITEMS:
+		for index in mini(count, 5):
+			_place(DIRTY if dirty else PLATE, 2.18, Vector3.UP * (index * 0.048))
+		if item == Item.PLATED_DUO:
+			_place(FOOD[Item.ROAST_PEPPER], 2.04, Vector3(-0.121, 0.052, 0))
+			_place(FOOD[Item.ROAST_MUSHROOM], 2.95, Vector3(0.124, 0.052, 0))
+		elif item != Item.PLATE:
+			_place(FOOD[Item.ROAST_PEPPER if item == Item.PLATED_PEPPER else Item.ROAST_MUSHROOM],
+					2.88 if item == Item.PLATED_PEPPER else 4.42, Vector3.UP * 0.052)
 	else:
-		_sphere(Vector3(-0.10, 0.11, 0.04), Vector3(0.17, 0.11, 0.13), color)
-		_sphere(Vector3(0.07, 0.11, -0.07), Vector3(0.15, 0.10, 0.17), color.darkened(0.12))
-		_sphere(Vector3(0.10, 0.11, 0.10), Vector3(0.10, 0.08, 0.12), color.lightened(0.10))
+		var factor := 4.7 if item in [Item.MUSHROOM, Item.CUT_MUSHROOM, Item.ROAST_MUSHROOM] else 3.25
+		if count == 1:
+			_place(FOOD[item], factor, Vector3.ZERO)
+		else:
+			for i in count:
+				var offset := Vector3((i % 3 - 1) * 0.37, 0, (floori(i / 3.0) - 0.5) * 0.34)
+				_place(FOOD[item], factor * 0.85, offset, i * 1.1)
 
 
-func _cylinder(at: Vector3, radius: float, height: float, color: Color) -> void:
-	var shape := CylinderMesh.new()
-	shape.top_radius = radius
-	shape.bottom_radius = radius
-	shape.height = height
-	shape.radial_segments = 16
-	_add_mesh(shape, at, Vector3.ONE, color)
-
-
-func _sphere(at: Vector3, dimensions: Vector3, color: Color) -> void:
-	var shape := SphereMesh.new()
-	shape.radius = 0.5
-	shape.height = 1
-	shape.radial_segments = 12
-	shape.rings = 6
-	_add_mesh(shape, at, dimensions, color)
-
-
-func _add_mesh(shape: Mesh, at: Vector3, dimensions: Vector3, color: Color) -> void:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = 0.63
-	var mesh := MeshInstance3D.new()
-	mesh.mesh = shape
-	mesh.material_override = material
-	mesh.position = at
-	mesh.scale = dimensions
-	add_child(mesh)
+func _place(scene: PackedScene, factor: float, at: Vector3, yaw := 0.0) -> void:
+	var model := scene.instantiate() as Node3D
+	model.position = at
+	model.scale = Vector3.ONE * factor
+	model.rotation.y = yaw
+	add_child(model)

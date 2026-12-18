@@ -1,6 +1,10 @@
 extends CharacterBody3D
 
 const ItemView := preload("res://kitchen/world/kitchen_item_view.gd")
+const CHEFS := [
+	preload("res://assets/original/WC_CHEF_EMBER.glb"),
+	preload("res://assets/original/WC_CHEF_TIDE.glb"),
+]
 const SPEED := 4.8
 const ACCELERATION := 34.0
 const GRAVITY := 25.0
@@ -8,6 +12,17 @@ const GRAVITY := 25.0
 @export var cook_number := 1
 
 var facing := Vector3.BACK
+var work_time := -1.0
+var model: Node3D
+var _phase := 0.0
+var _stride := 0.0
+var _last_position: Vector3
+var _reach := 0.0
+var _carry := 0.0
+var _arms: Array[Node3D]
+var _feet: Array[Node3D]
+var _head: Node3D
+var _tail: Node3D
 @onready var avatar: Node3D = $Avatar
 @onready var hand_view: ItemView = $Avatar/HandAnchor
 
@@ -16,11 +31,43 @@ func _ready() -> void:
 	var number: Label3D = $Number
 	number.text = "P%d" % cook_number
 	number.modulate = Color("#8ef1d8") if cook_number == 1 else Color("#a7c4ff")
-	var torso := get_node_or_null("Avatar/Model/Torso") as MeshInstance3D
-	if cook_number == 2 and torso != null and torso.material_override is StandardMaterial3D:
-		var suit := torso.material_override.duplicate() as StandardMaterial3D
-		suit.albedo_color = Color("#417bb0")
-		torso.material_override = suit
+	model = CHEFS[cook_number - 1].instantiate()
+	avatar.add_child(model)
+	_arms.assign([model.get_node("ArmL"), model.get_node("ArmR")])
+	_feet.assign([model.get_node("BootL"), model.get_node("BootR")])
+	_head = model.get_node("Head")
+	_tail = model.get_node("Tail")
+
+
+func reach() -> void:
+	_reach = 1.0
+
+
+# Animate the displayed motion once, independent of prediction and replay.
+func _process(delta: float) -> void:
+	if not visible or delta <= 0:
+		return
+	var travel := position.slide(Vector3.UP).distance_to(_last_position.slide(Vector3.UP))
+	_last_position = position
+	_stride = lerpf(_stride, clampf(travel / (delta * SPEED), 0, 1), 1.0 - exp(-14 * delta))
+	_phase += delta * (2.6 + 13 * _stride)
+	_reach = move_toward(_reach, 0, delta * 4.8)
+	_carry = move_toward(_carry, float(hand_view.get_child_count() > 0), delta * 9)
+	var wave := sin(_phase) * _stride
+	var bob := absf(wave) * 0.046 + sin(_phase) * 0.008
+	model.position.y = bob
+	_head.rotation.z = wave * 0.074
+	_head.rotation.x = 0.06 + 0.07 * _stride + 0.14 * _carry
+	_tail.rotation.y = sin(_phase * 0.55) * 0.28
+	hand_view.position.y = 0.481 + bob
+	for side in 2:
+		var step := wave if side == 0 else -wave
+		_feet[side].rotation.x = -step * 0.72
+		_feet[side].position.y = 0.225 + maxf(0, step) * 0.073 - bob
+		var swing := step * 0.53
+		if work_time >= 0:
+			swing = -1.16 + sin(work_time * 25.0 + side * PI) * 0.42
+		_arms[side].rotation.x = lerpf(swing, -1.19, maxf(_reach, _carry))
 
 
 func drive(world_direction: Vector3, delta: float) -> void:
@@ -36,6 +83,12 @@ func drive(world_direction: Vector3, delta: float) -> void:
 
 func reset_to(marker: Marker3D) -> void:
 	global_transform = marker.global_transform
+	_last_position = position
+	_carry = 0.0
+	_reach = 0.0
+	_stride = 0.0
+	_phase = 0.0
+	work_time = -1.0
 	velocity = Vector3.ZERO
-	facing = -global_basis.z
+	facing = global_basis.z
 	avatar.rotation.y = atan2(facing.x, facing.z)

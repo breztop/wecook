@@ -12,6 +12,9 @@ position = Vector3(-2.6, 0.025, 0)
 [node name="Spawn2" parent="World" index="5"]
 position = Vector3(2.6, 0.025, 0)
 
+[node name="Structure" parent="World" index="6"]
+market = true
+
 [node name="RedCrate" parent="World/Stations" index="0"]
 position = Vector3(-5.55, 0, -2.65)
 

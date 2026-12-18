@@ -13,6 +13,8 @@ const BLUE := Color("#a7c4ff")
 @export var station_label: String
 @export var reach_size := Vector2(1.65, 1.15)
 
+var knife: Node3D
+
 @onready var item_view: ItemView = $ItemAnchor
 @onready var title: Label3D = $Title
 @onready var status: Label3D = $Status
@@ -21,6 +23,11 @@ const BLUE := Color("#a7c4ff")
 
 func _ready() -> void:
 	title.text = station_label
+	if kind == State.Kind.CRATE:
+		# The stock crate is always open. The kit ships with its lid closed.
+		$Visual.find_child("K_INGREDIENT_CRATE_lid", true, false).hide()
+	elif kind == State.Kind.PREP:
+		knife = $Visual.find_child("K_CUTTING_BOARD_knife", true, false)
 
 
 func horizontal_offset(from: Vector3) -> Vector3:
@@ -36,16 +43,20 @@ func render_slot(state: State, focus_mask: int) -> void:
 	selection.visible = focus_mask != 0
 	title.modulate = [Color("#e1e7f9"), MINT, BLUE, GOLD][focus_mask]
 	var slot := state.slots[station_id]
-	var shown := slot.item
-	if kind == State.Kind.CRATE:
-		shown = crate_item
-	elif kind == State.Kind.PLATES:
-		shown = State.Item.PLATE if state.clean_plates > 0 else State.Item.EMPTY
-	item_view.show_item(shown)
+	match kind:
+		State.Kind.CRATE:
+			item_view.show_item(crate_item, 6)
+		State.Kind.PLATES:
+			item_view.show_item(State.Item.PLATE, state.clean_plates)
+		State.Kind.SINK:
+			item_view.show_item(State.Item.PLATE, state.dirty_plates, true)
+		_:
+			item_view.show_item(slot.item)
 	var text := ""
 	var color := MINT
 	match kind:
 		State.Kind.PREP:
+			knife.rotation.z = -absf(sin(slot.timer * 13.0)) * 0.52 if slot.working and slot.item in State.RAW else 0.0
 			if slot.item in State.RAW:
 				text = "CHOPPING  %d%%" % floori(slot.timer / state.rules.chop_time * 100)
 				color = GOLD

@@ -7,7 +7,7 @@
 1. 在 `levels/level_XX/` 建立 `kitchen.tscn` 和 `level_XX.tres`。可以像第二关一样继承已有厨房场景，覆盖工位和起点的位置，或按同样的节点接口搭建独立场景。
 2. 给场景指定 `level_rules`。场景使用 `kitchen/world/kitchen.gd`，并提供 `World/Stations`、`World/Camera`、`World/Cook`、`World/Cook2`、`World/Spawn` 和 `World/Spawn2`。每个工位配置唯一的 `station_id`、工位类型及适用的食材。
 3. 在规则资源配置班次时长、订单有效期、盘子数量、加工时间、菜谱和星级阈值。`order_schedule` 每项用 `Vector2i(出单秒数, 菜谱下标)` 表示，按时间排序，菜谱下标从 0 开始。当前练习流程要求首项菜谱为红椒，订单栏最多同时显示 4 张订单。主页通过 `validation_error()` 检查资源的配置。
-4. 在 `ui/home.tscn` 和 `ui/home.gd` 添加选关入口，在 `game/game.gd` 将同一关卡索引绑定到厨房场景、规则资源和单独的 `user://` 纪录路径。当前 `KITCHEN_PATHS` 与 `_load_level()` 按两关接线，加入第三关时要一起扩展场景、规则和纪录的索引逻辑。
+4. 在 `ui/home.tscn` 和 `ui/home.gd` 添加选关入口，在 `ui/route_map.gd` 添加对应的地图站点及标记，在 `game/game.gd` 将同一关卡索引绑定到厨房场景、规则资源和单独的 `user://` 纪录路径。当前 `KITCHEN_PATHS` 与 `_load_level()` 按两关接线，加入第三关时要一起扩展场景、规则和纪录的索引逻辑。
 5. 从主页选择新关，分别确认练习、单人、同屏双人和局域网双人能使用正确的布局与规则。走通关键工位和出餐链，核对暂停、重开、结算、返回主页及纪录的读取。
 
 ## 现有关卡示例
@@ -59,7 +59,7 @@
 
 ## 模型和联机接入
 
-替换角色模型时保留 `Avatar/HandAnchor`，角色初始模型正面朝 +Z。替换工位模型时修改 `World/Stations/<工位>/Visual`，按模型大小调整独立的 `Collision`、`reach_size` 和 `ItemAnchor`。可在厨房场景的 `item_models` 中指定食材、盘子及成品模型。模型来源和元数据见[素材资料](README.md#素材资料)。
+替换角色时保留 Head、ArmL、ArmR、BootL、BootR、Tail 节点及其动作枢轴，保留 `Avatar/HandAnchor`，角色初始模型正面朝 +Z。替换工位模型时修改 `World/Stations/<工位>/Visual`，按模型大小调整独立的 `Collision`、`reach_size` 和 `ItemAnchor`。可在厨房场景的 `item_models` 中指定食材、盘子及成品模型。模型来源和元数据见[素材资料](README.md#素材资料)。
 
 [局域网模式](network/README.md)下，房主负责推进 3D 角色和 `KitchenState`，通过角色位置校验站点可达性。短按操作经 `Kitchen.try_interact(actor_id, station_id)` 处理。持续加工时，将通过距离校验的玩家和工位 ID 传给 `KitchenState.advance(delta, held_work)`。同步的数据包括角色位置、手持物、工位、订单、计分和班次阶段。
 
@@ -71,5 +71,6 @@
 godot --headless --path wecook --script res://tests/kitchen_rules_test.gd
 godot --headless --fixed-fps 60 --path wecook --script res://tests/level_01_flow.gd
 godot --headless --fixed-fps 60 --path wecook --script res://tests/level_02_flow.gd
+godot --headless --fixed-fps 60 --path wecook --script res://tests/model_flow.gd
 python3 scripts/test_lan.py
 ```

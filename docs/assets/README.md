@@ -1,6 +1,6 @@
 # GLB 素材概览与 Godot 接入
 
-558 个 GLB 按 `wecook/assets/<类别>/<子类>/<ID>.glb` 归档，通过 Git LFS 获取。
+厨房包的 558 个 GLB 按 `wecook/assets/<类别>/<子类>/<ID>.glb` 归档，通过 Git LFS 获取。
 
 | 目录 | GLB 数 | 用途 |
 | --- | ---: | --- |
@@ -23,6 +23,18 @@
 [修复说明](food/REPAIRS.md)、[增量说明](food/DELTA.md)、[逐件元数据](food/data/meta/components.json)和[厨房样例数据](food/data/meta/first_kitchen.json)已合并。13 个 Blender 源文件在本地 `backup/sources/blend/`，由 Git 忽略。
 
 另有 88 个选关模型位于 `wecook/assets/map/`，来源为 map_select_v1。见[道具清单](map/meta/props.json)和[接入评估](../architecture/README.md)。
+
+## wecook 原创模型
+
+原始交付包没有厨师与红椒。`wecook/assets/original/` 新增两名穿围裙和厨师帽的角色 Ember 与 Tide，以及红椒的生、切、熟、焦四态。建模源为 [Blender 生成脚本](../../scripts/build_originals.py)，使用 Blender 5.3 在工作区根目录重新生成。
+
+```sh
+blender --background --factory-startup -noaudio --python-exit-code 1 --python scripts/build_originals.py
+python3 scripts/check_models.py
+godot --headless --path wecook --import
+```
+
+两关已替换厨师、食材、成品、盘堆、工位、地面和围栏。蘑菇来自 F_COMPOUND_MUSHROOM 系列。每个炉台组合 K_STOVE 和 K_PAN，预处理台使用 FU_COUNTER 与 K_CUTTING_BOARD，原料箱使用 K_INGREDIENT_CRATE 与 K_CRATE_LINER。盘架和回收区分别使用 K_PLATE 与 K_PLATE_DIRTY。交付台与水槽分别使用 K_SERVING_COUNTER 和 K_SINK。
 
 ## 工程接入
 

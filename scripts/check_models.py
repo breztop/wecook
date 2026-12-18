@@ -15,7 +15,10 @@ def main():
     sources = ROOT / "docs/assets"
     food = read_json(sources / "food/data/meta/catalog.json")["items"]
     props = read_json(sources / "map/meta/props.json")
-    expected = {item["id"] for item in food} | set(props)
+    originals = {"WC_CHEF_EMBER", "WC_CHEF_TIDE"} | {
+        "WC_PEPPER_" + state for state in ("RAW", "CUT", "COOK", "BURN")
+    }
+    expected = {item["id"] for item in food} | set(props) | originals
     files = sorted(ASSETS.rglob("*.glb"))
     index = {p.stem: "res://" + p.relative_to(ROOT / "wecook").as_posix() for p in files}
     if len(index) != len(files) or expected != index.keys():
@@ -32,7 +35,7 @@ def main():
     )
     if any(not line.endswith(": filter: lfs") for line in attrs.splitlines()):
         raise SystemExit("Some models are missing the Git LFS filter")
-    print(f"{len(food)} kitchen + {len(props)} map models verified")
+    print(f"{len(food)} kitchen + {len(props)} map + {len(originals)} original models verified")
 
 
 if __name__ == "__main__":

@@ -64,12 +64,12 @@ func hud_view(state: State, focused: Dictionary[int, StringName], paused: bool, 
 
 func briefing(rules: State.Rules) -> String:
 	return ("Serve at least %d dishes and earn %d points.\n" % [rules.minimum_deliveries, rules.star_scores.x]
-		+ "A Dockside duo needs both roasts on the same plate.\n"
-		+ "Try the untimed practice to learn the stations.")
+		+ "Plate both roasts for a Dockside duo.\n"
+		+ "Learn the stations in untimed practice.")
 
 
 func best_scores(records: Record) -> String:
-	return "Solo best  %d pts %s     Local  %d pts %s     LAN  %d pts %s" % [
+	return "Solo best       %d pts    %s\nLocal best     %d pts    %s\nLAN best        %d pts    %s" % [
 		records.score(false), _stars(records.stars(false)), records.score(true), _stars(records.stars(true)),
 		records.score(true, true), _stars(records.stars(true, true)),
 	]

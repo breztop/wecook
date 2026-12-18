@@ -644,5 +644,11 @@
   "S_SPRING_FESTIVAL": "res://assets/scenes/themes/S_SPRING_FESTIVAL.glb",
   "S_SUN_S_OUT": "res://assets/scenes/themes/S_SUN_S_OUT.glb",
   "S_THE_BEACH_RESORT": "res://assets/scenes/themes/S_THE_BEACH_RESORT.glb",
-  "S_WINTER_WONDERLAND": "res://assets/scenes/themes/S_WINTER_WONDERLAND.glb"
+  "S_WINTER_WONDERLAND": "res://assets/scenes/themes/S_WINTER_WONDERLAND.glb",
+  "WC_CHEF_EMBER": "res://assets/original/WC_CHEF_EMBER.glb",
+  "WC_CHEF_TIDE": "res://assets/original/WC_CHEF_TIDE.glb",
+  "WC_PEPPER_BURN": "res://assets/original/WC_PEPPER_BURN.glb",
+  "WC_PEPPER_COOK": "res://assets/original/WC_PEPPER_COOK.glb",
+  "WC_PEPPER_CUT": "res://assets/original/WC_PEPPER_CUT.glb",
+  "WC_PEPPER_RAW": "res://assets/original/WC_PEPPER_RAW.glb"
 }

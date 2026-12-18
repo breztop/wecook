@@ -12,7 +12,7 @@ wecook 是一个 Godot 3D 烹饪游戏。两关均支持不限时练习、单人
 | `wecook/kitchen/` | `rules/` 管理厨房状态、菜谱与计分，`world/` 管理 3D 工位、交互和物品显示。 |
 | `wecook/network/` | NetLink 会话、角色和厨房同步。见[对局架构](docs/architecture/README.md)。 |
 | `wecook/ui/`、`wecook/tests/` | UI 场景和显示逻辑、规则与流程测试。 |
-| `wecook/assets/` | 558 个厨房 GLB 和 88 个地图 GLB，使用 Git LFS。两关当前仍使用工程内的占位模型。 |
+| `wecook/assets/` | 652 个 GLB 通过 Git LFS 管理，含 558 个厨房模型、88 个地图模型及 6 个原创模型。 |
 | `deps/netlink/`、`scripts/` | NetLink 源码子模块和插件同步脚本。 |
 | `docs/` | 关卡接入指南、素材说明和并行开发计划。见[文档索引](docs/README.md)。 |
 | `backup/`、`build/` | 本地源文件与验收备份、构建输出，均由 Git 忽略。 |
@@ -29,7 +29,7 @@ python3 scripts/sync_netlink.py
 
 运行 `git lfs pull` 获取 GLB 素材。
 
-用 Godot 4.8（工程配置为 4.7） 的项目管理器导入 `wecook/project.godot`。首次打开时等待资源导入，按 F5 进入主页。
+用 Godot 4.8（工程配置为 4.7）的项目管理器导入 `wecook/project.godot`。首次打开时等待资源导入，按 F5 进入 3D 地图。点击区域或用左右方向键选关，Enter 开始单人，T 进入练习。左侧可选同屏双人或局域网。
 
 ## NetLink 联调
 
@@ -49,6 +49,7 @@ godot --headless --path wecook --script res://tests/kitchen_rules_test.gd
 godot --headless --fixed-fps 60 --path wecook --script res://tests/level_01_flow.gd
 godot --headless --fixed-fps 60 --path wecook --script res://tests/level_02_flow.gd
 godot --headless --path wecook --script res://tests/session_test.gd
+godot --headless --fixed-fps 60 --path wecook --script res://tests/model_flow.gd
 python3 scripts/test_lan.py
 python3 scripts/test_lan.py --weak
 ```

@@ -13,6 +13,19 @@ signal level_requested(index: int)
 func select_level(index: int) -> void:
 	var button: Button = %Level01 if index == 0 else %Level02
 	button.set_pressed_no_signal(true)
+	$Route.select(index)
+	$Briefing/District.text = ["01    /    ORBITAL PIER", "02    /    BLOSSOM MARKET"][index]
+	$Briefing/Heading.text = ["First Shift", "Relay Shift"][index]
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_left"):
+		_request_level(0)
+	elif event.is_action_pressed("ui_right"):
+		_request_level(1)
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		if Rect2(445, 115, 790, 440).has_point(event.position):
+			_request_level(0 if event.position.x < 840 else 1)
 
 
 func display(description: String, best_scores: String) -> void:

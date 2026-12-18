@@ -1,79 +1,19 @@
-[gd_scene load_steps=33 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://kitchen/world/kitchen.gd" id="session"]
 [ext_resource type="Script" path="res://kitchen/world/kitchen_station.gd" id="station"]
 [ext_resource type="PackedScene" path="res://actors/cook.tscn" id="cook_scene"]
 [ext_resource type="Script" path="res://kitchen/world/kitchen_item_view.gd" id="item"]
-
-[sub_resource type="StandardMaterial3D" id="floor"]
-albedo_color = Color(0.098039, 0.15294, 0.21961, 1)
-roughness = 0.82
-metallic = 0.15
-
-[sub_resource type="StandardMaterial3D" id="panel_a"]
-albedo_color = Color(0.18824, 0.26275, 0.31373, 1)
-roughness = 0.75
-metallic = 0.18
-
-[sub_resource type="StandardMaterial3D" id="panel_b"]
-albedo_color = Color(0.21961, 0.29804, 0.36078, 1)
-roughness = 0.75
-metallic = 0.18
-
-[sub_resource type="StandardMaterial3D" id="dark"]
-albedo_color = Color(0.090196, 0.13725, 0.19608, 1)
-roughness = 0.62
-metallic = 0.16
-
-[sub_resource type="StandardMaterial3D" id="trim"]
-albedo_color = Color(0.45098, 0.5098, 0.59608, 1)
-roughness = 0.58
-metallic = 0.24
-
-[sub_resource type="StandardMaterial3D" id="rim"]
-albedo_color = Color(0.17647, 0.23529, 0.33333, 1)
-roughness = 0.6
-metallic = 0.2
-
-[sub_resource type="StandardMaterial3D" id="window"]
-albedo_color = Color(0.090196, 0.13725, 0.23529, 1)
-roughness = 0.8
-metallic = 0
-
-[sub_resource type="StandardMaterial3D" id="sky"]
-albedo_color = Color(0.18824, 0.2549, 0.41569, 1)
-roughness = 0.65
-metallic = 0
-
-[sub_resource type="StandardMaterial3D" id="cabinet"]
-albedo_color = Color(0.32157, 0.39608, 0.49412, 1)
-roughness = 0.58
-metallic = 0.24
-
-[sub_resource type="StandardMaterial3D" id="worktop"]
-albedo_color = Color(0.57255, 0.61569, 0.69804, 1)
-roughness = 0.54
-metallic = 0.17
-
-[sub_resource type="StandardMaterial3D" id="glass"]
-albedo_color = Color(0.19216, 0.18431, 0.35294, 1)
-roughness = 0.39
-metallic = 0.15
-
-[sub_resource type="StandardMaterial3D" id="violet"]
-albedo_color = Color(0.57255, 0.46275, 0.83922, 1)
-roughness = 0.5
-metallic = 0.18
-
-[sub_resource type="StandardMaterial3D" id="pearl"]
-albedo_color = Color(0.88627, 0.90196, 0.94118, 1)
-roughness = 0.52
-metallic = 0.05
-
-[sub_resource type="StandardMaterial3D" id="wood"]
-albedo_color = Color(0.77255, 0.59608, 0.46275, 1)
-roughness = 0.73
-metallic = 0
+[ext_resource type="Script" path="res://kitchen/world/kitchen_deck.gd" id="deck"]
+[ext_resource type="PackedScene" path="res://assets/equipment/containers/K_INGREDIENT_CRATE.glb" id="K_INGREDIENT_CRATE"]
+[ext_resource type="PackedScene" path="res://assets/equipment/containers/K_CRATE_LINER.glb" id="K_CRATE_LINER"]
+[ext_resource type="PackedScene" path="res://assets/furniture/furnishings/FU_COUNTER.glb" id="FU_COUNTER"]
+[ext_resource type="PackedScene" path="res://assets/equipment/utensils/K_CUTTING_BOARD.glb" id="K_CUTTING_BOARD"]
+[ext_resource type="PackedScene" path="res://assets/equipment/appliances/K_STOVE.glb" id="K_STOVE"]
+[ext_resource type="PackedScene" path="res://assets/equipment/utensils/K_PAN.glb" id="K_PAN"]
+[ext_resource type="PackedScene" path="res://assets/equipment/appliances/K_SERVING_COUNTER.glb" id="K_SERVING_COUNTER"]
+[ext_resource type="PackedScene" path="res://assets/equipment/containers/K_BIN.glb" id="K_BIN"]
+[ext_resource type="PackedScene" path="res://assets/equipment/appliances/K_SINK.glb" id="K_SINK"]
 
 [sub_resource type="StandardMaterial3D" id="mint"]
 albedo_color = Color(0.41176, 0.88235, 0.79216, 1)
@@ -83,55 +23,15 @@ emission_enabled = true
 emission = Color(0.41176, 0.88235, 0.79216, 1)
 emission_energy_multiplier = 0.46
 
-[sub_resource type="StandardMaterial3D" id="orange"]
-albedo_color = Color(0.96471, 0.72157, 0.44706, 1)
-roughness = 0.56
-metallic = 0
-emission_enabled = true
-emission = Color(0.96471, 0.72157, 0.44706, 1)
-emission_energy_multiplier = 0.46
-
-[sub_resource type="StandardMaterial3D" id="pink"]
-albedo_color = Color(0.9098, 0.51373, 0.52941, 1)
-roughness = 0.62
-metallic = 0
-
-[sub_resource type="StandardMaterial3D" id="purple"]
-albedo_color = Color(0.61961, 0.49412, 0.76863, 1)
-roughness = 0.6
-metallic = 0
-
-[sub_resource type="StandardMaterial3D" id="moon"]
-albedo_color = Color(0.67843, 0.67451, 0.76863, 1)
-roughness = 0.86
-metallic = 0
-
-[sub_resource type="StandardMaterial3D" id="crater"]
-albedo_color = Color(0.44706, 0.4549, 0.55686, 1)
-roughness = 0.9
-metallic = 0
-
 [sub_resource type="BoxMesh" id="box"]
 size = Vector3(1, 1, 1)
-
-[sub_resource type="CylinderMesh" id="cylinder"]
-top_radius = 0.5
-bottom_radius = 0.5
-height = 1.0
-radial_segments = 24
-
-[sub_resource type="SphereMesh" id="sphere"]
-radius = 0.5
-height = 1.0
-radial_segments = 24
-rings = 12
 
 [sub_resource type="Environment" id="ambient"]
 background_mode = 1
 background_color = Color(0.043137, 0.070588, 0.12941, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.76863, 0.83922, 1, 1)
-ambient_light_energy = 0.67
+ambient_light_energy = 0.38
 
 [sub_resource type="BoxShape3D" id="floor_shape"]
 size = Vector3(14.4, 0.23, 8.2)
@@ -150,20 +50,19 @@ script = ExtResource("session")
 
 [node name="World" type="Node3D" parent="."]
 
-
 [node name="Environment" type="WorldEnvironment" parent="World"]
 environment = SubResource("ambient")
 
 [node name="Sun" type="DirectionalLight3D" parent="World"]
 rotation = Vector3(-0.94, -0.62, -0.12)
 light_color = Color(1, 0.83529, 0.69412, 1)
-light_energy = 1.30
+light_energy = 0.69
 shadow_enabled = true
 
 [node name="Fill" type="DirectionalLight3D" parent="World"]
 rotation = Vector3(-0.62, 2.52, 0)
 light_color = Color(0.65882, 0.77647, 1, 1)
-light_energy = 0.39
+light_energy = 0.19
 
 [node name="Camera" type="Camera3D" parent="World"]
 position = Vector3(0, 14.6, 13.2)
@@ -181,7 +80,7 @@ position = Vector3(-3.2, 0.025, 0.75)
 position = Vector3(1.45, 0.025, 1.35)
 
 [node name="Structure" type="Node3D" parent="World"]
-
+script = ExtResource("deck")
 
 [node name="Deck" type="StaticBody3D" parent="World/Structure"]
 position = Vector3(0, -0.115, 0)
@@ -189,294 +88,6 @@ position = Vector3(0, -0.115, 0)
 [node name="Collision" type="CollisionShape3D" parent="World/Structure/Deck"]
 position = Vector3(0, 0, 0)
 shape = SubResource("floor_shape")
-
-[node name="Base" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(0, -0.32, 0)
-scale = Vector3(14.9, 0.65, 8.7)
-mesh = SubResource("box")
-material_override = SubResource("dark")
-
-[node name="Lip" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(0, -0.13, 0)
-scale = Vector3(14.75, 0.31, 8.54)
-mesh = SubResource("box")
-material_override = SubResource("rim")
-
-[node name="Subfloor" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(0, -0.055, 0)
-scale = Vector3(14.38, 0.12, 8.18)
-mesh = SubResource("box")
-material_override = SubResource("floor")
-
-[node name="Tile00" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-6.39, 0.005, -3.23)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_b")
-
-[node name="Tile01" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-4.795, 0.005, -3.23)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_a")
-
-[node name="Tile02" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-3.2, 0.005, -3.23)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_a")
-
-[node name="Tile03" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-1.605, 0.005, -3.23)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_b")
-
-[node name="Tile04" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-0.01, 0.005, -3.23)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_a")
-
-[node name="Tile05" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(1.585, 0.005, -3.23)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_a")
-
-[node name="Tile06" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(3.18, 0.005, -3.23)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_b")
-
-[node name="Tile07" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(4.775, 0.005, -3.23)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_a")
-
-[node name="Tile08" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(6.37, 0.005, -3.23)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_a")
-
-[node name="Tile10" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-6.39, 0.005, -1.62)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_a")
-
-[node name="Tile11" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-4.795, 0.005, -1.62)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_a")
-
-[node name="Tile12" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-3.2, 0.005, -1.62)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_b")
-
-[node name="Tile13" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-1.605, 0.005, -1.62)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_a")
-
-[node name="Tile14" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-0.01, 0.005, -1.62)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_a")
-
-[node name="Tile15" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(1.585, 0.005, -1.62)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_b")
-
-[node name="Tile16" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(3.18, 0.005, -1.62)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_a")
-
-[node name="Tile17" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(4.775, 0.005, -1.62)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_a")
-
-[node name="Tile18" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(6.37, 0.005, -1.62)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_b")
-
-[node name="Tile20" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-6.39, 0.005, -0.01)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_a")
-
-[node name="Tile21" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-4.795, 0.005, -0.01)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_b")
-
-[node name="Tile22" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-3.2, 0.005, -0.01)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_a")
-
-[node name="Tile23" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-1.605, 0.005, -0.01)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_a")
-
-[node name="Tile24" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-0.01, 0.005, -0.01)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_b")
-
-[node name="Tile25" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(1.585, 0.005, -0.01)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_a")
-
-[node name="Tile26" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(3.18, 0.005, -0.01)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_a")
-
-[node name="Tile27" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(4.775, 0.005, -0.01)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_b")
-
-[node name="Tile28" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(6.37, 0.005, -0.01)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_a")
-
-[node name="Tile30" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-6.39, 0.005, 1.6)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_b")
-
-[node name="Tile31" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-4.795, 0.005, 1.6)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_a")
-
-[node name="Tile32" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-3.2, 0.005, 1.6)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_a")
-
-[node name="Tile33" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-1.605, 0.005, 1.6)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_b")
-
-[node name="Tile34" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-0.01, 0.005, 1.6)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_a")
-
-[node name="Tile35" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(1.585, 0.005, 1.6)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_a")
-
-[node name="Tile36" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(3.18, 0.005, 1.6)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_b")
-
-[node name="Tile37" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(4.775, 0.005, 1.6)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_a")
-
-[node name="Tile38" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(6.37, 0.005, 1.6)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_a")
-
-[node name="Tile40" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-6.39, 0.005, 3.21)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_a")
-
-[node name="Tile41" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-4.795, 0.005, 3.21)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_a")
-
-[node name="Tile42" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-3.2, 0.005, 3.21)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_b")
-
-[node name="Tile43" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-1.605, 0.005, 3.21)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_a")
-
-[node name="Tile44" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-0.01, 0.005, 3.21)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_a")
-
-[node name="Tile45" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(1.585, 0.005, 3.21)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_b")
-
-[node name="Tile46" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(3.18, 0.005, 3.21)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_a")
-
-[node name="Tile47" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(4.775, 0.005, 3.21)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_a")
-
-[node name="Tile48" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(6.37, 0.005, 3.21)
-scale = Vector3(1.556, 0.019, 1.565)
-mesh = SubResource("box")
-material_override = SubResource("panel_b")
 
 [node name="WestWall" type="StaticBody3D" parent="World/Structure"]
 position = Vector3(-7.32, 0.64, 0)
@@ -506,466 +117,7 @@ position = Vector3(0, 0.64, 4.24)
 position = Vector3(0, 0, 0)
 shape = SubResource("wall_z")
 
-[node name="WestRail" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-7.28, 0.2, 0)
-scale = Vector3(0.23, 0.44, 8.5)
-mesh = SubResource("box")
-material_override = SubResource("cabinet")
-
-[node name="WestLight" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-7.28, 0.43, 0)
-scale = Vector3(0.085, 0.025, 7.6)
-mesh = SubResource("box")
-material_override = SubResource("mint")
-
-[node name="EastRail" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(7.28, 0.2, 0)
-scale = Vector3(0.23, 0.44, 8.5)
-mesh = SubResource("box")
-material_override = SubResource("cabinet")
-
-[node name="EastLight" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(7.28, 0.43, 0)
-scale = Vector3(0.085, 0.025, 7.6)
-mesh = SubResource("box")
-material_override = SubResource("mint")
-
-[node name="ForeRail" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(0, 0.105, 4.23)
-scale = Vector3(14.7, 0.21, 0.22)
-mesh = SubResource("box")
-material_override = SubResource("cabinet")
-
-[node name="DeckPilot0" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-6.4, 0.22, 4.23)
-scale = Vector3(0.54, 0.024, 0.09)
-mesh = SubResource("box")
-material_override = SubResource("orange")
-
-[node name="DeckPilot1" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-4.2, 0.22, 4.23)
-scale = Vector3(0.54, 0.024, 0.09)
-mesh = SubResource("box")
-material_override = SubResource("orange")
-
-[node name="DeckPilot2" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-2.1, 0.22, 4.23)
-scale = Vector3(0.54, 0.024, 0.09)
-mesh = SubResource("box")
-material_override = SubResource("orange")
-
-[node name="DeckPilot3" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(0, 0.22, 4.23)
-scale = Vector3(0.54, 0.024, 0.09)
-mesh = SubResource("box")
-material_override = SubResource("orange")
-
-[node name="DeckPilot4" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(2.1, 0.22, 4.23)
-scale = Vector3(0.54, 0.024, 0.09)
-mesh = SubResource("box")
-material_override = SubResource("orange")
-
-[node name="DeckPilot5" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(4.2, 0.22, 4.23)
-scale = Vector3(0.54, 0.024, 0.09)
-mesh = SubResource("box")
-material_override = SubResource("orange")
-
-[node name="DeckPilot6" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(6.4, 0.22, 4.23)
-scale = Vector3(0.54, 0.024, 0.09)
-mesh = SubResource("box")
-material_override = SubResource("orange")
-
-[node name="AftBulkhead" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(0, 0.72, -4.18)
-scale = Vector3(14.64, 1.44, 0.35)
-mesh = SubResource("box")
-material_override = SubResource("rim")
-
-[node name="Panorama" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(0, 1.59, -4.27)
-scale = Vector3(10.87, 1.35, 0.28)
-mesh = SubResource("box")
-material_override = SubResource("window")
-
-[node name="WindowPost0" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-5.48, 1.6, -4.092)
-scale = Vector3(0.13, 1.46, 0.24)
-mesh = SubResource("box")
-material_override = SubResource("cabinet")
-
-[node name="WindowPost1" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-2.72, 1.6, -4.092)
-scale = Vector3(0.13, 1.46, 0.24)
-mesh = SubResource("box")
-material_override = SubResource("cabinet")
-
-[node name="WindowPost2" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(0, 1.6, -4.092)
-scale = Vector3(0.13, 1.46, 0.24)
-mesh = SubResource("box")
-material_override = SubResource("cabinet")
-
-[node name="WindowPost3" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(2.72, 1.6, -4.092)
-scale = Vector3(0.13, 1.46, 0.24)
-mesh = SubResource("box")
-material_override = SubResource("cabinet")
-
-[node name="WindowPost4" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(5.48, 1.6, -4.092)
-scale = Vector3(0.13, 1.46, 0.24)
-mesh = SubResource("box")
-material_override = SubResource("cabinet")
-
-[node name="WindowHead" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(0, 2.31, -4.1)
-scale = Vector3(11.1, 0.13, 0.24)
-mesh = SubResource("box")
-material_override = SubResource("cabinet")
-
-[node name="WindowSill" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(0, 0.98, -4.09)
-scale = Vector3(11.1, 0.13, 0.28)
-mesh = SubResource("box")
-material_override = SubResource("cabinet")
-
-[node name="SillLight" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(0, 1.06, -3.94)
-scale = Vector3(10.93, 0.022, 0.02)
-mesh = SubResource("box")
-material_override = SubResource("mint")
-
-[node name="Moon" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(3.92, 1.66, -4.08)
-scale = Vector3(0.62, 0.62, 0.1)
-mesh = SubResource("sphere")
-material_override = SubResource("moon")
-
-[node name="Crater0" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(4.03, 1.77, -4.03)
-scale = Vector3(0.13, 0.13, 0.022)
-mesh = SubResource("sphere")
-material_override = SubResource("crater")
-
-[node name="Crater1" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(3.82, 1.63, -4.03)
-scale = Vector3(0.17, 0.17, 0.022)
-mesh = SubResource("sphere")
-material_override = SubResource("crater")
-
-[node name="Crater2" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(4.08, 1.57, -4.03)
-scale = Vector3(0.075, 0.075, 0.022)
-mesh = SubResource("sphere")
-material_override = SubResource("crater")
-
-[node name="Star0" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(4.8387, 1.2918, -4.117)
-scale = Vector3(0.022779, 0.022779, 0.015)
-mesh = SubResource("sphere")
-material_override = SubResource("moon")
-
-[node name="Star1" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(5.2655, 1.3361, -4.117)
-scale = Vector3(0.02598, 0.02598, 0.015)
-mesh = SubResource("sphere")
-material_override = SubResource("moon")
-
-[node name="Star2" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(1.599, 1.4991, -4.117)
-scale = Vector3(0.051355, 0.051355, 0.015)
-mesh = SubResource("sphere")
-material_override = SubResource("moon")
-
-[node name="Star3" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-2.8328, 2.1191, -4.117)
-scale = Vector3(0.032542, 0.032542, 0.015)
-mesh = SubResource("sphere")
-material_override = SubResource("moon")
-
-[node name="Star4" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(1.0681, 2.0914, -4.117)
-scale = Vector3(0.044614, 0.044614, 0.015)
-mesh = SubResource("sphere")
-material_override = SubResource("moon")
-
-[node name="Star5" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(4.4758, 1.8652, -4.117)
-scale = Vector3(0.023599, 0.023599, 0.015)
-mesh = SubResource("sphere")
-material_override = SubResource("moon")
-
-[node name="Star7" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-1.9992, 1.342, -4.117)
-scale = Vector3(0.050044, 0.050044, 0.015)
-mesh = SubResource("sphere")
-material_override = SubResource("moon")
-
-[node name="Star8" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(0.87462, 2.0974, -4.117)
-scale = Vector3(0.04754, 0.04754, 0.015)
-mesh = SubResource("sphere")
-material_override = SubResource("moon")
-
-[node name="Star9" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(4.8702, 1.722, -4.117)
-scale = Vector3(0.045047, 0.045047, 0.015)
-mesh = SubResource("sphere")
-material_override = SubResource("moon")
-
-[node name="Star10" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(1.1861, 1.411, -4.117)
-scale = Vector3(0.053572, 0.053572, 0.015)
-mesh = SubResource("sphere")
-material_override = SubResource("moon")
-
-[node name="Star11" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-1.9803, 1.9389, -4.117)
-scale = Vector3(0.053503, 0.053503, 0.015)
-mesh = SubResource("sphere")
-material_override = SubResource("moon")
-
-[node name="Star12" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(1.5933, 1.2936, -4.117)
-scale = Vector3(0.049232, 0.049232, 0.015)
-mesh = SubResource("sphere")
-material_override = SubResource("moon")
-
-[node name="Star13" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(1.7688, 1.3369, -4.117)
-scale = Vector3(0.023621, 0.023621, 0.015)
-mesh = SubResource("sphere")
-material_override = SubResource("moon")
-
-[node name="Star14" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(0.33598, 1.1826, -4.117)
-scale = Vector3(0.052528, 0.052528, 0.015)
-mesh = SubResource("sphere")
-material_override = SubResource("moon")
-
-[node name="Star15" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(0.066313, 1.6725, -4.117)
-scale = Vector3(0.035512, 0.035512, 0.015)
-mesh = SubResource("sphere")
-material_override = SubResource("moon")
-
-[node name="Star16" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(1.7002, 2.0756, -4.117)
-scale = Vector3(0.032141, 0.032141, 0.015)
-mesh = SubResource("sphere")
-material_override = SubResource("moon")
-
-[node name="Star17" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-1.3329, 1.7384, -4.117)
-scale = Vector3(0.031812, 0.031812, 0.015)
-mesh = SubResource("sphere")
-material_override = SubResource("moon")
-
-[node name="Star18" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(1.0099, 1.6986, -4.117)
-scale = Vector3(0.036305, 0.036305, 0.015)
-mesh = SubResource("sphere")
-material_override = SubResource("moon")
-
-[node name="Star19" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(1.8294, 1.6835, -4.117)
-scale = Vector3(0.024908, 0.024908, 0.015)
-mesh = SubResource("sphere")
-material_override = SubResource("moon")
-
-[node name="Star20" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(5.2429, 1.5093, -4.117)
-scale = Vector3(0.036248, 0.036248, 0.015)
-mesh = SubResource("sphere")
-material_override = SubResource("moon")
-
-[node name="Star21" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-1.0264, 2.0888, -4.117)
-scale = Vector3(0.053421, 0.053421, 0.015)
-mesh = SubResource("sphere")
-material_override = SubResource("moon")
-
-[node name="Star22" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(0.12665, 1.5547, -4.117)
-scale = Vector3(0.025187, 0.025187, 0.015)
-mesh = SubResource("sphere")
-material_override = SubResource("moon")
-
-[node name="Star24" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(0.49237, 1.5026, -4.117)
-scale = Vector3(0.032834, 0.032834, 0.015)
-mesh = SubResource("sphere")
-material_override = SubResource("moon")
-
-[node name="Star25" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-1.5079, 1.3432, -4.117)
-scale = Vector3(0.02322, 0.02322, 0.015)
-mesh = SubResource("sphere")
-material_override = SubResource("moon")
-
-[node name="Star26" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(0.37438, 1.9539, -4.117)
-scale = Vector3(0.043354, 0.043354, 0.015)
-mesh = SubResource("sphere")
-material_override = SubResource("moon")
-
-[node name="Star27" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-3.1521, 1.8506, -4.117)
-scale = Vector3(0.023719, 0.023719, 0.015)
-mesh = SubResource("sphere")
-material_override = SubResource("moon")
-
-[node name="Star28" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-0.94252, 1.9864, -4.117)
-scale = Vector3(0.052393, 0.052393, 0.015)
-mesh = SubResource("sphere")
-material_override = SubResource("moon")
-
-[node name="Star29" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-0.41632, 2.005, -4.117)
-scale = Vector3(0.038452, 0.038452, 0.015)
-mesh = SubResource("sphere")
-material_override = SubResource("moon")
-
-[node name="Star30" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(0.25297, 1.7404, -4.117)
-scale = Vector3(0.054712, 0.054712, 0.015)
-mesh = SubResource("sphere")
-material_override = SubResource("moon")
-
-[node name="Star31" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(2.5732, 1.6278, -4.117)
-scale = Vector3(0.045999, 0.045999, 0.015)
-mesh = SubResource("sphere")
-material_override = SubResource("moon")
-
-[node name="Star32" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(1.5129, 1.5073, -4.117)
-scale = Vector3(0.047878, 0.047878, 0.015)
-mesh = SubResource("sphere")
-material_override = SubResource("moon")
-
-[node name="Star33" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(3.377, 1.7645, -4.117)
-scale = Vector3(0.05311, 0.05311, 0.015)
-mesh = SubResource("sphere")
-material_override = SubResource("moon")
-
-[node name="Star34" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-5.0879, 1.655, -4.117)
-scale = Vector3(0.042941, 0.042941, 0.015)
-mesh = SubResource("sphere")
-material_override = SubResource("moon")
-
-[node name="Star35" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(-1.6835, 1.3231, -4.117)
-scale = Vector3(0.044839, 0.044839, 0.015)
-mesh = SubResource("sphere")
-material_override = SubResource("moon")
-
-[node name="LandingMark0" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(3.18, 0.024, 2.92)
-scale = Vector3(0.1, 0.018, 0.4)
-mesh = SubResource("box")
-material_override = SubResource("dark")
-rotation = Vector3(0, 0.32, 0)
-
-[node name="LandingMark1" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(3.4, 0.024, 2.92)
-scale = Vector3(0.1, 0.018, 0.4)
-mesh = SubResource("box")
-material_override = SubResource("orange")
-rotation = Vector3(0, 0.32, 0)
-
-[node name="LandingMark2" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(3.62, 0.024, 2.92)
-scale = Vector3(0.1, 0.018, 0.4)
-mesh = SubResource("box")
-material_override = SubResource("dark")
-rotation = Vector3(0, 0.32, 0)
-
-[node name="LandingMark3" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(3.84, 0.024, 2.92)
-scale = Vector3(0.1, 0.018, 0.4)
-mesh = SubResource("box")
-material_override = SubResource("orange")
-rotation = Vector3(0, 0.32, 0)
-
-[node name="LandingMark4" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(4.06, 0.024, 2.92)
-scale = Vector3(0.1, 0.018, 0.4)
-mesh = SubResource("box")
-material_override = SubResource("dark")
-rotation = Vector3(0, 0.32, 0)
-
-[node name="LandingMark5" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(4.28, 0.024, 2.92)
-scale = Vector3(0.1, 0.018, 0.4)
-mesh = SubResource("box")
-material_override = SubResource("orange")
-rotation = Vector3(0, 0.32, 0)
-
-[node name="LandingMark6" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(4.5, 0.024, 2.92)
-scale = Vector3(0.1, 0.018, 0.4)
-mesh = SubResource("box")
-material_override = SubResource("dark")
-rotation = Vector3(0, 0.32, 0)
-
-[node name="LandingMark7" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(4.72, 0.024, 2.92)
-scale = Vector3(0.1, 0.018, 0.4)
-mesh = SubResource("box")
-material_override = SubResource("orange")
-rotation = Vector3(0, 0.32, 0)
-
-[node name="LandingMark8" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(4.94, 0.024, 2.92)
-scale = Vector3(0.1, 0.018, 0.4)
-mesh = SubResource("box")
-material_override = SubResource("dark")
-rotation = Vector3(0, 0.32, 0)
-
-[node name="LandingMark9" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(5.16, 0.024, 2.92)
-scale = Vector3(0.1, 0.018, 0.4)
-mesh = SubResource("box")
-material_override = SubResource("orange")
-rotation = Vector3(0, 0.32, 0)
-
-[node name="LandingMark10" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(5.38, 0.024, 2.92)
-scale = Vector3(0.1, 0.018, 0.4)
-mesh = SubResource("box")
-material_override = SubResource("dark")
-rotation = Vector3(0, 0.32, 0)
-
-[node name="LandingMark11" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(5.6, 0.024, 2.92)
-scale = Vector3(0.1, 0.018, 0.4)
-mesh = SubResource("box")
-material_override = SubResource("orange")
-rotation = Vector3(0, 0.32, 0)
-
-[node name="LandingMark12" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(5.82, 0.024, 2.92)
-scale = Vector3(0.1, 0.018, 0.4)
-mesh = SubResource("box")
-material_override = SubResource("dark")
-rotation = Vector3(0, 0.32, 0)
-
-[node name="LandingMark13" type="MeshInstance3D" parent="World/Structure"]
-position = Vector3(6.04, 0.024, 2.92)
-scale = Vector3(0.1, 0.018, 0.4)
-mesh = SubResource("box")
-material_override = SubResource("orange")
-rotation = Vector3(0, 0.32, 0)
-
 [node name="Stations" type="Node3D" parent="World"]
-
 
 [node name="RedCrate" type="StaticBody3D" parent="World/Stations"]
 position = Vector3(-5.6, 0, -1.75)
@@ -981,100 +133,25 @@ shape = SubResource("station_shape")
 
 [node name="Visual" type="Node3D" parent="World/Stations/RedCrate"]
 
+[node name="Crate" parent="World/Stations/RedCrate/Visual" instance=ExtResource("K_INGREDIENT_CRATE")]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 3.141593, 0)
+scale = Vector3(3.45, 2.9, 2.52)
 
-[node name="Plinth" type="MeshInstance3D" parent="World/Stations/RedCrate/Visual"]
-position = Vector3(0, 0.105, 0)
-scale = Vector3(1.49, 0.2, 1.04)
-mesh = SubResource("box")
-material_override = SubResource("dark")
-
-[node name="Body" type="MeshInstance3D" parent="World/Stations/RedCrate/Visual"]
-position = Vector3(0, 0.478, 0)
-scale = Vector3(1.56, 0.68, 1.08)
-mesh = SubResource("box")
-material_override = SubResource("cabinet")
-
-[node name="Countertop" type="MeshInstance3D" parent="World/Stations/RedCrate/Visual"]
-position = Vector3(0, 0.837, 0)
-scale = Vector3(1.65, 0.14, 1.15)
-mesh = SubResource("box")
-material_override = SubResource("worktop")
-
-[node name="Face" type="MeshInstance3D" parent="World/Stations/RedCrate/Visual"]
-position = Vector3(0, 0.496, 0.547)
-scale = Vector3(1.3, 0.45, 0.041)
-mesh = SubResource("box")
-material_override = SubResource("dark")
-
-[node name="Inset" type="MeshInstance3D" parent="World/Stations/RedCrate/Visual"]
-position = Vector3(0, 0.548, 0.573)
-scale = Vector3(1.06, 0.18, 0.022)
-mesh = SubResource("box")
-material_override = SubResource("rim")
-
-[node name="Handle" type="MeshInstance3D" parent="World/Stations/RedCrate/Visual"]
-position = Vector3(0, 0.53, 0.606)
-scale = Vector3(0.5, 0.045, 0.057)
-mesh = SubResource("box")
-material_override = SubResource("trim")
-
-[node name="Badge" type="MeshInstance3D" parent="World/Stations/RedCrate/Visual"]
-position = Vector3(0.557, 0.635, 0.576)
-scale = Vector3(0.135, 0.074, 0.026)
-mesh = SubResource("box")
-material_override = SubResource("pink")
-
-[node name="InsetBox" type="MeshInstance3D" parent="World/Stations/RedCrate/Visual"]
-position = Vector3(0, 0.94, 0)
-scale = Vector3(1.16, 0.09, 0.78)
-mesh = SubResource("box")
-material_override = SubResource("dark")
-
-[node name="CrateSide0" type="MeshInstance3D" parent="World/Stations/RedCrate/Visual"]
-position = Vector3(-0.575, 1.02, 0)
-scale = Vector3(0.09, 0.24, 0.78)
-mesh = SubResource("box")
-material_override = SubResource("pink")
-
-[node name="CrateSide1" type="MeshInstance3D" parent="World/Stations/RedCrate/Visual"]
-position = Vector3(0.575, 1.02, 0)
-scale = Vector3(0.09, 0.24, 0.78)
-mesh = SubResource("box")
-material_override = SubResource("pink")
-
-[node name="CrateEnd0" type="MeshInstance3D" parent="World/Stations/RedCrate/Visual"]
-position = Vector3(0, 1.02, -0.374)
-scale = Vector3(1.12, 0.24, 0.08)
-mesh = SubResource("box")
-material_override = SubResource("pink")
-
-[node name="CrateEnd1" type="MeshInstance3D" parent="World/Stations/RedCrate/Visual"]
-position = Vector3(0, 1.02, 0.374)
-scale = Vector3(1.12, 0.24, 0.08)
-mesh = SubResource("box")
-material_override = SubResource("pink")
-
-[node name="CrateStockLeft" type="MeshInstance3D" parent="World/Stations/RedCrate/Visual"]
-position = Vector3(-0.26, 1.025, -0.14)
-scale = Vector3(0.3, 0.22, 0.3)
-mesh = SubResource("sphere")
-material_override = SubResource("pink")
-
-[node name="CrateStockRight" type="MeshInstance3D" parent="World/Stations/RedCrate/Visual"]
-position = Vector3(0.27, 1.025, 0.12)
-scale = Vector3(0.28, 0.23, 0.3)
-mesh = SubResource("sphere")
-material_override = SubResource("pink")
+[node name="Liner" parent="World/Stations/RedCrate/Visual" instance=ExtResource("K_CRATE_LINER")]
+position = Vector3(0, 0.087, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(3.35, 2.85, 2.43)
 
 [node name="Selection" type="MeshInstance3D" parent="World/Stations/RedCrate"]
 position = Vector3(0, 0.041, 0)
-scale = Vector3(1.79, 0.045, 1.28)
+scale = Vector3(1.82, 0.045, 1.31)
 mesh = SubResource("box")
 material_override = SubResource("mint")
 visible = false
 
 [node name="ItemAnchor" type="Node3D" parent="World/Stations/RedCrate"]
-position = Vector3(0, 0.976, 0)
+position = Vector3(0, 0.776, 0)
 script = ExtResource("item")
 
 [node name="Title" type="Label3D" parent="World/Stations/RedCrate"]
@@ -1082,7 +159,7 @@ position = Vector3(0, 1.13, 0.8)
 pixel_size = 0.005
 billboard = 1
 no_depth_test = true
-font_size = 36
+font_size = 30
 outline_size = 12
 
 [node name="Status" type="Label3D" parent="World/Stations/RedCrate"]
@@ -1090,7 +167,7 @@ position = Vector3(0, 1.72, -0.07)
 pixel_size = 0.005
 billboard = 1
 no_depth_test = true
-font_size = 42
+font_size = 33
 outline_size = 12
 
 [node name="MoonCrate" type="StaticBody3D" parent="World/Stations"]
@@ -1107,100 +184,25 @@ shape = SubResource("station_shape")
 
 [node name="Visual" type="Node3D" parent="World/Stations/MoonCrate"]
 
+[node name="Crate" parent="World/Stations/MoonCrate/Visual" instance=ExtResource("K_INGREDIENT_CRATE")]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 3.141593, 0)
+scale = Vector3(3.45, 2.9, 2.52)
 
-[node name="Plinth" type="MeshInstance3D" parent="World/Stations/MoonCrate/Visual"]
-position = Vector3(0, 0.105, 0)
-scale = Vector3(1.49, 0.2, 1.04)
-mesh = SubResource("box")
-material_override = SubResource("dark")
-
-[node name="Body" type="MeshInstance3D" parent="World/Stations/MoonCrate/Visual"]
-position = Vector3(0, 0.478, 0)
-scale = Vector3(1.56, 0.68, 1.08)
-mesh = SubResource("box")
-material_override = SubResource("cabinet")
-
-[node name="Countertop" type="MeshInstance3D" parent="World/Stations/MoonCrate/Visual"]
-position = Vector3(0, 0.837, 0)
-scale = Vector3(1.65, 0.14, 1.15)
-mesh = SubResource("box")
-material_override = SubResource("worktop")
-
-[node name="Face" type="MeshInstance3D" parent="World/Stations/MoonCrate/Visual"]
-position = Vector3(0, 0.496, 0.547)
-scale = Vector3(1.3, 0.45, 0.041)
-mesh = SubResource("box")
-material_override = SubResource("dark")
-
-[node name="Inset" type="MeshInstance3D" parent="World/Stations/MoonCrate/Visual"]
-position = Vector3(0, 0.548, 0.573)
-scale = Vector3(1.06, 0.18, 0.022)
-mesh = SubResource("box")
-material_override = SubResource("rim")
-
-[node name="Handle" type="MeshInstance3D" parent="World/Stations/MoonCrate/Visual"]
-position = Vector3(0, 0.53, 0.606)
-scale = Vector3(0.5, 0.045, 0.057)
-mesh = SubResource("box")
-material_override = SubResource("trim")
-
-[node name="Badge" type="MeshInstance3D" parent="World/Stations/MoonCrate/Visual"]
-position = Vector3(0.557, 0.635, 0.576)
-scale = Vector3(0.135, 0.074, 0.026)
-mesh = SubResource("box")
-material_override = SubResource("purple")
-
-[node name="InsetBox" type="MeshInstance3D" parent="World/Stations/MoonCrate/Visual"]
-position = Vector3(0, 0.94, 0)
-scale = Vector3(1.16, 0.09, 0.78)
-mesh = SubResource("box")
-material_override = SubResource("dark")
-
-[node name="CrateSide0" type="MeshInstance3D" parent="World/Stations/MoonCrate/Visual"]
-position = Vector3(-0.575, 1.02, 0)
-scale = Vector3(0.09, 0.24, 0.78)
-mesh = SubResource("box")
-material_override = SubResource("purple")
-
-[node name="CrateSide1" type="MeshInstance3D" parent="World/Stations/MoonCrate/Visual"]
-position = Vector3(0.575, 1.02, 0)
-scale = Vector3(0.09, 0.24, 0.78)
-mesh = SubResource("box")
-material_override = SubResource("purple")
-
-[node name="CrateEnd0" type="MeshInstance3D" parent="World/Stations/MoonCrate/Visual"]
-position = Vector3(0, 1.02, -0.374)
-scale = Vector3(1.12, 0.24, 0.08)
-mesh = SubResource("box")
-material_override = SubResource("purple")
-
-[node name="CrateEnd1" type="MeshInstance3D" parent="World/Stations/MoonCrate/Visual"]
-position = Vector3(0, 1.02, 0.374)
-scale = Vector3(1.12, 0.24, 0.08)
-mesh = SubResource("box")
-material_override = SubResource("purple")
-
-[node name="CrateStockLeft" type="MeshInstance3D" parent="World/Stations/MoonCrate/Visual"]
-position = Vector3(-0.26, 1.025, -0.14)
-scale = Vector3(0.3, 0.22, 0.3)
-mesh = SubResource("sphere")
-material_override = SubResource("purple")
-
-[node name="CrateStockRight" type="MeshInstance3D" parent="World/Stations/MoonCrate/Visual"]
-position = Vector3(0.27, 1.025, 0.12)
-scale = Vector3(0.28, 0.23, 0.3)
-mesh = SubResource("sphere")
-material_override = SubResource("purple")
+[node name="Liner" parent="World/Stations/MoonCrate/Visual" instance=ExtResource("K_CRATE_LINER")]
+position = Vector3(0, 0.087, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(3.35, 2.85, 2.43)
 
 [node name="Selection" type="MeshInstance3D" parent="World/Stations/MoonCrate"]
 position = Vector3(0, 0.041, 0)
-scale = Vector3(1.79, 0.045, 1.28)
+scale = Vector3(1.82, 0.045, 1.31)
 mesh = SubResource("box")
 material_override = SubResource("mint")
 visible = false
 
 [node name="ItemAnchor" type="Node3D" parent="World/Stations/MoonCrate"]
-position = Vector3(0, 0.976, 0)
+position = Vector3(0, 0.776, 0)
 script = ExtResource("item")
 
 [node name="Title" type="Label3D" parent="World/Stations/MoonCrate"]
@@ -1208,7 +210,7 @@ position = Vector3(0, 1.13, 0.8)
 pixel_size = 0.005
 billboard = 1
 no_depth_test = true
-font_size = 36
+font_size = 30
 outline_size = 12
 
 [node name="Status" type="Label3D" parent="World/Stations/MoonCrate"]
@@ -1216,7 +218,7 @@ position = Vector3(0, 1.72, -0.07)
 pixel_size = 0.005
 billboard = 1
 no_depth_test = true
-font_size = 42
+font_size = 33
 outline_size = 12
 
 [node name="Prep" type="StaticBody3D" parent="World/Stations"]
@@ -1233,78 +235,25 @@ shape = SubResource("station_shape")
 
 [node name="Visual" type="Node3D" parent="World/Stations/Prep"]
 
+[node name="Counter" parent="World/Stations/Prep/Visual" instance=ExtResource("FU_COUNTER")]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 3.141593, 0)
+scale = Vector3(2.92, 2.43, 2.04)
 
-[node name="Plinth" type="MeshInstance3D" parent="World/Stations/Prep/Visual"]
-position = Vector3(0, 0.105, 0)
-scale = Vector3(1.49, 0.2, 1.04)
-mesh = SubResource("box")
-material_override = SubResource("dark")
-
-[node name="Body" type="MeshInstance3D" parent="World/Stations/Prep/Visual"]
-position = Vector3(0, 0.478, 0)
-scale = Vector3(1.56, 0.68, 1.08)
-mesh = SubResource("box")
-material_override = SubResource("cabinet")
-
-[node name="Countertop" type="MeshInstance3D" parent="World/Stations/Prep/Visual"]
-position = Vector3(0, 0.837, 0)
-scale = Vector3(1.65, 0.14, 1.15)
-mesh = SubResource("box")
-material_override = SubResource("worktop")
-
-[node name="Face" type="MeshInstance3D" parent="World/Stations/Prep/Visual"]
-position = Vector3(0, 0.496, 0.547)
-scale = Vector3(1.3, 0.45, 0.041)
-mesh = SubResource("box")
-material_override = SubResource("dark")
-
-[node name="Inset" type="MeshInstance3D" parent="World/Stations/Prep/Visual"]
-position = Vector3(0, 0.548, 0.573)
-scale = Vector3(1.06, 0.18, 0.022)
-mesh = SubResource("box")
-material_override = SubResource("rim")
-
-[node name="Handle" type="MeshInstance3D" parent="World/Stations/Prep/Visual"]
-position = Vector3(0, 0.53, 0.606)
-scale = Vector3(0.5, 0.045, 0.057)
-mesh = SubResource("box")
-material_override = SubResource("trim")
-
-[node name="Badge" type="MeshInstance3D" parent="World/Stations/Prep/Visual"]
-position = Vector3(0.557, 0.635, 0.576)
-scale = Vector3(0.135, 0.074, 0.026)
-mesh = SubResource("box")
-material_override = SubResource("wood")
-
-[node name="CuttingSurface" type="MeshInstance3D" parent="World/Stations/Prep/Visual"]
-position = Vector3(0, 0.936, 0)
-scale = Vector3(1.06, 0.069, 0.67)
-mesh = SubResource("box")
-material_override = SubResource("wood")
-
-[node name="Knife" type="MeshInstance3D" parent="World/Stations/Prep/Visual"]
-position = Vector3(0.44, 0.99, -0.23)
-scale = Vector3(0.43, 0.048, 0.13)
-mesh = SubResource("box")
-material_override = SubResource("pearl")
-rotation = Vector3(0, -0.3, 0)
-
-[node name="KnifeGrip" type="MeshInstance3D" parent="World/Stations/Prep/Visual"]
-position = Vector3(0.7, 0.993, -0.15)
-scale = Vector3(0.22, 0.066, 0.12)
-mesh = SubResource("box")
-material_override = SubResource("dark")
-rotation = Vector3(0, -0.3, 0)
+[node name="Board" parent="World/Stations/Prep/Visual" instance=ExtResource("K_CUTTING_BOARD")]
+position = Vector3(0, 0.875, 0)
+rotation = Vector3(0, 3.141593, 0)
+scale = Vector3(2.68, 2.38, 2.5)
 
 [node name="Selection" type="MeshInstance3D" parent="World/Stations/Prep"]
 position = Vector3(0, 0.041, 0)
-scale = Vector3(1.79, 0.045, 1.28)
+scale = Vector3(1.82, 0.045, 1.31)
 mesh = SubResource("box")
 material_override = SubResource("mint")
 visible = false
 
 [node name="ItemAnchor" type="Node3D" parent="World/Stations/Prep"]
-position = Vector3(0, 0.976, 0)
+position = Vector3(0, 0.944, 0)
 script = ExtResource("item")
 
 [node name="Title" type="Label3D" parent="World/Stations/Prep"]
@@ -1312,7 +261,7 @@ position = Vector3(0, 1.13, 0.8)
 pixel_size = 0.005
 billboard = 1
 no_depth_test = true
-font_size = 36
+font_size = 30
 outline_size = 12
 
 [node name="Status" type="Label3D" parent="World/Stations/Prep"]
@@ -1320,7 +269,7 @@ position = Vector3(0, 1.72, -0.07)
 pixel_size = 0.005
 billboard = 1
 no_depth_test = true
-font_size = 42
+font_size = 33
 outline_size = 12
 
 [node name="GalleyStove" type="StaticBody3D" parent="World/Stations"]
@@ -1337,82 +286,25 @@ shape = SubResource("station_shape")
 
 [node name="Visual" type="Node3D" parent="World/Stations/GalleyStove"]
 
+[node name="Range" parent="World/Stations/GalleyStove/Visual" instance=ExtResource("K_STOVE")]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 3.141593, 0)
+scale = Vector3(2.85, 2.06, 2.18)
 
-[node name="Plinth" type="MeshInstance3D" parent="World/Stations/GalleyStove/Visual"]
-position = Vector3(0, 0.105, 0)
-scale = Vector3(1.49, 0.2, 1.04)
-mesh = SubResource("box")
-material_override = SubResource("dark")
-
-[node name="Body" type="MeshInstance3D" parent="World/Stations/GalleyStove/Visual"]
-position = Vector3(0, 0.478, 0)
-scale = Vector3(1.56, 0.68, 1.08)
-mesh = SubResource("box")
-material_override = SubResource("cabinet")
-
-[node name="Countertop" type="MeshInstance3D" parent="World/Stations/GalleyStove/Visual"]
-position = Vector3(0, 0.837, 0)
-scale = Vector3(1.65, 0.14, 1.15)
-mesh = SubResource("box")
-material_override = SubResource("worktop")
-
-[node name="Face" type="MeshInstance3D" parent="World/Stations/GalleyStove/Visual"]
-position = Vector3(0, 0.496, 0.547)
-scale = Vector3(1.3, 0.45, 0.041)
-mesh = SubResource("box")
-material_override = SubResource("dark")
-
-[node name="Inset" type="MeshInstance3D" parent="World/Stations/GalleyStove/Visual"]
-position = Vector3(0, 0.548, 0.573)
-scale = Vector3(1.06, 0.18, 0.022)
-mesh = SubResource("box")
-material_override = SubResource("rim")
-
-[node name="Handle" type="MeshInstance3D" parent="World/Stations/GalleyStove/Visual"]
-position = Vector3(0, 0.53, 0.606)
-scale = Vector3(0.5, 0.045, 0.057)
-mesh = SubResource("box")
-material_override = SubResource("trim")
-
-[node name="Badge" type="MeshInstance3D" parent="World/Stations/GalleyStove/Visual"]
-position = Vector3(0.557, 0.635, 0.576)
-scale = Vector3(0.135, 0.074, 0.026)
-mesh = SubResource("box")
-material_override = SubResource("orange")
-
-[node name="Cooktop" type="MeshInstance3D" parent="World/Stations/GalleyStove/Visual"]
-position = Vector3(0, 0.947, 0)
-scale = Vector3(1.4, 0.086, 0.88)
-mesh = SubResource("box")
-material_override = SubResource("dark")
-
-[node name="Burner" type="MeshInstance3D" parent="World/Stations/GalleyStove/Visual"]
-position = Vector3(0, 1.003, 0)
-scale = Vector3(0.65, 0.035, 0.65)
-mesh = SubResource("cylinder")
-material_override = SubResource("orange")
-
-[node name="Pan" type="MeshInstance3D" parent="World/Stations/GalleyStove/Visual"]
-position = Vector3(0, 1.041, 0)
-scale = Vector3(0.53, 0.074, 0.53)
-mesh = SubResource("cylinder")
-material_override = SubResource("dark")
-
-[node name="PanHandle" type="MeshInstance3D" parent="World/Stations/GalleyStove/Visual"]
-position = Vector3(0.37, 1.04, 0.02)
-scale = Vector3(0.29, 0.05, 0.082)
-mesh = SubResource("box")
-material_override = SubResource("trim")
+[node name="Pan" parent="World/Stations/GalleyStove/Visual" instance=ExtResource("K_PAN")]
+position = Vector3(0, 0.92, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.16, 2.3, 2.16)
 
 [node name="Selection" type="MeshInstance3D" parent="World/Stations/GalleyStove"]
 position = Vector3(0, 0.041, 0)
-scale = Vector3(1.79, 0.045, 1.28)
+scale = Vector3(1.82, 0.045, 1.31)
 mesh = SubResource("box")
 material_override = SubResource("mint")
 visible = false
 
 [node name="ItemAnchor" type="Node3D" parent="World/Stations/GalleyStove"]
-position = Vector3(0, 1.107, 0)
+position = Vector3(0, 0.943, 0)
 script = ExtResource("item")
 
 [node name="Title" type="Label3D" parent="World/Stations/GalleyStove"]
@@ -1420,7 +312,7 @@ position = Vector3(0, 1.13, 0.8)
 pixel_size = 0.005
 billboard = 1
 no_depth_test = true
-font_size = 36
+font_size = 30
 outline_size = 12
 
 [node name="Status" type="Label3D" parent="World/Stations/GalleyStove"]
@@ -1428,7 +320,7 @@ position = Vector3(0, 1.72, -0.07)
 pixel_size = 0.005
 billboard = 1
 no_depth_test = true
-font_size = 42
+font_size = 33
 outline_size = 12
 
 [node name="CourierHatch" type="StaticBody3D" parent="World/Stations"]
@@ -1445,94 +337,20 @@ shape = SubResource("station_shape")
 
 [node name="Visual" type="Node3D" parent="World/Stations/CourierHatch"]
 
-
-[node name="Plinth" type="MeshInstance3D" parent="World/Stations/CourierHatch/Visual"]
-position = Vector3(0, 0.105, 0)
-scale = Vector3(1.49, 0.2, 1.04)
-mesh = SubResource("box")
-material_override = SubResource("dark")
-
-[node name="Body" type="MeshInstance3D" parent="World/Stations/CourierHatch/Visual"]
-position = Vector3(0, 0.478, 0)
-scale = Vector3(1.56, 0.68, 1.08)
-mesh = SubResource("box")
-material_override = SubResource("cabinet")
-
-[node name="Countertop" type="MeshInstance3D" parent="World/Stations/CourierHatch/Visual"]
-position = Vector3(0, 0.837, 0)
-scale = Vector3(1.65, 0.14, 1.15)
-mesh = SubResource("box")
-material_override = SubResource("worktop")
-
-[node name="Face" type="MeshInstance3D" parent="World/Stations/CourierHatch/Visual"]
-position = Vector3(0, 0.496, 0.547)
-scale = Vector3(1.3, 0.45, 0.041)
-mesh = SubResource("box")
-material_override = SubResource("dark")
-
-[node name="Inset" type="MeshInstance3D" parent="World/Stations/CourierHatch/Visual"]
-position = Vector3(0, 0.548, 0.573)
-scale = Vector3(1.06, 0.18, 0.022)
-mesh = SubResource("box")
-material_override = SubResource("rim")
-
-[node name="Handle" type="MeshInstance3D" parent="World/Stations/CourierHatch/Visual"]
-position = Vector3(0, 0.53, 0.606)
-scale = Vector3(0.5, 0.045, 0.057)
-mesh = SubResource("box")
-material_override = SubResource("trim")
-
-[node name="Badge" type="MeshInstance3D" parent="World/Stations/CourierHatch/Visual"]
-position = Vector3(0.557, 0.635, 0.576)
-scale = Vector3(0.135, 0.074, 0.026)
-mesh = SubResource("box")
-material_override = SubResource("mint")
-
-[node name="HatchBase" type="MeshInstance3D" parent="World/Stations/CourierHatch/Visual"]
-position = Vector3(0, 0.96, 0)
-scale = Vector3(1.3, 0.13, 0.81)
-mesh = SubResource("box")
-material_override = SubResource("dark")
-
-[node name="HatchPost0" type="MeshInstance3D" parent="World/Stations/CourierHatch/Visual"]
-position = Vector3(-0.62, 1.2, -0.32)
-scale = Vector3(0.1, 0.53, 0.16)
-mesh = SubResource("box")
-material_override = SubResource("rim")
-
-[node name="HatchPost1" type="MeshInstance3D" parent="World/Stations/CourierHatch/Visual"]
-position = Vector3(0.62, 1.2, -0.32)
-scale = Vector3(0.1, 0.53, 0.16)
-mesh = SubResource("box")
-material_override = SubResource("rim")
-
-[node name="HatchHeader" type="MeshInstance3D" parent="World/Stations/CourierHatch/Visual"]
-position = Vector3(0, 1.44, -0.32)
-scale = Vector3(1.34, 0.11, 0.16)
-mesh = SubResource("box")
-material_override = SubResource("cabinet")
-
-[node name="HatchLight" type="MeshInstance3D" parent="World/Stations/CourierHatch/Visual"]
-position = Vector3(0, 1.433, -0.223)
-scale = Vector3(1.1, 0.036, 0.028)
-mesh = SubResource("box")
-material_override = SubResource("mint")
-
-[node name="DeliveryPad" type="MeshInstance3D" parent="World/Stations/CourierHatch/Visual"]
-position = Vector3(0, 1.035, 0)
-scale = Vector3(0.62, 0.035, 0.62)
-mesh = SubResource("cylinder")
-material_override = SubResource("mint")
+[node name="Pass" parent="World/Stations/CourierHatch/Visual" instance=ExtResource("K_SERVING_COUNTER")]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 3.141593, 0)
+scale = Vector3(1.74, 2.26, 1.78)
 
 [node name="Selection" type="MeshInstance3D" parent="World/Stations/CourierHatch"]
 position = Vector3(0, 0.041, 0)
-scale = Vector3(1.79, 0.045, 1.28)
+scale = Vector3(1.82, 0.045, 1.31)
 mesh = SubResource("box")
 material_override = SubResource("mint")
 visible = false
 
 [node name="ItemAnchor" type="Node3D" parent="World/Stations/CourierHatch"]
-position = Vector3(0, 0.976, 0)
+position = Vector3(0, 0.905, 0)
 script = ExtResource("item")
 
 [node name="Title" type="Label3D" parent="World/Stations/CourierHatch"]
@@ -1540,7 +358,7 @@ position = Vector3(0, 1.13, 0.8)
 pixel_size = 0.005
 billboard = 1
 no_depth_test = true
-font_size = 36
+font_size = 30
 outline_size = 12
 
 [node name="Status" type="Label3D" parent="World/Stations/CourierHatch"]
@@ -1548,7 +366,7 @@ position = Vector3(0, 1.72, -0.07)
 pixel_size = 0.005
 billboard = 1
 no_depth_test = true
-font_size = 42
+font_size = 33
 outline_size = 12
 
 [node name="WasteChute" type="StaticBody3D" parent="World/Stations"]
@@ -1565,70 +383,25 @@ shape = SubResource("station_shape")
 
 [node name="Visual" type="Node3D" parent="World/Stations/WasteChute"]
 
+[node name="Counter" parent="World/Stations/WasteChute/Visual" instance=ExtResource("FU_COUNTER")]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 3.141593, 0)
+scale = Vector3(2.92, 2.43, 2.04)
 
-[node name="Plinth" type="MeshInstance3D" parent="World/Stations/WasteChute/Visual"]
-position = Vector3(0, 0.105, 0)
-scale = Vector3(1.49, 0.2, 1.04)
-mesh = SubResource("box")
-material_override = SubResource("dark")
-
-[node name="Body" type="MeshInstance3D" parent="World/Stations/WasteChute/Visual"]
-position = Vector3(0, 0.478, 0)
-scale = Vector3(1.56, 0.68, 1.08)
-mesh = SubResource("box")
-material_override = SubResource("cabinet")
-
-[node name="Countertop" type="MeshInstance3D" parent="World/Stations/WasteChute/Visual"]
-position = Vector3(0, 0.837, 0)
-scale = Vector3(1.65, 0.14, 1.15)
-mesh = SubResource("box")
-material_override = SubResource("worktop")
-
-[node name="Face" type="MeshInstance3D" parent="World/Stations/WasteChute/Visual"]
-position = Vector3(0, 0.496, 0.547)
-scale = Vector3(1.3, 0.45, 0.041)
-mesh = SubResource("box")
-material_override = SubResource("dark")
-
-[node name="Inset" type="MeshInstance3D" parent="World/Stations/WasteChute/Visual"]
-position = Vector3(0, 0.548, 0.573)
-scale = Vector3(1.06, 0.18, 0.022)
-mesh = SubResource("box")
-material_override = SubResource("rim")
-
-[node name="Handle" type="MeshInstance3D" parent="World/Stations/WasteChute/Visual"]
-position = Vector3(0, 0.53, 0.606)
-scale = Vector3(0.5, 0.045, 0.057)
-mesh = SubResource("box")
-material_override = SubResource("trim")
-
-[node name="Badge" type="MeshInstance3D" parent="World/Stations/WasteChute/Visual"]
-position = Vector3(0.557, 0.635, 0.576)
-scale = Vector3(0.135, 0.074, 0.026)
-mesh = SubResource("box")
-material_override = SubResource("rim")
-
-[node name="WasteRing" type="MeshInstance3D" parent="World/Stations/WasteChute/Visual"]
-position = Vector3(0, 0.96, 0)
-scale = Vector3(0.7, 0.1, 0.7)
-mesh = SubResource("cylinder")
-material_override = SubResource("trim")
-
-[node name="WasteMouth" type="MeshInstance3D" parent="World/Stations/WasteChute/Visual"]
-position = Vector3(0, 1.018, 0)
-scale = Vector3(0.54, 0.023, 0.54)
-mesh = SubResource("cylinder")
-material_override = SubResource("dark")
+[node name="Bin" parent="World/Stations/WasteChute/Visual" instance=ExtResource("K_BIN")]
+position = Vector3(0, 0.875, 0)
+rotation = Vector3(0, 3.141593, 0)
+scale = Vector3(2.6, 2.1, 2.65)
 
 [node name="Selection" type="MeshInstance3D" parent="World/Stations/WasteChute"]
 position = Vector3(0, 0.041, 0)
-scale = Vector3(1.79, 0.045, 1.28)
+scale = Vector3(1.82, 0.045, 1.31)
 mesh = SubResource("box")
 material_override = SubResource("mint")
 visible = false
 
 [node name="ItemAnchor" type="Node3D" parent="World/Stations/WasteChute"]
-position = Vector3(0, 0.976, 0)
+position = Vector3(0, 0.85, 0)
 script = ExtResource("item")
 
 [node name="Title" type="Label3D" parent="World/Stations/WasteChute"]
@@ -1636,7 +409,7 @@ position = Vector3(0, 1.13, 0.8)
 pixel_size = 0.005
 billboard = 1
 no_depth_test = true
-font_size = 36
+font_size = 30
 outline_size = 12
 
 [node name="Status" type="Label3D" parent="World/Stations/WasteChute"]
@@ -1644,7 +417,7 @@ position = Vector3(0, 1.72, -0.07)
 pixel_size = 0.005
 billboard = 1
 no_depth_test = true
-font_size = 42
+font_size = 33
 outline_size = 12
 
 [node name="PackingBench" type="StaticBody3D" parent="World/Stations"]
@@ -1660,76 +433,20 @@ shape = SubResource("station_shape")
 
 [node name="Visual" type="Node3D" parent="World/Stations/PackingBench"]
 
-
-[node name="Plinth" type="MeshInstance3D" parent="World/Stations/PackingBench/Visual"]
-position = Vector3(0, 0.105, 0)
-scale = Vector3(1.49, 0.2, 1.04)
-mesh = SubResource("box")
-material_override = SubResource("dark")
-
-[node name="Body" type="MeshInstance3D" parent="World/Stations/PackingBench/Visual"]
-position = Vector3(0, 0.478, 0)
-scale = Vector3(1.56, 0.68, 1.08)
-mesh = SubResource("box")
-material_override = SubResource("cabinet")
-
-[node name="Countertop" type="MeshInstance3D" parent="World/Stations/PackingBench/Visual"]
-position = Vector3(0, 0.837, 0)
-scale = Vector3(1.65, 0.14, 1.15)
-mesh = SubResource("box")
-material_override = SubResource("worktop")
-
-[node name="Face" type="MeshInstance3D" parent="World/Stations/PackingBench/Visual"]
-position = Vector3(0, 0.496, 0.547)
-scale = Vector3(1.3, 0.45, 0.041)
-mesh = SubResource("box")
-material_override = SubResource("dark")
-
-[node name="Inset" type="MeshInstance3D" parent="World/Stations/PackingBench/Visual"]
-position = Vector3(0, 0.548, 0.573)
-scale = Vector3(1.06, 0.18, 0.022)
-mesh = SubResource("box")
-material_override = SubResource("rim")
-
-[node name="Handle" type="MeshInstance3D" parent="World/Stations/PackingBench/Visual"]
-position = Vector3(0, 0.53, 0.606)
-scale = Vector3(0.5, 0.045, 0.057)
-mesh = SubResource("box")
-material_override = SubResource("trim")
-
-[node name="Badge" type="MeshInstance3D" parent="World/Stations/PackingBench/Visual"]
-position = Vector3(0.557, 0.635, 0.576)
-scale = Vector3(0.135, 0.074, 0.026)
-mesh = SubResource("box")
-material_override = SubResource("trim")
-
-[node name="Mat" type="MeshInstance3D" parent="World/Stations/PackingBench/Visual"]
-position = Vector3(0, 0.929, 0)
-scale = Vector3(1.23, 0.045, 0.78)
-mesh = SubResource("box")
-material_override = SubResource("rim")
-
-[node name="MatGuide0" type="MeshInstance3D" parent="World/Stations/PackingBench/Visual"]
-position = Vector3(-0.58, 0.959, 0)
-scale = Vector3(0.021, 0.018, 0.65)
-mesh = SubResource("box")
-material_override = SubResource("trim")
-
-[node name="MatGuide1" type="MeshInstance3D" parent="World/Stations/PackingBench/Visual"]
-position = Vector3(0.58, 0.959, 0)
-scale = Vector3(0.021, 0.018, 0.65)
-mesh = SubResource("box")
-material_override = SubResource("trim")
+[node name="Counter" parent="World/Stations/PackingBench/Visual" instance=ExtResource("FU_COUNTER")]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 3.141593, 0)
+scale = Vector3(2.92, 2.43, 2.04)
 
 [node name="Selection" type="MeshInstance3D" parent="World/Stations/PackingBench"]
 position = Vector3(0, 0.041, 0)
-scale = Vector3(1.79, 0.045, 1.28)
+scale = Vector3(1.82, 0.045, 1.31)
 mesh = SubResource("box")
 material_override = SubResource("mint")
 visible = false
 
 [node name="ItemAnchor" type="Node3D" parent="World/Stations/PackingBench"]
-position = Vector3(0, 0.976, 0)
+position = Vector3(0, 0.875, 0)
 script = ExtResource("item")
 
 [node name="Title" type="Label3D" parent="World/Stations/PackingBench"]
@@ -1737,7 +454,7 @@ position = Vector3(0, 1.13, 0.8)
 pixel_size = 0.005
 billboard = 1
 no_depth_test = true
-font_size = 36
+font_size = 30
 outline_size = 12
 
 [node name="Status" type="Label3D" parent="World/Stations/PackingBench"]
@@ -1745,7 +462,7 @@ position = Vector3(0, 1.72, -0.07)
 pixel_size = 0.005
 billboard = 1
 no_depth_test = true
-font_size = 42
+font_size = 33
 outline_size = 12
 
 [node name="WashSink" type="StaticBody3D" parent="World/Stations"]
@@ -1761,82 +478,20 @@ shape = SubResource("station_shape")
 
 [node name="Visual" type="Node3D" parent="World/Stations/WashSink"]
 
-
-[node name="Plinth" type="MeshInstance3D" parent="World/Stations/WashSink/Visual"]
-position = Vector3(0, 0.105, 0)
-scale = Vector3(1.49, 0.2, 1.04)
-mesh = SubResource("box")
-material_override = SubResource("dark")
-
-[node name="Body" type="MeshInstance3D" parent="World/Stations/WashSink/Visual"]
-position = Vector3(0, 0.478, 0)
-scale = Vector3(1.56, 0.68, 1.08)
-mesh = SubResource("box")
-material_override = SubResource("cabinet")
-
-[node name="Countertop" type="MeshInstance3D" parent="World/Stations/WashSink/Visual"]
-position = Vector3(0, 0.837, 0)
-scale = Vector3(1.65, 0.14, 1.15)
-mesh = SubResource("box")
-material_override = SubResource("worktop")
-
-[node name="Face" type="MeshInstance3D" parent="World/Stations/WashSink/Visual"]
-position = Vector3(0, 0.496, 0.547)
-scale = Vector3(1.3, 0.45, 0.041)
-mesh = SubResource("box")
-material_override = SubResource("dark")
-
-[node name="Inset" type="MeshInstance3D" parent="World/Stations/WashSink/Visual"]
-position = Vector3(0, 0.548, 0.573)
-scale = Vector3(1.06, 0.18, 0.022)
-mesh = SubResource("box")
-material_override = SubResource("rim")
-
-[node name="Handle" type="MeshInstance3D" parent="World/Stations/WashSink/Visual"]
-position = Vector3(0, 0.53, 0.606)
-scale = Vector3(0.5, 0.045, 0.057)
-mesh = SubResource("box")
-material_override = SubResource("trim")
-
-[node name="Badge" type="MeshInstance3D" parent="World/Stations/WashSink/Visual"]
-position = Vector3(0.557, 0.635, 0.576)
-scale = Vector3(0.135, 0.074, 0.026)
-mesh = SubResource("box")
-material_override = SubResource("trim")
-
-[node name="BasinRim" type="MeshInstance3D" parent="World/Stations/WashSink/Visual"]
-position = Vector3(0, 0.928, 0.02)
-scale = Vector3(1.08, 0.1, 0.70)
-mesh = SubResource("box")
-material_override = SubResource("trim")
-
-[node name="Basin" type="MeshInstance3D" parent="World/Stations/WashSink/Visual"]
-position = Vector3(0, 0.975, 0.02)
-scale = Vector3(0.92, 0.026, 0.55)
-mesh = SubResource("box")
-material_override = SubResource("glass")
-
-[node name="Faucet" type="MeshInstance3D" parent="World/Stations/WashSink/Visual"]
-position = Vector3(0.26, 1.08, -0.31)
-scale = Vector3(0.075, 0.34, 0.075)
-mesh = SubResource("cylinder")
-material_override = SubResource("pearl")
-
-[node name="Spout" type="MeshInstance3D" parent="World/Stations/WashSink/Visual"]
-position = Vector3(0.26, 1.23, -0.21)
-scale = Vector3(0.07, 0.075, 0.27)
-mesh = SubResource("box")
-material_override = SubResource("pearl")
+[node name="Sink" parent="World/Stations/WashSink/Visual" instance=ExtResource("K_SINK")]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 3.141593, 0)
+scale = Vector3(2.83, 2.1, 2.2)
 
 [node name="Selection" type="MeshInstance3D" parent="World/Stations/WashSink"]
 position = Vector3(0, 0.041, 0)
-scale = Vector3(1.79, 0.045, 1.28)
+scale = Vector3(1.82, 0.045, 1.31)
 mesh = SubResource("box")
 material_override = SubResource("mint")
 visible = false
 
 [node name="ItemAnchor" type="Node3D" parent="World/Stations/WashSink"]
-position = Vector3(0, 0.976, 0)
+position = Vector3(0, 0.84, 0)
 script = ExtResource("item")
 
 [node name="Title" type="Label3D" parent="World/Stations/WashSink"]
@@ -1844,7 +499,7 @@ position = Vector3(0, 1.13, 0.8)
 pixel_size = 0.005
 billboard = 1
 no_depth_test = true
-font_size = 36
+font_size = 30
 outline_size = 12
 
 [node name="Status" type="Label3D" parent="World/Stations/WashSink"]
@@ -1852,7 +507,7 @@ position = Vector3(0, 1.72, -0.07)
 pixel_size = 0.005
 billboard = 1
 no_depth_test = true
-font_size = 42
+font_size = 33
 outline_size = 12
 
 [node name="ServiceBench" type="StaticBody3D" parent="World/Stations"]
@@ -1869,76 +524,20 @@ shape = SubResource("station_shape")
 
 [node name="Visual" type="Node3D" parent="World/Stations/ServiceBench"]
 
-
-[node name="Plinth" type="MeshInstance3D" parent="World/Stations/ServiceBench/Visual"]
-position = Vector3(0, 0.105, 0)
-scale = Vector3(1.49, 0.2, 1.04)
-mesh = SubResource("box")
-material_override = SubResource("dark")
-
-[node name="Body" type="MeshInstance3D" parent="World/Stations/ServiceBench/Visual"]
-position = Vector3(0, 0.478, 0)
-scale = Vector3(1.56, 0.68, 1.08)
-mesh = SubResource("box")
-material_override = SubResource("cabinet")
-
-[node name="Countertop" type="MeshInstance3D" parent="World/Stations/ServiceBench/Visual"]
-position = Vector3(0, 0.837, 0)
-scale = Vector3(1.65, 0.14, 1.15)
-mesh = SubResource("box")
-material_override = SubResource("worktop")
-
-[node name="Face" type="MeshInstance3D" parent="World/Stations/ServiceBench/Visual"]
-position = Vector3(0, 0.496, 0.547)
-scale = Vector3(1.3, 0.45, 0.041)
-mesh = SubResource("box")
-material_override = SubResource("dark")
-
-[node name="Inset" type="MeshInstance3D" parent="World/Stations/ServiceBench/Visual"]
-position = Vector3(0, 0.548, 0.573)
-scale = Vector3(1.06, 0.18, 0.022)
-mesh = SubResource("box")
-material_override = SubResource("rim")
-
-[node name="Handle" type="MeshInstance3D" parent="World/Stations/ServiceBench/Visual"]
-position = Vector3(0, 0.53, 0.606)
-scale = Vector3(0.5, 0.045, 0.057)
-mesh = SubResource("box")
-material_override = SubResource("trim")
-
-[node name="Badge" type="MeshInstance3D" parent="World/Stations/ServiceBench/Visual"]
-position = Vector3(0.557, 0.635, 0.576)
-scale = Vector3(0.135, 0.074, 0.026)
-mesh = SubResource("box")
-material_override = SubResource("trim")
-
-[node name="Mat" type="MeshInstance3D" parent="World/Stations/ServiceBench/Visual"]
-position = Vector3(0, 0.929, 0)
-scale = Vector3(1.23, 0.045, 0.78)
-mesh = SubResource("box")
-material_override = SubResource("rim")
-
-[node name="MatGuide0" type="MeshInstance3D" parent="World/Stations/ServiceBench/Visual"]
-position = Vector3(-0.58, 0.959, 0)
-scale = Vector3(0.021, 0.018, 0.65)
-mesh = SubResource("box")
-material_override = SubResource("trim")
-
-[node name="MatGuide1" type="MeshInstance3D" parent="World/Stations/ServiceBench/Visual"]
-position = Vector3(0.58, 0.959, 0)
-scale = Vector3(0.021, 0.018, 0.65)
-mesh = SubResource("box")
-material_override = SubResource("trim")
+[node name="Counter" parent="World/Stations/ServiceBench/Visual" instance=ExtResource("FU_COUNTER")]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 3.141593, 0)
+scale = Vector3(2.92, 2.43, 2.04)
 
 [node name="Selection" type="MeshInstance3D" parent="World/Stations/ServiceBench"]
 position = Vector3(0, 0.041, 0)
-scale = Vector3(1.79, 0.045, 1.28)
+scale = Vector3(1.82, 0.045, 1.31)
 mesh = SubResource("box")
 material_override = SubResource("mint")
 visible = false
 
 [node name="ItemAnchor" type="Node3D" parent="World/Stations/ServiceBench"]
-position = Vector3(0, 0.976, 0)
+position = Vector3(0, 0.875, 0)
 script = ExtResource("item")
 
 [node name="Title" type="Label3D" parent="World/Stations/ServiceBench"]
@@ -1946,7 +545,7 @@ position = Vector3(0, 1.13, 0.8)
 pixel_size = 0.005
 billboard = 1
 no_depth_test = true
-font_size = 36
+font_size = 30
 outline_size = 12
 
 [node name="Status" type="Label3D" parent="World/Stations/ServiceBench"]
@@ -1954,7 +553,7 @@ position = Vector3(0, 1.72, -0.07)
 pixel_size = 0.005
 billboard = 1
 no_depth_test = true
-font_size = 42
+font_size = 33
 outline_size = 12
 
 [node name="AuxBurner" type="StaticBody3D" parent="World/Stations"]
@@ -1971,82 +570,25 @@ shape = SubResource("station_shape")
 
 [node name="Visual" type="Node3D" parent="World/Stations/AuxBurner"]
 
+[node name="Range" parent="World/Stations/AuxBurner/Visual" instance=ExtResource("K_STOVE")]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 3.141593, 0)
+scale = Vector3(2.85, 2.06, 2.18)
 
-[node name="Plinth" type="MeshInstance3D" parent="World/Stations/AuxBurner/Visual"]
-position = Vector3(0, 0.105, 0)
-scale = Vector3(1.49, 0.2, 1.04)
-mesh = SubResource("box")
-material_override = SubResource("dark")
-
-[node name="Body" type="MeshInstance3D" parent="World/Stations/AuxBurner/Visual"]
-position = Vector3(0, 0.478, 0)
-scale = Vector3(1.56, 0.68, 1.08)
-mesh = SubResource("box")
-material_override = SubResource("cabinet")
-
-[node name="Countertop" type="MeshInstance3D" parent="World/Stations/AuxBurner/Visual"]
-position = Vector3(0, 0.837, 0)
-scale = Vector3(1.65, 0.14, 1.15)
-mesh = SubResource("box")
-material_override = SubResource("worktop")
-
-[node name="Face" type="MeshInstance3D" parent="World/Stations/AuxBurner/Visual"]
-position = Vector3(0, 0.496, 0.547)
-scale = Vector3(1.3, 0.45, 0.041)
-mesh = SubResource("box")
-material_override = SubResource("dark")
-
-[node name="Inset" type="MeshInstance3D" parent="World/Stations/AuxBurner/Visual"]
-position = Vector3(0, 0.548, 0.573)
-scale = Vector3(1.06, 0.18, 0.022)
-mesh = SubResource("box")
-material_override = SubResource("rim")
-
-[node name="Handle" type="MeshInstance3D" parent="World/Stations/AuxBurner/Visual"]
-position = Vector3(0, 0.53, 0.606)
-scale = Vector3(0.5, 0.045, 0.057)
-mesh = SubResource("box")
-material_override = SubResource("trim")
-
-[node name="Badge" type="MeshInstance3D" parent="World/Stations/AuxBurner/Visual"]
-position = Vector3(0.557, 0.635, 0.576)
-scale = Vector3(0.135, 0.074, 0.026)
-mesh = SubResource("box")
-material_override = SubResource("orange")
-
-[node name="Cooktop" type="MeshInstance3D" parent="World/Stations/AuxBurner/Visual"]
-position = Vector3(0, 0.947, 0)
-scale = Vector3(1.4, 0.086, 0.88)
-mesh = SubResource("box")
-material_override = SubResource("dark")
-
-[node name="Burner" type="MeshInstance3D" parent="World/Stations/AuxBurner/Visual"]
-position = Vector3(0, 1.003, 0)
-scale = Vector3(0.65, 0.035, 0.65)
-mesh = SubResource("cylinder")
-material_override = SubResource("orange")
-
-[node name="Pan" type="MeshInstance3D" parent="World/Stations/AuxBurner/Visual"]
-position = Vector3(0, 1.041, 0)
-scale = Vector3(0.53, 0.074, 0.53)
-mesh = SubResource("cylinder")
-material_override = SubResource("dark")
-
-[node name="PanHandle" type="MeshInstance3D" parent="World/Stations/AuxBurner/Visual"]
-position = Vector3(0.37, 1.04, 0.02)
-scale = Vector3(0.29, 0.05, 0.082)
-mesh = SubResource("box")
-material_override = SubResource("trim")
+[node name="Pan" parent="World/Stations/AuxBurner/Visual" instance=ExtResource("K_PAN")]
+position = Vector3(0, 0.92, 0)
+rotation = Vector3(0, 3.141593, 0)
+scale = Vector3(2.16, 2.3, 2.16)
 
 [node name="Selection" type="MeshInstance3D" parent="World/Stations/AuxBurner"]
 position = Vector3(0, 0.041, 0)
-scale = Vector3(1.79, 0.045, 1.28)
+scale = Vector3(1.82, 0.045, 1.31)
 mesh = SubResource("box")
 material_override = SubResource("mint")
 visible = false
 
 [node name="ItemAnchor" type="Node3D" parent="World/Stations/AuxBurner"]
-position = Vector3(0, 1.107, 0)
+position = Vector3(0, 0.943, 0)
 script = ExtResource("item")
 
 [node name="Title" type="Label3D" parent="World/Stations/AuxBurner"]
@@ -2054,7 +596,7 @@ position = Vector3(0, 1.13, 0.8)
 pixel_size = 0.005
 billboard = 1
 no_depth_test = true
-font_size = 36
+font_size = 30
 outline_size = 12
 
 [node name="Status" type="Label3D" parent="World/Stations/AuxBurner"]
@@ -2062,7 +604,7 @@ position = Vector3(0, 1.72, -0.07)
 pixel_size = 0.005
 billboard = 1
 no_depth_test = true
-font_size = 42
+font_size = 33
 outline_size = 12
 
 [node name="Cook" parent="World" instance=ExtResource("cook_scene")]

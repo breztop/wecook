@@ -131,6 +131,7 @@ func try_interact(actor_id: int, station_id: StringName) -> bool:
 		return false
 	if not _can_reach(cooks[actor_id], station_id):
 		return false
+	cooks[actor_id].reach()
 	state.interact(actor_id, station_id)
 	if state.phase == State.Phase.FINISHED:
 		_on_shift_finished()
@@ -172,4 +173,11 @@ func refresh_world() -> void:
 					focus_mask |= actor_id
 		stations[id].render_slot(state, focus_mask)
 	for actor_id in actor_ids:
-		cooks[actor_id].hand_view.show_item(state.held_item(actor_id))
+		var cook := cooks[actor_id]
+		cook.set_process(not shift_paused and state.phase == State.Phase.RUNNING)
+		var slot: State.Slot = state.slots.get(focused.get(actor_id, &""))
+		cook.work_time = -1.0
+		if slot != null and slot.working and state.held_item(actor_id) == State.Item.EMPTY:
+			if (slot.kind == State.Kind.PREP and slot.item in State.RAW) or (slot.kind == State.Kind.SINK and state.dirty_plates > 0):
+				cook.work_time = slot.timer
+		cook.hand_view.show_item(state.held_item(actor_id))
