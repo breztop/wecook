@@ -11,6 +11,10 @@ const KEYS := {
 	&"move_forward_p2": [KEY_UP],
 	&"move_back_p2": [KEY_DOWN],
 	&"use_station_p2": [KEY_SLASH, KEY_KP_0],
+	&"dash": [KEY_SHIFT],
+	&"dash_p2": [KEY_SHIFT],
+	&"throw_food": [KEY_Q],
+	&"throw_food_p2": [KEY_PERIOD, KEY_KP_1],
 	&"practice_shift": [KEY_T],
 	&"start_shift": [KEY_ENTER, KEY_KP_ENTER],
 	&"restart_shift": [KEY_R],
@@ -26,6 +30,8 @@ func install_actions() -> void:
 		for key: Key in KEYS[action]:
 			var event := InputEventKey.new()
 			event.physical_keycode = key
+			if key == KEY_SHIFT:
+				event.location = KEY_LOCATION_LEFT if action == &"dash" else KEY_LOCATION_RIGHT
 			InputMap.action_add_event(action, event)
 
 
@@ -47,3 +53,15 @@ func use_pressed(actor_id: int) -> bool:
 
 func use_held(actor_id: int) -> bool:
 	return Input.is_action_pressed(use_action(actor_id))
+
+
+func dash_pressed(actor: int) -> bool:
+	return Input.is_action_just_pressed(&"dash" if actor == 1 else &"dash_p2")
+
+
+func throwing(actor: int) -> bool:
+	return Input.is_action_pressed(&"throw_food" if actor == 1 else &"throw_food_p2")
+
+
+func released_throw(actor: int) -> bool:
+	return Input.is_action_just_released(&"throw_food" if actor == 1 else &"throw_food_p2")

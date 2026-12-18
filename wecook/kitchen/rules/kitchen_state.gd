@@ -203,6 +203,38 @@ func interact(actor_id: int, station_id: StringName) -> void:
 			_use_plate_rack(actor_id, held)
 
 
+func accepts(id: StringName, item: Item) -> bool:
+	var slot := slots[id]
+	return slot.item == Item.EMPTY and (slot.kind == Kind.COUNTER or
+			(slot.kind == Kind.PREP and item in RAW) or (slot.kind == Kind.STOVE and item in CHOPPED))
+
+
+func can_use(actor: int, id: StringName) -> bool:
+	var slot := slots[id]
+	var held := held_item(actor)
+	if held != Item.EMPTY and accepts(id, held):
+		return true
+	match slot.kind:
+		Kind.CRATE:
+			return held == Item.EMPTY
+		Kind.PREP:
+			return held == Item.EMPTY and (slot.item in RAW or slot.item in CHOPPED)
+		Kind.COUNTER:
+			return held == Item.EMPTY and slot.item != Item.EMPTY
+		Kind.STOVE:
+			return (slot.item == Item.BURNT and held == Item.EMPTY) or (
+					slot.item in DISHES and _can_plate(held, slot.item))
+		Kind.HATCH:
+			return matching_order(held) >= 0
+		Kind.PLATES:
+			return held == Item.PLATE or (held == Item.EMPTY and clean_plates > 0)
+		Kind.SINK:
+			return held == Item.EMPTY and dirty_plates > 0
+		Kind.TRASH:
+			return held != Item.PLATE and held != Item.EMPTY
+	return false
+
+
 func action_hint(actor_id: int, station_id: StringName) -> String:
 	var slot: Slot = slots.get(station_id)
 	if slot == null:

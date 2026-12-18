@@ -90,9 +90,12 @@ func _reset_cooks() -> void:
 
 func _step(delta: float) -> void:
 	for actor_id in actor_ids:
-		drive_actor(actor_id, controls.movement(actor_id, co_op), delta)
+		var direction := controls.movement(actor_id, co_op)
+		if controls.dash_pressed(actor_id) and try_dash(actor_id, direction):
+			_hold_targets.erase(actor_id)
+		drive_actor(actor_id, direction, delta)
 	for actor_id in actor_ids:
-		if controls.use_pressed(actor_id):
+		if controls.use_pressed(actor_id) and cooks[actor_id].dash_left <= 0:
 			_hold_targets[actor_id] = target_for(cooks[actor_id])
 		if not controls.use_held(actor_id):
 			_hold_targets.erase(actor_id)
@@ -100,8 +103,18 @@ func _step(delta: float) -> void:
 	for actor_id in actor_ids:
 		if state.phase != State.Phase.RUNNING:
 			break
-		if controls.use_pressed(actor_id):
+		if controls.use_pressed(actor_id) and cooks[actor_id].dash_left <= 0:
 			try_interact(actor_id, focused[actor_id])
+
+
+func try_dash(actor: int, direction: Vector2) -> bool:
+	if actor not in actor_ids or shift_paused or state.phase != State.Phase.RUNNING:
+		return false
+	var cook := cooks[actor]
+	if cook.cooldown > 0.0001:
+		return false
+	cook.dash(Vector3(direction.x, 0, direction.y))
+	return true
 
 
 func drive_actor(actor_id: int, motion: Vector2, delta: float) -> void:
@@ -120,8 +133,10 @@ func advance_work(delta: float, holds: Dictionary[int, StringName]) -> void:
 			focused[actor_id] = locked
 		else:
 			holds.erase(actor_id)
-			focused[actor_id] = target_for(cook)
 	state.advance(delta, holds)
+	for actor_id in actor_ids:
+		if not holds.has(actor_id):
+			focused[actor_id] = target_for(cooks[actor_id])
 	if state.phase == State.Phase.FINISHED:
 		_on_shift_finished()
 
@@ -131,7 +146,13 @@ func try_interact(actor_id: int, station_id: StringName) -> bool:
 		return false
 	if not _can_reach(cooks[actor_id], station_id):
 		return false
-	cooks[actor_id].reach()
+	var cook := cooks[actor_id]
+	if cook.dash_left > 0:
+		return false
+	cook.face(stations[station_id].horizontal_offset(cook.global_position))
+	cook.reach()
+	if not state.can_use(actor_id, station_id):
+		state._announce(actor_id, state.action_hint(actor_id, station_id))
 	state.interact(actor_id, station_id)
 	if state.phase == State.Phase.FINISHED:
 		_on_shift_finished()
@@ -144,6 +165,8 @@ func _can_reach(cook: Cook, station_id: StringName) -> bool:
 
 
 func target_for(cook: Cook) -> StringName:
+	if cook.dash_left > 0:
+		return &""
 	var best_rank := INF
 	var best: StringName = &""
 	for id in stations:
@@ -151,7 +174,11 @@ func target_for(cook: Cook) -> StringName:
 		var distance := offset.length()
 		if distance > REACH:
 			continue
-		var rank := distance - offset.normalized().dot(cook.facing) * 0.18
+		var rank := distance - offset.normalized().dot(cook.facing) * 0.24
+		if state.can_use(cook.cook_number, id):
+			rank -= 0.06 if stations[id].kind == State.Kind.COUNTER else 0.46
+		if focused.get(cook.cook_number, &"") == id:
+			rank -= 0.09
 		if rank < best_rank:
 			best = id
 			best_rank = rank

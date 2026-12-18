@@ -8,11 +8,18 @@ const CHEFS := [
 const REST_PITCH := -0.32
 const SPEED := 4.8
 const ACCELERATION := 34.0
+const DASH_TIME := 0.16
+const DASH_SPEED := 10.0
+const COOLDOWN := 0.8
 const GRAVITY := 25.0
 
 @export var cook_number := 1
 
 var facing := Vector3.BACK
+var dash_left := 0.0
+var cooldown := 0.0
+var dash_direction := Vector3.ZERO
+var impact := 0
 var work_time := -1.0
 var model: Node3D
 var _phase := 0.0
@@ -73,19 +80,55 @@ func _process(delta: float) -> void:
 		_arms[side].rotation.x = lerpf(swing, -1.19, maxf(_reach, _carry))
 
 
+func dash(direction: Vector3) -> void:
+	dash_direction = facing if direction.is_zero_approx() else direction.normalized()
+	dash_left = DASH_TIME
+	cooldown = COOLDOWN
+
+
+func face(direction: Vector3) -> void:
+	if not direction.is_zero_approx():
+		facing = direction.normalized()
+		avatar.rotation.y = atan2(facing.x, facing.z)
+
+
 func drive(world_direction: Vector3, delta: float) -> void:
 	var move := world_direction.limit_length()
-	velocity.x = move_toward(velocity.x, move.x * SPEED, ACCELERATION * delta)
-	velocity.z = move_toward(velocity.z, move.z * SPEED, ACCELERATION * delta)
+	cooldown = maxf(0.0, cooldown - delta)
+	var rushing := dash_left > 0.0
+	if rushing:
+		move = dash_direction
+		var speed := DASH_SPEED * minf(1.0, dash_left / delta)
+		velocity.x = move.x * speed
+		velocity.z = move.z * speed
+		dash_left = maxf(0.0, dash_left - delta)
+	else:
+		var rate := 40.0 if move.is_zero_approx() else ACCELERATION
+		if velocity.dot(move) < 0:
+			rate *= 1.4
+		velocity.x = move_toward(velocity.x, move.x * SPEED, rate * delta)
+		velocity.z = move_toward(velocity.z, move.z * SPEED, rate * delta)
 	velocity.y = 0.0 if is_on_floor() else velocity.y - GRAVITY * delta
 	if not move.is_zero_approx():
 		facing = move.normalized()
-		avatar.rotation.y = lerp_angle(avatar.rotation.y, atan2(facing.x, facing.z), minf(1.0, 16.0 * delta))
-	move_and_slide()
+		avatar.rotation.y = lerp_angle(avatar.rotation.y, atan2(facing.x, facing.z), minf(1.0, 22.0 * delta))
+	if rushing:
+		# Stop at contact instead of sliding along the side of the counter.
+		var hit := move_and_collide(Vector3(velocity.x, 0, velocity.z) * delta)
+		if hit:
+			impact += 1
+			dash_left = 0.0
+		if dash_left <= 0.0:
+			velocity = Vector3.ZERO
+	else:
+		move_and_slide()
 
 
 func reset_to(marker: Marker3D) -> void:
 	global_transform = marker.global_transform
+	dash_left = 0
+	cooldown = 0
+	impact = 0
 	_last_position = position
 	_carry = 0.0
 	_reach = 0.0

@@ -26,6 +26,7 @@ func _ready() -> void:
 	add_child(trim)
 	trim.dress(kind)
 	add_child(preload("res://kitchen/world/contact_shadow.gd").new(2.35, 1.79, 5.0))
+	selection.material_override = selection.material_override.duplicate()
 	title.text = station_label
 	title.font = preload("res://ui/fonts/LilitaOne-Regular.ttf")
 	status.font = title.font
@@ -49,6 +50,9 @@ func render_slot(state: State, focus_mask: int) -> void:
 	selection.visible = focus_mask != 0
 	title.visible = selection.visible
 	title.modulate = [Color("#e1e7f9"), MINT, BLUE, GOLD][focus_mask]
+	if selection.visible:
+		selection.material_override.albedo_color = title.modulate
+		selection.material_override.emission = title.modulate
 	var slot := state.slots[station_id]
 	match kind:
 		State.Kind.CRATE:
