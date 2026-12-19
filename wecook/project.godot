@@ -2,7 +2,7 @@ config_version=5
 
 [application]
 config/name="wecook"
-config/version="0.1.2"
+config/version="0.1.3"
 config/icon="res://ui/icons/toque.svg"
 run/main_scene="res://game/boot.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
@@ -11,9 +11,6 @@ boot_splash/bg_color=Color(0.018, 0.027, 0.032, 1)
 
 [autoload]
 NLNetwork="*res://addons/netlink/nodes/nl_network.gd"
-
-[debug]
-file_logging/enable_file_logging=true
 
 [display]
 window/size/viewport_width=1280

@@ -5,6 +5,7 @@ const State := Game.Kitchen.State
 var game: Game
 var host: bool
 var failures := 0
+var reports: Array[String] = []
 
 
 func _initialize() -> void:
@@ -15,6 +16,13 @@ func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	host = args[0] == "host"
 	game = load("res://game/game.tscn").instantiate()
+	if "--report" in args:
+		game.lan.match_log.enabled = true
+		game.lan.match_log.uploaded.connect(func(id: String, ok: bool):
+			print("REPORT ", id, " ", ok)
+			_check(ok and not reports.has(id), "match upload")
+			reports.append(id)
+		)
 	game.lan.relay_test = "--relay" in args
 	game.record_path = "user://test_lan1.cfg"
 	game.level_02_record_path = "user://test_lan2.cfg"
@@ -128,6 +136,10 @@ func _run() -> void:
 			await create_timer(0.87).timeout
 		_check(world.flight.food.parcels.size() == 1 and state.held_item(2) == State.Item.EMPTY, "LAN throw")
 		_check(world.cooks[2].position.z > start.z + 0.85, "LAN dash")
+		if "--report" in args and not host:
+			_use(true)
+			await create_timer(0.08).timeout
+			_use(false)
 		if host:
 			state.hands[1] = State.Item.PLATED_PEPPER
 			state.interact(1, &"hatch")
@@ -145,6 +157,11 @@ func _run() -> void:
 			await game.lan.disconnected
 			_check(game.kitchen == null and game.page is Game.Lobby, "disconnect")
 		await create_timer(0.2).timeout
+	if "--report" in args:
+		var until := Time.get_ticks_msec() + 3000
+		while reports.size() < 2 and Time.get_ticks_msec() < until:
+			await process_frame
+		_check(reports.size() == 2, "one report per finished round")
 	print("LAN tests: %d failures" % failures)
 	quit(int(failures != 0))
 

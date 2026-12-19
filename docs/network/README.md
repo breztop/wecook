@@ -40,13 +40,15 @@ NetLink 使用 WebRTC 直连，必要时使用服务端提供的临时 TURN 凭�
 
 ## 客机交互排查
 
-协议第 3 版单独传递按下和松开，双方都要更新。客机有目标时，房主校验指定工位。客机暂时没有预测到目标时，房主按该玩家的位置和朝向选择工位，仍校验距离和客机已知的工位版本。
+协议第 4 版由房主为每局生成随机编号，开局时同步给客机，双方都要更新。交互键按下和松开分开发送。客机暂时没有预测到目标时，房主按该玩家的位置和朝向选择工位，仍校验距离和客机已知的工位版本。
 
-复现后查看双方的 `user://logs/godot.log`，Linux 默认路径为 `~/.local/share/godot/app_userdata/wecook/logs/godot.log`。按局号 `round`、玩家 `actor=2` 和交互序号 `seq` 对照两端的 `[use]`。每次重新建房，局号从 1 开始。
+Android 在每次正常结算时向设置中的服务器异步 POST 一次 `/relay/v1/wecook/matches`。单人、练习和同屏双人上传结算摘要，联机双方分别附带最近 256 条交互事件。中途退出或重开不上传未结算的对局。请求超时为 8 秒，失败即放弃，无本地缓存和补传。桌面端默认关闭上传。用 `python3 scripts/test_lan.py --relay --touch --report` 验证两端上传，输出中的 REPORT 包含对局编号。
 
-- 客机的 `send` 记录请求号、位置、手持物、目标和版本。用同一个 `request` 查 `[action]` 回执。
-- 房主的 `resolve` 记录交互前后的手持物、锁定工位和处理结果。`out_of_range` 表示无法触及目标或正在冲刺，`station_changed` 表示工位版本已变化。
-- 客机的 `[snapshot]` 记录实际收到的 P2 手持物变化。切菜等持续工作还要核对 `down=1` 和 `down=0` 的间隔。
+测试服文件位于 `~/bregame_relay/wecook-matches/YYYY-MM-DD/`，按 UTC 日期分目录，写入新日期时清理七天前的日志。同局文件以同一个编号开头，后缀分别为 `-host.json`、`-guest.json` 或 `-local.json`。服务只提供写入接口，使用 SSH 查询。
+
+- 对照客机 `send` 和房主 `resolve` 的 `Actor=2`、`Seq`、`Station` 和 `Down`。位置为厨房内的 XZ 坐标，Ms 为本端开局后的毫秒数。
+- 客机用 `Request` 匹配 `action` 回执。房主的 `out_of_range` 表示无法触及目标或正在冲刺，`station_changed` 表示工位版本已变化。
+- 客机的 `snapshot` 记录实际收到的 P2 手持物变化。切菜等持续工作还要核对按下和松开的间隔。
 
 ## 验证
 

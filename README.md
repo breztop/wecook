@@ -27,7 +27,9 @@ python3 scripts/sync_netlink.py
 使用 Godot 4.8、rsync 和对应的 Android 模板，配置 Android SDK、JDK 和调试签名。
 将 Godot WebRTC native 的完整 webrtc_native 目录放在 wecook/addons 下，或设置 WEBRTC_NATIVE 指向该目录。
 本机默认从 ../netlink/addons/webrtc_native 同步。保留扩展描述文件、Linux 调试库、Android arm64 库及第三方许可。
-执行 `bash scripts/export_android.sh`，生成 dist/wecook-0.1.2.apk 和同名 .sha256 文件。升级版本需同步工程设置与导出预设。
+执行 `bash scripts/export_android.sh`，生成 dist/wecook-0.1.3.apk 和同名 .sha256 文件。升级版本需同步工程设置与导出预设。
+
+安卓每局结算时向设置中的服务器发送一次[对局摘要和联机交互日志](docs/network/README.md#客机交互排查)。上传失败不补传。
 
 安卓单人、练习和联机使用放大的跟随镜头，同屏双人和桌面版保留全景。
 横屏游玩时，在左下区域按住并拖动，摇杆会跟随手指移动，右侧 Use 交互或长按工作，Dash 冲刺，按住 Throw 瞄准后松开投掷。

@@ -260,6 +260,8 @@ func _begin(local_co_op: bool, practice: bool) -> void:
 	_set_page(null)
 	if kitchen == null:
 		_create_kitchen()
+	var mode := "practice" if practice else ("duo" if local_co_op else "solo")
+	lan.match_log.begin(Crypto.new().generate_random_bytes(16).hex_encode(), "local", mode, _level_index, Session.VERSION)
 	kitchen.start_shift(local_co_op, practice)
 	kitchen.set_view(1 if is_instance_valid(touch) and not local_co_op else 0)
 	audio.begin(_level_index == 1)
@@ -319,6 +321,7 @@ func _resume() -> void:
 
 
 func _show_result() -> void:
+	lan.match_log.finish(server, kitchen.state)
 	kitchen.effects.sample()
 	audio.end()
 	_refresh_hud()

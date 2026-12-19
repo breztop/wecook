@@ -22,6 +22,7 @@ def main():
     parser.add_argument("--online", action="store_true")
     parser.add_argument("--relay", action="store_true", help="online with only TURN candidates")
     parser.add_argument("--touch", action="store_true", help="test mobile camera and controls")
+    parser.add_argument("--report", action="store_true", help="post test match diagnostics to the configured server")
     args = parser.parse_args()
     ports = set()
     while len(ports) < 4:
@@ -42,6 +43,8 @@ def main():
                 offset = 2 if role == "guest" and args.weak else 0
                 cmd = ["godot", "--headless", "--path", str(ROOT / "wecook"),
                        "--script", "res://tests/lan_flow.gd", "--", role, *map(str, ports[offset:offset + 2])]
+                if args.report:
+                    cmd.append("--report")
                 if args.touch:
                     cmd.append("--touch")
                 if args.online or args.relay:
