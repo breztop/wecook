@@ -17,7 +17,7 @@ func guidance(state: State, actor_id: int) -> String:
 	if held == State.Item.CUT_PEPPER:
 		return "3/7  Put the chopped pepper on either stove."
 	if held == State.Item.PEPPER:
-		return "2/7  Put the pepper on the prep board and keep holding Use."
+		return "2/7  Use the board or aim with Q and release to throw. Hold Use to chop."
 	for slot in state.slots.values():
 		if slot.kind == State.Kind.STOVE and slot.item in [State.Item.CUT_PEPPER, State.Item.ROAST_PEPPER]:
 			if held == State.Item.PLATE:

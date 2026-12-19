@@ -15,16 +15,25 @@ func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	host = args[0] == "host"
 	game = load("res://game/game.tscn").instantiate()
+	game.lan.relay_test = "--relay" in args
 	game.record_path = "user://test_lan1.cfg"
 	game.level_02_record_path = "user://test_lan2.cfg"
 	root.add_child(game)
+	if not host:
+		TranslationServer.set_locale("en")
 	game.lan.disconnected.connect(func(message): print("DISCONNECT ", message))
 	create_timer(26).timeout.connect(func(): push_error("LAN test timed out"); quit(1))
 	for level in [0, 1]:
 		if not host:
-			await create_timer(0.6).timeout
+			await create_timer(1.2 if "--online" in args else 0.6).timeout
 		game._open_lobby()
-		game.page.port.text = args[level + 1]
+		var online := "--online" in args
+		game.page.set_online(online)
+		if online:
+			game.page.address.text = args[level + 1]
+			game.page.port.text = "9134" if level == 1 else ""
+		else:
+			game.page.port.text = args[level + 1]
 		if host:
 			game.page.level.select(level)
 			game.page.host.pressed.emit()
@@ -33,13 +42,29 @@ func _run() -> void:
 			_check(game.page.start.visible and not game.kitchen.visible, "ready to launch")
 			game.page.start.pressed.emit()
 		else:
-			game.page.address.text = "127.0.0.1"
-			game.page.join.pressed.emit()
+			if not online:
+				game.page.address.text = "127.0.0.1"
+			if online and level == 0:
+				await game.page.http.request_completed
+				var found := false
+				for item in game.page.rows.get_children():
+					if item is Button and item.text.begins_with(args[1]):
+						found = true
+						item.pressed.emit()
+						break
+				_check(found, "Public room visible")
+			else:
+				game.page.join.pressed.emit()
 			await game.lan.started
 		print("START ", level)
 		_check(game._level_index == level and game.kitchen.networked, "selected level")
 		var world := game.kitchen
 		_check(root.get_camera_3d() == world.camera, "LAN kitchen camera")
+		if "--touch" in args:
+			_check(world.follow_actor == (1 if host else 2), "follow local cook")
+			_check(world.camera.size < 7, "mobile zoom")
+		else:
+			_check(world.follow_actor == 0, "desktop overview")
 		var state := world.state
 		var start := world.cooks[2].position
 		if not host:

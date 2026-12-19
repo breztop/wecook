@@ -1,3 +1,6 @@
 [submodule "deps/netlink"]
 	path = deps/netlink
 	url = git@github.com:breztop/netlink.git
+[submodule "bre_boot_splash"]
+	path = wecook/addons/bre_boot_splash
+	url = git@github.com:breztop/bre_boot_splash.git

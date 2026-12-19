@@ -126,7 +126,7 @@ offset_bottom = 175.0
 focus_mode = 0
 theme_type_variation = &"Paper"
 theme_override_font_sizes/font_size = 31
-text = "LAN co-op"
+text = "Multiplayer"
 
 [node name="Icon" type="TextureRect" parent="Briefing/Multiplayer"]
 offset_left = 34.0
@@ -159,3 +159,19 @@ text = ""
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
+
+[node name="Settings" type="Button" parent="Briefing"]
+offset_left = 10.0
+offset_top = 192.0
+offset_right = 188.0
+offset_bottom = 252.0
+theme_type_variation = &"Paper"
+text = "Settings"
+
+[node name="About" type="Button" parent="Briefing"]
+offset_left = 198.0
+offset_top = 192.0
+offset_right = 372.0
+offset_bottom = 252.0
+theme_type_variation = &"Paper"
+text = "About"

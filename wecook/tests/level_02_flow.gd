@@ -39,7 +39,7 @@ func _run() -> void:
 	await _go(Vector2(1.0, 1.56), 2)
 	await _use(&"plates", 1, 2)
 	_check(kitchen.state.held_item(2) == State.Item.PLATE, "relay P2 picks up plate")
-	_check(game.hud.players[1].get_node("HeldItem").text == "CLEAN PLATE", "P2 HUD")
+	_check(game.hud.players[1].get_node("HeldItem").text == tr("Clean plate").to_upper(), "P2 HUD")
 	if FileAccess.file_exists(game.level_02_record_path):
 		DirAccess.remove_absolute(game.level_02_record_path)
 	print("level 02 result: %d failures" % failures)

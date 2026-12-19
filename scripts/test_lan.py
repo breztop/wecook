@@ -19,6 +19,9 @@ def free_port():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--weak", action="store_true", help="add 120ms RTT and 8%% packet loss")
+    parser.add_argument("--online", action="store_true")
+    parser.add_argument("--relay", action="store_true", help="online with only TURN candidates")
+    parser.add_argument("--touch", action="store_true", help="test mobile camera and controls")
     args = parser.parse_args()
     ports = set()
     while len(ports) < 4:
@@ -39,6 +42,12 @@ def main():
                 offset = 2 if role == "guest" and args.weak else 0
                 cmd = ["godot", "--headless", "--path", str(ROOT / "wecook"),
                        "--script", "res://tests/lan_flow.gd", "--", role, *map(str, ports[offset:offset + 2])]
+                if args.touch:
+                    cmd.append("--touch")
+                if args.online or args.relay:
+                    cmd.append("--online")
+                if args.relay:
+                    cmd.append("--relay")
                 env = dict(os.environ, XDG_DATA_HOME=str(Path(temp) / role))
                 log = Path(temp) / f"{role}.log"
                 with log.open("w") as out:
@@ -47,7 +56,7 @@ def main():
             for process, log in peers:
                 code = process.wait(timeout=30)
                 output = log.read_text()
-                print(log.stem, output[:3000])
+                print(log.stem, output[:1500], output[1500:][-1500:])
                 failed |= code != 0 or "ERROR:" in output or "LAN tests: 0 failures" not in output
             return int(failed)
         finally:

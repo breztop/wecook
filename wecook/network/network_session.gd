@@ -14,6 +14,8 @@ const VERSION := 2
 enum Message { HELLO = 101, LOAD, READY, START, UPDATE, BARRIER, USE, REJECT, ACTION }
 enum Action { DASH, THROW, PICK }
 
+var online := false
+var relay_test := false
 var active := false
 var hosting := false
 var guest := 0
@@ -50,6 +52,7 @@ func _ready() -> void:
 	net.define_action(Message.ACTION, "action", _on_action)
 	net.define_action(Message.USE, "use", _on_use)
 	net.session_started.connect(_connected)
+	net.coop_state_changed.connect(_room_state)
 	net.peer_left.connect(_lost)
 	net.peer_timed_out.connect(_lost)
 	net.session_failed.connect(_connection_failed)
@@ -57,16 +60,43 @@ func _ready() -> void:
 	net.tick_started.connect(_tick)
 
 
+func open_room(host: bool, url: String, code: String, password: String, selected: int) -> void:
+	if active:
+		return
+	online = true
+	active = true
+	hosting = host
+	level = selected
+	_deadline = Time.get_ticks_msec() + (610000 if host else 35000)
+	var options := {"signal_url": url, "game": "wecook", "version": VERSION,
+			"relay_candidates_only": relay_test,
+			"level": selected, "room": code, "password": password}
+	var error: String = net.host_room_with(&"webrtc", 2, options) if host else net.join_room_with(&"webrtc", code, options)
+	if not error.is_empty():
+		fail(error)
+
+
+func _room_state(state: int, reason: String) -> void:
+	if not online or not active:
+		return
+	if state == net.CoopState.ENDED:
+		fail(reason if reason else "Room closed.")
+	elif state == net.CoopState.PLAYING:
+		_deadline = Time.get_ticks_msec() + 12000
+		_connected(hosting)
+
+
 func open(host: bool, address: String, port: int, selected: int) -> void:
 	if active:
 		return
+	online = false
 	hosting = host
 	level = selected
 	active = true
 	_deadline = 0 if host else Time.get_ticks_msec() + 12000
 	var error: String = net.host(&"enet", port, 1) if host else net.join(address, port, &"enet")
 	if not error.is_empty():
-		fail("Cannot open port %d. Check the address and port." % port)
+		fail(tr("Cannot open port %d. Check the address and port.") % port)
 
 
 func _process(_delta: float) -> void:
@@ -75,7 +105,7 @@ func _process(_delta: float) -> void:
 
 
 func _connected(is_host: bool) -> void:
-	if active and not is_host:
+	if active and not is_host and (not online or net.coop_state == net.CoopState.PLAYING):
 		net.command().send_to_host(Message.HELLO, PackedByteArray([VERSION]))
 
 
@@ -126,7 +156,7 @@ func attach(kitchen: Kitchen) -> void:
 	replica = Replica.new(world)
 	for actor in [1, 2]:
 		var player := Player.new()
-		player.name = "CookSync%d" % actor
+		player.name = tr("CookSync%d") % actor
 		world.add_child(player)
 		players.append(player)
 		var error := player.setup(world, actor, 1 if actor == 1 else guest, hosting)
@@ -307,11 +337,16 @@ func status() -> String:
 		var peer := (multiplayer.multiplayer_peer as ENetMultiplayerPeer).get_peer(guest)
 		if peer != null:
 			info.rtt_ms = peer.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME)
-	return "LAN  P%d   %s" % [1 if hosting else 2, ("%d ms" % info.rtt_ms) if info.rtt_ms >= 0 else "Connected"]
+	return "%s  P%d   %s" % [tr("Online") if online else tr("LAN"), 1 if hosting else 2, (tr("%d ms") % info.rtt_ms) if info.rtt_ms >= 0 else tr("Connected")]
 
 
 func _connection_failed(_reason: String) -> void:
-	if synced:
+	if online:
+		var reason := _reason.trim_prefix("信令错误: ")
+		if reason.to_utf8_buffer().size() != reason.length():
+			reason = "Partner disconnected." if synced else "Could not connect. Check the server and room."
+		fail(reason)
+	elif synced:
 		fail("The host disconnected.")
 	else:
 		fail("Connection failed. Check the host address, port and game version.")

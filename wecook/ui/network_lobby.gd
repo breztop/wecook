@@ -21,8 +21,8 @@ func _ready() -> void:
 	$Card/IP.text = ",  ".join(ips) if not ips.is_empty() else "127.0.0.1"
 	$Card/IP.tooltip_text = $Card/IP.text
 	$Card/IP.mouse_filter = Control.MOUSE_FILTER_STOP
-	level.add_item("01    Orbital Pier")
-	level.add_item("02    Blossom Market")
+	level.add_item("01    " + tr("Orbital Pier"))
+	level.add_item("02    " + tr("Blossom Market"))
 	host.pressed.connect(_open.bind(true))
 	join.pressed.connect(_open.bind(false))
 	start.pressed.connect(start_requested.emit)
@@ -43,6 +43,11 @@ func ready_to_start() -> void:
 
 
 func _open(as_host: bool) -> void:
+	if busy:
+		return
+	if online:
+		_open_online(as_host)
+		return
 	var ip := address.text.strip_edges()
 	var number := port.text.to_int()
 	if not port.text.is_valid_int() or number < 1 or number > 65535:
@@ -60,5 +65,150 @@ func _open(as_host: bool) -> void:
 	address.editable = false
 	port.editable = false
 	level.disabled = true
-	status.text = "Waiting for P2 on UDP port %d…" % number if as_host else "Connecting…"
+	status.text = tr("Waiting for P2 on UDP port %d…") % number if as_host else "Connecting…"
+	busy = true
+	switch_mode.hide()
 	requested.emit(as_host, ip, number, level.selected)
+
+
+signal room_requested(hosting: bool, url: String, code: String, password: String, selected: int)
+var online := false
+var server := ""
+var rows := VBoxContainer.new()
+var directory := Panel.new()
+var switch_mode := Button.new()
+var busy := false
+var http := HTTPRequest.new()
+
+
+func setup_online(base: String) -> void:
+	server = base
+	switch_mode.position = Vector2(1050, 24)
+	switch_mode.size = Vector2(200, 54)
+	switch_mode.theme_type_variation = &"Paper"
+	switch_mode.pressed.connect(func(): set_online(not online))
+	add_child(switch_mode)
+	directory.position = Vector2(906, 148)
+	directory.size = Vector2(350, 356)
+	directory.theme_type_variation = &"DialogPanel"
+	add_child(directory)
+	var refresh := Button.new()
+	refresh.text = "Public rooms   ·   Refresh"
+	refresh.position = Vector2(20, 18)
+	refresh.size = Vector2(310, 56)
+	refresh.pressed.connect(_refresh_rooms)
+	directory.add_child(refresh)
+	var scroll := ScrollContainer.new()
+	scroll.position = Vector2(18, 86)
+	scroll.size = Vector2(314, 248)
+	directory.add_child(scroll)
+	rows.size_flags_horizontal = SIZE_EXPAND_FILL
+	scroll.add_child(rows)
+	http.timeout = 6
+	http.body_size_limit = 65536
+	add_child(http)
+	http.request_completed.connect(_rooms_received)
+	address.text_submitted.connect(func(_text): _open(false))
+	port.text_changed.connect(_privacy)
+	port.text_submitted.connect(func(_text): _open(false))
+	set_online(true)
+
+
+func set_online(value: bool) -> void:
+	online = value
+	http.cancel_request()
+	switch_mode.text = "LAN co-op" if online else "Online"
+	$Heading.text = "Online co-op" if online else "LAN co-op"
+	$Card/Local.text = "ROOM" if online else "YOUR IP"
+	if not online:
+		$Card/IP.text = $Card/IP.tooltip_text
+	directory.visible = online
+	$Card/AddressLabel.text = "ROOM CODE" if online else "HOST IP TO JOIN"
+	$Card/PortLabel.text = "PIN" if online else "PORT"
+	address.max_length = 5 if online else 45
+	address.select_all_on_focus = true
+	address.text = _random_code() if online else ""
+	address.placeholder_text = "AB123" if online else "192.168.1.10"
+	port.secret = online
+	port.max_length = 12 if online else 5
+	port.text = "" if online else "27200"
+	_privacy(port.text)
+	port.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
+	status.text = "Leave PIN blank for a public room." if online else "Enter the host IP and UDP port."
+	if online:
+		_refresh_rooms()
+
+
+func _privacy(pin: String) -> void:
+	if online and not busy:
+		$Card/IP.text = "Private" if pin else "Public"
+
+
+func _refresh_rooms() -> void:
+	http.cancel_request()
+	for child in rows.get_children():
+		rows.remove_child(child)
+		child.queue_free()
+	if NLTransportWebRTC.list_rooms(http, server + "/relay", "wecook", preload("res://network/network_session.gd").VERSION) != OK:
+		_rooms_received(-1, 0, [], PackedByteArray())
+
+
+func _rooms_received(_result, response, _headers, body: PackedByteArray) -> void:
+	var data = JSON.parse_string(body.get_string_from_utf8()) if response == 200 else null
+	if not data is Array or data.is_empty():
+		var label := Label.new()
+		label.text = "No rooms yet" if data is Array else "Server unavailable"
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		rows.add_child(label)
+		return
+	for entry in data:
+		if not entry is Dictionary or not entry.get("room") is String or not entry.get("level") in [0.0, 1.0]:
+			continue
+		var item := Button.new()
+		item.theme_type_variation = &"Paper"
+		item.add_theme_font_size_override("font_size", 18)
+		item.custom_minimum_size.y = 56
+		item.text = "%s   %s   1/2" % [entry.room, level.get_item_text(int(entry.level)).substr(6)]
+		item.pressed.connect(_select_room.bind(entry.room))
+		rows.add_child(item)
+
+
+func _select_room(code: String) -> void:
+	address.text = code
+	port.clear()
+	_open(false)
+
+
+func _open_online(as_host: bool) -> void:
+	address.text = address.text.strip_edges().to_upper()
+	if address.text.length() != 5:
+		status.text = "Enter a five-character room code."
+		return
+	for ch in port.text:
+		if not "0123456789".contains(ch):
+			status.text = "Use digits for the PIN."
+			return
+	busy = true
+	switch_mode.hide()
+	directory.hide()
+	host.hide()
+	join.hide()
+	level.disabled = true
+	address.editable = false
+	port.editable = false
+	$Card/Waiting.show()
+	status.text = "Connecting…"
+	room_requested.emit(as_host, server.replace("https://", "wss://") + "/relay/v1/ws", address.text, port.text, level.selected)
+	port.clear()
+
+
+func allocated(code: String) -> void:
+	$Card/Waiting.text = "Waiting for guest…"
+	status.text = tr("Room  %s") % code
+
+func _random_code() -> String:
+	const ALPHABET := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+	var code := ""
+	for i in 5:
+		code += ALPHABET[randi_range(0, ALPHABET.length() - 1)]
+	return code

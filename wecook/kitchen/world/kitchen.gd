@@ -27,10 +27,15 @@ var actor_ids: Array[int] = [1]
 var co_op := false
 var shift_paused := false
 var networked := false
+var follow_actor := 0
+const MOBILE_VIEW_SIZE := 6.55
+const FOLLOW_RATE := 10.0
 
 @onready var cooks: Dictionary[int, Cook] = {1: $World/Cook, 2: $World/Cook2}
 @onready var spawns: Dictionary[int, Marker3D] = {1: $World/Spawn, 2: $World/Spawn2}
 @onready var camera: Camera3D = $World/Camera
+@onready var _overview := camera.position
+@onready var _overview_size := camera.size
 
 
 func _ready() -> void:
@@ -63,6 +68,28 @@ func _ready() -> void:
 		cook.hand_view.models = item_models
 	_reset_cooks()
 	refresh_world()
+
+
+# Camera movement is local presentation, independent of network prediction.
+func set_view(actor: int) -> void:
+	follow_actor = actor
+	camera.size = MOBILE_VIEW_SIZE if actor else _overview_size
+	camera.position = _camera_target() if actor else _overview
+	set_process(actor != 0)
+
+
+func _camera_target() -> Vector3:
+	var at := cooks[follow_actor].position
+	# Keep the chef and adjacent stations inside the gap between the touch controls.
+	return _overview + Vector3(clampf(at.x, -4.85, 4.85), 0, clampf(at.z, -2.85, 2.85))
+
+
+func _process(delta: float) -> void:
+	if follow_actor and not shift_paused and state.phase == State.Phase.RUNNING:
+		var target := _camera_target()
+		camera.position = camera.position.lerp(target, 1.0 - exp(-FOLLOW_RATE * delta))
+		# Limit lag during a dash or a large correction from the host.
+		camera.position = target + (camera.position - target).limit_length(0.85)
 
 
 func _physics_process(delta: float) -> void:

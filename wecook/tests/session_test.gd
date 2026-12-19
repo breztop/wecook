@@ -17,7 +17,9 @@ func _run() -> void:
 	root.add_child(game)
 	_check(game.page.title.text == "wecook", "home title")
 	game.page.get_node("Briefing/Multiplayer").pressed.emit()
-	_check(game.page is Game.Lobby, "LAN lobby")
+	_check(game.page is Game.Lobby and game.page.online, "online lobby")
+	game.page.switch_mode.pressed.emit()
+	_check(not game.page.online, "LAN lobby")
 	game.page.port.text = "65536"
 	game.page.host.pressed.emit()
 	_check(not game.lan.active, "invalid port")
@@ -67,7 +69,7 @@ func _run() -> void:
 	game._refresh_hud()
 	await process_frame
 	var hud := game.hud
-	_check(hud.cards[3].visible and hud.cards[3].get_node("Remaining").text == "5s", "four live cards")
+	_check(hud.cards[3].visible and hud.cards[3].get_node("Remaining").text == tr("%ds") % 5, "four live cards")
 	_check(hud.cards[3].get_global_rect().end.x < hud.top.get_global_rect().position.x, "four tickets fit")
 	for i in 3:
 		_check(not hud.cards[i].get_rect().intersects(hud.cards[i + 1].get_rect()), "ticket gap")

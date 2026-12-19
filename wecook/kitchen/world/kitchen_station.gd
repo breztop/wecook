@@ -83,7 +83,7 @@ func render_slot(state: State, focus_mask: int) -> void:
 			knife.rotation.z = -absf(sin(slot.timer * 13.0)) * 0.52 if slot.working and slot.item in State.RAW else 0.0
 			if slot.item in State.RAW:
 				progress = slot.timer / state.rules.chop_time
-				text = "CHOPPING  %d%%" % floori(slot.timer / state.rules.chop_time * 100)
+				text = tr("CHOPPING  %d%%") % floori(slot.timer / state.rules.chop_time * 100)
 				color = GOLD
 			elif slot.item in State.CHOPPED:
 				text = "CHOPPED"
@@ -92,11 +92,11 @@ func render_slot(state: State, focus_mask: int) -> void:
 			trim.burner.visible = slot.item in State.CHOPPED or slot.item in State.DISHES
 			if slot.item in State.CHOPPED:
 				progress = slot.timer / state.rules.cook_time
-				text = "ROASTING  %d%%" % floori(slot.timer / state.rules.cook_time * 100)
+				text = tr("ROASTING  %d%%") % floori(slot.timer / state.rules.cook_time * 100)
 				color = GOLD
 			elif slot.item in State.DISHES:
 				var remaining := state.rules.cook_time + state.rules.burn_grace - slot.timer
-				text = "READY FOR PLATE" if remaining > 3.0 else "BURNS IN %ds" % ceili(remaining)
+				text = "READY FOR PLATE" if remaining > 3.0 else tr("BURNS IN %ds") % ceili(remaining)
 				color = MINT if remaining > 3.0 else PINK
 				progress = minf(1.0, remaining / 3.0)
 				if remaining < 3 and sin(state.elapsed * 16) > 0:
@@ -105,13 +105,13 @@ func render_slot(state: State, focus_mask: int) -> void:
 				text = "BURNT"
 				color = PINK
 		State.Kind.PLATES:
-			text = "%d CLEAN" % state.clean_plates
+			text = tr("%d CLEAN") % state.clean_plates
 			color = MINT if state.clean_plates > 0 else PINK
 		State.Kind.SINK:
-			text = "%d TO WASH" % state.dirty_plates
+			text = tr("%d TO WASH") % state.dirty_plates
 			if slot.timer > 0.0:
 				progress = slot.timer / state.rules.wash_time
-				text = "WASHING  %d%%" % floori(slot.timer / state.rules.wash_time * 100)
+				text = tr("WASHING  %d%%") % floori(slot.timer / state.rules.wash_time * 100)
 			color = GOLD if state.dirty_plates > 0 else BLUE
 	meter.visible = progress > 0
 	if meter.visible:

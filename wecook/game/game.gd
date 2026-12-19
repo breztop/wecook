@@ -1,5 +1,6 @@
 extends Node
 
+const Preferences := preload("res://ui/preferences.gd")
 const Session := preload("res://network/network_session.gd")
 const Lobby := preload("res://ui/network_lobby.gd")
 const Kitchen := preload("res://kitchen/world/kitchen.gd")
@@ -29,6 +30,9 @@ const KITCHEN_PATHS := [
 @export var record_path := "user://level_01.cfg"
 @export var level_02_record_path := "user://level_02.cfg"
 
+var touch: Control
+var server := Preferences.DEFAULT
+var audio := preload("res://game/sound_stage.gd").new()
 var lan := Session.new()
 var kitchen: Kitchen
 var page: Control
@@ -45,6 +49,12 @@ var _active_rules: Kitchen.State.Rules
 func _ready() -> void:
 	Controls.new().install_actions()
 	lan.name = "NetworkSession"
+	add_child(audio)
+	var prefs := Preferences.new()
+	prefs.load_options(audio)
+	server = prefs.server
+	prefs.free()
+	get_tree().quit_on_go_back = false
 	add_child(lan)
 	lan.prepared.connect(_prepare_network)
 	lan.ready_to_start.connect(_ready_to_start)
@@ -56,7 +66,7 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if page is Lobby:
+	if page is Lobby or page is Preferences:
 		if Input.is_action_just_pressed(&"pause_shift"):
 			_show_home()
 		return
@@ -93,11 +103,20 @@ func _physics_process(_delta: float) -> void:
 
 
 func _process(_delta: float) -> void:
+	if OS.has_feature("android") and (page is Lobby or page is Preferences):
+		var focus := get_viewport().gui_get_focus_owner()
+		var height := DisplayServer.virtual_keyboard_get_height()
+		if height > 0 and focus is LineEdit and page.is_ancestor_of(focus):
+			var limit := 720.0 * (1.0 - float(height) / maxf(get_window().size.y, 1)) - 12.0
+			page.position.y = minf(0, limit - (focus.get_global_rect().end.y - page.position.y))
+		else:
+			page.position.y = 0
 	if kitchen != null and not kitchen.shift_paused and kitchen.state.phase == Kitchen.State.Phase.RUNNING:
 		_refresh_hud()
 
 
 func _clear_game() -> void:
+	audio.end()
 	lan.close()
 	_set_page(null)
 	if kitchen != null:
@@ -108,12 +127,35 @@ func _clear_game() -> void:
 
 
 func _show_home() -> void:
+	if page is Preferences:
+		page.load_options(audio)
+		server = page.server
 	_clear_game()
 	var home: Home = HOME_SCENE.instantiate()
 	_set_page(home)
 	home.multiplayer_requested.connect(_open_lobby)
+	home.get_node("Briefing/Settings").pressed.connect(_options.bind(false))
+	home.get_node("Briefing/About").pressed.connect(_options.bind(true))
 	home.play_requested.connect(_show_map)
 	_select_level(_level_index)
+
+
+func _options(about: bool) -> void:
+	var prefs := Preferences.new()
+	prefs.load_options(audio)
+	_set_page(prefs)
+	prefs.build(about)
+	prefs.back.connect(_show_home)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if page is Home:
+			get_tree().quit()
+		elif kitchen and page == null and (not lan.active or lan.hosting):
+			_pause()
+		else:
+			_show_home()
 
 
 func _show_map() -> void:
@@ -131,7 +173,13 @@ func _open_lobby(message := "") -> void:
 	var lobby: Lobby = LOBBY_SCENE.instantiate()
 	_set_page(lobby)
 	lobby.level.select(_level_index)
-	lobby.status.text = message if message else "Host a game or enter your teammate's IP and port."
+	lobby.setup_online(server)
+	lobby.room_requested.connect(lan.open_room)
+	lan.net.room_code_ready.connect(lobby.allocated)
+	if message:
+		if not lan.online:
+			lobby.set_online(false)
+		lobby.status.text = message
 	lobby.requested.connect(lan.open)
 	lobby.cancelled.connect(_show_home)
 	lobby.start_requested.connect(lan.start_round)
@@ -160,6 +208,9 @@ func _show_round() -> void:
 	_set_page(null)
 	kitchen.show()
 	kitchen.camera.make_current()
+	if is_instance_valid(touch):
+		kitchen.set_view(1 if lan.hosting else 2)
+	audio.begin(_level_index == 1)
 	hud.show()
 	_refresh_hud()
 
@@ -210,6 +261,8 @@ func _begin(local_co_op: bool, practice: bool) -> void:
 	if kitchen == null:
 		_create_kitchen()
 	kitchen.start_shift(local_co_op, practice)
+	kitchen.set_view(1 if is_instance_valid(touch) and not local_co_op else 0)
+	audio.begin(_level_index == 1)
 	_refresh_hud()
 
 
@@ -218,12 +271,17 @@ func _create_kitchen() -> void:
 	kitchen = scene.instantiate()
 	kitchen.level_rules = _active_rules
 	add_child(kitchen)
+	kitchen.effects.sound.connect(audio.play)
 	kitchen.shift_finished.connect(_show_result)
 
 	hud = HUD_SCENE.instantiate()
 	interface.add_child(hud)
-	hud.top.get_node("Pause").pressed.connect(_pause)
-	hud.top.get_node("Pause").visible = not lan.active or lan.hosting
+	if OS.has_feature("android") or "--touch" in OS.get_cmdline_user_args():
+		touch = preload("res://ui/touch_pad.gd").new()
+		hud.add_child(touch)
+	hud.top.get_node("Pause").pressed.connect(_show_home if lan.active and not lan.hosting else _pause)
+	if lan.active and not lan.hosting:
+		hud.top.get_node("Pause").text = "Exit"
 
 
 func _pause() -> void:
@@ -234,6 +292,7 @@ func _pause() -> void:
 
 
 func _pause_screen(paused: bool) -> void:
+	audio.pause(paused)
 	kitchen.set_shift_paused(paused)
 	if not paused:
 		_set_page(null)
@@ -248,7 +307,7 @@ func _pause_screen(paused: bool) -> void:
 	if lan.active and not lan.hosting:
 		menu.get_node("Dialog/Primary").hide()
 		menu.get_node("Dialog/Secondary").hide()
-		menu.get_node("Dialog/Details").text = "Waiting for the host to resume. Esc leaves the game."
+		menu.get_node("Dialog/Details").text = "Waiting for the host to resume."
 	menu.get_node("Dialog/Leave").pressed.connect(_show_home)
 
 
@@ -260,6 +319,8 @@ func _resume() -> void:
 
 
 func _show_result() -> void:
+	kitchen.effects.sample()
+	audio.end()
 	_refresh_hud()
 	if kitchen.state.practice:
 		var result: PracticeResult = PRACTICE_RESULT_SCENE.instantiate()
@@ -286,16 +347,33 @@ func _set_page(next: Control) -> void:
 	if page != null:
 		_remove(page)
 	page = next
+	if is_instance_valid(touch):
+		touch.visible = page == null
 	if page != null:
 		interface.add_child(page)
+		for button in page.find_children("*", "BaseButton", true, false):
+			button.button_down.connect(audio.play.bind(&"button"))
 
 
 func _refresh_hud() -> void:
 	var actor := (1 if lan.hosting else 2) if lan.active else 0
 	var view := _presenter.hud_view(kitchen.state, kitchen.focused, kitchen.shift_paused, kitchen.co_op, actor)
+	for id in kitchen.actor_ids:
+		if kitchen.flight.nearby(id):
+			view.hints[id - 1] = "Use   Pick up food"
+		elif kitchen.cooks[id].aiming:
+			view.hints[id - 1] = "Release to throw"
 	if lan.active and not lan.action_error().is_empty():
 		view.hints[actor - 1] = lan.action_error()
+	if is_instance_valid(touch):
+		for i in view.hints.size():
+			if "WASD" in view.hints[i] or "Arrows" in view.hints[i]:
+				view.hints[i] = "Move to a station and tap Use"
+		view.controls = "Move with the stick. Hold Use to chop or wash."
+		view.shortcuts = "Tap Dash or hold Throw and release to toss."
 	hud.display(view, _level_index, lan.status() if lan.active else "")
+	if is_instance_valid(touch):
+		hud.pause_details = hud.pause_details.replace(tr("M   Mute     - / +   Volume"), "")
 
 
 func _remove(node: Node) -> void:

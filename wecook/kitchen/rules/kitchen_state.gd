@@ -348,7 +348,7 @@ func _advance_station(slot: Slot, step: float) -> void:
 					slot.timer = 0.0
 					dirty_plates -= 1
 					clean_plates += 1
-				plates_washed += 1
+					plates_washed += 1
 
 
 func _transfer_hint(held: Item, surface: Item, inputs: Array, verb: String) -> String:

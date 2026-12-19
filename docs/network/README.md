@@ -1,6 +1,24 @@
+# WeCook 双人联机
+
+公网联机无需账号。进入 Multiplayer，选择厨房，使用预填房间号或输入五位字母数字组合。点击 Host game 后分享房间号。
+PIN 留空时房间公开，填写 1～12 位数字时仅能凭房间号和 PIN 加入。
+客机可输入房间号后点击 Join game，或点击 Public rooms 刷新并选择公开房间。双方加载后房主点击 Start shift。
+等待中的房间十分钟过期。任意一方离开即结束双人会话。
+
+Settings → Advanced 接受 IPv4 地址及可选端口，默认 HTTPS 入口为 https://8.163.2.89 。
+客户端通过 /relay/v1/rooms 获取公开房间，通过 WSS 的 /relay/v1/ws 与 bregame_relay 交换信令。
+NetLink 使用 WebRTC 直连，必要时使用服务端提供的临时 TURN 凭据。游戏状态仍由房主计算。
+更换服务器需为该 IP 配置匹配的可信证书及相同路径。
+
+## 公网验收
+
+在仓库根执行 `python3 scripts/test_lan.py --online`。两进程通过正式信令，第一关点击公开列表，第二关使用房间号和 PIN。
+`python3 scripts/test_lan.py --relay` 仅发送 TURN 候选。测试实际建房，结束后会话自动清理。
+`godot --headless --path wecook --script res://tests/mobile_flow.gd -- --touch` 检查设置、关于、摇杆、交互和暂停释放。
+
 # wecook 双人局域网
 
-1. 两台设备使用相同版本，在同一局域网打开 主页的 **LAN co-op**。
+1. 两台设备使用相同版本，在同一局域网打开 主页的 **Multiplayer → LAN co-op**。
 2. 房主选择关卡，确认端口后点击 **Host game**。把显示的局域网 IPv4 地址和 UDP 端口告诉队友，默认端口为 27200。
 3. 队友输入房主地址及相同端口，点击 **Join game**。在同一台电脑开两个进程时可以使用 `127.0.0.1`。
 4. 双方加载完成后房主点击 **Start shift**。P1 为房主，P2 为客机。两台设备均用 WASD 或方向键移动，用 E 或空格交互，按住切菜和洗盘。
@@ -14,7 +32,7 @@
 
 ## 同步方式
 
-NetLink 使用 ENet。应用层握手检查游戏协议版本和空位。房主确定关卡，双方按相同的工位 ID 顺序、菜谱顺序加载。改变工位、菜谱索引或网络字段时应同步更新 `NetworkSession.VERSION`。
+局域网使用 ENet。应用层握手检查游戏协议版本和空位。房主确定关卡，双方按相同的工位 ID 顺序、菜谱顺序加载。改变工位、菜谱索引或网络字段时应同步更新 `NetworkSession.VERSION`。
 
 - `PlayerSync` 将平面坐标映射到 3D 的 XZ 平面，使用 NetLink 的移动预测与插值。移动重演不触发厨房操作。
 - `KitchenSync` 按发送者确定厨师，房主按局号、工位版本、距离和当前规则处理按下和释放。双人同时持有工作键时，每个工位每帧仍只计算一次。

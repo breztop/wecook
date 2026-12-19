@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://addons/bre_boot_splash/bre_boot_splash.tscn" id="splash"]
+[ext_resource type="Script" path="res://game/boot.gd" id="script"]
+
+[node name="Boot" type="Node"]
+script = ExtResource("script")
+
+[node name="Splash" parent="." instance=ExtResource("splash")]
+playback_speed = 1.5
+hold_at_end = true

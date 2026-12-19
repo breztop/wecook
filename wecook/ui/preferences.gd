@@ -1,0 +1,161 @@
+extends Control
+
+signal back
+const DEFAULT := "https://8.163.2.89"
+const FILE := "user://preferences.cfg"
+var server := DEFAULT
+var language := "zh_CN"
+var box: VBoxContainer
+var field: LineEdit
+var feedback: Label
+var audio
+var http: HTTPRequest
+
+
+func load_options(sound) -> void:
+	audio = sound
+	var cfg := ConfigFile.new()
+	if cfg.load(FILE) == OK:
+		language = cfg.get_value("game", "language", "zh_CN")
+		server = cfg.get_value("game", "server", DEFAULT)
+		audio.muted = cfg.get_value("game", "muted", false)
+		audio.adjust(cfg.get_value("game", "volume", 0.8))
+	TranslationServer.set_locale(language)
+	var chinese := preload("res://ui/fonts/Chinese.otf")
+	for font in [preload("res://ui/fonts/LilitaOne-Regular.ttf"), preload("res://ui/fonts/Lato-Black.ttf")]:
+		if not font.fallbacks.has(chinese):
+			font.fallbacks = [chinese]
+
+
+func _button(title: String, fn: Callable) -> Button:
+	var b := Button.new()
+	b.text = title
+	b.custom_minimum_size.y = 56
+	b.pressed.connect(fn)
+	box.add_child(b)
+	return b
+
+
+func _label(title: String) -> Label:
+	var label := Label.new()
+	label.text = title
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(label)
+	return label
+
+
+func build(about: bool) -> void:
+	box = VBoxContainer.new()
+	theme = preload("res://ui/moon_dock_theme.tres")
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	var stage := preload("res://ui/menu_stage.gd").new()
+	add_child(stage)
+	var panel := Panel.new()
+	panel.theme_type_variation = &"DialogPanel"
+	panel.position = Vector2(340, 54)
+	panel.size = Vector2(600, 612)
+	add_child(panel)
+	box.position = Vector2(40, 30)
+	box.size = Vector2(520, 552)
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 5)
+	panel.add_child(box)
+	if about:
+		_label("wecook   " + str(ProjectSettings.get_setting("application/config/version"))).add_theme_font_size_override("font_size", 40)
+		_label("微风中的快乐").add_theme_font_override("font", preload("res://ui/fonts/Author.otf"))
+		_button("brez.top", OS.shell_open.bind("https://brez.top/"))
+		_button("Bilibili", OS.shell_open.bind("https://space.bilibili.com/630698674"))
+	else:
+		field = LineEdit.new()
+		feedback = Label.new()
+		http = HTTPRequest.new()
+		_label("Settings").add_theme_font_size_override("font_size", 36)
+		var languages := OptionButton.new()
+		languages.name = "Language"
+		languages.add_item("语言 · 简体中文")
+		languages.add_item("Language · English")
+		languages.select(1 if language == "en" else 0)
+		languages.item_selected.connect(_language_changed)
+		languages.custom_minimum_size.y = 48
+		box.add_child(languages)
+		_label("Volume")
+		var volume := HSlider.new()
+		volume.custom_minimum_size.y = 40
+		volume.value = audio.volume * 100
+		volume.value_changed.connect(func(v): audio.adjust(v / 100.0))
+		box.add_child(volume)
+		var mute := CheckButton.new()
+		mute.text = "Mute"
+		mute.add_theme_color_override("font_color", Color("392438"))
+		mute.button_pressed = audio.muted
+		mute.toggled.connect(_mute)
+		box.add_child(mute)
+		_button("Advanced   ·   Server IP", _toggle)
+		field.text = server
+		field.custom_minimum_size.y = 52
+		box.add_child(field)
+		_button("Test connection", _test)
+		_button("Restore default", func(): field.text = DEFAULT)
+		box.add_child(feedback)
+		feedback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_toggle()
+		add_child(http)
+		http.timeout = 6
+		http.request_completed.connect(_tested)
+	_button("Back" if about else "Save and return", back.emit if about else _save).theme_type_variation = &"Paper"
+
+
+func _language_changed(index: int) -> void:
+	language = "zh_CN" if index == 0 else "en"
+	TranslationServer.set_locale(language)
+
+
+func _toggle() -> void:
+	var show_fields := not field.visible
+	for i in range(field.get_index(), feedback.get_index() + 1):
+		box.get_child(i).visible = show_fields
+
+
+func _mute(value: bool) -> void:
+	audio.muted = value
+	audio.adjust(audio.volume)
+
+
+func _address() -> String:
+	var host := field.text.strip_edges().trim_prefix("https://").trim_suffix("/")
+	var parts := host.split(":")
+	if parts.size() <= 2 and parts[0].is_valid_ip_address() and (parts.size() == 1 or (
+			parts[1].is_valid_int() and int(parts[1]) >= 1 and int(parts[1]) <= 65535)):
+		return "https://" + host
+	feedback.text = "Enter an IPv4 address and optional port."
+	if not field.visible:
+		_toggle()
+	return ""
+
+
+func _test() -> void:
+	var base := _address()
+	if base:
+		http.cancel_request()
+		feedback.text = "Connecting…"
+		if http.request(base + "/relay/health") != OK:
+			feedback.text = "Connection failed"
+
+
+func _tested(_result, code, _headers, body: PackedByteArray) -> void:
+	feedback.text = "Connected" if code == 200 and body.get_string_from_utf8() == "ok" else "Connection failed"
+
+
+func _save() -> void:
+	var base := _address()
+	if base.is_empty():
+		return
+	var cfg := ConfigFile.new()
+	cfg.set_value("game", "language", language)
+	cfg.set_value("game", "server", base)
+	cfg.set_value("game", "muted", audio.muted)
+	cfg.set_value("game", "volume", audio.volume)
+	if cfg.save(FILE) == OK:
+		back.emit()
+	else:
+		feedback.text = "Could not save settings"

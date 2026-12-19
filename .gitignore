@@ -14,3 +14,6 @@
 # 本地模型验收记录和 Blender 源文件
 /docs/model_review/
 /docs/assets/food/source/blend/
+
+/wecook/addons/webrtc_native/
+/dist/
