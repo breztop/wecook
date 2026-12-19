@@ -80,16 +80,23 @@ func _run() -> void:
 				Input.action_release("move_back")
 			await create_timer(0.3).timeout
 			print("P2 ", world.cooks[2].position, " target ", world.focused)
-			Input.action_press("use_station")
-			await create_timer(0.08).timeout
-			Input.action_release("use_station")
+			for expected in [State.Item.PLATE, State.Item.EMPTY, State.Item.PLATE]:
+				_use(true)
+				await create_timer(0.08).timeout
+				_use(false)
+				var deadline := Time.get_ticks_msec() + 650
+				while state.held_item(2) != expected and Time.get_ticks_msec() < deadline and not world.shift_paused:
+					await process_frame
+				_check(state.held_item(2) == expected, "guest plate exchange")
+				await create_timer(0.06).timeout
 		else:
 			Input.action_press("move_left")
 			await create_timer(0.15).timeout
 			Input.action_release("move_left")
-			await create_timer(2.1).timeout
+			await create_timer(3.0).timeout
+			_check(not game.lan.replica.holds.has(2), "guest released station")
 			game.hud.top.get_node("Pause").pressed.emit()
-		if not host:
+		if not host and not world.shift_paused:
 			await game.lan.paused_changed
 		print("PAUSED ", state.elapsed, " ", world.cooks[2].position, " ", state.hands)
 		_check(world.cooks[1].position.x < world.spawns[1].position.x - 0.2, "P1 movement")
@@ -140,6 +147,19 @@ func _run() -> void:
 		await create_timer(0.2).timeout
 	print("LAN tests: %d failures" % failures)
 	quit(int(failures != 0))
+
+
+func _use(down: bool) -> void:
+	if is_instance_valid(game.touch):
+		var event := InputEventScreenTouch.new()
+		event.index = 1
+		event.position = game.touch.buttons[&"use_station"]
+		event.pressed = down
+		root.push_input(event, true)
+	elif down:
+		Input.action_press("use_station")
+	else:
+		Input.action_release("use_station")
 
 
 func _check(ok: bool, label: String) -> void:

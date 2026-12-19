@@ -12,6 +12,9 @@ boot_splash/bg_color=Color(0.018, 0.027, 0.032, 1)
 [autoload]
 NLNetwork="*res://addons/netlink/nodes/nl_network.gd"
 
+[debug]
+file_logging/enable_file_logging=true
+
 [display]
 window/size/viewport_width=1280
 window/size/viewport_height=720

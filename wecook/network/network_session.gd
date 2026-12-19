@@ -10,7 +10,7 @@ signal disconnected(message: String)
 const Kitchen := preload("res://kitchen/world/kitchen.gd")
 const Player := preload("res://network/player_sync.gd")
 const Replica := preload("res://network/kitchen_sync.gd")
-const VERSION := 2
+const VERSION := 3
 enum Message { HELLO = 101, LOAD, READY, START, UPDATE, BARRIER, USE, REJECT, ACTION }
 enum Action { DASH, THROW, PICK }
 
@@ -28,6 +28,7 @@ var players: Array[Player] = []
 var _sequence := 0
 var _deadline := 0
 var _held := false
+var _use_sequence := 0
 var _closing := false
 var _pending: Dictionary[int, int] = {}
 var _action_error := ""
@@ -189,6 +190,7 @@ func _start_peer(sender: int, data: PackedByteArray) -> void:
 
 func _reset_round() -> void:
 	_sequence = 0
+	_use_sequence = 0
 	_reset_inputs()
 	replica.reset()
 	world.start_shift(true)
@@ -221,23 +223,36 @@ func _tick(tick: int) -> void:
 		world.flight.render()
 	var pressed := world.controls.use_held(1) or world.controls.use_pressed(1)
 	if pressed != _held:
-		_held = pressed
 		var ground := world.flight.nearby(actor) if pressed else 0
 		if ground:
 			_request(Action.PICK, Vector2.ZERO, ground)
-		var station := world.target_for(world.cooks[actor]) if pressed else &""
-		var index := replica.stations.find(station)
-		var revision: int = replica.revisions.get(station, 0)
-		var request: int = net.request_action(Message.USE, PackedInt32Array([epoch, index, revision]).to_byte_array())
-		if request > 0:
-			_pending[request] = epoch
-		else:
-			_held = not pressed
+			_held = true
+		elif _send_use(actor, pressed):
+			_held = pressed
 	if hosting:
 		world.advance_work(1.0 / Engine.physics_ticks_per_second, replica.holds)
 		world.refresh_world()
 		if tick % 4 == 0:
 			_publish(false)
+
+
+func _trace_use(actor: int, sequence: int, detail: String) -> void:
+	print("[use] ms=%d role=%s round=%d actor=%d seq=%d pos=%s hand=%d %s" % [
+		Time.get_ticks_msec(), "host" if hosting else "guest", epoch, actor, sequence,
+		world.cooks[actor].position, world.state.held_item(actor), detail])
+
+
+func _send_use(actor: int, pressed: bool) -> bool:
+	var station := world.target_for(world.cooks[actor]) if pressed else &""
+	_use_sequence += 1
+	var payload := replica.use_payload(epoch, _use_sequence, pressed, station)
+	var request: int = net.request_action(Message.USE, payload)
+	_trace_use(actor, _use_sequence, "send request=%d down=%s target=%s rev=%d" % [
+		request, pressed, station, replica.revisions.get(station, -1)])
+	if request <= 0:
+		return false
+	_pending[request] = epoch
+	return true
 
 
 func _request(action: Action, axis: Vector2, expected: int) -> void:
@@ -285,6 +300,7 @@ func _on_action_result(request: int, reason: StringName) -> void:
 	if _pending.get(request, -1) != epoch:
 		return
 	_pending.erase(request)
+	print("[action] round=%d request=%d result=%s" % [epoch, request, "ok" if reason == &"" else reason])
 	if reason == &"":
 		return
 	_action_error = "Move closer" if reason == &"out_of_range" else "Station changed. Try again."
@@ -302,10 +318,17 @@ func action_error() -> String:
 func _on_use(sender: int, data: PackedByteArray) -> StringName:
 	if not active or not hosting or epoch == 0 or sender not in [1, guest] or world.shift_paused:
 		return &"inactive"
-	if data.size() != 12 or data.decode_s32(0) != epoch:
+	if data.size() < 16 or data.decode_s32(0) != epoch:
 		return &"old_round"
-	var reason := replica.use(1 if sender == 1 else 2, data.decode_s32(4), data.decode_s32(8))
+	var actor := 1 if sender == 1 else 2
+	var before := world.state.held_item(actor)
+	var reason := replica.apply_use(actor, data)
+	_trace_use(actor, data.decode_s32(4), "resolve down=%d index=%d locked=%s before=%d result=%s" % [
+		data.decode_s32(8), data.decode_s32(12), replica.holds.get(actor, &""), before,
+		"ok" if reason == &"" else reason])
 	world.refresh_world()
+	if data.decode_s32(8) == 1:
+		_publish(false)
 	return reason
 
 
@@ -323,7 +346,11 @@ func _receive(sender: int, data: PackedByteArray) -> void:
 	if not active or hosting or sender != 1 or epoch == 0 or world.state.phase == Kitchen.State.Phase.FINISHED:
 		return
 	var was_paused := world.shift_paused
+	var previous_hand := world.state.held_item(2)
 	_sequence = replica.apply(data, epoch, _sequence)
+	if previous_hand != world.state.held_item(2):
+		print("[snapshot] round=%d frame=%d actor=2 hand=%d->%d focus=%s" % [
+			epoch, _sequence, previous_hand, world.state.held_item(2), world.focused.get(2, &"")])
 	if world.state.phase == Kitchen.State.Phase.FINISHED:
 		finished.emit()
 	elif world.shift_paused != was_paused:

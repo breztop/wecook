@@ -19,7 +19,7 @@ var kitchen: Kitchen
 func _init(world: Kitchen) -> void:
 	kitchen = world
 	stations.assign(world.stations.keys())
-	stations.sort()
+	stations.sort_custom(func(a, b): return String(a) < String(b))
 	world.flight.landed.connect(_landed)
 	reset()
 
@@ -33,6 +33,33 @@ func reset() -> void:
 	holds.clear()
 	for id in stations:
 		revisions[id] = 0
+
+
+# A missing predicted target is still a press. Include the known revisions
+# so the host can select a reachable target without accepting stale work.
+func use_payload(epoch: int, sequence: int, pressed: bool, station: StringName) -> PackedByteArray:
+	var values := PackedInt32Array([epoch, sequence, int(pressed), stations.find(station)])
+	if pressed:
+		for id in stations:
+			values.append(revisions[id])
+	return values.to_byte_array()
+
+
+func apply_use(actor: int, data: PackedByteArray) -> StringName:
+	if data.size() < 16:
+		return &"invalid"
+	var pressed := data.decode_s32(8)
+	var index := data.decode_s32(12)
+	if pressed == 0 and data.size() == 16 and index == -1:
+		return use(actor, -1, 0)
+	if pressed != 1 or data.size() != 16 + 4 * stations.size() or index < -1 or index >= stations.size():
+		return &"invalid"
+	if index == -1:
+		index = stations.find(kitchen.target_for(kitchen.cooks[actor]))
+		if index == -1:
+			holds.erase(actor)
+			return &"out_of_range"
+	return use(actor, index, data.decode_s32(16 + 4 * index))
 
 
 func use(actor: int, index: int, revision: int) -> StringName:
