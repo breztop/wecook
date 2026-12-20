@@ -5,6 +5,10 @@ const PLATFORM := preload("res://assets/modules/floors/T_PLATFORM_2X2.glb")
 const RAIL := preload("res://assets/modules/walls/W_WALL_LOW.glb")
 
 @export var market := false
+@export var backdrop_left: PackedScene
+@export var backdrop_right: PackedScene
+@export var backdrop_scale := Vector2.ONE
+@export var floor_colors: Array[Color] = []
 
 
 func _ready() -> void:
@@ -27,18 +31,23 @@ func _ready() -> void:
 			rails.append(Transform3D(Basis.from_scale(Vector3(2.4, 0.85 if side > 0 else 1.65, 0.66)),
 					Vector3((col - 4.5) * 1.44, 0, side * 4.25)))
 	var colors := [Color("#a06d53"), Color("#bd9263")] if market else [Color("#507583"), Color("#658c96")]
-	_batch(TILE, tiles, colors)
+	_batch(TILE, tiles, colors if floor_colors.is_empty() else floor_colors)
 	_batch(PLATFORM, foundation)
 	_batch(RAIL, rails)
-	if market:
+	if backdrop_left and backdrop_right:
+		_prop(backdrop_left, Vector3(-5.8, -0.7, -5.7), backdrop_scale.x)
+		_prop(backdrop_right, Vector3(5.2, -0.7, -5.7), backdrop_scale.y)
+	elif market:
 		_prop(preload("res://assets/map/LS_CS_SHOP_A.glb"), Vector3(-5.8, -0.7, -5.7), 1.05)
 		_prop(preload("res://assets/map/LS_CS_RAMEN_STALL.glb"), Vector3(4.6, -0.55, -5.4), 1.1)
+	else:
+		_prop(preload("res://assets/map/LS_SP_ROCKET.glb"), Vector3(-6, -1.32, -5.6), 1.02)
+		_prop(preload("res://assets/map/LS_SP_DOME.glb"), Vector3(4.9, -1.2, -5.7), 1.24)
+	if market:
 		_prop(preload("res://assets/map/LS_CS_LANTERN_STRING.glb"), Vector3(0, -0.65, -4.9), 1.0)
 		for side in [-1, 1]:
 			_prop(preload("res://assets/map/LS_CS_BLOSSOM_TREE.glb"), Vector3(side * 8.3, -0.67, -3.7), 1.55)
 	else:
-		_prop(preload("res://assets/map/LS_SP_ROCKET.glb"), Vector3(-6, -1.32, -5.6), 1.02)
-		_prop(preload("res://assets/map/LS_SP_DOME.glb"), Vector3(4.9, -1.2, -5.7), 1.24)
 		_prop(preload("res://assets/map/LS_SP_ANTENNA.glb"), Vector3(1.8, -0.84, -5.1), 1.05)
 		for side in [-1, 1]:
 			_prop(preload("res://assets/map/LS_SP_CRYSTAL.glb"), Vector3(side * 8.18, -1.03, -3.1), 1.2)

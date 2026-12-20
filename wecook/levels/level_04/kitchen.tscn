@@ -1,0 +1,52 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://levels/level_01/kitchen.tscn" id="base"]
+[ext_resource type="Resource" path="res://levels/level_04/level_04.tres" id="rules"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_FR_TREEHOUSE.glb" id="left"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_CS_SHOP_B.glb" id="right"]
+
+[node name="Kitchen04" instance=ExtResource("base")]
+level_rules = ExtResource("rules")
+
+[node name="Spawn" parent="World" index="4"]
+position = Vector3(-4.15, 0.025, 0)
+
+[node name="Spawn2" parent="World" index="5"]
+position = Vector3(3.8, 0.025, 0)
+
+[node name="Structure" parent="World" index="6"]
+market = true
+backdrop_left = ExtResource("left")
+backdrop_right = ExtResource("right")
+backdrop_scale = Vector2(0.85, 1.05)
+floor_colors = Array[Color]([Color(0.6, 0.4549, 0.3373, 1), Color(0.7922, 0.651, 0.4588, 1)])
+
+[node name="RedCrate" parent="World/Stations" index="0"]
+position = Vector3(-5.55, 0, 2.65)
+
+[node name="MoonCrate" parent="World/Stations" index="1"]
+position = Vector3(-5.55, 0, -2.65)
+
+[node name="Prep" parent="World/Stations" index="2"]
+position = Vector3(-3.33, 0, -2.65)
+
+[node name="GalleyStove" parent="World/Stations" index="3"]
+position = Vector3(-1.11, 0, -2.65)
+
+[node name="CourierHatch" parent="World/Stations" index="4"]
+position = Vector3(5.55, 0, -2.65)
+
+[node name="WasteChute" parent="World/Stations" index="5"]
+position = Vector3(5.55, 0, 2.65)
+
+[node name="PackingBench" parent="World/Stations" index="6"]
+position = Vector3(3.33, 0, 2.65)
+
+[node name="WashSink" parent="World/Stations" index="7"]
+position = Vector3(1.11, 0, 2.65)
+
+[node name="ServiceBench" parent="World/Stations" index="8"]
+position = Vector3(0, 0, 0)
+
+[node name="AuxBurner" parent="World/Stations" index="9"]
+position = Vector3(1.11, 0, -2.65)

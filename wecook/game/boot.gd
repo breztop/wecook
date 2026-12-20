@@ -1,7 +1,7 @@
 extends Node
 
 const GAME := "res://game/game.tscn"
-var loader := Thread.new()
+var loading := false
 var home_drawn := false
 var intro_ready := false
 @onready var splash := $Splash
@@ -11,10 +11,13 @@ func _ready() -> void:
 	splash.get_node("Screen/Tagline").add_theme_font_override("font", preload("res://ui/fonts/Chinese.otf"))
 	splash.presentation_complete.connect(_intro_ready)
 	var scene: PackedScene
-	if loader.start(_load_game) == OK:
-		while loader.is_alive():
+	# Headless runs have no splash frames to present while loading.
+	if DisplayServer.get_name() != "headless" and ResourceLoader.load_threaded_request(GAME, "PackedScene") == OK:
+		loading = true
+		while ResourceLoader.load_threaded_get_status(GAME) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 			await get_tree().process_frame
-		scene = loader.wait_to_finish()
+		scene = ResourceLoader.load_threaded_get(GAME)
+		loading = false
 	if not scene:
 		scene = load(GAME)
 	if not scene:
@@ -46,10 +49,6 @@ func _intro_ready() -> void:
 	intro_ready = true
 
 
-static func _load_game() -> PackedScene:
-	return ResourceLoader.load(GAME)
-
-
 func _exit_tree() -> void:
-	if loader.is_started():
-		loader.wait_to_finish()
+	if loading:
+		ResourceLoader.load_threaded_get(GAME)

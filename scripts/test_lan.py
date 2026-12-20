@@ -1,4 +1,4 @@
-"""Exercise both LAN levels in two headless Godot processes with isolated saves."""
+"""Exercise two LAN rounds in two headless Godot processes with isolated saves."""
 from pathlib import Path
 import argparse
 import os
@@ -19,11 +19,20 @@ def free_port():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--weak", action="store_true", help="add 120ms RTT and 8%% packet loss")
+    parser.add_argument("--rtt", type=int, default=120, help="simulated round trip in ms with --weak")
+    parser.add_argument("--loss", type=float, default=0.08, help="packet loss fraction with --weak")
     parser.add_argument("--online", action="store_true")
     parser.add_argument("--relay", action="store_true", help="online with only TURN candidates")
     parser.add_argument("--touch", action="store_true", help="test mobile camera and controls")
+    first = parser.add_mutually_exclusive_group()
+    first.add_argument("--lead", choices=("host", "guest"), help="play all orders in levels 1 and 2 with this player")
+    first.add_argument("--finale", action="store_true", help="check guest interaction in level 10 instead of level 1")
+    first.add_argument("--cook", action="store_true", help="guest prepares and serves a pepper roast before restart")
     parser.add_argument("--report", action="store_true", help="post test match diagnostics to the configured server")
+    parser.add_argument("--second-only", action="store_true", help="run only the second kitchen with --lead")
     args = parser.parse_args()
+    if args.second_only and not args.lead:
+        parser.error("--second-only requires --lead")
     ports = set()
     while len(ports) < 4:
         ports.add(free_port())
@@ -37,12 +46,21 @@ def main():
                     proxies.append(subprocess.Popen([
                         sys.executable, str(ROOT / "deps/netlink/script/bench/net_emulate.py"),
                         "--listen", str(ports[i + 2]), "--forward", f"127.0.0.1:{ports[i]}",
-                        "--rtt", "120", "--loss", "0.08", "--warmup", "0",
+                        "--rtt", str(args.rtt), "--loss", str(args.loss), "--warmup", "0",
                     ]))
             for role in ("host", "guest"):
                 offset = 2 if role == "guest" and args.weak else 0
                 cmd = ["godot", "--headless", "--path", str(ROOT / "wecook"),
                        "--script", "res://tests/lan_flow.gd", "--", role, *map(str, ports[offset:offset + 2])]
+                if args.lead:
+                    cmd[1:1] = ["--max-fps", "60"]
+                    cmd.extend(["--lead", args.lead])
+                if args.second_only:
+                    cmd.append("--second-only")
+                if args.finale:
+                    cmd.append("--finale")
+                if args.cook:
+                    cmd.append("--cook")
                 if args.report:
                     cmd.append("--report")
                 if args.touch:
@@ -56,11 +74,18 @@ def main():
                 with log.open("w") as out:
                     peers.append((subprocess.Popen(cmd, env=env, stdout=out, stderr=subprocess.STDOUT), log))
             failed = False
+            uploaded = []
             for process, log in peers:
-                code = process.wait(timeout=30)
+                code = process.wait(timeout=410 if args.lead else 86 if args.cook else 67)
                 output = log.read_text()
                 print(log.stem, output[:1500], output[1500:][-1500:])
+                if args.report:
+                    uploaded.append({line.split()[1] for line in output.splitlines()
+                                     if line.startswith("REPORT ") and line.endswith(" true")})
                 failed |= code != 0 or "ERROR:" in output or "LAN tests: 0 failures" not in output
+            if args.report and (len(uploaded[0]) != (1 if args.second_only else 2) or uploaded[0] != uploaded[1]):
+                print("Expected matching host/guest report IDs:", uploaded)
+                failed = True
             return int(failed)
         finally:
             for proxy in proxies:

@@ -150,12 +150,12 @@ func sample() -> void:
 				if slot.item in State.CHOPPED or slot.item in State.DISHES:
 					_play(&"sizzle", 0.41)
 					if beat:
-						_burst(at, CLOUD, 1, 0.102, 1.05)
+						_burst(at, CLOUD, 2 if slot.item in State.DISHES else 1, 0.102, 1.05)
 						_burst(at + Vector3(0, -0.12, 0.32), FIRE, 2, 0.088, 1.0, 10)
 						_burst(at, GOLD, 1, 0.047, 0.79, 8)
 					if slot.item in State.DISHES:
 						if changed:
-							_burst(at, MINT, 9, 0.09, 2.1, 8)
+							_burst(at, GOLD, 9, 0.09, 2.1, 8)
 							_play(&"ready")
 						var left := state.rules.cook_time + state.rules.burn_grace - slot.timer
 						if left <= 3:
@@ -185,7 +185,7 @@ func sample() -> void:
 	if _change("issued", state.orders.size() + state.served + state.missed) and state.phase == State.Phase.RUNNING:
 		_play(&"ticket")
 	var left := ceili(state.rules.duration - clock)
-	if not state.practice and _change("seconds", left) and left in range(1, 6):
+	if not state.practice and _change("seconds", left) and left in range(1, 11):
 		_play(&"tick")
 	if state.phase == State.Phase.FINISHED:
 		finished = true

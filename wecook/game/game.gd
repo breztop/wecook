@@ -20,17 +20,19 @@ const HUD_SCENE := preload("res://ui/gameplay_hud.tscn")
 const PAUSE_SCENE := preload("res://ui/pause_menu.tscn")
 const PRACTICE_RESULT_SCENE := preload("res://ui/practice_result.tscn")
 const SHIFT_RESULT_SCENE := preload("res://ui/shift_result.tscn")
-const LEVEL_02_RULES := preload("res://levels/level_02/level_02.tres")
-const KITCHEN_PATHS := [
-	"res://levels/level_01/kitchen.tscn",
-	"res://levels/level_02/kitchen.tscn",
-]
+const Catalog := preload("res://levels/catalog.gd")
 
 @export var level_rules: Kitchen.State.Rules = preload("res://levels/level_01/level_01.tres")
 @export var record_path := "user://level_01.cfg"
 @export var level_02_record_path := "user://level_02.cfg"
 
-var touch: Control
+const Pad := preload("res://ui/touch_pad.gd")
+var touch: Pad
+var zoom := 1
+var sensitivity := 1
+var vibration := true
+var exit_prompt: ConfirmationDialog
+var _hud_time := 0.0
 var server := Preferences.DEFAULT
 var audio := preload("res://game/sound_stage.gd").new()
 var lan := Session.new()
@@ -39,6 +41,12 @@ var page: Control
 var hud: HUD
 var records: Record
 var _presenter := Presenter.new()
+var record_prefix := "user://level_"
+const MapPage := preload("res://ui/level_select.gd")
+const Progress := preload("res://game/campaign_progress.gd")
+var campaign := Progress.new()
+var campaign_path := "user://campaign.cfg"
+var testing := false
 var _level_index := 0
 var _level_valid := false
 var _active_rules: Kitchen.State.Rules
@@ -52,7 +60,7 @@ func _ready() -> void:
 	add_child(audio)
 	var prefs := Preferences.new()
 	prefs.load_options(audio)
-	server = prefs.server
+	_apply_options(prefs)
 	prefs.free()
 	get_tree().quit_on_go_back = false
 	add_child(lan)
@@ -62,18 +70,66 @@ func _ready() -> void:
 	lan.finished.connect(_show_result)
 	lan.paused_changed.connect(_pause_screen)
 	lan.disconnected.connect(_open_lobby)
+	lan.map_entered.connect(_network_map)
+	lan.motion.connect(_motion)
+	lan.gate_opened.connect(func(g): page.open_gate(g))
+	if campaign_path != "":
+		campaign.restore(self,campaign_path)
 	_show_home()
 
 
+func _apply_options(prefs: Preferences) -> void:
+	server = prefs.server
+	zoom = prefs.zoom
+	sensitivity = prefs.sensitivity
+	vibration = prefs.vibration
+	if OS.has_feature("android"):
+		Engine.max_fps = 30 if prefs.low_power else 60
+
+
+func _confirm_leave() -> void:
+	if not is_instance_valid(exit_prompt):
+		exit_prompt = ConfirmationDialog.new()
+		exit_prompt.theme = preload("res://ui/moon_dock_theme.tres")
+		exit_prompt.dialog_text = tr("Leave this game?")
+		exit_prompt.ok_button_text = tr("Exit")
+		exit_prompt.cancel_button_text = tr("Back")
+		add_child(exit_prompt)
+		exit_prompt.confirmed.connect(_show_home)
+		exit_prompt.canceled.connect(func():
+			if page is MapPage:
+				page.set_physics_process(true)
+		)
+	if is_instance_valid(touch):
+		touch._reset_controls()
+	if page is MapPage:
+		page.set_physics_process(false)
+	exit_prompt.popup_centered(Vector2i(440, 180))
+
+
 func _physics_process(_delta: float) -> void:
+	if page is MapPage:
+		if is_instance_valid(exit_prompt) and exit_prompt.visible:
+			return
+		if Input.is_action_just_pressed(&"pause_shift"):
+			if lan.active:
+				_confirm_leave()
+			else:
+				_show_home()
+		elif lan.on_map and lan.hosting and Engine.get_physics_frames() % 4 == 0:
+			var route = page.route
+			lan.drive(route.target,route.heading,page.selected,route.vehicle.velocity)
+		return
 	if page is Lobby or page is Preferences:
 		if Input.is_action_just_pressed(&"pause_shift"):
 			_show_home()
 		return
 	if lan.active:
+		if kitchen == null or not kitchen.visible:
+			return
 		if Input.is_action_just_pressed(&"pause_shift"):
 			if not lan.hosting:
-				_show_home()
+				_confirm_leave()
 			elif kitchen.state.phase == Kitchen.State.Phase.RUNNING:
 				lan.set_paused(not kitchen.shift_paused)
 		elif lan.hosting and (Input.is_action_just_pressed(&"restart_shift") or (
@@ -81,14 +137,8 @@ func _physics_process(_delta: float) -> void:
 			lan.start_round()
 		return
 	if kitchen == null:
-		if Input.is_action_just_pressed(&"pause_shift") and not page is Home:
+		if not page is Home and Input.is_action_just_pressed(&"pause_shift"):
 			_show_home()
-		elif not _level_valid:
-			return
-		elif Input.is_action_just_pressed(&"practice_shift"):
-			_start_practice()
-		elif Input.is_action_just_pressed(&"start_shift") or Input.is_action_just_pressed(&"restart_shift"):
-			_start_solo()
 		return
 	if Input.is_action_just_pressed(&"restart_shift"):
 		_restart()
@@ -112,12 +162,19 @@ func _process(_delta: float) -> void:
 		else:
 			page.position.y = 0
 	if kitchen != null and not kitchen.shift_paused and kitchen.state.phase == Kitchen.State.Phase.RUNNING:
-		_refresh_hud()
+		_hud_time += _delta
+		if _hud_time >= 1.0 / 30.0:
+			_hud_time = fmod(_hud_time, 1.0 / 30.0)
+			_refresh_hud()
 
 
 func _clear_game() -> void:
 	audio.end()
 	lan.close()
+	_unload_kitchen()
+
+
+func _unload_kitchen() -> void:
 	_set_page(null)
 	if kitchen != null:
 		_remove(kitchen)
@@ -129,14 +186,16 @@ func _clear_game() -> void:
 func _show_home() -> void:
 	if page is Preferences:
 		page.load_options(audio)
-		server = page.server
+		_apply_options(page)
 	_clear_game()
 	var home: Home = HOME_SCENE.instantiate()
 	_set_page(home)
 	home.multiplayer_requested.connect(_open_lobby)
 	home.get_node("Briefing/Settings").pressed.connect(_options.bind(false))
 	home.get_node("Briefing/About").pressed.connect(_options.bind(true))
-	home.play_requested.connect(_show_map)
+	home.play_requested.connect(_show_map.bind(false))
+	home.get_node("Test").visible = OS.is_debug_build()
+	home.get_node("Test").pressed.connect(_show_map.bind(true))
 	_select_level(_level_index)
 
 
@@ -149,7 +208,29 @@ func _options(about: bool) -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+	if not is_node_ready():
+		return
+	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
+		if lan.active:
+			lan.release_controls()
+		if is_instance_valid(touch):
+			touch._reset_controls()
+		if kitchen and page == null and not kitchen.shift_paused and (not lan.active or lan.hosting):
+			_pause()
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if is_instance_valid(exit_prompt) and exit_prompt.visible:
+			exit_prompt.hide()
+			exit_prompt.canceled.emit()
+			return
+		if page is MapPage and lan.active:
+			_confirm_leave()
+			return
+		if kitchen and lan.active and not lan.hosting and kitchen.visible and not page is ShiftResult:
+			_confirm_leave()
+			return
+		if page is PauseMenu:
+			_resume()
+			return
 		if page is Home:
 			get_tree().quit()
 		elif kitchen and page == null and (not lan.active or lan.hosting):
@@ -158,34 +239,82 @@ func _notification(what: int) -> void:
 			_show_home()
 
 
-func _show_map() -> void:
-	var map := MAP_SCENE.instantiate()
-	_set_page(map)
-	map.level_requested.connect(_select_level)
-	map.start_requested.connect(_start_shift)
+func _network_map(_data: PackedInt32Array) -> void:
+	_show_map(false)
+
+
+func _motion(d: PackedFloat32Array) -> void:
+	var route = page.route
+	route.target = Vector3(d[2],0,d[3])
+	route.heading = d[4]
+	route.vehicle.velocity = Vector3(d[6],0,d[7])
+	if page.selected != int(d[5]):
+		page.select_level(int(d[5]))
+
+
+func _show_map(test_mode := false) -> void:
+	audio.end()
+	_unload_kitchen()
+	testing = test_mode
+	var map: MapPage = MAP_SCENE.instantiate()
+	map.testing = testing
+	map.guest = lan.active and not lan.hosting
+	map.progress = lan.campaign if lan.active else campaign
+	if testing:
+		map.progress = Progress.new()
+		map.progress.gates = 15
+		map.progress.stars.fill(3)
+		map.progress.last = _level_index
+	map.mobile = OS.has_feature("android") or "--touch" in OS.get_cmdline_user_args()
+	map.sensitivity = sensitivity
+	map.status = (("LAN " if not lan.online else "") + ("P2" if map.guest else "P1")) if lan.active else ""
+	map.level_requested.connect(_load_level)
+	map.start_requested.connect(_enter_kitchen)
 	map.practice_requested.connect(_start_practice)
-	map.cancelled.connect(_show_home)
-	_select_level(_level_index)
+	map.cancelled.connect(_confirm_leave if lan.active else _show_home)
+	map.gate_opened.connect(func(g):
+		audio.play(&"button")
+		if lan.active:
+			lan.open_gate(g)
+	)
+	_set_page(map)
+
+
+func _enter_kitchen(duo: bool) -> void:
+	if not testing:
+		if not campaign.available(_level_index) or (lan.active and not lan.hosting):
+			return
+		campaign.last = _level_index
+		campaign.save()
+	if lan.active:
+		lan.select_kitchen(_level_index)
+	else:
+		_start_shift(duo)
 
 
 func _open_lobby(message := "") -> void:
 	_clear_game()
 	var lobby: Lobby = LOBBY_SCENE.instantiate()
 	_set_page(lobby)
-	lobby.level.select(_level_index)
 	lobby.setup_online(server)
-	lobby.room_requested.connect(lan.open_room)
+	lobby.room_requested.connect(func(host, url, code, password):
+		lan.campaign = campaign if host else Progress.new()
+		lan.open_room(host, url, code, password, 0)
+	)
 	lan.net.room_code_ready.connect(lobby.allocated)
 	if message:
 		if not lan.online:
 			lobby.set_online(false)
 		lobby.status.text = message
-	lobby.requested.connect(lan.open)
+	lobby.requested.connect(func(host, address, port):
+		lan.campaign = campaign if host else Progress.new()
+		lan.open(host, address, port, 0)
+	)
 	lobby.cancelled.connect(_show_home)
-	lobby.start_requested.connect(lan.start_round)
 
 
 func _prepare_network(index: int) -> void:
+	_set_page(null)
 	_load_level(index)
 	if _active_rules == null or not _active_rules.validation_error().is_empty():
 		lan.fail("Level configuration error.")
@@ -193,15 +322,11 @@ func _prepare_network(index: int) -> void:
 	_create_kitchen()
 	kitchen.hide()
 	hud.hide()
-	page.connected_to_partner()
-	page.level.select(index)
-	page.status.text = "Both kitchens loaded. Waiting for the host…"
 	lan.attach(kitchen)
 
 
 func _ready_to_start() -> void:
-	page.status.text = "P2 connected. Ready to start."
-	page.ready_to_start()
+	lan.start_round()
 
 
 func _show_round() -> void:
@@ -210,31 +335,36 @@ func _show_round() -> void:
 	kitchen.camera.make_current()
 	if is_instance_valid(touch):
 		kitchen.set_view(1 if lan.hosting else 2)
-	audio.begin(_level_index == 1)
+	audio.begin(_level_index % 2 == 1)
 	hud.show()
 	_refresh_hud()
 
 
+func record_for(index: int):
+	var path := record_prefix + "%02d.cfg" % (index + 1)
+	if index < 2:
+		path = record_path if index == 0 else level_02_record_path
+	var result := Record.new(path)
+	if result.load_from_disk() != OK:
+		push_warning("Could not load the local level record.")
+	return result
+
+
 func _load_level(index: int) -> void:
 	if records == null or index != _level_index:
-		records = Record.new(record_path if index == 0 else level_02_record_path)
-		if records.load_from_disk() != OK:
-			push_warning("Could not load the local level record.")
+		records = record_for(index)
 	_level_index = index
-	_active_rules = level_rules if index == 0 else LEVEL_02_RULES
+	_active_rules = level_rules if index == 0 else Catalog.rules(index)
 
 
 func _select_level(index: int) -> void:
 	_load_level(index)
-	if not page is Home:
-		page.select_level(index)
+	if page is MapPage:
+		page.park(index)
 	var error := _active_rules.validation_error() if _active_rules != null else "Assign a level resource."
 	_level_valid = error.is_empty()
-	if not error.is_empty():
+	if not _level_valid and page is Home:
 		page.show_configuration_error(error)
-		return
-	if not page is Home:
-		page.display(_presenter.briefing(_active_rules), _presenter.best_scores(records))
 
 
 func _start_solo() -> void:
@@ -264,24 +394,33 @@ func _begin(local_co_op: bool, practice: bool) -> void:
 	lan.match_log.begin(Crypto.new().generate_random_bytes(16).hex_encode(), "local", mode, _level_index, Session.VERSION)
 	kitchen.start_shift(local_co_op, practice)
 	kitchen.set_view(1 if is_instance_valid(touch) and not local_co_op else 0)
-	audio.begin(_level_index == 1)
+	audio.begin(_level_index % 2 == 1)
 	_refresh_hud()
 
 
 func _create_kitchen() -> void:
-	var scene := load(KITCHEN_PATHS[_level_index]) as PackedScene
+	var scene := load(Catalog.folder(_level_index) + "kitchen.tscn") as PackedScene
 	kitchen = scene.instantiate()
 	kitchen.level_rules = _active_rules
+	kitchen.view_size = [5.95, 6.55, 7.6][zoom]
 	add_child(kitchen)
 	kitchen.effects.sound.connect(audio.play)
+	if OS.has_feature("android") and vibration:
+		kitchen.effects.sound.connect(func(cue):
+			if cue in [&"dash", &"hit", &"serve", &"combo"]:
+				Input.vibrate_handheld(24 if cue == &"dash" else 42)
+		)
 	kitchen.shift_finished.connect(_show_result)
 
 	hud = HUD_SCENE.instantiate()
 	interface.add_child(hud)
 	if OS.has_feature("android") or "--touch" in OS.get_cmdline_user_args():
-		touch = preload("res://ui/touch_pad.gd").new()
+		touch = Pad.new()
+		touch.controls = kitchen.controls
+		touch.sensitivity = sensitivity
+		hud.mobile_layout(2 if lan.active and not lan.hosting else 1, lan.active)
 		hud.add_child(touch)
-	hud.top.get_node("Pause").pressed.connect(_show_home if lan.active and not lan.hosting else _pause)
+	hud.top.get_node("Pause").pressed.connect(_confirm_leave if lan.active and not lan.hosting else _pause)
 	if lan.active and not lan.hosting:
 		hud.top.get_node("Pause").text = "Exit"
 
@@ -310,7 +449,7 @@ func _pause_screen(paused: bool) -> void:
 		menu.get_node("Dialog/Primary").hide()
 		menu.get_node("Dialog/Secondary").hide()
 		menu.get_node("Dialog/Details").text = "Waiting for the host to resume."
-	menu.get_node("Dialog/Leave").pressed.connect(_show_home)
+	menu.get_node("Dialog/Leave").pressed.connect(_confirm_leave if lan.active else _show_home)
 
 
 func _resume() -> void:
@@ -339,7 +478,16 @@ func _show_result() -> void:
 		push_warning("Could not save the local level record.")
 	var result: ShiftResult = SHIFT_RESULT_SCENE.instantiate()
 	result.restart_requested.connect(_restart)
-	result.home_requested.connect(_show_home)
+	if kitchen.co_op and (not lan.active or lan.hosting):
+		campaign.stars[_level_index] = maxi(campaign.stars[_level_index],state.stars())
+		campaign.scores[_level_index] = maxi(campaign.scores[_level_index],state.score)
+		campaign.save()
+		result.get_node("Dialog/Secondary").text = "World map"
+		result.home_requested.connect(lan.back_to_map if lan.active else _show_map)
+	else:
+		if lan.active:
+			result.get_node("Dialog/Secondary").text = "Exit"
+		result.home_requested.connect(_confirm_leave if lan.active else _show_home)
 	_set_page(result)
 	result.display(_presenter.shift_title(state), _presenter.shift_summary(state, records.score(kitchen.co_op, lan.active)))
 	if lan.active and not lan.hosting:
@@ -347,6 +495,8 @@ func _show_result() -> void:
 
 
 func _set_page(next: Control) -> void:
+	if is_instance_valid(exit_prompt):
+		exit_prompt.hide()
 	if page != null:
 		_remove(page)
 	page = next
@@ -369,6 +519,7 @@ func _refresh_hud() -> void:
 	if lan.active and not lan.action_error().is_empty():
 		view.hints[actor - 1] = lan.action_error()
 	if is_instance_valid(touch):
+		touch.update_actions(kitchen, maxi(1, actor))
 		for i in view.hints.size():
 			if "WASD" in view.hints[i] or "Arrows" in view.hints[i]:
 				view.hints[i] = "Move to a station and tap Use"

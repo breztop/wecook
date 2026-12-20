@@ -99,16 +99,16 @@ offset_right = 499.0
 offset_bottom = 530.0
 mouse_filter = 2
 
-[node name="Play" type="Button" parent="Briefing"]
+[node name="Multiplayer" type="Button" parent="Briefing"]
 offset_left = 0.0
 offset_top = 0.0
 offset_right = 382.0
 offset_bottom = 84.0
 focus_mode = 0
 theme_override_font_sizes/font_size = 39
-text = "Play"
+text = "Multiplayer"
 
-[node name="Icon" type="TextureRect" parent="Briefing/Play"]
+[node name="Icon" type="TextureRect" parent="Briefing/Multiplayer"]
 offset_left = 34.0
 offset_top = 21.0
 offset_right = 72.0
@@ -118,7 +118,7 @@ texture = ExtResource("play")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Multiplayer" type="Button" parent="Briefing"]
+[node name="Play" type="Button" parent="Briefing"]
 offset_left = 10.0
 offset_top = 101.0
 offset_right = 372.0
@@ -126,9 +126,9 @@ offset_bottom = 175.0
 focus_mode = 0
 theme_type_variation = &"Paper"
 theme_override_font_sizes/font_size = 31
-text = "Multiplayer"
+text = "Local duo"
 
-[node name="Icon" type="TextureRect" parent="Briefing/Multiplayer"]
+[node name="Icon" type="TextureRect" parent="Briefing/Play"]
 offset_left = 34.0
 offset_top = 16.0
 offset_right = 72.0
@@ -175,3 +175,13 @@ offset_right = 372.0
 offset_bottom = 252.0
 theme_type_variation = &"Paper"
 text = "About"
+
+[node name="Test" type="Button" parent="."]
+offset_left = 26
+offset_top = 635
+offset_right = 236
+offset_bottom = 690
+focus_mode = 0
+theme_type_variation = &"Paper"
+theme_override_font_sizes/font_size = 20
+text = "Solo test"

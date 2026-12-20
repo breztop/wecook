@@ -80,7 +80,7 @@ func use(actor: int, index: int, revision: int) -> StringName:
 
 func snapshot(epoch: int, sequence: int) -> PackedByteArray:
 	var s := kitchen.state
-	var values := PackedInt32Array([epoch, sequence, int(kitchen.shift_paused), s.phase, roundi(s.elapsed * 1000)])
+	var values := PackedInt32Array([epoch, sequence, int(kitchen.shift_paused), s.phase, roundi(s.elapsed * 1000), kitchen.workers])
 	for field in COUNTERS:
 		values.append(s.get(field))
 	for recipe in s.rules.recipes:
@@ -142,7 +142,7 @@ func apply(data: PackedByteArray, epoch: int, previous: int) -> int:
 		return previous
 	var v: PackedInt32Array = packet[0]
 	var s := kitchen.state
-	var base := 5 + COUNTERS.size() + s.rules.recipes.size() + 4 * stations.size() + 4
+	var base := 6 + COUNTERS.size() + s.rules.recipes.size() + 4 * stations.size() + 4
 	if v.size() < base or (v.size() - base) % 2 or v.size() > base + 2 * s.rules.DISPLAY_ORDER_LIMIT:
 		return previous
 	if v[0] != epoch or v[1] <= previous or v[3] not in [State.Phase.RUNNING, State.Phase.FINISHED]:
@@ -150,7 +150,7 @@ func apply(data: PackedByteArray, epoch: int, previous: int) -> int:
 	for i in range(base, v.size(), 2):
 		if v[i] < 0 or v[i] >= s.rules.recipes.size():
 			return previous
-	var cursor := 5 + COUNTERS.size() + s.rules.recipes.size()
+	var cursor := 6 + COUNTERS.size() + s.rules.recipes.size()
 	for i in range(cursor, base - 4, 4):
 		if v[i] < 0 or v[i] >= State.ITEM_NAMES.size():
 			return previous
@@ -165,7 +165,8 @@ func apply(data: PackedByteArray, epoch: int, previous: int) -> int:
 	kitchen.shift_paused = bool(v[2])
 	s.phase = v[3] as State.Phase
 	s.elapsed = v[4] / 1000.0
-	cursor = 5
+	kitchen.workers = v[5] & 3
+	cursor = 6
 	for field in COUNTERS:
 		s.set(field, v[cursor])
 		cursor += 1
@@ -189,5 +190,6 @@ func apply(data: PackedByteArray, epoch: int, previous: int) -> int:
 	s.orders.clear()
 	for i in range(cursor, v.size(), 2):
 		s.orders.append(State.Ticket.new(s.rules.recipes[v[i]], v[i + 1] / 1000.0))
+	kitchen.preview_guest_target()
 	kitchen.refresh_world()
 	return v[1]

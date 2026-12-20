@@ -6,6 +6,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var game = load("res://game/game.tscn").instantiate()
+	game.campaign_path = ""
 	root.add_child(game)
 	assert(tr("Play") == "开始游戏")
 	assert(game.page.get_node("Briefing/Play").get_theme_font("font").has_char("开".unicode_at(0)))
@@ -18,6 +19,11 @@ func _run() -> void:
 			assert(tr("Play") == "Play")
 			game.page.box.get_node("Language").item_selected.emit(0)
 			assert(tr("Use") == "交互")
+			var tuning = game.page.tuning
+			tuning.get_child(0).get_child(0).item_selected.emit(2)
+			assert(game.page.zoom == 2 and game.page.sensitivity == 1)
+			tuning.get_child(0).get_child(1).item_selected.emit(0)
+			assert(game.page.sensitivity == 0)
 			game.page.field.text = "8.163.2.89:443"
 			assert(game.page._address() == "https://8.163.2.89:443")
 			game.page.field.text = "http://8.163.2.89"
@@ -25,6 +31,25 @@ func _run() -> void:
 			await process_frame
 			print("Settings size ", game.page.box.size)
 		game.page.back.emit()
+	game._show_map()
+	var map = game.page
+	var start: Vector3 = map.route.target
+	var finger := InputEventScreenTouch.new()
+	finger.index = 0
+	finger.position = Vector2(180,510)
+	finger.pressed = true
+	root.push_input(finger,true)
+	var steer := InputEventScreenDrag.new()
+	steer.index = 0
+	steer.position = Vector2(320,510)
+	root.push_input(steer,true)
+	for frame in 15:
+		await physics_frame
+	assert(map.route.target.x > start.x + 0.3)
+	finger.pressed = false
+	root.push_input(finger,true)
+	game._show_home()
+	assert(not Input.is_action_pressed("move_right"))
 	game._start_shift(false)
 	await process_frame
 	assert(game.touch.stick.joystick_mode == VirtualJoystick.JOYSTICK_FOLLOWING)
@@ -65,6 +90,35 @@ func _run() -> void:
 		var screen := camera.unproject_position(corner)
 		print("Corner ", screen)
 		assert(Rect2(405, 140, 535, 470).has_point(screen))
+	game._restart()
+	var state = game.kitchen.state
+	state.hands[1] = game.Kitchen.State.Item.PEPPER
+	var aim := InputEventScreenTouch.new()
+	aim.pressed = true
+	aim.index = 2
+	aim.position = game.touch.buttons[&"throw_food"]
+	root.push_input(aim, true)
+	await physics_frame
+	assert(Input.is_action_pressed("throw_food"))
+	drag.index = 2
+	drag.position = Vector2(870, 310)
+	root.push_input(drag, true)
+	await physics_frame
+	await physics_frame
+	assert(not Input.is_action_pressed("throw_food"))
+	assert(state.held_item(1) == game.Kitchen.State.Item.PEPPER)
+	game._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	assert(game.kitchen.shift_paused)
+	game._resume()
+	game._confirm_leave()
+	assert(game.exit_prompt.visible)
+	assert(game.touch.verb != "")
+	game.exit_prompt.hide()
+	for i in 20:
+		game._restart()
+		await physics_frame
+		assert(game.kitchen.state.held_item(1) == 0 and not game.kitchen.shift_paused)
+		assert(game.touch.fingers.is_empty())
 	game._start_shift(true)
 	assert(game.kitchen.follow_actor == 0 and is_equal_approx(camera.size, 9.55))
 	print("Mobile flow OK")

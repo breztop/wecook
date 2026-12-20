@@ -26,6 +26,34 @@
 
 另有 88 个选关模型位于 `wecook/assets/map/`，来源为 map_select_v1。见[道具清单](map/meta/props.json)和[接入评估](../architecture/README.md)。
 
+## 选关地形细节
+
+[Blender 生成脚本](../../scripts/build_map_details.py)使用 map_select_v1 的 LS_ROCK、LS_PROP_FLOWER 和 LS_PROP_BUSH 组合碎岩和草花，另建六角停车坪、路缘石和两款带铆钉的桥板。导出结果为 `wecook/assets/original/WC_MAP_DETAILS.glb`。保留原始素材，替换地图里用基础几何体绘制的停车坪和木板。
+
+生成脚本调用[地标建模脚本](../../scripts/map_landmarks.py)，将以下原创组件与原有六件地形模型一起导出。没有修改 map_select_v1 源模型。
+
+| 用途 | GLB 网格 |
+| --- | --- |
+| 城镇与港口 | Clockhouse、Bakery、NoodleBar、Beacon |
+| 庭院与街边 | Orchard、PetalTree、Bunting、Planter |
+| 路口、机关和桥桩 | Junction、SwitchRim、Chevron、Piling |
+| LS_VAN 车顶与侧棚 | CateringRack |
+
+新增组件在 Blender 中按面采样近距离环境遮蔽，连同颜色写入顶点。Godot 的 `map_paint.gdshader` 在兼容渲染器下将线性颜色转成 sRGB，树冠的摆动也由这个着色器处理。道路由 `ui/map_roads.gd` 沿桥头和停车点铺设，建筑位置、朝向及避让半径在 `ui/map_layout.gd` 的 `DISTRICTS` 中配置。
+
+使用 Blender 5.3 在工作区根目录执行以下命令。
+
+```sh
+blender -b -noaudio --factory-startup --python-exit-code 1 -P scripts/build_map_details.py
+python3 scripts/check_models.py
+godot --headless --path wecook --import
+godot --headless --fixed-fps 60 --path wecook --script res://tests/world_map_flow.gd
+```
+
+原有六件地形网格为 Landing、Kerb、Scree、Meadow、Plank0 和 Plank1。Godot 按名称加载组件。每个网格的原点是独立摆放锚点，在建模软件中打开整个组件库时各部分会重叠。静态组件按类型合批，桥板按桥梁分别合批，升降由桥节点控制。
+
+有图形环境时运行 `godot --path wecook --fixed-fps 30 --script res://tests/model_flow.gd -- --world --capture --map-only`。预览保存在 build 下，world_terrain.png、world_bridge.png、world_map.png 和 world_overview.png 分别展示首区、桥面、选关和全图。world_region_02.png 至 world_region_05.png 展示其余四区。桥面和后四区预览使用测试星数，不写入玩家存档。
+
 ## wecook 原创模型
 
 原始交付包没有厨师与红椒。`wecook/assets/original/` 新增两名穿围裙和厨师帽的角色 Ember 与 Tide，以及红椒的生、切、熟、焦四态。本次重建了上述六个 GLB，补充脸部细节和帽带缝线，并将颜色和粗糙度写入 Principled BSDF。模型校验脚本会检查导出后的材质颜色是否仍有区分。建模源为 [Blender 生成脚本](../../scripts/build_originals.py)，使用 Blender 5.3 在工作区根目录重新生成。

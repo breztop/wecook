@@ -4,6 +4,8 @@ extends Node3D
 const SEA := preload("res://assets/shaders/sea.gdshader")
 
 var camera: Camera3D
+var sun: DirectionalLight3D
+var rim: DirectionalLight3D
 var paints := {}
 
 
@@ -23,7 +25,7 @@ func light_stage(height: float, pitch: float, target: Vector3) -> void:
 	sky.ambient_light_color = Color("#ffe9ec")
 	sky.ambient_light_energy = 0.27
 	camera.environment = sky
-	var sun := DirectionalLight3D.new()
+	sun = DirectionalLight3D.new()
 	sun.rotation = Vector3(-0.91, -0.6, 0)
 	sun.light_color = Color("#fff4dd")
 	sun.light_energy = 0.31
@@ -32,14 +34,14 @@ func light_stage(height: float, pitch: float, target: Vector3) -> void:
 	sun.shadow_blur = 1.65
 	sun.directional_shadow_max_distance = 42
 	add_child(sun)
-	var rim := DirectionalLight3D.new()
+	rim = DirectionalLight3D.new()
 	rim.rotation = Vector3(-0.33, 2.5, 0)
 	rim.light_color = Color("#ffefbd")
 	rim.light_energy = 0.25
 	add_child(rim)
 
 
-func sea(y: float, span: float) -> void:
+func sea(y: float, span: float) -> MeshInstance3D:
 	var water := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(span, span)
@@ -49,6 +51,7 @@ func sea(y: float, span: float) -> void:
 	water.material_override = material
 	water.position.y = y
 	add_child(water)
+	return water
 
 
 func prop(scene: PackedScene, at: Vector3, factor: float, yaw := 0.0) -> Node3D:

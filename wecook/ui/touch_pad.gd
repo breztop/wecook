@@ -5,9 +5,70 @@ const KEYS := {&"use_station": Vector2(1160, 550), &"dash": Vector2(1034, 572), 
 const INK := Color("382337a8")
 const CREAM := Color("fff3cf")
 const MINT := Color("51d9ca")
+var movement_only := false
 var buttons := KEYS.duplicate()
 var fingers := {}
 var stick: VirtualJoystick
+const State := preload("res://kitchen/rules/kitchen_state.gd")
+var controls
+var sensitivity := 1
+var verb := "Use"
+var can_throw := false
+var available := false
+var cooldown := 0.0
+var pulse := {}
+var danger := Vector2.ZERO
+
+
+func update_actions(world, actor: int) -> void:
+	var state: State = world.state
+	var held := state.held_item(actor)
+	var id: StringName = world.focused.get(actor, &"")
+	var ground: int = world.flight.nearby(actor)
+	var next := "Use"
+	var active := ground != 0 or (id != &"" and state.can_use(actor, id))
+	if ground:
+		next = "Take"
+	elif id != &"":
+		match state.slots[id].kind:
+			State.Kind.PREP:
+				next = "Chop" if held == State.Item.EMPTY and state.slots[id].item in State.RAW else ("Take" if held == State.Item.EMPTY else "Place")
+			State.Kind.STOVE:
+				next = "Plate" if held in State.PLATE_ITEMS else ("Take" if held == State.Item.EMPTY else "Cook")
+			State.Kind.SINK: next = "Wash"
+			State.Kind.HATCH: next = "Serve"
+			State.Kind.TRASH: next = "Discard"
+			_: next = "Take" if held == State.Item.EMPTY else "Place"
+	var throwable := held in State.RAW or held in State.CHOPPED
+	var remaining: float = world.cooks[actor].cooldown / world.cooks[actor].COOLDOWN
+	if cooldown > 0 and remaining <= 0:
+		pulse[&"dash"] = 1.0
+	var alert := Vector2.ZERO
+	var soonest := 3.0
+	for key in state.slots:
+		var slot := state.slots[key]
+		if slot.kind != State.Kind.STOVE or slot.item not in State.DISHES:
+			continue
+		var left := state.rules.cook_time + state.rules.burn_grace - slot.timer
+		var screen: Vector2 = world.camera.unproject_position(world.stations[key].item_view.global_position)
+		if left <= soonest and not Rect2(12, 106, 1256, 520).has_point(screen):
+			soonest = left
+			alert = screen
+	if next != verb or active != available or remaining != cooldown or throwable != can_throw or danger != alert:
+		verb = next
+		available = active
+		cooldown = remaining
+		can_throw = throwable
+		danger = alert
+		queue_redraw()
+
+
+func _process(delta: float) -> void:
+	for key in pulse.keys():
+		pulse[key] -= delta * 5
+		if pulse[key] <= 0:
+			pulse.erase(key)
+		queue_redraw()
 
 
 func _ready() -> void:
@@ -42,9 +103,11 @@ func _reset_controls() -> void:
 		var transform := get_screen_transform().affine_inverse()
 		var left := (transform * Vector2(safe.position)).x
 		var right := (transform * Vector2(safe.end)).x
+		var bottom := (transform * Vector2(safe.end)).y
 		center.x = maxf(CENTER.x, left + 112)
+		center.y = minf(CENTER.y, bottom - 112)
 		for action in KEYS:
-			buttons[action] = KEYS[action] - Vector2(maxf(0, 1234 - right), 0)
+			buttons[action] = KEYS[action] - Vector2(maxf(0, 1234 - right), maxf(0, 642 - bottom))
 	stick = VirtualJoystick.new()
 	stick.name = "Movement"
 	stick.action_left = &"move_left"
@@ -53,12 +116,12 @@ func _reset_controls() -> void:
 	stick.action_down = &"move_back"
 	stick.joystick_mode = VirtualJoystick.JOYSTICK_FOLLOWING
 	stick.size = Vector2(360, 288)
-	stick.position = Vector2(center.x - 105, 328)
+	stick.position = Vector2(center.x - 105, center.y - 182)
 	stick.initial_offset_ratio = (center - stick.position) / stick.size
 	stick.joystick_size = 176
 	stick.tip_size = 70
-	stick.deadzone_ratio = 0.12
-	stick.clampzone_ratio = 0.72
+	stick.deadzone_ratio = [0.13, 0.09, 0.06][sensitivity]
+	stick.clampzone_ratio = [0.80, 0.66, 0.54][sensitivity]
 	var base := _circle(INK, 88)
 	base.set_border_width_all(4)
 	base.border_color = CREAM
@@ -71,27 +134,72 @@ func _reset_controls() -> void:
 
 
 func _draw() -> void:
-	var names := {&"use_station": tr("Use"), &"dash": tr("Dash"), &"throw_food": tr("Throw")}
+	if movement_only:
+		return
+	var names := {&"use_station": tr(verb), &"dash": tr("Dash"), &"throw_food": tr("Throw")}
 	for action in buttons:
 		var pos: Vector2 = buttons[action]
-		var radius := 58 if action == &"use_station" else 48
+		var down := fingers.values().has(action)
+		var ready := available if action == &"use_station" else (can_throw if action == &"throw_food" else cooldown <= 0)
+		var flash: float = pulse.get(action, 0.0)
+		var radius := (58.0 if action == &"use_station" else 48.0) * ((0.92 if down else 1.0) + 0.07 * sin(flash * PI))
 		draw_circle(pos, radius + 5, INK)
-		draw_circle(pos, radius, MINT if fingers.values().has(action) else Color(CREAM, 0.72))
-		draw_string(get_theme_default_font(), pos + Vector2(-54, 8), names[action], HORIZONTAL_ALIGNMENT_CENTER, 108, 24, INK)
+		draw_circle(pos, radius, MINT if down or flash > 0 else Color(CREAM, 0.92 if ready else 0.53))
+		draw_arc(pos, radius - 3, 0, TAU, 60, Color.WHITE if ready else INK, 2, true)
+		var c := pos + Vector2.UP * 14
+		if action == &"dash":
+			for x in [-8, 4]:
+				draw_polyline([c + Vector2(x, -9), c + Vector2(x + 9, 0), c + Vector2(x, 9)], INK, 4, true)
+			if cooldown > 0:
+				draw_arc(pos, radius, -PI/2, -PI/2 + TAU * (1 - cooldown), 48, MINT, 6, true)
+		elif action == &"throw_food":
+			draw_arc(c + Vector2(0, 6), 13, PI, TAU, 20, INK, 3, true)
+			draw_circle(c + Vector2(13, 6), 5, INK)
+		else:
+			draw_circle(c, 11, INK, false, 3, true)
+			draw_circle(c, 5, INK)
+		draw_string(get_theme_default_font(), pos + Vector2(-54, 22), names[action], HORIZONTAL_ALIGNMENT_CENTER, 108, 21, Color("382337"))
+	if danger != Vector2.ZERO:
+		var c := danger.clamp(Vector2(74, 145), Vector2(1206, 592))
+		if c.y > 350:
+			c.x = clampf(c.x, 420, 940)
+		var dir := (danger - c).normalized()
+		draw_circle(c, 22, Color("#cf3722"))
+		draw_colored_polygon([c + dir * 36, c + dir.orthogonal() * 12, c - dir.orthogonal() * 12], Color("#cf3722"))
+		draw_string(get_theme_default_font(), c + Vector2(-10, 10), "!", HORIZONTAL_ALIGNMENT_CENTER, 20, 30)
+
+
+func _release(index: int, cancelled: bool) -> void:
+	if not fingers.has(index):
+		return
+	var action: StringName = fingers[index]
+	if cancelled and action == &"throw_food" and controls:
+		controls.cancel_throw = true
+	Input.action_release(action)
+	fingers.erase(index)
+	pulse[action] = 0.6
+	queue_redraw()
 
 
 func _input(event: InputEvent) -> void:
-	if not is_visible_in_tree() or not event is InputEventScreenTouch:
+	if movement_only:
+		return
+	if not is_visible_in_tree():
+		return
+	if event is InputEventScreenDrag and fingers.get(event.index) == &"throw_food":
+		if event.position.distance_to(buttons[&"throw_food"]) > 92:
+			_release(event.index, true)
+		return
+	if not event is InputEventScreenTouch:
 		return
 	if not event.pressed or event.canceled:
-		if fingers.has(event.index):
-			Input.action_release(fingers[event.index])
-			fingers.erase(event.index)
-			queue_redraw()
+		_release(event.index, event.canceled)
 		return
 	for key in buttons:
 		if event.position.distance_to(buttons[key]) < (64 if key == &"use_station" else 54):
 			if not fingers.values().has(key):
+				if key == &"throw_food" and controls:
+					controls.cancel_throw = false
 				fingers[event.index] = key
 				Input.action_press(key)
 				queue_redraw()
@@ -99,9 +207,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _release_all() -> void:
-	for action in fingers.values():
-		Input.action_release(action)
-	fingers.clear()
+	for index in fingers.keys():
+		_release(index, true)
 
 
 func _exit_tree() -> void:

@@ -5,6 +5,7 @@ func _run() -> void:
 	game = load("res://game/game.tscn").instantiate()
 	game.record_path = "user://test_layout_1.cfg"
 	game.level_02_record_path = "user://test_layout_2.cfg"
+	game.campaign_path = ""
 	root.add_child(game)
 	game._show_map()
 	for index in 2:
@@ -24,6 +25,12 @@ func _run() -> void:
 		for station in game.kitchen.stations.values():
 			var pos := game.kitchen.camera.unproject_position(station.item_view.global_position)
 			_check(Rect2(0, 112, 1280, 516).has_point(pos), "station remains clear")
+		if "--touch" in OS.get_cmdline_user_args():
+			var score: Rect2 = game.hud.bottom.get_node("ScoreBadge").get_global_rect()
+			var clock: Rect2 = game.hud.bottom.get_node("TimeBadge").get_global_rect()
+			_check(not cards[3].get_global_rect().intersects(score), "mobile tickets clear score")
+			_check(not score.intersects(clock), "mobile score clear clock")
+			_check(not clock.intersects(game.hud.top.get_node("Pause").get_global_rect()), "mobile clock clear pause")
 		if "--capture" in OS.get_cmdline_user_args():
 			await RenderingServer.frame_post_draw
 			var frame := root.get_texture().get_image()

@@ -10,16 +10,25 @@ var field: LineEdit
 var feedback: Label
 var audio
 var http: HTTPRequest
+var tuning: VBoxContainer
+var zoom := 1
+var sensitivity := 1
+var vibration := true
+var low_power := false
 
 
 func load_options(sound) -> void:
 	audio = sound
 	var cfg := ConfigFile.new()
-	if cfg.load(FILE) == OK:
-		language = cfg.get_value("game", "language", "zh_CN")
-		server = cfg.get_value("game", "server", DEFAULT)
-		audio.muted = cfg.get_value("game", "muted", false)
-		audio.adjust(cfg.get_value("game", "volume", 0.8))
+	cfg.load(FILE)
+	zoom = clampi(cfg.get_value("game", "zoom", 1), 0, 2)
+	sensitivity = clampi(cfg.get_value("game", "sensitivity", 1), 0, 2)
+	vibration = cfg.get_value("game", "vibration", true)
+	low_power = cfg.get_value("game", "low_power", false)
+	language = cfg.get_value("game", "language", "zh_CN")
+	server = cfg.get_value("game", "server", DEFAULT)
+	audio.muted = cfg.get_value("game", "muted", false)
+	audio.adjust(cfg.get_value("game", "volume", 0.8))
 	TranslationServer.set_locale(language)
 	var chinese := preload("res://ui/fonts/Chinese.otf")
 	for font in [preload("res://ui/fonts/LilitaOne-Regular.ttf"), preload("res://ui/fonts/Lato-Black.ttf")]:
@@ -90,6 +99,27 @@ func build(about: bool) -> void:
 		mute.button_pressed = audio.muted
 		mute.toggled.connect(_mute)
 		box.add_child(mute)
+		tuning = VBoxContainer.new()
+		box.add_child(tuning)
+		var row := HBoxContainer.new()
+		tuning.add_child(row)
+		for key in ["zoom", "sensitivity"]:
+			var options := OptionButton.new()
+			for title in (["View: Near", "View: Medium", "View: Far"] if key == "zoom" else ["Stick: Low", "Stick: Medium", "Stick: High"]):
+				options.add_item(tr(title))
+			options.select(get(key))
+			options.item_selected.connect(func(i): set(key, i))
+			options.custom_minimum_size = Vector2(250, 50)
+			row.add_child(options)
+		row = HBoxContainer.new()
+		tuning.add_child(row)
+		for key in ["vibration", "low_power"]:
+			var toggle := CheckButton.new()
+			toggle.text = "Vibration" if key == "vibration" else "30 FPS"
+			toggle.button_pressed = get(key)
+			toggle.toggled.connect(func(value): set(key, value))
+			toggle.custom_minimum_size = Vector2(250, 48)
+			row.add_child(toggle)
 		_button("Advanced   ·   Server IP", _toggle)
 		field.text = server
 		field.custom_minimum_size.y = 52
@@ -112,6 +142,7 @@ func _language_changed(index: int) -> void:
 
 func _toggle() -> void:
 	var show_fields := not field.visible
+	tuning.visible = not show_fields
 	for i in range(field.get_index(), feedback.get_index() + 1):
 		box.get_child(i).visible = show_fields
 
@@ -151,6 +182,8 @@ func _save() -> void:
 	if base.is_empty():
 		return
 	var cfg := ConfigFile.new()
+	for key in ["zoom", "sensitivity", "vibration", "low_power"]:
+		cfg.set_value("game", key, get(key))
 	cfg.set_value("game", "language", language)
 	cfg.set_value("game", "server", base)
 	cfg.set_value("game", "muted", audio.muted)

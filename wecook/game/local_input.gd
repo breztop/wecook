@@ -1,5 +1,21 @@
 extends RefCounted
 
+var cancel_throw := false
+var buffer := {}
+
+# Keep a tap until a station becomes reachable, at most six physics frames.
+func consume_use(actor: int, available: bool, delta: float) -> bool:
+	if use_pressed(actor):
+		buffer[actor] = 0.1
+	if not buffer.has(actor):
+		return false
+	buffer[actor] -= delta
+	if available or buffer[actor] <= 0.0001:
+		buffer.erase(actor)
+		return true
+	return false
+
+
 const KEYS := {
 	&"move_left": [KEY_A],
 	&"move_right": [KEY_D],
@@ -64,4 +80,8 @@ func throwing(actor: int) -> bool:
 
 
 func released_throw(actor: int) -> bool:
+	if actor == 1 and cancel_throw:
+		if not Input.is_action_pressed(&"throw_food"):
+			return false
+		cancel_throw = false
 	return Input.is_action_just_released(&"throw_food" if actor == 1 else &"throw_food_p2")

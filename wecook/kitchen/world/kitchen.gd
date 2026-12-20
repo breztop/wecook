@@ -28,7 +28,8 @@ var co_op := false
 var shift_paused := false
 var networked := false
 var follow_actor := 0
-const MOBILE_VIEW_SIZE := 6.55
+var view_size := 6.55
+var workers := 0
 const FOLLOW_RATE := 10.0
 
 @onready var cooks: Dictionary[int, Cook] = {1: $World/Cook, 2: $World/Cook2}
@@ -73,13 +74,14 @@ func _ready() -> void:
 # Camera movement is local presentation, independent of network prediction.
 func set_view(actor: int) -> void:
 	follow_actor = actor
-	camera.size = MOBILE_VIEW_SIZE if actor else _overview_size
+	camera.size = view_size if actor else _overview_size
 	camera.position = _camera_target() if actor else _overview
 	set_process(actor != 0)
 
 
 func _camera_target() -> Vector3:
-	var at := cooks[follow_actor].position
+	var cook := cooks[follow_actor]
+	var at := cook.position + cook.velocity.slide(Vector3.UP).limit_length(4.8) * 0.055
 	# Keep the chef and adjacent stations inside the gap between the touch controls.
 	return _overview + Vector3(clampf(at.x, -4.85, 4.85), 0, clampf(at.z, -2.85, 2.85))
 
@@ -87,7 +89,7 @@ func _camera_target() -> Vector3:
 func _process(delta: float) -> void:
 	if follow_actor and not shift_paused and state.phase == State.Phase.RUNNING:
 		var target := _camera_target()
-		camera.position = camera.position.lerp(target, 1.0 - exp(-FOLLOW_RATE * delta))
+		camera.position += (target - camera.position).move_toward(Vector3.ZERO, 0.10) * (1.0 - exp(-FOLLOW_RATE * delta))
 		# Limit lag during a dash or a large correction from the host.
 		camera.position = target + (camera.position - target).limit_length(0.85)
 
@@ -108,6 +110,8 @@ func start_shift(local_co_op: bool = false, practice_mode: bool = false) -> void
 
 func set_shift_paused(paused: bool) -> void:
 	shift_paused = paused
+	workers = 0
+	controls.buffer.clear()
 	_hold_targets.clear()
 	refresh_world()
 
@@ -142,22 +146,26 @@ func _step(delta: float) -> void:
 		flight.aiming[actor_id] = controls.throwing(actor_id)
 		if controls.released_throw(actor_id) and flight.launch(actor_id, direction):
 			_hold_targets.erase(actor_id)
+	var presses: Array[int] = []
 	for actor_id in actor_ids:
-		if controls.use_pressed(actor_id) and cooks[actor_id].dash_left <= 0:
-			if flight.nearby(actor_id) == 0:
-				_hold_targets[actor_id] = target_for(cooks[actor_id])
+		var cook := cooks[actor_id]
+		var ground := flight.nearby(actor_id)
+		var target := target_for(cook)
+		if controls.consume_use(actor_id, ground != 0 or target != &"", delta) and cook.dash_left <= 0:
+			presses.append(actor_id)
+			if not ground and target:
+				_hold_targets[actor_id] = target
 		if not controls.use_held(actor_id):
 			_hold_targets.erase(actor_id)
 	advance_work(delta, _hold_targets)
-	for actor_id in actor_ids:
+	for actor_id in presses:
 		if state.phase != State.Phase.RUNNING:
 			break
-		if controls.use_pressed(actor_id) and cooks[actor_id].dash_left <= 0:
-			var ground := flight.nearby(actor_id)
-			if ground:
-				flight.pick(actor_id, ground)
-			else:
-				try_interact(actor_id, focused[actor_id])
+		var ground := flight.nearby(actor_id)
+		if ground:
+			flight.pick(actor_id, ground)
+		else:
+			try_interact(actor_id, focused[actor_id])
 
 
 func try_dash(actor: int, direction: Vector2) -> bool:
@@ -189,6 +197,10 @@ func advance_work(delta: float, holds: Dictionary[int, StringName]) -> void:
 			holds.erase(actor_id)
 	flight.advance(delta, holds)
 	state.advance(delta, holds)
+	workers = 0
+	for id in holds:
+		if state.held_item(id) == State.Item.EMPTY:
+			workers |= id
 	for actor_id in actor_ids:
 		if not holds.has(actor_id):
 			focused[actor_id] = target_for(cooks[actor_id])
@@ -209,7 +221,8 @@ func try_interact(actor_id: int, station_id: StringName) -> bool:
 	if not state.can_use(actor_id, station_id):
 		state._announce(actor_id, state.action_hint(actor_id, station_id))
 	state.interact(actor_id, station_id)
-	if state.phase == State.Phase.FINISHED:
+	# The network host commits the station revision and logs the action first.
+	if not networked and state.phase == State.Phase.FINISHED:
 		_on_shift_finished()
 	return true
 
@@ -217,6 +230,13 @@ func try_interact(actor_id: int, station_id: StringName) -> bool:
 func _can_reach(cook: Cook, station_id: StringName) -> bool:
 	var station: Station = stations.get(station_id)
 	return station != null and station.horizontal_offset(cook.global_position).length() <= REACH
+
+
+# The guest moves ahead of the last host snapshot. Preview the station the
+# next press will actually target, keeping active work locked to the host.
+func preview_guest_target() -> void:
+	if flight.replica and not shift_paused and state.phase == State.Phase.RUNNING and not (workers & 2):
+		focused[2] = target_for(cooks[2])
 
 
 func target_for(cook: Cook) -> StringName:
@@ -231,7 +251,9 @@ func target_for(cook: Cook) -> StringName:
 			continue
 		var rank := distance - offset.normalized().dot(cook.facing) * 0.24
 		if state.can_use(cook.cook_number, id):
-			rank -= 0.06 if stations[id].kind == State.Kind.COUNTER else 0.46
+			rank -= 0.20 if stations[id].kind == State.Kind.COUNTER else 0.55
+			if stations[id].kind in [State.Kind.HATCH, State.Kind.STOVE]:
+				rank -= 0.25
 		if focused.get(cook.cook_number, &"") == id:
 			rank -= 0.09
 		if rank < best_rank:
@@ -255,7 +277,7 @@ func refresh_world() -> void:
 			for actor_id in actor_ids:
 				if focused.get(actor_id, &"") == id:
 					focus_mask |= actor_id
-		stations[id].render_slot(state, focus_mask)
+		stations[id].render_slot(state, focus_mask, flight.replica and not shift_paused)
 	for actor_id in actor_ids:
 		var cook := cooks[actor_id]
 		cook.celebrating = state.phase == State.Phase.FINISHED and (state.practice or state.stars() > 0)
@@ -263,7 +285,7 @@ func refresh_world() -> void:
 		cook.set_process(not shift_paused and (state.phase == State.Phase.RUNNING or cook.celebrating))
 		var slot: State.Slot = state.slots.get(focused.get(actor_id, &""))
 		cook.work_time = -1.0
-		if slot != null and slot.working and state.held_item(actor_id) == State.Item.EMPTY:
+		if workers & actor_id and slot != null and slot.working and state.held_item(actor_id) == State.Item.EMPTY:
 			if (slot.kind == State.Kind.PREP and slot.item in State.RAW) or (slot.kind == State.Kind.SINK and state.dirty_plates > 0):
 				cook.washing = slot.kind == State.Kind.SINK
 				cook.work_time = slot.timer

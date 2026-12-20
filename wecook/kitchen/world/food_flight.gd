@@ -13,13 +13,24 @@ signal thrown(actor: int)
 signal picked(actor: int)
 
 var food := Pass.new()
+var replica := false
+var visual_age := {}
 var views := {}
 var dots := {}
 var aiming := {1: false, 2: false}
 @onready var world := get_parent()
 
 
+func _process(delta: float) -> void:
+	if replica and not world.shift_paused and not food.parcels.is_empty():
+		for id in food.parcels:
+			var age := food.parcels[id].age
+			visual_age[id] = minf(age, float(visual_age.get(id, age)) + delta)
+		render()
+
+
 func reset() -> void:
+	visual_age.clear()
 	food = Pass.new()
 	aiming = {1: false, 2: false}
 	for child in get_children():
@@ -145,6 +156,7 @@ func render() -> void:
 		if not food.parcels.has(id):
 			views[id].queue_free()
 			views.erase(id)
+			visual_age.erase(id)
 	for id in food.parcels:
 		var parcel := food.parcels[id]
 		if not views.has(id):
@@ -155,7 +167,9 @@ func render() -> void:
 			item.show_item(parcel.item)
 			node.add_child(Shadow.new(0.57, 0.51))
 			views[id] = node
-		var t := parcel.age / Pass.TIME
+		if replica and not visual_age.has(id):
+			visual_age[id] = parcel.age
+		var t := float(visual_age.get(id, parcel.age)) / Pass.TIME
 		var pos := parcel.point(t)
 		var view: Node3D = views[id]
 		view.position = pos.slide(Vector3.UP)
@@ -170,6 +184,15 @@ func render() -> void:
 			dots[actor].visible = show_arc
 		if show_arc:
 			var parcel := _path(actor, world.cooks[actor].facing)
+			var other := 3 - actor
+			var catchable := false
+			if other in world.actor_ids and world.state.held_item(other) == State.Item.EMPTY and not (world.workers & other):
+				var teammate: Vector3 = world.cooks[other].position.slide(Vector3.UP)
+				var near := Geometry3D.get_closest_point_to_segment(teammate, parcel.origin.slide(Vector3.UP), parcel.target.slide(Vector3.UP))
+				catchable = teammate.distance_to(near) < 0.60
+			var ring: MeshInstance3D = dots[actor].get_child(9)
+			ring.material_override.albedo_color = Color("#65ffba") if catchable else Color("#fff783")
+			ring.scale = Vector3.ONE * (0.46 if catchable else 0.32)
 			for i in 10:
 				dots[actor].get_child(i).position = parcel.point((i + 1) * 0.1) + Vector3.UP * 0.05
 
@@ -185,5 +208,5 @@ func _make_dots(actor: int) -> void:
 		var dot := MeshInstance3D.new()
 		dot.mesh = TorusMesh.new() if i == 9 else SphereMesh.new()
 		dot.scale = Vector3.ONE * (0.31 if i == 9 else 0.091)
-		dot.material_override = mat
+		dot.material_override = mat.duplicate() if i == 9 else mat
 		root.add_child(dot)

@@ -15,6 +15,7 @@ func _run() -> void:
 	game = load("res://game/game.tscn").instantiate()
 	game.record_path = "user://test_model_first.cfg"
 	game.level_02_record_path = "user://test_model_second.cfg"
+	game.campaign_path = ""
 	root.add_child(game)
 	await process_frame
 	_check(root.get_camera_3d() == game.page.get_node("Stage/Camera"), "home stage")
@@ -34,16 +35,43 @@ func _run() -> void:
 	_check(game.page.details.get_rect().end.y <= game.page.record.position.y, "briefing fits")
 	_check_controls(game.page)
 	await _capture("map")
-	var arrow := InputEventKey.new()
-	arrow.keycode = KEY_RIGHT
-	arrow.pressed = true
-	Input.parse_input_event(arrow)
-	await create_timer(0.9).timeout
-	arrow.pressed = false
-	Input.parse_input_event(arrow)
-	_check(game._level_index == 1 and route.van.position.x > 2.0, "drive to relay shift")
-	_click(Vector2(352, 310))
-	_check(game._level_index == 0, "select first district")
+	if "--world" in OS.get_cmdline_user_args():
+		# Pull away from the first flag and capture the unobstructed terrain.
+		route.target = route.Layout.CENTERS[0]
+		await create_timer(1.2).timeout
+		_check(game.page.selected == -1, "clear flag preview")
+		await _capture("terrain")
+		game.page.park(0)
+		game.page._toggle()
+		await create_timer(1.5).timeout
+		await _capture("overview")
+		if "--map-only" in OS.get_cmdline_user_args():
+			game.page._toggle()
+			game.campaign.gates = 3
+			game.campaign.stars = PackedInt32Array([3, 2, 2, 3, 0, 0, 0, 0, 0, 0])
+			route.refresh(game.campaign)
+			route.target = route.Layout.middle(1)
+			await create_timer(1.3).timeout
+			await _capture("bridge")
+			game.campaign.gates = 15
+			game.campaign.stars = PackedInt32Array([3, 2, 2, 3, 3, 1, 3, 2, 3, 0])
+			route.refresh(game.campaign)
+			for region in range(1, 5):
+				route.park(region * 2)
+				route.target = route.Layout.CENTERS[region]
+				await create_timer(1.2).timeout
+				await _capture("region_%02d" % (region + 1))
+			print("world capture checks: %d failures" % errors)
+			quit(int(errors != 0))
+			return
+		game.page._toggle()
+	game.campaign.stars[0] = 1
+	Input.action_press("move_right")
+	await create_timer(1.08).timeout
+	Input.action_release("move_right")
+	await create_timer(0.4).timeout
+	_check(game.page.selected == 1, "drive to second flag")
+	game.page.park(0)
 	for i in 2:
 		if i == 1:
 			_click(game.page.get_node("Briefing/Play").get_global_rect().get_center())
@@ -113,6 +141,8 @@ func _capture(label: String) -> void:
 		return
 	await RenderingServer.frame_post_draw
 	var frame := root.get_texture().get_image()
+	if "--world" in OS.get_cmdline_user_args():
+		label = "world_" + label
 	var target := ProjectSettings.globalize_path("res://../build/" + label + ".png")
 	_check(frame.save_png(target) == OK, "save " + target)
 

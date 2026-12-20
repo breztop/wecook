@@ -1,0 +1,35 @@
+[gd_resource type="Resource" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://kitchen/rules/kitchen_level.gd" id="rules"]
+[ext_resource type="Script" path="res://kitchen/rules/kitchen_recipe.gd" id="recipe"]
+
+[sub_resource type="Resource" id="pepper"]
+script = ExtResource("recipe")
+title = "Pepper roast"
+ingredients = "1 roasted pepper"
+components = 1
+points = 100
+
+[sub_resource type="Resource" id="mushroom"]
+script = ExtResource("recipe")
+title = "Mooncap roast"
+ingredients = "1 roasted mooncap"
+components = 2
+points = 100
+
+[sub_resource type="Resource" id="duo"]
+script = ExtResource("recipe")
+title = "Dockside duo"
+ingredients = "Pepper + mooncap on one plate"
+components = 3
+points = 140
+
+[resource]
+script = ExtResource("rules")
+duration = 175.0
+ticket_lifetime = 44.0
+burn_grace = 15.0
+minimum_deliveries = 4
+star_scores = Vector3i(440, 690, 940)
+recipes = Array[ExtResource("recipe")]([SubResource("pepper"), SubResource("mushroom"), SubResource("duo")])
+order_schedule = Array[Vector2i]([Vector2i(0, 1), Vector2i(17, 0), Vector2i(35, 2), Vector2i(59, 1), Vector2i(76, 2), Vector2i(101, 0), Vector2i(120, 1), Vector2i(138, 0)])

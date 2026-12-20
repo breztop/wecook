@@ -7,6 +7,7 @@ const State := preload("res://kitchen/rules/kitchen_state.gd")
 var game: Game
 var kitchen: Kitchen
 var failures := 0
+var driver := 1
 
 
 func _initialize() -> void:
@@ -16,10 +17,12 @@ func _initialize() -> void:
 func _run() -> void:
 	game = load("res://game/game.tscn").instantiate()
 	game.record_path = "user://test_shift_%d.cfg" % Time.get_ticks_usec()
+	game.campaign_path = ""
 	root.add_child(game)
 	await _frames(4)
 	_check(game.page.scene_file_path == "res://ui/home.tscn" and game.kitchen == null and game.hud == null,
 		"independent home before any gameplay is loaded")
+	game._show_map(true)
 	await _press(&"practice_shift", 2)
 	kitchen = game.kitchen
 	_check(kitchen.stations.size() == 10, "10 stations registered")
@@ -126,13 +129,13 @@ func _cook_and_serve(recipe: int) -> void:
 	await _go(Vector2(0, -0.84))
 	await _go(Vector2(2.45, -0.84))
 	await _use(&"plates")
-	_check(kitchen.state.held_item(1) == State.Item.PLATE, "take clean plate")
+	_check(kitchen.state.held_item(driver) == State.Item.PLATE, "take clean plate")
 	await _go(Vector2(0, -0.84))
 	await _go(Vector2(0, -1.10))
 	while kitchen.state.slots[&"stove"].item in State.CHOPPED:
 		await process_frame
 	await _use(&"stove")
-	_check(kitchen.state.held_item(1) == State.PLATED[0 if recipe == 2 else recipe], "dish plated")
+	_check(kitchen.state.held_item(driver) == State.PLATED[0 if recipe == 2 else recipe], "dish plated")
 	await _go(Vector2(0, -0.84))
 	if recipe == 2:
 		await _go(Vector2(0.18, -0.84))
@@ -140,34 +143,37 @@ func _cook_and_serve(recipe: int) -> void:
 		while kitchen.state.slots[&"aux_stove"].item in State.CHOPPED:
 			await process_frame
 		await _use(&"aux_stove")
-		_check(kitchen.state.held_item(1) == State.Item.PLATED_DUO, "second roast assembled on same plate")
+		_check(kitchen.state.held_item(driver) == State.Item.PLATED_DUO, "second roast assembled on same plate")
 		await _go(Vector2(0.18, -0.84))
 	await _go(Vector2(4.82, -0.84))
 	await _use(&"hatch")
 
 
 func _load_stove(recipe: int, use_aux := false) -> void:
-	var current := kitchen.cooks[1].global_position
+	var current := kitchen.cooks[driver].global_position
 	if current.x > 3.5 and current.z > -0.5:
 		await _go(Vector2(3.83, current.z))
 		await _go(Vector2(3.83, -0.84))
 	if current.x > -4.2:
-		await _go(Vector2(kitchen.cooks[1].global_position.x, -0.84))
+		await _go(Vector2(kitchen.cooks[driver].global_position.x, -0.84))
 		await _go(Vector2(-4.23, -0.84))
 	var ingredient_station: StringName = &"pepper" if recipe == 0 else &"mushroom"
 	await _go(Vector2(-4.23, -1.40 if recipe == 0 else 1.64))
 	await _use(ingredient_station)
-	_check(kitchen.state.held_item(1) == State.RAW[recipe], "take raw food")
+	_check(kitchen.state.held_item(driver) == State.RAW[recipe], "take raw food")
 	await _go(Vector2(-4.23, -0.84))
 	await _go(Vector2(-2.92, -0.84))
 	await _go(Vector2(-2.92, -1.10))
-	await _use(&"prep", 20)
-	var prep := kitchen.state.slots[&"prep"]
-	var progress := prep.timer
-	await _frames(12)
-	_check(prep.timer == progress and prep.item == State.RAW[recipe], "chopping stops on key release")
-	await _use(&"prep", 75)
-	_check(prep.item == State.CHOPPED[recipe], "hold chops")
+	if kitchen.networked:
+		await _use(&"prep", 78)
+	else:
+		await _use(&"prep", 20)
+		var prep := kitchen.state.slots[&"prep"]
+		var progress := prep.timer
+		await _frames(12)
+		_check(prep.timer == progress and prep.item == State.RAW[recipe], "chopping stops on key release")
+		await _use(&"prep", 75)
+		_check(prep.item == State.CHOPPED[recipe], "hold chops")
 	await _use(&"prep")
 	await _go(Vector2(-2.92, -0.84))
 	var stove := &"aux_stove" if use_aux else &"stove"
@@ -187,7 +193,9 @@ func _wash() -> void:
 func _go(where: Vector2, actor_id: int = 1, x_first: bool = false) -> void:
 	for axis in ([0, 1] if x_first else [1, 0]):
 		var actions: Array = [&"move_left", &"move_right"] if axis == 0 else [&"move_forward", &"move_back"]
-		if actor_id == 2:
+		if kitchen.networked:
+			actor_id = driver
+		elif actor_id == 2:
 			actions.assign([StringName(str(actions[0]) + "_p2"), StringName(str(actions[1]) + "_p2")])
 		for i in 190:
 			var position := kitchen.cooks[actor_id].global_position

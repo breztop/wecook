@@ -17,6 +17,10 @@ func _run() -> void:
 	kitchen.start_shift(true)
 	var cook := kitchen.cooks[1]
 	await create_timer(0.2).timeout
+	var controls := kitchen.controls
+	_check_buffer(controls)
+	await physics_frame
+	await physics_frame
 	var start := cook.position
 	cook.face(Vector3.RIGHT)
 	Input.action_press("dash")
@@ -69,3 +73,10 @@ func check(ok: bool, label: String) -> void:
 	if not ok:
 		push_error(label)
 		failures += 1
+
+func _check_buffer(controls) -> void:
+	# Seed a tap explicitly because this test runs between physics frames.
+	controls.buffer[1] = 0.1
+	check(not controls.consume_use(1, false, 1.0 / 60), "early tap buffered")
+	check(controls.consume_use(1, true, 1.0 / 60), "accepted in range")
+	check(not controls.buffer.has(1), "tap consumed once")

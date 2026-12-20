@@ -1,16 +1,15 @@
 extends Control
 
-signal requested(host: bool, address: String, port: int, level: int)
+const Catalog := preload("res://levels/catalog.gd")
+
+signal requested(host: bool, address: String, port: int)
 signal cancelled
-signal start_requested
 
 @onready var address: LineEdit = $Card/Address
 @onready var port: LineEdit = $Card/Port
-@onready var level: OptionButton = $Card/Level
 @onready var status: Label = $Card/Status
 @onready var host: Button = $Card/Host
 @onready var join: Button = $Card/Join
-@onready var start: Button = $Card/Start
 
 
 func _ready() -> void:
@@ -21,25 +20,9 @@ func _ready() -> void:
 	$Card/IP.text = ",  ".join(ips) if not ips.is_empty() else "127.0.0.1"
 	$Card/IP.tooltip_text = $Card/IP.text
 	$Card/IP.mouse_filter = Control.MOUSE_FILTER_STOP
-	level.add_item("01    " + tr("Orbital Pier"))
-	level.add_item("02    " + tr("Blossom Market"))
 	host.pressed.connect(_open.bind(true))
 	join.pressed.connect(_open.bind(false))
-	start.pressed.connect(start_requested.emit)
 	$Back.pressed.connect(cancelled.emit)
-
-
-func connected_to_partner() -> void:
-	$Stage/Camera.make_current()
-	$Stage.paired = true
-	$Seat0/State.text = "Host connected"
-	$Seat1/State.text = "Guest connected"
-	$Card/Waiting.text = "Kitchen loaded"
-
-
-func ready_to_start() -> void:
-	$Card/Waiting.hide()
-	start.show()
 
 
 func _open(as_host: bool) -> void:
@@ -64,14 +47,14 @@ func _open(as_host: bool) -> void:
 	join.hide()
 	address.editable = false
 	port.editable = false
-	level.disabled = true
 	status.text = tr("Waiting for P2 on UDP port %d…") % number if as_host else "Connecting…"
 	busy = true
 	switch_mode.hide()
-	requested.emit(as_host, ip, number, level.selected)
+	requested.emit(as_host, ip, number)
 
 
-signal room_requested(hosting: bool, url: String, code: String, password: String, selected: int)
+signal room_requested(hosting: bool, url: String, code: String, password: String)
+var tools := HBoxContainer.new()
 var online := false
 var server := ""
 var rows := VBoxContainer.new()
@@ -83,6 +66,33 @@ var http := HTTPRequest.new()
 
 func setup_online(base: String) -> void:
 	server = base
+	tools.position = Vector2(416, 650)
+	add_child(tools)
+	for action in ["Copy code", "Paste code"]:
+		var button := Button.new()
+		button.text = action
+		button.custom_minimum_size = Vector2(222, 52)
+		tools.add_child(button)
+		if action == "Copy code":
+			button.pressed.connect(func():
+				DisplayServer.clipboard_set(address.text)
+				status.text = "Code copied"
+			)
+		else:
+			button.pressed.connect(func():
+				var code := DisplayServer.clipboard_get().strip_edges().to_upper()
+				if _valid_code(code):
+					address.text = code
+				else:
+					status.text = "Enter a five-character room code."
+			)
+	var timer := Timer.new()
+	add_child(timer)
+	timer.timeout.connect(func():
+		if online and not busy and http.get_http_client_status() == HTTPClient.STATUS_DISCONNECTED:
+			_refresh_rooms(true)
+	)
+	timer.start(10)
 	switch_mode.position = Vector2(1050, 24)
 	switch_mode.size = Vector2(200, 54)
 	switch_mode.theme_type_variation = &"Paper"
@@ -116,6 +126,7 @@ func setup_online(base: String) -> void:
 
 func set_online(value: bool) -> void:
 	online = value
+	tools.visible = online
 	http.cancel_request()
 	switch_mode.text = "LAN co-op" if online else "Online"
 	$Heading.text = "Online co-op" if online else "LAN co-op"
@@ -144,16 +155,24 @@ func _privacy(pin: String) -> void:
 		$Card/IP.text = "Private" if pin else "Public"
 
 
-func _refresh_rooms() -> void:
+func _refresh_rooms(background := false) -> void:
 	http.cancel_request()
-	for child in rows.get_children():
-		rows.remove_child(child)
-		child.queue_free()
+	if not background:
+		for child in rows.get_children():
+			rows.remove_child(child)
+			child.queue_free()
+		var loading := Label.new()
+		loading.text = "Loading rooms…"
+		loading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		rows.add_child(loading)
 	if NLTransportWebRTC.list_rooms(http, server + "/relay", "wecook", preload("res://network/network_session.gd").VERSION) != OK:
 		_rooms_received(-1, 0, [], PackedByteArray())
 
 
 func _rooms_received(_result, response, _headers, body: PackedByteArray) -> void:
+	for child in rows.get_children():
+		rows.remove_child(child)
+		child.queue_free()
 	var data = JSON.parse_string(body.get_string_from_utf8()) if response == 200 else null
 	if not data is Array or data.is_empty():
 		var label := Label.new()
@@ -162,13 +181,13 @@ func _rooms_received(_result, response, _headers, body: PackedByteArray) -> void
 		rows.add_child(label)
 		return
 	for entry in data:
-		if not entry is Dictionary or not entry.get("room") is String or not entry.get("level") in [0.0, 1.0]:
+		if not entry is Dictionary or not entry.get("room") is String or not entry.get("level") is float or entry.level != floor(entry.level) or entry.level < 0 or entry.level >= Catalog.NAMES.size():
 			continue
 		var item := Button.new()
 		item.theme_type_variation = &"Paper"
 		item.add_theme_font_size_override("font_size", 18)
 		item.custom_minimum_size.y = 56
-		item.text = "%s   %s   1/2" % [entry.room, level.get_item_text(int(entry.level)).substr(6)]
+		item.text = "%s   %s   1/2" % [entry.room, tr("World map")]
 		item.pressed.connect(_select_room.bind(entry.room))
 		rows.add_child(item)
 
@@ -179,9 +198,16 @@ func _select_room(code: String) -> void:
 	_open(false)
 
 
+func _valid_code(code: String) -> bool:
+	for letter in code:
+		if letter not in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789":
+			return false
+	return code.length() == 5
+
+
 func _open_online(as_host: bool) -> void:
 	address.text = address.text.strip_edges().to_upper()
-	if address.text.length() != 5:
+	if not _valid_code(address.text):
 		status.text = "Enter a five-character room code."
 		return
 	for ch in port.text:
@@ -191,14 +217,14 @@ func _open_online(as_host: bool) -> void:
 	busy = true
 	switch_mode.hide()
 	directory.hide()
+	tools.get_child(1).hide()
 	host.hide()
 	join.hide()
-	level.disabled = true
 	address.editable = false
 	port.editable = false
 	$Card/Waiting.show()
 	status.text = "Connecting…"
-	room_requested.emit(as_host, server.replace("https://", "wss://") + "/relay/v1/ws", address.text, port.text, level.selected)
+	room_requested.emit(as_host, server.replace("https://", "wss://") + "/relay/v1/ws", address.text, port.text)
 	port.clear()
 
 

@@ -13,6 +13,7 @@ const BLUE := Color("#a7c4ff")
 @export var station_label: String
 @export var reach_size := Vector2(1.65, 1.15)
 
+var _progress := 0.0
 var meter := MeshInstance3D.new()
 var pan: Node3D
 var knife: Node3D
@@ -58,7 +59,15 @@ func horizontal_offset(from: Vector3) -> Vector3:
 	return offset
 
 
-func render_slot(state: State, focus_mask: int) -> void:
+func _process(delta: float) -> void:
+	var value := move_toward(meter.scale.x, _progress, delta * 1.8)
+	meter.scale.x = value
+	meter.position.x = 0.54 * (value - 1)
+	if value == _progress:
+		set_process(false)
+
+
+func render_slot(state: State, focus_mask: int, smooth := false) -> void:
 	selection.visible = focus_mask != 0
 	title.visible = selection.visible
 	title.modulate = [Color("#e1e7f9"), MINT, BLUE, GOLD][focus_mask]
@@ -113,10 +122,14 @@ func render_slot(state: State, focus_mask: int) -> void:
 				progress = slot.timer / state.rules.wash_time
 				text = tr("WASHING  %d%%") % floori(slot.timer / state.rules.wash_time * 100)
 			color = GOLD if state.dirty_plates > 0 else BLUE
+	var interpolate := smooth and meter.visible and progress > 0 and absf(progress - _progress) < 0.25
+	_progress = progress
+	set_process(interpolate)
 	meter.visible = progress > 0
 	if meter.visible:
-		meter.scale.x = progress
-		meter.position.x = 0.54 * (progress - 1)
+		if not interpolate:
+			meter.scale.x = progress
+			meter.position.x = 0.54 * (progress - 1)
 		meter.material_override.albedo_color = color
 	status.visible = selection.visible or kind in [State.Kind.PREP, State.Kind.STOVE] or (
 			kind == State.Kind.SINK and state.dirty_plates > 0)

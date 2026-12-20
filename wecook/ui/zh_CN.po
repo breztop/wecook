@@ -786,3 +786,131 @@ msgstr "拿取码头双拼"
 msgid "Serve dockside duo"
 msgstr "送出码头双拼"
 
+msgid "Take"
+msgstr "拿取"
+
+msgid "Place"
+msgstr "放下"
+
+msgid "Chop"
+msgstr "切菜"
+
+msgid "Wash"
+msgstr "洗盘"
+
+msgid "Discard"
+msgstr "丢弃"
+
+msgid "Cook"
+msgstr "烹饪"
+
+msgid "Plate"
+msgstr "装盘"
+
+msgid "Serve"
+msgstr "出餐"
+
+msgid "Waiting for host"
+msgstr "等待房主响应"
+
+msgid "Leave this game?"
+msgstr "确认退出本局？"
+
+msgid "Duo · Keyboard"
+msgstr "双人需键盘"
+
+msgid "Copy code"
+msgstr "复制房间号"
+
+msgid "Paste code"
+msgstr "粘贴房间号"
+
+msgid "Code copied"
+msgstr "房间号已复制"
+
+msgid "Loading rooms…"
+msgstr "正在加载房间…"
+
+msgid "View: Near"
+msgstr "视野：近"
+
+msgid "View: Medium"
+msgstr "视野：中"
+
+msgid "View: Far"
+msgstr "视野：远"
+
+msgid "Stick: Low"
+msgstr "摇杆：慢"
+
+msgid "Stick: Medium"
+msgstr "摇杆：中"
+
+msgid "Stick: High"
+msgstr "摇杆：快"
+
+msgid "Vibration"
+msgstr "振动"
+
+msgid "Crystal Cove"
+msgstr "水晶湾"
+
+msgid "Tea Garden"
+msgstr "茶香庭院"
+
+msgid "Twin Beacons"
+msgstr "双灯塔"
+
+msgid "Lantern Alley"
+msgstr "花灯长街"
+
+msgid "Polar Relay"
+msgstr "极光驿站"
+
+msgid "Jade Harbor"
+msgstr "翡翠港"
+
+msgid "Meteor Run"
+msgstr "流星航线"
+
+msgid "Festival Finale"
+msgstr "海岛盛宴"
+
+msgid "Next kitchen"
+msgstr "下一关"
+
+msgid "Solo test"
+msgstr "单人测试"
+
+msgid "World map"
+msgstr "世界地图"
+
+msgid "Map"
+msgstr "全图"
+
+msgid "Reset van"
+msgstr "餐车复位"
+
+msgid "Enter kitchen"
+msgstr "进入厨房"
+
+msgid "Locked"
+msgstr "尚未解锁"
+
+msgid "Drive to a flag"
+msgstr "驾驶餐车靠近旗帜"
+
+msgid "Drive onto the switch"
+msgstr "开上机关，接通道路"
+
+msgid "Best   %d"
+msgstr "最高分   %d"
+
+msgid "Clear %02d"
+msgstr "先通过第 %02d 关"
+
+msgid "Need %d more stars"
+msgstr "还需要 %d 颗星"
+
+msgid "Team up to explore the world. The host drives and chooses the kitchen."
+msgstr "组队后一起探索世界。房主驾驶餐车，选择厨房。"

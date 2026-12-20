@@ -42,6 +42,8 @@ var _tail: Node3D
 
 
 func _ready() -> void:
+	# Preserve tangential movement when walking against a counter.
+	wall_min_slide_angle = 0.0
 	add_child(preload("res://kitchen/world/contact_shadow.gd").new(1.05, 0.82))
 	var number: Label3D = $Number
 	number.font = preload("res://ui/fonts/LilitaOne-Regular.ttf")
@@ -67,6 +69,10 @@ func _ready() -> void:
 func gesture(action: StringName) -> void:
 	_action = action
 	_beat = 1.0
+
+
+func cancel_reach() -> void:
+	_reach = 0.0
 
 
 func reach() -> void:
@@ -104,7 +110,7 @@ func _process(delta: float) -> void:
 	_head.rotation.z = wave * 0.074
 	_head.rotation.x = REST_PITCH + 0.105 * _stride + 0.18 * _carry
 	_tail.rotation.y = sin(_phase * 0.55) * 0.28
-	hand_view.position.y = 0.481 + bob + _carry * 0.047 + 0.056 * _reach
+	hand_view.position.y = 0.481 + 0.09 * sin(_carry * PI) + bob + _carry * 0.047 + 0.056 * _reach
 	hand_view.position.z = 0.505 + _reach * 0.135
 	hand_view.rotation.z = 0.046 * wave
 	for side in 2:
@@ -157,9 +163,9 @@ func drive(world_direction: Vector3, delta: float) -> void:
 		velocity.z = move.z * speed
 		dash_left = maxf(0.0, dash_left - delta)
 	else:
-		var rate := 40.0 if move.is_zero_approx() else ACCELERATION
+		var rate := 48.0 if move.is_zero_approx() else ACCELERATION
 		if velocity.dot(move) < 0:
-			rate *= 1.4
+			rate *= 1.65
 		velocity.x = move_toward(velocity.x, move.x * SPEED, rate * delta)
 		velocity.z = move_toward(velocity.z, move.z * SPEED, rate * delta)
 	velocity.y = 0.0 if is_on_floor() else velocity.y - GRAVITY * delta

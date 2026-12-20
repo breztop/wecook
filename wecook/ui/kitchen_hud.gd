@@ -1,5 +1,7 @@
 extends Control
 
+const Catalog := preload("res://levels/catalog.gd")
+
 const CARD := preload("res://ui/order_card.tscn")
 const LIMIT := preload("res://kitchen/rules/kitchen_level.gd").DISPLAY_ORDER_LIMIT
 
@@ -49,6 +51,7 @@ var _last := -1.0
 var _keys: Array[int] = []
 var _ghosts: Array[Panel] = []
 var pause_details := ""
+var _level := -1
 @onready var top := $Layout/Top
 @onready var orders := $Layout/Orders
 @onready var empty := $Layout/Orders/Empty
@@ -71,9 +74,49 @@ func _ready() -> void:
 	players.assign([bottom.get_node("PlayerStatus"), second])
 
 
+func mobile_layout(actor: int, online: bool) -> void:
+	# Leave the bottom corners clear for thumbs.
+	top.get_node("LevelBadge").hide()
+	bottom.get_node("ScoreBadge").position = Vector2(867, -619)
+	bottom.get_node("ScoreBadge").scale = Vector2(0.76, 0.76)
+	for part in ["TimeBadge", "Clock", "Time"]:
+		var node := bottom.get_node(part)
+		node.position = Vector2(1046, -619) + (node.position - Vector2(1055, 0)) * 0.76
+		node.scale = Vector2(0.76, 0.76)
+	top.get_node("Pause").position.x = 332
+	top.get_node("Pause").size.x = 58
+	top.get_node("Pause").add_theme_font_size_override("font_size", 17)
+	top.get_node("Link").size.x = 340
+	top.position.x = 878
+	var local := players[actor - 1]
+	local.get_node("HeldItem").add_theme_font_size_override("font_size", 19)
+	local.get_node("InteractionHint").add_theme_font_size_override("font_size", 17)
+	if online:
+		local.position.x = 247
+		var partner := players[2 - actor]
+		partner.position.x = 646
+		partner.modulate.a = 0.76
+		partner.get_node("InteractionHint").hide()
+		partner.get_node("HeldItem").position.y = 22
+		partner.get_node("HeldItem").add_theme_font_size_override("font_size", 18)
+	if OS.has_feature("android"):
+		get_viewport().size_changed.connect(_safe_layout)
+		_safe_layout()
+
+
+func _safe_layout() -> void:
+	var safe := get_screen_transform().affine_inverse() * Rect2(DisplayServer.get_display_safe_area())
+	safe = safe.intersection(Rect2(0, 0, 1280, 720))
+	if safe.has_area():
+		$Layout.scale = Vector2.ONE * minf(safe.size.x / 1280, safe.size.y / 720)
+		$Layout.position = safe.get_center() - $Layout.scale * Vector2(640, 360)
+
+
 func display(view: View, level := 0, connection := "") -> void:
-	top.get_node("LevelBadge/Level").text = "%02d" % (level + 1)
-	top.get_node("LevelBadge/Shift").text = ["Orbital Pier", "Blossom Market"][level]
+	if _level != level:
+		_level = level
+		top.get_node("LevelBadge/Level").text = "%02d" % (level + 1)
+		top.get_node("LevelBadge/Shift").text = Catalog.NAMES[level]
 	top.get_node("Link").text = connection
 	bottom.get_node("Time").text = view.clock
 	bottom.get_node("Time").modulate = Color("#ff786b") if view.clock_urgent else Color.WHITE
@@ -92,8 +135,8 @@ func display(view: View, level := 0, connection := "") -> void:
 	_shown = goal if view.finished else move_toward(_shown, goal, 530 * dt)
 	bottom.get_node("ScoreBadge/Score").text = str(roundi(_shown))
 	var time: Label = bottom.get_node("Time")
-	time.pivot_offset = time.size / 2
-	time.scale = Vector2.ONE * (1 + 0.065 * absf(sin(view.elapsed * PI))) if view.clock_urgent else Vector2.ONE
+	time.pivot_offset = time.size / 2 if top.get_node("LevelBadge").visible else Vector2.ZERO
+	time.scale = Vector2.ONE * (1.0 if top.get_node("LevelBadge").visible else 0.76) * (1 + 0.065 * absf(sin(view.elapsed * PI))) if view.clock_urgent else Vector2.ONE
 	bottom.get_node("ScoreBadge/Stars").text = view.stars
 	bottom.get_node("ScoreBadge").visible = not view.score.is_empty()
 	empty.get_node("Message").text = view.empty_orders
@@ -101,6 +144,8 @@ func display(view: View, level := 0, connection := "") -> void:
 	_animate_orders(view, dt, reset)
 	if not reset and (view.missed > _missed or view.served > _served):
 		var text := tr("Order expired")
+		if goal < _score:
+			text += "  −%d" % (_score - goal)
 		if view.served > _served:
 			text = tr("Order served!") if view.score.is_empty() else tr("+%d pts") % (goal - _score)
 			if view.streak > 1:
@@ -136,6 +181,7 @@ func _animate_orders(view: View, dt: float, reset: bool) -> void:
 		if _keys[i] not in keys:
 			var ghost := cards[i].duplicate() as Panel
 			orders.add_child(ghost)
+			ghost.modulate = Color(0.7, 0.7, 0.7) if view.missed > _missed else Color.WHITE
 			_ghosts.append(ghost)
 	for ghost in _ghosts.duplicate():
 		ghost.position.y -= 520 * dt

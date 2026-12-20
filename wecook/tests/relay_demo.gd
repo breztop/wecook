@@ -4,6 +4,7 @@ extends "res://tests/level_01_flow.gd"
 func _run() -> void:
 	game = load("res://game/game.tscn").instantiate()
 	game.record_path = "user://test_relay_demo.cfg"
+	game.campaign_path = ""
 	root.add_child(game)
 	await _frames(38)
 	game.page.get_node("Briefing/Play").pressed.emit()

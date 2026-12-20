@@ -5,10 +5,11 @@ func _run() -> void:
 	game = load("res://game/game.tscn").instantiate()
 	game.record_path = "user://first_%d.cfg" % Time.get_ticks_usec()
 	game.level_02_record_path = "user://second_%d.cfg" % Time.get_ticks_usec()
+	game.campaign_path = ""
 	root.add_child(game)
 	await _frames(3)
-	game.page.get_node("Briefing/Play").pressed.emit()
-	game.page.get_node("Level02").pressed.emit()
+	game._show_map(true)
+	game.page.park(1)
 	game.page.get_node("Briefing/Practice").pressed.emit()
 	kitchen = game.kitchen
 	_check(game.hud.top.get_node("LevelBadge/Level").text == "02", "HUD level")
@@ -30,6 +31,8 @@ func _run() -> void:
 			await _wash_relay()
 	_check(kitchen.state.phase == State.Phase.FINISHED and kitchen.state.stars() == 3, "second shift cleared")
 	_check(game.records.score(false) == 890 and not FileAccess.file_exists(game.record_path), "isolated score")
+	game.campaign.stars[0] = 1
+	game.campaign.last = 1
 	game._show_home()
 	game.page.get_node("Briefing/Play").pressed.emit()
 	game.page.get_node("Briefing/CoOp").pressed.emit()

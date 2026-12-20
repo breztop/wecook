@@ -14,6 +14,7 @@ func _run() -> void:
 	var game: Game = load("res://game/game.tscn").instantiate()
 	game.record_path = "user://session_test1.cfg"
 	game.level_02_record_path = "user://session_test2.cfg"
+	game.campaign_path = ""
 	root.add_child(game)
 	_check(game.page.title.text == "wecook", "home title")
 	game.page.get_node("Briefing/Multiplayer").pressed.emit()
@@ -51,11 +52,26 @@ func _run() -> void:
 	sync.reset()
 	kitchen.cooks[2].position = Vector3(-2.92, 0, -1.12)
 	state.hands[2] = State.Item.PEPPER
+	kitchen.flight.replica = true
+	kitchen.focused[2] = &""
+	var delayed := sync.snapshot(1, 1)
+	_check(sync.apply(delayed, 1, 0) == 1 and kitchen.focused[2] == &"prep", "guest preview follows predicted position")
 	var board := sync.stations.find(&"prep")
 	var press := sync.use_payload(1, 1, true, &"")
 	_check(sync.apply_use(2, press) == &"" and sync.holds.get(2) == &"prep", "host resolves missing predicted target")
 	_check(state.held_item(2) == State.Item.EMPTY, "guest placed pepper")
 	kitchen.advance_work(0.6, sync.holds)
+	kitchen.focused[1] = &"prep"
+	var working := sync.snapshot(1, 1)
+	kitchen.workers = 0
+	_check(sync.apply(working, 1, 0) == 1, "working snapshot")
+	var previous := kitchen.cooks[2].position
+	kitchen.cooks[2].position = Vector3(0, 0, -1.10)
+	kitchen.preview_guest_target()
+	_check(kitchen.focused[2] == &"prep", "host work lock overrides guest preview")
+	kitchen.cooks[2].position = previous
+	kitchen.flight.replica = false
+	_check(kitchen.cooks[2].work_time > 0 and kitchen.cooks[1].work_time < 0, "only the worker chops")
 	_check(sync.apply_use(2, sync.use_payload(1, 2, false, &"")) == &"" and not sync.holds.has(2), "explicit release")
 	kitchen.advance_work(0.8, sync.holds)
 	_check(state.slots[&"prep"].item == State.Item.PEPPER, "release interrupts work")

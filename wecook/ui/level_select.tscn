@@ -5,7 +5,16 @@
 [ext_resource type="Script" path="res://ui/route_map.gd" id="map"]
 [ext_resource type="Texture2D" path="res://ui/icons/back.svg" id="back"]
 
-[ext_resource type="Texture2D" path="res://ui/icons/pointer.svg" id="pointer"]
+
+[sub_resource type="Shader" id="edges"]
+code = "shader_type canvas_item;
+void fragment() {
+	vec2 d = (UV - 0.5) * 1.4142;
+	COLOR = vec4(0.10, 0.055, 0.025, 0.52 * pow(dot(d,d), 1.48));
+}"
+
+[sub_resource type="ShaderMaterial" id="warm_shade"]
+shader = SubResource("edges")
 
 [node name="LevelSelect" type="Control"]
 anchor_right = 1.0
@@ -16,6 +25,12 @@ script = ExtResource("page")
 
 [node name="Route" type="Node3D" parent="."]
 script = ExtResource("map")
+
+[node name="EdgeShade" type="ColorRect" parent="."]
+material = SubResource("warm_shade")
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 
 [node name="Back" type="Button" parent="."]
 offset_left = 24.0
@@ -28,124 +43,124 @@ theme_override_font_sizes/font_size = 22
 text = "Back"
 icon = ExtResource("back")
 
-[node name="Heading" type="Label" parent="."]
-offset_left = 340.0
-offset_top = 9.0
-offset_right = 940.0
-offset_bottom = 83.0
-mouse_filter = 2
-theme_type_variation = &"Display"
-theme_override_colors/font_color = Color(1.0, 0.9922, 0.949, 1.0)
-theme_override_font_sizes/font_size = 46
-text = "Choose a kitchen"
+[node name="Overview" type="Button" parent="."]
+offset_left = 165
+offset_top = 23
+offset_right = 317
+offset_bottom = 75
+focus_mode = 0
+text = "Map"
+theme_override_font_sizes/font_size = 24
+
+
+[node name="Reset" type="Button" parent="."]
+offset_left = 332
+offset_top = 23
+offset_right = 482
+offset_bottom = 75
+focus_mode = 0
+text = "Reset van"
+theme_override_font_sizes/font_size = 21
+
+
+[node name="Total" type="Label" parent="."]
+offset_left = 975
+offset_top = 20
+offset_right = 1255
+offset_bottom = 76
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_constants/outline_size = 14
-theme_override_colors/font_outline_color = Color(0.2235, 0.1412, 0.2196, 1.0)
-theme_override_constants/shadow_offset_y = 5
-theme_override_constants/shadow_outline_size = 14
-theme_override_colors/font_shadow_color = Color(0.2235, 0.1412, 0.2196, 1.0)
+theme_override_colors/font_color = Color(0.22,0.14,0.21,1)
+theme_override_font_sizes/font_size = 30
+theme_override_constants/outline_size = 10
+theme_override_colors/font_outline_color = Color(1,0.94,0.77,1)
 
-[node name="Level01" type="Button" parent="."]
-offset_left = 260.0
-offset_top = 87.0
-offset_right = 356.0
-offset_bottom = 155.0
-focus_mode = 0
-theme_type_variation = &"Paper"
-theme_override_font_sizes/font_size = 35
-text = "01"
-
-[node name="Level02" type="Button" parent="."]
-offset_left = 896.0
-offset_top = 87.0
-offset_right = 992.0
-offset_bottom = 155.0
-focus_mode = 0
-theme_type_variation = &"Paper"
-theme_override_font_sizes/font_size = 35
-text = "02"
-
-[node name="Pointer" type="TextureRect" parent="."]
-offset_left = 282.0
-offset_top = 164.0
-offset_right = 334.0
-offset_bottom = 200.0
-mouse_filter = 2
-texture = ExtResource("pointer")
-expand_mode = 1
-stretch_mode = 5
+[node name="Hint" type="Label" parent="."]
+offset_left = 325
+offset_top = 630
+offset_right = 945
+offset_bottom = 690
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.22,0.14,0.21,1)
+theme_override_font_sizes/font_size = 23
+theme_override_constants/outline_size = 9
+theme_override_colors/font_outline_color = Color(1,0.94,0.77,1)
 
 [node name="Briefing" type="Panel" parent="."]
-offset_left = 54.0
-offset_top = 555.0
-offset_right = 1226.0
-offset_bottom = 694.0
-mouse_filter = 2
+offset_left = 816
+offset_top = 102
+offset_right = 1244
+offset_bottom = 602
+theme_override_font_sizes/font_size = 24
 theme_type_variation = &"DialogPanel"
 
 [node name="Name" type="Label" parent="Briefing"]
-offset_left = 34.0
-offset_top = 11.0
-offset_right = 544.0
-offset_bottom = 57.0
-mouse_filter = 2
-theme_type_variation = &"Display"
-theme_override_colors/font_color = Color(0.2235, 0.1412, 0.2196, 1.0)
-theme_override_font_sizes/font_size = 35
-text = "Orbital Pier"
-horizontal_alignment = 0
+offset_left = 12
+offset_top = 12
+offset_right = 416
+offset_bottom = 60
+horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_colors/font_color = Color(0.22,0.14,0.21,1)
+theme_override_font_sizes/font_size = 28
+
+
+[node name="Preview" type="TextureRect" parent="Briefing"]
+offset_left = 22
+offset_top = 64
+offset_right = 406
+offset_bottom = 280
+theme_override_font_sizes/font_size = 20
+
 
 [node name="Details" type="Label" parent="Briefing"]
-offset_left = 35.0
-offset_top = 55.0
-offset_right = 545.0
-offset_bottom = 83.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.2235, 0.1412, 0.2196, 1.0)
-theme_override_font_sizes/font_size = 18
-text = ""
-horizontal_alignment = 0
+offset_left = 14
+offset_top = 288
+offset_right = 414
+offset_bottom = 336
+horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_colors/font_color = Color(0.22,0.14,0.21,1)
+theme_override_font_sizes/font_size = 23
+
 
 [node name="Record" type="Label" parent="Briefing"]
-offset_left = 35.0
-offset_top = 87.0
-offset_right = 600.0
-offset_bottom = 119.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.0, 0.4745, 0.4784, 1.0)
-theme_override_font_sizes/font_size = 16
-text = ""
-horizontal_alignment = 0
+offset_left = 10
+offset_top = 340
+offset_right = 418
+offset_bottom = 392
+horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_colors/font_color = Color(0.22,0.14,0.21,1)
+theme_override_font_sizes/font_size = 22
 
-[node name="Practice" type="Button" parent="Briefing"]
-offset_left = 602.0
-offset_top = 34.0
-offset_right = 765.0
-offset_bottom = 104.0
-focus_mode = 0
-theme_type_variation = &"Paper"
-theme_override_font_sizes/font_size = 25
-text = "Practice"
 
 [node name="CoOp" type="Button" parent="Briefing"]
-offset_left = 777.0
-offset_top = 34.0
-offset_right = 943.0
-offset_bottom = 104.0
+offset_left = 30
+offset_top = 405
+offset_right = 398
+offset_bottom = 475
 focus_mode = 0
-theme_type_variation = &"Paper"
-theme_override_font_sizes/font_size = 25
-text = "Local duo"
+text = "Enter kitchen"
+theme_override_font_sizes/font_size = 28
+
 
 [node name="Solo" type="Button" parent="Briefing"]
-offset_left = 955.0
-offset_top = 28.0
-offset_right = 1143.0
-offset_bottom = 110.0
+offset_left = 20
+offset_top = 405
+offset_right = 206
+offset_bottom = 475
 focus_mode = 0
-theme_override_font_sizes/font_size = 30
 text = "Play solo"
+theme_override_font_sizes/font_size = 22
+
+
+[node name="Practice" type="Button" parent="Briefing"]
+offset_left = 218
+offset_top = 405
+offset_right = 408
+offset_bottom = 475
+focus_mode = 0
+text = "Practice"
+theme_override_font_sizes/font_size = 22
