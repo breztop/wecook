@@ -13,22 +13,13 @@ func _init() -> void:
 	scores.resize(10)
 
 
-func restore(game, file: String) -> void:
+func restore(file: String) -> void:
 	path = file
 	var cfg := ConfigFile.new()
 	if cfg.load(path) == OK and cfg.get_value("map", "version", 0) == 1:
 		if apply(cfg.get_value("map", "data", PackedInt32Array())):
 			return
-		push_warning("Invalid campaign data, recovering from records")
-	# Only migrate legacy records once. Guest results must not advance this world.
-	for i in 10:
-		var record = game.record_for(i)
-		stars[i] = maxi(record.stars(true), record.stars(true, true))
-		scores[i] = maxi(record.score(true), record.score(true, true))
-		if stars[i]:
-			gates |= (1 << (i / 2)) - 1
-			last = i
-	save()
+		push_warning("Invalid campaign data")
 
 
 func data() -> PackedInt32Array:

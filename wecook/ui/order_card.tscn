@@ -1,9 +1,9 @@
 [gd_scene format=3]
 
-[ext_resource type="Theme" path="res://ui/moon_dock_theme.tres" id="theme"]
+[ext_resource type="Theme" path="res://assets/ui/moon_dock_theme.tres" id="theme"]
 [ext_resource type="Script" path="res://ui/order_card.gd" id="page"]
-[ext_resource type="Texture2D" path="res://ui/icons/plate.svg" id="plate"]
-[ext_resource type="Texture2D" path="res://ui/icons/beacon.svg" id="beacon"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/plate.svg" id="plate"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/beacon.svg" id="beacon"]
 
 [node name="OrderCard" type="Panel"]
 offset_right = 202.0

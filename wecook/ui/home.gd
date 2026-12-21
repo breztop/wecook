@@ -10,8 +10,8 @@ func _ready() -> void:
 	$Briefing/Play.pressed.connect(play_requested.emit)
 	$Briefing/Multiplayer.pressed.connect(multiplayer_requested.emit)
 	var bob := create_tween().set_loops().set_trans(Tween.TRANS_SINE)
-	bob.tween_property($Logo, "position:y", 78.0, 1.5)
-	bob.tween_property($Logo, "position:y", 88.0, 1.5)
+	bob.tween_property($Logo, "position:y", -10.0, 1.5).as_relative()
+	bob.tween_property($Logo, "position:y", 10.0, 1.5).as_relative()
 	for button in $Briefing.get_children():
 		button.pivot_offset = button.size / 2
 		button.mouse_entered.connect(_scale_button.bind(button, 1.055))

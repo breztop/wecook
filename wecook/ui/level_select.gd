@@ -53,9 +53,14 @@ func _ready() -> void:
 	park(progress.last)
 
 
+func _update_briefing() -> void:
+	$Briefing.visible = selected >= 0 and not route.overview
+	$Briefing/Preview.show_level(selected if $Briefing.visible else -1)
+
+
 func _toggle() -> void:
 	route.overview = not route.overview
-	$Briefing.visible = selected >= 0 and not route.overview
+	_update_briefing()
 	$Overview.text = "Back" if route.overview else "Map"
 
 
@@ -74,11 +79,10 @@ func park(i: int) -> void:
 func select_level(i: int) -> void:
 	selected = i
 	route.focus = i
-	$Briefing.visible = i >= 0 and not route.overview
+	_update_briefing()
 	if i < 0:
 		return
 	$Briefing/Name.text = "%02d   %s" % [i + 1, tr(Catalog.NAMES[i])]
-	$Briefing/Preview.texture = load("res://ui/previews/%02d.webp" % (i + 1))
 	var rules = Catalog.rules(i)
 	valid = rules != null and rules.validation_error().is_empty()
 	if valid:
@@ -139,11 +143,12 @@ func open_gate(g: int) -> void:
 
 func _physics_process(delta: float) -> void:
 	$Total.text = "%s   ★ %02d / 30" % [status, progress.total()]
-	$Hint.text = tr("Waiting for host") if guest else tr("Drive to a flag")
-	if route.overview:
-		$Hint.text = tr("World map")
-	elif selected >= 0 and not guest:
-		$Hint.text = tr("Duo · Keyboard") if mobile and not testing and status.is_empty() else ""
+	if guest:
+		$Hint.text = "Waiting for host"
+	elif route.overview or selected >= 0:
+		$Hint.text = "Duo · Keyboard" if mobile and not testing and status.is_empty() and not route.overview else ""
+	else:
+		$Hint.text = "Drive to a flag"
 	if guest or route.overview or route.reveal >= 0:
 		return
 	route.drive(controls.movement(1, false), delta, progress.gates)

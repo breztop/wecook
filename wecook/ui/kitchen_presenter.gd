@@ -41,7 +41,7 @@ func hud_view(state: State, focused: Dictionary[int, StringName], paused: bool, 
 		ticket.timed = not state.practice
 		ticket.title = order.recipe.title
 		ticket.components = order.recipe.components
-		ticket.ingredients = order.recipe.ingredients.replace(" on one plate", "")
+		ticket.ingredients = tr(order.recipe.ingredients).replace(" on one plate", "")
 		if ticket.timed:
 			var time_left := order.expires_at - state.elapsed
 			ticket.remaining = tr("%ds") % ceili(time_left)
@@ -52,12 +52,12 @@ func hud_view(state: State, focused: Dictionary[int, StringName], paused: bool, 
 
 	view.inventory = tr("%d clean plates    /    %d to wash") % [state.clean_plates, state.dirty_plates]
 	view.service_log = tr("%d served   %d expired   %d streak") % [state.served, state.missed, state.streak]
-	view.goals = "Serve once and wash a plate" if state.practice else (
+	view.goals = ("Serve one plate" if state.rules.auto_plates else "Serve once and wash a plate") if state.practice else (
 		tr("GOAL   %d/%d served  ·  %d pts") % [
 			mini(state.served, state.rules.minimum_deliveries), state.rules.minimum_deliveries, state.rules.star_scores.x,
 		])
 	var actor := maxi(1, local_player)
-	view.coach = SHIFT_GUIDE if paused else _coach.guidance(state, actor)
+	view.coach = SHIFT_GUIDE if paused and state.rules.recipes[0].components < State.Recipe.FISH else _coach.guidance(state, actor)
 	for id in range(1, 3 if co_op else 2):
 		view.held.append(tr(State.ITEM_NAMES[state.held_item(id)]).to_upper())
 		var hint := _actor_hint(state, focused, id)

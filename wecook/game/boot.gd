@@ -8,7 +8,8 @@ var intro_ready := false
 
 
 func _ready() -> void:
-	splash.get_node("Screen/Tagline").add_theme_font_override("font", preload("res://ui/fonts/Chinese.otf"))
+	preload("res://game/save_policy.gd").start()
+	splash.get_node("Screen/Tagline").add_theme_font_override("font", preload("res://assets/ui/fonts/Chinese.otf"))
 	splash.presentation_complete.connect(_intro_ready)
 	var scene: PackedScene
 	# Headless runs have no splash frames to present while loading.

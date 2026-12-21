@@ -2,8 +2,9 @@ config_version=5
 
 [application]
 config/name="wecook"
-config/version="0.1.6"
-config/icon="res://ui/icons/toque.svg"
+config/version="0.1.7"
+config/save_mode="test"
+config/icon="res://assets/ui/icons/toque.svg"
 run/main_scene="res://game/boot.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 boot_splash/show_image=false
@@ -18,13 +19,13 @@ window/size/viewport_height=720
 window/size/window_width_override=1280
 window/size/window_height_override=720
 window/stretch/mode="canvas_items"
-window/stretch/aspect="keep"
+window/stretch/aspect="expand"
 
 [editor_plugins]
 enabled=PackedStringArray("res://addons/netlink/plugin.cfg")
 
 [internationalization]
-locale/translations=PackedStringArray("res://ui/zh_CN.po")
+locale/translations=PackedStringArray("res://assets/ui/zh_CN.po")
 locale/fallback="en"
 
 [rendering]

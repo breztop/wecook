@@ -8,6 +8,7 @@ func _run() -> void:
 	var game = load("res://game/game.tscn").instantiate()
 	game.campaign_path = ""
 	root.add_child(game)
+	root.content_scale_aspect=Window.CONTENT_SCALE_ASPECT_KEEP
 	assert(tr("Play") == "开始游戏")
 	assert(game.page.get_node("Briefing/Play").get_theme_font("font").has_char("开".unicode_at(0)))
 	for action in ["About", "Settings"]:
@@ -20,6 +21,13 @@ func _run() -> void:
 			game.page.box.get_node("Language").item_selected.emit(0)
 			assert(tr("Use") == "交互")
 			var tuning = game.page.tuning
+			var full_screen = tuning.get_child(1).get_child(2)
+			full_screen.button_pressed = false
+			game._apply_options(game.page)
+			assert(root.content_scale_aspect == Window.CONTENT_SCALE_ASPECT_KEEP)
+			full_screen.button_pressed = true
+			game._apply_options(game.page)
+			assert(root.content_scale_aspect == Window.CONTENT_SCALE_ASPECT_EXPAND)
 			tuning.get_child(0).get_child(0).item_selected.emit(2)
 			assert(game.page.zoom == 2 and game.page.sensitivity == 1)
 			tuning.get_child(0).get_child(1).item_selected.emit(0)
@@ -31,6 +39,7 @@ func _run() -> void:
 			await process_frame
 			print("Settings size ", game.page.box.size)
 		game.page.back.emit()
+	root.content_scale_aspect=Window.CONTENT_SCALE_ASPECT_KEEP
 	game._show_map()
 	var map = game.page
 	var start: Vector3 = map.route.target
@@ -54,7 +63,10 @@ func _run() -> void:
 	await process_frame
 	assert(game.touch.stick.joystick_mode == VirtualJoystick.JOYSTICK_FOLLOWING)
 	var camera: Camera3D = game.kitchen.camera
-	assert(game.kitchen.follow_actor == 1 and camera.size < 7)
+	assert(game.kitchen.follow_actor == 0)
+	var overview := camera.fov
+	game.kitchen.set_view(1)
+	assert(camera.fov<overview)
 	var initial := camera.position
 	var stick := InputEventScreenTouch.new()
 	stick.index = 0
@@ -83,7 +95,7 @@ func _run() -> void:
 	assert(not Input.is_action_pressed("move_forward") and not Input.is_action_pressed("use_station"))
 	game._resume()
 	game._restart()
-	assert(camera.position.is_equal_approx(initial))
+	assert(camera.fov==overview)
 	for corner in [Vector3(-6.6, 0, -3.6), Vector3(6.6, 0, 3.6)]:
 		game.kitchen.cooks[1].position = corner
 		game.kitchen.set_view(1)
@@ -92,7 +104,7 @@ func _run() -> void:
 		assert(Rect2(405, 140, 535, 470).has_point(screen))
 	game._restart()
 	var state = game.kitchen.state
-	state.hands[1] = game.Kitchen.State.Item.PEPPER
+	state.hands[1] = game.Kitchen.State.Item.FISH
 	var aim := InputEventScreenTouch.new()
 	aim.pressed = true
 	aim.index = 2
@@ -106,7 +118,7 @@ func _run() -> void:
 	await physics_frame
 	await physics_frame
 	assert(not Input.is_action_pressed("throw_food"))
-	assert(state.held_item(1) == game.Kitchen.State.Item.PEPPER)
+	assert(state.held_item(1) == game.Kitchen.State.Item.FISH)
 	game._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
 	assert(game.kitchen.shift_paused)
 	game._resume()
@@ -120,6 +132,6 @@ func _run() -> void:
 		assert(game.kitchen.state.held_item(1) == 0 and not game.kitchen.shift_paused)
 		assert(game.touch.fingers.is_empty())
 	game._start_shift(true)
-	assert(game.kitchen.follow_actor == 0 and is_equal_approx(camera.size, 9.55))
+	assert(game.kitchen.follow_actor == 0 and is_equal_approx(camera.fov, overview))
 	print("Mobile flow OK")
 	quit()

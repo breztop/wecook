@@ -6,6 +6,27 @@ const State := preload("res://kitchen/rules/kitchen_state.gd")
 func guidance(state: State, actor_id: int) -> String:
 	if state.served > 0 and state.practice:
 		return "7/7  Hold Use at the sink with empty hands to wash the plate."
+	var mask := state.rules.recipes[0].components
+	if mask >= State.Recipe.FISH:
+		if state.matching_order(state.held_item(actor_id))>=0:
+			return "Your dish matches a ticket. Take it to the courier hatch."
+		if not state.clean_plates and state.dirty_plates:
+			return "Plate rack empty? Hold Use at the wash sink with empty hands."
+		if state.orders:
+			mask = state.orders[0].recipe.components
+		if mask & State.Recipe.WRAP:
+			return "Boil rice, fry chopped filling and add a tortilla."
+		if mask & State.Recipe.PASTA:
+			return "Boil pasta. Chop and fry the toppings, then plate together."
+		if mask & State.Recipe.LETTUCE:
+			return "Chop each vegetable on the ticket and plate together."
+		if mask & (State.Recipe.FRIES | State.Recipe.NUGGETS):
+			return "Chop chicken or potato, then toss it into the fryer."
+		if state.rules.recipes[0].components == State.Recipe.FISH:
+			return "Slice fish or shrimp, plate and serve."
+		if state.orders and state.orders[0].recipe.components == State.Recipe.SHRIMP:
+			return "Slice shrimp, plate and serve."
+		return "Boil rice, slice the filling and add nori to the plate."
 	if not state.practice:
 		return _shift_tip(state, actor_id)
 

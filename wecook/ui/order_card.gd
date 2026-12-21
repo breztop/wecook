@@ -1,9 +1,27 @@
 extends Panel
 
+const Recipe := preload("res://kitchen/rules/kitchen_recipe.gd")
 const ICONS := {
-	1: preload("res://ui/icons/pepper.svg"),
-	2: preload("res://ui/icons/mooncap.svg"),
-	3: preload("res://ui/icons/duo.svg"),
+	Recipe.TOMATO_PASTA: preload("res://assets/ui/icons/tomato_pasta.svg"),
+	Recipe.SALAD: preload("res://assets/ui/icons/salad.svg"),
+	Recipe.TOMATO_SALAD: preload("res://assets/ui/icons/tomato_salad.svg"),
+	Recipe.GARDEN_SALAD: preload("res://assets/ui/icons/garden_salad.svg"),
+	Recipe.FRIES: preload("res://assets/ui/icons/fries.svg"),
+	Recipe.NUGGETS: preload("res://assets/ui/icons/nuggets.svg"),
+	Recipe.COMBO: preload("res://assets/ui/icons/combo.svg"),
+	Recipe.BEEF_PASTA: preload("res://assets/ui/icons/beef_pasta.svg"),
+	Recipe.SEAFOOD_PASTA: preload("res://assets/ui/icons/seafood_pasta.svg"),
+	Recipe.MUSHROOM_PASTA: preload("res://assets/ui/icons/mushroom_pasta.svg"),
+	Recipe.BEEF_WRAP: preload("res://assets/ui/icons/beef_wrap.svg"),
+	Recipe.MUSHROOM_WRAP: preload("res://assets/ui/icons/mushroom_wrap.svg"),
+
+	Recipe.CUCUMBER_ROLL: preload("res://assets/ui/icons/cucumber_sushi.svg"),
+	Recipe.FISH_ROLL: preload("res://assets/ui/icons/fish_sushi.svg"),
+	Recipe.SHRIMP: preload("res://assets/ui/icons/shrimp_sashimi.svg"),
+	Recipe.FISH: preload("res://assets/ui/icons/fish_sashimi.svg"),
+	Recipe.PEPPER: preload("res://assets/ui/icons/pepper.svg"),
+	Recipe.MUSHROOM: preload("res://assets/ui/icons/mooncap.svg"),
+	Recipe.PEPPER | Recipe.MUSHROOM: preload("res://assets/ui/icons/duo.svg"),
 }
 
 

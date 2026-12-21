@@ -32,8 +32,8 @@ func update_actions(world, actor: int) -> void:
 	elif id != &"":
 		match state.slots[id].kind:
 			State.Kind.PREP:
-				next = "Chop" if held == State.Item.EMPTY and state.slots[id].item in State.RAW else ("Take" if held == State.Item.EMPTY else "Place")
-			State.Kind.STOVE:
+				next = "Chop" if held == State.Item.EMPTY and state.slots[id].item in State.CHOPPABLE else ("Take" if held == State.Item.EMPTY else "Place")
+			State.Kind.STOVE, State.Kind.RANGE, State.Kind.PAN, State.Kind.FRYER:
 				next = "Plate" if held in State.PLATE_ITEMS else ("Take" if held == State.Item.EMPTY else "Cook")
 			State.Kind.SINK: next = "Wash"
 			State.Kind.HATCH: next = "Serve"
@@ -47,11 +47,11 @@ func update_actions(world, actor: int) -> void:
 	var soonest := 3.0
 	for key in state.slots:
 		var slot := state.slots[key]
-		if slot.kind != State.Kind.STOVE or slot.item not in State.DISHES:
+		if slot.kind not in [State.Kind.STOVE, State.Kind.RANGE, State.Kind.PAN, State.Kind.FRYER] or (slot.item not in State.DISHES and slot.item not in State.FULL_POTS and slot.item not in State.HOT):
 			continue
-		var left := state.rules.cook_time + state.rules.burn_grace - slot.timer
+		var left := state.heat_time(slot) + state.rules.burn_grace - slot.timer
 		var screen: Vector2 = world.camera.unproject_position(world.stations[key].item_view.global_position)
-		if left <= soonest and not Rect2(12, 106, 1256, 520).has_point(screen):
+		if left <= soonest and not Rect2(Vector2(12,106),size-Vector2(24,200)).has_point(screen):
 			soonest = left
 			alert = screen
 	if next != verb or active != available or remaining != cooldown or throwable != can_throw or danger != alert:
@@ -80,6 +80,21 @@ func _ready() -> void:
 	_reset_controls()
 
 
+func enable_zoom(world: Node) -> void:
+	var button := Button.new()
+	button.name = "Zoom"
+	button.text = tr("View")
+	button.focus_mode = Control.FOCUS_NONE
+	button.size = Vector2(112,54)
+	add_child(button)
+	button.pressed.connect(world.change_zoom.bind(1))
+	var place := func():
+		var safe := preload("res://ui/screen_layout.gd").safe_rect(self)
+		button.position = Vector2(safe.end.x-141,safe.position.y+134)
+	resized.connect(place)
+	place.call()
+
+
 func _circle(color: Color, radius: int) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = color
@@ -97,17 +112,11 @@ func _reset_controls() -> void:
 		stick = null
 	if not is_visible_in_tree():
 		return
-	var center := CENTER
-	if OS.has_feature("android"):
-		var safe := DisplayServer.get_display_safe_area()
-		var transform := get_screen_transform().affine_inverse()
-		var left := (transform * Vector2(safe.position)).x
-		var right := (transform * Vector2(safe.end)).x
-		var bottom := (transform * Vector2(safe.end)).y
-		center.x = maxf(CENTER.x, left + 112)
-		center.y = minf(CENTER.y, bottom - 112)
-		for action in KEYS:
-			buttons[action] = KEYS[action] - Vector2(maxf(0, 1234 - right), maxf(0, 642 - bottom))
+	var safe := preload("res://ui/screen_layout.gd").safe_rect(self)
+	var center := Vector2(safe.position.x+CENTER.x,safe.end.y-210)
+	for action in KEYS:
+		buttons[action] = KEYS[action]+safe.end-Vector2(1280,720)
+	queue_redraw()
 	stick = VirtualJoystick.new()
 	stick.name = "Movement"
 	stick.action_left = &"move_left"
@@ -160,9 +169,9 @@ func _draw() -> void:
 			draw_circle(c, 5, INK)
 		draw_string(get_theme_default_font(), pos + Vector2(-54, 22), names[action], HORIZONTAL_ALIGNMENT_CENTER, 108, 21, Color("382337"))
 	if danger != Vector2.ZERO:
-		var c := danger.clamp(Vector2(74, 145), Vector2(1206, 592))
+		var c := danger.clamp(Vector2(74, 145), size-Vector2(74,128))
 		if c.y > 350:
-			c.x = clampf(c.x, 420, 940)
+			c.x = clampf(c.x, 420, size.x-340)
 		var dir := (danger - c).normalized()
 		draw_circle(c, 22, Color("#cf3722"))
 		draw_colored_polygon([c + dir * 36, c + dir.orthogonal() * 12, c - dir.orthogonal() * 12], Color("#cf3722"))

@@ -24,7 +24,13 @@ func _run() -> void:
 	game.campaign_path = prefix + "world.cfg"
 	root.add_child(game)
 	var progress = game.campaign
+	for frame in 14:
+		await process_frame
+	var cached = game._prepared_map
+	check(cached != null and cached.get_node("Route").van != null, "map built while home is active")
+	check(root.get_camera_3d() == game.page.get_node("Stage/Camera"), "preload preserves home camera")
 	game._show_map()
+	check(game.page == cached, "reuse prepared map")
 	var map = game.page
 	var route = map.route
 	var grid = route.vehicle.terrain
@@ -119,15 +125,46 @@ func _run() -> void:
 		for step in 101:
 			var p: Vector3 = Layout.CENTERS[g].lerp(Layout.CENTERS[g + 1], step / 100.0)
 			check(route.vehicle.clear_at(p, progress.gates), "passable bridge %d at %s" % [g, p])
+	progress.path = game.campaign_path
+	progress.save()
 	var restored := Progress.new()
-	restored.restore(game, game.campaign_path)
+	restored.restore(game.campaign_path)
 	check(restored.gates == 15 and restored.total() == 24, "saved gates")
 	progress.stars[8] = 1
 	check(progress.available(9), "finale")
+	var preview = map.get_node("Briefing/Preview")
+	map.park(1)
+	map.park(4)
+	map._toggle()
+	check(preview.texture == null and preview.kitchen == null, "overview releases preview")
+	map._toggle()
 	for i in 10:
 		map.park(i)
-		check(map.get_node("Briefing/Preview").texture != null, "preview")
+		var deadline := Time.get_ticks_msec() + 5000
+		while preview.kitchen == null and Time.get_ticks_msec() < deadline:
+			await process_frame
+		check(preview.texture is ViewportTexture, "live preview %d" % i)
+		if preview.kitchen == null:
+			quit(1)
+			return
+		check(preview.kitchen.scene_file_path == map.Catalog.folder(i) + "kitchen.tscn", "current kitchen")
+		check(preview.viewport.find_world_3d() != root.find_world_3d(), "isolated preview world")
+		check(preview.viewport.get_camera_3d() == preview.kitchen.camera and root.get_camera_3d() == route.camera, "separate cameras")
+		check(not preview.kitchen.can_process() and game.kitchen == null, "no active gameplay")
+		if i == 4:
+			var cook = preview.kitchen.cooks[1]
+			var start: Vector3 = cook.global_position
+			preview.kitchen.motion.seek(3.25)
+			check(cook.global_position.distance_to(start) > 0.5, "preview chef rides moving kitchen")
+		if preview.kitchen.motion:
+			await create_timer(0.15).timeout
+			check(preview.kitchen.motion.clock > 0 and preview.kitchen.state.elapsed == 0, "scenery only")
 		check(map.valid and route.vehicle.clear_at(Layout.stop(i), 15), "parking")
+	map._toggle()
+	check(preview.kitchen == null and preview.texture == null, "hide active preview")
+	map._toggle()
+	map.select_level(-1)
+	check(not preview.is_processing(), "no rendering away from flag")
 	map.park(9)
 	map._enter()
 	check(game.kitchen.co_op and game._level_index == 9, "duo campaign entry")

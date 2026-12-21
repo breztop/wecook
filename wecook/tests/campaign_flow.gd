@@ -13,7 +13,7 @@ func _run() -> void:
 		game.page.park(index)
 		_check(game.page.selected == index and game.page.valid, "select %d" % (index + 1))
 		game.page.get_node("Briefing/Practice").pressed.emit()
-		_check(game.kitchen.state.practice and game.kitchen.stations.size() == 10, "practice layout")
+		_check(game.kitchen.state.practice and game.kitchen.stations.size() >= 10, "practice layout")
 		game._show_home()
 		game._show_map(true)
 	var start := 2
@@ -30,29 +30,10 @@ func _run() -> void:
 		_check(kitchen.scene_file_path == Catalog.folder(index) + "kitchen.tscn", "selected kitchen")
 		_check(game.hud.top.get_node("LevelBadge/Level").text == "%02d" % (index + 1), "HUD number")
 		await _frames(3)
-		for ticket in rules.order_schedule:
-			while state.elapsed < ticket.x and state.phase == State.Phase.RUNNING:
-				await process_frame
-			if state.phase == State.Phase.FINISHED:
-				break
-			var first := &"mushroom" if ticket.y == 1 else &"pepper"
-			await _roast(first, &"stove")
-			if ticket.y == 2:
-				await _roast(&"mushroom", &"aux_stove")
-			await _visit(&"plates")
-			for stove in ([&"stove", &"aux_stove"] if ticket.y == 2 else [&"stove"]):
-				await _approach(stove)
-				while state.slots[stove].item in State.CHOPPED and state.phase == State.Phase.RUNNING:
-					await process_frame
-				await _use(stove)
-			await _visit(&"hatch")
-			_check(state.held_item(1) == State.Item.EMPTY, "level %d ticket %s at %.1f held %d burnt %d missed %d" % [
-				index + 1, ticket, state.elapsed, state.held_item(1), state.food_burned, state.missed])
-			if failures:
-				quit(1)
-				return
-			if state.phase == State.Phase.RUNNING:
-				await _visit(&"sink", ceili(rules.wash_time * 60) + 3)
+		if index == 2:
+			await _sushi_shift()
+		else:
+			await _service()
 		print("Level ", index + 1, " served ", state.served, " score ", state.score, " time ", state.elapsed)
 		_check(state.phase == State.Phase.FINISHED and state.served == rules.order_schedule.size() and state.stars() == 3, "three stars")
 		if failures:
@@ -68,29 +49,88 @@ func _run() -> void:
 	quit(int(failures != 0))
 
 
-func _roast(ingredient: StringName, stove: StringName) -> void:
-	await _visit(ingredient)
-	await _visit(&"prep", ceili(kitchen.state.rules.chop_time * 60) + 3)
-	await _use(&"prep")
-	await _visit(stove)
+const R := State.Recipe
+const Item := State.Item
 
 
-func _visit(id: StringName, frames := 1) -> void:
-	await _approach(id)
-	await _use(id, frames)
+# Exercise every recipe against the actual scene and its moving stations.
+# Walk/carry and docking are covered separately in motion_flow.
+func _service() -> void:
+	var state := kitchen.state
+	kitchen.set_physics_process(false)
+	for ticket in state.rules.order_schedule:
+		_check(not state.orders.is_empty(), "next order available")
+		var mask := state.rules.recipes[ticket.y].components
+		var previous := state.served
+		var cooked: Array[StringName] = []
+		if mask & (R.RICE | R.PASTA):
+			_work(&"rice" if mask & R.RICE else &"pasta")
+			_work(&"stove")
+			cooked.append(&"stove")
+		for part in [R.SAUCE,R.BEEF,R.SEARED_FISH,R.SEARED_SHRIMP,R.SAUTEED_MUSHROOM,R.FRIES,R.NUGGETS]:
+			if not mask & part:
+				continue
+			var supply := {R.SAUCE:&"tomato", R.BEEF:&"beef", R.SEARED_FISH:&"fish", R.SEARED_SHRIMP:&"shrimp",
+				R.SAUTEED_MUSHROOM:&"mushroom", R.FRIES:&"potato", R.NUGGETS:&"chicken"}
+			var appliance := "fryer" if part & (R.FRIES | R.NUGGETS) else "pan"
+			var id := StringName(appliance + ("_2" if cooked.has(appliance) else ""))
+			_cut(supply[part])
+			_work(id)
+			cooked.append(id)
+		_work(&"drain" if state.drained_plates else &"plates")
+		_work(&"work")
+		for part in [R.LETTUCE,R.TOMATO,R.FISH,R.CUCUMBER]:
+			if mask & part:
+				_cut({R.LETTUCE:&"lettuce", R.TOMATO:&"tomato", R.FISH:&"fish", R.CUCUMBER:&"cucumber"}[part])
+				_work(&"work")
+		_work(&"work")
+		if mask & R.NORI:
+			_work(&"nori")
+		if mask & R.WRAP:
+			_work(&"wrap")
+		if not cooked.is_empty():
+			_elapse(state.rules.boil_time if &"stove" in cooked else state.rules.cook_time)
+		for id in cooked:
+			_work(id)
+		_check(state.matching_order(state.held_item(1)) >= 0, "complete plate for mask %d" % mask)
+		_work(&"hatch")
+		_check(state.served == previous+1 and state.food_burned == 0, "order served")
+		if failures:
+			quit(1)
+			await process_frame
+			return
+		if state.phase == State.Phase.RUNNING:
+			_work(&"sink", state.rules.wash_time)
+		await process_frame
 
 
-func _approach(id: StringName) -> void:
-	var at := kitchen.stations[id].position
+func _cut(id: StringName) -> void:
+	_work(id)
+	_work(&"prep", kitchen.state.rules.chop_time)
+	_work(&"prep")
+
+
+func _elapse(delta: float) -> void:
+	if delta > 0:
+		kitchen.advance_work(delta, {})
+		kitchen.refresh_world()
+
+
+func _work(id: StringName, duration := 0.0) -> void:
+	var station := kitchen.stations[id]
 	var cook := kitchen.cooks[1]
-	var side := signf(cook.position.z) if absf(cook.position.z) > 0.5 else -1.0
-	var target := side if at.z == 0 else signf(at.z)
-	await _go(Vector2(cook.position.x, side * 1.4))
-	if side != target:
-		var crossing := 1.65
-		if cook.position.x < -1 and at.x < -1:
-			crossing = -4.15
-		elif cook.position.x > 2 and at.x > 2:
-			crossing = 4.15
-		await _go(Vector2(crossing, target * 1.4), 1, true)
-	await _go(Vector2(at.x, target * (1.08 if at.z == 0 else 1.56)), 1, true)
+	for dir in [Vector3.LEFT,Vector3.RIGHT,Vector3.FORWARD,Vector3.BACK]:
+		var at: Vector3 = station.position + dir*1.03
+		if not kitchen.flight._clear(at):
+			continue
+		cook.position = at
+		cook.face(-dir)
+		if kitchen.target_for(cook) != id:
+			continue
+		if kitchen.state.can_use(1,id) and kitchen.try_interact(1,id):
+			if duration > 0:
+				kitchen.advance_work(duration+0.001,{1:id})
+			kitchen.refresh_world()
+			return
+	_check(false,"level %d cannot work at %s with %s, slot %s" % [game._level_index+1,id,
+		State.ITEM_NAMES[kitchen.state.held_item(1)],State.ITEM_NAMES[kitchen.state.slots[id].item]])

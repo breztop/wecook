@@ -1,9 +1,9 @@
 [gd_scene format=3]
 
-[ext_resource type="Theme" path="res://ui/moon_dock_theme.tres" id="theme"]
+[ext_resource type="Theme" path="res://assets/ui/moon_dock_theme.tres" id="theme"]
 [ext_resource type="Script" path="res://ui/kitchen_hud.gd" id="page"]
-[ext_resource type="Texture2D" path="res://ui/icons/star.svg" id="star"]
-[ext_resource type="Texture2D" path="res://ui/icons/clock.svg" id="clock"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/star.svg" id="star"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/clock.svg" id="clock"]
 
 [node name="GameplayHUD" type="Control"]
 anchor_right = 1.0

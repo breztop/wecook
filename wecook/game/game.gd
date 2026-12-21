@@ -23,8 +23,8 @@ const SHIFT_RESULT_SCENE := preload("res://ui/shift_result.tscn")
 const Catalog := preload("res://levels/catalog.gd")
 
 @export var level_rules: Kitchen.State.Rules = preload("res://levels/level_01/level_01.tres")
-@export var record_path := "user://level_01.cfg"
-@export var level_02_record_path := "user://level_02.cfg"
+@export var record_path := "user://release/level_01.cfg"
+@export var level_02_record_path := "user://release/level_02.cfg"
 
 const Pad := preload("res://ui/touch_pad.gd")
 var touch: Pad
@@ -38,14 +38,17 @@ var audio := preload("res://game/sound_stage.gd").new()
 var lan := Session.new()
 var kitchen: Kitchen
 var page: Control
+var _prepared_map: MapPage
 var hud: HUD
 var records: Record
 var _presenter := Presenter.new()
-var record_prefix := "user://level_"
+var record_prefix := "user://release/level_"
 const MapPage := preload("res://ui/level_select.gd")
+const Saves := preload("res://game/save_policy.gd")
+var session_records: Dictionary[int,Record] = {}
 const Progress := preload("res://game/campaign_progress.gd")
 var campaign := Progress.new()
-var campaign_path := "user://campaign.cfg"
+var campaign_path := "user://release/campaign.cfg"
 var testing := false
 var _level_index := 0
 var _level_valid := false
@@ -73,12 +76,13 @@ func _ready() -> void:
 	lan.map_entered.connect(_network_map)
 	lan.motion.connect(_motion)
 	lan.gate_opened.connect(func(g): page.open_gate(g))
-	if campaign_path != "":
-		campaign.restore(self,campaign_path)
+	if not Saves.testing() and campaign_path != "":
+		campaign.restore(campaign_path)
 	_show_home()
 
 
 func _apply_options(prefs: Preferences) -> void:
+	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND if prefs.fullscreen else Window.CONTENT_SCALE_ASPECT_KEEP
 	server = prefs.server
 	zoom = prefs.zoom
 	sensitivity = prefs.sensitivity
@@ -90,7 +94,7 @@ func _apply_options(prefs: Preferences) -> void:
 func _confirm_leave() -> void:
 	if not is_instance_valid(exit_prompt):
 		exit_prompt = ConfirmationDialog.new()
-		exit_prompt.theme = preload("res://ui/moon_dock_theme.tres")
+		exit_prompt.theme = preload("res://assets/ui/moon_dock_theme.tres")
 		exit_prompt.dialog_text = tr("Leave this game?")
 		exit_prompt.ok_button_text = tr("Exit")
 		exit_prompt.cancel_button_text = tr("Back")
@@ -157,7 +161,7 @@ func _process(_delta: float) -> void:
 		var focus := get_viewport().gui_get_focus_owner()
 		var height := DisplayServer.virtual_keyboard_get_height()
 		if height > 0 and focus is LineEdit and page.is_ancestor_of(focus):
-			var limit := 720.0 * (1.0 - float(height) / maxf(get_window().size.y, 1)) - 12.0
+			var limit := get_viewport().get_visible_rect().size.y * (1.0 - float(height) / maxf(get_window().size.y, 1)) - 12.0
 			page.position.y = minf(0, limit - (focus.get_global_rect().end.y - page.position.y))
 		else:
 			page.position.y = 0
@@ -197,13 +201,33 @@ func _show_home() -> void:
 	home.get_node("Test").visible = OS.is_debug_build()
 	home.get_node("Test").pressed.connect(_show_map.bind(true))
 	_select_level(_level_index)
+	if _prepared_map == null:
+		_preload_map()
+
+
+func _preload_map() -> void:
+	await get_tree().process_frame
+	if not page is Home or _prepared_map != null:
+		return
+	_prepared_map = MAP_SCENE.instantiate()
+	var route = _prepared_map.get_node("Route")
+	while _prepared_map != null and _prepared_map.get_node("Route") == route:
+		if route.prepare_next():
+			break
+		await get_tree().process_frame
+
+
+func _exit_tree() -> void:
+	if _prepared_map != null:
+		_prepared_map.free()
+		_prepared_map = null
 
 
 func _options(about: bool) -> void:
 	var prefs := Preferences.new()
 	prefs.load_options(audio)
-	_set_page(prefs)
 	prefs.build(about)
+	_set_page(prefs)
 	prefs.back.connect(_show_home)
 
 
@@ -256,7 +280,8 @@ func _show_map(test_mode := false) -> void:
 	audio.end()
 	_unload_kitchen()
 	testing = test_mode
-	var map: MapPage = MAP_SCENE.instantiate()
+	var map: MapPage = _prepared_map if _prepared_map != null else MAP_SCENE.instantiate()
+	_prepared_map = null
 	map.testing = testing
 	map.guest = lan.active and not lan.hosting
 	map.progress = lan.campaign if lan.active else campaign
@@ -295,8 +320,8 @@ func _enter_kitchen(duo: bool) -> void:
 func _open_lobby(message := "") -> void:
 	_clear_game()
 	var lobby: Lobby = LOBBY_SCENE.instantiate()
+	lobby.server = server
 	_set_page(lobby)
-	lobby.setup_online(server)
 	lobby.room_requested.connect(func(host, url, code, password):
 		lan.campaign = campaign if host else Progress.new()
 		lan.open_room(host, url, code, password, 0)
@@ -333,14 +358,17 @@ func _show_round() -> void:
 	_set_page(null)
 	kitchen.show()
 	kitchen.camera.make_current()
-	if is_instance_valid(touch):
-		kitchen.set_view(1 if lan.hosting else 2)
+	kitchen.set_view(1 if lan.hosting else 2)
 	audio.begin(_level_index % 2 == 1)
 	hud.show()
 	_refresh_hud()
 
 
-func record_for(index: int):
+func record_for(index: int) -> Record:
+	if Saves.testing():
+		if not session_records.has(index):
+			session_records[index] = Record.new("")
+		return session_records[index]
 	var path := record_prefix + "%02d.cfg" % (index + 1)
 	if index < 2:
 		path = record_path if index == 0 else level_02_record_path
@@ -393,7 +421,7 @@ func _begin(local_co_op: bool, practice: bool) -> void:
 	var mode := "practice" if practice else ("duo" if local_co_op else "solo")
 	lan.match_log.begin(Crypto.new().generate_random_bytes(16).hex_encode(), "local", mode, _level_index, Session.VERSION)
 	kitchen.start_shift(local_co_op, practice)
-	kitchen.set_view(1 if is_instance_valid(touch) and not local_co_op else 0)
+	kitchen.set_view(0)
 	audio.begin(_level_index % 2 == 1)
 	_refresh_hud()
 
@@ -402,7 +430,7 @@ func _create_kitchen() -> void:
 	var scene := load(Catalog.folder(_level_index) + "kitchen.tscn") as PackedScene
 	kitchen = scene.instantiate()
 	kitchen.level_rules = _active_rules
-	kitchen.view_size = [5.95, 6.55, 7.6][zoom]
+	kitchen.zoom_index = zoom
 	add_child(kitchen)
 	kitchen.effects.sound.connect(audio.play)
 	if OS.has_feature("android") and vibration:
@@ -420,6 +448,8 @@ func _create_kitchen() -> void:
 		touch.sensitivity = sensitivity
 		hud.mobile_layout(2 if lan.active and not lan.hosting else 1, lan.active)
 		hud.add_child(touch)
+		if lan.active:
+			touch.enable_zoom(kitchen)
 	hud.top.get_node("Pause").pressed.connect(_confirm_leave if lan.active and not lan.hosting else _pause)
 	if lan.active and not lan.hosting:
 		hud.top.get_node("Pause").text = "Exit"
@@ -504,6 +534,7 @@ func _set_page(next: Control) -> void:
 		touch.visible = page == null
 	if page != null:
 		interface.add_child(page)
+		preload("res://ui/screen_layout.gd").fit_page(page)
 		for button in page.find_children("*", "BaseButton", true, false):
 			button.button_down.connect(audio.play.bind(&"button"))
 

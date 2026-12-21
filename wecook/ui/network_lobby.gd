@@ -13,6 +13,7 @@ signal cancelled
 
 
 func _ready() -> void:
+	$Card/Help.pressed.connect(_help)
 	var ips := PackedStringArray()
 	for ip in IP.get_local_addresses():
 		if "." in ip and ":" not in ip and ip != "127.0.0.1":
@@ -23,6 +24,16 @@ func _ready() -> void:
 	host.pressed.connect(_open.bind(true))
 	join.pressed.connect(_open.bind(false))
 	$Back.pressed.connect(cancelled.emit)
+	_setup_online()
+
+
+func _help() -> void:
+	var dialog: AcceptDialog = $Instructions
+	dialog.title = $Heading.text
+	dialog.dialog_text = tr("Team up to explore the world. The host drives and chooses the kitchen.") + "\n\n" + (
+		tr("Leave PIN blank for a public room.") if online else tr("Enter the host IP and UDP port.")
+	)
+	dialog.popup_centered(Vector2i(460, 235))
 
 
 func _open(as_host: bool) -> void:
@@ -64,14 +75,13 @@ var busy := false
 var http := HTTPRequest.new()
 
 
-func setup_online(base: String) -> void:
-	server = base
-	tools.position = Vector2(416, 650)
+func _setup_online() -> void:
+	tools.position = Vector2(432, 227)
 	add_child(tools)
 	for action in ["Copy code", "Paste code"]:
 		var button := Button.new()
 		button.text = action
-		button.custom_minimum_size = Vector2(222, 52)
+		button.custom_minimum_size = Vector2(171, 52)
 		tools.add_child(button)
 		if action == "Copy code":
 			button.pressed.connect(func():
@@ -145,7 +155,7 @@ func set_online(value: bool) -> void:
 	port.text = "" if online else "27200"
 	_privacy(port.text)
 	port.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
-	status.text = "Leave PIN blank for a public room." if online else "Enter the host IP and UDP port."
+	status.text = ""
 	if online:
 		_refresh_rooms()
 
@@ -187,7 +197,7 @@ func _rooms_received(_result, response, _headers, body: PackedByteArray) -> void
 		item.theme_type_variation = &"Paper"
 		item.add_theme_font_size_override("font_size", 18)
 		item.custom_minimum_size.y = 56
-		item.text = "%s   %s   1/2" % [entry.room, tr("World map")]
+		item.text = "%s     1/2" % entry.room
 		item.pressed.connect(_select_room.bind(entry.room))
 		rows.add_child(item)
 

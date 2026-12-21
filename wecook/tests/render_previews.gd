@@ -9,7 +9,15 @@ func _initialize() -> void:
 
 func _render() -> void:
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+	var output := ProjectSettings.globalize_path("res://../build/previews")
+	if DirAccess.make_dir_recursive_absolute(output) != OK:
+		quit(1)
+		return
 	for i in Catalog.NAMES.size():
+		if "--sushi" in OS.get_cmdline_user_args() and i >= 3:
+			break
+		if "--later" in OS.get_cmdline_user_args() and i < 3:
+			continue
 		var kitchen = load(Catalog.folder(i) + "kitchen.tscn").instantiate()
 		root.add_child(kitchen)
 		kitchen.set_physics_process(false)
@@ -17,7 +25,7 @@ func _render() -> void:
 		await RenderingServer.frame_post_draw
 		var shot := root.get_texture().get_image()
 		shot.resize(384, 216, Image.INTERPOLATE_LANCZOS)
-		if shot.save_webp("res://ui/previews/%02d.webp" % (i + 1)) != OK:
+		if shot.save_webp(output.path_join("%02d.webp" % (i + 1))) != OK:
 			quit(1)
 			return
 		kitchen.free()

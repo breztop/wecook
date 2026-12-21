@@ -59,6 +59,8 @@ var _level := -1
 
 
 func _ready() -> void:
+	get_viewport().size_changed.connect(_safe_layout)
+	_safe_layout()
 	for index in LIMIT:
 		var card := CARD.instantiate() as Panel
 		card.hide()
@@ -99,14 +101,12 @@ func mobile_layout(actor: int, online: bool) -> void:
 		partner.get_node("InteractionHint").hide()
 		partner.get_node("HeldItem").position.y = 22
 		partner.get_node("HeldItem").add_theme_font_size_override("font_size", 18)
-	if OS.has_feature("android"):
-		get_viewport().size_changed.connect(_safe_layout)
-		_safe_layout()
 
 
 func _safe_layout() -> void:
-	var safe := get_screen_transform().affine_inverse() * Rect2(DisplayServer.get_display_safe_area())
-	safe = safe.intersection(Rect2(0, 0, 1280, 720))
+	if not is_inside_tree():
+		return
+	var safe := preload("res://ui/screen_layout.gd").safe_rect(self)
 	if safe.has_area():
 		$Layout.scale = Vector2.ONE * minf(safe.size.x / 1280, safe.size.y / 720)
 		$Layout.position = safe.get_center() - $Layout.scale * Vector2(640, 360)

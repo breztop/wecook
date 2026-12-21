@@ -14,6 +14,7 @@ var tuning: VBoxContainer
 var zoom := 1
 var sensitivity := 1
 var vibration := true
+var fullscreen := true
 var low_power := false
 
 
@@ -24,14 +25,15 @@ func load_options(sound) -> void:
 	zoom = clampi(cfg.get_value("game", "zoom", 1), 0, 2)
 	sensitivity = clampi(cfg.get_value("game", "sensitivity", 1), 0, 2)
 	vibration = cfg.get_value("game", "vibration", true)
+	fullscreen = cfg.get_value("game","fullscreen",true)
 	low_power = cfg.get_value("game", "low_power", false)
 	language = cfg.get_value("game", "language", "zh_CN")
 	server = cfg.get_value("game", "server", DEFAULT)
 	audio.muted = cfg.get_value("game", "muted", false)
 	audio.adjust(cfg.get_value("game", "volume", 0.8))
 	TranslationServer.set_locale(language)
-	var chinese := preload("res://ui/fonts/Chinese.otf")
-	for font in [preload("res://ui/fonts/LilitaOne-Regular.ttf"), preload("res://ui/fonts/Lato-Black.ttf")]:
+	var chinese := preload("res://assets/ui/fonts/Chinese.otf")
+	for font in [preload("res://assets/ui/fonts/LilitaOne-Regular.ttf"), preload("res://assets/ui/fonts/Lato-Black.ttf")]:
 		if not font.fallbacks.has(chinese):
 			font.fallbacks = [chinese]
 
@@ -55,7 +57,7 @@ func _label(title: String) -> Label:
 
 func build(about: bool) -> void:
 	box = VBoxContainer.new()
-	theme = preload("res://ui/moon_dock_theme.tres")
+	theme = preload("res://assets/ui/moon_dock_theme.tres")
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var stage := preload("res://ui/menu_stage.gd").new()
 	add_child(stage)
@@ -67,18 +69,21 @@ func build(about: bool) -> void:
 	box.position = Vector2(40, 30)
 	box.size = Vector2(520, 552)
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_theme_constant_override("separation", 5)
+	box.add_theme_constant_override("separation", 9)
 	panel.add_child(box)
 	if about:
 		_label("wecook   " + str(ProjectSettings.get_setting("application/config/version"))).add_theme_font_size_override("font_size", 40)
-		_label("微风中的快乐").add_theme_font_override("font", preload("res://ui/fonts/Author.otf"))
+		_label("微风中的快乐").add_theme_font_override("font", preload("res://assets/ui/fonts/Author.otf"))
 		_button("brez.top", OS.shell_open.bind("https://brez.top/"))
 		_button("Bilibili", OS.shell_open.bind("https://space.bilibili.com/630698674"))
 	else:
 		field = LineEdit.new()
 		feedback = Label.new()
 		http = HTTPRequest.new()
-		_label("Settings").add_theme_font_size_override("font_size", 36)
+		var heading := _label("Settings")
+		heading.theme_type_variation = &"Display"
+		heading.add_theme_color_override("font_color", Color("087976"))
+		heading.add_theme_font_size_override("font_size", 36)
 		var languages := OptionButton.new()
 		languages.name = "Language"
 		languages.add_item("语言 · 简体中文")
@@ -87,19 +92,33 @@ func build(about: bool) -> void:
 		languages.item_selected.connect(_language_changed)
 		languages.custom_minimum_size.y = 48
 		box.add_child(languages)
-		_label("Volume")
+		var sound := HBoxContainer.new()
+		sound.add_theme_constant_override("separation", 12)
+		box.add_child(sound)
+		var caption := Label.new()
+		caption.text = "Volume"
+		sound.add_child(caption)
 		var volume := HSlider.new()
-		volume.custom_minimum_size.y = 40
+		volume.size_flags_horizontal = SIZE_EXPAND_FILL
+		volume.custom_minimum_size.y = 48
 		volume.value = audio.volume * 100
-		volume.value_changed.connect(func(v): audio.adjust(v / 100.0))
-		box.add_child(volume)
+		sound.add_child(volume)
+		var percent := Label.new()
+		percent.custom_minimum_size.x = 54
+		percent.text = "%d%%" % volume.value
+		sound.add_child(percent)
+		volume.value_changed.connect(func(v):
+			audio.adjust(v / 100.0)
+			percent.text = "%d%%" % v
+		)
 		var mute := CheckButton.new()
 		mute.text = "Mute"
 		mute.add_theme_color_override("font_color", Color("392438"))
 		mute.button_pressed = audio.muted
 		mute.toggled.connect(_mute)
-		box.add_child(mute)
+		sound.add_child(mute)
 		tuning = VBoxContainer.new()
+		tuning.add_theme_constant_override("separation", 10)
 		box.add_child(tuning)
 		var row := HBoxContainer.new()
 		tuning.add_child(row)
@@ -113,14 +132,15 @@ func build(about: bool) -> void:
 			row.add_child(options)
 		row = HBoxContainer.new()
 		tuning.add_child(row)
-		for key in ["vibration", "low_power"]:
+		for key in ["vibration", "low_power", "fullscreen"]:
 			var toggle := CheckButton.new()
-			toggle.text = "Vibration" if key == "vibration" else "30 FPS"
+			toggle.add_theme_color_override("font_color", Color("392438"))
+			toggle.text = {"vibration":"Vibration","low_power":"30 FPS","fullscreen":"Full screen"}[key]
 			toggle.button_pressed = get(key)
 			toggle.toggled.connect(func(value): set(key, value))
-			toggle.custom_minimum_size = Vector2(250, 48)
+			toggle.custom_minimum_size = Vector2(164, 48)
 			row.add_child(toggle)
-		_button("Advanced   ·   Server IP", _toggle)
+		_button("Advanced   ·   Server IP", _toggle).theme_type_variation = &"Paper"
 		field.text = server
 		field.custom_minimum_size.y = 52
 		box.add_child(field)
@@ -132,7 +152,7 @@ func build(about: bool) -> void:
 		add_child(http)
 		http.timeout = 6
 		http.request_completed.connect(_tested)
-	_button("Back" if about else "Save and return", back.emit if about else _save).theme_type_variation = &"Paper"
+	_button("Back" if about else "Save and return", back.emit if about else _save).theme_type_variation = &"Paper" if about else &"Berry"
 
 
 func _language_changed(index: int) -> void:
@@ -182,7 +202,7 @@ func _save() -> void:
 	if base.is_empty():
 		return
 	var cfg := ConfigFile.new()
-	for key in ["zoom", "sensitivity", "vibration", "low_power"]:
+	for key in ["zoom", "sensitivity", "vibration", "low_power", "fullscreen"]:
 		cfg.set_value("game", key, get(key))
 	cfg.set_value("game", "language", language)
 	cfg.set_value("game", "server", base)

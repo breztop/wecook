@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="Theme" path="res://ui/moon_dock_theme.tres" id="theme"]
+[ext_resource type="Theme" path="res://assets/ui/moon_dock_theme.tres" id="theme"]
 [ext_resource type="Script" path="res://ui/shift_result.gd" id="page"]
 
 [node name="ShiftResult" type="Control"]

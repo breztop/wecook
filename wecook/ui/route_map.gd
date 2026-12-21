@@ -18,14 +18,37 @@ var overview := false
 var reveal := -1
 var target := Vector3.ZERO
 var heading := 0.0
-var dust := CPUParticles3D.new()
+var dust: CPUParticles3D
 var clock := 0.0
 var tracks: Array[MeshInstance3D] = []
 var track_index := 0
 var traveled := 0.0
 
 
+# Build the static island in stages off-tree, before activating the camera.
+var _stage := 0
+
+
 func _ready() -> void:
+	while not prepare_next():
+		pass
+
+
+func prepare_next() -> bool:
+	match _stage:
+		0: _lighting()
+		1: add_child(vehicle.terrain.build())
+		2, 3, 4, 5, 6: _village(_stage - 2)
+		7: details.coast(vehicle.terrain)
+		8: _roads()
+		9: _landmarks()
+		10: _vehicle()
+		_: return true
+	_stage += 1
+	return _stage == 11
+
+
+func _lighting() -> void:
 	light_stage(15, deg_to_rad(43), Vector3.ZERO)
 	camera.environment.ambient_light_color = Color("ffeaf4")
 	camera.environment.ambient_light_energy = 0.235
@@ -39,12 +62,14 @@ func _ready() -> void:
 	rim.light_color = Color("ffe6c6")
 	var ocean := sea(vehicle.terrain.WATER, 145)
 	(ocean.material_override as ShaderMaterial).set_shader_parameter("deep_water", true)
-	add_child(vehicle.terrain.build())
-	for region in 5:
-		_village(region)
-	details.coast(vehicle.terrain)
+
+
+func _roads() -> void:
 	add_child(preload("res://ui/map_roads.gd").new().build(details))
 	details.flush(self)
+
+
+func _landmarks() -> void:
 	for gate in 4:
 		_bridge(gate)
 	for g in 4:
@@ -61,6 +86,9 @@ func _ready() -> void:
 		for slot in 3:
 			_star(number, Vector2((slot - 1) * 0.54, -0.59 + 0.10 * absf(slot - 1)))
 	details.flush(self)
+
+
+func _vehicle() -> void:
 	van = prop(preload("res://assets/map/LS_VAN.glb"), Vector3.ZERO, 1.01)
 	details.place(&"CateringRack", Vector3.ZERO)
 	details.contact(Vector3(0, 0.003, 0), 1.54, 0.87)
@@ -77,6 +105,7 @@ func _ready() -> void:
 		var track := block(Vector3.ZERO, Vector3(0.24, 0.01, 0.115), "a27550")
 		track.hide()
 		tracks.append(track)
+	dust = CPUParticles3D.new()
 	dust.mesh = SphereMesh.new()
 	dust.amount = 12
 	dust.lifetime = 0.5
@@ -96,7 +125,7 @@ func _caption(p: Vector3, value: String) -> Label3D:
 	var tag := Label3D.new()
 	tag.position = p
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	tag.font = preload("res://ui/fonts/LilitaOne-Regular.ttf")
+	tag.font = preload("res://assets/ui/fonts/LilitaOne-Regular.ttf")
 	tag.font_size = 54
 	tag.outline_size = 14
 	tag.pixel_size = 0.016
@@ -109,7 +138,7 @@ func _caption(p: Vector3, value: String) -> Label3D:
 
 func _star(tag: Label3D, offset: Vector2) -> void:
 	var sprite := Sprite3D.new()
-	sprite.texture = preload("res://ui/icons/star.svg")
+	sprite.texture = preload("res://assets/ui/icons/star.svg")
 	sprite.pixel_size = 0.0064
 	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	sprite.no_depth_test = true
@@ -238,7 +267,7 @@ func _bridge(g: int) -> void:
 	arrow.mesh = details.meshes[&"Chevron"]
 	arrow.material_override = details.paint
 	button.add_child(arrow)
-	arrow.global_transform = Transform3D(Basis(Vector3.UP, deck.rotation.y), button.global_position)
+	arrow.basis = button.basis.inverse() * Basis(Vector3.UP, deck.rotation.y)
 	var cost := _caption(p + Vector3(1.84, 1.1, -0.8), str(Progress.COST[g]))
 	_star(cost, Vector2(-0.8 if Progress.COST[g] >= 10 else -0.61, 0))
 	var gate := _model("GATE", mid + axis * 3.3, 1.1, deck.rotation.y)

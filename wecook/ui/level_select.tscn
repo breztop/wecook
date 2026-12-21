@@ -1,9 +1,10 @@
 [gd_scene format=3]
 
-[ext_resource type="Theme" path="res://ui/moon_dock_theme.tres" id="theme"]
+[ext_resource type="Theme" path="res://assets/ui/moon_dock_theme.tres" id="theme"]
 [ext_resource type="Script" path="res://ui/level_select.gd" id="page"]
+[ext_resource type="Script" path="res://ui/level_preview.gd" id="preview"]
 [ext_resource type="Script" path="res://ui/route_map.gd" id="map"]
-[ext_resource type="Texture2D" path="res://ui/icons/back.svg" id="back"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/back.svg" id="back"]
 
 
 [sub_resource type="Shader" id="edges"]
@@ -111,7 +112,16 @@ offset_left = 22
 offset_top = 64
 offset_right = 406
 offset_bottom = 280
-theme_override_font_sizes/font_size = 20
+mouse_filter = 2
+expand_mode = 1
+script = ExtResource("preview")
+
+[node name="KitchenView" type="SubViewport" parent="Briefing/Preview"]
+own_world_3d = true
+size = Vector2i(384, 216)
+gui_disable_input = true
+physics_object_picking = false
+render_target_update_mode = 0
 
 
 [node name="Details" type="Label" parent="Briefing"]
