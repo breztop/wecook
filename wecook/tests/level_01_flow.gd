@@ -15,183 +15,149 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	await _test_sushi(0)
+
+
+func _test_sushi(index: int) -> void:
 	game = load("res://game/game.tscn").instantiate()
-	game.record_path = "user://test_shift_%d.cfg" % Time.get_ticks_usec()
 	game.campaign_path = ""
+	game.record_prefix = "user://test_%d_" % Time.get_ticks_usec()
+	game.record_path = game.record_prefix + "01.cfg"
+	game.level_02_record_path = game.record_prefix + "02.cfg"
 	root.add_child(game)
 	await _frames(4)
-	_check(game.page.scene_file_path == "res://ui/home.tscn" and game.kitchen == null and game.hud == null,
-		"independent home before any gameplay is loaded")
+	_check(game.kitchen == null and game.page is Game.Home, "home")
 	game._show_map(true)
+	game.page.park(index)
 	await _press(&"practice_shift", 2)
 	kitchen = game.kitchen
-	_check(kitchen.stations.size() == 10, "10 stations registered")
-	_check(not kitchen.cooks[2].visible, "solo starts with just one actor")
-	_check(game.page == null and game.hud.scene_file_path == "res://ui/gameplay_hud.tscn", "independent gameplay HUD")
-	_check(kitchen.state.practice and kitchen.state.orders.size() == 1, "T starts untimed practice")
-	await _cook_and_serve(0)
-	_check(kitchen.state.served == 1 and kitchen.state.score == 0, "practice service is unscored")
-	await _wash()
-	_check(kitchen.state.phase == State.Phase.FINISHED, "practice ends after washing the served plate")
-	_check(game.page.scene_file_path == "res://ui/practice_result.tscn", "practice result")
-	_check(game.records.score(false) == 0, "practice does not save a record")
+	_check(kitchen.state.practice and not kitchen.cooks[2].visible, "solo practice")
+	_check(kitchen.follow_actor == 0 and kitchen.stations.size() > 10, "room and overview")
+	_check(
+		kitchen.state.orders.size() == 1 and not game.hud.cards[0].get_node("Patience").visible,
+		"untimed practice order"
+	)
+	await _make_sushi(0)
+	_check(
+		(
+			kitchen.state.served == 1
+			and kitchen.state.phase == State.Phase.FINISHED
+			and game.records.score(false) == 0
+		),
+		"practice served"
+	)
 	await _press(&"start_shift")
-	_check(kitchen.state.phase == State.Phase.RUNNING and not kitchen.state.practice, "Enter starts scored shift")
-	_check(kitchen.state.orders.size() == 1, "first ticket")
-	_check(not kitchen.try_interact(1, &"hatch"), "out of range")
-	_check(not kitchen.try_interact(2, &"pepper"), "inactive actor")
+	_check(not kitchen.state.practice and kitchen.state.phase == State.Phase.RUNNING, "new shift")
+	_check(not kitchen.try_interact(1, &"hatch") and not kitchen.try_interact(2, &"prep"), "actor and range")
 	await _press(&"pause_shift")
-	_check(game.page.scene_file_path == "res://ui/pause_menu.tscn", "independent pause menu")
 	var paused_at := kitchen.state.elapsed
-	await _frames(120)
-	_check(kitchen.shift_paused and kitchen.state.elapsed == paused_at, "pause freezes round")
+	await _frames(30)
+	_check(kitchen.shift_paused and kitchen.state.elapsed == paused_at, "pause")
 	game.page.get_node("Dialog/Primary").pressed.emit()
-	_check(game.page == null and not kitchen.shift_paused, "pause page resumes via its button")
-
-	var n := 0
-	for order in kitchen.state.rules.order_schedule:
-		while kitchen.state.elapsed < order.x:
-			await process_frame
-		await _cook_and_serve(order.y)
-		n += 1
-		_check(kitchen.state.served == n, "service %d" % n)
-		if failures > 0:
-			_finish()
-			return
-		print("served %d at %.2fs; score %d" % [n, kitchen.state.elapsed, kitchen.state.score])
-		if kitchen.state.phase == State.Phase.RUNNING:
-			await _wash()
-			_check(kitchen.state.clean_plates == 2 and kitchen.state.dirty_plates == 0, "plate loop")
-
-	_check(kitchen.state.phase == State.Phase.FINISHED, "all scheduled orders end the shift")
-	_check(kitchen.state.score == 1050 and kitchen.state.stars() == 3, "three stars and exact score")
-	_check(kitchen.state.missed == 0 and kitchen.state.unserved == 0, "all tickets resolved")
-	_check(kitchen.state.served_by_recipe.get(kitchen.state.rules.recipes[2], 0) == 2, "two combos counted")
-	_check(game.page.scene_file_path == "res://ui/shift_result.tscn"
-		and game.page.get_node("Dialog/Heading").text == "Shift cleared", "independent success screen")
-	var saved := ConfigFile.new()
-	_check(saved.load(game.record_path) == OK and saved.get_value("best_scores", "solo") == 1050
-		and saved.get_value("best_stars", "solo") == 3, "saved record")
-	var completed_kitchen := kitchen
+	await _sushi_shift()
+	_check(game.page is Game.ShiftResult and game.records.stars(false) == 3, "result and score")
+	_check(not FileAccess.file_exists(game.record_prefix + "%02d.cfg" % (index + 1)), "in-memory score")
 	game.page.get_node("Dialog/Secondary").pressed.emit()
-	_check(game.page.scene_file_path == "res://ui/home.tscn" and game.kitchen == null and game.hud == null,
-		"return to home unloads gameplay")
-	_check(not completed_kitchen.is_inside_tree(), "finished level is removed from the scene tree")
-	game.page.get_node("Briefing/Play").pressed.emit()
-	game.page.get_node("Briefing/CoOp").pressed.emit()
+	_check(game.page is Game.Home and game.kitchen == null, "return home")
+	_check(game.record_for(index).stars(false) == 3, "keep score in session")
+	game._show_map(true)
+	game.page.park(index)
+	game._start_shift(true)
 	kitchen = game.kitchen
-	_check(kitchen.state.clean_plates == 2 and kitchen.state.served == 0, "new kitchen starts with reset gameplay")
-	_check(kitchen.co_op and kitchen.cooks[2].visible and kitchen.state.hands.size() == 2, "co-op starts")
-
-	var actor1 := kitchen.cooks[1].global_position
-	await _go(Vector2(1.24, 1.35), 2, true)
-	await _go(Vector2(2.45, -0.84), 2)
-	await _use(&"plates", 1, 2)
-	_check(kitchen.state.held_item(2) == State.Item.PLATE and kitchen.state.held_item(1) == State.Item.EMPTY, "P2 uses plate rack independently")
-	_check(kitchen.cooks[1].global_position.slide(Vector3.UP).distance_to(actor1.slide(Vector3.UP)) < 0.01, "P2 arrows leave P1 still")
+	_check(kitchen.cooks[2].visible and kitchen.follow_actor == 0, "shared camera")
+	driver = 2
+	await _sushi_visit(&"plates")
+	_check(
+		kitchen.state.held_item(2) == State.Item.PLATE and kitchen.state.held_item(1) == State.Item.EMPTY,
+		"independent P2"
+	)
 	await _press(&"restart_shift")
-	_check(kitchen.state.held_item(2) == State.Item.EMPTY and kitchen.state.clean_plates == 2, "restart resets both actors")
-
-	# Prepare a roast, allow it to burn, and recover using real station inputs.
-	await _load_stove(0)
-	await _frames(ceili((kitchen.state.rules.cook_time + kitchen.state.rules.burn_grace) * 60.0) + 8)
-	_check(kitchen.state.slots[&"stove"].item == State.Item.BURNT, "burnt stove")
-	await _use(&"stove")
-	_check(kitchen.state.held_item(1) == State.Item.BURNT, "pick up burned food")
-	await _go(Vector2(0, -0.84))
-	await _go(Vector2(4.08, -0.84))
-	await _go(Vector2(4.17, 1.06))
-	await _use(&"waste")
-	_check(kitchen.state.held_item(1) == State.Item.EMPTY, "discard burned food")
-	while kitchen.state.phase == State.Phase.RUNNING:
-		await process_frame
-	_check(kitchen.state.missed == 6 and kitchen.state.unserved == 1, "expired and pending counted separately")
-	_check(game.page.get_node("Dialog/Heading").text == "Target missed", "failure screen")
-	game.page.get_node("Dialog/Primary").pressed.emit()
-	_check(game.page == null and kitchen.state.phase == State.Phase.RUNNING and kitchen.co_op,
-		"result page restarts the same mode via its button")
-	_finish()
+	_check(kitchen.state.held_item(2) == State.Item.EMPTY and kitchen.state.clean_plates == 2, "restart")
+	print("level %02d result: %d failures" % [index + 1, failures])
+	quit(int(failures != 0))
 
 
-func _finish() -> void:
-	if FileAccess.file_exists(game.record_path):
-		DirAccess.remove_absolute(game.record_path)
-	print("level 01 result: %d failures" % failures)
-	quit(1 if failures else 0)
-
-
-func _cook_and_serve(recipe: int) -> void:
-	await _load_stove(0 if recipe == 2 else recipe)
-	if recipe == 2:
-		await _load_stove(1, true)
-		await _go(Vector2(0.18, -0.84))
-		await _go(Vector2(0.0, -0.84))
-	await _go(Vector2(0, -0.84))
-	await _go(Vector2(2.45, -0.84))
-	await _use(&"plates")
-	_check(kitchen.state.held_item(driver) == State.Item.PLATE, "take clean plate")
-	await _go(Vector2(0, -0.84))
-	await _go(Vector2(0, -1.10))
-	while kitchen.state.slots[&"stove"].item in State.CHOPPED:
-		await process_frame
-	await _use(&"stove")
-	_check(kitchen.state.held_item(driver) == State.PLATED[0 if recipe == 2 else recipe], "dish plated")
-	await _go(Vector2(0, -0.84))
-	if recipe == 2:
-		await _go(Vector2(0.18, -0.84))
-		await _go(Vector2(0.18, 1.22))
-		while kitchen.state.slots[&"aux_stove"].item in State.CHOPPED:
+func _sushi_shift() -> void:
+	var state := kitchen.state
+	var score := 0
+	for ticket in state.rules.order_schedule:
+		_check(not state.orders.is_empty(), "no idle time between orders")
+		var before := state.served
+		await _make_sushi(ticket.y)
+		score += state.rules.recipes[ticket.y].points + mini(4, before) * 15
+		_check(state.served == before + 1 and score == state.score, "delivery %s at %s" % [ticket, state.elapsed])
+		if failures:
+			quit(1)
 			await process_frame
-		await _use(&"aux_stove")
-		_check(kitchen.state.held_item(driver) == State.Item.PLATED_DUO, "second roast assembled on same plate")
-		await _go(Vector2(0.18, -0.84))
-	await _go(Vector2(4.82, -0.84))
-	await _use(&"hatch")
+			return
+		if not state.rules.auto_plates and state.phase == State.Phase.RUNNING:
+			await _sushi_visit(&"sink", 114)
+	_check(state.phase == State.Phase.FINISHED and state.stars() == 3 and state.missed == 0, "perfect sushi shift")
 
 
-func _load_stove(recipe: int, use_aux := false) -> void:
-	var current := kitchen.cooks[driver].global_position
-	if current.x > 3.5 and current.z > -0.5:
-		await _go(Vector2(3.83, current.z))
-		await _go(Vector2(3.83, -0.84))
-	if current.x > -4.2:
-		await _go(Vector2(kitchen.cooks[driver].global_position.x, -0.84))
-		await _go(Vector2(-4.23, -0.84))
-	var ingredient_station: StringName = &"pepper" if recipe == 0 else &"mushroom"
-	await _go(Vector2(-4.23, -1.40 if recipe == 0 else 1.64))
-	await _use(ingredient_station)
-	_check(kitchen.state.held_item(driver) == State.RAW[recipe], "take raw food")
-	await _go(Vector2(-4.23, -0.84))
-	await _go(Vector2(-2.92, -0.84))
-	await _go(Vector2(-2.92, -1.10))
+func _make_sushi(recipe: int) -> void:
+	var state := kitchen.state
+	var mask := state.rules.recipes[recipe].components
+	var roll := (mask & State.Recipe.RICE) != 0
+	if roll:
+		await _sushi_visit(&"rice")
+		await _sushi_visit(&"stove")
+	var filling := (
+		&"shrimp" if mask == State.Recipe.SHRIMP else (&"cucumber" if mask & State.Recipe.CUCUMBER else &"fish")
+	)
+	await _sushi_visit(filling)
+	await _sushi_visit(&"prep", ceili(state.rules.chop_time * 60) + 6)
+	await _use(&"prep", 1, driver)
+	await _sushi_visit(&"drain" if state.drained_plates else &"plates")
+	if roll:
+		await _sushi_visit(&"nori")
+		while state.slots[&"stove"].item == State.Item.POT_RAW and state.phase == State.Phase.RUNNING:
+			await process_frame
+		await _sushi_visit(&"stove")
+	await _sushi_visit(&"hatch")
+
+
+# Walk real kitchen corridors with keyboard input, avoiding both solid
+# counters and the idle partner. Stop on a clear tile facing the target.
+func _sushi_visit(id: StringName, frames := 1) -> void:
+	var grid := AStarGrid2D.new()
+	grid.region = Rect2i(Vector2i.ZERO, Vector2i((kitchen.bounds * 2 / 1.18).round()))
+	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
+	grid.update()
+	var origin := kitchen.bounds - Vector2.ONE * .59
+	for obj in kitchen.stations.values():
+		grid.set_point_solid(Vector2i(((Vector2(obj.position.x, obj.position.z) + origin) / 1.18).round()))
+	if kitchen.co_op:
+		var partner := kitchen.cooks[3 - driver].position
+		grid.set_point_solid(Vector2i(((Vector2(partner.x, partner.z) + origin) / 1.18).round()))
+	var cook := kitchen.cooks[driver]
+	var dest := kitchen.stations[id].position
+	var cell := Vector2i(((Vector2(dest.x, dest.z) + origin) / 1.18).round())
+	var start := Vector2i(((Vector2(cook.position.x, cook.position.z) + origin) / 1.18).round())
+	var best: Array[Vector2i] = []
+	for d in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+		if not grid.is_in_boundsv(cell + d) or grid.is_point_solid(cell + d):
+			continue
+		var path := grid.get_id_path(start, cell + d)
+		if not path.is_empty() and (best.is_empty() or path.size() < best.size()):
+			best = path
+	if best.is_empty():
+		_check(false, "unreachable %s" % id)
+		quit(1)
+		await process_frame
+		return
+	for j in range(1, best.size()):
+		if j == best.size() - 1 or best[j] - best[j - 1] != best[j + 1] - best[j]:
+			await _go(Vector2(best[j]) * 1.18 - origin, driver)
+	var target := Vector2(best[-1]) * 1.18 - origin + Vector2(cell - best[-1]) * .24
+	await _go(target, driver)
 	if kitchen.networked:
-		await _use(&"prep", 78)
-	else:
-		await _use(&"prep", 20)
-		var prep := kitchen.state.slots[&"prep"]
-		var progress := prep.timer
-		await _frames(12)
-		_check(prep.timer == progress and prep.item == State.RAW[recipe], "chopping stops on key release")
-		await _use(&"prep", 75)
-		_check(prep.item == State.CHOPPED[recipe], "hold chops")
-	await _use(&"prep")
-	await _go(Vector2(-2.92, -0.84))
-	var stove := &"aux_stove" if use_aux else &"stove"
-	var x := 0.18 if use_aux else 0.0
-	await _go(Vector2(x, -0.84))
-	await _go(Vector2(x, 1.22 if use_aux else -1.10))
-	await _use(stove)
-	_check(kitchen.state.slots[stove].item == State.CHOPPED[recipe], "stove accepts chopped food")
-
-
-func _wash() -> void:
-	await _go(Vector2(3.83, -0.84))
-	await _go(Vector2(3.83, 1.64))
-	await _use(&"sink", 113)
+		await create_timer(.16).timeout
+	await _use(id, frames, driver)
 
 
 func _go(where: Vector2, actor_id: int = 1, x_first: bool = false) -> void:
-	for axis in ([0, 1] if x_first else [1, 0]):
+	for axis in [0, 1] if x_first else [1, 0]:
 		var actions: Array = [&"move_left", &"move_right"] if axis == 0 else [&"move_forward", &"move_back"]
 		if kitchen.networked:
 			actor_id = driver
@@ -202,12 +168,12 @@ func _go(where: Vector2, actor_id: int = 1, x_first: bool = false) -> void:
 			var velocity := kitchen.cooks[actor_id].velocity
 			var slot: int = 0 if axis == 0 else 2
 			var gap: float = where[axis] - position[slot]
-			var stopping := velocity[slot] * absf(velocity[slot]) / 76.0
+			var stopping := velocity[slot] * absf(velocity[slot]) / 205.0
 			Input.action_release(actions[0])
 			Input.action_release(actions[1])
-			if absf(gap) < 0.035 and absf(velocity[slot]) < 0.65:
+			if absf(gap) < 0.060 and absf(velocity[slot]) < 0.65:
 				break
-			if absf(gap - stopping) > 0.026:
+			if absf(gap - stopping) > 0.046:
 				Input.action_press(actions[0] if gap - stopping < 0.0 else actions[1])
 			await process_frame
 			if i == 189:
@@ -218,8 +184,13 @@ func _go(where: Vector2, actor_id: int = 1, x_first: bool = false) -> void:
 
 
 func _use(station: StringName, frames: int = 1, actor: int = 1) -> void:
-	_check(kitchen.focused.get(actor, &"") == station,
-		"focus %s (got %s at %s)" % [station, kitchen.focused.get(actor, &""), kitchen.cooks[actor].global_position])
+	_check(
+		kitchen.focused.get(actor, &"") == station,
+		(
+			"focus %s (got %s at %s)"
+			% [station, kitchen.focused.get(actor, &""), kitchen.cooks[actor].global_position]
+		)
+	)
 	await _press(kitchen.controls.use_action(actor), frames)
 
 

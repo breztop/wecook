@@ -1,0 +1,567 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kitchen/world/kitchen.gd" id="session"]
+[ext_resource type="Script" path="res://kitchen/world/kitchen_station.gd" id="station"]
+[ext_resource type="PackedScene" path="res://actors/cook.tscn" id="cook_scene"]
+[ext_resource type="Script" path="res://kitchen/world/kitchen_item_view.gd" id="item"]
+[ext_resource type="Script" path="res://kitchen/world/kitchen_deck.gd" id="deck"]
+[ext_resource type="PackedScene" path="res://assets/equipment/containers/K_INGREDIENT_CRATE.glb" id="K_INGREDIENT_CRATE"]
+[ext_resource type="PackedScene" path="res://assets/equipment/containers/K_CRATE_LINER.glb" id="K_CRATE_LINER"]
+[ext_resource type="PackedScene" path="res://assets/furniture/furnishings/FU_COUNTER.glb" id="FU_COUNTER"]
+[ext_resource type="PackedScene" path="res://assets/equipment/utensils/K_CUTTING_BOARD.glb" id="K_CUTTING_BOARD"]
+[ext_resource type="PackedScene" path="res://assets/equipment/appliances/K_STOVE.glb" id="K_STOVE"]
+[ext_resource type="PackedScene" path="res://assets/equipment/utensils/K_PAN.glb" id="K_PAN"]
+[ext_resource type="PackedScene" path="res://assets/equipment/appliances/K_SERVING_COUNTER.glb" id="K_SERVING_COUNTER"]
+[ext_resource type="PackedScene" path="res://assets/original/WC_PEDAL_BIN.glb" id="K_BIN"]
+[ext_resource type="PackedScene" path="res://kitchen/components/sink.tscn" id="K_SINK"]
+
+[sub_resource type="StandardMaterial3D" id="mint"]
+albedo_color = Color(0.41176, 0.88235, 0.79216, 1)
+roughness = 0.48
+metallic = 0
+emission_enabled = true
+emission = Color(0.41176, 0.88235, 0.79216, 1)
+emission_energy_multiplier = 0.46
+
+[sub_resource type="BoxMesh" id="box"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="Environment" id="ambient"]
+background_mode = 1
+background_color = Color(0.043137, 0.070588, 0.12941, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.76863, 0.83922, 1, 1)
+ambient_light_energy = 0.38
+
+[sub_resource type="BoxShape3D" id="floor_shape"]
+size = Vector3(14.4, 0.23, 8.2)
+
+[sub_resource type="BoxShape3D" id="wall_x"]
+size = Vector3(0.3, 1.3, 8.55)
+
+[sub_resource type="BoxShape3D" id="wall_z"]
+size = Vector3(14.7, 1.3, 0.3)
+
+[sub_resource type="BoxShape3D" id="station_shape"]
+size = Vector3(1.65, 0.9, 1.15)
+
+[node name="MoonDockKitchen" type="Node3D"]
+script = ExtResource("session")
+
+[node name="World" type="Node3D" parent="."]
+
+[node name="Environment" type="WorldEnvironment" parent="World"]
+environment = SubResource("ambient")
+
+[node name="Sun" type="DirectionalLight3D" parent="World"]
+rotation = Vector3(-0.94, -0.62, -0.12)
+light_color = Color(1, 0.83529, 0.69412, 1)
+light_energy = 0.64
+shadow_blur = 1.6
+shadow_opacity = 0.74
+directional_shadow_max_distance = 35.0
+shadow_enabled = true
+
+[node name="Fill" type="DirectionalLight3D" parent="World"]
+rotation = Vector3(-0.62, 2.52, 0)
+light_color = Color(0.65882, 0.77647, 1, 1)
+light_energy = 0.19
+
+[node name="Camera" type="Camera3D" parent="World"]
+position = Vector3(0, 15.6866, 12.8965)
+rotation = Vector3(-0.87, 0, 0)
+projection = 1
+size = 9.55
+current = true
+
+[node name="Spawn" type="Marker3D" parent="World"]
+position = Vector3(-3.2, 0.025, 0.75)
+
+[node name="Spawn2" type="Marker3D" parent="World"]
+position = Vector3(1.45, 0.025, 1.35)
+
+[node name="Structure" type="Node3D" parent="World"]
+script = ExtResource("deck")
+
+[node name="Deck" type="StaticBody3D" parent="World/Structure"]
+position = Vector3(0, -0.115, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="World/Structure/Deck"]
+position = Vector3(0, 0, 0)
+shape = SubResource("floor_shape")
+
+[node name="WestWall" type="StaticBody3D" parent="World/Structure"]
+position = Vector3(-7.32, 0.64, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="World/Structure/WestWall"]
+position = Vector3(0, 0, 0)
+shape = SubResource("wall_x")
+
+[node name="EastWall" type="StaticBody3D" parent="World/Structure"]
+position = Vector3(7.32, 0.64, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="World/Structure/EastWall"]
+position = Vector3(0, 0, 0)
+shape = SubResource("wall_x")
+
+[node name="AftWall" type="StaticBody3D" parent="World/Structure"]
+position = Vector3(0, 0.64, -4.24)
+
+[node name="Collision" type="CollisionShape3D" parent="World/Structure/AftWall"]
+position = Vector3(0, 0, 0)
+shape = SubResource("wall_z")
+
+[node name="ForeWall" type="StaticBody3D" parent="World/Structure"]
+position = Vector3(0, 0.64, 4.24)
+
+[node name="Collision" type="CollisionShape3D" parent="World/Structure/ForeWall"]
+position = Vector3(0, 0, 0)
+shape = SubResource("wall_z")
+
+[node name="Stations" type="Node3D" parent="World"]
+
+[node name="RedCrate" type="StaticBody3D" parent="World/Stations"]
+position = Vector3(-5.6, 0, -1.75)
+script = ExtResource("station")
+station_id = &"pepper"
+kind = 0
+crate_item = 1
+station_label = "RED PEPPER"
+
+[node name="Collision" type="CollisionShape3D" parent="World/Stations/RedCrate"]
+position = Vector3(0, 0.45, 0)
+shape = SubResource("station_shape")
+
+[node name="Visual" type="Node3D" parent="World/Stations/RedCrate"]
+
+[node name="Crate" parent="World/Stations/RedCrate/Visual" instance=ExtResource("K_INGREDIENT_CRATE")]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 3.141593, 0)
+scale = Vector3(3.45, 2.9, 2.52)
+
+[node name="Liner" parent="World/Stations/RedCrate/Visual" instance=ExtResource("K_CRATE_LINER")]
+position = Vector3(0, 0.087, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(3.35, 2.85, 2.43)
+
+[node name="Selection" type="MeshInstance3D" parent="World/Stations/RedCrate"]
+position = Vector3(0, 0.041, 0)
+scale = Vector3(1.82, 0.045, 1.31)
+mesh = SubResource("box")
+material_override = SubResource("mint")
+visible = false
+
+[node name="ItemAnchor" type="Node3D" parent="World/Stations/RedCrate"]
+position = Vector3(0, 0.776, 0)
+script = ExtResource("item")
+
+[node name="Title" type="Label3D" parent="World/Stations/RedCrate"]
+position = Vector3(0, 1.13, 0.8)
+pixel_size = 0.005
+billboard = 1
+no_depth_test = true
+font_size = 30
+outline_size = 12
+
+[node name="Status" type="Label3D" parent="World/Stations/RedCrate"]
+position = Vector3(0, 1.72, -0.07)
+pixel_size = 0.005
+billboard = 1
+no_depth_test = true
+font_size = 33
+outline_size = 12
+
+[node name="MoonCrate" type="StaticBody3D" parent="World/Stations"]
+position = Vector3(-5.6, 0, 1.64)
+script = ExtResource("station")
+station_id = &"mushroom"
+kind = 0
+crate_item = 2
+station_label = "MOON MUSHROOM"
+
+[node name="Collision" type="CollisionShape3D" parent="World/Stations/MoonCrate"]
+position = Vector3(0, 0.45, 0)
+shape = SubResource("station_shape")
+
+[node name="Visual" type="Node3D" parent="World/Stations/MoonCrate"]
+
+[node name="Crate" parent="World/Stations/MoonCrate/Visual" instance=ExtResource("K_INGREDIENT_CRATE")]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 3.141593, 0)
+scale = Vector3(3.45, 2.9, 2.52)
+
+[node name="Liner" parent="World/Stations/MoonCrate/Visual" instance=ExtResource("K_CRATE_LINER")]
+position = Vector3(0, 0.087, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(3.35, 2.85, 2.43)
+
+[node name="Selection" type="MeshInstance3D" parent="World/Stations/MoonCrate"]
+position = Vector3(0, 0.041, 0)
+scale = Vector3(1.82, 0.045, 1.31)
+mesh = SubResource("box")
+material_override = SubResource("mint")
+visible = false
+
+[node name="ItemAnchor" type="Node3D" parent="World/Stations/MoonCrate"]
+position = Vector3(0, 0.776, 0)
+script = ExtResource("item")
+
+[node name="Title" type="Label3D" parent="World/Stations/MoonCrate"]
+position = Vector3(0, 1.13, 0.8)
+pixel_size = 0.005
+billboard = 1
+no_depth_test = true
+font_size = 30
+outline_size = 12
+
+[node name="Status" type="Label3D" parent="World/Stations/MoonCrate"]
+position = Vector3(0, 1.72, -0.07)
+pixel_size = 0.005
+billboard = 1
+no_depth_test = true
+font_size = 33
+outline_size = 12
+
+[node name="Prep" type="StaticBody3D" parent="World/Stations"]
+position = Vector3(-2.92, 0, -2.34)
+script = ExtResource("station")
+station_id = &"prep"
+kind = 1
+crate_item = 0
+station_label = "PREP BOARD"
+
+[node name="Collision" type="CollisionShape3D" parent="World/Stations/Prep"]
+position = Vector3(0, 0.45, 0)
+shape = SubResource("station_shape")
+
+[node name="Visual" type="Node3D" parent="World/Stations/Prep"]
+
+[node name="Counter" parent="World/Stations/Prep/Visual" instance=ExtResource("FU_COUNTER")]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 3.141593, 0)
+scale = Vector3(2.92, 2.43, 2.04)
+
+[node name="Board" parent="World/Stations/Prep/Visual" instance=ExtResource("K_CUTTING_BOARD")]
+position = Vector3(0, 0.875, 0)
+rotation = Vector3(0, 3.141593, 0)
+scale = Vector3(2.68, 2.38, 2.5)
+
+[node name="Selection" type="MeshInstance3D" parent="World/Stations/Prep"]
+position = Vector3(0, 0.041, 0)
+scale = Vector3(1.82, 0.045, 1.31)
+mesh = SubResource("box")
+material_override = SubResource("mint")
+visible = false
+
+[node name="ItemAnchor" type="Node3D" parent="World/Stations/Prep"]
+position = Vector3(0, 0.944, 0)
+script = ExtResource("item")
+
+[node name="Title" type="Label3D" parent="World/Stations/Prep"]
+position = Vector3(0, 1.13, 0.8)
+pixel_size = 0.005
+billboard = 1
+no_depth_test = true
+font_size = 30
+outline_size = 12
+
+[node name="Status" type="Label3D" parent="World/Stations/Prep"]
+position = Vector3(0, 1.72, -0.07)
+pixel_size = 0.005
+billboard = 1
+no_depth_test = true
+font_size = 33
+outline_size = 12
+
+[node name="GalleyStove" type="StaticBody3D" parent="World/Stations"]
+position = Vector3(-0.02, 0, -2.34)
+script = ExtResource("station")
+station_id = &"stove"
+kind = 2
+crate_item = 0
+station_label = "GALLEY STOVE"
+
+[node name="Collision" type="CollisionShape3D" parent="World/Stations/GalleyStove"]
+position = Vector3(0, 0.45, 0)
+shape = SubResource("station_shape")
+
+[node name="Visual" type="Node3D" parent="World/Stations/GalleyStove"]
+
+[node name="Range" parent="World/Stations/GalleyStove/Visual" instance=ExtResource("K_STOVE")]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 3.141593, 0)
+scale = Vector3(2.85, 2.06, 2.18)
+
+[node name="Pan" parent="World/Stations/GalleyStove/Visual" instance=ExtResource("K_PAN")]
+position = Vector3(0, 0.92, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.16, 2.3, 2.16)
+
+[node name="Selection" type="MeshInstance3D" parent="World/Stations/GalleyStove"]
+position = Vector3(0, 0.041, 0)
+scale = Vector3(1.82, 0.045, 1.31)
+mesh = SubResource("box")
+material_override = SubResource("mint")
+visible = false
+
+[node name="ItemAnchor" type="Node3D" parent="World/Stations/GalleyStove"]
+position = Vector3(0, 0.943, 0)
+script = ExtResource("item")
+
+[node name="Title" type="Label3D" parent="World/Stations/GalleyStove"]
+position = Vector3(0, 1.13, 0.8)
+pixel_size = 0.005
+billboard = 1
+no_depth_test = true
+font_size = 30
+outline_size = 12
+
+[node name="Status" type="Label3D" parent="World/Stations/GalleyStove"]
+position = Vector3(0, 1.72, -0.07)
+pixel_size = 0.005
+billboard = 1
+no_depth_test = true
+font_size = 33
+outline_size = 12
+
+[node name="CourierHatch" type="StaticBody3D" parent="World/Stations"]
+position = Vector3(4.83, 0, -1.9)
+script = ExtResource("station")
+station_id = &"hatch"
+kind = 3
+crate_item = 0
+station_label = "COURIER HATCH"
+
+[node name="Collision" type="CollisionShape3D" parent="World/Stations/CourierHatch"]
+position = Vector3(0, 0.45, 0)
+shape = SubResource("station_shape")
+
+[node name="Visual" type="Node3D" parent="World/Stations/CourierHatch"]
+
+[node name="Pass" parent="World/Stations/CourierHatch/Visual" instance=ExtResource("K_SERVING_COUNTER")]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 3.141593, 0)
+scale = Vector3(1.74, 2.26, 1.78)
+
+[node name="Selection" type="MeshInstance3D" parent="World/Stations/CourierHatch"]
+position = Vector3(0, 0.041, 0)
+scale = Vector3(1.82, 0.045, 1.31)
+mesh = SubResource("box")
+material_override = SubResource("mint")
+visible = false
+
+[node name="ItemAnchor" type="Node3D" parent="World/Stations/CourierHatch"]
+position = Vector3(0, 0.905, 0)
+script = ExtResource("item")
+
+[node name="Title" type="Label3D" parent="World/Stations/CourierHatch"]
+position = Vector3(0, 1.13, 0.8)
+pixel_size = 0.005
+billboard = 1
+no_depth_test = true
+font_size = 30
+outline_size = 12
+
+[node name="Status" type="Label3D" parent="World/Stations/CourierHatch"]
+position = Vector3(0, 1.72, -0.07)
+pixel_size = 0.005
+billboard = 1
+no_depth_test = true
+font_size = 33
+outline_size = 12
+
+[node name="WasteChute" type="StaticBody3D" parent="World/Stations"]
+position = Vector3(5.63, 0, 1.06)
+script = ExtResource("station")
+station_id = &"waste"
+kind = 5
+crate_item = 0
+station_label = "WASTE CHUTE"
+
+[node name="Collision" type="CollisionShape3D" parent="World/Stations/WasteChute"]
+position = Vector3(0, 0.45, 0)
+shape = SubResource("station_shape")
+
+[node name="Visual" type="Node3D" parent="World/Stations/WasteChute"]
+
+[node name="Fixture" parent="World/Stations/WasteChute/Visual" instance=ExtResource("K_BIN")]
+
+[node name="Selection" type="MeshInstance3D" parent="World/Stations/WasteChute"]
+position = Vector3(0, 0.041, 0)
+scale = Vector3(1.82, 0.045, 1.31)
+mesh = SubResource("box")
+material_override = SubResource("mint")
+visible = false
+
+[node name="ItemAnchor" type="Node3D" parent="World/Stations/WasteChute"]
+position = Vector3(0, 0.85, 0)
+script = ExtResource("item")
+
+[node name="Title" type="Label3D" parent="World/Stations/WasteChute"]
+position = Vector3(0, 1.13, 0.8)
+pixel_size = 0.005
+billboard = 1
+no_depth_test = true
+font_size = 30
+outline_size = 12
+
+[node name="Status" type="Label3D" parent="World/Stations/WasteChute"]
+position = Vector3(0, 1.72, -0.07)
+pixel_size = 0.005
+billboard = 1
+no_depth_test = true
+font_size = 33
+outline_size = 12
+
+[node name="PackingBench" type="StaticBody3D" parent="World/Stations"]
+position = Vector3(2.45, 0, 0.3)
+script = ExtResource("station")
+station_id = &"plates"
+kind = 6
+station_label = "PLATE RACK"
+
+[node name="Collision" type="CollisionShape3D" parent="World/Stations/PackingBench"]
+position = Vector3(0, 0.45, 0)
+shape = SubResource("station_shape")
+
+[node name="Visual" type="Node3D" parent="World/Stations/PackingBench"]
+
+[node name="Counter" parent="World/Stations/PackingBench/Visual" instance=ExtResource("FU_COUNTER")]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 3.141593, 0)
+scale = Vector3(2.92, 2.43, 2.04)
+
+[node name="Selection" type="MeshInstance3D" parent="World/Stations/PackingBench"]
+position = Vector3(0, 0.041, 0)
+scale = Vector3(1.82, 0.045, 1.31)
+mesh = SubResource("box")
+material_override = SubResource("mint")
+visible = false
+
+[node name="ItemAnchor" type="Node3D" parent="World/Stations/PackingBench"]
+position = Vector3(0, 0.875, 0)
+script = ExtResource("item")
+
+[node name="Title" type="Label3D" parent="World/Stations/PackingBench"]
+position = Vector3(0, 1.13, 0.8)
+pixel_size = 0.005
+billboard = 1
+no_depth_test = true
+font_size = 30
+outline_size = 12
+
+[node name="Status" type="Label3D" parent="World/Stations/PackingBench"]
+position = Vector3(0, 1.72, -0.07)
+pixel_size = 0.005
+billboard = 1
+no_depth_test = true
+font_size = 33
+outline_size = 12
+
+[node name="WashSink" parent="World/Stations" instance=ExtResource("K_SINK")]
+position = Vector3(4.37, 0, 2.8)
+rotation = Vector3(0, 3.14159265, 0)
+
+[node name="ServiceBench" type="StaticBody3D" parent="World/Stations"]
+position = Vector3(-2.57, 0, 2.50)
+script = ExtResource("station")
+station_id = &"side_counter"
+kind = 4
+crate_item = 0
+station_label = "SERVICE BENCH"
+
+[node name="Collision" type="CollisionShape3D" parent="World/Stations/ServiceBench"]
+position = Vector3(0, 0.45, 0)
+shape = SubResource("station_shape")
+
+[node name="Visual" type="Node3D" parent="World/Stations/ServiceBench"]
+
+[node name="Counter" parent="World/Stations/ServiceBench/Visual" instance=ExtResource("FU_COUNTER")]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 3.141593, 0)
+scale = Vector3(2.92, 2.43, 2.04)
+
+[node name="Selection" type="MeshInstance3D" parent="World/Stations/ServiceBench"]
+position = Vector3(0, 0.041, 0)
+scale = Vector3(1.82, 0.045, 1.31)
+mesh = SubResource("box")
+material_override = SubResource("mint")
+visible = false
+
+[node name="ItemAnchor" type="Node3D" parent="World/Stations/ServiceBench"]
+position = Vector3(0, 0.875, 0)
+script = ExtResource("item")
+
+[node name="Title" type="Label3D" parent="World/Stations/ServiceBench"]
+position = Vector3(0, 1.13, 0.8)
+pixel_size = 0.005
+billboard = 1
+no_depth_test = true
+font_size = 30
+outline_size = 12
+
+[node name="Status" type="Label3D" parent="World/Stations/ServiceBench"]
+position = Vector3(0, 1.72, -0.07)
+pixel_size = 0.005
+billboard = 1
+no_depth_test = true
+font_size = 33
+outline_size = 12
+
+[node name="AuxBurner" type="StaticBody3D" parent="World/Stations"]
+position = Vector3(0.18, 0, 2.36)
+script = ExtResource("station")
+station_id = &"aux_stove"
+kind = 2
+crate_item = 0
+station_label = "AUX BURNER"
+
+[node name="Collision" type="CollisionShape3D" parent="World/Stations/AuxBurner"]
+position = Vector3(0, 0.45, 0)
+shape = SubResource("station_shape")
+
+[node name="Visual" type="Node3D" parent="World/Stations/AuxBurner"]
+
+[node name="Range" parent="World/Stations/AuxBurner/Visual" instance=ExtResource("K_STOVE")]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 3.141593, 0)
+scale = Vector3(2.85, 2.06, 2.18)
+
+[node name="Pan" parent="World/Stations/AuxBurner/Visual" instance=ExtResource("K_PAN")]
+position = Vector3(0, 0.92, 0)
+rotation = Vector3(0, 3.141593, 0)
+scale = Vector3(2.16, 2.3, 2.16)
+
+[node name="Selection" type="MeshInstance3D" parent="World/Stations/AuxBurner"]
+position = Vector3(0, 0.041, 0)
+scale = Vector3(1.82, 0.045, 1.31)
+mesh = SubResource("box")
+material_override = SubResource("mint")
+visible = false
+
+[node name="ItemAnchor" type="Node3D" parent="World/Stations/AuxBurner"]
+position = Vector3(0, 0.943, 0)
+script = ExtResource("item")
+
+[node name="Title" type="Label3D" parent="World/Stations/AuxBurner"]
+position = Vector3(0, 1.13, 0.8)
+pixel_size = 0.005
+billboard = 1
+no_depth_test = true
+font_size = 30
+outline_size = 12
+
+[node name="Status" type="Label3D" parent="World/Stations/AuxBurner"]
+position = Vector3(0, 1.72, -0.07)
+pixel_size = 0.005
+billboard = 1
+no_depth_test = true
+font_size = 33
+outline_size = 12
+
+[node name="Cook" parent="World" instance=ExtResource("cook_scene")]
+position = Vector3(-3.2, 0.025, 0.75)
+
+[node name="Cook2" parent="World" instance=ExtResource("cook_scene")]
+position = Vector3(1.45, 0.025, 1.35)
+cook_number = 2

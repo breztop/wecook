@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kitchen/world/kitchen_station.gd" id="station"]
+[ext_resource type="PackedScene" path="res://assets/equipment/appliances/K_FRYER.glb" id="K_FRYER"]
+[ext_resource type="Script" path="res://kitchen/world/kitchen_item_view.gd" id="items"]
+
+[sub_resource type="BoxShape3D" id="shape0"]
+size = Vector3(1.18, 0.816, 1.18)
+
+[sub_resource type="StandardMaterial3D" id="select"]
+emission_enabled = true
+emission_energy_multiplier = 0.45
+
+[sub_resource type="BoxMesh" id="focus"]
+size = Vector3(1.22,0.075,1.22)
+
+[node name="Fryer" type="StaticBody3D"]
+script = ExtResource("station")
+kind = 10
+reach_size = Vector2(1.18,1.18)
+compact = true
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.408, 0)
+shape = SubResource("shape0")
+
+[node name="Visual" type="Node3D" parent="."]
+
+
+[node name="Fryer" parent="Visual" instance=ExtResource("K_FRYER")]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.08, 1.92, 2.08)
+
+[node name="Selection" type="MeshInstance3D" parent="."]
+visible = false
+position = Vector3(0,0.71,0)
+mesh = SubResource("focus")
+material_override = SubResource("select")
+
+[node name="ItemAnchor" type="Node3D" parent="."]
+position = Vector3(0, 0.878, 0)
+script = ExtResource("items")
+
+[node name="Title" type="Label3D" parent="."]
+position = Vector3(0, 1.1, -0.05)
+pixel_size = 0.006
+billboard = 1
+no_depth_test = true
+font_size = 32
+outline_size = 10
+
+[node name="Status" type="Label3D" parent="."]
+position = Vector3(0, 1.64, -0.05)
+pixel_size = 0.006
+billboard = 1
+no_depth_test = true
+font_size = 32
+outline_size = 10

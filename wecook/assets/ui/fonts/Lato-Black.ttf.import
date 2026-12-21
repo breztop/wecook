@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://ctvsi6hyignnd"
-path="res://.godot/imported/Chinese.otf-8f0a2a83ba4b544d3ebb867dc1a76dcb.fontdata"
+uid="uid://d2rb51nxvycq7"
+path="res://.godot/imported/Lato-Black.ttf-4ea9f14394d8cffe1c3dd61d52b8e9f8.fontdata"
 
 [deps]
 
-source_file="res://ui/fonts/Chinese.otf"
-dest_files=["res://.godot/imported/Chinese.otf-8f0a2a83ba4b544d3ebb867dc1a76dcb.fontdata"]
+source_file="res://assets/ui/fonts/Lato-Black.ttf"
+dest_files=["res://.godot/imported/Lato-Black.ttf-4ea9f14394d8cffe1c3dd61d52b8e9f8.fontdata"]
 
 [params]
 

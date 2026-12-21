@@ -6,11 +6,11 @@ const CHEFS := [
 	preload("res://assets/original/WC_CHEF_TIDE.glb"),
 ]
 const REST_PITCH := -0.32
-const SPEED := 4.8
-const ACCELERATION := 34.0
-const DASH_TIME := 0.16
-const DASH_SPEED := 10.0
-const COOLDOWN := 0.8
+const SPEED := 5.2
+const ACCELERATION := 85.0
+const DASH_TIME := 0.14
+const DASH_SPEED := 11.4
+const COOLDOWN := 0.65
 const GRAVITY := 25.0
 
 @export var cook_number := 1
@@ -46,7 +46,7 @@ func _ready() -> void:
 	wall_min_slide_angle = 0.0
 	add_child(preload("res://kitchen/world/contact_shadow.gd").new(1.05, 0.82))
 	var number: Label3D = $Number
-	number.font = preload("res://ui/fonts/LilitaOne-Regular.ttf")
+	number.font = preload("res://assets/ui/fonts/LilitaOne-Regular.ttf")
 	add_child(_meter)
 	_meter.position = Vector3(0, 1.99, 0)
 	_meter.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -163,7 +163,7 @@ func drive(world_direction: Vector3, delta: float) -> void:
 		velocity.z = move.z * speed
 		dash_left = maxf(0.0, dash_left - delta)
 	else:
-		var rate := 48.0 if move.is_zero_approx() else ACCELERATION
+		var rate := 120.0 if move.is_zero_approx() else ACCELERATION
 		if velocity.dot(move) < 0:
 			rate *= 1.65
 		velocity.x = move_toward(velocity.x, move.x * SPEED, rate * delta)
@@ -171,7 +171,7 @@ func drive(world_direction: Vector3, delta: float) -> void:
 	velocity.y = 0.0 if is_on_floor() else velocity.y - GRAVITY * delta
 	if not move.is_zero_approx():
 		facing = move.normalized()
-		avatar.rotation.y = lerp_angle(avatar.rotation.y, atan2(facing.x, facing.z), minf(1.0, 22.0 * delta))
+		avatar.rotation.y = lerp_angle(avatar.rotation.y, atan2(facing.x, facing.z), minf(1.0, 35.0 * delta))
 	if rushing:
 		# Stop at contact instead of sliding along the side of the counter.
 		var hit := move_and_collide(Vector3(velocity.x, 0, velocity.z) * delta)

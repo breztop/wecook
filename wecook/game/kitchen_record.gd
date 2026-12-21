@@ -35,6 +35,8 @@ func save_result(state: State, co_op: bool, online := false) -> Error:
 	var key := _mode_key(co_op, online)
 	_data.set_value("best_scores", key, best_score)
 	_data.set_value("best_stars", key, best_stars)
+	if _path.is_empty():
+		return OK
 	var temporary := _path + ".tmp"
 	var error := _data.save(temporary)
 	if error == OK:

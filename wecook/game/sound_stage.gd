@@ -1,6 +1,7 @@
 extends Node
 
 const CLIPS := {
+	&"service_bell": preload("res://assets/audio/service_bell.wav"),
 	&"alarm": preload("res://assets/audio/alarm.wav"),
 	&"burn": preload("res://assets/audio/burn.wav"),
 	&"button": preload("res://assets/audio/button.wav"),

@@ -12,7 +12,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	kitchen = load("res://levels/level_01/kitchen.tscn").instantiate()
+	kitchen = load("res://levels/shared/roast_kitchen.tscn").instantiate()
 	root.add_child(kitchen)
 	kitchen.start_shift(true)
 	var cook := kitchen.cooks[1]
@@ -21,6 +21,17 @@ func _run() -> void:
 	_check_buffer(controls)
 	await physics_frame
 	await physics_frame
+	Input.action_press("move_right")
+	await physics_frame
+	check(cook.velocity.x > 0, "move on first tick")
+	for frame in 3:
+		await physics_frame
+	check(is_equal_approx(cook.velocity.x, cook.SPEED), "full speed within four ticks")
+	Input.action_release("move_right")
+	for frame in 3:
+		await physics_frame
+	check(is_zero_approx(cook.velocity.x), "stop within three ticks")
+	kitchen.start_shift(true)
 	var start := cook.position
 	cook.face(Vector3.RIGHT)
 	Input.action_press("dash")
@@ -65,6 +76,7 @@ func _run() -> void:
 	check(kitchen.state.slots[&"prep"].item == Item.PEPPER, "land on prep")
 	kitchen.start_shift(false)
 	check(kitchen.flight.food.parcels.is_empty(), "clear throws")
+	await _check_cleanup()
 	print("action checks: %d failures" % failures)
 	quit(int(failures != 0))
 
@@ -80,3 +92,34 @@ func _check_buffer(controls) -> void:
 	check(not controls.consume_use(1, false, 1.0 / 60), "early tap buffered")
 	check(controls.consume_use(1, true, 1.0 / 60), "accepted in range")
 	check(not controls.buffer.has(1), "tap consumed once")
+	controls.buffer[1] = 0.2
+	check(not controls.consume_use(1, true, 1.0 / 60, 0.1), "hold tap during dash")
+	check(controls.consume_use(1, true, 1.0 / 60), "accept on landing")
+
+
+func _check_cleanup() -> void:
+	kitchen.set_physics_process(false)
+	var state := kitchen.state
+	var bin := kitchen.stations[&"waste"]
+	state.hands[1] = Item.PLATE
+	bin.render_slot(state, 1)
+	await create_timer(0.24).timeout
+	check(is_zero_approx(bin.lid.rotation.x), "do not offer to discard clean plates")
+	state.hands[1] = Item.PLATED_PEPPER
+	bin.render_slot(state, 1)
+	await create_timer(0.24).timeout
+	check(bin.lid.rotation.x < -1.0 and bin.pedal.rotation.x > 0.2, "open for waste")
+	state.interact(1, &"waste")
+	bin.render_slot(state, 1)
+	await create_timer(0.24).timeout
+	check(is_zero_approx(bin.lid.rotation.x) and state.dirty_plates == 1, "close after disposal")
+	var sink := kitchen.stations[&"sink"]
+	state.advance(0.2, {1: &"sink"})
+	kitchen.refresh_world()
+	check(sink.stream.visible, "running tap")
+	state.advance(0.1, {})
+	kitchen.refresh_world()
+	check(not sink.stream.visible, "tap stops on release")
+	state.advance(state.rules.wash_time, {1: &"sink"})
+	kitchen.refresh_world()
+	check(not sink.stream.visible and state.drained_plates == 1, "clean plate on draining side")

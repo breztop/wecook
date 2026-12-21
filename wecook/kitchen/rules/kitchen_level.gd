@@ -5,11 +5,13 @@ const DISPLAY_ORDER_LIMIT := 4
 
 @export var duration := 165.0
 @export var ticket_lifetime := 47.0
-@export var chop_time := 1.2
-@export var cook_time := 4.0
+@export var chop_time := 2.6
+@export var cook_time := 6.5
+@export var boil_time := 8.0
 @export var burn_grace := 16.0
 @export var wash_time := 1.8
 @export var plate_stock := 2
+@export var auto_plates := false
 @export var star_scores := Vector3i(340, 560, 780)
 @export var minimum_deliveries := 3
 @export var expiry_penalty := 15
@@ -21,7 +23,7 @@ const DISPLAY_ORDER_LIMIT := 4
 
 func validation_error() -> String:
 	if minf(minf(duration, ticket_lifetime), minf(chop_time, cook_time)) <= 0.0 \
-			or burn_grace <= 0.0 or wash_time <= 0.0:
+			or boil_time <= 0.0 or burn_grace <= 0.0 or wash_time <= 0.0:
 		return "Shift and station timers must be positive."
 	if plate_stock < 1 or minimum_deliveries < 1 or minimum_deliveries > order_schedule.size():
 		return "The level needs plates and a reachable delivery goal."
@@ -30,12 +32,12 @@ func validation_error() -> String:
 	var known_masks: Array[int] = []
 	for recipe in recipes:
 		if recipe == null or recipe.title.is_empty() or recipe.ingredients.is_empty() \
-				or recipe.components < 1 or recipe.components > (Recipe.PEPPER | Recipe.MUSHROOM) \
+				or recipe.components not in Recipe.VALID \
 				or recipe.components in known_masks or recipe.points <= 0:
 			return "Each recipe needs a name, unique ingredients and positive points."
 		known_masks.append(recipe.components)
-	if recipes.is_empty() or recipes[0].components != Recipe.PEPPER:
-		return "The practice ticket requires a pepper recipe in the first slot."
+	if recipes.is_empty():
+		return "Add a recipe for the practice ticket."
 	var active: Array[float] = []
 	var previous := -1
 	var maximum_score := 0

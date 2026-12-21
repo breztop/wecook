@@ -1,16 +1,16 @@
 extends RefCounted
 
 const NAMES := [
-	"Orbital Pier",
-	"Blossom Market",
-	"Crystal Cove",
-	"Tea Garden",
-	"Twin Beacons",
-	"Lantern Alley",
-	"Polar Relay",
-	"Jade Harbor",
-	"Meteor Run",
-	"Festival Finale",
+	"Sashimi Street",
+	"Canal Sushi",
+	"Tea House",
+	"Lantern Express",
+	"Twin Balloons",
+	"Storm Chasers",
+	"River Fry",
+	"Cloud Crossing",
+	"Sky Relay",
+	"Ember Mine",
 ]
 
 

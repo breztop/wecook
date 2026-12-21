@@ -143,24 +143,24 @@ func sample() -> void:
 		var changed := _change("item" + str(id), slot.item)
 		match slot.kind:
 			State.Kind.PREP:
-				if beat and slot.working and slot.item in State.RAW:
+				if beat and slot.working and slot.item in State.CHOPPABLE:
 					_burst(at, FIRE if slot.item == State.Item.PEPPER else MINT, 2, 0.059, 1.44, 10)
 					_play(&"chop", 0.19)
-			State.Kind.STOVE:
-				if slot.item in State.CHOPPED or slot.item in State.DISHES:
+			State.Kind.STOVE,State.Kind.RANGE, State.Kind.PAN, State.Kind.FRYER:
+				if slot.item in State.CHOPPED or slot.item in State.BOILING or (slot.item in State.DISHES or slot.item in State.FULL_POTS or slot.item in State.HOT):
 					_play(&"sizzle", 0.41)
 					if beat:
-						_burst(at, CLOUD, 2 if slot.item in State.DISHES else 1, 0.102, 1.05)
+						_burst(at, CLOUD, 2 if (slot.item in State.DISHES or slot.item in State.FULL_POTS or slot.item in State.HOT) else 1, 0.102, 1.05)
 						_burst(at + Vector3(0, -0.12, 0.32), FIRE, 2, 0.088, 1.0, 10)
 						_burst(at, GOLD, 1, 0.047, 0.79, 8)
-					if slot.item in State.DISHES:
+					if (slot.item in State.DISHES or slot.item in State.FULL_POTS or slot.item in State.HOT):
 						if changed:
 							_burst(at, GOLD, 9, 0.09, 2.1, 8)
 							_play(&"ready")
-						var left := state.rules.cook_time + state.rules.burn_grace - slot.timer
+						var left := state.heat_time(slot) + state.rules.burn_grace - slot.timer
 						if left <= 3:
 							_play(&"alarm", maxf(0.18, left * 0.28))
-				elif slot.item == State.Item.BURNT:
+				elif slot.item in State.BURNT:
 					if changed:
 						_play(&"burn")
 					if beat:
@@ -174,7 +174,10 @@ func sample() -> void:
 					_burst(at, MINT, 12, 0.105, 2.4, 9)
 					_play(&"clean")
 			State.Kind.HATCH:
-				if _change("served", state.served):
+				if station.pass_section != 2 and _change("served", state.served):
+					station.trim.dispatch(state.last_dish)
+					if station.pass_style == 0:
+						_play(&"service_bell")
 					_burst(at, GOLD, 16, 0.155, 3.25, 9)
 					_play(&"combo" if state.streak > 1 else &"serve")
 					for cook in kitchen.cooks.values():

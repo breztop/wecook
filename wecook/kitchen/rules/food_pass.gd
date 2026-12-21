@@ -50,7 +50,7 @@ func place(state: State, id: int) -> bool:
 	if parcel.station == &"" or not state.accepts(parcel.station, parcel.item):
 		return false
 	var slot := state.slots[parcel.station]
-	slot.item = parcel.item
+	slot.item = state.loaded_pot() if slot.item == State.Item.POT else parcel.item
 	slot.timer = 0.0
 	parcels.erase(id)
 	return true

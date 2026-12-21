@@ -4,12 +4,16 @@ const State := preload("res://kitchen/rules/kitchen_state.gd")
 const Rules := preload("res://kitchen/rules/kitchen_level.gd")
 const Item := State.Item
 const Kind := State.Kind
-const LEVEL := preload("res://levels/level_01/level_01.tres")
+const LEVEL := preload("res://levels/shared/roast.tres")
 
 var failures := 0
 
 
 func _initialize() -> void:
+	_test_board_and_drain()
+	_test_plate_hints()
+	_test_burnt_pasta()
+	_test_sushi()
 	_test_configuration()
 	_test_combination_and_matching()
 	_test_parallel_holds_and_plate_inventory()
@@ -67,7 +71,7 @@ func _test_parallel_holds_and_plate_inventory() -> void:
 	game.slots[&"prep"].item = Item.PEPPER
 	game.advance(0.7, {1: &"prep", 2: &"prep"})
 	_check(game.slots[&"prep"].item == Item.PEPPER, "two workers cannot double-count prep time")
-	game.advance(0.5, {2: &"prep"})
+	game.advance(LEVEL.chop_time - 0.7, {2: &"prep"})
 	_check(game.slots[&"prep"].item == Item.CUT_PEPPER, "prep can be continued by second chef")
 	game.interact(1, &"prep")
 	game.interact(2, &"prep")
@@ -120,6 +124,8 @@ func _test_expiry_and_bell() -> void:
 	game.slots[&"stove"].item = Item.ROAST_PEPPER
 	game.interact(1, &"stove")
 	game.interact(1, &"hatch")
+	_check(game.orders.size() == 1 and game.orders[0].recipe == LEVEL.recipes[1], "next ticket appears immediately")
+	_check(game.orders[0].expires_at == LEVEL.ticket_lifetime, "early ticket gets full patience")
 	game.advance(19 + LEVEL.ticket_lifetime, {})
 	_check(game.missed == 1 and game.score == 85 and game.streak == 0,
 		"expiry deducts points and breaks streak")
@@ -161,3 +167,133 @@ func _check(ok: bool, description: String) -> void:
 	if not ok:
 		failures += 1
 		push_error(description)
+
+
+func _test_sushi() -> void:
+	var s := State.new(preload("res://levels/level_03/level_03.tres"))
+	for id in [&"a", &"b"]:
+		s.register_station(id, Kind.RANGE, Item.EMPTY)
+	s.register_station(&"bench", Kind.COUNTER, Item.EMPTY)
+	s.register_station(&"waste", Kind.TRASH, Item.EMPTY)
+	s.register_station(&"plates", Kind.PLATES, Item.EMPTY)
+	s.register_station(&"sink", Kind.SINK, Item.EMPTY)
+	s.register_station(&"hatch", Kind.HATCH, Item.EMPTY)
+	s.register_station(&"rice", Kind.CRATE, Item.RICE)
+	s.register_station(&"nori", Kind.CRATE, Item.NORI)
+	s.start([1,2],true)
+	var a := s.slots[&"a"]
+	var b := s.slots[&"b"]
+	s.interact(1,&"a")
+	s.interact(1,&"rice")
+	s.interact(1,&"a")
+	s.advance(1.0,{})
+	s.interact(1,&"a")
+	s.interact(1,&"bench")
+	s.advance(24.0,{})
+	_check(s.slots[&"bench"].timer == 1.0 and a.item == Item.EMPTY, "pot off heat")
+	s.interact(2,&"bench")
+	s.interact(2,&"a")
+	s.advance(s.rules.boil_time-1.0,{})
+	_check(a.item == Item.POT_READY, "pot passed between players")
+	s.interact(1,&"plates")
+	s.interact(1,&"nori")
+	_check(not s.can_use(1,&"nori") and s.matching_order(s.held_item(1)) < 0, "reject duplicate and partial roll")
+	s.interact(1,&"bench")
+	s.interact(2,&"a")
+	s.interact(2,&"bench")
+	_check(s.held_item(2)==Item.POT and s.slots[&"bench"].item==Item.RICE_NORI,"pour rice onto a plate")
+	s.interact(2,&"a")
+	s.hands[1]=Item.CUT_CUCUMBER
+	s.interact(1,&"bench")
+	s.interact(2,&"bench")
+	_check(s.held_item(2)==Item.CUCUMBER_ROLL, "complete shared plate")
+	s.interact(2,&"hatch")
+	_check(s.dirty_plates == 1 and s.phase == State.Phase.RUNNING,"tea house dirty plate")
+	s.advance(s.rules.wash_time,{1:&"sink"})
+	_check(s.clean_plates == 3 and s.phase == State.Phase.FINISHED,"practice wash")
+	s.start([1,2])
+	var food := preload("res://kitchen/rules/food_pass.gd").new()
+	var parcel := food.Parcel.new()
+	parcel.owner = 1
+	parcel.station = &"b"
+	s.interact(1,&"rice")
+	_check(food.launch(s,parcel) and food.place(s,food.serial) and b.item == Item.POT_RAW,"toss rice into pot")
+	s.advance(s.rules.boil_time + s.rules.burn_grace,{})
+	_check(b.item==Item.POT_BURNT and s.food_burned==1,"burnt rice")
+	s.interact(2,&"b")
+	s.interact(2,&"waste")
+	s.interact(2,&"b")
+	_check(b.item==Item.POT and b.timer==0 and s.food_discarded==1,"recover pot")
+
+
+func _test_board_and_drain() -> void:
+	var s := State.new(preload("res://levels/level_03/level_03.tres"))
+	s.register_station(&"board", Kind.PREP, Item.EMPTY)
+	s.register_station(&"plates", Kind.PLATES, Item.EMPTY)
+	s.register_station(&"drain", Kind.DRAIN, Item.EMPTY)
+	s.register_station(&"sink", Kind.SINK, Item.EMPTY)
+	s.register_station(&"hatch", Kind.HATCH, Item.EMPTY)
+	s.start([1, 2])
+	s.hands[1] = Item.NORI
+	s.interact(1, &"board")
+	s.hands[2] = Item.POT_READY
+	s.interact(2, &"board")
+	_check(s.held_item(2) == Item.POT and s.slots[&"board"].item == Item.NORI_RICE, "loose rice and nori")
+	s.interact(1, &"plates")
+	s.interact(1, &"board")
+	_check(s.held_item(1) == Item.RICE_NORI, "scoop onto plate")
+	s.interact(1, &"board")
+	s.hands[1] = Item.CUT_CUCUMBER
+	s.interact(1, &"board")
+	s.interact(1, &"board")
+	_check(s.held_item(1) == Item.CUCUMBER_ROLL, "finish plated roll on board")
+	s.interact(1, &"hatch")
+	s.advance(s.rules.wash_time, {1: &"sink"})
+	_check(s.rack_count(s.slots[&"plates"]) == 2 and s.drained_plates == 1, "wash only fills adjacent rack")
+	s.hands[2] = Item.POT_READY
+	s.interact(2, &"drain")
+	_check(s.held_item(2) == Item.POT and s.drained_plates == 0, "pot empties onto drained plate")
+	s.interact(1, &"drain")
+	_check(s.held_item(1) == Item.RICE_PLATE and _plate_total(s) == 3, "rack keeps plated food and conserves dishes")
+
+
+func _test_plate_hints() -> void:
+	var s := State.new(preload("res://levels/level_03/level_03.tres"))
+	s.register_station(&"plates", Kind.PLATES, Item.EMPTY)
+	s.register_station(&"drain", Kind.DRAIN, Item.EMPTY)
+	s.register_station(&"sink", Kind.SINK, Item.EMPTY)
+	s.start([1])
+	_check(not s.can_use(1, &"drain") and s.action_hint(1, &"drain") == "Take a plate from the rack", "empty drain")
+	s.clean_plates = 0
+	s.dirty_plates = 1
+	_check(s.action_hint(1, &"plates") == "Wash a plate at the sink", "dirty plates need washing")
+	s.advance(s.rules.wash_time, {1: &"sink"})
+	_check(s.action_hint(1, &"plates") == "Take a plate beside the sink", "empty initial rack")
+	_check(s.can_use(1, &"drain") and s.action_hint(1, &"drain") == "Take a clean plate", "stocked drain")
+	var auto := State.new(preload("res://levels/level_01/level_01.tres"))
+	auto.register_station(&"plates", Kind.PLATES, Item.EMPTY)
+	auto.start([1, 2, 3])
+	auto.interact(1, &"plates")
+	auto.interact(2, &"plates")
+	_check(auto.action_hint(3, &"plates") == "All plates are in use", "no sink on auto-return levels")
+
+
+func _test_burnt_pasta() -> void:
+	var s := State.new(preload("res://levels/level_05/level_05.tres"))
+	s.register_station(&"stove", Kind.RANGE, Item.EMPTY)
+	s.register_station(&"waste", Kind.TRASH, Item.EMPTY)
+	for split in [true, false]:
+		s.start([1])
+		s.hands[1] = Item.PASTA
+		s.interact(1, &"stove")
+		if split:
+			s.advance(s.rules.boil_time, {})
+			_check(s.slots[&"stove"].item == Item.PASTA_READY, "pasta ready before burning")
+			s.advance(s.rules.burn_grace, {})
+		else:
+			s.advance(s.rules.boil_time + s.rules.burn_grace, {})
+		s.interact(1, &"stove")
+		_check(s.held_item(1) == Item.PASTA_BURNT and s.food_burned == 1, "burnt pasta remains pasta")
+		_check(State.ITEM_NAMES[s.held_item(1)] == "Burnt pasta", "burnt pasta inventory name")
+		s.interact(1, &"waste")
+		_check(s.held_item(1) == Item.POT and s.food_discarded == 1, "empty burnt pasta pot")

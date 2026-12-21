@@ -4,22 +4,83 @@ const Rules := preload("res://kitchen/rules/kitchen_level.gd")
 const Recipe := preload("res://kitchen/rules/kitchen_recipe.gd")
 
 enum Phase { READY, RUNNING, FINISHED }
-enum Kind { CRATE, PREP, STOVE, HATCH, COUNTER, TRASH, PLATES, SINK }
+enum Kind { CRATE, PREP, STOVE, HATCH, COUNTER, TRASH, PLATES, SINK, RANGE, PAN, FRYER, DRAIN }
 enum Item {
 	EMPTY, PEPPER, MUSHROOM, CUT_PEPPER, CUT_MUSHROOM,
 	ROAST_PEPPER, ROAST_MUSHROOM, BURNT, PLATE, PLATED_PEPPER, PLATED_MUSHROOM, PLATED_DUO,
+	FISH, SHRIMP, CUCUMBER, CUT_FISH, CUT_SHRIMP, CUT_CUCUMBER, RICE, NORI,
+	POT, POT_RAW, POT_READY, POT_BURNT,
+	FISH_PLATE, SHRIMP_PLATE, CUCUMBER_PLATE, RICE_PLATE, NORI_PLATE,
+	FISH_RICE, FISH_NORI, CUCUMBER_RICE, CUCUMBER_NORI, RICE_NORI, FISH_ROLL, CUCUMBER_ROLL,
+	TOMATO, LETTUCE, POTATO, CHICKEN, BEEF, PASTA, WRAP, CUT_TOMATO, CUT_LETTUCE, CUT_POTATO, CUT_CHICKEN, CUT_BEEF, PASTA_RAW, PASTA_READY, HOT_TOMATO, HOT_BEEF, HOT_FISH, HOT_SHRIMP, HOT_MUSHROOM, HOT_CHICKEN, HOT_POTATO, TOMATO_PASTA_DISH, SALAD_DISH, TOMATO_SALAD_DISH, GARDEN_SALAD_DISH, FRIES_DISH, NUGGETS_DISH, COMBO_DISH, BEEF_PASTA_DISH, SEAFOOD_PASTA_DISH, MUSHROOM_PASTA_DISH, BEEF_WRAP_DISH, MUSHROOM_WRAP_DISH, PASTA_DISH, SAUCE_DISH, TOMATO_DISH, LETTUCE_CUCUMBER_DISH, TOMATO_CUCUMBER_DISH, BEEF_DISH, SEARED_FISH_DISH, SEARED_SHRIMP_DISH, PASTA_SEARED_FISH_DISH, PASTA_SEARED_SHRIMP_DISH, SEARED_FISH_SEARED_SHRIMP_DISH, SAUTEED_MUSHROOM_DISH, WRAP_DISH, RICE_WRAP_DISH, RICE_BEEF_DISH, WRAP_BEEF_DISH, RICE_SAUTEED_MUSHROOM_DISH, WRAP_SAUTEED_MUSHROOM_DISH,
+	NORI_RICE, PASTA_BURNT,
 }
 
-const RAW := [Item.PEPPER, Item.MUSHROOM]
-const CHOPPED := [Item.CUT_PEPPER, Item.CUT_MUSHROOM]
+const RAW := [Item.PEPPER, Item.MUSHROOM, Item.FISH, Item.SHRIMP, Item.CUCUMBER, Item.RICE, Item.NORI, Item.TOMATO, Item.LETTUCE, Item.POTATO, Item.CHICKEN, Item.BEEF, Item.PASTA, Item.WRAP]
+const CHOPPED := [Item.CUT_PEPPER, Item.CUT_MUSHROOM, Item.CUT_FISH, Item.CUT_SHRIMP, Item.CUT_CUCUMBER, Item.CUT_TOMATO, Item.CUT_LETTUCE, Item.CUT_POTATO, Item.CUT_CHICKEN, Item.CUT_BEEF]
+const POTS := [Item.POT, Item.POT_RAW, Item.POT_READY, Item.POT_BURNT, Item.PASTA_RAW, Item.PASTA_READY, Item.PASTA_BURNT]
+const BURNT := [Item.BURNT, Item.POT_BURNT, Item.PASTA_BURNT]
+const CHOPPABLE := [Item.PEPPER, Item.MUSHROOM, Item.FISH, Item.SHRIMP, Item.CUCUMBER, Item.TOMATO, Item.LETTUCE, Item.POTATO, Item.CHICKEN, Item.BEEF]
+const ROASTABLE := [Item.CUT_PEPPER, Item.CUT_MUSHROOM]
 const DISHES := [Item.ROAST_PEPPER, Item.ROAST_MUSHROOM]
-const PLATED := [Item.PLATED_PEPPER, Item.PLATED_MUSHROOM, Item.PLATED_DUO]
-const PLATE_ITEMS := [Item.PLATE, Item.PLATED_PEPPER, Item.PLATED_MUSHROOM, Item.PLATED_DUO]
+# Plate masks are recipe IDs, never enum offsets. A partial roll can be
+# set down, exchanged between cooks, and completed in any order.
+const PLATE_MASK := {
+	Item.PLATE:0, Item.PLATED_PEPPER:1, Item.PLATED_MUSHROOM:2, Item.PLATED_DUO:3,
+	Item.FISH_PLATE:Recipe.FISH, Item.SHRIMP_PLATE:Recipe.SHRIMP, Item.CUCUMBER_PLATE:Recipe.CUCUMBER,
+	Item.RICE_PLATE:Recipe.RICE, Item.NORI_PLATE:Recipe.NORI,
+	Item.FISH_RICE:Recipe.FISH|Recipe.RICE, Item.FISH_NORI:Recipe.FISH|Recipe.NORI,
+	Item.CUCUMBER_RICE:Recipe.CUCUMBER|Recipe.RICE, Item.CUCUMBER_NORI:Recipe.CUCUMBER|Recipe.NORI,
+	Item.RICE_NORI:Recipe.RICE|Recipe.NORI, Item.FISH_ROLL:Recipe.FISH_ROLL, Item.CUCUMBER_ROLL:Recipe.CUCUMBER_ROLL,
+	Item.TOMATO_PASTA_DISH: Recipe.PASTA | Recipe.SAUCE,
+	Item.SALAD_DISH: Recipe.LETTUCE,
+	Item.TOMATO_SALAD_DISH: Recipe.LETTUCE | Recipe.TOMATO,
+	Item.GARDEN_SALAD_DISH: Recipe.LETTUCE | Recipe.TOMATO | Recipe.CUCUMBER,
+	Item.FRIES_DISH: Recipe.FRIES,
+	Item.NUGGETS_DISH: Recipe.NUGGETS,
+	Item.COMBO_DISH: Recipe.FRIES | Recipe.NUGGETS,
+	Item.BEEF_PASTA_DISH: Recipe.PASTA | Recipe.BEEF,
+	Item.SEAFOOD_PASTA_DISH: Recipe.PASTA | Recipe.SEARED_FISH | Recipe.SEARED_SHRIMP,
+	Item.MUSHROOM_PASTA_DISH: Recipe.PASTA | Recipe.SAUTEED_MUSHROOM,
+	Item.BEEF_WRAP_DISH: Recipe.RICE | Recipe.WRAP | Recipe.BEEF,
+	Item.MUSHROOM_WRAP_DISH: Recipe.RICE | Recipe.WRAP | Recipe.SAUTEED_MUSHROOM,
+	Item.PASTA_DISH: Recipe.PASTA,
+	Item.SAUCE_DISH: Recipe.SAUCE,
+	Item.TOMATO_DISH: Recipe.TOMATO,
+	Item.LETTUCE_CUCUMBER_DISH: Recipe.LETTUCE | Recipe.CUCUMBER,
+	Item.TOMATO_CUCUMBER_DISH: Recipe.TOMATO | Recipe.CUCUMBER,
+	Item.BEEF_DISH: Recipe.BEEF,
+	Item.SEARED_FISH_DISH: Recipe.SEARED_FISH,
+	Item.SEARED_SHRIMP_DISH: Recipe.SEARED_SHRIMP,
+	Item.PASTA_SEARED_FISH_DISH: Recipe.PASTA | Recipe.SEARED_FISH,
+	Item.PASTA_SEARED_SHRIMP_DISH: Recipe.PASTA | Recipe.SEARED_SHRIMP,
+	Item.SEARED_FISH_SEARED_SHRIMP_DISH: Recipe.SEARED_FISH | Recipe.SEARED_SHRIMP,
+	Item.SAUTEED_MUSHROOM_DISH: Recipe.SAUTEED_MUSHROOM,
+	Item.WRAP_DISH: Recipe.WRAP,
+	Item.RICE_WRAP_DISH: Recipe.RICE | Recipe.WRAP,
+	Item.RICE_BEEF_DISH: Recipe.RICE | Recipe.BEEF,
+	Item.WRAP_BEEF_DISH: Recipe.WRAP | Recipe.BEEF,
+	Item.RICE_SAUTEED_MUSHROOM_DISH: Recipe.RICE | Recipe.SAUTEED_MUSHROOM,
+	Item.WRAP_SAUTEED_MUSHROOM_DISH: Recipe.WRAP | Recipe.SAUTEED_MUSHROOM,
+}
+const PLATE_ITEMS := PLATE_MASK
+const PLATE_PARTS := {Item.NORI_RICE: Recipe.RICE | Recipe.NORI, Item.CUT_FISH:Recipe.FISH, Item.CUT_SHRIMP:Recipe.SHRIMP, Item.CUT_CUCUMBER:Recipe.CUCUMBER, Item.NORI:Recipe.NORI, Item.POT_READY:Recipe.RICE, Item.CUT_LETTUCE: Recipe.LETTUCE, Item.CUT_TOMATO: Recipe.TOMATO, Item.PASTA_READY: Recipe.PASTA, Item.WRAP: Recipe.WRAP, Item.HOT_TOMATO: Recipe.SAUCE, Item.HOT_BEEF: Recipe.BEEF, Item.HOT_FISH: Recipe.SEARED_FISH, Item.HOT_SHRIMP: Recipe.SEARED_SHRIMP, Item.HOT_MUSHROOM: Recipe.SAUTEED_MUSHROOM, Item.HOT_CHICKEN: Recipe.NUGGETS, Item.HOT_POTATO: Recipe.FRIES}
+const FULL_POTS := [Item.POT_READY, Item.PASTA_READY]
+const BOILING := {Item.POT_RAW: Item.POT_READY, Item.PASTA_RAW: Item.PASTA_READY}
+const PAN_FOOD := {Item.CUT_TOMATO: Item.HOT_TOMATO, Item.CUT_BEEF: Item.HOT_BEEF, Item.CUT_FISH: Item.HOT_FISH, Item.CUT_SHRIMP: Item.HOT_SHRIMP, Item.CUT_MUSHROOM: Item.HOT_MUSHROOM}
+const FRY_FOOD := {Item.CUT_CHICKEN: Item.HOT_CHICKEN, Item.CUT_POTATO: Item.HOT_POTATO}
+const HOT := [Item.HOT_TOMATO, Item.HOT_BEEF, Item.HOT_FISH, Item.HOT_SHRIMP, Item.HOT_MUSHROOM, Item.HOT_CHICKEN, Item.HOT_POTATO]
 const ROAST_COMPONENTS := {Item.ROAST_PEPPER: Recipe.PEPPER, Item.ROAST_MUSHROOM: Recipe.MUSHROOM}
 const ITEM_NAMES := [
 	"Empty hands", "Red pepper", "Moon mushroom", "Chopped pepper",
 	"Chopped mushroom", "Roasted pepper", "Roasted mushroom", "Burnt food",
 	"Clean plate", "Pepper roast", "Mooncap roast", "Dockside duo",
+	"Fish","Shrimp","Cucumber","Sliced fish","Sliced shrimp","Sliced cucumber","Rice","Nori",
+	"Empty pot","Rice pot","Cooked rice","Burnt rice",
+	"Fish sashimi","Shrimp sashimi","Cucumber plate","Rice plate","Nori plate",
+	"Fish and rice","Fish and nori","Cucumber and rice","Cucumber and nori","Rice and nori","Fish sushi","Cucumber sushi",
+	"Tomato", "Lettuce", "Potato", "Chicken", "Beef", "Pasta", "Tortilla", "Chopped tomato", "Chopped lettuce", "Chopped potato", "Chopped chicken", "Chopped beef", "Pot of pasta", "Boiled pasta", "Tomato sauce", "Fried beef", "Seared fish", "Seared shrimp", "Fried mushroom", "Fried chicken", "Fried potato", "Tomato pasta", "Green salad", "Tomato salad", "Garden salad", "Fries", "Nuggets", "Chicken & fries", "Beef pasta", "Seafood pasta", "Mushroom pasta", "Beef burrito", "Mushroom burrito", "Partial plate", "Partial plate", "Partial plate", "Partial plate", "Partial plate", "Partial plate", "Partial plate", "Partial plate", "Partial plate", "Partial plate", "Partial plate", "Partial plate", "Partial plate", "Partial plate", "Partial plate", "Partial plate", "Partial plate", "Partial plate",
+	"Rice and nori", "Burnt pasta",
 ]
 
 
@@ -33,6 +94,8 @@ class Slot:
 	func _init(new_kind: Kind, new_stock: Item) -> void:
 		kind = new_kind
 		stock = new_stock
+		if kind == Kind.RANGE:
+			item = Item.POT
 
 
 class Ticket:
@@ -55,23 +118,31 @@ var phase := Phase.READY
 var elapsed := 0.0
 var score := 0
 var served := 0
+var last_dish := Item.EMPTY
 var missed := 0
 var unserved := 0
 var streak := 0
 var best_streak := 0
 var clean_plates := 0
+var drained_plates := 0
+var _has_drain := false
 var dirty_plates := 0
 var orders: Array[Ticket] = []
 var slots: Dictionary[StringName, Slot] = {}
+var pot_times: Dictionary[int,float] = {}
 var hands: Dictionary[int, Item] = {}
 var notices: Dictionary[int, String] = {}
 var _notice_deadlines: Dictionary[int, float] = {}
+var grain := Item.RICE
 var _next_order := 0
 var _practice_wash_target := 0
 
 
 func _init(level_rules: Rules) -> void:
 	rules = level_rules
+	for recipe in rules.recipes:
+		if recipe and recipe.components & Recipe.PASTA:
+			grain = Item.PASTA
 	clean_plates = rules.plate_stock
 
 
@@ -79,6 +150,8 @@ func register_station(id: StringName, kind: Kind, stock: Item) -> bool:
 	if id.is_empty() or slots.has(id) or (kind == Kind.CRATE and stock not in RAW):
 		return false
 	slots[id] = Slot.new(kind, stock)
+	if kind == Kind.DRAIN:
+		_has_drain = true
 	return true
 
 
@@ -93,20 +166,23 @@ func reset(actor_ids: Array[int]) -> void:
 	elapsed = 0.0
 	score = 0
 	served = 0
+	last_dish = Item.EMPTY
 	missed = 0
 	unserved = 0
 	streak = 0
 	best_streak = 0
 	clean_plates = rules.plate_stock
 	dirty_plates = 0
+	drained_plates = 0
 	orders.clear()
 	notices.clear()
 	_notice_deadlines.clear()
 	hands.clear()
+	pot_times.clear()
 	for actor_id in actor_ids:
 		hands[actor_id] = Item.EMPTY
 	for slot in slots.values():
-		slot.item = Item.EMPTY
+		slot.item = Item.POT if slot.kind == Kind.RANGE else Item.EMPTY
 		slot.timer = 0.0
 		slot.working = false
 	_next_order = 0
@@ -171,6 +247,8 @@ func interact(actor_id: int, station_id: StringName) -> void:
 		return
 	var slot := slots[station_id]
 	var held := held_item(actor_id)
+	if _combine(actor_id,slot,held):
+		return
 	match slot.kind:
 		Kind.CRATE:
 			if held == Item.EMPTY:
@@ -183,55 +261,185 @@ func interact(actor_id: int, station_id: StringName) -> void:
 			_use_stove(actor_id, slot, held)
 		Kind.HATCH:
 			_serve(actor_id, held)
-		Kind.COUNTER:
+		Kind.PAN, Kind.FRYER:
+			if accepts(station_id, held) or (held == Item.EMPTY and (slot.item in HOT or slot.item == Item.BURNT)):
+				hands[actor_id] = slot.item
+				slot.item = held
+				slot.timer = 0
+		Kind.RANGE,Kind.COUNTER:
+			if not can_use(actor_id,station_id):
+				return
 			if held != Item.EMPTY and slot.item != Item.EMPTY:
 				_announce(actor_id, "Counter occupied")
 			else:
 				hands[actor_id] = slot.item
+				if slot.item in POTS:
+					pot_times[actor_id] = slot.timer
 				slot.item = held
+				slot.timer = pot_times.get(actor_id,0.0) if held in POTS else 0.0
 		Kind.TRASH:
-			if held == Item.BURNT or held in RAW or held in CHOPPED:
+			if held in [Item.BURNT, Item.NORI_RICE] or held in HOT or held in RAW or held in CHOPPED:
 				food_discarded += 1
 				hands[actor_id] = Item.EMPTY
 				_announce(actor_id, "Food discarded")
-			elif held in PLATED:
+			elif held in POTS and held != Item.POT:
+				hands[actor_id] = Item.POT
+				pot_times[actor_id] = 0
+				food_discarded += 1
+			elif held in PLATE_MASK and held != Item.PLATE:
 				food_discarded += 1
 				hands[actor_id] = Item.EMPTY
-				dirty_plates += 1
-				_announce(actor_id, "Dish discarded. Plate sent to sink.")
-		Kind.PLATES:
-			_use_plate_rack(actor_id, held)
+				_return_plate()
+				_announce(actor_id, "Food discarded" if rules.auto_plates else "Dish discarded. Plate sent to sink.")
+		Kind.PLATES, Kind.DRAIN:
+			_use_plate_rack(actor_id, slot, held)
+
+
+func _return_plate() -> void:
+	if rules.auto_plates:
+		clean_plates += 1
+	else:
+		dirty_plates += 1
+
+
+func _combined(plate:Item, ingredient:Item) -> Item:
+	if plate not in PLATE_MASK or ingredient not in PLATE_PARTS:
+		return Item.EMPTY
+	var current:int = PLATE_MASK[plate]
+	var added:int = PLATE_PARTS[ingredient]
+	if current & added:
+		return Item.EMPTY
+	var mask := current | added
+	for recipe in rules.recipes:
+		if (mask & recipe.components) == mask:
+			return PLATE_MASK.find_key(mask)
+	return Item.EMPTY
+
+
+func rack_count(slot: Slot) -> int:
+	return drained_plates if slot.kind == Kind.DRAIN else clean_plates - drained_plates
+
+
+func _change_rack(slot: Slot, delta: int) -> void:
+	clean_plates += delta
+	if slot.kind == Kind.DRAIN:
+		drained_plates += delta
+
+
+func heat_time(slot: Slot) -> float:
+	return rules.boil_time if slot.kind == Kind.RANGE else rules.cook_time
+
+
+func _surface_item(slot: Slot) -> Item:
+	if slot.kind == Kind.CRATE:
+		return slot.stock
+	if slot.kind in [Kind.PLATES, Kind.DRAIN] and slot.item == Item.EMPTY and rack_count(slot) > 0:
+		return Item.PLATE
+	return slot.item
+
+
+func _can_combine(slot: Slot, held: Item) -> bool:
+	if _wrap_rice(slot, held):
+		return true
+	var surface := _surface_item(slot)
+	return _combined(held,surface) != Item.EMPTY or _combined(surface,held) != Item.EMPTY
+
+
+func _can_fill(slot: Slot, held: Item) -> bool:
+	return (held == grain and slot.item == Item.POT) or (held == Item.POT and _surface_item(slot) == grain)
+
+
+func _wrap_rice(slot: Slot, held: Item) -> bool:
+	if slot.kind not in [Kind.PREP, Kind.COUNTER]:
+		return false
+	return (slot.item == Item.NORI and held == Item.POT_READY) or (slot.item == Item.POT_READY and held == Item.NORI)
+
+
+func _combine(actor:int,slot:Slot,held:Item) -> bool:
+	if slot.kind not in [Kind.RANGE,Kind.COUNTER,Kind.PREP,Kind.PLATES,Kind.DRAIN,Kind.CRATE,Kind.PAN,Kind.FRYER]:
+		return false
+	if _wrap_rice(slot, held):
+		slot.item = Item.NORI_RICE
+		hands[actor] = Item.POT
+		slot.timer = 0
+		pot_times[actor] = 0
+		return true
+	if held == grain and slot.item == Item.POT:
+		hands[actor] = Item.EMPTY
+		slot.item = loaded_pot()
+		slot.timer = 0
+		return true
+	if held == Item.POT and _surface_item(slot) == grain:
+		slot.item = Item.EMPTY
+		hands[actor] = loaded_pot()
+		pot_times[actor] = 0
+		return true
+	var stack := slot.kind in [Kind.PLATES, Kind.DRAIN] and slot.item == Item.EMPTY and rack_count(slot) > 0
+	var surface := _surface_item(slot)
+	var result := _combined(held,surface)
+	if result != Item.EMPTY:
+		hands[actor] = result
+		slot.item = Item.POT if surface in FULL_POTS else Item.EMPTY
+		slot.timer = 0
+		return true
+	result = _combined(surface,held)
+	if result == Item.EMPTY:
+		return false
+	if stack:
+		_change_rack(slot, -1)
+	if stack and held not in FULL_POTS:
+		hands[actor] = result
+	else:
+		slot.item = result
+		hands[actor] = Item.POT if held in FULL_POTS else Item.EMPTY
+		pot_times[actor] = 0
+	return true
+
+
+func loaded_pot() -> Item:
+	return Item.PASTA_RAW if grain == Item.PASTA else Item.POT_RAW
 
 
 func accepts(id: StringName, item: Item) -> bool:
 	var slot := slots[id]
+	if slot.kind in [Kind.PAN, Kind.FRYER]:
+		var foods := PAN_FOOD if slot.kind == Kind.PAN else FRY_FOOD
+		return slot.item == Item.EMPTY and item in foods
+	if slot.item == Item.POT and item == grain:
+		return true
 	return slot.item == Item.EMPTY and (slot.kind == Kind.COUNTER or
-			(slot.kind == Kind.PREP and item in RAW) or (slot.kind == Kind.STOVE and item in CHOPPED))
+			(slot.kind == Kind.PREP and _board_item(item)) or (slot.kind == Kind.STOVE and item in ROASTABLE) or (slot.kind == Kind.RANGE and item in POTS))
 
 
 func can_use(actor: int, id: StringName) -> bool:
 	var slot := slots[id]
 	var held := held_item(actor)
+	if _can_combine(slot,held) or _can_fill(slot,held):
+		return true
 	if held != Item.EMPTY and accepts(id, held):
 		return true
 	match slot.kind:
 		Kind.CRATE:
 			return held == Item.EMPTY
 		Kind.PREP:
-			return held == Item.EMPTY and (slot.item in RAW or slot.item in CHOPPED)
-		Kind.COUNTER:
+			return held == Item.EMPTY and _board_item(slot.item)
+		Kind.PAN, Kind.FRYER:
+			return held == Item.EMPTY and (slot.item in HOT or slot.item == Item.BURNT)
+		Kind.COUNTER,Kind.RANGE:
 			return held == Item.EMPTY and slot.item != Item.EMPTY
 		Kind.STOVE:
 			return (slot.item == Item.BURNT and held == Item.EMPTY) or (
 					slot.item in DISHES and _can_plate(held, slot.item))
 		Kind.HATCH:
 			return matching_order(held) >= 0
-		Kind.PLATES:
-			return held == Item.PLATE or (held == Item.EMPTY and clean_plates > 0)
+		Kind.PLATES, Kind.DRAIN:
+			if slot.item != Item.EMPTY:
+				return held == Item.EMPTY
+			return held == Item.PLATE or (held == Item.EMPTY and rack_count(slot) > 0)
 		Kind.SINK:
 			return held == Item.EMPTY and dirty_plates > 0
 		Kind.TRASH:
-			return held != Item.PLATE and held != Item.EMPTY
+			return held not in [Item.EMPTY,Item.PLATE,Item.POT]
 	return false
 
 
@@ -240,20 +448,36 @@ func action_hint(actor_id: int, station_id: StringName) -> String:
 	if slot == null:
 		return ""
 	var held := held_item(actor_id)
+	if _wrap_rice(slot, held):
+		return "Rice and nori"
+	if _can_combine(slot,held):
+		return "Add to plate"
+	if _can_fill(slot,held):
+		return "Boil pasta" if grain == Item.PASTA else "Cook rice"
 	match slot.kind:
+		Kind.PAN, Kind.FRYER:
+			if slot.item in CHOPPED:
+				return "Cooking"
+			if slot.item != Item.EMPTY:
+				return "Take"
+			return "Fry chopped food"
+		Kind.RANGE:
+			return "Take pot" if slot.item else "Place pot"
 		Kind.CRATE:
 			return "Take " + ITEM_NAMES[slot.stock].to_lower() if held == Item.EMPTY else "Hands full"
 		Kind.PREP:
-			if slot.item in RAW:
+			if slot.item in CHOPPABLE:
 				return "Hold to chop" if held == Item.EMPTY else "Free your hands to chop"
-			return _transfer_hint(held, slot.item, RAW, "Place ingredient, then keep holding to chop")
+			if held != Item.EMPTY and _board_item(held) and held not in CHOPPABLE:
+				return "Set down item"
+			return _transfer_hint(held, slot.item, CHOPPABLE, "Place ingredient, then keep holding to chop")
 		Kind.STOVE:
 			if slot.item in CHOPPED:
 				return "Roasting. Bring a clean plate."
 			if slot.item in DISHES:
 				if _can_plate(held, slot.item):
 					return "Plate the roast" if held == Item.PLATE else "Add roast to make a Dockside duo"
-				return "That ingredient is already plated" if held in PLATED else "Bring a clean plate"
+				return "That ingredient is already plated" if held in PLATE_MASK else "Bring a clean plate"
 			return _transfer_hint(held, slot.item, CHOPPED, "Start roasting")
 		Kind.HATCH:
 			return "Serve " + ITEM_NAMES[held].to_lower() if matching_order(held) >= 0 else "Bring a plated dish with an active order"
@@ -263,12 +487,22 @@ func action_hint(actor_id: int, station_id: StringName) -> String:
 			if held == Item.EMPTY or held == Item.PLATE:
 				return "Waste chute"
 			return "Discard food"
-		Kind.PLATES:
+		Kind.PLATES, Kind.DRAIN:
+			if slot.item != Item.EMPTY:
+				return "Take" if held == Item.EMPTY else "Set down your held item first"
 			if held == Item.PLATE:
 				return "Return clean plate"
 			if held != Item.EMPTY:
 				return "Free your hands to take a plate"
-			return "Take a clean plate" if clean_plates > 0 else "Wash a plate at the sink"
+			if rack_count(slot) > 0:
+				return "Take a clean plate"
+			if drained_plates > 0:
+				return "Take a plate beside the sink"
+			if clean_plates > 0:
+				return "Take a plate from the rack"
+			if not rules.auto_plates and dirty_plates > 0:
+				return "Wash a plate at the sink"
+			return "All plates are in use"
 		Kind.SINK:
 			if dirty_plates == 0:
 				return "No dishes to wash"
@@ -277,7 +511,7 @@ func action_hint(actor_id: int, station_id: StringName) -> String:
 
 
 func matching_order(item: Item) -> int:
-	var components := PLATE_ITEMS.find(item)
+	var components := PLATE_MASK.get(item,-1) as int
 	if components <= 0:
 		return -1
 	for index in orders.size():
@@ -287,28 +521,32 @@ func matching_order(item: Item) -> int:
 
 
 func _can_plate(held: Item, roast: Item) -> bool:
-	var on_plate := PLATE_ITEMS.find(held)
+	var on_plate := PLATE_MASK.get(held,-1) as int
 	var component: int = ROAST_COMPONENTS[roast]
 	return on_plate >= 0 and (on_plate & component) == 0
 
 
+func _board_item(item: Item) -> bool:
+	return item in CHOPPABLE or item in CHOPPED or item in PLATE_MASK or (item in PLATE_PARTS and item not in FULL_POTS)
+
+
 func _use_prep(actor_id: int, slot: Slot, held: Item) -> void:
-	if slot.item == Item.EMPTY and held in RAW:
+	if slot.item == Item.EMPTY and _board_item(held):
 		slot.item = held
 		hands[actor_id] = Item.EMPTY
-	elif slot.item in CHOPPED and held == Item.EMPTY:
+	elif slot.item not in CHOPPABLE and held == Item.EMPTY:
 		hands[actor_id] = slot.item
 		slot.item = Item.EMPTY
 		slot.timer = 0.0
 
 
 func _use_stove(actor_id: int, slot: Slot, held: Item) -> void:
-	if slot.item == Item.EMPTY and held in CHOPPED:
+	if slot.item == Item.EMPTY and held in ROASTABLE:
 		slot.item = held
 		hands[actor_id] = Item.EMPTY
 	elif slot.item in DISHES and _can_plate(held, slot.item):
-		var combined: int = PLATE_ITEMS.find(held) | ROAST_COMPONENTS[slot.item]
-		hands[actor_id] = PLATE_ITEMS[combined]
+		var combined: int = PLATE_MASK.get(held,-1) as int | ROAST_COMPONENTS[slot.item]
+		hands[actor_id] = PLATE_MASK.find_key(combined)
 		slot.item = Item.EMPTY
 		slot.timer = 0.0
 	elif slot.item == Item.BURNT and held == Item.EMPTY:
@@ -317,26 +555,47 @@ func _use_stove(actor_id: int, slot: Slot, held: Item) -> void:
 		slot.timer = 0.0
 
 
-func _use_plate_rack(actor_id: int, held: Item) -> void:
-	if held == Item.EMPTY and clean_plates > 0:
-		clean_plates -= 1
+func _use_plate_rack(actor_id: int, slot: Slot, held: Item) -> void:
+	if slot.item != Item.EMPTY:
+		if held == Item.EMPTY:
+			hands[actor_id] = slot.item
+			slot.item = Item.EMPTY
+	elif held == Item.EMPTY and rack_count(slot) > 0:
+		_change_rack(slot, -1)
 		hands[actor_id] = Item.PLATE
 	elif held == Item.PLATE:
-		clean_plates += 1
+		_change_rack(slot, 1)
 		hands[actor_id] = Item.EMPTY
 
 
 func _advance_station(slot: Slot, step: float) -> void:
 	match slot.kind:
 		Kind.PREP:
-			if slot.working and slot.item in RAW:
+			if slot.working and slot.item in CHOPPABLE:
 				slot.timer += step
 				if slot.timer >= rules.chop_time:
-					slot.item = CHOPPED[RAW.find(slot.item)]
+					slot.item = CHOPPED[CHOPPABLE.find(slot.item)]
+		Kind.PAN, Kind.FRYER:
+			var foods := PAN_FOOD if slot.kind == Kind.PAN else FRY_FOOD
+			if slot.item in foods or slot.item in HOT:
+				slot.timer += step
+				if slot.timer >= heat_time(slot) + rules.burn_grace:
+					slot.item = Item.BURNT
+					food_burned += 1
+				elif slot.timer >= rules.cook_time and slot.item in foods:
+					slot.item = foods[slot.item]
+		Kind.RANGE:
+			if slot.item in BOILING or slot.item in FULL_POTS:
+				slot.timer += step
+				if slot.timer >= heat_time(slot) + rules.burn_grace:
+					slot.item = Item.PASTA_BURNT if slot.item in [Item.PASTA_RAW, Item.PASTA_READY] else Item.POT_BURNT
+					food_burned += 1
+				elif slot.timer >= rules.boil_time and slot.item in BOILING:
+					slot.item = BOILING[slot.item]
 		Kind.STOVE:
 			if slot.item in CHOPPED or slot.item in DISHES:
 				slot.timer += step
-				if slot.timer >= rules.cook_time + rules.burn_grace:
+				if slot.timer >= heat_time(slot) + rules.burn_grace:
 					slot.item = Item.BURNT
 					food_burned += 1
 				elif slot.timer >= rules.cook_time and slot.item in CHOPPED:
@@ -348,6 +607,8 @@ func _advance_station(slot: Slot, step: float) -> void:
 					slot.timer = 0.0
 					dirty_plates -= 1
 					clean_plates += 1
+					if _has_drain:
+						drained_plates += 1
 					plates_washed += 1
 
 
@@ -373,6 +634,16 @@ func _update_orders() -> void:
 		var deduction := mini(score, rules.expiry_penalty)
 		score -= deduction
 		late_deductions += deduction
+	_refill_orders()
+
+
+# Pull the next ticket forward when the rail empties. Replace missed tickets
+# after the schedule ends so the delivery goal stays reachable until closing.
+func _refill_orders() -> void:
+	if orders.is_empty() and elapsed < rules.duration:
+		var entry := rules.order_schedule[_next_order % rules.order_schedule.size()]
+		orders.append(Ticket.new(rules.recipes[entry.y], elapsed + rules.ticket_lifetime))
+		_next_order += 1
 
 
 func _serve(actor_id: int, item: Item) -> void:
@@ -384,12 +655,16 @@ func _serve(actor_id: int, item: Item) -> void:
 	orders.remove_at(index)
 	served_by_recipe[recipe] = served_by_recipe.get(recipe, 0) + 1
 	hands[actor_id] = Item.EMPTY
-	dirty_plates += 1
+	_return_plate()
+	last_dish = item
 	served += 1
 	streak += 1
 	best_streak = maxi(streak, best_streak)
 	if practice:
-		_practice_wash_target = plates_washed + 1
+		if rules.auto_plates:
+			phase = Phase.FINISHED
+		else:
+			_practice_wash_target = plates_washed + 1
 		_announce(actor_id, "Practice order served")
 		return
 	var award := recipe.points + mini(streak - 1, 4) * 15
@@ -397,6 +672,8 @@ func _serve(actor_id: int, item: Item) -> void:
 	_announce(actor_id, "Order served  +%d" % award)
 	if served == rules.order_schedule.size():
 		_finish_shift()
+	else:
+		_refill_orders()
 
 
 func _finish_shift() -> void:

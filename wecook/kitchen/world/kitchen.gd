@@ -6,12 +6,12 @@ const State := preload("res://kitchen/rules/kitchen_state.gd")
 const Controls := preload("res://game/local_input.gd")
 const Station := preload("res://kitchen/world/kitchen_station.gd")
 const Cook := preload("res://actors/kitchen_player.gd")
-const FIRST_SHIFT := preload("res://levels/level_01/level_01.tres")
+const ROAST_RULES := preload("res://levels/shared/roast.tres")
 const REACH := 0.84
 
 @export var item_models: Dictionary[State.Item, PackedScene] = {}
 
-@export var level_rules: State.Rules = FIRST_SHIFT
+@export var level_rules: State.Rules = ROAST_RULES
 
 # Per-actor monotonic counters survive dropped snapshots. Never emit from movement replay.
 enum Cue { DASH, THROW, CATCH, PICK, COUNT }
@@ -28,18 +28,25 @@ var co_op := false
 var shift_paused := false
 var networked := false
 var follow_actor := 0
-var view_size := 6.55
+@export var bounds := Vector2(7.2,4.1)
+var zoom_index := 1
+const VIEWS := [5.95, 6.95, 8.1]
 var workers := 0
-const FOLLOW_RATE := 10.0
+const FOLLOW_RATE := 17.0
 
 @onready var cooks: Dictionary[int, Cook] = {1: $World/Cook, 2: $World/Cook2}
 @onready var spawns: Dictionary[int, Marker3D] = {1: $World/Spawn, 2: $World/Spawn2}
+const Motion := preload("res://kitchen/world/room_motion.gd")
+@onready var motion: Motion = get_node_or_null("World/Motion")
 @onready var camera: Camera3D = $World/Camera
 @onready var _overview := camera.position
 @onready var _overview_size := camera.size
+@onready var _overview_fov := camera.fov
 
 
 func _ready() -> void:
+	get_viewport().size_changed.connect(_fit_view)
+	_fit_view()
 	add_child(effects)
 	add_child(flight)
 	flight.caught.connect(mark.bind(Cue.CATCH))
@@ -56,6 +63,11 @@ func _ready() -> void:
 		push_error(config_error)
 		set_physics_process(false)
 		return
+	# Author the wash unit as a single scene. Motion and targeting use
+	# station positions in the same coordinate space as every other tile.
+	for unit in $World/Stations.get_children():
+		if unit is Station and unit.kind == State.Kind.SINK and unit.has_node("Drain"):
+			unit.get_node("Drain").reparent($World/Stations)
 	for child in $World/Stations.get_children():
 		var station := child as Station
 		if station == null:
@@ -65,36 +77,81 @@ func _ready() -> void:
 			continue
 		stations[station.station_id] = station
 		station.item_view.models = item_models
+	if motion:
+		motion.bind(stations)
 	for cook in cooks.values():
 		cook.hand_view.models = item_models
 	_reset_cooks()
 	refresh_world()
 
 
+# Only the map preview calls this on a disabled, isolated kitchen.
+func prepare_preview() -> void:
+	for actor in actor_ids:
+		var cook := cooks[actor]
+		if motion:
+			var deck := motion.support(cook.position)
+			if deck:
+				cook.reparent(deck)
+		# Animate the idle pose without driving the character or starting a shift.
+		cook.process_mode = Node.PROCESS_MODE_ALWAYS
+		cook.set_process(true)
+	for station in stations.values():
+		if station.kind == State.Kind.HATCH:
+			station.trim.process_mode = Node.PROCESS_MODE_ALWAYS
+
+
 # Camera movement is local presentation, independent of network prediction.
 func set_view(actor: int) -> void:
 	follow_actor = actor
-	camera.size = view_size if actor else _overview_size
-	camera.position = _camera_target() if actor else _overview
-	set_process(actor != 0)
+	_fit_view()
+
+
+func _fit_view() -> void:
+	if not is_inside_tree():
+		return
+	var viewport := get_viewport().get_visible_rect().size
+	var extra := maxf(1,16.0*viewport.y/(9.0*maxf(1,viewport.x)))
+	var close := follow_actor != 0 and zoom_index < VIEWS.size()
+	var span:float = VIEWS[zoom_index] if close else _overview_size * extra
+	if camera.projection == Camera3D.PROJECTION_PERSPECTIVE:
+		camera.fov = rad_to_deg(2*atan(span/(2*_overview.length()))) if close else rad_to_deg(2*atan(tan(deg_to_rad(_overview_fov)*.5)*extra))
+	else:
+		camera.size = span
+	camera.position = _camera_target() if close else _overview
+	set_process(close)
+
+
+func change_zoom(step:int) -> void:
+	if follow_actor and not shift_paused:
+		zoom_index = posmod(zoom_index + step, VIEWS.size() + 1)
+		_fit_view()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not follow_actor or not event is InputEventMouseButton or not event.pressed:
+		return
+	if event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+		var step := 1 if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1
+		change_zoom(clampi(zoom_index + step, 0, VIEWS.size()) - zoom_index)
 
 
 func _camera_target() -> Vector3:
 	var cook := cooks[follow_actor]
-	var at := cook.position + cook.velocity.slide(Vector3.UP).limit_length(4.8) * 0.055
-	# Keep the chef and adjacent stations inside the gap between the touch controls.
-	return _overview + Vector3(clampf(at.x, -4.85, 4.85), 0, clampf(at.z, -2.85, 2.85))
+	var at := cook.position + cook.velocity.slide(Vector3.UP).limit_length(5.2)*0.04
+	var limit := (bounds - Vector2(2.18,1.34)).max(Vector2.ZERO)
+	return _overview + Vector3(clampf(at.x,-limit.x,limit.x),0,clampf(at.z,-limit.y,limit.y))
 
 
 func _process(delta: float) -> void:
-	if follow_actor and not shift_paused and state.phase == State.Phase.RUNNING:
+	if not shift_paused and state.phase == State.Phase.RUNNING:
 		var target := _camera_target()
-		camera.position += (target - camera.position).move_toward(Vector3.ZERO, 0.10) * (1.0 - exp(-FOLLOW_RATE * delta))
-		# Limit lag during a dash or a large correction from the host.
-		camera.position = target + (camera.position - target).limit_length(0.85)
+		camera.position = target + ((camera.position-target)*exp(-FOLLOW_RATE*delta)).limit_length(0.55)
 
 
 func _physics_process(delta: float) -> void:
+	if motion and flight.replica and state.phase == State.Phase.RUNNING and not shift_paused:
+		motion.seek(minf(motion.clock+delta,state.elapsed+0.15))
 	if not networked and state.phase == State.Phase.RUNNING and not shift_paused:
 		_step(delta)
 		refresh_world()
@@ -104,6 +161,8 @@ func start_shift(local_co_op: bool = false, practice_mode: bool = false) -> void
 	co_op = local_co_op
 	actor_ids.assign([1, 2] if co_op else [1])
 	state.start(actor_ids, practice_mode)
+	if motion:
+		motion.reset(co_op)
 	_reset_cooks()
 	set_shift_paused(false)
 
@@ -151,7 +210,7 @@ func _step(delta: float) -> void:
 		var cook := cooks[actor_id]
 		var ground := flight.nearby(actor_id)
 		var target := target_for(cook)
-		if controls.consume_use(actor_id, ground != 0 or target != &"", delta) and cook.dash_left <= 0:
+		if controls.consume_use(actor_id, ground != 0 or target != &"", delta, cook.dash_left):
 			presses.append(actor_id)
 			if not ground and target:
 				_hold_targets[actor_id] = target
@@ -179,10 +238,17 @@ func try_dash(actor: int, direction: Vector2) -> bool:
 	return true
 
 
-func drive_actor(actor_id: int, motion: Vector2, delta: float) -> void:
+func drive_actor(actor_id: int, axis: Vector2, delta: float) -> void:
 	var right := camera.global_basis.x.slide(Vector3.UP).normalized()
 	var back := camera.global_basis.z.slide(Vector3.UP).normalized()
-	cooks[actor_id].drive(right * motion.x + back * motion.y, delta)
+	var cook := cooks[actor_id]
+	var before := cook.position
+	cook.drive(right * axis.x + back * axis.y, delta)
+	if motion:
+		var drift := motion.flow(before)
+		if not drift.is_zero_approx():
+			cook.move_and_collide(drift*delta)
+		motion.carry(cook,before,delta)
 
 
 # Network presses are resolved once by the host. Held work still uses the same
@@ -197,6 +263,8 @@ func advance_work(delta: float, holds: Dictionary[int, StringName]) -> void:
 			holds.erase(actor_id)
 	flight.advance(delta, holds)
 	state.advance(delta, holds)
+	if motion:
+		motion.advance(flight.food,state.elapsed,flight._clear)
 	workers = 0
 	for id in holds:
 		if state.held_item(id) == State.Item.EMPTY:
@@ -249,13 +317,13 @@ func target_for(cook: Cook) -> StringName:
 		var distance := offset.length()
 		if distance > REACH:
 			continue
-		var rank := distance - offset.normalized().dot(cook.facing) * 0.24
+		var rank := distance - offset.normalized().dot(cook.facing) * 0.34
 		if state.can_use(cook.cook_number, id):
-			rank -= 0.20 if stations[id].kind == State.Kind.COUNTER else 0.55
-			if stations[id].kind in [State.Kind.HATCH, State.Kind.STOVE]:
-				rank -= 0.25
+			rank -= 0.13 if stations[id].kind == State.Kind.COUNTER else 0.40
+			if stations[id].kind in [State.Kind.HATCH, State.Kind.STOVE, State.Kind.RANGE, State.Kind.PAN, State.Kind.FRYER]:
+				rank -= 0.12
 		if focused.get(cook.cook_number, &"") == id:
-			rank -= 0.09
+			rank -= 0.045
 		if rank < best_rank:
 			best = id
 			best_rank = rank
@@ -286,7 +354,7 @@ func refresh_world() -> void:
 		var slot: State.Slot = state.slots.get(focused.get(actor_id, &""))
 		cook.work_time = -1.0
 		if workers & actor_id and slot != null and slot.working and state.held_item(actor_id) == State.Item.EMPTY:
-			if (slot.kind == State.Kind.PREP and slot.item in State.RAW) or (slot.kind == State.Kind.SINK and state.dirty_plates > 0):
+			if (slot.kind == State.Kind.PREP and slot.item in State.CHOPPABLE) or (slot.kind == State.Kind.SINK and state.dirty_plates > 0):
 				cook.washing = slot.kind == State.Kind.SINK
 				cook.work_time = slot.timer
 		cook.hand_view.show_item(state.held_item(actor_id))

@@ -1,52 +1,2498 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://levels/level_01/kitchen.tscn" id="base"]
+[ext_resource type="Script" path="res://kitchen/world/kitchen.gd" id="session"]
 [ext_resource type="Resource" path="res://levels/level_03/level_03.tres" id="rules"]
-[ext_resource type="PackedScene" path="res://assets/map/LS_SP_CRYSTAL.glb" id="left"]
-[ext_resource type="PackedScene" path="res://assets/map/LS_SP_DOME.glb" id="right"]
+[ext_resource type="PackedScene" path="res://kitchen/components/stock/shrimp.tscn" id="stock_shrimp"]
+[ext_resource type="PackedScene" path="res://kitchen/components/stock/rice.tscn" id="stock_rice"]
+[ext_resource type="PackedScene" path="res://kitchen/components/stock/nori.tscn" id="stock_nori"]
+[ext_resource type="PackedScene" path="res://kitchen/components/stock/cucumber.tscn" id="stock_cucumber"]
+[ext_resource type="PackedScene" path="res://kitchen/components/counter.tscn" id="counter"]
+[ext_resource type="PackedScene" path="res://kitchen/components/range.tscn" id="range"]
+[ext_resource type="PackedScene" path="res://kitchen/components/pass.tscn" id="pass"]
+[ext_resource type="PackedScene" path="res://kitchen/components/board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://kitchen/components/plates.tscn" id="plates"]
+[ext_resource type="PackedScene" path="res://kitchen/components/sink.tscn" id="sink"]
+[ext_resource type="PackedScene" path="res://kitchen/components/bin.tscn" id="bin"]
+[ext_resource type="PackedScene" path="res://assets/furniture/furnishings/FU_PLANT.glb" id="FU_PLANT"]
+[ext_resource type="PackedScene" path="res://assets/furniture/furnishings/FU_MENU_BOARD.glb" id="FU_MENU_BOARD"]
+[ext_resource type="PackedScene" path="res://assets/equipment/containers/K_BOWL.glb" id="K_BOWL"]
+[ext_resource type="PackedScene" path="res://assets/equipment/containers/K_CUP.glb" id="K_CUP"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_PROP_FLOWER.glb" id="LS_PROP_FLOWER"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_PROP_LAMP.glb" id="LS_PROP_LAMP"]
+[ext_resource type="PackedScene" path="res://assets/furniture/furnishings/FU_TABLE_ROUND.glb" id="FU_TABLE_ROUND"]
+[ext_resource type="PackedScene" path="res://assets/furniture/furnishings/FU_STOOL.glb" id="FU_STOOL"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_DL_SPR_DRAGON.glb" id="LS_DL_SPR_DRAGON"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_CS_SHOP_A.glb" id="LS_CS_SHOP_A"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_CS_SHOP_B.glb" id="LS_CS_SHOP_B"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_CS_BLOSSOM_TREE.glb" id="LS_CS_BLOSSOM_TREE"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_PROP_BUSH.glb" id="LS_PROP_BUSH"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_CS_LANTERN_STRING.glb" id="LS_CS_LANTERN_STRING"]
+[ext_resource type="PackedScene" path="res://actors/cook.tscn" id="cook"]
 
-[node name="Kitchen03" instance=ExtResource("base")]
+[sub_resource type="Environment" id="world"]
+background_mode = 1
+background_color = Color(0.09, 0.22, 0.29, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.88, 0.91, 1, 1)
+ambient_light_energy = 0.35
+
+[sub_resource type="BoxShape3D" id="shape1"]
+size = Vector3(15.34, 0.3, 10.62)
+
+[sub_resource type="StandardMaterial3D" id="662f42"]
+albedo_color = Color(0.13321, 0.024223, 0.051122, 1)
+roughness = 0.79
+
+[sub_resource type="BoxMesh" id="unit"]
+
+[sub_resource type="StandardMaterial3D" id="d6a28b"]
+albedo_color = Color(0.68002, 0.36859, 0.26317, 1)
+roughness = 0.79
+
+[sub_resource type="StandardMaterial3D" id="bc8170"]
+albedo_color = Color(0.5114, 0.22331, 0.16364, 1)
+roughness = 0.79
+
+[sub_resource type="BoxShape3D" id="shape6"]
+size = Vector3(0.24, 1.32, 10.97)
+
+[sub_resource type="StandardMaterial3D" id="f6c479"]
+albedo_color = Color(0.92399, 0.5605, 0.19397, 1)
+roughness = 0.79
+
+[sub_resource type="StandardMaterial3D" id="da3948"]
+albedo_color = Color(0.7083, 0.037029, 0.061907, 1)
+roughness = 0.79
+
+[sub_resource type="BoxShape3D" id="shape9"]
+size = Vector3(0.24, 1.32, 10.97)
+
+[sub_resource type="BoxShape3D" id="shape10"]
+size = Vector3(15.34, 1.32, 0.24)
+
+[sub_resource type="BoxShape3D" id="shape11"]
+size = Vector3(15.34, 1.32, 0.24)
+
+[sub_resource type="StandardMaterial3D" id="81424d"]
+albedo_color = Color(0.22331, 0.051122, 0.071761, 1)
+roughness = 0.79
+
+[sub_resource type="StandardMaterial3D" id="e6a04e"]
+albedo_color = Color(0.79692, 0.35865, 0.073828, 1)
+roughness = 0.79
+
+[sub_resource type="StandardMaterial3D" id="fff0be"]
+albedo_color = Color(1, 0.87514, 0.52344, 1)
+roughness = 0.79
+
+[sub_resource type="StandardMaterial3D" id="ffe8b0"]
+albedo_color = Color(1, 0.81224, 0.44232, 1)
+roughness = 0.79
+
+[sub_resource type="StandardMaterial3D" id="ffb351"]
+albedo_color = Color(1, 0.45908, 0.080219, 1)
+roughness = 0.79
+
+[sub_resource type="StandardMaterial3D" id="ffedba"]
+albedo_color = Color(1, 0.85125, 0.49951, 1)
+roughness = 0.79
+
+[sub_resource type="StandardMaterial3D" id="5e4958"]
+albedo_color = Color(0.1113, 0.063815, 0.096266, 1)
+roughness = 0.79
+
+[sub_resource type="StandardMaterial3D" id="aa5350"]
+albedo_color = Color(0.40983, 0.084642, 0.078057, 1)
+roughness = 0.79
+
+[sub_resource type="StandardMaterial3D" id="cc7262"]
+albedo_color = Color(0.61207, 0.17014, 0.12199, 1)
+roughness = 0.79
+
+[node name="TeaHouse" type="Node3D"]
+script = ExtResource("session")
 level_rules = ExtResource("rules")
+bounds = Vector2(7.670,5.310)
 
-[node name="Spawn" parent="World" index="4"]
-position = Vector3(-4.15, 0.025, 0)
+[node name="World" type="Node3D" parent="."]
 
-[node name="Spawn2" parent="World" index="5"]
-position = Vector3(3.8, 0.025, 0)
 
-[node name="Structure" parent="World" index="6"]
-market = false
-backdrop_left = ExtResource("left")
-backdrop_right = ExtResource("right")
-backdrop_scale = Vector2(1.55, 1.0)
-floor_colors = Array[Color]([Color(0.2784, 0.4902, 0.5294, 1), Color(0.4, 0.6588, 0.6275, 1)])
+[node name="Environment" type="WorldEnvironment" parent="World"]
+environment = SubResource("world")
 
-[node name="RedCrate" parent="World/Stations" index="0"]
-position = Vector3(-5.55, 0, -2.65)
+[node name="Lighting" type="Node3D" parent="World"]
 
-[node name="MoonCrate" parent="World/Stations" index="1"]
-position = Vector3(-3.33, 0, -2.65)
 
-[node name="Prep" parent="World/Stations" index="2"]
-position = Vector3(-1.11, 0, -2.65)
+[node name="Key" type="DirectionalLight3D" parent="World/Lighting"]
+rotation = Vector3(-1.03, -0.71, 0)
+light_color = Color(1, 0.865, 0.753, 1)
+light_energy = 0.53
+shadow_enabled = true
+shadow_blur = 1.45
+shadow_opacity = 0.76
+directional_shadow_mode = 0
+directional_shadow_max_distance = 34.0
 
-[node name="GalleyStove" parent="World/Stations" index="3"]
-position = Vector3(1.11, 0, -2.65)
+[node name="Rim" type="DirectionalLight3D" parent="World/Lighting"]
+rotation = Vector3(-0.47, 2.47, 0)
+light_color = Color(0.94, 0.78, 0.64, 1)
+light_energy = 0.18
 
-[node name="CourierHatch" parent="World/Stations" index="4"]
-position = Vector3(5.55, 0, -2.65)
+[node name="Camera" type="Camera3D" parent="World"]
+position = Vector3(0, 18.226, 13.405)
+rotation = Vector3(-0.94, 0, 0)
+fov = 32.5
+current = true
 
-[node name="WasteChute" parent="World/Stations" index="5"]
-position = Vector3(3.33, 0, 2.65)
+[node name="Spawn" type="Marker3D" parent="World"]
+position = Vector3(-2.36, 0.025, -2.36)
 
-[node name="PackingBench" parent="World/Stations" index="6"]
-position = Vector3(3.33, 0, -2.65)
+[node name="Spawn2" type="Marker3D" parent="World"]
+position = Vector3(2.36, 0.025, 1.18)
 
-[node name="WashSink" parent="World/Stations" index="7"]
-position = Vector3(5.55, 0, 2.65)
+[node name="Structure" type="StaticBody3D" parent="World"]
 
-[node name="ServiceBench" parent="World/Stations" index="8"]
-position = Vector3(1.11, 0, 2.65)
 
-[node name="AuxBurner" parent="World/Stations" index="9"]
-position = Vector3(-1.11, 0, 2.65)
+[node name="Collision" type="CollisionShape3D" parent="World/Structure"]
+position = Vector3(0, -0.15, 0)
+shape = SubResource("shape1")
+
+[node name="Foundation" type="MeshInstance3D" parent="World/Structure"]
+position = Vector3(0, -0.32, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(15.76, 0.5, 11.04)
+mesh = SubResource("unit")
+material_override = SubResource("662f42")
+
+[node name="Tiles" type="Node3D" parent="World/Structure"]
+
+
+[node name="Tile_0_0" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-7.08, -0.056, -4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_0_1" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-5.9, -0.056, -4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_0_2" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-4.72, -0.056, -4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_0_3" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-3.54, -0.056, -4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_0_4" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-2.36, -0.056, -4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_0_5" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-1.18, -0.056, -4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_0_6" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(0, -0.056, -4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_0_7" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(1.18, -0.056, -4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_0_8" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(2.36, -0.056, -4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_0_9" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(3.54, -0.056, -4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_0_10" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(4.72, -0.056, -4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_0_11" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(5.9, -0.056, -4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_0_12" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(7.08, -0.056, -4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_1_0" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-7.08, -0.056, -3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_1_1" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-5.9, -0.056, -3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_1_2" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-4.72, -0.056, -3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_1_3" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-3.54, -0.056, -3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_1_4" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-2.36, -0.056, -3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_1_5" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-1.18, -0.056, -3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_1_6" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(0, -0.056, -3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_1_7" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(1.18, -0.056, -3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_1_8" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(2.36, -0.056, -3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_1_9" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(3.54, -0.056, -3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_1_10" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(4.72, -0.056, -3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_1_11" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(5.9, -0.056, -3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_1_12" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(7.08, -0.056, -3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_2_0" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-7.08, -0.056, -2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_2_1" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-5.9, -0.056, -2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_2_2" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-4.72, -0.056, -2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_2_3" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-3.54, -0.056, -2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_2_4" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-2.36, -0.056, -2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_2_5" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-1.18, -0.056, -2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_2_6" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(0, -0.056, -2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_2_7" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(1.18, -0.056, -2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_2_8" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(2.36, -0.056, -2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_2_9" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(3.54, -0.056, -2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_2_10" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(4.72, -0.056, -2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_2_11" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(5.9, -0.056, -2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_2_12" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(7.08, -0.056, -2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_3_0" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-7.08, -0.056, -1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_3_1" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-5.9, -0.056, -1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_3_2" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-4.72, -0.056, -1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_3_3" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-3.54, -0.056, -1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_3_4" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-2.36, -0.056, -1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_3_5" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-1.18, -0.056, -1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_3_6" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(0, -0.056, -1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_3_7" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(1.18, -0.056, -1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_3_8" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(2.36, -0.056, -1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_3_9" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(3.54, -0.056, -1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_3_10" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(4.72, -0.056, -1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_3_11" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(5.9, -0.056, -1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_3_12" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(7.08, -0.056, -1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_4_0" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-7.08, -0.056, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_4_1" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-5.9, -0.056, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_4_2" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-4.72, -0.056, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_4_3" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-3.54, -0.056, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_4_4" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-2.36, -0.056, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_4_5" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-1.18, -0.056, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_4_6" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(0, -0.056, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_4_7" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(1.18, -0.056, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_4_8" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(2.36, -0.056, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_4_9" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(3.54, -0.056, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_4_10" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(4.72, -0.056, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_4_11" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(5.9, -0.056, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_4_12" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(7.08, -0.056, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_5_0" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-7.08, -0.056, 1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_5_1" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-5.9, -0.056, 1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_5_2" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-4.72, -0.056, 1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_5_3" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-3.54, -0.056, 1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_5_4" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-2.36, -0.056, 1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_5_5" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-1.18, -0.056, 1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_5_6" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(0, -0.056, 1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_5_7" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(1.18, -0.056, 1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_5_8" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(2.36, -0.056, 1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_5_9" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(3.54, -0.056, 1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_5_10" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(4.72, -0.056, 1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_5_11" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(5.9, -0.056, 1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_5_12" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(7.08, -0.056, 1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_6_0" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-7.08, -0.056, 2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_6_1" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-5.9, -0.056, 2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_6_2" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-4.72, -0.056, 2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_6_3" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-3.54, -0.056, 2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_6_4" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-2.36, -0.056, 2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_6_5" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-1.18, -0.056, 2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_6_6" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(0, -0.056, 2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_6_7" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(1.18, -0.056, 2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_6_8" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(2.36, -0.056, 2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_6_9" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(3.54, -0.056, 2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_6_10" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(4.72, -0.056, 2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_6_11" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(5.9, -0.056, 2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_6_12" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(7.08, -0.056, 2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_7_0" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-7.08, -0.056, 3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_7_1" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-5.9, -0.056, 3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_7_2" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-4.72, -0.056, 3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_7_3" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-3.54, -0.056, 3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_7_4" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-2.36, -0.056, 3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_7_5" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-1.18, -0.056, 3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_7_6" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(0, -0.056, 3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_7_7" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(1.18, -0.056, 3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_7_8" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(2.36, -0.056, 3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_7_9" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(3.54, -0.056, 3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_7_10" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(4.72, -0.056, 3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_7_11" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(5.9, -0.056, 3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_7_12" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(7.08, -0.056, 3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_8_0" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-7.08, -0.056, 4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_8_1" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-5.9, -0.056, 4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_8_2" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-4.72, -0.056, 4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_8_3" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-3.54, -0.056, 4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_8_4" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-2.36, -0.056, 4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_8_5" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(-1.18, -0.056, 4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_8_6" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(0, -0.056, 4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_8_7" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(1.18, -0.056, 4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_8_8" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(2.36, -0.056, 4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_8_9" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(3.54, -0.056, 4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_8_10" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(4.72, -0.056, 4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Tile_8_11" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(5.9, -0.056, 4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("bc8170")
+
+[node name="Tile_8_12" type="MeshInstance3D" parent="World/Structure/Tiles"]
+position = Vector3(7.08, -0.056, 4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.112, 1.163)
+mesh = SubResource("unit")
+material_override = SubResource("d6a28b")
+
+[node name="Walls" type="Node3D" parent="World"]
+
+
+[node name="West" type="StaticBody3D" parent="World/Walls"]
+
+
+[node name="Collision" type="CollisionShape3D" parent="World/Walls/West"]
+position = Vector3(-7.79, 0.6, 0)
+shape = SubResource("shape6")
+
+[node name="Wall" type="MeshInstance3D" parent="World/Walls/West"]
+position = Vector3(-7.79, 0.295, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.24, 0.59, 10.97)
+mesh = SubResource("unit")
+material_override = SubResource("662f42")
+
+[node name="Cap" type="MeshInstance3D" parent="World/Walls/West"]
+position = Vector3(-7.79, 0.59, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.286, 0.1, 11.016)
+mesh = SubResource("unit")
+material_override = SubResource("f6c479")
+
+[node name="Stripe" type="MeshInstance3D" parent="World/Walls/West"]
+position = Vector3(-7.79, 0.3776, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.256, 0.056, 10.986)
+mesh = SubResource("unit")
+material_override = SubResource("da3948")
+
+[node name="East" type="StaticBody3D" parent="World/Walls"]
+
+
+[node name="Collision" type="CollisionShape3D" parent="World/Walls/East"]
+position = Vector3(7.79, 0.6, 0)
+shape = SubResource("shape9")
+
+[node name="Wall" type="MeshInstance3D" parent="World/Walls/East"]
+position = Vector3(7.79, 0.295, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.24, 0.59, 10.97)
+mesh = SubResource("unit")
+material_override = SubResource("662f42")
+
+[node name="Cap" type="MeshInstance3D" parent="World/Walls/East"]
+position = Vector3(7.79, 0.59, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.286, 0.1, 11.016)
+mesh = SubResource("unit")
+material_override = SubResource("f6c479")
+
+[node name="Stripe" type="MeshInstance3D" parent="World/Walls/East"]
+position = Vector3(7.79, 0.3776, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.256, 0.056, 10.986)
+mesh = SubResource("unit")
+material_override = SubResource("da3948")
+
+[node name="South" type="StaticBody3D" parent="World/Walls"]
+
+
+[node name="Collision" type="CollisionShape3D" parent="World/Walls/South"]
+position = Vector3(0, 0.6, 5.43)
+shape = SubResource("shape10")
+
+[node name="Wall" type="MeshInstance3D" parent="World/Walls/South"]
+position = Vector3(0, 0.11, 5.43)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(15.34, 0.22, 0.24)
+mesh = SubResource("unit")
+material_override = SubResource("662f42")
+
+[node name="Cap" type="MeshInstance3D" parent="World/Walls/South"]
+position = Vector3(0, 0.22, 5.43)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(15.386, 0.1, 0.286)
+mesh = SubResource("unit")
+material_override = SubResource("f6c479")
+
+[node name="Stripe" type="MeshInstance3D" parent="World/Walls/South"]
+position = Vector3(0, 0.1408, 5.43)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(15.356, 0.056, 0.256)
+mesh = SubResource("unit")
+material_override = SubResource("da3948")
+
+[node name="North" type="StaticBody3D" parent="World/Walls"]
+
+
+[node name="Collision" type="CollisionShape3D" parent="World/Walls/North"]
+position = Vector3(0, 0.6, -5.43)
+shape = SubResource("shape11")
+
+[node name="Wall" type="MeshInstance3D" parent="World/Walls/North"]
+position = Vector3(0, 0.565, -5.43)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(15.34, 1.13, 0.24)
+mesh = SubResource("unit")
+material_override = SubResource("662f42")
+
+[node name="Cap" type="MeshInstance3D" parent="World/Walls/North"]
+position = Vector3(0, 1.13, -5.43)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(15.386, 0.1, 0.286)
+mesh = SubResource("unit")
+material_override = SubResource("f6c479")
+
+[node name="Stripe" type="MeshInstance3D" parent="World/Walls/North"]
+position = Vector3(0, 0.7232, -5.43)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(15.356, 0.056, 0.256)
+mesh = SubResource("unit")
+material_override = SubResource("da3948")
+
+[node name="Stations" type="Node3D" parent="World"]
+
+
+[node name="Shrimp" parent="World/Stations" instance=ExtResource("stock_shrimp")]
+position = Vector3(-5.9, 0, -4.72)
+station_id = &"shrimp"
+station_label = "Shrimp"
+
+[node name="Work" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(-4.72, 0, -4.72)
+station_id = &"work"
+station_label = "Counter"
+
+[node name="Rice" parent="World/Stations" instance=ExtResource("stock_rice")]
+position = Vector3(-3.54, 0, -4.72)
+station_id = &"rice"
+station_label = "Rice"
+
+[node name="Work2" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(-2.36, 0, -4.72)
+station_id = &"work_2"
+station_label = "Counter"
+
+[node name="Work3" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(-1.18, 0, -4.72)
+station_id = &"work_3"
+station_label = "Counter"
+
+[node name="Stove" parent="World/Stations" instance=ExtResource("range")]
+position = Vector3(1.18, 0, -4.72)
+station_id = &"stove"
+station_label = "Rice cooker"
+
+[node name="Stove2" parent="World/Stations" instance=ExtResource("range")]
+position = Vector3(2.36, 0, -4.72)
+station_id = &"stove_2"
+station_label = "Rice cooker"
+
+[node name="Stove3" parent="World/Stations" instance=ExtResource("range")]
+position = Vector3(3.54, 0, -4.72)
+station_id = &"stove_3"
+station_label = "Rice cooker"
+
+[node name="Work4" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(4.72, 0, -4.72)
+station_id = &"work_4"
+station_label = "Counter"
+
+[node name="Work5" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(5.9, 0, -4.72)
+station_id = &"work_5"
+station_label = "Counter"
+
+[node name="Hatch" parent="World/Stations" instance=ExtResource("pass")]
+position = Vector3(-7.08, 0, -3.54)
+station_id = &"hatch"
+pass_section = 1
+station_label = "Serve"
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Work6" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(0, 0, -3.54)
+station_id = &"work_6"
+station_label = "Counter"
+
+[node name="Work7" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(7.08, 0, -3.54)
+station_id = &"work_7"
+station_label = "Counter"
+
+[node name="Hatch2" parent="World/Stations" instance=ExtResource("pass")]
+position = Vector3(-7.08, 0, -2.36)
+station_id = &"hatch_2"
+pass_section = 2
+station_label = "Serve"
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Work8" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(0, 0, -2.36)
+station_id = &"work_8"
+station_label = "Counter"
+
+[node name="Rice2" parent="World/Stations" instance=ExtResource("stock_rice")]
+position = Vector3(7.08, 0, -2.36)
+station_id = &"rice_2"
+station_label = "Rice"
+
+[node name="Work9" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(-7.08, 0, -1.18)
+station_id = &"work_9"
+station_label = "Counter"
+
+[node name="Prep" parent="World/Stations" instance=ExtResource("board")]
+position = Vector3(-3.54, 0, -1.18)
+station_id = &"prep"
+station_label = "Prep"
+
+[node name="Work10" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(0, 0, -1.18)
+station_id = &"work_10"
+station_label = "Counter"
+
+[node name="Work11" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(7.08, 0, -1.18)
+station_id = &"work_11"
+station_label = "Counter"
+
+[node name="Work12" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(-7.08, 0, 0)
+station_id = &"work_12"
+station_label = "Counter"
+
+[node name="Work13" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(-3.54, 0, 0)
+station_id = &"work_13"
+station_label = "Counter"
+
+[node name="Work14" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(0, 0, 0)
+station_id = &"work_14"
+station_label = "Counter"
+
+[node name="Nori" parent="World/Stations" instance=ExtResource("stock_nori")]
+position = Vector3(7.08, 0, 0)
+station_id = &"nori"
+station_label = "Nori"
+
+[node name="Plates" parent="World/Stations" instance=ExtResource("plates")]
+position = Vector3(-7.08, 0, 1.18)
+station_id = &"plates"
+station_label = "Plates"
+
+[node name="Prep2" parent="World/Stations" instance=ExtResource("board")]
+position = Vector3(-3.54, 0, 1.18)
+station_id = &"prep_2"
+station_label = "Prep"
+
+[node name="Work15" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(0, 0, 1.18)
+station_id = &"work_15"
+station_label = "Counter"
+
+[node name="Work16" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(7.08, 0, 1.18)
+station_id = &"work_16"
+station_label = "Counter"
+
+[node name="Sink" parent="World/Stations" instance=ExtResource("sink")]
+position = Vector3(-7.08, 0, 2.36)
+rotation = Vector3(0, -1.57079633, 0)
+
+[node name="Work17" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(0, 0, 2.36)
+station_id = &"work_17"
+station_label = "Counter"
+
+[node name="Waste" parent="World/Stations" instance=ExtResource("bin")]
+position = Vector3(7.08, 0, 2.36)
+station_id = &"waste"
+station_label = "Discard"
+
+[node name="Cucumber" parent="World/Stations" instance=ExtResource("stock_cucumber")]
+position = Vector3(-3.54, 0, 3.54)
+station_id = &"cucumber"
+station_label = "Cucumber"
+
+[node name="Work19" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(0, 0, 3.54)
+station_id = &"work_19"
+station_label = "Counter"
+
+[node name="Work20" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(7.08, 0, 3.54)
+station_id = &"work_20"
+station_label = "Counter"
+
+[node name="Interior" type="Node3D" parent="World"]
+
+
+[node name="Window-3" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(-6.5743, 1.43, -5.53)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.1014, 1.83, 0.15)
+mesh = SubResource("unit")
+material_override = SubResource("81424d")
+
+[node name="Frame-3_0" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(-7.3048, 1.41, -5.43)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.055, 1.86, 0.065)
+mesh = SubResource("unit")
+material_override = SubResource("662f42")
+
+[node name="Frame-3_1" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(-6.5743, 1.41, -5.43)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.055, 1.86, 0.065)
+mesh = SubResource("unit")
+material_override = SubResource("662f42")
+
+[node name="Frame-3_2" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(-5.8438, 1.41, -5.43)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.055, 1.86, 0.065)
+mesh = SubResource("unit")
+material_override = SubResource("662f42")
+
+[node name="Sill-3" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(-6.5743, 1.08, -5.39)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.1914, 0.09, 0.11)
+mesh = SubResource("unit")
+material_override = SubResource("e6a04e")
+
+[node name="Drape-3" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(-6.5743, 2.08, -5.3)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.0514, 0.56, 0.09)
+mesh = SubResource("unit")
+material_override = SubResource("da3948")
+
+[node name="Trim-3" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(-6.5743, 1.88, -5.24)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.0514, 0.04, 0.04)
+mesh = SubResource("unit")
+material_override = SubResource("fff0be")
+
+[node name="Window-2" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(-4.3829, 1.43, -5.53)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.1014, 1.83, 0.15)
+mesh = SubResource("unit")
+material_override = SubResource("81424d")
+
+[node name="Frame-2_0" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(-5.1133, 1.41, -5.43)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.055, 1.86, 0.065)
+mesh = SubResource("unit")
+material_override = SubResource("662f42")
+
+[node name="Frame-2_1" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(-4.3829, 1.41, -5.43)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.055, 1.86, 0.065)
+mesh = SubResource("unit")
+material_override = SubResource("662f42")
+
+[node name="Frame-2_2" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(-3.6524, 1.41, -5.43)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.055, 1.86, 0.065)
+mesh = SubResource("unit")
+material_override = SubResource("662f42")
+
+[node name="Sill-2" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(-4.3829, 1.08, -5.39)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.1914, 0.09, 0.11)
+mesh = SubResource("unit")
+material_override = SubResource("e6a04e")
+
+[node name="Drape-2" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(-4.3829, 2.08, -5.3)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.0514, 0.56, 0.09)
+mesh = SubResource("unit")
+material_override = SubResource("da3948")
+
+[node name="Trim-2" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(-4.3829, 1.88, -5.24)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.0514, 0.04, 0.04)
+mesh = SubResource("unit")
+material_override = SubResource("fff0be")
+
+[node name="Window-1" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(-2.1914, 1.43, -5.53)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.1014, 1.83, 0.15)
+mesh = SubResource("unit")
+material_override = SubResource("81424d")
+
+[node name="Frame-1_0" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(-2.9219, 1.41, -5.43)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.055, 1.86, 0.065)
+mesh = SubResource("unit")
+material_override = SubResource("662f42")
+
+[node name="Frame-1_1" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(-2.1914, 1.41, -5.43)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.055, 1.86, 0.065)
+mesh = SubResource("unit")
+material_override = SubResource("662f42")
+
+[node name="Frame-1_2" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(-1.461, 1.41, -5.43)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.055, 1.86, 0.065)
+mesh = SubResource("unit")
+material_override = SubResource("662f42")
+
+[node name="Sill-1" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(-2.1914, 1.08, -5.39)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.1914, 0.09, 0.11)
+mesh = SubResource("unit")
+material_override = SubResource("e6a04e")
+
+[node name="Drape-1" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(-2.1914, 2.08, -5.3)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.0514, 0.56, 0.09)
+mesh = SubResource("unit")
+material_override = SubResource("da3948")
+
+[node name="Trim-1" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(-2.1914, 1.88, -5.24)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.0514, 0.04, 0.04)
+mesh = SubResource("unit")
+material_override = SubResource("fff0be")
+
+[node name="Window0" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(0, 1.43, -5.53)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.1014, 1.83, 0.15)
+mesh = SubResource("unit")
+material_override = SubResource("81424d")
+
+[node name="Frame0_0" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(-0.73048, 1.41, -5.43)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.055, 1.86, 0.065)
+mesh = SubResource("unit")
+material_override = SubResource("662f42")
+
+[node name="Frame0_1" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(0, 1.41, -5.43)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.055, 1.86, 0.065)
+mesh = SubResource("unit")
+material_override = SubResource("662f42")
+
+[node name="Frame0_2" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(0.73048, 1.41, -5.43)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.055, 1.86, 0.065)
+mesh = SubResource("unit")
+material_override = SubResource("662f42")
+
+[node name="Sill0" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(0, 1.08, -5.39)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.1914, 0.09, 0.11)
+mesh = SubResource("unit")
+material_override = SubResource("e6a04e")
+
+[node name="Drape0" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(0, 2.08, -5.3)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.0514, 0.56, 0.09)
+mesh = SubResource("unit")
+material_override = SubResource("da3948")
+
+[node name="Trim0" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(0, 1.88, -5.24)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.0514, 0.04, 0.04)
+mesh = SubResource("unit")
+material_override = SubResource("fff0be")
+
+[node name="Window1" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(2.1914, 1.43, -5.53)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.1014, 1.83, 0.15)
+mesh = SubResource("unit")
+material_override = SubResource("81424d")
+
+[node name="Frame1_0" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(1.461, 1.41, -5.43)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.055, 1.86, 0.065)
+mesh = SubResource("unit")
+material_override = SubResource("662f42")
+
+[node name="Frame1_1" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(2.1914, 1.41, -5.43)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.055, 1.86, 0.065)
+mesh = SubResource("unit")
+material_override = SubResource("662f42")
+
+[node name="Frame1_2" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(2.9219, 1.41, -5.43)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.055, 1.86, 0.065)
+mesh = SubResource("unit")
+material_override = SubResource("662f42")
+
+[node name="Sill1" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(2.1914, 1.08, -5.39)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.1914, 0.09, 0.11)
+mesh = SubResource("unit")
+material_override = SubResource("e6a04e")
+
+[node name="Drape1" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(2.1914, 2.08, -5.3)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.0514, 0.56, 0.09)
+mesh = SubResource("unit")
+material_override = SubResource("da3948")
+
+[node name="Trim1" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(2.1914, 1.88, -5.24)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.0514, 0.04, 0.04)
+mesh = SubResource("unit")
+material_override = SubResource("fff0be")
+
+[node name="Window2" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(4.3829, 1.43, -5.53)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.1014, 1.83, 0.15)
+mesh = SubResource("unit")
+material_override = SubResource("81424d")
+
+[node name="Frame2_0" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(3.6524, 1.41, -5.43)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.055, 1.86, 0.065)
+mesh = SubResource("unit")
+material_override = SubResource("662f42")
+
+[node name="Frame2_1" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(4.3829, 1.41, -5.43)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.055, 1.86, 0.065)
+mesh = SubResource("unit")
+material_override = SubResource("662f42")
+
+[node name="Frame2_2" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(5.1133, 1.41, -5.43)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.055, 1.86, 0.065)
+mesh = SubResource("unit")
+material_override = SubResource("662f42")
+
+[node name="Sill2" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(4.3829, 1.08, -5.39)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.1914, 0.09, 0.11)
+mesh = SubResource("unit")
+material_override = SubResource("e6a04e")
+
+[node name="Drape2" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(4.3829, 2.08, -5.3)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.0514, 0.56, 0.09)
+mesh = SubResource("unit")
+material_override = SubResource("da3948")
+
+[node name="Trim2" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(4.3829, 1.88, -5.24)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.0514, 0.04, 0.04)
+mesh = SubResource("unit")
+material_override = SubResource("fff0be")
+
+[node name="Window3" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(6.5743, 1.43, -5.53)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.1014, 1.83, 0.15)
+mesh = SubResource("unit")
+material_override = SubResource("81424d")
+
+[node name="Frame3_0" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(5.8438, 1.41, -5.43)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.055, 1.86, 0.065)
+mesh = SubResource("unit")
+material_override = SubResource("662f42")
+
+[node name="Frame3_1" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(6.5743, 1.41, -5.43)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.055, 1.86, 0.065)
+mesh = SubResource("unit")
+material_override = SubResource("662f42")
+
+[node name="Frame3_2" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(7.3048, 1.41, -5.43)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.055, 1.86, 0.065)
+mesh = SubResource("unit")
+material_override = SubResource("662f42")
+
+[node name="Sill3" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(6.5743, 1.08, -5.39)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.1914, 0.09, 0.11)
+mesh = SubResource("unit")
+material_override = SubResource("e6a04e")
+
+[node name="Drape3" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(6.5743, 2.08, -5.3)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.0514, 0.56, 0.09)
+mesh = SubResource("unit")
+material_override = SubResource("da3948")
+
+[node name="Trim3" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(6.5743, 1.88, -5.24)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.0514, 0.04, 0.04)
+mesh = SubResource("unit")
+material_override = SubResource("fff0be")
+
+[node name="TopBeam" type="MeshInstance3D" parent="World/Interior"]
+position = Vector3(0, 2.39, -5.41)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(15.74, 0.18, 0.4)
+mesh = SubResource("unit")
+material_override = SubResource("662f42")
+
+[node name="Signage" type="Node3D" parent="World"]
+
+
+[node name="Props" type="Node3D" parent="World"]
+
+
+[node name="FloorTrim" type="Node3D" parent="World"]
+
+
+[node name="Edging-1" type="MeshInstance3D" parent="World/FloorTrim"]
+position = Vector3(-7.51, 0.002, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.095, 0.004, 10.42)
+mesh = SubResource("unit")
+material_override = SubResource("662f42")
+
+[node name="Runner-1" type="MeshInstance3D" parent="World/FloorTrim"]
+position = Vector3(0, 0.002, -5.15)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(15.09, 0.004, 0.095)
+mesh = SubResource("unit")
+material_override = SubResource("662f42")
+
+[node name="Piping-1" type="MeshInstance3D" parent="World/FloorTrim"]
+position = Vector3(0, 0.003, -5.04)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(14.92, 0.004, 0.025)
+mesh = SubResource("unit")
+material_override = SubResource("ffe8b0")
+
+[node name="Plant-1" parent="World/Props" instance=ExtResource("FU_PLANT")]
+position = Vector3(-8.15, -0.45, -5.17)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.3, 2.3, 2.3)
+
+[node name="Menu-1" parent="World/Props" instance=ExtResource("FU_MENU_BOARD")]
+position = Vector3(-9.13, -0.45, 4.78)
+rotation = Vector3(0, 0.37, 0)
+scale = Vector3(1.87, 1.87, 1.87)
+
+[node name="Corner-1_0" type="MeshInstance3D" parent="World/Signage"]
+position = Vector3(-7.4, 1.65, -5.259)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.32, 0.118, 0.09)
+mesh = SubResource("unit")
+material_override = SubResource("ffb351")
+
+[node name="Corner-1_1" type="MeshInstance3D" parent="World/Signage"]
+position = Vector3(-7.4, 1.89, -5.259)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.32, 0.118, 0.09)
+mesh = SubResource("unit")
+material_override = SubResource("ffb351")
+
+[node name="Corner-1_2" type="MeshInstance3D" parent="World/Signage"]
+position = Vector3(-7.4, 2.13, -5.259)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.32, 0.118, 0.09)
+mesh = SubResource("unit")
+material_override = SubResource("ffb351")
+
+[node name="Edging1" type="MeshInstance3D" parent="World/FloorTrim"]
+position = Vector3(7.51, 0.002, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.095, 0.004, 10.42)
+mesh = SubResource("unit")
+material_override = SubResource("662f42")
+
+[node name="Runner1" type="MeshInstance3D" parent="World/FloorTrim"]
+position = Vector3(0, 0.002, 5.15)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(15.09, 0.004, 0.095)
+mesh = SubResource("unit")
+material_override = SubResource("662f42")
+
+[node name="Piping1" type="MeshInstance3D" parent="World/FloorTrim"]
+position = Vector3(0, 0.003, 5.04)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(14.92, 0.004, 0.025)
+mesh = SubResource("unit")
+material_override = SubResource("ffe8b0")
+
+[node name="Plant1" parent="World/Props" instance=ExtResource("FU_PLANT")]
+position = Vector3(8.15, -0.45, -5.17)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.3, 2.3, 2.3)
+
+[node name="Menu1" parent="World/Props" instance=ExtResource("FU_MENU_BOARD")]
+position = Vector3(9.13, -0.45, 4.78)
+rotation = Vector3(0, -0.37, 0)
+scale = Vector3(1.87, 1.87, 1.87)
+
+[node name="Corner1_0" type="MeshInstance3D" parent="World/Signage"]
+position = Vector3(7.4, 1.65, -5.259)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.32, 0.118, 0.09)
+mesh = SubResource("unit")
+material_override = SubResource("ffb351")
+
+[node name="Corner1_1" type="MeshInstance3D" parent="World/Signage"]
+position = Vector3(7.4, 1.89, -5.259)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.32, 0.118, 0.09)
+mesh = SubResource("unit")
+material_override = SubResource("ffb351")
+
+[node name="Corner1_2" type="MeshInstance3D" parent="World/Signage"]
+position = Vector3(7.4, 2.13, -5.259)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.32, 0.118, 0.09)
+mesh = SubResource("unit")
+material_override = SubResource("ffb351")
+
+[node name="Teacup-1" type="Node3D" parent="World/Signage"]
+position = Vector3(-4.3829, 2.105, -5.225)
+
+[node name="Panel" type="MeshInstance3D" parent="World/Signage/Teacup-1"]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.0314, 0.52, 0.08)
+mesh = SubResource("unit")
+material_override = SubResource("da3948")
+
+[node name="Bowl" type="MeshInstance3D" parent="World/Signage/Teacup-1"]
+position = Vector3(0, -0.052, 0.064)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.54, 0.16, 0.04)
+mesh = SubResource("unit")
+material_override = SubResource("ffedba")
+
+[node name="Foot" type="MeshInstance3D" parent="World/Signage/Teacup-1"]
+position = Vector3(0, -0.15, 0.064)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.33, 0.061, 0.04)
+mesh = SubResource("unit")
+material_override = SubResource("ffedba")
+
+[node name="Steam0" type="MeshInstance3D" parent="World/Signage/Teacup-1"]
+position = Vector3(-0.13, 0.126, 0.064)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.042, 0.118, 0.04)
+mesh = SubResource("unit")
+material_override = SubResource("ffedba")
+
+[node name="Steam1" type="MeshInstance3D" parent="World/Signage/Teacup-1"]
+position = Vector3(0, 0.126, 0.064)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.042, 0.118, 0.04)
+mesh = SubResource("unit")
+material_override = SubResource("ffedba")
+
+[node name="Steam2" type="MeshInstance3D" parent="World/Signage/Teacup-1"]
+position = Vector3(0.13, 0.126, 0.064)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.042, 0.118, 0.04)
+mesh = SubResource("unit")
+material_override = SubResource("ffedba")
+
+[node name="Teacup0" type="Node3D" parent="World/Signage"]
+position = Vector3(0, 2.105, -5.225)
+
+[node name="Panel" type="MeshInstance3D" parent="World/Signage/Teacup0"]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.0314, 0.52, 0.08)
+mesh = SubResource("unit")
+material_override = SubResource("da3948")
+
+[node name="Bowl" type="MeshInstance3D" parent="World/Signage/Teacup0"]
+position = Vector3(0, -0.052, 0.064)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.54, 0.16, 0.04)
+mesh = SubResource("unit")
+material_override = SubResource("ffedba")
+
+[node name="Foot" type="MeshInstance3D" parent="World/Signage/Teacup0"]
+position = Vector3(0, -0.15, 0.064)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.33, 0.061, 0.04)
+mesh = SubResource("unit")
+material_override = SubResource("ffedba")
+
+[node name="Steam0" type="MeshInstance3D" parent="World/Signage/Teacup0"]
+position = Vector3(-0.13, 0.126, 0.064)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.042, 0.118, 0.04)
+mesh = SubResource("unit")
+material_override = SubResource("ffedba")
+
+[node name="Steam1" type="MeshInstance3D" parent="World/Signage/Teacup0"]
+position = Vector3(0, 0.126, 0.064)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.042, 0.118, 0.04)
+mesh = SubResource("unit")
+material_override = SubResource("ffedba")
+
+[node name="Steam2" type="MeshInstance3D" parent="World/Signage/Teacup0"]
+position = Vector3(0.13, 0.126, 0.064)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.042, 0.118, 0.04)
+mesh = SubResource("unit")
+material_override = SubResource("ffedba")
+
+[node name="Teacup1" type="Node3D" parent="World/Signage"]
+position = Vector3(4.3829, 2.105, -5.225)
+
+[node name="Panel" type="MeshInstance3D" parent="World/Signage/Teacup1"]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.0314, 0.52, 0.08)
+mesh = SubResource("unit")
+material_override = SubResource("da3948")
+
+[node name="Bowl" type="MeshInstance3D" parent="World/Signage/Teacup1"]
+position = Vector3(0, -0.052, 0.064)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.54, 0.16, 0.04)
+mesh = SubResource("unit")
+material_override = SubResource("ffedba")
+
+[node name="Foot" type="MeshInstance3D" parent="World/Signage/Teacup1"]
+position = Vector3(0, -0.15, 0.064)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.33, 0.061, 0.04)
+mesh = SubResource("unit")
+material_override = SubResource("ffedba")
+
+[node name="Steam0" type="MeshInstance3D" parent="World/Signage/Teacup1"]
+position = Vector3(-0.13, 0.126, 0.064)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.042, 0.118, 0.04)
+mesh = SubResource("unit")
+material_override = SubResource("ffedba")
+
+[node name="Steam1" type="MeshInstance3D" parent="World/Signage/Teacup1"]
+position = Vector3(0, 0.126, 0.064)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.042, 0.118, 0.04)
+mesh = SubResource("unit")
+material_override = SubResource("ffedba")
+
+[node name="Steam2" type="MeshInstance3D" parent="World/Signage/Teacup1"]
+position = Vector3(0.13, 0.126, 0.064)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.042, 0.118, 0.04)
+mesh = SubResource("unit")
+material_override = SubResource("ffedba")
+
+[node name="Bowl-1_0" parent="World/Props" instance=ExtResource("K_BOWL")]
+position = Vector3(-8.97, 0.458, -3.3)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.55, 1.55, 1.55)
+
+[node name="Cup-1_0_-1" parent="World/Props" instance=ExtResource("K_CUP")]
+position = Vector3(-8.82, 0.459, -3.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="Cup-1_0_1" parent="World/Props" instance=ExtResource("K_CUP")]
+position = Vector3(-8.82, 0.459, -2.88)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="Bowl-1_1" parent="World/Props" instance=ExtResource("K_BOWL")]
+position = Vector3(-8.97, 0.458, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.55, 1.55, 1.55)
+
+[node name="Cup-1_1_-1" parent="World/Props" instance=ExtResource("K_CUP")]
+position = Vector3(-8.82, 0.459, -0.42)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="Cup-1_1_1" parent="World/Props" instance=ExtResource("K_CUP")]
+position = Vector3(-8.82, 0.459, 0.42)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="Bowl-1_2" parent="World/Props" instance=ExtResource("K_BOWL")]
+position = Vector3(-8.97, 0.458, 3.3)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.55, 1.55, 1.55)
+
+[node name="Cup-1_2_-1" parent="World/Props" instance=ExtResource("K_CUP")]
+position = Vector3(-8.82, 0.459, 2.88)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="Cup-1_2_1" parent="World/Props" instance=ExtResource("K_CUP")]
+position = Vector3(-8.82, 0.459, 3.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="Bowl1_0" parent="World/Props" instance=ExtResource("K_BOWL")]
+position = Vector3(8.97, 0.458, -3.3)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.55, 1.55, 1.55)
+
+[node name="Cup1_0_-1" parent="World/Props" instance=ExtResource("K_CUP")]
+position = Vector3(9.12, 0.459, -3.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="Cup1_0_1" parent="World/Props" instance=ExtResource("K_CUP")]
+position = Vector3(9.12, 0.459, -2.88)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="Bowl1_1" parent="World/Props" instance=ExtResource("K_BOWL")]
+position = Vector3(8.97, 0.458, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.55, 1.55, 1.55)
+
+[node name="Cup1_1_-1" parent="World/Props" instance=ExtResource("K_CUP")]
+position = Vector3(9.12, 0.459, -0.42)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="Cup1_1_1" parent="World/Props" instance=ExtResource("K_CUP")]
+position = Vector3(9.12, 0.459, 0.42)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="Bowl1_2" parent="World/Props" instance=ExtResource("K_BOWL")]
+position = Vector3(8.97, 0.458, 3.3)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.55, 1.55, 1.55)
+
+[node name="Cup1_2_-1" parent="World/Props" instance=ExtResource("K_CUP")]
+position = Vector3(9.12, 0.459, 2.88)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="Cup1_2_1" parent="World/Props" instance=ExtResource("K_CUP")]
+position = Vector3(9.12, 0.459, 3.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="Street" type="Node3D" parent="World"]
+
+
+[node name="Decor" type="Node3D" parent="World"]
+
+
+[node name="Foreground" type="Node3D" parent="World"]
+
+
+[node name="Skyline" type="Node3D" parent="World"]
+
+
+[node name="Underlay" type="MeshInstance3D" parent="World/Street"]
+position = Vector3(0, -1.3, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(96, 0.3, 85)
+mesh = SubResource("unit")
+material_override = SubResource("5e4958")
+
+[node name="Veranda-1" type="MeshInstance3D" parent="World/Street"]
+position = Vector3(-8.97, -0.69, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.36, 0.36, 13.62)
+mesh = SubResource("unit")
+material_override = SubResource("aa5350")
+
+[node name="Plank-1_0" type="MeshInstance3D" parent="World/Street"]
+position = Vector3(-8.97, -0.5, -5.88)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.36, 0.052, 0.82)
+mesh = SubResource("unit")
+material_override = SubResource("cc7262")
+
+[node name="Plank-1_1" type="MeshInstance3D" parent="World/Street"]
+position = Vector3(-8.97, -0.5, -5.04)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.36, 0.052, 0.82)
+mesh = SubResource("unit")
+material_override = SubResource("cc7262")
+
+[node name="Plank-1_2" type="MeshInstance3D" parent="World/Street"]
+position = Vector3(-8.97, -0.5, -4.2)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.36, 0.052, 0.82)
+mesh = SubResource("unit")
+material_override = SubResource("cc7262")
+
+[node name="Plank-1_3" type="MeshInstance3D" parent="World/Street"]
+position = Vector3(-8.97, -0.5, -3.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.36, 0.052, 0.82)
+mesh = SubResource("unit")
+material_override = SubResource("cc7262")
+
+[node name="Plank-1_4" type="MeshInstance3D" parent="World/Street"]
+position = Vector3(-8.97, -0.5, -2.52)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.36, 0.052, 0.82)
+mesh = SubResource("unit")
+material_override = SubResource("cc7262")
+
+[node name="Plank-1_5" type="MeshInstance3D" parent="World/Street"]
+position = Vector3(-8.97, -0.5, -1.68)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.36, 0.052, 0.82)
+mesh = SubResource("unit")
+material_override = SubResource("cc7262")
+
+[node name="Plank-1_6" type="MeshInstance3D" parent="World/Street"]
+position = Vector3(-8.97, -0.5, -0.84)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.36, 0.052, 0.82)
+mesh = SubResource("unit")
+material_override = SubResource("cc7262")
+
+[node name="Plank-1_7" type="MeshInstance3D" parent="World/Street"]
+position = Vector3(-8.97, -0.5, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.36, 0.052, 0.82)
+mesh = SubResource("unit")
+material_override = SubResource("cc7262")
+
+[node name="Plank-1_8" type="MeshInstance3D" parent="World/Street"]
+position = Vector3(-8.97, -0.5, 0.84)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.36, 0.052, 0.82)
+mesh = SubResource("unit")
+material_override = SubResource("cc7262")
+
+[node name="Plank-1_9" type="MeshInstance3D" parent="World/Street"]
+position = Vector3(-8.97, -0.5, 1.68)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.36, 0.052, 0.82)
+mesh = SubResource("unit")
+material_override = SubResource("cc7262")
+
+[node name="Plank-1_10" type="MeshInstance3D" parent="World/Street"]
+position = Vector3(-8.97, -0.5, 2.52)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.36, 0.052, 0.82)
+mesh = SubResource("unit")
+material_override = SubResource("cc7262")
+
+[node name="Plank-1_11" type="MeshInstance3D" parent="World/Street"]
+position = Vector3(-8.97, -0.5, 3.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.36, 0.052, 0.82)
+mesh = SubResource("unit")
+material_override = SubResource("cc7262")
+
+[node name="Plank-1_12" type="MeshInstance3D" parent="World/Street"]
+position = Vector3(-8.97, -0.5, 4.2)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.36, 0.052, 0.82)
+mesh = SubResource("unit")
+material_override = SubResource("cc7262")
+
+[node name="Plank-1_13" type="MeshInstance3D" parent="World/Street"]
+position = Vector3(-8.97, -0.5, 5.04)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.36, 0.052, 0.82)
+mesh = SubResource("unit")
+material_override = SubResource("cc7262")
+
+[node name="Plank-1_14" type="MeshInstance3D" parent="World/Street"]
+position = Vector3(-8.97, -0.5, 5.88)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.36, 0.052, 0.82)
+mesh = SubResource("unit")
+material_override = SubResource("cc7262")
+
+[node name="Post-1_0" parent="World/Decor" instance=ExtResource("LS_PROP_FLOWER")]
+position = Vector3(-8.31, -0.47, -3.855)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.4, 1.4, 1.4)
+
+[node name="Post-1_1" parent="World/Decor" instance=ExtResource("LS_PROP_LAMP")]
+position = Vector3(-8.31, -0.47, -1.285)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.88, 0.88, 0.88)
+
+[node name="Post-1_2" parent="World/Decor" instance=ExtResource("LS_PROP_FLOWER")]
+position = Vector3(-8.31, -0.47, 1.285)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.4, 1.4, 1.4)
+
+[node name="Post-1_3" parent="World/Decor" instance=ExtResource("LS_PROP_LAMP")]
+position = Vector3(-8.31, -0.47, 3.855)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.88, 0.88, 0.88)
+
+[node name="Dining-1_0" parent="World/Decor" instance=ExtResource("FU_TABLE_ROUND")]
+position = Vector3(-8.97, -0.45, -3.3)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.65, 2.65, 2.65)
+
+[node name="Seat-1_0_-1" parent="World/Decor" instance=ExtResource("FU_STOOL")]
+position = Vector3(-8.97, -0.45, -4.27)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.06, 2.06, 2.06)
+
+[node name="Seat-1_0_1" parent="World/Decor" instance=ExtResource("FU_STOOL")]
+position = Vector3(-8.97, -0.45, -2.33)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.06, 2.06, 2.06)
+
+[node name="Dining-1_1" parent="World/Decor" instance=ExtResource("FU_TABLE_ROUND")]
+position = Vector3(-8.97, -0.45, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.65, 2.65, 2.65)
+
+[node name="Seat-1_1_-1" parent="World/Decor" instance=ExtResource("FU_STOOL")]
+position = Vector3(-8.97, -0.45, -0.97)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.06, 2.06, 2.06)
+
+[node name="Seat-1_1_1" parent="World/Decor" instance=ExtResource("FU_STOOL")]
+position = Vector3(-8.97, -0.45, 0.97)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.06, 2.06, 2.06)
+
+[node name="Dining-1_2" parent="World/Decor" instance=ExtResource("FU_TABLE_ROUND")]
+position = Vector3(-8.97, -0.45, 3.3)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.65, 2.65, 2.65)
+
+[node name="Seat-1_2_-1" parent="World/Decor" instance=ExtResource("FU_STOOL")]
+position = Vector3(-8.97, -0.45, 2.33)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.06, 2.06, 2.06)
+
+[node name="Seat-1_2_1" parent="World/Decor" instance=ExtResource("FU_STOOL")]
+position = Vector3(-8.97, -0.45, 4.27)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.06, 2.06, 2.06)
+
+[node name="Dragon-1" parent="World/Decor" instance=ExtResource("LS_DL_SPR_DRAGON")]
+position = Vector3(-8.97, -0.37, -5.31)
+rotation = Vector3(0, -0.8, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="Shop-1_0" parent="World/Skyline" instance=ExtResource("LS_CS_SHOP_A")]
+position = Vector3(-14.07, -1.12, -10.2)
+rotation = Vector3(0, 1.2, 0)
+scale = Vector3(1.22, 1.22, 1.22)
+
+[node name="Shop-1_1" parent="World/Skyline" instance=ExtResource("LS_CS_SHOP_B")]
+position = Vector3(-14.07, -1.12, -5.1)
+rotation = Vector3(0, 1.2, 0)
+scale = Vector3(1.22, 1.22, 1.22)
+
+[node name="Shop-1_2" parent="World/Skyline" instance=ExtResource("LS_CS_SHOP_A")]
+position = Vector3(-14.07, -1.12, 0)
+rotation = Vector3(0, 1.2, 0)
+scale = Vector3(1.22, 1.22, 1.22)
+
+[node name="Shop-1_3" parent="World/Skyline" instance=ExtResource("LS_CS_SHOP_B")]
+position = Vector3(-14.07, -1.12, 5.1)
+rotation = Vector3(0, 1.2, 0)
+scale = Vector3(1.22, 1.22, 1.22)
+
+[node name="Tree-1" parent="World/Skyline" instance=ExtResource("LS_CS_BLOSSOM_TREE")]
+position = Vector3(-10.25, -0.9, -5.31)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.45, 1.45, 1.45)
+
+[node name="Flowers-1" parent="World/Foreground" instance=ExtResource("LS_PROP_BUSH")]
+position = Vector3(-8.17, -0.84, 6.16)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.64, 1.64, 1.64)
+
+[node name="Light-1" parent="World/Interior" instance=ExtResource("LS_CS_LANTERN_STRING")]
+position = Vector3(-3.835, -0.09, -5.69)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.05, 1.05, 1.05)
+
+[node name="Veranda1" type="MeshInstance3D" parent="World/Street"]
+position = Vector3(8.97, -0.69, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.36, 0.36, 13.62)
+mesh = SubResource("unit")
+material_override = SubResource("aa5350")
+
+[node name="Plank1_0" type="MeshInstance3D" parent="World/Street"]
+position = Vector3(8.97, -0.5, -5.88)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.36, 0.052, 0.82)
+mesh = SubResource("unit")
+material_override = SubResource("cc7262")
+
+[node name="Plank1_1" type="MeshInstance3D" parent="World/Street"]
+position = Vector3(8.97, -0.5, -5.04)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.36, 0.052, 0.82)
+mesh = SubResource("unit")
+material_override = SubResource("cc7262")
+
+[node name="Plank1_2" type="MeshInstance3D" parent="World/Street"]
+position = Vector3(8.97, -0.5, -4.2)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.36, 0.052, 0.82)
+mesh = SubResource("unit")
+material_override = SubResource("cc7262")
+
+[node name="Plank1_3" type="MeshInstance3D" parent="World/Street"]
+position = Vector3(8.97, -0.5, -3.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.36, 0.052, 0.82)
+mesh = SubResource("unit")
+material_override = SubResource("cc7262")
+
+[node name="Plank1_4" type="MeshInstance3D" parent="World/Street"]
+position = Vector3(8.97, -0.5, -2.52)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.36, 0.052, 0.82)
+mesh = SubResource("unit")
+material_override = SubResource("cc7262")
+
+[node name="Plank1_5" type="MeshInstance3D" parent="World/Street"]
+position = Vector3(8.97, -0.5, -1.68)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.36, 0.052, 0.82)
+mesh = SubResource("unit")
+material_override = SubResource("cc7262")
+
+[node name="Plank1_6" type="MeshInstance3D" parent="World/Street"]
+position = Vector3(8.97, -0.5, -0.84)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.36, 0.052, 0.82)
+mesh = SubResource("unit")
+material_override = SubResource("cc7262")
+
+[node name="Plank1_7" type="MeshInstance3D" parent="World/Street"]
+position = Vector3(8.97, -0.5, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.36, 0.052, 0.82)
+mesh = SubResource("unit")
+material_override = SubResource("cc7262")
+
+[node name="Plank1_8" type="MeshInstance3D" parent="World/Street"]
+position = Vector3(8.97, -0.5, 0.84)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.36, 0.052, 0.82)
+mesh = SubResource("unit")
+material_override = SubResource("cc7262")
+
+[node name="Plank1_9" type="MeshInstance3D" parent="World/Street"]
+position = Vector3(8.97, -0.5, 1.68)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.36, 0.052, 0.82)
+mesh = SubResource("unit")
+material_override = SubResource("cc7262")
+
+[node name="Plank1_10" type="MeshInstance3D" parent="World/Street"]
+position = Vector3(8.97, -0.5, 2.52)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.36, 0.052, 0.82)
+mesh = SubResource("unit")
+material_override = SubResource("cc7262")
+
+[node name="Plank1_11" type="MeshInstance3D" parent="World/Street"]
+position = Vector3(8.97, -0.5, 3.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.36, 0.052, 0.82)
+mesh = SubResource("unit")
+material_override = SubResource("cc7262")
+
+[node name="Plank1_12" type="MeshInstance3D" parent="World/Street"]
+position = Vector3(8.97, -0.5, 4.2)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.36, 0.052, 0.82)
+mesh = SubResource("unit")
+material_override = SubResource("cc7262")
+
+[node name="Plank1_13" type="MeshInstance3D" parent="World/Street"]
+position = Vector3(8.97, -0.5, 5.04)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.36, 0.052, 0.82)
+mesh = SubResource("unit")
+material_override = SubResource("cc7262")
+
+[node name="Plank1_14" type="MeshInstance3D" parent="World/Street"]
+position = Vector3(8.97, -0.5, 5.88)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.36, 0.052, 0.82)
+mesh = SubResource("unit")
+material_override = SubResource("cc7262")
+
+[node name="Post1_0" parent="World/Decor" instance=ExtResource("LS_PROP_FLOWER")]
+position = Vector3(8.31, -0.47, -3.855)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.4, 1.4, 1.4)
+
+[node name="Post1_1" parent="World/Decor" instance=ExtResource("LS_PROP_LAMP")]
+position = Vector3(8.31, -0.47, -1.285)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.88, 0.88, 0.88)
+
+[node name="Post1_2" parent="World/Decor" instance=ExtResource("LS_PROP_FLOWER")]
+position = Vector3(8.31, -0.47, 1.285)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.4, 1.4, 1.4)
+
+[node name="Post1_3" parent="World/Decor" instance=ExtResource("LS_PROP_LAMP")]
+position = Vector3(8.31, -0.47, 3.855)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.88, 0.88, 0.88)
+
+[node name="Dining1_0" parent="World/Decor" instance=ExtResource("FU_TABLE_ROUND")]
+position = Vector3(8.97, -0.45, -3.3)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.65, 2.65, 2.65)
+
+[node name="Seat1_0_-1" parent="World/Decor" instance=ExtResource("FU_STOOL")]
+position = Vector3(8.97, -0.45, -4.27)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.06, 2.06, 2.06)
+
+[node name="Seat1_0_1" parent="World/Decor" instance=ExtResource("FU_STOOL")]
+position = Vector3(8.97, -0.45, -2.33)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.06, 2.06, 2.06)
+
+[node name="Dining1_1" parent="World/Decor" instance=ExtResource("FU_TABLE_ROUND")]
+position = Vector3(8.97, -0.45, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.65, 2.65, 2.65)
+
+[node name="Seat1_1_-1" parent="World/Decor" instance=ExtResource("FU_STOOL")]
+position = Vector3(8.97, -0.45, -0.97)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.06, 2.06, 2.06)
+
+[node name="Seat1_1_1" parent="World/Decor" instance=ExtResource("FU_STOOL")]
+position = Vector3(8.97, -0.45, 0.97)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.06, 2.06, 2.06)
+
+[node name="Dining1_2" parent="World/Decor" instance=ExtResource("FU_TABLE_ROUND")]
+position = Vector3(8.97, -0.45, 3.3)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.65, 2.65, 2.65)
+
+[node name="Seat1_2_-1" parent="World/Decor" instance=ExtResource("FU_STOOL")]
+position = Vector3(8.97, -0.45, 2.33)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.06, 2.06, 2.06)
+
+[node name="Seat1_2_1" parent="World/Decor" instance=ExtResource("FU_STOOL")]
+position = Vector3(8.97, -0.45, 4.27)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.06, 2.06, 2.06)
+
+[node name="Dragon1" parent="World/Decor" instance=ExtResource("LS_DL_SPR_DRAGON")]
+position = Vector3(8.97, -0.37, -5.31)
+rotation = Vector3(0, 0.8, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="Shop1_0" parent="World/Skyline" instance=ExtResource("LS_CS_SHOP_A")]
+position = Vector3(14.07, -1.12, -10.2)
+rotation = Vector3(0, -1.2, 0)
+scale = Vector3(1.22, 1.22, 1.22)
+
+[node name="Shop1_1" parent="World/Skyline" instance=ExtResource("LS_CS_SHOP_B")]
+position = Vector3(14.07, -1.12, -5.1)
+rotation = Vector3(0, -1.2, 0)
+scale = Vector3(1.22, 1.22, 1.22)
+
+[node name="Shop1_2" parent="World/Skyline" instance=ExtResource("LS_CS_SHOP_A")]
+position = Vector3(14.07, -1.12, 0)
+rotation = Vector3(0, -1.2, 0)
+scale = Vector3(1.22, 1.22, 1.22)
+
+[node name="Shop1_3" parent="World/Skyline" instance=ExtResource("LS_CS_SHOP_B")]
+position = Vector3(14.07, -1.12, 5.1)
+rotation = Vector3(0, -1.2, 0)
+scale = Vector3(1.22, 1.22, 1.22)
+
+[node name="Tree1" parent="World/Skyline" instance=ExtResource("LS_CS_BLOSSOM_TREE")]
+position = Vector3(10.25, -0.9, -5.31)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.45, 1.45, 1.45)
+
+[node name="Flowers1" parent="World/Foreground" instance=ExtResource("LS_PROP_BUSH")]
+position = Vector3(8.17, -0.84, 6.16)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.64, 1.64, 1.64)
+
+[node name="Light1" parent="World/Interior" instance=ExtResource("LS_CS_LANTERN_STRING")]
+position = Vector3(3.835, -0.09, -5.69)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.05, 1.05, 1.05)
+
+[node name="Row-3" parent="World/Skyline" instance=ExtResource("LS_CS_SHOP_B")]
+position = Vector3(-14.7, -1.13, -8.81)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.18, 1.18, 1.18)
+
+[node name="Market-3" parent="World/Foreground" instance=ExtResource("LS_PROP_BUSH")]
+position = Vector3(-7.35, -1.08, 6.41)
+rotation = Vector3(0, -0.42, 0)
+scale = Vector3(0.94, 0.94, 0.94)
+
+[node name="Row-2" parent="World/Skyline" instance=ExtResource("LS_CS_SHOP_A")]
+position = Vector3(-9.8, -1.13, -8.81)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.18, 1.18, 1.18)
+
+[node name="Market-2" parent="World/Foreground" instance=ExtResource("LS_PROP_FLOWER")]
+position = Vector3(-4.9, -1.08, 6.41)
+rotation = Vector3(0, -0.28, 0)
+scale = Vector3(0.94, 0.94, 0.94)
+
+[node name="Row-1" parent="World/Skyline" instance=ExtResource("LS_CS_SHOP_B")]
+position = Vector3(-4.9, -1.13, -8.81)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.18, 1.18, 1.18)
+
+[node name="Market-1" parent="World/Foreground" instance=ExtResource("LS_PROP_BUSH")]
+position = Vector3(-2.45, -1.08, 6.41)
+rotation = Vector3(0, -0.14, 0)
+scale = Vector3(0.94, 0.94, 0.94)
+
+[node name="Row0" parent="World/Skyline" instance=ExtResource("LS_CS_SHOP_A")]
+position = Vector3(0, -1.13, -8.81)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.18, 1.18, 1.18)
+
+[node name="Market0" parent="World/Foreground" instance=ExtResource("LS_PROP_FLOWER")]
+position = Vector3(0, -1.08, 6.41)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.94, 0.94, 0.94)
+
+[node name="Row1" parent="World/Skyline" instance=ExtResource("LS_CS_SHOP_B")]
+position = Vector3(4.9, -1.13, -8.81)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.18, 1.18, 1.18)
+
+[node name="Market1" parent="World/Foreground" instance=ExtResource("LS_PROP_BUSH")]
+position = Vector3(2.45, -1.08, 6.41)
+rotation = Vector3(0, 0.14, 0)
+scale = Vector3(0.94, 0.94, 0.94)
+
+[node name="Row2" parent="World/Skyline" instance=ExtResource("LS_CS_SHOP_A")]
+position = Vector3(9.8, -1.13, -8.81)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.18, 1.18, 1.18)
+
+[node name="Market2" parent="World/Foreground" instance=ExtResource("LS_PROP_FLOWER")]
+position = Vector3(4.9, -1.08, 6.41)
+rotation = Vector3(0, 0.28, 0)
+scale = Vector3(0.94, 0.94, 0.94)
+
+[node name="Row3" parent="World/Skyline" instance=ExtResource("LS_CS_SHOP_B")]
+position = Vector3(14.7, -1.13, -8.81)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.18, 1.18, 1.18)
+
+[node name="Market3" parent="World/Foreground" instance=ExtResource("LS_PROP_BUSH")]
+position = Vector3(7.35, -1.08, 6.41)
+rotation = Vector3(0, 0.42, 0)
+scale = Vector3(0.94, 0.94, 0.94)
+
+[node name="Cook" parent="World" instance=ExtResource("cook")]
+cook_number = 1
+
+[node name="Cook2" parent="World" instance=ExtResource("cook")]
+cook_number = 2

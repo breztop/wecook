@@ -4,7 +4,6 @@ const Pass := preload("res://kitchen/rules/food_pass.gd")
 const State := preload("res://kitchen/rules/kitchen_state.gd")
 const ItemView := preload("res://kitchen/world/kitchen_item_view.gd")
 const Shadow := preload("res://kitchen/world/contact_shadow.gd")
-const EDGE := Vector3(6.88, 0, 3.78)
 const PICKUP := 0.82
 
 signal landed(station: StringName)
@@ -19,6 +18,7 @@ var views := {}
 var dots := {}
 var aiming := {1: false, 2: false}
 @onready var world := get_parent()
+@onready var edge := Vector3(world.bounds.x-0.32,0,world.bounds.y-0.32)
 
 
 func _process(delta: float) -> void:
@@ -48,7 +48,7 @@ func _path(actor: int, direction: Vector3) -> Pass.Parcel:
 	var distance := Pass.RANGE
 	for axis in [0, 2]:
 		if absf(direction[axis]) > 0.001:
-			distance = minf(distance, (EDGE[axis] * signf(direction[axis]) - start[axis]) / direction[axis])
+			distance = minf(distance, (edge[axis] * signf(direction[axis]) - start[axis]) / direction[axis])
 	for id in world.stations:
 		if not world.state.accepts(id, world.state.held_item(actor)):
 			continue
@@ -64,24 +64,26 @@ func _path(actor: int, direction: Vector3) -> Pass.Parcel:
 	return parcel
 
 
-func _clear(at: Vector3) -> bool:
+func _clear(at: Vector3, ignore: Pass.Parcel = null) -> bool:
+	if world.motion and not world.motion.support(at):
+		return false
 	for station in world.stations.values():
 		if station.horizontal_offset(at).length() < 0.32:
 			return false
 	for parcel in food.parcels.values():
-		if parcel.age >= Pass.TIME and parcel.target.distance_to(at) < 0.42:
+		if parcel != ignore and parcel.age >= Pass.TIME and parcel.target.distance_to(at) < 0.42:
 			return false
 	return true
 
 
 func _floor(at: Vector3) -> Vector3:
-	var base := at.clamp(-EDGE, EDGE)
+	var base := at.clamp(-edge, edge)
 	if _clear(base):
 		return base
 	# Search outwards on the connected walkable floor of both kitchens.
 	for ring in range(1, 40):
 		for i in 16:
-			var p := (base + Vector3.RIGHT.rotated(Vector3.UP, i * TAU / 16) * ring * 0.24).clamp(-EDGE, EDGE)
+			var p := (base + Vector3.RIGHT.rotated(Vector3.UP, i * TAU / 16) * ring * 0.24).clamp(-edge, edge)
 			if _clear(p):
 				return p
 	return world.spawns[1].position
@@ -133,6 +135,8 @@ func advance(delta: float, holds: Dictionary) -> void:
 		var parcel := food.parcels[id]
 		if parcel.age >= Pass.TIME:
 			continue
+		if parcel.station != &"" and world.motion:
+			parcel.target = world.stations[parcel.station].item_view.global_position
 		var t := minf(1.0, (parcel.age + delta) / Pass.TIME)
 		var pos := parcel.point(t)
 		var other := 3 - parcel.owner

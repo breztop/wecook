@@ -1,52 +1,1820 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://levels/level_01/kitchen.tscn" id="base"]
+[ext_resource type="Script" path="res://kitchen/world/kitchen.gd" id="session"]
 [ext_resource type="Resource" path="res://levels/level_04/level_04.tres" id="rules"]
-[ext_resource type="PackedScene" path="res://assets/map/LS_FR_TREEHOUSE.glb" id="left"]
-[ext_resource type="PackedScene" path="res://assets/map/LS_CS_SHOP_B.glb" id="right"]
+[ext_resource type="Script" path="res://kitchen/world/room_motion.gd" id="controller"]
+[ext_resource type="PackedScene" path="res://kitchen/components/counter.tscn" id="counter"]
+[ext_resource type="PackedScene" path="res://kitchen/components/stock/fish.tscn" id="stock_fish"]
+[ext_resource type="PackedScene" path="res://kitchen/components/stock/cucumber.tscn" id="stock_cucumber"]
+[ext_resource type="PackedScene" path="res://kitchen/components/stock/nori.tscn" id="stock_nori"]
+[ext_resource type="PackedScene" path="res://kitchen/components/stock/rice.tscn" id="stock_rice"]
+[ext_resource type="PackedScene" path="res://kitchen/components/pass.tscn" id="pass"]
+[ext_resource type="PackedScene" path="res://kitchen/components/board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://kitchen/components/range.tscn" id="range"]
+[ext_resource type="PackedScene" path="res://kitchen/components/plates.tscn" id="plates"]
+[ext_resource type="PackedScene" path="res://kitchen/components/sink.tscn" id="sink"]
+[ext_resource type="PackedScene" path="res://kitchen/components/bin.tscn" id="bin"]
+[ext_resource type="Script" path="res://kitchen/world/motion_piece.gd" id="motion"]
+[ext_resource type="PackedScene" path="res://assets/equipment/appliances/K_CONVEYOR_BELT.glb" id="K_CONVEYOR_BELT"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_CS_SHOP_B.glb" id="LS_CS_SHOP_B"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_PROP_FLOWER.glb" id="LS_PROP_FLOWER"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_CS_SHOP_A.glb" id="LS_CS_SHOP_A"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_CS_LANTERN_STRING.glb" id="LS_CS_LANTERN_STRING"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_CS_BLOSSOM_TREE.glb" id="LS_CS_BLOSSOM_TREE"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_CS_RAMEN_STALL.glb" id="LS_CS_RAMEN_STALL"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_PROP_LAMP.glb" id="LS_PROP_LAMP"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_CS_SUSHI_CART.glb" id="LS_CS_SUSHI_CART"]
+[ext_resource type="PackedScene" path="res://actors/cook.tscn" id="cook"]
 
-[node name="Kitchen04" instance=ExtResource("base")]
+[sub_resource type="Environment" id="world"]
+background_mode = 1
+background_color = Color(0.071761, 0.031551, 0.086901, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.88, 0.91, 1, 1)
+ambient_light_energy = 0.43
+
+[sub_resource type="BoxShape3D" id="shape1"]
+size = Vector3(15.34, 0.32, 10.62)
+
+[sub_resource type="StandardMaterial3D" id="74313a"]
+albedo_color = Color(0.17677, 0.026549, 0.038473, 1)
+roughness = 0.79
+
+[sub_resource type="BoxMesh" id="unit"]
+
+[sub_resource type="StandardMaterial3D" id="b77256"]
+albedo_color = Color(0.48195, 0.17014, 0.091518, 1)
+roughness = 0.79
+
+[sub_resource type="StandardMaterial3D" id="cf9075"]
+albedo_color = Color(0.63204, 0.28445, 0.18014, 1)
+roughness = 0.79
+
+[sub_resource type="StandardMaterial3D" id="e14437"]
+albedo_color = Color(0.7593, 0.054592, 0.03423, 1)
+roughness = 0.79
+
+[sub_resource type="StandardMaterial3D" id="f2c478"]
+albedo_color = Color(0.89126, 0.5605, 0.19046, 1)
+roughness = 0.79
+
+[sub_resource type="StandardMaterial3D" id="ffedb9"]
+albedo_color = Color(1, 0.85125, 0.49362, 1)
+roughness = 0.79
+
+[sub_resource type="StandardMaterial3D" id="3f3342"]
+albedo_color = Color(0.046149, 0.028991, 0.051122, 1)
+roughness = 0.79
+
+[sub_resource type="StandardMaterial3D" id="ffe780"]
+albedo_color = Color(1, 0.80456, 0.21952, 1)
+roughness = 0.79
+
+[sub_resource type="StandardMaterial3D" id="4d3554"]
+albedo_color = Color(0.071761, 0.031551, 0.086901, 1)
+roughness = 0.79
+
+[node name="LanternExpress" type="Node3D"]
+script = ExtResource("session")
 level_rules = ExtResource("rules")
+bounds = Vector2(7.67,5.31)
 
-[node name="Spawn" parent="World" index="4"]
-position = Vector3(-4.15, 0.025, 0)
+[node name="World" type="Node3D" parent="."]
 
-[node name="Spawn2" parent="World" index="5"]
-position = Vector3(3.8, 0.025, 0)
 
-[node name="Structure" parent="World" index="6"]
-market = true
-backdrop_left = ExtResource("left")
-backdrop_right = ExtResource("right")
-backdrop_scale = Vector2(0.85, 1.05)
-floor_colors = Array[Color]([Color(0.6, 0.4549, 0.3373, 1), Color(0.7922, 0.651, 0.4588, 1)])
+[node name="Environment" type="WorldEnvironment" parent="World"]
+environment = SubResource("world")
 
-[node name="RedCrate" parent="World/Stations" index="0"]
-position = Vector3(-5.55, 0, 2.65)
+[node name="Lighting" type="Node3D" parent="World"]
 
-[node name="MoonCrate" parent="World/Stations" index="1"]
-position = Vector3(-5.55, 0, -2.65)
 
-[node name="Prep" parent="World/Stations" index="2"]
-position = Vector3(-3.33, 0, -2.65)
+[node name="Sun" type="DirectionalLight3D" parent="World/Lighting"]
+rotation = Vector3(-1.09, -0.56, 0)
+light_color = Color(1, 0.89, 0.79, 1)
+light_energy = 0.55
+shadow_enabled = true
+shadow_blur = 1.35
+shadow_opacity = 0.68
+directional_shadow_mode = 0
+directional_shadow_max_distance = 40.0
 
-[node name="GalleyStove" parent="World/Stations" index="3"]
-position = Vector3(-1.11, 0, -2.65)
+[node name="Fill" type="DirectionalLight3D" parent="World/Lighting"]
+rotation = Vector3(-0.48,2.41,0)
+light_energy = 0.16
 
-[node name="CourierHatch" parent="World/Stations" index="4"]
-position = Vector3(5.55, 0, -2.65)
+[node name="Camera" type="Camera3D" parent="World"]
+position = Vector3(0, 18.065, 13.287)
+rotation = Vector3(-0.94, 0, 0)
+fov = 32.5
+current = true
 
-[node name="WasteChute" parent="World/Stations" index="5"]
-position = Vector3(5.55, 0, 2.65)
+[node name="Spawn" type="Marker3D" parent="World"]
+position = Vector3(-4.72, 0.025, 0)
 
-[node name="PackingBench" parent="World/Stations" index="6"]
-position = Vector3(3.33, 0, 2.65)
+[node name="Spawn2" type="Marker3D" parent="World"]
+position = Vector3(4.72, 0.025, 0)
 
-[node name="WashSink" parent="World/Stations" index="7"]
-position = Vector3(1.11, 0, 2.65)
+[node name="Stations" type="Node3D" parent="World"]
 
-[node name="ServiceBench" parent="World/Stations" index="8"]
+
+[node name="Motion" type="Node3D" parent="World"]
+script = ExtResource("controller")
+
+[node name="Work" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(-5.9, 0, -4.72)
+station_id = &"work"
+station_label = "Counter"
+
+[node name="Fish" parent="World/Stations" instance=ExtResource("stock_fish")]
+position = Vector3(-4.72, 0, -4.72)
+station_id = &"fish"
+station_label = "Fish"
+
+[node name="Work2" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(-3.54, 0, -4.72)
+station_id = &"work_2"
+station_label = "Counter"
+
+[node name="Cucumber" parent="World/Stations" instance=ExtResource("stock_cucumber")]
+position = Vector3(-2.36, 0, -4.72)
+station_id = &"cucumber"
+station_label = "Cucumber"
+
+[node name="Work3" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(-1.18, 0, -4.72)
+station_id = &"work_3"
+station_label = "Counter"
+
+[node name="Nori" parent="World/Stations" instance=ExtResource("stock_nori")]
+position = Vector3(0, 0, -4.72)
+station_id = &"nori"
+station_label = "Nori"
+
+[node name="Work4" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(1.18, 0, -4.72)
+station_id = &"work_4"
+station_label = "Counter"
+
+[node name="Rice" parent="World/Stations" instance=ExtResource("stock_rice")]
+position = Vector3(2.36, 0, -4.72)
+station_id = &"rice"
+station_label = "Rice"
+
+[node name="Work5" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(3.54, 0, -4.72)
+station_id = &"work_5"
+station_label = "Counter"
+
+[node name="Hatch" parent="World/Stations" instance=ExtResource("pass")]
+position = Vector3(4.72, 0, -4.72)
+station_id = &"hatch"
+pass_section = 1
+station_label = "Serve"
+pass_style = 1
+
+[node name="Hatch2" parent="World/Stations" instance=ExtResource("pass")]
+position = Vector3(5.9, 0, -4.72)
+station_id = &"hatch_2"
+pass_section = 2
+station_label = "Serve"
+pass_style = 1
+
+[node name="Work6" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(-7.08, 0, -3.54)
+station_id = &"work_6"
+station_label = "Counter"
+
+[node name="Work7" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(7.08, 0, -3.54)
+station_id = &"work_7"
+station_label = "Counter"
+
+[node name="Prep" parent="World/Stations" instance=ExtResource("board")]
+position = Vector3(-7.08, 0, -2.36)
+station_id = &"prep"
+station_label = "Prep"
+
+[node name="Stove" parent="World/Stations" instance=ExtResource("range")]
+position = Vector3(7.08, 0, -2.36)
+station_id = &"stove"
+station_label = "Rice cooker"
+
+[node name="Work8" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(-7.08, 0, -1.18)
+station_id = &"work_8"
+station_label = "Counter"
+
+[node name="Stove2" parent="World/Stations" instance=ExtResource("range")]
+position = Vector3(7.08, 0, -1.18)
+station_id = &"stove_2"
+station_label = "Rice cooker"
+
+[node name="Prep2" parent="World/Stations" instance=ExtResource("board")]
+position = Vector3(-7.08, 0, 0)
+station_id = &"prep_2"
+station_label = "Prep"
+
+[node name="Work9" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(-2.36, 0, 0)
+station_id = &"work_9"
+station_label = "Counter"
+
+[node name="Work10" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(-1.18, 0, 0)
+station_id = &"work_10"
+station_label = "Counter"
+
+[node name="Plates" parent="World/Stations" instance=ExtResource("plates")]
+position = Vector3(0, 0, 0)
+station_id = &"plates"
+station_label = "Plates"
+
+[node name="Work11" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(1.18, 0, 0)
+station_id = &"work_11"
+station_label = "Counter"
+
+[node name="Work12" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(2.36, 0, 0)
+station_id = &"work_12"
+station_label = "Counter"
+
+[node name="Stove3" parent="World/Stations" instance=ExtResource("range")]
+position = Vector3(7.08, 0, 0)
+station_id = &"stove_3"
+station_label = "Rice cooker"
+
+[node name="Work13" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(-7.08, 0, 1.18)
+station_id = &"work_13"
+station_label = "Counter"
+
+[node name="Stove4" parent="World/Stations" instance=ExtResource("range")]
+position = Vector3(7.08, 0, 1.18)
+station_id = &"stove_4"
+station_label = "Rice cooker"
+
+[node name="Prep3" parent="World/Stations" instance=ExtResource("board")]
+position = Vector3(-7.08, 0, 2.36)
+station_id = &"prep_3"
+station_label = "Prep"
+
+[node name="Work15" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(-7.08, 0, 3.54)
+station_id = &"work_15"
+station_label = "Counter"
+
+[node name="Sink" parent="World/Stations" instance=ExtResource("sink")]
+position = Vector3(7.08, 0, 3.54)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="Work16" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(-5.9, 0, 4.72)
+station_id = &"work_16"
+station_label = "Counter"
+
+[node name="Work17" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(-4.72, 0, 4.72)
+station_id = &"work_17"
+station_label = "Counter"
+
+[node name="Work18" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(-3.54, 0, 4.72)
+station_id = &"work_18"
+station_label = "Counter"
+
+[node name="Waste" parent="World/Stations" instance=ExtResource("bin")]
+position = Vector3(-2.36, 0, 4.72)
+station_id = &"waste"
+station_label = "Discard"
+
+[node name="Work19" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(-1.18, 0, 4.72)
+station_id = &"work_19"
+station_label = "Counter"
+
+[node name="Work20" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(0, 0, 4.72)
+station_id = &"work_20"
+station_label = "Counter"
+
+[node name="Work21" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(1.18, 0, 4.72)
+station_id = &"work_21"
+station_label = "Counter"
+
+[node name="Work22" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(2.36, 0, 4.72)
+station_id = &"work_22"
+station_label = "Counter"
+
+[node name="Work23" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(3.54, 0, 4.72)
+station_id = &"work_23"
+station_label = "Counter"
+
+[node name="Work24" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(4.72, 0, 4.72)
+station_id = &"work_24"
+station_label = "Counter"
+
+[node name="Work25" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(5.9, 0, 4.72)
+station_id = &"work_25"
+station_label = "Counter"
+
+[node name="Market" type="Node3D" parent="World/Motion"]
+script = ExtResource("motion")
+position = Vector3(0, 0, 0)
+mode = 0
+extent = Vector2(7.67, 5.31)
+travel = Vector3(0, 0, 0)
+period = 10
+delay = 0
+belt_speed = 0
+solo_only = false
+riders = Array[StringName]([&"work", &"fish", &"work_2", &"cucumber", &"work_3", &"nori", &"work_4", &"rice", &"work_5", &"hatch", &"hatch_2", &"work_6", &"work_7", &"prep", &"stove", &"work_8", &"stove_2", &"prep_2", &"work_9", &"work_10", &"plates", &"work_11", &"work_12", &"stove_3", &"work_13", &"stove_4", &"prep_3", &"drain", &"work_15", &"sink", &"work_16", &"work_17", &"work_18", &"waste", &"work_19", &"work_20", &"work_21", &"work_22", &"work_23", &"work_24", &"work_25"])
+
+[node name="Floor" type="StaticBody3D" parent="World/Motion/Market"]
+
+
+[node name="Collision" type="CollisionShape3D" parent="World/Motion/Market/Floor"]
+position = Vector3(0, -0.16, 0)
+shape = SubResource("shape1")
+
+[node name="Hull" type="MeshInstance3D" parent="World/Motion/Market"]
+position = Vector3(0, -0.32, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(15.31, 0.52, 10.6)
+mesh = SubResource("unit")
+material_override = SubResource("74313a")
+
+[node name="Surface" type="Node3D" parent="World/Motion/Market"]
+
+
+[node name="Trim" type="Node3D" parent="World/Motion/Market"]
+
+
+[node name="Tile0_0" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-7.08, -0.051, -4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile1_0" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-5.9, -0.051, -4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile2_0" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-4.72, -0.051, -4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile3_0" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-3.54, -0.051, -4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile4_0" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-2.36, -0.051, -4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile5_0" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-1.18, -0.051, -4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile6_0" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(0, -0.051, -4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile7_0" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(1.18, -0.051, -4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile8_0" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(2.36, -0.051, -4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile9_0" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(3.54, -0.051, -4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile10_0" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(4.72, -0.051, -4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile11_0" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(5.9, -0.051, -4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile12_0" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(7.08, -0.051, -4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile0_1" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-7.08, -0.051, -3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile1_1" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-5.9, -0.051, -3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile2_1" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-4.72, -0.051, -3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile3_1" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-3.54, -0.051, -3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile4_1" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-2.36, -0.051, -3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile5_1" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-1.18, -0.051, -3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile6_1" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(0, -0.051, -3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile7_1" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(1.18, -0.051, -3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile8_1" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(2.36, -0.051, -3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile9_1" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(3.54, -0.051, -3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile10_1" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(4.72, -0.051, -3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile11_1" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(5.9, -0.051, -3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile12_1" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(7.08, -0.051, -3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile0_2" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-7.08, -0.051, -2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile1_2" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-5.9, -0.051, -2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile2_2" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-4.72, -0.051, -2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile3_2" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-3.54, -0.051, -2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile4_2" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-2.36, -0.051, -2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile5_2" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-1.18, -0.051, -2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile6_2" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(0, -0.051, -2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile7_2" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(1.18, -0.051, -2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile8_2" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(2.36, -0.051, -2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile9_2" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(3.54, -0.051, -2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile10_2" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(4.72, -0.051, -2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile11_2" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(5.9, -0.051, -2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile12_2" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(7.08, -0.051, -2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile0_3" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-7.08, -0.051, -1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile1_3" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-5.9, -0.051, -1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile2_3" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-4.72, -0.051, -1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile3_3" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-3.54, -0.051, -1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile4_3" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-2.36, -0.051, -1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile5_3" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-1.18, -0.051, -1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile6_3" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(0, -0.051, -1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile7_3" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(1.18, -0.051, -1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile8_3" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(2.36, -0.051, -1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile9_3" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(3.54, -0.051, -1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile10_3" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(4.72, -0.051, -1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile11_3" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(5.9, -0.051, -1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile12_3" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(7.08, -0.051, -1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile0_4" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-7.08, -0.051, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile1_4" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-5.9, -0.051, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile2_4" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-4.72, -0.051, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile3_4" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-3.54, -0.051, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile4_4" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-2.36, -0.051, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile5_4" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-1.18, -0.051, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile6_4" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(0, -0.051, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile7_4" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(1.18, -0.051, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile8_4" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(2.36, -0.051, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile9_4" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(3.54, -0.051, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile10_4" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(4.72, -0.051, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile11_4" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(5.9, -0.051, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile12_4" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(7.08, -0.051, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile0_5" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-7.08, -0.051, 1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile1_5" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-5.9, -0.051, 1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile2_5" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-4.72, -0.051, 1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile3_5" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-3.54, -0.051, 1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile4_5" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-2.36, -0.051, 1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile5_5" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-1.18, -0.051, 1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile6_5" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(0, -0.051, 1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile7_5" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(1.18, -0.051, 1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile8_5" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(2.36, -0.051, 1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile9_5" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(3.54, -0.051, 1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile10_5" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(4.72, -0.051, 1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile11_5" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(5.9, -0.051, 1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile12_5" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(7.08, -0.051, 1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile0_6" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-7.08, -0.051, 2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile1_6" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-5.9, -0.051, 2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile2_6" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-4.72, -0.051, 2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile3_6" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-3.54, -0.051, 2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile4_6" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-2.36, -0.051, 2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile5_6" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-1.18, -0.051, 2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile6_6" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(0, -0.051, 2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile7_6" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(1.18, -0.051, 2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile8_6" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(2.36, -0.051, 2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile9_6" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(3.54, -0.051, 2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile10_6" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(4.72, -0.051, 2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile11_6" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(5.9, -0.051, 2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile12_6" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(7.08, -0.051, 2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile0_7" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-7.08, -0.051, 3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile1_7" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-5.9, -0.051, 3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile2_7" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-4.72, -0.051, 3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile3_7" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-3.54, -0.051, 3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile4_7" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-2.36, -0.051, 3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile5_7" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-1.18, -0.051, 3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile6_7" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(0, -0.051, 3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile7_7" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(1.18, -0.051, 3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile8_7" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(2.36, -0.051, 3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile9_7" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(3.54, -0.051, 3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile10_7" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(4.72, -0.051, 3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile11_7" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(5.9, -0.051, 3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile12_7" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(7.08, -0.051, 3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile0_8" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-7.08, -0.051, 4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile1_8" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-5.9, -0.051, 4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile2_8" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-4.72, -0.051, 4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile3_8" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-3.54, -0.051, 4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile4_8" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-2.36, -0.051, 4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile5_8" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(-1.18, -0.051, 4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile6_8" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(0, -0.051, 4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile7_8" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(1.18, -0.051, 4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile8_8" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(2.36, -0.051, 4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile9_8" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(3.54, -0.051, 4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile10_8" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(4.72, -0.051, 4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Tile11_8" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(5.9, -0.051, 4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("cf9075")
+
+[node name="Tile12_8" type="MeshInstance3D" parent="World/Motion/Market/Surface"]
+position = Vector3(7.08, -0.051, 4.72)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.163, 0.101, 1.164)
+mesh = SubResource("unit")
+material_override = SubResource("b77256")
+
+[node name="Band-1" type="MeshInstance3D" parent="World/Motion/Market/Trim"]
+position = Vector3(0, -0.24, -5.282)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(15.34, 0.12, 0.062)
+mesh = SubResource("unit")
+material_override = SubResource("e14437")
+
+[node name="Rim-1" type="MeshInstance3D" parent="World/Motion/Market/Trim"]
+position = Vector3(-7.594, 0.008, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.118, 0.024, 10.62)
+mesh = SubResource("unit")
+material_override = SubResource("f2c478")
+
+[node name="Edge-1" type="MeshInstance3D" parent="World/Motion/Market/Trim"]
+position = Vector3(0, 0.009, -5.246)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(15.34, 0.028, 0.099)
+mesh = SubResource("unit")
+material_override = SubResource("74313a")
+
+[node name="Stud-1_0" type="MeshInstance3D" parent="World/Motion/Market/Trim"]
+position = Vector3(-7.592, 0.033, -4.3011)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.09, 0.026, 0.1)
+mesh = SubResource("unit")
+material_override = SubResource("ffedb9")
+
+[node name="Stud-1_1" type="MeshInstance3D" parent="World/Motion/Market/Trim"]
+position = Vector3(-7.592, 0.033, -1.4337)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.09, 0.026, 0.1)
+mesh = SubResource("unit")
+material_override = SubResource("ffedb9")
+
+[node name="Stud-1_2" type="MeshInstance3D" parent="World/Motion/Market/Trim"]
+position = Vector3(-7.592, 0.033, 1.4337)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.09, 0.026, 0.1)
+mesh = SubResource("unit")
+material_override = SubResource("ffedb9")
+
+[node name="Stud-1_3" type="MeshInstance3D" parent="World/Motion/Market/Trim"]
+position = Vector3(-7.592, 0.033, 4.3011)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.09, 0.026, 0.1)
+mesh = SubResource("unit")
+material_override = SubResource("ffedb9")
+
+[node name="Band1" type="MeshInstance3D" parent="World/Motion/Market/Trim"]
+position = Vector3(0, -0.24, 5.282)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(15.34, 0.12, 0.062)
+mesh = SubResource("unit")
+material_override = SubResource("e14437")
+
+[node name="Rim1" type="MeshInstance3D" parent="World/Motion/Market/Trim"]
+position = Vector3(7.594, 0.008, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.118, 0.024, 10.62)
+mesh = SubResource("unit")
+material_override = SubResource("f2c478")
+
+[node name="Edge1" type="MeshInstance3D" parent="World/Motion/Market/Trim"]
+position = Vector3(0, 0.009, 5.246)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(15.34, 0.028, 0.099)
+mesh = SubResource("unit")
+material_override = SubResource("74313a")
+
+[node name="Stud1_0" type="MeshInstance3D" parent="World/Motion/Market/Trim"]
+position = Vector3(7.592, 0.033, -4.3011)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.09, 0.026, 0.1)
+mesh = SubResource("unit")
+material_override = SubResource("ffedb9")
+
+[node name="Stud1_1" type="MeshInstance3D" parent="World/Motion/Market/Trim"]
+position = Vector3(7.592, 0.033, -1.4337)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.09, 0.026, 0.1)
+mesh = SubResource("unit")
+material_override = SubResource("ffedb9")
+
+[node name="Stud1_2" type="MeshInstance3D" parent="World/Motion/Market/Trim"]
+position = Vector3(7.592, 0.033, 1.4337)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.09, 0.026, 0.1)
+mesh = SubResource("unit")
+material_override = SubResource("ffedb9")
+
+[node name="Stud1_3" type="MeshInstance3D" parent="World/Motion/Market/Trim"]
+position = Vector3(7.592, 0.033, 4.3011)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.09, 0.026, 0.1)
+mesh = SubResource("unit")
+material_override = SubResource("ffedb9")
+
+[node name="NorthBelt" type="Node3D" parent="World/Motion"]
+script = ExtResource("motion")
+position = Vector3(0, 0, -2.36)
+mode = 1
+extent = Vector2(4.13, 0.59)
+travel = Vector3(0, 0, 0)
+period = 10
+delay = 0
+belt_speed = 1.52
+solo_only = false
+riders = Array[StringName]([])
+
+[node name="Frame" type="MeshInstance3D" parent="World/Motion/NorthBelt"]
+position = Vector3(0, -0.016, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(8.27, 0.062, 1.172)
+mesh = SubResource("unit")
+material_override = SubResource("3f3342")
+
+[node name="Belt-3" parent="World/Motion/NorthBelt" instance=ExtResource("K_CONVEYOR_BELT")]
+position = Vector3(-3.54, -0.152, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.07, 1, 1.81)
+
+[node name="Belt-2" parent="World/Motion/NorthBelt" instance=ExtResource("K_CONVEYOR_BELT")]
+position = Vector3(-2.36, -0.152, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.07, 1, 1.81)
+
+[node name="Belt-1" parent="World/Motion/NorthBelt" instance=ExtResource("K_CONVEYOR_BELT")]
+position = Vector3(-1.18, -0.152, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.07, 1, 1.81)
+
+[node name="Belt0" parent="World/Motion/NorthBelt" instance=ExtResource("K_CONVEYOR_BELT")]
+position = Vector3(0, -0.152, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.07, 1, 1.81)
+
+[node name="Belt1" parent="World/Motion/NorthBelt" instance=ExtResource("K_CONVEYOR_BELT")]
+position = Vector3(1.18, -0.152, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.07, 1, 1.81)
+
+[node name="Belt2" parent="World/Motion/NorthBelt" instance=ExtResource("K_CONVEYOR_BELT")]
+position = Vector3(2.36, -0.152, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.07, 1, 1.81)
+
+[node name="Belt3" parent="World/Motion/NorthBelt" instance=ExtResource("K_CONVEYOR_BELT")]
+position = Vector3(3.54, -0.152, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.07, 1, 1.81)
+
+[node name="Arrows" type="Node3D" parent="World/Motion/NorthBelt"]
+
+
+[node name="Arrow0" type="Node3D" parent="World/Motion/NorthBelt/Arrows"]
+position = Vector3(-3.54, 0, 0)
+
+[node name="Chevron-1" type="MeshInstance3D" parent="World/Motion/NorthBelt/Arrows/Arrow0"]
+position = Vector3(0, 0.05, -0.16)
+rotation = Vector3(0, 0.79, 0)
+scale = Vector3(0.13, 0.026, 0.45)
+mesh = SubResource("unit")
+material_override = SubResource("ffe780")
+
+[node name="Chevron1" type="MeshInstance3D" parent="World/Motion/NorthBelt/Arrows/Arrow0"]
+position = Vector3(0, 0.05, 0.16)
+rotation = Vector3(0, -0.79, 0)
+scale = Vector3(0.13, 0.026, 0.45)
+mesh = SubResource("unit")
+material_override = SubResource("ffe780")
+
+[node name="Arrow1" type="Node3D" parent="World/Motion/NorthBelt/Arrows"]
+position = Vector3(-2.36, 0, 0)
+
+[node name="Chevron-1" type="MeshInstance3D" parent="World/Motion/NorthBelt/Arrows/Arrow1"]
+position = Vector3(0, 0.05, -0.16)
+rotation = Vector3(0, 0.79, 0)
+scale = Vector3(0.13, 0.026, 0.45)
+mesh = SubResource("unit")
+material_override = SubResource("ffe780")
+
+[node name="Chevron1" type="MeshInstance3D" parent="World/Motion/NorthBelt/Arrows/Arrow1"]
+position = Vector3(0, 0.05, 0.16)
+rotation = Vector3(0, -0.79, 0)
+scale = Vector3(0.13, 0.026, 0.45)
+mesh = SubResource("unit")
+material_override = SubResource("ffe780")
+
+[node name="Arrow2" type="Node3D" parent="World/Motion/NorthBelt/Arrows"]
+position = Vector3(-1.18, 0, 0)
+
+[node name="Chevron-1" type="MeshInstance3D" parent="World/Motion/NorthBelt/Arrows/Arrow2"]
+position = Vector3(0, 0.05, -0.16)
+rotation = Vector3(0, 0.79, 0)
+scale = Vector3(0.13, 0.026, 0.45)
+mesh = SubResource("unit")
+material_override = SubResource("ffe780")
+
+[node name="Chevron1" type="MeshInstance3D" parent="World/Motion/NorthBelt/Arrows/Arrow2"]
+position = Vector3(0, 0.05, 0.16)
+rotation = Vector3(0, -0.79, 0)
+scale = Vector3(0.13, 0.026, 0.45)
+mesh = SubResource("unit")
+material_override = SubResource("ffe780")
+
+[node name="Arrow3" type="Node3D" parent="World/Motion/NorthBelt/Arrows"]
 position = Vector3(0, 0, 0)
 
-[node name="AuxBurner" parent="World/Stations" index="9"]
-position = Vector3(1.11, 0, -2.65)
+[node name="Chevron-1" type="MeshInstance3D" parent="World/Motion/NorthBelt/Arrows/Arrow3"]
+position = Vector3(0, 0.05, -0.16)
+rotation = Vector3(0, 0.79, 0)
+scale = Vector3(0.13, 0.026, 0.45)
+mesh = SubResource("unit")
+material_override = SubResource("ffe780")
+
+[node name="Chevron1" type="MeshInstance3D" parent="World/Motion/NorthBelt/Arrows/Arrow3"]
+position = Vector3(0, 0.05, 0.16)
+rotation = Vector3(0, -0.79, 0)
+scale = Vector3(0.13, 0.026, 0.45)
+mesh = SubResource("unit")
+material_override = SubResource("ffe780")
+
+[node name="Arrow4" type="Node3D" parent="World/Motion/NorthBelt/Arrows"]
+position = Vector3(1.18, 0, 0)
+
+[node name="Chevron-1" type="MeshInstance3D" parent="World/Motion/NorthBelt/Arrows/Arrow4"]
+position = Vector3(0, 0.05, -0.16)
+rotation = Vector3(0, 0.79, 0)
+scale = Vector3(0.13, 0.026, 0.45)
+mesh = SubResource("unit")
+material_override = SubResource("ffe780")
+
+[node name="Chevron1" type="MeshInstance3D" parent="World/Motion/NorthBelt/Arrows/Arrow4"]
+position = Vector3(0, 0.05, 0.16)
+rotation = Vector3(0, -0.79, 0)
+scale = Vector3(0.13, 0.026, 0.45)
+mesh = SubResource("unit")
+material_override = SubResource("ffe780")
+
+[node name="Arrow5" type="Node3D" parent="World/Motion/NorthBelt/Arrows"]
+position = Vector3(2.36, 0, 0)
+
+[node name="Chevron-1" type="MeshInstance3D" parent="World/Motion/NorthBelt/Arrows/Arrow5"]
+position = Vector3(0, 0.05, -0.16)
+rotation = Vector3(0, 0.79, 0)
+scale = Vector3(0.13, 0.026, 0.45)
+mesh = SubResource("unit")
+material_override = SubResource("ffe780")
+
+[node name="Chevron1" type="MeshInstance3D" parent="World/Motion/NorthBelt/Arrows/Arrow5"]
+position = Vector3(0, 0.05, 0.16)
+rotation = Vector3(0, -0.79, 0)
+scale = Vector3(0.13, 0.026, 0.45)
+mesh = SubResource("unit")
+material_override = SubResource("ffe780")
+
+[node name="Arrow6" type="Node3D" parent="World/Motion/NorthBelt/Arrows"]
+position = Vector3(3.54, 0, 0)
+
+[node name="Chevron-1" type="MeshInstance3D" parent="World/Motion/NorthBelt/Arrows/Arrow6"]
+position = Vector3(0, 0.05, -0.16)
+rotation = Vector3(0, 0.79, 0)
+scale = Vector3(0.13, 0.026, 0.45)
+mesh = SubResource("unit")
+material_override = SubResource("ffe780")
+
+[node name="Chevron1" type="MeshInstance3D" parent="World/Motion/NorthBelt/Arrows/Arrow6"]
+position = Vector3(0, 0.05, 0.16)
+rotation = Vector3(0, -0.79, 0)
+scale = Vector3(0.13, 0.026, 0.45)
+mesh = SubResource("unit")
+material_override = SubResource("ffe780")
+
+[node name="SouthBelt" type="Node3D" parent="World/Motion"]
+script = ExtResource("motion")
+position = Vector3(0, 0, 2.36)
+mode = 1
+extent = Vector2(4.13, 0.59)
+travel = Vector3(0, 0, 0)
+period = 10
+delay = 0
+belt_speed = -1.52
+solo_only = false
+riders = Array[StringName]([])
+
+[node name="Frame" type="MeshInstance3D" parent="World/Motion/SouthBelt"]
+position = Vector3(0, -0.016, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(8.27, 0.062, 1.172)
+mesh = SubResource("unit")
+material_override = SubResource("3f3342")
+
+[node name="Belt-3" parent="World/Motion/SouthBelt" instance=ExtResource("K_CONVEYOR_BELT")]
+position = Vector3(-3.54, -0.152, 0)
+rotation = Vector3(0, 3.1416, 0)
+scale = Vector3(1.07, 1, 1.81)
+
+[node name="Belt-2" parent="World/Motion/SouthBelt" instance=ExtResource("K_CONVEYOR_BELT")]
+position = Vector3(-2.36, -0.152, 0)
+rotation = Vector3(0, 3.1416, 0)
+scale = Vector3(1.07, 1, 1.81)
+
+[node name="Belt-1" parent="World/Motion/SouthBelt" instance=ExtResource("K_CONVEYOR_BELT")]
+position = Vector3(-1.18, -0.152, 0)
+rotation = Vector3(0, 3.1416, 0)
+scale = Vector3(1.07, 1, 1.81)
+
+[node name="Belt0" parent="World/Motion/SouthBelt" instance=ExtResource("K_CONVEYOR_BELT")]
+position = Vector3(0, -0.152, 0)
+rotation = Vector3(0, 3.1416, 0)
+scale = Vector3(1.07, 1, 1.81)
+
+[node name="Belt1" parent="World/Motion/SouthBelt" instance=ExtResource("K_CONVEYOR_BELT")]
+position = Vector3(1.18, -0.152, 0)
+rotation = Vector3(0, 3.1416, 0)
+scale = Vector3(1.07, 1, 1.81)
+
+[node name="Belt2" parent="World/Motion/SouthBelt" instance=ExtResource("K_CONVEYOR_BELT")]
+position = Vector3(2.36, -0.152, 0)
+rotation = Vector3(0, 3.1416, 0)
+scale = Vector3(1.07, 1, 1.81)
+
+[node name="Belt3" parent="World/Motion/SouthBelt" instance=ExtResource("K_CONVEYOR_BELT")]
+position = Vector3(3.54, -0.152, 0)
+rotation = Vector3(0, 3.1416, 0)
+scale = Vector3(1.07, 1, 1.81)
+
+[node name="Arrows" type="Node3D" parent="World/Motion/SouthBelt"]
+
+
+[node name="Arrow0" type="Node3D" parent="World/Motion/SouthBelt/Arrows"]
+position = Vector3(-3.54, 0, 0)
+
+[node name="Chevron-1" type="MeshInstance3D" parent="World/Motion/SouthBelt/Arrows/Arrow0"]
+position = Vector3(0, 0.05, -0.16)
+rotation = Vector3(0, -0.79, 0)
+scale = Vector3(0.13, 0.026, 0.45)
+mesh = SubResource("unit")
+material_override = SubResource("ffe780")
+
+[node name="Chevron1" type="MeshInstance3D" parent="World/Motion/SouthBelt/Arrows/Arrow0"]
+position = Vector3(0, 0.05, 0.16)
+rotation = Vector3(0, 0.79, 0)
+scale = Vector3(0.13, 0.026, 0.45)
+mesh = SubResource("unit")
+material_override = SubResource("ffe780")
+
+[node name="Arrow1" type="Node3D" parent="World/Motion/SouthBelt/Arrows"]
+position = Vector3(-2.36, 0, 0)
+
+[node name="Chevron-1" type="MeshInstance3D" parent="World/Motion/SouthBelt/Arrows/Arrow1"]
+position = Vector3(0, 0.05, -0.16)
+rotation = Vector3(0, -0.79, 0)
+scale = Vector3(0.13, 0.026, 0.45)
+mesh = SubResource("unit")
+material_override = SubResource("ffe780")
+
+[node name="Chevron1" type="MeshInstance3D" parent="World/Motion/SouthBelt/Arrows/Arrow1"]
+position = Vector3(0, 0.05, 0.16)
+rotation = Vector3(0, 0.79, 0)
+scale = Vector3(0.13, 0.026, 0.45)
+mesh = SubResource("unit")
+material_override = SubResource("ffe780")
+
+[node name="Arrow2" type="Node3D" parent="World/Motion/SouthBelt/Arrows"]
+position = Vector3(-1.18, 0, 0)
+
+[node name="Chevron-1" type="MeshInstance3D" parent="World/Motion/SouthBelt/Arrows/Arrow2"]
+position = Vector3(0, 0.05, -0.16)
+rotation = Vector3(0, -0.79, 0)
+scale = Vector3(0.13, 0.026, 0.45)
+mesh = SubResource("unit")
+material_override = SubResource("ffe780")
+
+[node name="Chevron1" type="MeshInstance3D" parent="World/Motion/SouthBelt/Arrows/Arrow2"]
+position = Vector3(0, 0.05, 0.16)
+rotation = Vector3(0, 0.79, 0)
+scale = Vector3(0.13, 0.026, 0.45)
+mesh = SubResource("unit")
+material_override = SubResource("ffe780")
+
+[node name="Arrow3" type="Node3D" parent="World/Motion/SouthBelt/Arrows"]
+position = Vector3(0, 0, 0)
+
+[node name="Chevron-1" type="MeshInstance3D" parent="World/Motion/SouthBelt/Arrows/Arrow3"]
+position = Vector3(0, 0.05, -0.16)
+rotation = Vector3(0, -0.79, 0)
+scale = Vector3(0.13, 0.026, 0.45)
+mesh = SubResource("unit")
+material_override = SubResource("ffe780")
+
+[node name="Chevron1" type="MeshInstance3D" parent="World/Motion/SouthBelt/Arrows/Arrow3"]
+position = Vector3(0, 0.05, 0.16)
+rotation = Vector3(0, 0.79, 0)
+scale = Vector3(0.13, 0.026, 0.45)
+mesh = SubResource("unit")
+material_override = SubResource("ffe780")
+
+[node name="Arrow4" type="Node3D" parent="World/Motion/SouthBelt/Arrows"]
+position = Vector3(1.18, 0, 0)
+
+[node name="Chevron-1" type="MeshInstance3D" parent="World/Motion/SouthBelt/Arrows/Arrow4"]
+position = Vector3(0, 0.05, -0.16)
+rotation = Vector3(0, -0.79, 0)
+scale = Vector3(0.13, 0.026, 0.45)
+mesh = SubResource("unit")
+material_override = SubResource("ffe780")
+
+[node name="Chevron1" type="MeshInstance3D" parent="World/Motion/SouthBelt/Arrows/Arrow4"]
+position = Vector3(0, 0.05, 0.16)
+rotation = Vector3(0, 0.79, 0)
+scale = Vector3(0.13, 0.026, 0.45)
+mesh = SubResource("unit")
+material_override = SubResource("ffe780")
+
+[node name="Arrow5" type="Node3D" parent="World/Motion/SouthBelt/Arrows"]
+position = Vector3(2.36, 0, 0)
+
+[node name="Chevron-1" type="MeshInstance3D" parent="World/Motion/SouthBelt/Arrows/Arrow5"]
+position = Vector3(0, 0.05, -0.16)
+rotation = Vector3(0, -0.79, 0)
+scale = Vector3(0.13, 0.026, 0.45)
+mesh = SubResource("unit")
+material_override = SubResource("ffe780")
+
+[node name="Chevron1" type="MeshInstance3D" parent="World/Motion/SouthBelt/Arrows/Arrow5"]
+position = Vector3(0, 0.05, 0.16)
+rotation = Vector3(0, 0.79, 0)
+scale = Vector3(0.13, 0.026, 0.45)
+mesh = SubResource("unit")
+material_override = SubResource("ffe780")
+
+[node name="Arrow6" type="Node3D" parent="World/Motion/SouthBelt/Arrows"]
+position = Vector3(3.54, 0, 0)
+
+[node name="Chevron-1" type="MeshInstance3D" parent="World/Motion/SouthBelt/Arrows/Arrow6"]
+position = Vector3(0, 0.05, -0.16)
+rotation = Vector3(0, -0.79, 0)
+scale = Vector3(0.13, 0.026, 0.45)
+mesh = SubResource("unit")
+material_override = SubResource("ffe780")
+
+[node name="Chevron1" type="MeshInstance3D" parent="World/Motion/SouthBelt/Arrows/Arrow6"]
+position = Vector3(0, 0.05, 0.16)
+rotation = Vector3(0, 0.79, 0)
+scale = Vector3(0.13, 0.026, 0.45)
+mesh = SubResource("unit")
+material_override = SubResource("ffe780")
+
+[node name="Backdrop" type="Node3D" parent="World"]
+
+
+[node name="Landscape" type="Node3D" parent="World"]
+
+
+[node name="Props" type="Node3D" parent="World"]
+
+
+[node name="Foreground" type="Node3D" parent="World"]
+
+
+[node name="Silhouette" type="Node3D" parent="World"]
+
+
+[node name="Horizon" type="MeshInstance3D" parent="World/Backdrop"]
+position = Vector3(0, -4.76, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(110, 0.32, 100)
+mesh = SubResource("unit")
+material_override = SubResource("4d3554")
+
+[node name="Street" type="MeshInstance3D" parent="World/Landscape"]
+position = Vector3(0, -0.94, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(64, 0.3, 32)
+mesh = SubResource("unit")
+material_override = SubResource("4d3554")
+
+[node name="Shop-4" parent="World/Silhouette" instance=ExtResource("LS_CS_SHOP_B")]
+position = Vector3(-15.6, -0.81, -7.45)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.18, 1.18, 1.18)
+
+[node name="Flower-4" parent="World/Foreground" instance=ExtResource("LS_PROP_FLOWER")]
+position = Vector3(-9.84, -0.77, 5.85)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.45, 1.45, 1.45)
+
+[node name="Shop-3" parent="World/Silhouette" instance=ExtResource("LS_CS_SHOP_A")]
+position = Vector3(-11.7, -0.81, -7.45)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.18, 1.18, 1.18)
+
+[node name="Flower-3" parent="World/Foreground" instance=ExtResource("LS_PROP_FLOWER")]
+position = Vector3(-7.38, -0.77, 5.85)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.45, 1.45, 1.45)
+
+[node name="Shop-2" parent="World/Silhouette" instance=ExtResource("LS_CS_SHOP_B")]
+position = Vector3(-7.8, -0.81, -7.45)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.18, 1.18, 1.18)
+
+[node name="Flower-2" parent="World/Foreground" instance=ExtResource("LS_PROP_FLOWER")]
+position = Vector3(-4.92, -0.77, 5.85)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.45, 1.45, 1.45)
+
+[node name="Shop-1" parent="World/Silhouette" instance=ExtResource("LS_CS_SHOP_A")]
+position = Vector3(-3.9, -0.81, -7.45)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.18, 1.18, 1.18)
+
+[node name="Flower-1" parent="World/Foreground" instance=ExtResource("LS_PROP_FLOWER")]
+position = Vector3(-2.46, -0.77, 5.85)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.45, 1.45, 1.45)
+
+[node name="Shop0" parent="World/Silhouette" instance=ExtResource("LS_CS_SHOP_B")]
+position = Vector3(0, -0.81, -7.45)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.18, 1.18, 1.18)
+
+[node name="Flower0" parent="World/Foreground" instance=ExtResource("LS_PROP_FLOWER")]
+position = Vector3(0, -0.77, 5.85)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.45, 1.45, 1.45)
+
+[node name="Shop1" parent="World/Silhouette" instance=ExtResource("LS_CS_SHOP_A")]
+position = Vector3(3.9, -0.81, -7.45)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.18, 1.18, 1.18)
+
+[node name="Flower1" parent="World/Foreground" instance=ExtResource("LS_PROP_FLOWER")]
+position = Vector3(2.46, -0.77, 5.85)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.45, 1.45, 1.45)
+
+[node name="Shop2" parent="World/Silhouette" instance=ExtResource("LS_CS_SHOP_B")]
+position = Vector3(7.8, -0.81, -7.45)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.18, 1.18, 1.18)
+
+[node name="Flower2" parent="World/Foreground" instance=ExtResource("LS_PROP_FLOWER")]
+position = Vector3(4.92, -0.77, 5.85)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.45, 1.45, 1.45)
+
+[node name="Shop3" parent="World/Silhouette" instance=ExtResource("LS_CS_SHOP_A")]
+position = Vector3(11.7, -0.81, -7.45)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.18, 1.18, 1.18)
+
+[node name="Flower3" parent="World/Foreground" instance=ExtResource("LS_PROP_FLOWER")]
+position = Vector3(7.38, -0.77, 5.85)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.45, 1.45, 1.45)
+
+[node name="Shop4" parent="World/Silhouette" instance=ExtResource("LS_CS_SHOP_B")]
+position = Vector3(15.6, -0.81, -7.45)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.18, 1.18, 1.18)
+
+[node name="Flower4" parent="World/Foreground" instance=ExtResource("LS_PROP_FLOWER")]
+position = Vector3(9.84, -0.77, 5.85)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.45, 1.45, 1.45)
+
+[node name="Garland-1" parent="World/Props" instance=ExtResource("LS_CS_LANTERN_STRING")]
+position = Vector3(-3.81, -0.81, -5.68)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.18, 1.18, 1.18)
+
+[node name="Cherry-1" parent="World/Props" instance=ExtResource("LS_CS_BLOSSOM_TREE")]
+position = Vector3(-9.65, -0.76, -4)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.8, 1.8, 1.8)
+
+[node name="Cart-1" parent="World/Props" instance=ExtResource("LS_CS_RAMEN_STALL")]
+position = Vector3(-9.18, -0.75, 1.48)
+rotation = Vector3(0, -1.57, 0)
+scale = Vector3(1.33, 1.33, 1.33)
+
+[node name="Lamp-1_0" parent="World/Props" instance=ExtResource("LS_PROP_LAMP")]
+position = Vector3(-8.14, -0.75, -4.77)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.08, 1.08, 1.08)
+
+[node name="Lamp-1_1" parent="World/Props" instance=ExtResource("LS_PROP_LAMP")]
+position = Vector3(-8.14, -0.75, -1.59)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.08, 1.08, 1.08)
+
+[node name="Lamp-1_2" parent="World/Props" instance=ExtResource("LS_PROP_LAMP")]
+position = Vector3(-8.14, -0.75, 1.59)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.08, 1.08, 1.08)
+
+[node name="Lamp-1_3" parent="World/Props" instance=ExtResource("LS_PROP_LAMP")]
+position = Vector3(-8.14, -0.75, 4.77)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.08, 1.08, 1.08)
+
+[node name="Garland1" parent="World/Props" instance=ExtResource("LS_CS_LANTERN_STRING")]
+position = Vector3(3.81, -0.81, -5.68)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.18, 1.18, 1.18)
+
+[node name="Cherry1" parent="World/Props" instance=ExtResource("LS_CS_BLOSSOM_TREE")]
+position = Vector3(9.65, -0.76, -4)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.8, 1.8, 1.8)
+
+[node name="Cart1" parent="World/Props" instance=ExtResource("LS_CS_SUSHI_CART")]
+position = Vector3(9.18, -0.75, 1.48)
+rotation = Vector3(0, 1.57, 0)
+scale = Vector3(1.33, 1.33, 1.33)
+
+[node name="Lamp1_0" parent="World/Props" instance=ExtResource("LS_PROP_LAMP")]
+position = Vector3(8.14, -0.75, -4.77)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.08, 1.08, 1.08)
+
+[node name="Lamp1_1" parent="World/Props" instance=ExtResource("LS_PROP_LAMP")]
+position = Vector3(8.14, -0.75, -1.59)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.08, 1.08, 1.08)
+
+[node name="Lamp1_2" parent="World/Props" instance=ExtResource("LS_PROP_LAMP")]
+position = Vector3(8.14, -0.75, 1.59)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.08, 1.08, 1.08)
+
+[node name="Lamp1_3" parent="World/Props" instance=ExtResource("LS_PROP_LAMP")]
+position = Vector3(8.14, -0.75, 4.77)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.08, 1.08, 1.08)
+
+[node name="Cook" parent="World" instance=ExtResource("cook")]
+cook_number = 1
+
+[node name="Cook2" parent="World" instance=ExtResource("cook")]
+cook_number = 2

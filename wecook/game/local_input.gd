@@ -3,13 +3,15 @@ extends RefCounted
 var cancel_throw := false
 var buffer := {}
 
-# Keep a tap until a station becomes reachable, at most six physics frames.
-func consume_use(actor: int, available: bool, delta: float) -> bool:
+# Keep a tap during a dash and for up to six physics frames afterwards.
+func consume_use(actor: int, available: bool, delta: float, dash_left := 0.0) -> bool:
 	if use_pressed(actor):
-		buffer[actor] = 0.1
+		buffer[actor] = 0.1 + dash_left
 	if not buffer.has(actor):
 		return false
 	buffer[actor] -= delta
+	if dash_left > 0:
+		return false
 	if available or buffer[actor] <= 0.0001:
 		buffer.erase(actor)
 		return true
@@ -52,10 +54,10 @@ func install_actions() -> void:
 
 
 func movement(actor_id: int, co_op: bool) -> Vector2:
-	var arrows := Input.get_vector(&"move_left_p2", &"move_right_p2", &"move_forward_p2", &"move_back_p2")
+	var arrows := Input.get_vector(&"move_left_p2", &"move_right_p2", &"move_forward_p2", &"move_back_p2", 0.0)
 	if actor_id == 2:
 		return arrows
-	var wasd := Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
+	var wasd := Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back", 0.0)
 	return wasd if co_op else (wasd + arrows).limit_length()
 
 

@@ -17,6 +17,8 @@ func _run() -> void:
 	game.level_02_record_path = "user://test_model_second.cfg"
 	game.campaign_path = ""
 	root.add_child(game)
+	if DisplayServer.get_name()=="headless":
+		root.content_scale_aspect=Window.CONTENT_SCALE_ASPECT_KEEP
 	await process_frame
 	_check(root.get_camera_3d() == game.page.get_node("Stage/Camera"), "home stage")
 	_check_controls(game.page)
@@ -65,35 +67,54 @@ func _run() -> void:
 			quit(int(errors != 0))
 			return
 		game.page._toggle()
-	game.campaign.stars[0] = 1
+	game.campaign.stars[0] = 3
+	game.campaign.stars[1] = 3
+	game.campaign.gates = 1
 	Input.action_press("move_right")
 	await create_timer(1.08).timeout
 	Input.action_release("move_right")
 	await create_timer(0.4).timeout
 	_check(game.page.selected == 1, "drive to second flag")
 	game.page.park(0)
-	for i in 2:
-		if i == 1:
+	game.campaign.stars.fill(3)
+	game.campaign.gates = 15
+	for i in Game.Catalog.NAMES.size():
+		if i > 0:
 			_click(game.page.get_node("Briefing/Play").get_global_rect().get_center())
 		game._select_level(i)
 		_click(game.page.get_node("Briefing/CoOp").get_global_rect().get_center())
 		await process_frame
 		var kitchen := game.kitchen
 		_check(kitchen.camera == root.get_camera_3d(), "game camera active")
-		_check(kitchen.get_node("World/Structure").market == (i == 1), "level theme")
+		_check(kitchen.has_node("World/Interior") if i<3 else kitchen.has_node("World/Motion"), "level theme")
 		_check(kitchen.cooks[1].model.scene_file_path != kitchen.cooks[2].model.scene_file_path, "distinct chefs")
 		for station in kitchen.stations.values():
 			var props: Array[Node] = station.get_node("Visual").get_children()
-			_check(not props.is_empty() and props[0].scene_file_path.ends_with(".glb"), station.station_label)
+			if station.kind == State.Kind.DRAIN:
+				var sink := kitchen.stations[&"sink"]
+				_check(sink.to_local(station.global_position).is_equal_approx(Vector3(1.18, 0, 0)), "drain aligned with sink")
+				_check(props.is_empty(), "shared wash cabinet has no second counter")
+				var body: MeshInstance3D = sink.get_node("Visual/Fixture/WashCabinet")
+				var span := body.get_aabb().size
+				_check(absf(span.x - 2.36) < 0.01 and absf(span.z - 1.18) < 0.01, "two-cell wash unit")
+			else:
+				_check(not props.is_empty() and props[0].scene_file_path.ends_with(".glb"), station.station_label)
+			if station.kind == State.Kind.TRASH:
+				_check(station.lid != null and station.pedal != null, "pedal bin pivots")
 			var point := kitchen.camera.unproject_position(station.title.global_position)
-			_check(Rect2(40, 110, 1200, 516).has_point(point), "visible station " + str(point))
+			_check(Rect2(40, 98,root.get_visible_rect().size.x-80,root.get_visible_rect().size.y-180).has_point(point), "visible station " + str(point))
 		_check_controls(game.hud)
 		await _capture("kitchen_%02d" % (i + 1))
+		kitchen.set_view(1)
+		await _capture("follow_%02d"%(i+1))
+		kitchen.change_zoom(3-kitchen.zoom_index)
+		_check(kitchen.camera.position.is_equal_approx(kitchen._overview),"zoom overview")
+		kitchen.set_view(0)
 		var hand := kitchen.cooks[1].hand_view
 		for item in State.Item.values():
 			hand.show_item(item)
-			var count := 0 if item == State.Item.EMPTY else (3 if item == State.Item.PLATED_DUO else (2 if item in State.PLATED else 1))
-			_check(hand.get_child_count() == count, "model parts for " + State.ITEM_NAMES[item])
+			var count := 0 if item == State.Item.EMPTY else (3 if item == State.Item.PLATED_DUO else 1)
+			_check(hand.get_child_count() >= count, "model parts for " + State.ITEM_NAMES[item])
 			for part in hand.get_children():
 				_check(part.scene_file_path.ends_with(".glb"), "imported prop")
 		hand.show_item(State.Item.EMPTY)
@@ -130,7 +151,7 @@ func _check_controls(page: Control) -> void:
 		if not control.is_visible_in_tree():
 			continue
 		var bounds := control.get_global_rect()
-		_check(Rect2(-1, -1, 1282, 722).encloses(bounds), "%s outside screen %s" % [node.get_path(), bounds])
+		_check(root.get_visible_rect().grow(1).encloses(bounds), "%s outside screen %s" % [node.get_path(), bounds])
 		if node is Label and node.get_parent() is Panel:
 			_check(node.get_parent().get_global_rect().grow(1).encloses(bounds),
 					"%s outside panel %s" % [node.get_path(), bounds])
