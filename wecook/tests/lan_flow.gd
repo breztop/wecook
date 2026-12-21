@@ -91,26 +91,23 @@ func _run() -> void:
 		_check(game._level_index == selected and game.kitchen.networked, "selected level")
 		var world := game.kitchen
 		_check(root.get_camera_3d() == world.camera, "LAN kitchen camera")
-		if "--touch" in args:
-			_check(world.follow_actor == (1 if host else 2), "follow local cook")
-			_check(world.camera.size < 7, "mobile zoom")
-		else:
-			_check(world.follow_actor == 0, "desktop overview")
+		_check(world.follow_actor == (1 if host else 2), "follow local cook")
+		_check(world.camera.fov < world._overview_fov, "local zoom")
 		var state := world.state
 		if full:
 			watchdog.start(state.rules.duration + 15)
 			kitchen = world
 			driver = 1 if host else 2
 			if args[args.find("--lead") + 1] == args[0]:
-				await _play_shift(level)
+				await _play_shift()
 			elif host:
 				await kitchen.shift_finished
 			else:
 				await game.lan.finished
 			print("CLEARED ", level + 1, " stars=", state.stars(), " served=", state.served, " washed=", state.plates_washed)
 			_check(state.stars() == 3 and state.served == state.rules.order_schedule.size(), "complete shift")
-			_check(state.plates_washed == state.served - 1 and state.missed == 0 and state.food_burned == 0, "clean service")
-			_check(state.score == (1050 if level == 0 else 890), "perfect score")
+			_check(state.plates_washed == 0 and state.missed == 0 and state.food_burned == 0, "clean service")
+			_check(state.score == (970 if level == 0 else 1050), "perfect score")
 			_check(game.page.scene_file_path == "res://ui/shift_result.tscn", "shift result page")
 		else:
 			await _quick_test(args, level, selected)
@@ -147,20 +144,15 @@ func _run() -> void:
 
 # Position P2 on the host to isolate the real guest input and replication
 # path from route timing. All kitchen changes come from ordinary Use events.
-func _prepare_roast() -> void:
+func _prepare_sashimi() -> void:
 	var state := game.kitchen.state
-	await _work_at(Vector2(-4.23, -1.40), &"pepper", func(): return state.held_item(2) == State.Item.PEPPER)
-	await _work_at(Vector2(-2.92, -1.10), &"prep", func(): return state.slots[&"prep"].item == State.Item.CUT_PEPPER)
-	await _work_at(Vector2(-2.92, -1.10), &"prep", func(): return state.held_item(2) == State.Item.CUT_PEPPER)
-	await _work_at(Vector2(0, -1.10), &"stove", func(): return state.slots[&"stove"].item == State.Item.CUT_PEPPER)
-	await _work_at(Vector2(2.45, -0.84), &"plates", func(): return state.held_item(2) == State.Item.PLATE)
-	while state.slots[&"stove"].item == State.Item.CUT_PEPPER:
-		await process_frame
-	await _work_at(Vector2(0, -1.10), &"stove", func(): return state.held_item(2) == State.Item.PLATED_PEPPER)
-	await _work_at(Vector2(4.82, -0.84), &"hatch", func(): return state.served == 1)
-	await _work_at(Vector2(3.83, 1.64), &"sink", func(): return state.plates_washed == 1)
-	_check(state.served == 1 and state.clean_plates == 2, "guest completed dish and wash")
-	print("Guest roast OK")
+	await _work_at(Vector2(-6.1, -1.77), &"fish", func(): return state.held_item(2) == State.Item.FISH)
+	await _work_at(Vector2(-3.54, -1.57), &"prep", func(): return state.slots[&"prep"].item == State.Item.CUT_FISH)
+	await _work_at(Vector2(-3.54, -1.57), &"prep", func(): return state.held_item(2) == State.Item.CUT_FISH)
+	await _work_at(Vector2(6.1, 2.95), &"plates", func(): return state.held_item(2) == State.Item.FISH_PLATE)
+	await _work_at(Vector2(6.1, -2.95), &"hatch", func(): return state.served == 1)
+	_check(state.served == 1 and state.clean_plates == 2, "guest completed sashimi")
+	print("Guest sashimi OK")
 
 
 func _work_at(pos: Vector2, station: StringName, done: Callable) -> void:
@@ -196,7 +188,7 @@ func _press_station(down: bool) -> void:
 		Input.action_release("use_station")
 
 
-func _play_shift(level: int) -> void:
+func _play_shift() -> void:
 	var state := kitchen.state
 	await create_timer(0.35).timeout
 	for ticket in state.rules.order_schedule:
@@ -205,21 +197,14 @@ func _play_shift(level: int) -> void:
 		if state.phase == State.Phase.FINISHED:
 			break
 		var count := state.served
-		if level == 0:
-			await _cook_and_serve(ticket.y)
-		else:
-			await _dish(ticket.y)
+		await _make_sushi(ticket.y)
 		print("SERVICE ", state.served, " at ", state.elapsed, " score ", state.score)
 		_check(state.served == count + 1, "service")
 		if failures:
 			quit(1)
 			await process_frame
 			return
-		if state.phase == State.Phase.RUNNING:
-			if level == 0:
-				await _wash()
-			else:
-				await _wash_relay()
+
 	if state.phase == State.Phase.RUNNING:
 		if host:
 			await kitchen.shift_finished
@@ -248,14 +233,14 @@ func _quick_test(args: PackedStringArray, level: int, selected: int) -> void:
 	var world := game.kitchen
 	var state := world.state
 	if level == 0 and "--cook" in args:
-		await _prepare_roast()
+		await _prepare_sashimi()
 		if host:
 			await create_timer(0.5).timeout
 			game._restart()
 		else:
 			await game.lan.started
 	if selected == 9:
-		await _work_at(Vector2(5.55, 1.50), &"plates", func(): return state.held_item(2) == State.Item.PLATE)
+		await _work_at(Vector2(2.95, 3.14), &"plates_2", func(): return state.held_item(2) == State.Item.PLATE)
 		if host:
 			await create_timer(0.5).timeout
 	else:
@@ -264,16 +249,10 @@ func _quick_test(args: PackedStringArray, level: int, selected: int) -> void:
 			game.hud.top.get_node("Pause").pressed.emit()
 			_check(game.exit_prompt.visible and game.lan.active, "confirm before disconnect")
 			game.exit_prompt.hide()
-			Input.action_press("move_back" if level else "move_right")
-			await create_timer(0.21).timeout
-			Input.action_release("move_back" if level else "move_right")
-			if level:
-				Input.action_press("move_left")
-				await create_timer(0.28).timeout
-				Input.action_release("move_left")
-				Input.action_press("move_back")
-				await create_timer(0.12).timeout
-				Input.action_release("move_back")
+			var action := "move_forward" if level else "move_right"
+			Input.action_press(action)
+			await create_timer(0.235).timeout
+			Input.action_release(action)
 			await create_timer(0.3).timeout
 			print("P2 ", world.cooks[2].position, " target ", world.focused)
 			for expected in [State.Item.PLATE, State.Item.EMPTY, State.Item.PLATE]:
@@ -317,7 +296,7 @@ func _quick_test(args: PackedStringArray, level: int, selected: int) -> void:
 			await game.lan.started
 		_check(state.clean_plates == 2 and state.held_item(2) == State.Item.EMPTY, "restart")
 		if host:
-			state.hands[2] = State.Item.PEPPER
+			state.hands[2] = State.Item.FISH
 			await create_timer(2.2).timeout
 		else:
 			await create_timer(0.38).timeout
@@ -336,7 +315,7 @@ func _quick_test(args: PackedStringArray, level: int, selected: int) -> void:
 		await create_timer(0.08).timeout
 		_press_station(false)
 	if host:
-		state.hands[1] = State.Item.PLATED_PEPPER
+		state.hands[1] = State.Item.BEEF_WRAP_DISH if selected == 9 else (State.Item.FISH_ROLL if level else State.Item.FISH_PLATE)
 		state.interact(1, &"hatch")
 		state.advance(state.rules.duration, {})
 		world._on_shift_finished()

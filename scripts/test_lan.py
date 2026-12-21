@@ -27,7 +27,7 @@ def main():
     first = parser.add_mutually_exclusive_group()
     first.add_argument("--lead", choices=("host", "guest"), help="play all orders in levels 1 and 2 with this player")
     first.add_argument("--finale", action="store_true", help="check guest interaction in level 10 instead of level 1")
-    first.add_argument("--cook", action="store_true", help="guest prepares and serves a pepper roast before restart")
+    first.add_argument("--cook", action="store_true", help="guest prepares and serves fish sashimi before restart")
     parser.add_argument("--report", action="store_true", help="post test match diagnostics to the configured server")
     parser.add_argument("--second-only", action="store_true", help="run only the second kitchen with --lead")
     args = parser.parse_args()

@@ -5,7 +5,7 @@ const State := Kitchen.State
 const Pass := preload("res://kitchen/rules/food_pass.gd")
 const PARCEL_FIELDS := 9
 const COUNTERS := [
-	"score", "served", "missed", "unserved", "streak", "best_streak", "clean_plates", "dirty_plates",
+	"score", "served", "last_dish", "missed", "unserved", "streak", "best_streak", "clean_plates", "drained_plates", "dirty_plates",
 	"plates_washed", "food_burned", "food_discarded", "late_deductions",
 ]
 
@@ -100,7 +100,9 @@ func snapshot(epoch: int, sequence: int) -> PackedByteArray:
 		loose.append_array(PackedInt32Array([id, p.item, p.owner, roundi(p.age * 1000),
 				roundi(p.origin.x * 1000), roundi(p.origin.z * 1000), roundi(p.target.x * 1000),
 				roundi(p.target.z * 1000), stations.find(p.station)]))
-	return var_to_bytes([values, s.notice_for(1), s.notice_for(2), loose, kitchen.cues])
+	# Full kitchens have more counters than the old ten-slot template.
+	# Compress the snapshot as one datagram, including the loose-food list.
+	return var_to_bytes([values, s.notice_for(1), s.notice_for(2), loose, kitchen.cues]).compress(FileAccess.COMPRESSION_DEFLATE)
 
 
 func _decode_loose(data: PackedInt32Array) -> Pass:
@@ -121,7 +123,7 @@ func _decode_loose(data: PackedInt32Array) -> Pass:
 		if (p.item not in State.RAW and p.item not in State.CHOPPED) or index < -1 or index >= stations.size():
 			return null
 		for point in [p.origin, p.target]:
-			if absf(point.x) > 7.5 or absf(point.z) > 4.5:
+			if absf(point.x) > kitchen.bounds.x+0.32 or absf(point.z) > kitchen.bounds.y+0.32:
 				return null
 		if index >= 0:
 			p.station = stations[index]
@@ -134,7 +136,10 @@ func _decode_loose(data: PackedInt32Array) -> Pass:
 func apply(data: PackedByteArray, epoch: int, previous: int) -> int:
 	if data.size() > 1200:
 		return previous
-	var packet = bytes_to_var(data)
+	var decoded := data.decompress_dynamic(4096,FileAccess.COMPRESSION_DEFLATE)
+	if decoded.is_empty():
+		return previous
+	var packet = bytes_to_var(decoded)
 	if not packet is Array or packet.size() != 5 or not packet[0] is PackedInt32Array \
 			or not packet[1] is String or not packet[2] is String:
 		return previous
@@ -165,6 +170,8 @@ func apply(data: PackedByteArray, epoch: int, previous: int) -> int:
 	kitchen.shift_paused = bool(v[2])
 	s.phase = v[3] as State.Phase
 	s.elapsed = v[4] / 1000.0
+	if kitchen.motion:
+		kitchen.motion.seek(s.elapsed)
 	kitchen.workers = v[5] & 3
 	cursor = 6
 	for field in COUNTERS:

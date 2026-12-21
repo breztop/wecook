@@ -20,7 +20,7 @@ signal disconnected(message: String)
 const Kitchen := preload("res://kitchen/world/kitchen.gd")
 const Player := preload("res://network/player_sync.gd")
 const Replica := preload("res://network/kitchen_sync.gd")
-const VERSION := 7
+const VERSION := 10
 enum Message { HELLO = 101, LOAD, READY, START, UPDATE, BARRIER, USE, REJECT, ACTION, MAP, DRIVE, GATE }
 enum Action { DASH, THROW, PICK }
 
@@ -343,7 +343,7 @@ func _tick(tick: int) -> void:
 	var pressed := _held and held
 	if not _held and not _wait_until_release and (held or world.controls.use_pressed(1) or world.controls.buffer.has(1)):
 		var available := world.flight.nearby(actor) != 0 or world.target_for(world.cooks[actor]) != &""
-		pressed = world.controls.consume_use(1, available, 1.0 / Engine.physics_ticks_per_second)
+		pressed = world.controls.consume_use(1, available, 1.0 / Engine.physics_ticks_per_second, world.cooks[actor].dash_left)
 	if pressed != _held:
 		var ground := world.flight.nearby(actor) if pressed else 0
 		if ground:
