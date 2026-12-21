@@ -2,6 +2,8 @@
 
 五个区域、十关厨房。支持同屏双人和[公网、局域网双人](docs/network/README.md)，组队后驾驶餐车探索海岛。
 
+目前处于测试模式，重启游戏后战役进度、星级和成绩清零，设置保留。切到发布模式后才开始兼容旧存档。详见[进度策略](docs/level_integration.md#世界地图与进度)。
+
 ## 启动
 
 首次克隆后，在仓库根目录运行以下命令。
@@ -28,19 +30,23 @@ python3 scripts/sync_netlink.py
 使用 Godot 4.8、rsync 和对应的 Android 模板，配置 Android SDK、JDK 和调试签名。
 将 Godot WebRTC native 的完整 webrtc_native 目录放在 wecook/addons 下，或设置 WEBRTC_NATIVE 指向该目录。
 本机默认从 ../netlink/addons/webrtc_native 同步。保留扩展描述文件、Linux 调试库、Android arm64 库及第三方许可。
-执行 `bash scripts/export_android.sh`，生成 dist/wecook-0.1.6.apk 和同名 .sha256 文件。升级版本需同步工程设置与导出预设。
+执行 `bash scripts/export_android.sh`，生成 dist/wecook-0.1.7.apk 和同名 .sha256 文件。升级版本需同步工程设置与导出预设。
 
 通过测试后，在仓库根目录运行 `./dist/upload.sh`，自动打包、签名并上传到 SSH 主机 `zsc_gz`。已有当前版本的 APK 和校验文件时，可运行 `./dist/upload.sh --skip-build` 直接上传。
 脚本先在服务器校验文件，再更新[安卓测试版下载页](https://8.163.2.89/wecook/)，最后从公网下载 APK 核对 SHA-256。旧版安装包保留，原页面和同版本被替换的文件备份到服务器的 `~/wecook-download/before-upload.*`。
 
 安卓每局结算时向设置中的服务器发送一次[对局摘要和联机交互日志](docs/network/README.md#客机交互排查)。上传失败不补传。
 
-安卓单人、练习和联机使用放大的跟随镜头，同屏双人和桌面版保留全景。
+单人、练习、同屏双人始终显示整间厨房。联机时各端跟随本机厨师，手机点「视野」循环切换近、中、远和全景，桌面端用滚轮缩放。
 横屏游玩时，在左下区域按住并拖动，摇杆会跟随手指移动，右侧 Use 交互或长按工作，Dash 冲刺，按住 Throw 瞄准后松开投掷，拖出投掷键约一个按钮直径可取消。绿色落点环提示队友位于投掷路径上。
-设置中可调整三档视野和摇杆灵敏度，切换振动或 30 FPS 模式。默认中档视野、中档摇杆、开启振动，安卓帧率上限为 60 FPS。
+全屏默认开启，画面随屏幕比例延展，关闭后保留 16:9。设置中可调整初始跟随距离和摇杆灵敏度，切换振动或 30 FPS 模式。默认中档视野、中档摇杆、开启振动，安卓帧率上限为 60 FPS。
 单人或房主切入后台会暂停，客机切入后台会释放操作。客机退出对局前需确认。公网大厅可复制、粘贴房间号，公开列表每 10 秒刷新。
 
-当前源码使用联机协议 v7，双方请一起升级。联机时双方各操作一位厨师。Local duo 为同屏键盘模式，第二位玩家需要键盘。
+当前源码使用联机协议 v10，双方请一起升级。联机时双方各操作一位厨师。Local duo 为同屏键盘模式，第二位玩家需要键盘。
+
+## 渲染关卡
+
+在仓库根目录运行 `python3 scripts/render_levels.py --overview`，一次导出全部关卡的开局全景和带关卡名称的总览图。图片保存在 `build/levels/`。单关、HUD、选关地图和分辨率选项见[批量渲染](docs/level_integration.md#批量渲染)。
 
 ## 验证
 

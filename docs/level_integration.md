@@ -4,19 +4,19 @@
 
 ## 新关卡接入步骤
 
-1. 在 `levels/level_XX/` 建立 `kitchen.tscn` 和 `level_XX.tres`。可以像第二关一样继承已有厨房场景，覆盖工位和起点的位置，或按同样的节点接口搭建独立场景。
+1. 在 `levels/level_XX/` 建立 `kitchen.tscn` 和 `level_XX.tres`。每关单独布置房间，背景和小组件可以复用。参考前三关的场景分层。
 2. 给场景指定 `level_rules`。场景使用 `kitchen/world/kitchen.gd`，并提供 `World/Stations`、`World/Camera`、`World/Cook`、`World/Cook2`、`World/Spawn` 和 `World/Spawn2`。每个工位配置唯一的 `station_id`、工位类型及适用的食材。
-3. 在规则资源配置班次时长、订单有效期、盘子数量、加工时间、菜谱和星级阈值。`order_schedule` 每项用 `Vector2i(出单秒数, 菜谱下标)` 表示，按时间排序，菜谱下标从 0 开始。当前练习流程要求首项菜谱为红椒，订单栏最多同时显示 4 张订单。主页通过 `validation_error()` 检查资源的配置。
-4. 在 `levels/catalog.gd` 按顺序注册名称并补充翻译。在 ui/map_layout.gd 配置区域和停车点，更新战役星数、关卡数、联机地图数据长度和预览图。同步更新服务端公开房间及日志范围，调整联机版本后验证新旧客户端隔离。
+3. 在规则资源配置班次时长、订单有效期、盘子数量、加工时间、菜谱和星级阈值。`order_schedule` 每项用 `Vector2i(出单秒数, 菜谱下标)` 表示，按时间排序，菜谱下标从 0 开始。练习使用首项菜谱，订单栏最多同时显示 4 张订单。主页通过 `validation_error()` 检查资源的配置。
+4. 在 `levels/catalog.gd` 按顺序注册名称并补充翻译。在 ui/map_layout.gd 配置区域和停车点，更新战役星数、关卡数和联机地图数据长度。同步更新服务端公开房间及日志范围，调整联机版本后验证新旧客户端隔离。
 5. 从主页选择新关，分别确认练习、单人、同屏双人和局域网双人能使用正确的布局与规则。走通关键工位和出餐链，核对暂停、重开、结算、返回主页及纪录的读取。
 
 ## 现有关卡示例
 
 | 关卡 | 时长、订单与最低交付 | 每单时限、烧焦宽限与星级分数 |
 | --- | --- | --- |
-| 01 星环码头 | 165 秒，7 张订单，至少 3 单 | 每单 47 秒，出锅后 16 秒烧焦，星级 340／560／780 |
-| 02 繁花集市 | 150 秒，6 张订单，至少 3 单 | 每单 44 秒，出锅后 16 秒烧焦，星级 340／560／740 |
-| 03 水晶湾 | 165 秒，7 张订单，至少 3 单 | 每单 46 秒，出锅后 16 秒烧焦，星级 360／620／860 |
+| 01 刺身小街 | 135 秒，7 张订单，至少 3 单 | 每单 46 秒，无炉灶，星级 340／560／780 |
+| 02 运河寿司 | 160 秒，6 张订单，至少 3 单 | 每单 60 秒，煮熟后继续加热 16 秒烧焦，星级 360／600／840 |
+| 03 茶屋 | 175 秒，7 张订单，至少 3 单 | 每单 60 秒，煮熟后继续加热 16 秒烧焦，星级 360／620／860 |
 | 04 茶香庭院 | 165 秒，7 张订单，至少 4 单 | 每单 45 秒，出锅后 15 秒烧焦，星级 420／650／900 |
 | 05 双灯塔 | 175 秒，8 张订单，至少 4 单 | 每单 44 秒，出锅后 15 秒烧焦，星级 440／690／940 |
 | 06 花灯长街 | 175 秒，8 张订单，至少 4 单 | 每单 43 秒，出锅后 14 秒烧焦，星级 460／710／980 |
@@ -24,6 +24,28 @@
 | 08 翡翠港 | 185 秒，9 张订单，至少 5 单 | 每单 42 秒，出锅后 13 秒烧焦，星级 540／790／1080 |
 | 09 流星航线 | 190 秒，10 张订单，至少 5 单 | 每单 41 秒，出锅后 12 秒烧焦，星级 560／820／1120 |
 | 10 海岛盛宴 | 225 秒，11 张订单，至少 6 单 | 每单 40 秒，出锅后 12 秒烧焦，星级 650／910／1200 |
+
+## 工位与节奏
+
+- 默认切菜 2.6 秒，煎炒和油炸 6.5 秒，煮饭和意面 8 秒。可在关卡资源中分别修改 `chop_time`、`cook_time`、`boil_time`。
+- 正式局清空订单栏时立即提前发下一单，从实际发单时开始倒计时。排期耗尽后按原顺序补漏单，完成排期规定的交付数或时间到就结算。练习仍只发一单。
+- 第 3 至 10 关直接放置一个 `kitchen/components/sink.tscn`，占 1×2 格。水槽 `sink` 是原点，沥水架 `drain` 在本地 +X 方向 1.18 米处，旋转根节点即可改变朝向。进入关卡时两个碰撞体会转为同级，移动平台需同时登记两个站点。洗好的盘子只能从沥水架取走。
+- 可以在砧板或工作台放海苔，端煮熟的米饭倒上去，再用盘子收起。也可先放盘子，逐步放入配料。盛饭后空锅仍能继续使用。
+- 从 `kitchen/components/stock/` 选择具体食材场景，为实例分配独立站点 ID。出餐口使用 `pass.tscn`，`pass_style` 选 Bell 或 Conveyor。单格用 Single。双格沿本地 +X 相隔 1.18 放置 Start 和 End，朝向相同，分别设置站点 ID。Start 绘制完整台面，两个格子都能交付。
+
+## 前三关的房间分层
+
+直接打开 `levels/level_01/kitchen.tscn`、`levels/level_02/kitchen.tscn` 或 `levels/level_03/kitchen.tscn`。三个场景独立保存，参考图来自 `docs/level/` 中二代截图包的 1-1、1-2 和 1-3。图中遮挡处按地砖和通行空间补齐。第四至十关继续继承 `levels/shared/roast_kitchen.tscn`。
+
+| World 下的节点 | 调整内容 |
+| --- | --- |
+| Structure/Tiles、Walls、FloorTrim | 地砖、边墙与地板包边。改房间尺寸时同步更新根节点的 bounds 半径、墙碰撞与全景相机。 |
+| Stations、Spawn、Spawn2 | 工位和两名厨师的起点。各工位按 1.18 米网格摆放，移动实例时模型、交互锚点和碰撞一起移动。 |
+| Interior、Signage、Props | 窗框、帘子、店铺图案和小陈设。鱼市挂鱼牌、运河店用浪纹和系船桩、茶屋摆茶碗和杯子。 |
+| Decor、Street、Foreground、Skyline | 沿街摊位、栈道、近景和远处店铺。可以分层隐藏，不影响工位判定。 |
+| Lighting、Environment、Camera | 主光、补光、环境和默认全景。联机跟随以这台相机为基准。 |
+
+工位组件位于 `kitchen/components/`。修改组件会影响所有使用它的房间。只改一关时，在对应房间调整实例和导出属性，保留唯一的 station_id。桌面物品、加工进度和高亮由运行时状态驱动。
 
 ## 操作与第一关流程示例
 
@@ -33,17 +55,23 @@
 | 同屏双人 | P1 用 WASD 和 E／空格，P2 用方向键和 /（斜杠）或数字键盘 0 |
 | 开局、暂停、重开 | 靠旗按 Enter 或 E 开局，单人测试页按 T 练习，Esc 暂停或继续，R 重开当前模式 |
 
-拿取食材并在砧板放下，空手按住交互直到切好。松开后再按一次取回，下锅烤制。拿空盘到炉台取出熟菜，再送到出餐口。拼盘需要将烤红椒和烤月菇分别加入同一个盘子，装盘顺序任意。
+1. 刺身小街从左侧箱子拿鱼或虾，放在两座备餐岛的砧板上，按住交互切好。松开再按取回，去右下角盘架装盘，送到右侧任一出餐口。前两关自动回盘。
+2. 运河寿司在下排四个灶台煮米，中央长台切鱼，拿鱼片、熟饭、海苔装在同一只盘子里。可以交换半成品、换锅或端锅离火暂停加热。烧焦后去垃圾桶倒掉，锅可复用。
+3. 茶屋由纵向传菜台分隔，左右两边可绕行。按订单做黄瓜寿司或虾刺身。出餐后脏盘进入左侧水槽，空手长按洗盘，去水槽旁的沥水架取净盘。练习要完成出餐和洗盘。
 
-出餐后盘子进入水槽，空手长按交互可洗回盘架。烧焦的食物可空手从炉台取出再扔掉。倒掉已经装盘的菜会把盘子送回水槽。备餐台可以暂存食材和盘子，也可供双人交接。
+联机跟随本机厨师，滚轮或触屏「视野」可切到全景。单人测试、练习和同屏双人使用全景。全屏默认开启并适应横屏比例。
 
 第一关至少交付 3 道菜并取得 340 分即可通关。订单逾期扣 15 分并重置连单，结算会列出到关门时仍开放的订单。单人、同屏双人和局域网双人分别保存最高分及星级。
 
 ## 世界地图与进度
 
+调整地图观感时，参照[选关地图美术精修计划](map_art_plan.md)分轮对比首区实机画面。
+
 地图地表由 `ui/map_terrain.gd` 的六角网格生成。调整区域轮廓和台地时，使用 XZ 平面的坐标对，顶面吸附到整格。土层、路面、高台和水域共用同一份高度表，餐车按中心与周边四个点采样，跨区通行由桥梁控制。修改后运行 world_map_flow 测试，检查格边、道路、停车点与机关。
 
-同屏与房主共用 user://campaign.cfg。初次运行从各关旧纪录迁移同屏和联机最高星数，忽略单人成绩。迁移后客机只保存个人纪录。每关最多计三星，全图共 30 星。餐车靠旗 2 米内显示信息卡，离开 2.5 米后收起。
+目前存档处于测试模式，测试档不做兼容。每次重启从头开始，回到地图或主页仍可继续本次进度。启动时只清理 `user://` 根目录的 `campaign.cfg`、`level_01.cfg` 至 `level_10.cfg` 及其 .tmp 文件，保留设置和发布档。
+
+在 `project.godot` 的 [application] 段将 `config/save_mode` 从 `test` 改为 `release` 后，才在 `user://release/` 保存进度并开始维护发布档兼容性。此开关独立于调试或导出类型。联机以房主进度为准，客机只记录个人成绩。每关最多计三星，全图共 30 星。餐车靠旗 2 米内显示信息卡，离开 2.5 米后收起。
 
 | 入口 | 前置关 | 累计星数 | 机关 |
 |---|---|---|---|
@@ -53,7 +81,25 @@
 | 庆典王国 | 08 | 16 | 绿 |
 | 海岛盛宴 | 09 | 20 | 无 |
 
-在有图形环境的工作区根目录执行 `godot --path wecook --resolution 768x432 --script res://tests/render_previews.gd`，用实际厨房重新渲染十张 384×216 WebP，再执行 Godot 导入。地图运行时只加载缩略图。参考截图压缩包位于 docs/level/，由 Git 忽略。
+首页分帧预建地图。选关卡片由 `ui/level_preview.gd` 按需加载当前关卡的 `kitchen.tscn`，在独立的 384×216 视口中每秒最多绘制 12 帧。预览只推进场景机关，离开旗帜或切到全图后释放厨房。修改关卡、工位和模型后无需更新预览图。
+
+## 批量渲染
+
+在仓库根目录运行以下命令。工具会先用 Godot 4.8 导入变更的素材，再按 `levels/catalog.gd` 的顺序加载关卡。默认使用双人开局镜头，隐藏 HUD，导出 1920×1080 的 PNG。游戏内的实时预览无需这些文件。
+
+```sh
+python3 scripts/render_levels.py
+python3 scripts/render_levels.py --overview
+python3 scripts/render_levels.py --level 3 --hud --resolution 1280x720
+python3 scripts/render_levels.py --map --overview
+```
+
+- 默认输出到 `build/levels/level_01.png` 等文件。`--level` 从 1 开始，只更新指定关卡。
+- `--hud` 保留开局界面，写入 `build/levels/hud/`。`--map` 导出餐车停在各关旗帜旁的选关页，写入 `build/levels/map/`。两者互斥。地图使用内存中的全三星示例进度，不写入战役存档。
+- `--overview` 在对应目录生成 `overview.png`，仅包含本次渲染的关卡，会覆盖之前的总览。此选项需要 Pillow 9.1 或更新版本。
+- 默认从 PATH 查找 `godot`，也可以通过环境变量 `GODOT` 指定可执行文件路径。无桌面的 Linux 需要 `xvfb` 和 `xauth`，工具会自动启动虚拟显示器。
+
+如需导出静态图用于对照，在有图形环境的仓库根目录执行 `godot --path wecook --resolution 768x432 --script res://tests/render_previews.gd`。输出位于 `build/previews/`，游戏不会读取此目录。
 
 ## 工程入口
 
@@ -91,7 +137,7 @@
 
 ## 验证
 
-在工作区根目录运行以下命令。键盘流程测试使用独立存档。前两个流程分别覆盖第 1、2 关，campaign_flow 检查十关选关和练习入口，并从第 3 关连续完成至第 10 关。
+在工作区根目录运行以下命令。测试模式的键盘流程使用内存进度。前两个流程分别覆盖第 1、2 关，campaign_flow 检查十关选关和练习入口，并从第 3 关连续完成至第 10 关。
 
 ```sh
 python3 scripts/check_models.py
@@ -100,6 +146,8 @@ godot --headless --path wecook --quit-after 5
 godot --headless --path wecook --script res://tests/kitchen_rules_test.gd
 godot --headless --fixed-fps 60 --path wecook --script res://tests/level_01_flow.gd
 godot --headless --fixed-fps 60 --path wecook --script res://tests/level_02_flow.gd
+godot --headless --fixed-fps 60 --path wecook --script res://tests/action_flow.gd
+godot --headless --fixed-fps 60 --path wecook --script res://tests/mobile_flow.gd -- --touch
 godot --headless --fixed-fps 60 --path wecook --script res://tests/world_map_flow.gd
 godot --headless --fixed-fps 60 --path wecook --script res://tests/campaign_flow.gd
 godot --headless --path wecook --script res://tests/session_test.gd
@@ -108,4 +156,6 @@ python3 scripts/test_lan.py
 python3 scripts/test_lan.py --weak
 ```
 
-在有图形显示的环境中，先用 `mkdir -p build` 创建输出目录，再用 `godot --path wecook --fixed-fps 60 --script res://tests/model_flow.gd -- --capture` 保存主页、大厅、选关和两关双人画面到 `build/`。
+在有图形显示的环境中，先用 `mkdir -p build` 创建输出目录，再用 `godot --path wecook --fixed-fps 60 --script res://tests/model_flow.gd -- --capture` 保存主页、大厅、选关和前三关双人和跟随画面到 `build/`。
+
+用 `godot --path wecook --resolution 1600x720 --script res://tests/room_views.gd -- --touch --capture` 可在 20:9、16:9 和 4:3 下检查前三关的全景、跟随和视野切换，并在 `build/` 保存画面。
