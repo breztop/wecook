@@ -64,7 +64,20 @@ python3 scripts/check_models.py
 godot --headless --path wecook --import
 ```
 
-两关已替换厨师、食材、成品、盘堆、工位、地面和围栏。蘑菇来自 F_COMPOUND_MUSHROOM 系列。每个炉台组合 K_STOVE 和 K_PAN，预处理台使用 FU_COUNTER 与 K_CUTTING_BOARD，原料箱使用 K_INGREDIENT_CRATE 与 K_CRATE_LINER。盘架和回收区分别使用 K_PLATE 与 K_PLATE_DIRTY。交付台与水槽分别使用 K_SERVING_COUNTER 和 K_SINK。
+两关已替换厨师、食材、成品、盘堆、工位、地面和围栏。蘑菇来自 F_COMPOUND_MUSHROOM 系列。每个炉台组合 K_STOVE 和 K_PAN，预处理台使用 FU_COUNTER 与 K_CUTTING_BOARD，原料箱使用 K_INGREDIENT_CRATE 与 K_CRATE_LINER。盘架和回收区分别使用 K_PLATE 与 K_PLATE_DIRTY。交付台使用 K_SERVING_COUNTER。
+
+## 清洁工位
+
+[原创 Blender 脚本](../../scripts/build_cleanup.py)按 1.18 米格距建模。用 Blender 5.3 在仓库根目录执行以下命令。
+
+```sh
+blender --background --factory-startup -noaudio --python-exit-code 1 --python scripts/build_cleanup.py
+python3 scripts/check_models.py
+godot --headless --path wecook --import
+```
+
+- WC_PEDAL_BIN 占一格，Lid、Pedal 的原点分别为后铰链和踏板轴，持有可丢弃物并选中工位时打开。
+- WC_WASH_STATION 占两格。原点对齐水盆中心，沿本地 +X 延伸到沥水架，WaterStream 只在洗盘时显示。两格共用一套柜体和台面，分别校验交互距离。
 
 ## 工程接入
 
