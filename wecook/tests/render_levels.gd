@@ -1,0 +1,90 @@
+extends SceneTree
+
+# Invoked by scripts/render_levels.py. Keep the scene catalog and gameplay
+# setup in Godot so the command line tool never has to parse .tscn files.
+const Game := preload("res://game/game.gd")
+const Catalog := preload("res://levels/catalog.gd")
+var game: Game
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.size() != 3 or DisplayServer.get_name() == "headless":
+		push_error("Use python3 scripts/render_levels.py with a graphical display.")
+		quit(1)
+		return
+	var output := args[0]
+	var mode := args[1]
+	var number := args[2].to_int()
+	if number < 0 or number > Catalog.NAMES.size():
+		push_error("Level out of range (1–%d)" % Catalog.NAMES.size())
+		quit(1)
+		return
+	game = preload("res://game/game.tscn").instantiate()
+	game.campaign_path = ""
+	root.add_child(game)
+	game.set_process_input(false)
+	if mode == "map":
+		# Unlock the flags in memory, without showing the debug selector.
+		game.campaign.gates = 15
+		game.campaign.stars.fill(3)
+		for i in Catalog.NAMES.size():
+			game.campaign.scores[i] = Catalog.rules(i).star_scores.z
+		game._show_map()
+	var manifest := []
+	for index in Catalog.NAMES.size():
+		if number and index != number - 1:
+			continue
+		if mode == "map":
+			if not await _park(index):
+				push_error("Preview unavailable for level %d" % (index + 1))
+				quit(1)
+				return
+		else:
+			game._unload_kitchen()
+			game._select_level(index)
+			game._start_shift(true)
+			game.kitchen.set_physics_process(false)
+			game.hud.visible = mode == "hud"
+			if root.get_camera_3d() != game.kitchen.camera:
+				push_error("Kitchen camera is not active")
+				quit(1)
+				return
+		# Allow viewport textures, lighting and HUD layout to settle.
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+		var frame := root.get_texture().get_image()
+		var filename := "level_%02d.png" % (index + 1)
+		if frame == null or frame.save_png(output.path_join(filename)) != OK:
+			push_error("Cannot save " + filename)
+			quit(1)
+			return
+		var title := TranslationServer.translate(Catalog.NAMES[index])
+		manifest.append([index + 1, title, filename])
+		print("  %s  %s" % [filename, title])
+	var file := FileAccess.open(output.path_join("levels.json"), FileAccess.WRITE)
+	if file == null:
+		quit(1)
+		return
+	file.store_string(JSON.stringify(manifest))
+	file.close()
+	game.queue_free()
+	await process_frame
+	await process_frame
+	quit()
+
+
+func _park(index: int) -> bool:
+	var map: Game.MapPage = game.page
+	map.park(index)
+	var preview := map.get_node("Briefing/Preview")
+	var deadline := Time.get_ticks_msec() + 30000
+	while preview.texture == null:
+		if Time.get_ticks_msec() >= deadline:
+			return false
+		await process_frame
+	return map.selected == index and preview.kitchen.scene_file_path == Catalog.folder(index) + "kitchen.tscn"
