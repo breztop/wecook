@@ -51,7 +51,7 @@ func _run() -> void:
 	var state := kitchen.state
 	var sync := Replica.new(kitchen)
 	var plates := sync.stations.find(&"plates")
-	state.clean_plates = 1
+	state.slots[&"plates"].stack = 1
 	kitchen.cooks[1].position = kitchen.stations[&"plates"].position+Vector3.LEFT
 	kitchen.cooks[2].position = kitchen.stations[&"plates"].position+Vector3.LEFT
 	_check(sync.use(1, plates, 0) == &"", "first plate request")
@@ -135,13 +135,19 @@ func _run() -> void:
 	third.state.hands[1] = State.Item.CUCUMBER_NORI
 	third.state.slots[&"stove"].item = State.Item.POT_READY
 	third.state.slots[&"stove"].timer = 5.5
-	third.state.drained_plates = 1
+	third.state.slots[&"drain"].stack = 1
+	third.state.slots[&"plates"].stack = 0
+	third.state.dirty_plates = 1
+	third.state.hands[2] = State.Item.DIRTY_PLATES
+	third.state.dirty_hands[2] = 1
 	var packet := large.snapshot(3, 1)
 	third.state.reset([1, 2])
 	_check(large.apply(packet, 3, 0) == 1, "tea house snapshot")
 	_check(third.state.held_item(1) == State.Item.CUCUMBER_NORI and third.state.drained_plates == 1 and
 			third.state.slots[&"stove"].timer == 5.5 and third.state.slots[&"stove"].item == State.Item.POT_READY,
 			"partial roll and hot pot replicated")
+	_check(third.state.held_item(2) == State.Item.DIRTY_PLATES and third.state.dirty_hands.get(2) == 1,
+			"dirty stack replicated")
 	print("session checks: %d failures" % failures)
 	quit(int(failures != 0))
 

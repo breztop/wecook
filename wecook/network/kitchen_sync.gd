@@ -4,8 +4,10 @@ const Kitchen := preload("res://kitchen/world/kitchen.gd")
 const State := Kitchen.State
 const Pass := preload("res://kitchen/rules/food_pass.gd")
 const PARCEL_FIELDS := 9
+const SLOT_FIELDS := 5
+const PLAYER_FIELDS := 3
 const COUNTERS := [
-	"score", "served", "last_dish", "missed", "unserved", "streak", "best_streak", "clean_plates", "drained_plates", "dirty_plates",
+	"score", "served", "last_dish", "missed", "unserved", "streak", "best_streak", "dirty_plates",
 	"plates_washed", "food_burned", "food_discarded", "late_deductions",
 ]
 
@@ -87,10 +89,11 @@ func snapshot(epoch: int, sequence: int) -> PackedByteArray:
 		values.append(s.served_by_recipe.get(recipe, 0))
 	for id in stations:
 		var slot := s.slots[id]
-		values.append_array(PackedInt32Array([slot.item, roundi(slot.timer * 1000), int(slot.working), revisions[id]]))
+		values.append_array(PackedInt32Array([slot.item, roundi(slot.timer * 1000), int(slot.working), revisions[id], slot.stack]))
 	for actor in [1, 2]:
 		values.append(s.held_item(actor))
 		values.append(stations.find(kitchen.focused.get(actor, &"")))
+		values.append(s.dirty_hands.get(actor, 0))
 	for ticket in s.orders:
 		values.append(s.rules.recipes.find(ticket.recipe))
 		values.append(roundi(ticket.expires_at * 1000))
@@ -115,7 +118,7 @@ func _decode_loose(data: PackedInt32Array) -> Pass:
 		p.item = data[i + 1]
 		p.owner = data[i + 2]
 		p.age = data[i + 3] / 1000.0
-		p.origin = Vector3(data[i + 4], 610, data[i + 5]) / 1000.0
+		p.origin = Vector3(data[i + 4], Pass.RELEASE_HEIGHT * 1000, data[i + 5]) / 1000.0
 		p.target = Vector3(data[i + 6], 0, data[i + 7]) / 1000.0
 		var index := data[i + 8]
 		if id <= 0 or food.parcels.has(id) or p.owner not in [1, 2] or p.age < 0 or p.age > Pass.TIME:
@@ -147,7 +150,8 @@ func apply(data: PackedByteArray, epoch: int, previous: int) -> int:
 		return previous
 	var v: PackedInt32Array = packet[0]
 	var s := kitchen.state
-	var base := 6 + COUNTERS.size() + s.rules.recipes.size() + 4 * stations.size() + 4
+	var players := 6 + COUNTERS.size() + s.rules.recipes.size() + SLOT_FIELDS * stations.size()
+	var base := players + 2 * PLAYER_FIELDS
 	if v.size() < base or (v.size() - base) % 2 or v.size() > base + 2 * s.rules.DISPLAY_ORDER_LIMIT:
 		return previous
 	if v[0] != epoch or v[1] <= previous or v[3] not in [State.Phase.RUNNING, State.Phase.FINISHED]:
@@ -156,11 +160,16 @@ func apply(data: PackedByteArray, epoch: int, previous: int) -> int:
 		if v[i] < 0 or v[i] >= s.rules.recipes.size():
 			return previous
 	var cursor := 6 + COUNTERS.size() + s.rules.recipes.size()
-	for i in range(cursor, base - 4, 4):
+	for i in range(cursor, players, SLOT_FIELDS):
 		if v[i] < 0 or v[i] >= State.ITEM_NAMES.size():
 			return previous
-	for i in [base - 4, base - 2]:
+		if v[i + 4] < 0 or v[i + 4] > s.rules.plate_stock:
+			return previous
+	for i in range(players, base, PLAYER_FIELDS):
 		if v[i] < 0 or v[i] >= State.ITEM_NAMES.size() or v[i + 1] >= stations.size() or v[i + 1] < -1:
+			return previous
+		var count := v[i + 2]
+		if count < 0 or count > s.rules.plate_stock or (count > 0) != (v[i] == State.Item.DIRTY_PLATES):
 			return previous
 	var food := _decode_loose(packet[3])
 	if food == null:
@@ -186,14 +195,18 @@ func apply(data: PackedByteArray, epoch: int, previous: int) -> int:
 		slot.timer = v[cursor + 1] / 1000.0
 		slot.working = bool(v[cursor + 2])
 		revisions[id] = v[cursor + 3]
-		cursor += 4
+		slot.stack = v[cursor + 4]
+		cursor += SLOT_FIELDS
+	s.dirty_hands.clear()
 	for actor in [1, 2]:
 		s.hands[actor] = v[cursor] as State.Item
 		var index := v[cursor + 1]
 		kitchen.focused[actor] = stations[index] if index >= 0 else &""
 		s.notices[actor] = packet[actor]
 		s._notice_deadlines[actor] = s.elapsed + 1
-		cursor += 2
+		if v[cursor + 2] > 0:
+			s.dirty_hands[actor] = v[cursor + 2]
+		cursor += PLAYER_FIELDS
 	s.orders.clear()
 	for i in range(cursor, v.size(), 2):
 		s.orders.append(State.Ticket.new(s.rules.recipes[v[i]], v[i + 1] / 1000.0))

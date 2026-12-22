@@ -20,7 +20,7 @@ signal disconnected(message: String)
 const Kitchen := preload("res://kitchen/world/kitchen.gd")
 const Player := preload("res://network/player_sync.gd")
 const Replica := preload("res://network/kitchen_sync.gd")
-const VERSION := 10
+const VERSION := 13
 enum Message { HELLO = 101, LOAD, READY, START, UPDATE, BARRIER, USE, REJECT, ACTION, MAP, DRIVE, GATE }
 enum Action { DASH, THROW, PICK }
 
@@ -152,16 +152,20 @@ func back_to_map() -> void:
 	map_id += 1
 	var packet := PackedInt32Array([map_id])
 	packet.append_array(campaign.data())
+	packet.append(int(campaign.all_levels))
 	net.command().send(Message.MAP, packet.to_byte_array(), guest)
 	_enter_map()
 
 
 func _map_peer(sender: int, bytes: PackedByteArray) -> void:
-	if not active or hosting or sender != 1 or bytes.size() != 92:
+	if not active or hosting or sender != 1 or bytes.size() != 96:
 		return
 	var values := bytes.to_int32_array()
-	if values[0] != map_id + 1 or not campaign.apply(values.slice(1)):
+	if values[23] not in [0, 1]:
 		return
+	if values[0] != map_id + 1 or not campaign.apply(values.slice(1, 23)):
+		return
+	campaign.all_levels = bool(values[23])
 	map_id += 1
 	guest = net.local_peer()
 	_enter_map()

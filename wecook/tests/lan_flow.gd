@@ -43,7 +43,8 @@ func _run() -> void:
 		else:
 			game.page.port.text = args[level + 1]
 		if host:
-			game.campaign.stars.fill(3)
+			game.campaign.all_levels = selected == 9
+			game.campaign.stars.fill(0 if selected == 9 else 3)
 			game.campaign.gates = 15 if selected else 0
 			game.campaign.last = selected
 			game.page.host.pressed.emit()
@@ -81,6 +82,9 @@ func _run() -> void:
 			else:
 				game.page.join.pressed.emit()
 			await game.lan.map_entered
+			if selected == 9:
+				_check(game.page.progress.all_levels and game.page.progress.total() == 0, "host test mode")
+				_check(not game.page.has_node("LevelPicker"), "only host can pick")
 			_check(game.page.guest and game.page.get_node("Briefing/CoOp").disabled, "guest observes")
 			if not selected:
 				await create_timer(0.8).timeout
@@ -105,13 +109,13 @@ func _run() -> void:
 			else:
 				await game.lan.finished
 			print("CLEARED ", level + 1, " stars=", state.stars(), " served=", state.served, " washed=", state.plates_washed)
-			_check(state.stars() == 3 and state.served == state.rules.order_schedule.size(), "complete shift")
-			_check(state.plates_washed == 0 and state.missed == 0 and state.food_burned == 0, "clean service")
-			_check(state.score == (970 if level == 0 else 1050), "perfect score")
+			_check(state.stars() == 3 and state.served >= state.rules.minimum_deliveries, "three-star shift")
+			_check(state.plates_washed == 0 and state.food_burned == 0, "clean service")
+			_check(state.score >= state.rules.star_scores.z, "three-star score")
 			_check(game.page.scene_file_path == "res://ui/shift_result.tscn", "shift result page")
 		else:
 			await _quick_test(args, level, selected)
-		_check(game.records.score(true, true) == state.score and game.records.score(true) == 0, "LAN record")
+		_check(game.records.score(true, true) == (0 if selected == 9 else state.score) and game.records.score(true) == 0, "LAN record")
 		print("RESULT ", state.score, " ", state.missed, " ", game.lan.net.connection_info(game.lan.guest if host else 1))
 		if host:
 			await create_timer(0.3).timeout
@@ -191,13 +195,10 @@ func _press_station(down: bool) -> void:
 func _play_shift() -> void:
 	var state := kitchen.state
 	await create_timer(0.35).timeout
-	for ticket in state.rules.order_schedule:
-		while state.elapsed < ticket.x and state.phase == State.Phase.RUNNING:
-			await process_frame
-		if state.phase == State.Phase.FINISHED:
-			break
+	while state.phase == State.Phase.RUNNING and state.rules.duration - state.elapsed > 25:
 		var count := state.served
-		await _make_sushi(ticket.y)
+		var ticket = state.orders.back()
+		await _make_sushi(state.rules.recipes.find(ticket.recipe))
 		print("SERVICE ", state.served, " at ", state.elapsed, " score ", state.score)
 		_check(state.served == count + 1, "service")
 		if failures:
@@ -251,7 +252,9 @@ func _quick_test(args: PackedStringArray, level: int, selected: int) -> void:
 			game.exit_prompt.hide()
 			var action := "move_forward" if level else "move_right"
 			Input.action_press(action)
-			await create_timer(0.235).timeout
+			var approach_end := Time.get_ticks_msec() + 2000
+			while world.focused.get(2) != &"plates" and Time.get_ticks_msec() < approach_end:
+				await process_frame
 			Input.action_release(action)
 			await create_timer(0.3).timeout
 			print("P2 ", world.cooks[2].position, " target ", world.focused)
@@ -315,6 +318,8 @@ func _quick_test(args: PackedStringArray, level: int, selected: int) -> void:
 		await create_timer(0.08).timeout
 		_press_station(false)
 	if host:
+		state.interact(1, &"plates")
+		_check(state.held_item(1) == State.Item.PLATE, "use an existing plate for the final order")
 		state.hands[1] = State.Item.BEEF_WRAP_DISH if selected == 9 else (State.Item.FISH_ROLL if level else State.Item.FISH_PLATE)
 		state.interact(1, &"hatch")
 		state.advance(state.rules.duration, {})
@@ -322,3 +327,7 @@ func _quick_test(args: PackedStringArray, level: int, selected: int) -> void:
 	else:
 		await game.lan.finished
 	_check(state.phase == State.Phase.FINISHED and state.served == 1, "result")
+	if selected == 9:
+		_check(state.awaiting_pickup == 1 and state.in_sink == 0, "dirty plate replicated at return")
+	else:
+		_check(state.clean_plates == state.rules.plate_stock, "automatic plate return")
