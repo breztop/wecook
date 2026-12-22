@@ -1,5 +1,6 @@
 extends Panel
 
+const Ingredients := preload("res://ui/ingredient_icons.gd")
 const Recipe := preload("res://kitchen/rules/kitchen_recipe.gd")
 const ICONS := {
 	Recipe.TOMATO_PASTA: preload("res://assets/ui/icons/tomato_pasta.svg"),
@@ -37,6 +38,8 @@ func display(ticket) -> void:
 			and _last_urgent == ticket.urgent and $Patience.visible == ticket.timed
 			and $DishName.text == ticket.title and $Recipe.text == ticket.ingredients):
 		return
+	if _last_components != ticket.components:
+		_show_ingredients(ticket.components)
 	_last_components = ticket.components
 	_last_ready = ticket.can_serve
 	_last_urgent = ticket.urgent
@@ -49,3 +52,24 @@ func display(ticket) -> void:
 	$Patience.visible = ticket.timed
 	$Patience.size.x = 91 if ticket.urgent else 123
 	$Patience.modulate = Color(1, 0.48, 0.34) if ticket.urgent else Color.WHITE
+
+
+func _show_ingredients(components: int) -> void:
+	var icons := $Ingredients
+	for child in icons.get_children():
+		child.hide()
+	var index := 0
+	for mask in Ingredients.PARTS:
+		if not (components & mask):
+			continue
+		if index == icons.get_child_count():
+			var icon := TextureRect.new()
+			icon.name = "Ingredient%d" % index
+			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			icon.custom_minimum_size = Vector2(19, 19)
+			icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			icons.add_child(icon)
+		var current := icons.get_child(index) as TextureRect
+		current.texture = Ingredients.RAW[Ingredients.PARTS[mask]]
+		current.show()
+		index += 1
