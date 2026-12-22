@@ -58,7 +58,7 @@ func _test_sushi(index: int) -> void:
 	_check(game.page is Game.ShiftResult and game.records.stars(false) == 3, "result and score")
 	_check(not FileAccess.file_exists(game.record_prefix + "%02d.cfg" % (index + 1)), "in-memory score")
 	game.page.get_node("Dialog/Secondary").pressed.emit()
-	_check(game.page is Game.Home and game.kitchen == null, "return home")
+	_check(game.page is Game.MapPage and game.testing and game.kitchen == null, "return to test map")
 	_check(game.record_for(index).stars(false) == 3, "keep score in session")
 	game._show_map(true)
 	game.page.park(index)

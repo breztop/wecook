@@ -1556,3 +1556,15 @@ msgstr "把脏盘送到水槽，长按洗盘"
 
 msgid "Collect dirty plates at the return"
 msgstr "去脏盘收集台拿脏盘"
+
+msgid "Emotes"
+msgstr "表情"
+
+msgid "Laugh"
+msgstr "嘲笑"
+
+msgid "Pause"
+msgstr "暂停"
+
+msgid "Discard this round and return to the world map?"
+msgstr "放弃本局并返回选关地图？"

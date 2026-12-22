@@ -3,6 +3,40 @@ extends Resource
 const Recipe := preload("res://kitchen/rules/kitchen_recipe.gd")
 const DISPLAY_ORDER_LIMIT := 4
 
+const Difficulty := preload("res://kitchen/rules/difficulty.gd")
+@export var duo: Difficulty = preload("res://levels/shared/difficulty.tres")
+@export var trio: Difficulty
+@export var quartet: Difficulty
+@export var allow_falls := false
+@export var respawn_seconds := 5.0
+@export var floor_lifetime := 300.0
+var profile: Difficulty
+
+
+func award(points: int, prior: int) -> int:
+	if profile == null:
+		return points + mini(prior, 4) * 15
+	return roundi(points * profile.reward_scale) + mini(prior, profile.combo_limit) * profile.combo_bonus
+
+
+func resolved(players: int):
+	if players < 2 or players > 4:
+		return self
+	var result = duplicate()
+	var tuning: Difficulty = [duo, trio, quartet][players - 2]
+	if tuning == null:
+		return self
+	result.profile = tuning
+	result.expiry_penalty = tuning.expiry_penalty
+	var maximum := 0
+	for i in order_schedule.size():
+		maximum += result.award(recipes[order_schedule[i].y].points, i)
+	var goals := Vector3(star_scores) * tuning.multipliers
+	var ratio := minf(1, maximum * tuning.cap / maxf(goals.z, 1))
+	result.star_scores = Vector3i(((goals * ratio / 5.0) + Vector3.ONE * 0.0001).floor()) * 5
+	return result
+
+
 @export var duration := 165.0
 @export var ticket_lifetime := 47.0
 @export var chop_time := 4.6
@@ -26,6 +60,8 @@ func validation_error() -> String:
 	if minf(minf(duration, ticket_lifetime), minf(chop_time, cook_time)) <= 0.0 \
 			or boil_time <= 0.0 or burn_grace <= 0.0 or wash_time <= 0.0:
 		return "Shift and station timers must be positive."
+	if respawn_seconds <= 0 or floor_lifetime <= 0:
+		return "Invalid floor or respawn timer."
 	if plate_stock < 0 or (plate_stock == 0 and not auto_plates) or minimum_deliveries < 1 or minimum_deliveries > order_schedule.size():
 		return "The level needs plates and a reachable delivery goal."
 	if expiry_penalty < 0 or star_scores.x <= 0 or star_scores.x >= star_scores.y or star_scores.y >= star_scores.z:
@@ -39,6 +75,8 @@ func validation_error() -> String:
 		known_masks.append(recipe.components)
 	if recipes.is_empty():
 		return "Add a recipe for the practice ticket."
+	if profile and (profile.combo_bonus < 0 or profile.combo_limit < 0 or profile.reward_scale <= 0 or profile.cap <= 0 or profile.cap > 1):
+		return "Invalid difficulty profile."
 	var previous := -1
 	var maximum_score := 0
 	for index in order_schedule.size():
@@ -47,7 +85,7 @@ func validation_error() -> String:
 			return "Orders must be scheduled in chronological order within the shift."
 		if entry.y < 0 or entry.y >= recipes.size():
 			return "An order references a missing recipe."
-		maximum_score += recipes[entry.y].points + mini(index, 4) * 15
+		maximum_score += award(recipes[entry.y].points, index)
 		previous = entry.x
 	if maximum_score < star_scores.z:
 		return "The three-star threshold exceeds the maximum available points."

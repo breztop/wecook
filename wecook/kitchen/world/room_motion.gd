@@ -56,13 +56,15 @@ func flow(at: Vector3) -> Vector3:
 
 # Movement is evaluated inside player simulation so the network's predicted
 # position includes the same displacement as the host's authoritative body.
-func carry(cook: CharacterBody3D, before: Vector3, delta: float) -> void:
+func carry(cook: CharacterBody3D, before: Vector3, delta: float, can_fall := false) -> bool:
 	var deck := support(before)
 	if deck == null:
-		return
+		return can_fall
 	var at := cook.position
 	var next := support(at)
 	if next == null:
+		if can_fall:
+			return true
 		# Clamp only the unsupported axis. A player can walk along a ledge
 		# or step straight across when the lift is docked.
 		var room := deck.area().grow(-0.015)
@@ -70,11 +72,16 @@ func carry(cook: CharacterBody3D, before: Vector3, delta: float) -> void:
 		at.x = clipped.x
 		at.z = clipped.y
 		next = deck
-	at += next.offset(clock + delta) - next.offset(clock)
+	# Rebuild from the deck frame, without integrating gravity on a flat floor.
+	var local := at - next.position
+	at = next.home + next.offset(clock + delta) + local
+	at.y = 0.001
+	cook.velocity.y = 0
 	cook.position = at
+	return false
 
 
-func advance(food: Pass, seconds: float, free: Callable) -> void:
+func advance(food: Pass, seconds: float, free: Callable, replica := false) -> void:
 	var dt := seconds-clock
 	for parcel in food.parcels.values():
 		if parcel.age < Pass.TIME:
@@ -83,7 +90,7 @@ func advance(food: Pass, seconds: float, free: Callable) -> void:
 		if deck == null:
 			continue
 		var drift: Vector3 = parcel.target + flow(parcel.target) * dt
-		if drift != parcel.target and support(drift) != null and free.call(drift,parcel):
+		if not replica and drift != parcel.target and support(drift) != null and free.call(drift,parcel):
 			parcel.target = drift
-		parcel.target += deck.offset(seconds)-deck.offset(clock)
+		parcel.target = deck.home + deck.offset(seconds) + (parcel.target - deck.position)
 	seek(seconds)

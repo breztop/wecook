@@ -1,6 +1,6 @@
 extends RefCounted
 
-const COST := [3, 7, 11, 16]
+const COST := [3, 8, 12, 16, 18]
 var stars := PackedInt32Array()
 var scores := PackedInt32Array()
 var all_levels := false
@@ -74,4 +74,4 @@ func available(i: int) -> bool:
 		return true
 	if i % 2 == 0:
 		return bool(gates & (1 << (i / 2 - 1)))
-	return stars[i - 1] > 0 and (i != 9 or total() >= 20)
+	return stars[i - 1] > 0 and (i != 9 or total() >= COST[4])

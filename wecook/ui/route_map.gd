@@ -59,7 +59,7 @@ func _lighting() -> void:
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	rim.rotation = Vector3(-0.45, 0.47, 0)
 	rim.light_energy = 0.185
-	rim.light_color = Color("ffe6c6")
+	preload("res://ui/lighting.gd").apply(camera.environment, sun, rim, true, false)
 	var ocean := sea(vehicle.terrain.WATER, 145)
 	(ocean.material_override as ShaderMaterial).set_shader_parameter("deep_water", true)
 

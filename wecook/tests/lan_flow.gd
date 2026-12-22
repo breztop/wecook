@@ -130,6 +130,18 @@ func _run() -> void:
 				game.page.get_node("Briefing/CoOp").pressed.emit()
 			await game.lan.started
 			_check(game._level_index == 1 and game.kitchen.networked, "second kitchen in same room")
+			if not host:
+				game._laugh(2)
+			await create_timer(0.7).timeout
+			var cue := Game.Kitchen.Cue.COUNT + Game.Kitchen.Cue.LAUGH
+			_check(game.kitchen.cues[cue] == 1, "guest emote once")
+			if host:
+				await create_timer(0.25).timeout
+				game._pause()
+				game._return_to_map()
+			else:
+				await game.lan.map_entered
+			_check(game.lan.active and game.page is Game.MapPage, "abandon to map together")
 		if host == (level == 0):
 			await create_timer(2.0 if full else 0.65).timeout
 			game._show_home()

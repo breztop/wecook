@@ -35,7 +35,13 @@ func _run() -> void:
 			5,7:
 				var food := _loose(before+Vector3.RIGHT*0.85)
 				var at := food.target
-				await _frames(340)
+				var worst := 0.0
+				for frame in 340:
+					await physics_frame
+					var relative := station.position - start
+					worst = maxf(worst, (food.target - at - relative).length())
+					worst = maxf(worst, (cook.position - before - relative).slide(Vector3.UP).length())
+				_check(worst < 0.01, "frame-by-frame relative stability")
 				var shift := station.position-start
 				_check(shift.z>0.5,"moving prep table")
 				_check(absf(cook.position.z-before.z-shift.z)<0.05,"chef stays on raft")
@@ -86,6 +92,14 @@ func _run() -> void:
 				await _frames(35)
 				Input.action_release("move_right")
 				_check(cook.position.x < -1.15,"cannot walk over void")
+		if i in [4, 6]:
+			var loose := _loose(station.position + Vector3.RIGHT * 1.18)
+			var origin := loose.target - station.position
+			var drift := 0.0
+			for tick in 1600:
+				await physics_frame
+				drift = maxf(drift, (loose.target - station.position - origin).length())
+			_check(drift < 0.01, "food drift over multiple reversals")
 		var now := room.motion.clock
 		var frozen := station.position
 		room.set_shift_paused(true)

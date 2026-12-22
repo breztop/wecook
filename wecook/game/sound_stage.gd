@@ -1,6 +1,15 @@
 extends Node
 
 const CLIPS := {
+	&"wind": preload("res://assets/audio/wind.wav"),
+	&"boil": preload("res://assets/audio/boil.wav"),
+	&"merge": preload("res://assets/audio/merge.wav"),
+	&"laugh": preload("res://assets/audio/laugh.wav"),
+	&"fall": preload("res://assets/audio/fall.wav"),
+	&"respawn": preload("res://assets/audio/respawn.wav"),
+	&"dock": preload("res://assets/audio/dock.wav"),
+	&"unlock": preload("res://assets/audio/unlock.wav"),
+
 	&"service_bell": preload("res://assets/audio/service_bell.wav"),
 	&"alarm": preload("res://assets/audio/alarm.wav"),
 	&"burn": preload("res://assets/audio/burn.wav"),
@@ -30,7 +39,7 @@ const CLIPS := {
 const ACTION := &"Kitchen"
 const AMBIENT := &"Environment"
 const UI := &"Interface"
-const GAINS := {&"step": -18, &"sizzle": -18, &"wash": -15, &"chop": -10, &"tick": -11}
+const GAINS := {&"step": -18, &"boil": -16, &"sizzle": -18, &"wash": -15, &"chop": -10, &"tick": -11}
 
 var pool: Array[AudioStreamPlayer] = []
 var background := AudioStreamPlayer.new()
@@ -80,12 +89,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	play(&"button")
 
 
-func begin(market: bool) -> void:
+func begin(level: int) -> void:
 	end()
 	active = true
 	if silent:
 		return
-	var clip := CLIPS[&"market" if market else &"harbor"].duplicate() as AudioStreamWAV
+	var zone := &"market" if level in [1, 2, 3, 9] else (&"wind" if level in [4, 5, 7, 8] else &"harbor")
+	var clip := CLIPS[zone].duplicate() as AudioStreamWAV
 	clip.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	clip.loop_end = roundi(clip.get_length() * clip.mix_rate)
 	background.stream = clip
@@ -113,10 +123,12 @@ func pause(value: bool) -> void:
 func play(cue: StringName) -> void:
 	if silent:
 		return
-	var ui := cue in [&"button", &"pause", &"win", &"expired"]
+	var ui := cue in [&"unlock", &"button", &"pause", &"win", &"expired"]
 	if not ui and not active:
 		return
-	for voice in pool:
+	var priority := ui or cue in [&"serve", &"alarm", &"combo", &"respawn"]
+	for index in range(pool.size() if priority else pool.size() - 3):
+		var voice := pool[index]
 		if not voice.playing:
 			voice.stream_paused = false
 			voice.bus = UI if ui else ACTION

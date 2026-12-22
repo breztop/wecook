@@ -13,6 +13,7 @@ class Parcel:
 	var origin: Vector3
 	var target: Vector3
 	var station: StringName = &""
+	var grounded := 0.0
 	var age := 0.0
 
 	func point(t: float) -> Vector3:

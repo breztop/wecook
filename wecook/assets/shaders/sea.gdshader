@@ -20,5 +20,7 @@ void fragment() {
 	}
 	float glint = sin(p.x * 3.7 - t) * sin(p.y * 18.0 + t) + 0.12 * sin(p.y * 8.0 - t);
 	sea = mix(sea, vec3(0.84, 1.0, 0.96), smoothstep(0.93, 0.98, glint));
+	float ripple = sin(p.x * 5.4 + t) * cos(p.y * 12.0 + 1.4*t);
+	sea += vec3(0.13, 0.15, 0.12) * smoothstep(0.65, 1.0, ripple) * light;
 	ALBEDO = OUTPUT_IS_SRGB ? sea : pow(sea, vec3(2.2));
 }

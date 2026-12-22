@@ -110,12 +110,19 @@ func sample() -> void:
 		return
 	var state: State = kitchen.state
 	clock = state.elapsed
+	if kitchen.motion:
+		for part in kitchen.motion.pieces:
+			if part.travel.is_zero_approx() or part.mode not in [0, 2]:
+				continue
+			var moving: bool = part.offset(clock).distance_to(part.offset(clock + 0.04)) > 0.001
+			if _change("rail" + str(part.name), int(moving)) and not moving:
+				_play(&"dock", 0.4)
 	var beat := _change("beat", floori(clock * 15))
 	for actor in kitchen.actor_ids:
 		var cook = kitchen.cooks[actor]
 		var at: Vector3 = cook.position + Vector3.UP * 0.09
 		var held := state.held_item(actor)
-		var names := [&"dash", &"throw", &"catch", &"pickup"]
+		var names := [&"dash", &"throw", &"catch", &"pickup", &"laugh", &"fall", &"respawn", &"merge"]
 		var special := false
 		for i in names.size():
 			var index: int = (actor - 1) * names.size() + i
@@ -123,6 +130,8 @@ func sample() -> void:
 				cook.gesture(names[i])
 				_play(names[i])
 				special = true
+				if names[i] in [&"fall", &"respawn"]:
+					_burst(at, Color("#75dfff") if names[i] == &"fall" else GOLD, 16, 0.11, 2.8, 8)
 				if i == 2:
 					_burst(at + Vector3.UP * 0.55, MINT, 8, 0.09, 1.5, 7)
 		if _change("hand%d" % actor, held) and not special:
@@ -148,7 +157,7 @@ func sample() -> void:
 					_play(&"chop", 0.19)
 			State.Kind.STOVE,State.Kind.RANGE, State.Kind.PAN, State.Kind.FRYER:
 				if slot.item in State.CHOPPED or slot.item in State.BOILING or slot.item in State.FRYING or (slot.item in State.DISHES or slot.item in State.FULL_POTS or slot.item in State.HOT):
-					_play(&"sizzle", 0.41)
+					_play(&"boil" if slot.kind == State.Kind.RANGE else &"sizzle", 0.41)
 					if beat:
 						_burst(at, CLOUD, 2 if (slot.item in State.DISHES or slot.item in State.FULL_POTS or slot.item in State.HOT) else 1, 0.102, 1.05)
 						_burst(at + Vector3(0, -0.12, 0.32), FIRE, 2, 0.088, 1.0, 10)

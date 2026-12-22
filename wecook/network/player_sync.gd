@@ -28,6 +28,10 @@ func setup(world: Kitchen, id: int, peer: int, is_host: bool) -> String:
 	sync.add_vec2("pos", 16.0, 0.002).add_angle("yaw").add_vec2("speed", 12.0, 0.01).add_varint("round_id")
 	sync.add_varint("dash_ms").add_varint("cooldown_ms").add_vec2("dash_axis", 1.1, 0.01).add_varint("impacts")
 	sync.configure_player_input(_read_axis, _simulate, &"pos", &"yaw", &"round_id")
+	world.respawned.connect(func(number):
+		if number == actor:
+			reset(round_id)
+	)
 	reset(0)
 	return sync.commit()
 
@@ -50,7 +54,7 @@ func _read_axis() -> Vector2:
 
 
 func _running() -> bool:
-	return not kitchen.shift_paused and kitchen.state.phase == Kitchen.State.Phase.RUNNING
+	return not kitchen.fallen(actor) and not kitchen.shift_paused and kitchen.state.phase == Kitchen.State.Phase.RUNNING
 
 
 func _restore_motion(cook: Kitchen.Cook) -> void:

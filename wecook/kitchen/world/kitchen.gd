@@ -14,7 +14,7 @@ const REACH := 0.84
 @export var level_rules: State.Rules = ROAST_RULES
 
 # Per-actor monotonic counters survive dropped snapshots. Never emit from movement replay.
-enum Cue { DASH, THROW, CATCH, PICK, COUNT }
+enum Cue { DASH, THROW, CATCH, PICK, LAUGH, FALL, RESPAWN, MERGE, COUNT }
 var cues := PackedInt32Array()
 var effects := preload("res://kitchen/world/service_effects.gd").new()
 var flight := preload("res://kitchen/world/food_flight.gd").new()
@@ -44,7 +44,54 @@ const Motion := preload("res://kitchen/world/room_motion.gd")
 @onready var _overview_fov := camera.fov
 
 
+signal respawned(actor: int)
+var recovery := {1: 0.0, 2: 0.0}
+var spawn_decks := {}
+
+
+func fallen(actor: int) -> bool:
+	return recovery[actor] > 0
+
+
+func can_laugh(actor: int) -> bool:
+	return actor in actor_ids and not fallen(actor) and not shift_paused and state.phase == State.Phase.RUNNING and state.held_item(actor) == State.Item.EMPTY and cooks[actor].dash_left <= 0 and not (workers & actor)
+
+
+func laugh(actor: int) -> bool:
+	if not can_laugh(actor):
+		return false
+	mark(actor, Cue.LAUGH)
+	return true
+
+
+func set_recovery(actor: int, left: float) -> void:
+	var was := fallen(actor)
+	recovery[actor] = left
+	var cook := cooks[actor]
+	if was != fallen(actor):
+		cook.collision_layer = 0 if left > 0 else 2
+		cook.collision_mask = 0 if left > 0 else 3
+		if left > 0:
+			cook.velocity = Vector3.ZERO
+			cook.dash_left = 0
+			focused[actor] = &""
+			flight.aiming[actor] = false
+			controls.buffer.clear()
+		else:
+			cook.reset_to(spawns[actor])
+			var deck = spawn_decks.get(actor)
+			if deck:
+				cook.position += deck.position - deck.home
+			respawned.emit(actor)
+	cook.show_recovery(left, state.rules.respawn_seconds)
+
+
 func _ready() -> void:
+	if has_node("World/Lighting"):
+		var rig := $World/Lighting
+		var env: Environment = $World/Environment.environment.duplicate()
+		$World/Environment.environment = env
+		preload("res://ui/lighting.gd").apply(env, rig.get_child(0), rig.get_child(1), false, scene_file_path.contains("level_07") or scene_file_path.contains("level_08"))
 	get_viewport().size_changed.connect(_fit_view)
 	_fit_view()
 	add_child(effects)
@@ -151,7 +198,8 @@ func _process(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	if motion and flight.replica and state.phase == State.Phase.RUNNING and not shift_paused:
-		motion.seek(minf(motion.clock+delta,state.elapsed+0.15))
+		motion.advance(flight.food, minf(motion.clock+delta,state.elapsed+0.15), flight._clear, true)
+		flight.render()
 	if not networked and state.phase == State.Phase.RUNNING and not shift_paused:
 		_step(delta)
 		refresh_world()
@@ -160,6 +208,7 @@ func _physics_process(delta: float) -> void:
 func start_shift(local_co_op: bool = false, practice_mode: bool = false) -> void:
 	co_op = local_co_op
 	actor_ids.assign([1, 2] if co_op else [1])
+	state.rules = level_rules.resolved(actor_ids.size())
 	state.start(actor_ids, practice_mode)
 	if motion:
 		motion.reset(co_op)
@@ -187,6 +236,10 @@ func _reset_cooks() -> void:
 	focused.clear()
 	_hold_targets.clear()
 	for actor_id in cooks:
+		recovery[actor_id] = 0.0
+		cooks[actor_id].show_recovery(0, 1)
+		if motion:
+			spawn_decks[actor_id] = motion.support(spawns[actor_id].position)
 		var active := actor_id in actor_ids
 		var cook := cooks[actor_id]
 		cook.visible = active
@@ -228,7 +281,7 @@ func _step(delta: float) -> void:
 
 
 func try_dash(actor: int, direction: Vector2) -> bool:
-	if actor not in actor_ids or shift_paused or state.phase != State.Phase.RUNNING:
+	if actor not in actor_ids or fallen(actor) or shift_paused or state.phase != State.Phase.RUNNING:
 		return false
 	var cook := cooks[actor]
 	if cook.cooldown > 0.0001:
@@ -239,16 +292,24 @@ func try_dash(actor: int, direction: Vector2) -> bool:
 
 
 func drive_actor(actor_id: int, axis: Vector2, delta: float) -> void:
+	if fallen(actor_id):
+		return
 	var right := camera.global_basis.x.slide(Vector3.UP).normalized()
 	var back := camera.global_basis.z.slide(Vector3.UP).normalized()
 	var cook := cooks[actor_id]
 	var before := cook.position
-	cook.drive(right * axis.x + back * axis.y, delta)
+	cook.drive(right * axis.x + back * axis.y, delta, motion != null)
 	if motion:
 		var drift := motion.flow(before)
 		if not drift.is_zero_approx():
 			cook.move_and_collide(drift*delta)
-		motion.carry(cook,before,delta)
+		var walked_to := cook.position
+		var lost := motion.carry(cook, before, delta, state.rules.allow_falls and not flight.replica)
+		cook.compensate_platform(cook.position - walked_to)
+		if lost:
+			state.lose_food(actor_id)
+			set_recovery(actor_id, state.rules.respawn_seconds)
+			mark(actor_id, Cue.FALL)
 
 
 # Network presses are resolved once by the host. Held work still uses the same
@@ -257,7 +318,12 @@ func advance_work(delta: float, holds: Dictionary[int, StringName]) -> void:
 	for actor_id in actor_ids:
 		var cook := cooks[actor_id]
 		var locked: StringName = holds.get(actor_id, &"")
-		if _can_reach(cook, locked):
+		if fallen(actor_id):
+			holds.erase(actor_id)
+			set_recovery(actor_id, 0.0 if recovery[actor_id] <= delta + 0.000001 else recovery[actor_id] - delta)
+			if not fallen(actor_id):
+				mark(actor_id, Cue.RESPAWN)
+		elif _can_reach(cook, locked):
 			focused[actor_id] = locked
 		else:
 			holds.erase(actor_id)
@@ -279,7 +345,7 @@ func advance_work(delta: float, holds: Dictionary[int, StringName]) -> void:
 func try_interact(actor_id: int, station_id: StringName) -> bool:
 	if state.phase != State.Phase.RUNNING or shift_paused or actor_id not in actor_ids:
 		return false
-	if not _can_reach(cooks[actor_id], station_id):
+	if fallen(actor_id) or not _can_reach(cooks[actor_id], station_id) or in_seam(cooks[actor_id], station_id):
 		return false
 	var cook := cooks[actor_id]
 	if cook.dash_left > 0:
@@ -288,6 +354,8 @@ func try_interact(actor_id: int, station_id: StringName) -> bool:
 	cook.reach()
 	if not state.can_use(actor_id, station_id):
 		state._announce(actor_id, state.action_hint(actor_id, station_id))
+	if state.merge_plates(state.held_item(actor_id), state.slots[station_id].item) != State.Item.EMPTY:
+		mark(actor_id, Cue.MERGE)
 	state.interact(actor_id, station_id)
 	# The network host commits the station revision and logs the action first.
 	if not networked and state.phase == State.Phase.FINISHED:
@@ -307,15 +375,30 @@ func preview_guest_target() -> void:
 		focused[2] = target_for(cooks[2])
 
 
+# Compare neighboring faces along their shared row, independent of item priority.
+func in_seam(cook: Cook, id: StringName) -> bool:
+	var a := stations[id]
+	for b in stations.values():
+		if a == b:
+			continue
+		var row: Vector3 = b.position - a.position
+		var span := row.length()
+		if span < 0.1 or span > 1.85 or minf(absf(row.x), absf(row.z)) > 0.04:
+			continue
+		if absf((cook.position - a.position).dot(row) / span - span * 0.5) <= span * 0.1 and b.horizontal_offset(cook.position).length() <= REACH:
+			return true
+	return false
+
+
 func target_for(cook: Cook) -> StringName:
-	if cook.dash_left > 0 or flight.nearby(cook.cook_number):
+	if fallen(cook.cook_number) or cook.dash_left > 0 or flight.nearby(cook.cook_number):
 		return &""
 	var best_rank := INF
 	var best: StringName = &""
 	for id in stations:
 		var offset := stations[id].horizontal_offset(cook.global_position)
 		var distance := offset.length()
-		if distance > REACH:
+		if distance > REACH or in_seam(cook, id):
 			continue
 		var rank := distance - offset.normalized().dot(cook.facing) * 0.34
 		if state.can_use(cook.cook_number, id):

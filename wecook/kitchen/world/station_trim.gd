@@ -25,6 +25,13 @@ func dress(kind: State.Kind) -> void:
 			burner.material_override.emission_enabled = true
 			burner.material_override.emission = Color("ff592e")
 			burner.visible = false
+			if not OS.has_feature("android") or Engine.max_fps != 30:
+				var firelight := OmniLight3D.new()
+				firelight.light_color = Color("#ff872f")
+				firelight.light_energy = 0.42
+				firelight.omni_range = 1.55
+				firelight.position.y = 0.24
+				burner.add_child(firelight)
 			if kind == State.Kind.RANGE:
 				# The resting trivet remains visible under the pot when the flame is off.
 				var trivet := TorusMesh.new()

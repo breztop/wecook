@@ -17,5 +17,6 @@ void vertex() {
 
 void fragment() {
 	ALBEDO = COLOR.rgb;
-	ROUGHNESS = 0.82;
+	ROUGHNESS = mix(0.78, 0.56, COLOR.g);
+	SPECULAR = 0.32;
 }

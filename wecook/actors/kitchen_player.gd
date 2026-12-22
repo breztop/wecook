@@ -41,12 +41,61 @@ var _tail: Node3D
 @onready var hand_view: ItemView = $Avatar/HandAnchor
 
 
+var bubble := Label3D.new()
+var expression := Sprite3D.new()
+var shadow := preload("res://kitchen/world/contact_shadow.gd").new(1.05, 0.82)
+var laughing := 0.0
+var down := false
+
+
+func show_recovery(left: float, duration: float) -> void:
+	if left <= 0 and not down:
+		return
+	down = left > 0
+	shadow.visible = not down
+	expression.hide()
+	laughing = 0
+	bubble.visible = down
+	bubble.scale = Vector3.ONE
+	bubble.modulate.a = 1
+	bubble.text = "%ds" % ceili(left)
+	avatar.position.y = -minf(3, pow(duration - left, 2) * 14) if down else 0.0
+	avatar.visible = not down or duration - left < 0.42
+	$Number.visible = not down
+	_meter.hide()
+
+
 func _ready() -> void:
 	# Preserve tangential movement when walking against a counter.
 	wall_min_slide_angle = 0.0
-	add_child(preload("res://kitchen/world/contact_shadow.gd").new(1.05, 0.82))
+	add_child(shadow)
 	var number: Label3D = $Number
 	number.font = preload("res://assets/ui/fonts/LilitaOne-Regular.ttf")
+	add_child(expression)
+	var face := Image.new()
+	face.load_svg_from_string("""<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 100 100">
+	<path fill="#ffcf39" stroke="#56203b" stroke-width="4" d="M39 84 A41 41 0 1 1 61 84 L50 96Z"/>
+	<path fill="none" stroke="#56203b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M24 27 L39 35 24 38 M76 27 L61 35 76 38"/>
+	<path fill="#582039" d="M20 47 Q50 52 80 47 C76 85 24 85 20 47"/>
+	<path fill="#ff7980" d="M33 67 Q50 52 67 67 Q50 80 33 67"/>
+	<path fill="white" d="M24 48 Q50 52 76 48 L72 54 Q50 58 28 54Z"/>
+	</svg>""")
+	expression.texture = ImageTexture.create_from_image(face)
+	expression.pixel_size = 0.007
+	expression.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	expression.no_depth_test = true
+	expression.position.y = 2.42
+	expression.hide()
+	add_child(bubble)
+	bubble.font = number.font
+	bubble.font_size = 80
+	bubble.outline_size = 18
+	bubble.modulate = Color("#ffda55")
+	bubble.outline_modulate = Color("#552038")
+	bubble.position.y = 2.3
+	bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	bubble.no_depth_test = true
+	bubble.hide()
 	add_child(_meter)
 	_meter.position = Vector3(0, 1.99, 0)
 	_meter.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -68,6 +117,9 @@ func _ready() -> void:
 
 
 func gesture(action: StringName) -> void:
+	if action == &"laugh" and not down:
+		laughing = 1.2
+		expression.show()
 	_action = action
 	_beat = 1.0
 
@@ -77,13 +129,24 @@ func cancel_reach() -> void:
 
 
 func reach() -> void:
+	laughing = 0
 	_reach = 1.0
 
 
 # Animate the displayed motion once, independent of prediction and replay.
 func _process(delta: float) -> void:
+	if down:
+		return
 	if not visible or delta <= 0:
 		return
+	if work_time >= 0 or dash_left > 0 or hand_view.get_child_count() > 0:
+		laughing = 0
+	laughing = maxf(0, laughing - delta)
+	expression.visible = laughing > 0
+	var chuckle := absf(sin(laughing * 14)) if laughing > 0 else 0.0
+	if laughing > 0:
+		expression.scale = Vector3.ONE * (1 + 0.12 * chuckle) * minf(1, (1.2 - laughing) * 10)
+		expression.modulate.a = minf(1, laughing * 5)
 	var travel := position.slide(Vector3.UP).distance_to(_last_position.slide(Vector3.UP))
 	_last_position = position
 	_stride = lerpf(_stride, clampf(travel / (delta * SPEED), 0, 1), 1.0 - exp(-14 * delta))
@@ -103,6 +166,9 @@ func _process(delta: float) -> void:
 	var lean := 0.44 if rush else (0.16 if work_time >= 0 else 0.0)
 	if _action == &"catch" or _action == &"hit":
 		lean -= 0.2 * pulse
+	if laughing > 0:
+		lean = -0.23 - chuckle * 0.19
+		bob += chuckle * 0.065
 	model.rotation.x = lerpf(model.rotation.x, lean, minf(1, delta * 20))
 	model.position.y = bob + 0.21 * absf(model.rotation.x)
 	_head.rotation.y = 0.11 * sin(_phase * 0.59) * (1.0 - _stride)
@@ -137,6 +203,9 @@ func _process(delta: float) -> void:
 			spread = pulse * 0.42
 		elif rush:
 			swing += 0.57 * (1.0 - _carry)
+		if laughing > 0:
+			swing = -1.1 - chuckle * 0.4
+			spread = 0.65
 		_arms[side].rotation.z = spread * (1 if side else -1)
 		_arms[side].rotation.x = swing
 
@@ -153,7 +222,12 @@ func face(direction: Vector3) -> void:
 		avatar.rotation.y = atan2(facing.x, facing.z)
 
 
-func drive(world_direction: Vector3, delta: float) -> void:
+# Platform translation should not generate walking animation.
+func compensate_platform(displacement: Vector3) -> void:
+	_last_position += displacement
+
+
+func drive(world_direction: Vector3, delta: float, supported := false) -> void:
 	var move := world_direction.limit_length()
 	cooldown = maxf(0.0, cooldown - delta)
 	var rushing := dash_left > 0.0
@@ -169,7 +243,7 @@ func drive(world_direction: Vector3, delta: float) -> void:
 			rate *= 1.65
 		velocity.x = move_toward(velocity.x, move.x * SPEED, rate * delta)
 		velocity.z = move_toward(velocity.z, move.z * SPEED, rate * delta)
-	velocity.y = 0.0 if is_on_floor() else velocity.y - GRAVITY * delta
+	velocity.y = 0.0 if supported or is_on_floor() else velocity.y - GRAVITY * delta
 	if not move.is_zero_approx():
 		facing = move.normalized()
 		avatar.rotation.y = lerp_angle(avatar.rotation.y, atan2(facing.x, facing.z), minf(1.0, 35.0 * delta))
@@ -186,6 +260,9 @@ func drive(world_direction: Vector3, delta: float) -> void:
 
 
 func reset_to(marker: Marker3D) -> void:
+	laughing = 0
+	bubble.hide()
+	expression.hide()
 	global_transform = marker.global_transform
 	dash_left = 0
 	cooldown = 0

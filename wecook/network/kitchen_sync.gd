@@ -5,7 +5,7 @@ const State := Kitchen.State
 const Pass := preload("res://kitchen/rules/food_pass.gd")
 const PARCEL_FIELDS := 9
 const SLOT_FIELDS := 5
-const PLAYER_FIELDS := 3
+const PLAYER_FIELDS := 4
 const COUNTERS := [
 	"score", "served", "last_dish", "missed", "unserved", "streak", "best_streak", "dirty_plates",
 	"plates_washed", "food_burned", "food_discarded", "late_deductions",
@@ -94,6 +94,7 @@ func snapshot(epoch: int, sequence: int) -> PackedByteArray:
 		values.append(s.held_item(actor))
 		values.append(stations.find(kitchen.focused.get(actor, &"")))
 		values.append(s.dirty_hands.get(actor, 0))
+		values.append(ceili(kitchen.recovery[actor] * 1000))
 	for ticket in s.orders:
 		values.append(s.rules.recipes.find(ticket.recipe))
 		values.append(roundi(ticket.expires_at * 1000))
@@ -168,6 +169,8 @@ func apply(data: PackedByteArray, epoch: int, previous: int) -> int:
 	for i in range(players, base, PLAYER_FIELDS):
 		if v[i] < 0 or v[i] >= State.ITEM_NAMES.size() or v[i + 1] >= stations.size() or v[i + 1] < -1:
 			return previous
+		if v[i+3] < 0 or v[i+3] > ceili(s.rules.respawn_seconds * 1000):
+			return previous
 		var count := v[i + 2]
 		if count < 0 or count > s.rules.plate_stock or (count > 0) != (v[i] == State.Item.DIRTY_PLATES):
 			return previous
@@ -180,7 +183,15 @@ func apply(data: PackedByteArray, epoch: int, previous: int) -> int:
 	s.phase = v[3] as State.Phase
 	s.elapsed = v[4] / 1000.0
 	if kitchen.motion:
-		kitchen.motion.seek(s.elapsed)
+		var clock := kitchen.motion.clock
+		var drift := s.elapsed - clock
+		var next := s.elapsed if kitchen.shift_paused or absf(drift) > 0.15 else clock + drift * 0.18
+		for parcel in food.parcels.values():
+			if parcel.age >= Pass.TIME:
+				var deck := kitchen.motion.support(parcel.target)
+				if deck:
+					parcel.target += deck.offset(next) - deck.offset(s.elapsed)
+		kitchen.motion.seek(next)
 	kitchen.workers = v[5] & 3
 	cursor = 6
 	for field in COUNTERS:
@@ -206,6 +217,7 @@ func apply(data: PackedByteArray, epoch: int, previous: int) -> int:
 		s._notice_deadlines[actor] = s.elapsed + 1
 		if v[cursor + 2] > 0:
 			s.dirty_hands[actor] = v[cursor + 2]
+		kitchen.set_recovery(actor, v[cursor+3] / 1000.0)
 		cursor += PLAYER_FIELDS
 	s.orders.clear()
 	for i in range(cursor, v.size(), 2):

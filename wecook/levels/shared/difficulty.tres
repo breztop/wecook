@@ -1,0 +1,12 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://kitchen/rules/difficulty.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+multipliers = Vector3(2, 2.5, 3)
+cap = 0.9
+expiry_penalty = 30
+reward_scale = 1.0
+combo_bonus = 15
+combo_limit = 4

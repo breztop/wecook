@@ -305,7 +305,7 @@ func _show_map(test_mode := false) -> void:
 	map.practice_requested.connect(_start_practice)
 	map.cancelled.connect(_confirm_leave if lan.active else _show_home)
 	map.gate_opened.connect(func(g):
-		audio.play(&"button")
+		audio.play(&"unlock")
 		if lan.active:
 			lan.open_gate(g)
 	)
@@ -348,7 +348,7 @@ func _open_lobby(message := "") -> void:
 func _prepare_network(index: int) -> void:
 	_set_page(null)
 	_load_level(index)
-	if _active_rules == null or not _active_rules.validation_error().is_empty():
+	if _active_rules == null or not _active_rules.validation_error().is_empty() or not _active_rules.resolved(2).validation_error().is_empty():
 		lan.fail("Level configuration error.")
 		return
 	_create_kitchen()
@@ -366,7 +366,7 @@ func _show_round() -> void:
 	kitchen.show()
 	kitchen.camera.make_current()
 	kitchen.set_view(1 if lan.hosting else 2)
-	audio.begin(_level_index % 2 == 1)
+	audio.begin(_level_index)
 	hud.show()
 	_refresh_hud()
 
@@ -429,7 +429,7 @@ func _begin(local_co_op: bool, practice: bool) -> void:
 	lan.match_log.begin(Crypto.new().generate_random_bytes(16).hex_encode(), "local", mode, _level_index, Session.VERSION)
 	kitchen.start_shift(local_co_op, practice)
 	kitchen.set_view(0)
-	audio.begin(_level_index % 2 == 1)
+	audio.begin(_level_index)
 	_refresh_hud()
 
 
@@ -455,11 +455,127 @@ func _create_kitchen() -> void:
 		touch.sensitivity = sensitivity
 		hud.mobile_layout(2 if lan.active and not lan.hosting else 1, lan.active)
 		hud.add_child(touch)
-		if lan.active:
-			touch.enable_zoom(kitchen)
+	_build_tools()
 	hud.top.get_node("Pause").pressed.connect(_confirm_leave if lan.active and not lan.hosting else _pause)
 	if lan.active and not lan.hosting:
 		hud.top.get_node("Pause").text = "Exit"
+
+
+var tools_panel: VBoxContainer
+var faces: VBoxContainer
+var face_button: Button
+var cooldown_until := {1: 0, 2: 0}
+
+
+func _tool(parent: Control, caption: String, callback: Callable) -> Button:
+	var button := Button.new()
+	button.text = caption
+	button.custom_minimum_size = Vector2(56, 48)
+	button.focus_mode = Control.FOCUS_NONE
+	button.add_theme_font_size_override("font_size", 19)
+	parent.add_child(button)
+	button.pressed.connect(callback)
+	button.button_down.connect(audio.play.bind(&"button"))
+	return button
+
+
+func _tray() -> VBoxContainer:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	var panel := PanelContainer.new()
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("#352539f5")
+	style.border_color = Color("#ffcf81")
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(16)
+	style.set_content_margin_all(12)
+	style.shadow_size = 5
+	panel.add_theme_stylebox_override("panel", style)
+	panel.position = Vector2(hud.top.get_node("Pause").position.x - 172, 126)
+	box.custom_minimum_size.x = 202
+	hud.top.add_child(panel)
+	panel.add_child(box)
+	box.visibility_changed.connect(func(): panel.self_modulate.a = float(box.visible))
+	box.hide()
+	return box
+
+
+func _build_tools() -> void:
+	tools_panel = _tray()
+	faces = _tray()
+	cooldown_until = {1: 0, 2: 0}
+	var x: float = hud.top.get_node("Pause").position.x
+	var settings := _tool(hud.top, tr("Settings"), func():
+		faces.hide()
+		tools_panel.visible = not tools_panel.visible
+	)
+	settings.position = Vector2(x - 40, 68)
+	settings.size.x = 96
+	face_button = _tool(hud.top, ":D", func():
+		tools_panel.hide()
+		faces.visible = not faces.visible
+	)
+	face_button.position = Vector2(x - 104, 68)
+	face_button.tooltip_text = tr("Emotes")
+	hud.top.get_node("Link").size.x = x - 110
+	if lan.active:
+		_tool(tools_panel, tr("View"), kitchen.change_zoom.bind(1))
+	var caption := Label.new()
+	caption.text = tr("Volume")
+	caption.add_theme_color_override("font_color", Color("#fff0cf"))
+	tools_panel.add_child(caption)
+	var volume := HSlider.new()
+	volume.max_value = 100
+	volume.value = audio.volume * 100
+	volume.custom_minimum_size.y = 40
+	volume.tooltip_text = tr("Volume")
+	volume.value_changed.connect(func(v): audio.adjust(v / 100.0))
+	tools_panel.add_child(volume)
+	var mute := _tool(tools_panel, tr("Mute"), func():
+		audio.muted = not audio.muted
+		audio.adjust(audio.volume)
+	)
+	mute.toggle_mode = true
+	mute.button_pressed = audio.muted
+	if not lan.active or lan.hosting:
+		_tool(tools_panel, tr("Pause"), _pause)
+	for actor in ([1 if lan.hosting else 2] if lan.active else [1, 2]):
+		var button := _tool(faces, ("P%d   " % actor) + tr("Laugh"), _laugh.bind(actor))
+		button.set_meta("actor", actor)
+
+
+func _eligible(actor: int) -> bool:
+	return kitchen.can_laugh(actor) and Time.get_ticks_msec() >= cooldown_until[actor]
+
+
+func _laugh(actor: int) -> void:
+	faces.hide()
+	if not _eligible(actor):
+		return
+	cooldown_until[actor] = Time.get_ticks_msec() + 1000
+	if lan.active:
+		lan._request(Session.Action.LAUGH, Vector2.ZERO, 0)
+	else:
+		kitchen.laugh(actor)
+
+
+func _return_to_map() -> void:
+	if lan.active:
+		if lan.hosting:
+			lan.back_to_map()
+	else:
+		_show_map(testing)
+
+
+func _confirm_map() -> void:
+	var prompt := ConfirmationDialog.new()
+	prompt.dialog_text = tr("Discard this round and return to the world map?")
+	prompt.ok_button_text = tr("World map")
+	prompt.confirmed.connect(_return_to_map)
+	prompt.canceled.connect(prompt.queue_free)
+	page.add_child(prompt)
+	prompt.popup_centered(Vector2i(510, 180))
 
 
 func _pause() -> void:
@@ -486,6 +602,9 @@ func _pause_screen(paused: bool) -> void:
 		menu.get_node("Dialog/Primary").hide()
 		menu.get_node("Dialog/Secondary").hide()
 		menu.get_node("Dialog/Details").text = "Waiting for the host to resume."
+	var map_button := menu.get_node("Dialog/Map")
+	map_button.visible = not lan.active or lan.hosting
+	map_button.pressed.connect(_confirm_map)
 	menu.get_node("Dialog/Leave").pressed.connect(_confirm_leave if lan.active else _show_home)
 
 
@@ -504,7 +623,7 @@ func _show_result() -> void:
 	if kitchen.state.practice:
 		var result: PracticeResult = PRACTICE_RESULT_SCENE.instantiate()
 		result.start_requested.connect(_start_solo)
-		result.home_requested.connect(_show_home)
+		result.home_requested.connect(_return_to_map)
 		_set_page(result)
 		return
 
@@ -521,11 +640,13 @@ func _show_result() -> void:
 		campaign.scores[_level_index] = maxi(campaign.scores[_level_index],state.score)
 		campaign.save()
 		result.get_node("Dialog/Secondary").text = "World map"
-		result.home_requested.connect(lan.back_to_map if lan.active else _show_map)
+		result.home_requested.connect(_return_to_map)
 	else:
 		if lan.active:
 			result.get_node("Dialog/Secondary").text = "Exit"
-		result.home_requested.connect(_confirm_leave if lan.active else _show_home)
+		else:
+			result.get_node("Dialog/Secondary").text = "World map"
+		result.home_requested.connect(_confirm_leave if lan.active else _return_to_map)
 	_set_page(result)
 	result.display(_presenter.shift_title(state), _presenter.shift_summary(state, records.score(kitchen.co_op, lan.active)))
 	if lan.active and not lan.hosting:
@@ -538,6 +659,9 @@ func _set_page(next: Control) -> void:
 	if page != null:
 		_remove(page)
 	page = next
+	if is_instance_valid(tools_panel):
+		tools_panel.hide()
+		faces.hide()
 	if is_instance_valid(touch):
 		touch.visible = page == null
 	if page != null:
@@ -549,6 +673,15 @@ func _set_page(next: Control) -> void:
 
 func _refresh_hud() -> void:
 	var actor := (1 if lan.hosting else 2) if lan.active else 0
+	face_button.disabled = true
+	for button in faces.get_children():
+		var number: int = button.get_meta("actor")
+		button.visible = number in kitchen.actor_ids
+		button.disabled = not _eligible(number)
+		if not button.disabled:
+			face_button.disabled = false
+	if face_button.disabled:
+		faces.hide()
 	var view := _presenter.hud_view(kitchen.state, kitchen.focused, kitchen.shift_paused, kitchen.co_op, actor)
 	for id in kitchen.actor_ids:
 		if kitchen.flight.nearby(id):

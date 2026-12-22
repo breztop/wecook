@@ -103,7 +103,7 @@ func launch(actor: int, axis: Vector2) -> bool:
 
 
 func _active(actor: int) -> bool:
-	return actor in world.actor_ids and not world.shift_paused and world.state.phase == State.Phase.RUNNING and world.cooks[actor].dash_left <= 0
+	return not world.fallen(actor) and actor in world.actor_ids and not world.shift_paused and world.state.phase == State.Phase.RUNNING and world.cooks[actor].dash_left <= 0
 
 
 func nearby(actor: int) -> int:
@@ -134,13 +134,16 @@ func advance(delta: float, holds: Dictionary) -> void:
 	for id: int in food.parcels.keys():
 		var parcel := food.parcels[id]
 		if parcel.age >= Pass.TIME:
+			parcel.grounded += delta
+			if parcel.grounded >= world.state.rules.floor_lifetime:
+				food.parcels.erase(id)
 			continue
 		if parcel.station != &"" and world.motion:
 			parcel.target = world.stations[parcel.station].item_view.global_position
 		var t := minf(1.0, (parcel.age + delta) / Pass.TIME)
 		var pos := parcel.point(t)
 		var other := 3 - parcel.owner
-		if other in world.actor_ids and not holds.has(other) and world.cooks[other].position.distance_to(pos.slide(Vector3.UP)) < 0.60:
+		if not world.fallen(other) and other in world.actor_ids and not holds.has(other) and world.cooks[other].position.distance_to(pos.slide(Vector3.UP)) < 0.60:
 			if food.collect(world.state, other, id):
 				world.cooks[other].reach()
 				caught.emit(other)
@@ -190,7 +193,7 @@ func render() -> void:
 			var parcel := _path(actor, world.cooks[actor].facing)
 			var other := 3 - actor
 			var catchable := false
-			if other in world.actor_ids and world.state.held_item(other) == State.Item.EMPTY and not (world.workers & other):
+			if not world.fallen(other) and other in world.actor_ids and world.state.held_item(other) == State.Item.EMPTY and not (world.workers & other):
 				var teammate: Vector3 = world.cooks[other].position.slide(Vector3.UP)
 				var near := Geometry3D.get_closest_point_to_segment(teammate, parcel.origin.slide(Vector3.UP), parcel.target.slide(Vector3.UP))
 				catchable = teammate.distance_to(near) < 0.60

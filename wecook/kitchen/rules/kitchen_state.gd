@@ -396,9 +396,32 @@ func _surface_item(slot: Slot) -> Item:
 	return slot.item
 
 
+func merge_plates(a: Item, b: Item) -> Item:
+	var left: int = PLATE_MASK.get(a, 0)
+	var right: int = PLATE_MASK.get(b, 0)
+	if not left or not right or left & right:
+		return Item.EMPTY
+	var combined := left | right
+	for recipe in rules.recipes:
+		if combined & recipe.components == combined:
+			var dish = PLATE_MASK.find_key(combined)
+			return dish if dish != null else Item.EMPTY
+	return Item.EMPTY
+
+
+func lose_food(actor: int) -> void:
+	var item := held_item(actor)
+	if item in [Item.EMPTY, Item.DIRTY_PLATES]:
+		return
+	hands[actor] = Item.PLATE if item in PLATE_MASK else (Item.POT if item in POTS else _empty_vessel(item))
+	pot_times[actor] = 0
+	if hands[actor] != item:
+		food_discarded += 1
+
+
 func _can_combine(slot: Slot, held: Item) -> bool:
 	var surface := _surface_item(slot)
-	return _combined(held,surface) != Item.EMPTY or _combined(surface,held) != Item.EMPTY
+	return merge_plates(held, surface) != Item.EMPTY or _combined(held,surface) != Item.EMPTY or _combined(surface,held) != Item.EMPTY
 
 
 func _can_fill(slot: Slot, held: Item) -> bool:
@@ -423,7 +446,13 @@ func _combine(actor:int,slot:Slot,held:Item) -> bool:
 		return true
 	var stack := slot.kind in [Kind.PLATES, Kind.DRAIN] and slot.item == Item.EMPTY and rack_count(slot) > 0
 	var surface := _surface_item(slot)
-	var result := _combined(held,surface)
+	var result := merge_plates(held, surface)
+	if result != Item.EMPTY:
+		hands[actor] = result
+		slot.item = Item.PLATE
+		slot.timer = 0
+		return true
+	result = _combined(held,surface)
 	if result != Item.EMPTY:
 		hands[actor] = result
 		slot.item = _empty_vessel(surface)
@@ -760,7 +789,7 @@ func _serve(actor_id: int, item: Item) -> void:
 			_practice_wash_target = plates_washed + 1
 		_announce(actor_id, "Practice order served")
 		return
-	var award := recipe.points + mini(streak - 1, 4) * 15
+	var award := rules.award(recipe.points, streak - 1)
 	score += award
 	_announce(actor_id, "Order served  +%d" % award)
 	if served == rules.order_schedule.size():

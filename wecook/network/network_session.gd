@@ -20,9 +20,9 @@ signal disconnected(message: String)
 const Kitchen := preload("res://kitchen/world/kitchen.gd")
 const Player := preload("res://network/player_sync.gd")
 const Replica := preload("res://network/kitchen_sync.gd")
-const VERSION := 13
+const VERSION := 14
 enum Message { HELLO = 101, LOAD, READY, START, UPDATE, BARRIER, USE, REJECT, ACTION, MAP, DRIVE, GATE }
-enum Action { DASH, THROW, PICK }
+enum Action { DASH, THROW, PICK, LAUGH }
 
 var match_log := preload("res://network/match_log.gd").new()
 var online := false
@@ -406,6 +406,11 @@ func _on_action(sender: int, data: PackedByteArray) -> StringName:
 	if axis.length() > 1.02:
 		return &"invalid"
 	match data.decode_s32(4):
+		Action.LAUGH:
+			if not world.laugh(actor):
+				return &"inactive"
+			_publish(false)
+			return &""
 		Action.DASH:
 			if not world.try_dash(actor, axis):
 				return &"cooldown"

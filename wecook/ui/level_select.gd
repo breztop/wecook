@@ -88,6 +88,9 @@ func select_level(i: int) -> void:
 	$Briefing/Name.text = "%02d   %s" % [i + 1, tr(Catalog.NAMES[i])]
 	var rules = Catalog.rules(i)
 	valid = rules != null and rules.validation_error().is_empty()
+	if valid and not testing:
+		rules = rules.resolved(2)
+		valid = rules.validation_error().is_empty()
 	if valid:
 		var s: Vector3i = rules.star_scores
 		details.text = "★ %d    ★★ %d    ★★★ %d" % [s.x, s.y, s.z]
@@ -107,7 +110,7 @@ func select_level(i: int) -> void:
 		record.text = (
 			tr("Clear %02d") % i
 			if progress.stars[i - 1] == 0
-			else tr("Need %d more stars") % (20 - progress.total())
+			else tr("Need %d more stars") % (Progress.COST[4] - progress.total())
 		)
 	$Briefing/CoOp.disabled = guest or not valid or not progress.available(i)
 	$Briefing/CoOp.text = (
