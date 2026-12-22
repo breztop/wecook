@@ -16,9 +16,20 @@ func _run() -> void:
 		await process_frame
 		if action == "Settings":
 			game.page._toggle()
-			game.page.box.get_node("Language").item_selected.emit(1)
+			game.page.advanced.get_node("TestFeatures").pressed.emit()
+			await process_frame
+			assert(game.page.tests.is_visible_in_tree())
+			assert(game.page.tests.size.x <= 520 and game.page.tests.size.y <= 552)
+			var unlock = game.page.tests.get_node("AllLevels")
+			unlock.button_pressed = true
+			game._apply_options(game.page)
+			assert(game.campaign.all_levels)
+			unlock.button_pressed = false
+			game._apply_options(game.page)
+			assert(game.campaign == game.regular_campaign)
+			game.page.general.get_node("Language").item_selected.emit(1)
 			assert(tr("Play") == "Play")
-			game.page.box.get_node("Language").item_selected.emit(0)
+			game.page.general.get_node("Language").item_selected.emit(0)
 			assert(tr("Use") == "交互")
 			var tuning = game.page.tuning
 			var full_screen = tuning.get_child(1).get_child(2)
@@ -39,6 +50,23 @@ func _run() -> void:
 			await process_frame
 			print("Settings size ", game.page.box.size)
 		game.page.back.emit()
+	var original = game.regular_campaign.data()
+	game._options(false)
+	game.page.all_levels = true
+	game._apply_options(game.page)
+	game._show_map()
+	var picker = game.page.get_node("LevelPicker")
+	assert(picker.item_count == 10)
+	for i in 10:
+		picker.item_selected.emit(i)
+		assert(game.page.selected == i and not game.page.get_node("Briefing/CoOp").disabled)
+	game.page.get_node("Briefing/CoOp").pressed.emit()
+	assert(game._level_index == 9 and game.kitchen.co_op)
+	game._show_home()
+	game._options(false)
+	game.page.all_levels = false
+	game._apply_options(game.page)
+	assert(game.campaign.data() == original and not game.campaign.available(9))
 	root.content_scale_aspect=Window.CONTENT_SCALE_ASPECT_KEEP
 	game._show_map()
 	var map = game.page

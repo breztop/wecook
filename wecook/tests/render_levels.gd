@@ -26,6 +26,7 @@ func _run() -> void:
 		return
 	game = preload("res://game/game.tscn").instantiate()
 	game.campaign_path = ""
+	game.audio.silent = true
 	root.add_child(game)
 	game.set_process_input(false)
 	if mode == "map":

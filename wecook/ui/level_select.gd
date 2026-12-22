@@ -35,8 +35,9 @@ func _ready() -> void:
 	$Briefing/CoOp.pressed.connect(_enter)
 	$Briefing/Solo.pressed.connect(_enter)
 	$Briefing/Practice.pressed.connect(_practice)
-	if testing:
+	if testing or (progress.all_levels and not guest):
 		var list := OptionButton.new()
+		list.name = "LevelPicker"
 		list.position = Vector2(510, 22)
 		list.size = Vector2(310, 56)
 		for title in Catalog.NAMES:
@@ -78,6 +79,8 @@ func park(i: int) -> void:
 
 func select_level(i: int) -> void:
 	selected = i
+	if i >= 0 and has_node("LevelPicker"):
+		$LevelPicker.select(i)
 	route.focus = i
 	_update_briefing()
 	if i < 0:

@@ -16,6 +16,10 @@ var sensitivity := 1
 var vibration := true
 var fullscreen := true
 var low_power := false
+var all_levels := false
+var general: VBoxContainer
+var advanced: VBoxContainer
+var tests: VBoxContainer
 
 
 func load_options(sound) -> void:
@@ -27,6 +31,7 @@ func load_options(sound) -> void:
 	vibration = cfg.get_value("game", "vibration", true)
 	fullscreen = cfg.get_value("game","fullscreen",true)
 	low_power = cfg.get_value("game", "low_power", false)
+	all_levels = cfg.get_value("game", "all_levels", false)
 	language = cfg.get_value("game", "language", "zh_CN")
 	server = cfg.get_value("game", "server", DEFAULT)
 	audio.muted = cfg.get_value("game", "muted", false)
@@ -55,8 +60,22 @@ func _label(title: String) -> Label:
 	return label
 
 
-func build(about: bool) -> void:
+func _page(panel: Panel, title: String) -> VBoxContainer:
 	box = VBoxContainer.new()
+	box.position = Vector2(40, 30)
+	box.size = Vector2(520, 552)
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 9)
+	panel.add_child(box)
+	if title:
+		var heading := _label(title)
+		heading.theme_type_variation = &"Display"
+		heading.add_theme_color_override("font_color", Color("087976"))
+		heading.add_theme_font_size_override("font_size", 36)
+	return box
+
+
+func build(about: bool) -> void:
 	theme = preload("res://assets/ui/moon_dock_theme.tres")
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var stage := preload("res://ui/menu_stage.gd").new()
@@ -66,24 +85,17 @@ func build(about: bool) -> void:
 	panel.position = Vector2(340, 54)
 	panel.size = Vector2(600, 612)
 	add_child(panel)
-	box.position = Vector2(40, 30)
-	box.size = Vector2(520, 552)
-	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_theme_constant_override("separation", 9)
-	panel.add_child(box)
+	general = _page(panel, "" if about else "Settings")
 	if about:
 		_label("wecook   " + str(ProjectSettings.get_setting("application/config/version"))).add_theme_font_size_override("font_size", 40)
 		_label("微风中的快乐").add_theme_font_override("font", preload("res://assets/ui/fonts/Author.otf"))
 		_button("brez.top", OS.shell_open.bind("https://brez.top/"))
 		_button("Bilibili", OS.shell_open.bind("https://space.bilibili.com/630698674"))
+		_button("Back", back.emit).theme_type_variation = &"Paper"
 	else:
 		field = LineEdit.new()
 		feedback = Label.new()
 		http = HTTPRequest.new()
-		var heading := _label("Settings")
-		heading.theme_type_variation = &"Display"
-		heading.add_theme_color_override("font_color", Color("087976"))
-		heading.add_theme_font_size_override("font_size", 36)
 		var languages := OptionButton.new()
 		languages.name = "Language"
 		languages.add_item("语言 · 简体中文")
@@ -140,7 +152,12 @@ func build(about: bool) -> void:
 			toggle.toggled.connect(func(value): set(key, value))
 			toggle.custom_minimum_size = Vector2(164, 48)
 			row.add_child(toggle)
-		_button("Advanced   ·   Server IP", _toggle).theme_type_variation = &"Paper"
+		_button("Advanced", _toggle).theme_type_variation = &"Paper"
+		_button("Save and return", _save).theme_type_variation = &"Berry"
+
+		advanced = _page(panel, "Advanced")
+		_button("Test features", func(): _show_page(tests)).name = "TestFeatures"
+		_label("Server IP")
 		field.text = server
 		field.custom_minimum_size.y = 52
 		box.add_child(field)
@@ -148,11 +165,27 @@ func build(about: bool) -> void:
 		_button("Restore default", func(): field.text = DEFAULT)
 		box.add_child(feedback)
 		feedback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_toggle()
+		_button("Back", _toggle).theme_type_variation = &"Paper"
+		_button("Save and return", _save).theme_type_variation = &"Berry"
+
+		tests = _page(panel, "Test features")
+		var unlock := CheckButton.new()
+		unlock.name = "AllLevels"
+		unlock.text = "Play all levels"
+		unlock.custom_minimum_size.y = 56
+		unlock.add_theme_color_override("font_color", Color("392438"))
+		unlock.button_pressed = all_levels
+		unlock.toggled.connect(func(value): all_levels = value)
+		box.add_child(unlock)
+		_label("Choose any kitchen on the world map.")
+		_label("In multiplayer, the host chooses.")
+		_label("Test runs do not affect campaign progress.")
+		_button("Back", func(): _show_page(advanced)).theme_type_variation = &"Paper"
+		_button("Save and return", _save).theme_type_variation = &"Berry"
+		_show_page(general)
 		add_child(http)
 		http.timeout = 6
 		http.request_completed.connect(_tested)
-	_button("Back" if about else "Save and return", back.emit if about else _save).theme_type_variation = &"Paper" if about else &"Berry"
 
 
 func _language_changed(index: int) -> void:
@@ -160,11 +193,14 @@ func _language_changed(index: int) -> void:
 	TranslationServer.set_locale(language)
 
 
+func _show_page(target: VBoxContainer) -> void:
+	for page in [general, advanced, tests]:
+		page.visible = page == target
+	box = target
+
+
 func _toggle() -> void:
-	var show_fields := not field.visible
-	tuning.visible = not show_fields
-	for i in range(field.get_index(), feedback.get_index() + 1):
-		box.get_child(i).visible = show_fields
+	_show_page(advanced if box == general else general)
 
 
 func _mute(value: bool) -> void:
@@ -179,8 +215,7 @@ func _address() -> String:
 			parts[1].is_valid_int() and int(parts[1]) >= 1 and int(parts[1]) <= 65535)):
 		return "https://" + host
 	feedback.text = "Enter an IPv4 address and optional port."
-	if not field.visible:
-		_toggle()
+	_show_page(advanced)
 	return ""
 
 
@@ -202,7 +237,7 @@ func _save() -> void:
 	if base.is_empty():
 		return
 	var cfg := ConfigFile.new()
-	for key in ["zoom", "sensitivity", "vibration", "low_power", "fullscreen"]:
+	for key in ["zoom", "sensitivity", "vibration", "low_power", "fullscreen", "all_levels"]:
 		cfg.set_value("game", key, get(key))
 	cfg.set_value("game", "language", language)
 	cfg.set_value("game", "server", base)
@@ -211,4 +246,5 @@ func _save() -> void:
 	if cfg.save(FILE) == OK:
 		back.emit()
 	else:
+		_show_page(advanced)
 		feedback.text = "Could not save settings"

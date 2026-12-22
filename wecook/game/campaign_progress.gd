@@ -3,6 +3,7 @@ extends RefCounted
 const COST := [3, 7, 11, 16]
 var stars := PackedInt32Array()
 var scores := PackedInt32Array()
+var all_levels := false
 var gates := 0
 var last := 0
 var path := ""
@@ -69,7 +70,7 @@ func can_open(g: int) -> bool:
 
 
 func available(i: int) -> bool:
-	if i == 0 or stars[i] > 0:
+	if all_levels or i == 0 or stars[i] > 0:
 		return true
 	if i % 2 == 0:
 		return bool(gates & (1 << (i / 2 - 1)))

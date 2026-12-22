@@ -47,7 +47,8 @@ const MapPage := preload("res://ui/level_select.gd")
 const Saves := preload("res://game/save_policy.gd")
 var session_records: Dictionary[int,Record] = {}
 const Progress := preload("res://game/campaign_progress.gd")
-var campaign := Progress.new()
+var regular_campaign := Progress.new()
+var campaign := regular_campaign
 var campaign_path := "user://release/campaign.cfg"
 var testing := false
 var _level_index := 0
@@ -77,12 +78,18 @@ func _ready() -> void:
 	lan.motion.connect(_motion)
 	lan.gate_opened.connect(func(g): page.open_gate(g))
 	if not Saves.testing() and campaign_path != "":
-		campaign.restore(campaign_path)
+		regular_campaign.restore(campaign_path)
 	_show_home()
 
 
 func _apply_options(prefs: Preferences) -> void:
 	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND if prefs.fullscreen else Window.CONTENT_SCALE_ASPECT_KEEP
+	if prefs.all_levels != campaign.all_levels:
+		campaign = regular_campaign
+		if prefs.all_levels:
+			campaign = Progress.new()
+			campaign.all_levels = true
+			campaign.gates = 15
 	server = prefs.server
 	zoom = prefs.zoom
 	sensitivity = prefs.sensitivity
@@ -504,7 +511,8 @@ func _show_result() -> void:
 	var state := kitchen.state
 	if lan.active:
 		lan.finish_round()
-	if records.save_result(state, kitchen.co_op, lan.active) != OK:
+	var progress = lan.campaign if lan.active else campaign
+	if not progress.all_levels and records.save_result(state, kitchen.co_op, lan.active) != OK:
 		push_warning("Could not save the local level record.")
 	var result: ShiftResult = SHIFT_RESULT_SCENE.instantiate()
 	result.restart_requested.connect(_restart)
