@@ -1,6 +1,7 @@
-"""Blender 5.3. Rebuild WeCook's pedal bin and two-tile wash station."""
+"""Blender 5.3. Rebuild WeCook's open bin and two-tile wash station."""
 from math import cos, sin, pi
 from pathlib import Path
+import sys
 import bpy
 from mathutils import Vector
 
@@ -16,7 +17,7 @@ color = tree.nodes.new("ShaderNodeVertexColor")
 color.layer_name = "Tint"
 tree.links.new(color.outputs["Color"], shader.inputs["Base Color"])
 INK, DARK, STEEL, SILVER, WHITE = "18263b", "354965", "7896ad", "c2dce3", "fff9df"
-TEAL, MINT, DEEP = "10ada4", "69e4ca", "086878"
+TEAL, MINT, DEEP = "56968d", "a5d4c0", "345c63"
 RED, GOLD, YELLOW = "e44737", "ff9831", "ffdd66"
 rubber = bpy.data.materials.new("Rubber")
 rubber.use_nodes = True
@@ -125,56 +126,25 @@ def save(name):
     bpy.ops.object.delete(use_global=False)
 
 
-def pedal_bin():
-    # Rubber kick guard, enamel tub with rolled lip and a recessed liner.
-    box(INK, (0,0,.105), (.96,.91,.16), .15, .04)
-    box(DEEP, (0,0,.205), (1,.95,.12), .16)
-    shell(TEAL, (0,0), [(.18,.94,.89,.13),(.24,.97,.93,.14),(.70,1.055,1,.16),
-                       (.77,1.06,1.01,.16),(.79,1, .96,.14),(.77,.90,.86,.13),(.29,.84,.8,.11)])
-    shell(INK, (0,0), [(.73,1.09,1.04,.17),(.81,1.10,1.05,.17),(.84,1.06,1.01,.16),
-                      (.84,.90,.85,.13),(.81,.87,.82,.12),(.32,.8,.76,.11)])
-    shell(MINT, (0,0), [(.682,1.06,1.008,.16),(.722,1.072,1.02,.16),
-                        (.722,1.02,.97,.14),(.682,1.02,.97,.14)], True)
-    for s in [-1,1]:
-        tube(INK, (s*.386,.286,.129), (s*.509,.286,.129), .129, 20)
-        tube(STEEL, (s*.51,.286,.129), (s*.522,.286,.129), .078)
-        box(DEEP, (s*.526,0,.592), (.065,.47,.107), .03)
-        box(SILVER, (s*.56,0,.61), (.04,.39,.05))
-        box(DARK, (s*.32,.472,.8), (.17,.15,.18), .04)
-        for x in [.299,.377]:
-            tube(DEEP, (s*x,-.471,.27), (s*x,-.505,.644), .022)
-    # Front badge with a stylised fish skeleton.
-    tube(DEEP, (0,-.47,.461), (0,-.506,.461), .202, 28)
-    tube(WHITE, (0,-.505,.461), (0,-.521,.461), .176, 28)
-    ball(INK, (-.079,-.524,.46), (.065,.012,.067))
-    ball(WHITE, (-.096,-.539,.476), (.015,.005,.015))
-    tube(INK, (-.07,-.528,.46), (.114,-.528,.46), .014)
-    for side in [-1,1]:
-        for x in [-.014,.032,.082]:
-            tube(INK, (x,-.527,.46), (x+.039,-.527,.46+side*.055), .013, 8)
-    tube(DARK, (-.435,.46,.856), (.435,.46,.856), .062)
+def waste_bin():
+    # Broad square collar over a recessed, olive-green container.
+    box(INK, (0,0,.065), (1.015,1.015,.11), .046)
+    shell("455e2e", (0,0), [(.09,.984,.984,.042),(.145,1.046,1.046,.046),
+                            (.721,1.066,1.066,.046),(.735,.88,.88,.03),
+                            (.144,.86,.86,.03)])
+    shell("49371f", (0,0), [(.67,1.067,1.067,.045),(.692,1.114,1.114,.054),
+                            (.752,1.114,1.114,.054),(.752,.89,.89,.03),
+                            (.67,.89,.89,.03)], closed=True)
+    shell("c5b598", (0,0), [(.73,1.095,1.095,.046),(.748,1.148,1.148,.058),
+                            (.826,1.148,1.148,.058),(.853,1.101,1.101,.042),
+                            (.853,.745,.745,.038),(.828,.677,.677,.024),
+                            (.736,.677,.677,.024)], closed=True)
+    shell("827055", (0,0), [(.74,.698,.698,.026),(.827,.677,.677,.024),
+                             (.785,.646,.646,.023),(.736,.646,.646,.023)], closed=True)
+    shell("473e2c", (0,0), [(.15,.808,.808,.026),(.78,.65,.65,.023),
+                             (.739,.625,.625,.024),(.151,.614,.614,.025)], closed=True)
+    box("322d22", (0,0,.15), (.818,.818,.04), .028)
     bake("Body")
-    box(INK, (0,-.46,.102), (.448,.245,.084), .045)
-    box(GOLD, (0,-.477,.153), (.382,.184,.037), .04)
-    for x in [-.11,0,.11]:
-        box(YELLOW, (x,-.49,.176), (.036,.104,.014))
-    bake("Pedal", (0,-.368,.10))
-    box(RED, (0,-.014,.885), (1.134,1.083,.09), .166,.034)
-    box(GOLD, (0,-.018,.943), (1.107,1.046,.091), .155,.043)
-    for s in [-1,1]:
-        tube(GOLD, (s*.19,.46,.856), (s*.33,.46,.856), .075)
-        box(YELLOW, (s*.442,-.015,.99), (.04,.60,.023))
-    box(RED, (0,-.501,.968), (.413,.124,.064), .045)
-    box(YELLOW, (0,-.512,1.006), (.326,.09,.032), .035)
-    # High-contrast raised waste pictogram, legible from the game camera.
-    tube(INK, (0,0,.987), (0,0,1.004), .385, 40)
-    tube(DEEP, (0,0,1.003), (0,0,1.009), .351, 40)
-    box(WHITE, (0,-.055,1.022), (.345,.34,.026), .052)
-    for x in [-.097,0,.097]:
-        box(DEEP, (x,-.052,1.038), (.04,.224,.011))
-    box(WHITE, (0,.17,1.023), (.45,.066,.027))
-    box(WHITE, (0,.222,1.022), (.154,.07,.024))
-    bake("Lid", (0,.46,.856))
     save("WC_PEDAL_BIN")
 
 
@@ -191,12 +161,12 @@ def wash_station():
             box(TEAL, (-.557 if x == 0 else 1.737,y,.424), (.024,.057,.36))
     box(DARK, (.59,0,.724), (2.339,1.139,.082), .077)
     box(SILVER, (.59,0,.783), (2.356,1.178,.097), .085,.031)
-    # Pressed stainless steel edge, dark bowl and turquoise water.
+    # Pressed stainless steel edge, dark bowl and pale blue water.
     shell(WHITE,(0,-.054),[(.828,1.104,.98,.17),(.853,1.103,.98,.17),
                             (.861,1.054,.934,.15),(.857,1.012,.892,.136),
                             (.83,.966,.846,.114)], True)
     box(DEEP, (0,-.054,.834), (1.008,.89,.011), .14)
-    box("28bcd6", (0,-.054,.842), (.968,.844,.019), .134)
+    box("95d6e6", (0,-.054,.842), (.94,.818,.019), .134)
     for x,y,r in [(-.364,.18,.094),(-.29,.26,.079),(-.18,.264,.056),(.344,-.306,.083),
                   (.25,-.353,.048),(.384,-.202,.058),(-.34,-.31,.052),(.365,.205,.055)]:
         ball("d5ffff",(x,y,.859),(r,r,r*.83))
@@ -240,5 +210,6 @@ def wash_station():
     save("WC_WASH_STATION")
 
 
-pedal_bin()
-wash_station()
+waste_bin()
+if "--bin-only" not in sys.argv:
+    wash_station()
