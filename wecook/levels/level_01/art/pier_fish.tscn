@@ -1,0 +1,172 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kitchen/components/stock/fish.tscn" id="fish"]
+[ext_resource type="ArrayMesh" path="res://levels/level_01/art/slab.tres" id="slab"]
+[ext_resource type="ArrayMesh" path="res://levels/level_01/art/cushion.tres" id="cushion"]
+
+[sub_resource type="StandardMaterial3D" id="b3edff"]
+albedo_color = Color(0.374, 0.496, 0.513, 1)
+roughness = 0.69
+
+[sub_resource type="StandardMaterial3D" id="167e99"]
+albedo_color = Color(0.0045598, 0.21204, 0.32504, 1)
+roughness = 0.69
+
+[sub_resource type="StandardMaterial3D" id="ffbc43"]
+albedo_color = Color(1, 0.5114, 0.052842, 1)
+roughness = 0.32
+metallic = 0.28
+
+[sub_resource type="StandardMaterial3D" id="fffef1"]
+albedo_color = Color(1, 0.99139, 0.88318, 1)
+roughness = 0.69
+
+[sub_resource type="StandardMaterial3D" id="fff4d4"]
+albedo_color = Color(1, 0.90755, 0.66612, 1)
+roughness = 0.69
+
+[sub_resource type="SphereMesh" id="ball"]
+radial_segments = 16
+rings = 8
+
+[sub_resource type="StandardMaterial3D" id="193e55"]
+albedo_color = Color(0.0060406, 0.044553, 0.089194, 1)
+roughness = 0.69
+
+
+[node name="HarborFish" instance=ExtResource("fish")]
+custom_crate_trim = true
+
+[node name="Ice" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.73, 0)
+scale = Vector3(1.07, 0.328571, 1.07)
+mesh = ExtResource("slab")
+material_override = SubResource("b3edff")
+
+[node name="Rim" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.734, -0.55)
+scale = Vector3(1.16, 0.182, 0.076)
+mesh = ExtResource("cushion")
+material_override = SubResource("167e99")
+
+[node name="Side" type="MeshInstance3D" parent="Visual"]
+position = Vector3(-0.55, 0.734, 0)
+scale = Vector3(0.076, 0.182, 1.09)
+mesh = ExtResource("cushion")
+material_override = SubResource("167e99")
+
+[node name="Cap" type="MeshInstance3D" parent="Visual"]
+position = Vector3(-0.532, 0.782, -0.532)
+scale = Vector3(0.11, 0.134, 0.11)
+mesh = ExtResource("cushion")
+material_override = SubResource("ffbc43")
+
+[node name="IceChip" type="MeshInstance3D" parent="Visual"]
+position = Vector3(-0.47, 0.768, -0.42)
+rotation = Vector3(0.4, 0.6, 0.2)
+scale = Vector3(0.11, 0.105, 0.135)
+mesh = ExtResource("cushion")
+material_override = SubResource("fffef1")
+
+[node name="Cap2" type="MeshInstance3D" parent="Visual"]
+position = Vector3(-0.532, 0.782, 0.532)
+scale = Vector3(0.11, 0.134, 0.11)
+mesh = ExtResource("cushion")
+material_override = SubResource("ffbc43")
+
+[node name="IceChip2" type="MeshInstance3D" parent="Visual"]
+position = Vector3(-0.47, 0.768, 0.42)
+rotation = Vector3(0.4, 0.6, 0.2)
+scale = Vector3(0.11, 0.105, 0.135)
+mesh = ExtResource("cushion")
+material_override = SubResource("fffef1")
+
+[node name="Rim2" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.734, 0.55)
+scale = Vector3(1.16, 0.182, 0.076)
+mesh = ExtResource("cushion")
+material_override = SubResource("167e99")
+
+[node name="Side2" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0.55, 0.734, 0)
+scale = Vector3(0.076, 0.182, 1.09)
+mesh = ExtResource("cushion")
+material_override = SubResource("167e99")
+
+[node name="Cap3" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0.532, 0.782, -0.532)
+scale = Vector3(0.11, 0.134, 0.11)
+mesh = ExtResource("cushion")
+material_override = SubResource("ffbc43")
+
+[node name="IceChip3" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0.47, 0.768, -0.42)
+rotation = Vector3(0.4, 0.6, 0.2)
+scale = Vector3(0.11, 0.105, 0.135)
+mesh = ExtResource("cushion")
+material_override = SubResource("fffef1")
+
+[node name="Cap4" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0.532, 0.782, 0.532)
+scale = Vector3(0.11, 0.134, 0.11)
+mesh = ExtResource("cushion")
+material_override = SubResource("ffbc43")
+
+[node name="IceChip4" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0.47, 0.768, 0.42)
+rotation = Vector3(0.4, 0.6, 0.2)
+scale = Vector3(0.11, 0.105, 0.135)
+mesh = ExtResource("cushion")
+material_override = SubResource("fffef1")
+
+[node name="Label" type="Node3D" parent="Visual"]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Badge" type="MeshInstance3D" parent="Visual/Label"]
+position = Vector3(0, 0.64, 0.592)
+scale = Vector3(0.82, 0.43, 0.055)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")
+
+[node name="Fish" type="MeshInstance3D" parent="Visual/Label"]
+position = Vector3(-0.0612, 0.64, 0.627)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.544, 0.3128, 0.1224)
+mesh = SubResource("ball")
+material_override = SubResource("167e99")
+
+[node name="Tail" type="MeshInstance3D" parent="Visual/Label"]
+position = Vector3(0.2516, 0.5822, 0.627)
+rotation = Vector3(0, 0, -0.55)
+scale = Vector3(0.238, 0.1088, 0.0816)
+mesh = SubResource("ball")
+material_override = SubResource("167e99")
+
+[node name="Tail2" type="MeshInstance3D" parent="Visual/Label"]
+position = Vector3(0.2516, 0.6978, 0.627)
+rotation = Vector3(0, 0, 0.55)
+scale = Vector3(0.238, 0.1088, 0.0816)
+mesh = SubResource("ball")
+material_override = SubResource("167e99")
+
+[node name="Eye" type="MeshInstance3D" parent="Visual/Label"]
+position = Vector3(-0.1972, 0.6638, 0.68616)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.06256, 0.06256, 0.02856)
+mesh = SubResource("ball")
+material_override = SubResource("193e55")
+
+[node name="Scale" type="MeshInstance3D" parent="Visual/Label"]
+position = Vector3(0, 0.64, 0.6848)
+rotation = Vector3(0, 0, -0.28)
+scale = Vector3(0.034, 0.17, 0.01768)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")
+
+[node name="Scale2" type="MeshInstance3D" parent="Visual/Label"]
+position = Vector3(0.0884, 0.64, 0.6848)
+rotation = Vector3(0, 0, -0.28)
+scale = Vector3(0.034, 0.17, 0.01768)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")

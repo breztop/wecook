@@ -1,0 +1,116 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kitchen/components/board.tscn" id="board"]
+[ext_resource type="ArrayMesh" path="res://levels/level_01/art/slab.tres" id="slab"]
+[ext_resource type="ArrayMesh" path="res://levels/level_01/art/cushion.tres" id="cushion"]
+
+[sub_resource type="StandardMaterial3D" id="193e55"]
+albedo_color = Color(0.0060406, 0.044553, 0.089194, 1)
+roughness = 0.69
+
+[sub_resource type="StandardMaterial3D" id="ef5543"]
+albedo_color = Color(0.86714, 0.089194, 0.052842, 1)
+roughness = 0.69
+
+[sub_resource type="StandardMaterial3D" id="fff4d4"]
+albedo_color = Color(1, 0.90755, 0.66612, 1)
+roughness = 0.69
+
+[sub_resource type="StandardMaterial3D" id="ffbc43"]
+albedo_color = Color(1, 0.5114, 0.052842, 1)
+roughness = 0.32
+metallic = 0.28
+
+[sub_resource type="StandardMaterial3D" id="733c32"]
+albedo_color = Color(0.17344, 0.041452, 0.027755, 1)
+roughness = 0.69
+
+
+[node name="HarborBoard" instance=ExtResource("board")]
+
+[node name="Counter" parent="Visual" index="0"]
+scale = Vector3(1.89, 2.02, 1.89)
+
+[node name="Oak" parent="Visual" index="1"]
+visible = false
+
+[node name="Honey" parent="Visual" index="2"]
+visible = false
+
+[node name="Inlay-1" parent="Visual" index="3"]
+visible = false
+
+[node name="Brass-1" parent="Visual" index="4"]
+visible = false
+
+[node name="Inlay1" parent="Visual" index="5"]
+visible = false
+
+[node name="Brass1" parent="Visual" index="6"]
+visible = false
+
+[node name="Plinth" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.109, 0)
+scale = Vector3(1.1, 1.28571, 1.1)
+mesh = ExtResource("slab")
+material_override = SubResource("193e55")
+
+[node name="Cabinet" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.43, 0)
+scale = Vector3(1.144, 0.54, 1.144)
+mesh = ExtResource("cushion")
+material_override = SubResource("ef5543")
+
+[node name="Drawer" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.466, -0.567)
+scale = Vector3(0.94, 0.346, 0.042)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")
+
+[node name="Pull" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.522, -0.595)
+scale = Vector3(0.38, 0.068, 0.048)
+mesh = ExtResource("cushion")
+material_override = SubResource("ffbc43")
+
+[node name="Drawer2" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.466, 0.567)
+scale = Vector3(0.94, 0.346, 0.042)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")
+
+[node name="Pull2" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.522, 0.595)
+scale = Vector3(0.38, 0.068, 0.048)
+mesh = ExtResource("cushion")
+material_override = SubResource("ffbc43")
+
+[node name="Lip" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.762, 0)
+scale = Vector3(1.176, 0.485714, 1.176)
+mesh = ExtResource("slab")
+material_override = SubResource("733c32")
+
+[node name="Worktop" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.816, 0)
+scale = Vector3(1.17, 0.557143, 1.17)
+mesh = ExtResource("slab")
+material_override = SubResource("fff4d4")
+
+[node name="Grip" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.856, 0)
+scale = Vector3(1.04, 0.0142857, 0.795)
+mesh = ExtResource("slab")
+material_override = SubResource("ef5543")
+
+[node name="Rail" type="MeshInstance3D" parent="Visual"]
+position = Vector3(-0.522, 0.875, 0)
+scale = Vector3(0.052, 0.055, 0.769)
+mesh = ExtResource("cushion")
+material_override = SubResource("ef5543")
+
+[node name="Rail2" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0.522, 0.875, 0)
+scale = Vector3(0.052, 0.055, 0.769)
+mesh = ExtResource("cushion")
+material_override = SubResource("ef5543")

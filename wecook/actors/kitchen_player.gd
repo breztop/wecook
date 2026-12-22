@@ -59,6 +59,7 @@ func _ready() -> void:
 	number.text = "P%d" % cook_number
 	number.modulate = Color("#8ef1d8") if cook_number == 1 else Color("#a7c4ff")
 	model = CHEFS[cook_number - 1].instantiate()
+	model.scale = Vector3.ONE * 1.09
 	avatar.add_child(model)
 	_arms.assign([model.get_node("ArmL"), model.get_node("ArmR")])
 	_feet.assign([model.get_node("BootL"), model.get_node("BootR")])
@@ -110,15 +111,15 @@ func _process(delta: float) -> void:
 	_head.rotation.z = wave * 0.074
 	_head.rotation.x = REST_PITCH + 0.105 * _stride + 0.18 * _carry
 	_tail.rotation.y = sin(_phase * 0.55) * 0.28
-	hand_view.position.y = 0.481 + 0.09 * sin(_carry * PI) + bob + _carry * 0.047 + 0.056 * _reach
-	hand_view.position.z = 0.505 + _reach * 0.135
+	hand_view.position.y = 0.84 + 0.06 * sin(_carry * PI) + bob + _carry * 0.06 + 0.056 * _reach
+	hand_view.position.z = 0.59 + _reach * 0.135
 	hand_view.rotation.z = 0.046 * wave
 	for side in 2:
 		var step := wave if side == 0 else -wave
 		_feet[side].rotation.x = -step * 0.72
 		_feet[side].position.y = 0.225 + maxf(0, step) * 0.073 - bob
 		var swing := step * 0.53
-		swing = lerpf(swing, -1.22, maxf(_reach, _carry))
+		swing = lerpf(swing, -1.96, maxf(_reach, _carry))
 		var spread := 0.0
 		if work_time >= 0:
 			swing = -1.16 + sin(work_time * (15 if washing else 25) + side * PI) * (0.19 if washing else 0.47)

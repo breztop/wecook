@@ -1,0 +1,1452 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://levels/level_01/art/slab.tres" id="slab"]
+[ext_resource type="ArrayMesh" path="res://levels/level_01/art/cushion.tres" id="cushion"]
+[ext_resource type="PackedScene" path="res://assets/furniture/furnishings/FU_PLANT.glb" id="FU_PLANT"]
+
+[sub_resource type="BoxMesh" id="box"]
+
+[sub_resource type="StandardMaterial3D" id="167e99"]
+albedo_color = Color(0.0045598, 0.21204, 0.32504, 1)
+roughness = 0.69
+
+[sub_resource type="StandardMaterial3D" id="193e55"]
+albedo_color = Color(0.0060406, 0.044553, 0.089194, 1)
+roughness = 0.69
+
+[sub_resource type="StandardMaterial3D" id="f7b969"]
+albedo_color = Color(0.93228, 0.49362, 0.14198, 1)
+roughness = 0.69
+
+[sub_resource type="StandardMaterial3D" id="733c32"]
+albedo_color = Color(0.17344, 0.041452, 0.027755, 1)
+roughness = 0.69
+
+[sub_resource type="StandardMaterial3D" id="387784"]
+albedo_color = Color(0.035614, 0.18699, 0.2349, 1)
+roughness = 0.69
+
+[sub_resource type="StandardMaterial3D" id="35b8b4"]
+albedo_color = Color(0.031551, 0.48777, 0.46474, 1)
+roughness = 0.69
+
+[sub_resource type="StandardMaterial3D" id="215569"]
+albedo_color = Color(0.011126, 0.089194, 0.14198, 1)
+roughness = 0.69
+
+[sub_resource type="CylinderMesh" id="disc"]
+height = 1.0
+radial_segments = 16
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="ef5543"]
+albedo_color = Color(0.86714, 0.089194, 0.052842, 1)
+roughness = 0.69
+
+[sub_resource type="StandardMaterial3D" id="ffbc43"]
+albedo_color = Color(1, 0.5114, 0.052842, 1)
+roughness = 0.32
+metallic = 0.28
+
+[sub_resource type="StandardMaterial3D" id="fff4d4"]
+albedo_color = Color(1, 0.90755, 0.66612, 1)
+roughness = 0.69
+
+[sub_resource type="StandardMaterial3D" id="ce7042"]
+albedo_color = Color(0.62534, 0.16364, 0.051122, 1)
+roughness = 0.69
+
+[sub_resource type="SphereMesh" id="ball"]
+radial_segments = 16
+rings = 8
+
+
+[node name="FishMarket" type="Node3D"]
+
+[node name="Wainscot" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.54, -4.705)
+scale = Vector3(15.28, 0.98, 0.074)
+mesh = SubResource("box")
+material_override = SubResource("167e99")
+
+[node name="Skirting" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.15, -4.645)
+scale = Vector3(15.28, 0.16, 0.092)
+mesh = SubResource("box")
+material_override = SubResource("193e55")
+
+[node name="Counter" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.175, -4.81)
+scale = Vector3(15.45, 0.885714, 0.486)
+mesh = ExtResource("slab")
+material_override = SubResource("f7b969")
+
+[node name="Lintel" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.26, -4.94)
+scale = Vector3(15.9, 0.29, 0.46)
+mesh = ExtResource("cushion")
+material_override = SubResource("733c32")
+
+[node name="Display" type="MeshInstance3D" parent="."]
+position = Vector3(-6.6, 1.66, -5.034)
+scale = Vector3(2.16, 1, 0.12)
+mesh = SubResource("box")
+material_override = SubResource("387784")
+
+[node name="Glass" type="MeshInstance3D" parent="."]
+position = Vector3(-6.6, 1.66, -4.964)
+scale = Vector3(2.03, 0.066, 0.05)
+mesh = SubResource("box")
+material_override = SubResource("35b8b4")
+
+[node name="Mullion" type="MeshInstance3D" parent="."]
+position = Vector3(-7.06, 1.72, -4.945)
+scale = Vector3(0.065, 1, 0.06)
+mesh = ExtResource("cushion")
+material_override = SubResource("f7b969")
+
+[node name="Mullion2" type="MeshInstance3D" parent="."]
+position = Vector3(-6.14, 1.72, -4.945)
+scale = Vector3(0.065, 1, 0.06)
+mesh = ExtResource("cushion")
+material_override = SubResource("f7b969")
+
+[node name="Pot" instance=ExtResource("FU_PLANT") parent="."]
+position = Vector3(-6.6, 1.24, -4.78)
+scale = Vector3(1.38, 1.38, 1.38)
+
+[node name="Display2" type="MeshInstance3D" parent="."]
+position = Vector3(-4.4, 1.66, -5.034)
+scale = Vector3(2.16, 1, 0.12)
+mesh = SubResource("box")
+material_override = SubResource("215569")
+
+[node name="Glass2" type="MeshInstance3D" parent="."]
+position = Vector3(-4.4, 1.66, -4.964)
+scale = Vector3(2.03, 0.066, 0.05)
+mesh = SubResource("box")
+material_override = SubResource("35b8b4")
+
+[node name="Mullion3" type="MeshInstance3D" parent="."]
+position = Vector3(-4.86, 1.72, -4.945)
+scale = Vector3(0.065, 1, 0.06)
+mesh = ExtResource("cushion")
+material_override = SubResource("f7b969")
+
+[node name="Mullion4" type="MeshInstance3D" parent="."]
+position = Vector3(-3.94, 1.72, -4.945)
+scale = Vector3(0.065, 1, 0.06)
+mesh = ExtResource("cushion")
+material_override = SubResource("f7b969")
+
+[node name="Sauce" type="MeshInstance3D" parent="."]
+position = Vector3(-4.86, 1.4, -4.73)
+scale = Vector3(0.166, 0.32, 0.166)
+mesh = SubResource("disc")
+material_override = SubResource("ef5543")
+
+[node name="Cork" type="MeshInstance3D" parent="."]
+position = Vector3(-4.86, 1.58, -4.73)
+scale = Vector3(0.09, 0.08, 0.09)
+mesh = SubResource("disc")
+material_override = SubResource("ffbc43")
+
+[node name="Sauce2" type="MeshInstance3D" parent="."]
+position = Vector3(-4.63, 1.43, -4.73)
+scale = Vector3(0.166, 0.38, 0.166)
+mesh = SubResource("disc")
+material_override = SubResource("193e55")
+
+[node name="Cork2" type="MeshInstance3D" parent="."]
+position = Vector3(-4.63, 1.64, -4.73)
+scale = Vector3(0.09, 0.08, 0.09)
+mesh = SubResource("disc")
+material_override = SubResource("ffbc43")
+
+[node name="Sauce3" type="MeshInstance3D" parent="."]
+position = Vector3(-4.4, 1.37, -4.73)
+scale = Vector3(0.166, 0.26, 0.166)
+mesh = SubResource("disc")
+material_override = SubResource("fff4d4")
+
+[node name="Cork3" type="MeshInstance3D" parent="."]
+position = Vector3(-4.4, 1.52, -4.73)
+scale = Vector3(0.09, 0.08, 0.09)
+mesh = SubResource("disc")
+material_override = SubResource("ffbc43")
+
+[node name="Sauce4" type="MeshInstance3D" parent="."]
+position = Vector3(-4.17, 1.4, -4.73)
+scale = Vector3(0.166, 0.32, 0.166)
+mesh = SubResource("disc")
+material_override = SubResource("ef5543")
+
+[node name="Cork4" type="MeshInstance3D" parent="."]
+position = Vector3(-4.17, 1.58, -4.73)
+scale = Vector3(0.09, 0.08, 0.09)
+mesh = SubResource("disc")
+material_override = SubResource("ffbc43")
+
+[node name="Sauce5" type="MeshInstance3D" parent="."]
+position = Vector3(-3.94, 1.43, -4.73)
+scale = Vector3(0.166, 0.38, 0.166)
+mesh = SubResource("disc")
+material_override = SubResource("193e55")
+
+[node name="Cork5" type="MeshInstance3D" parent="."]
+position = Vector3(-3.94, 1.64, -4.73)
+scale = Vector3(0.09, 0.08, 0.09)
+mesh = SubResource("disc")
+material_override = SubResource("ffbc43")
+
+[node name="Display3" type="MeshInstance3D" parent="."]
+position = Vector3(-2.2, 1.66, -5.034)
+scale = Vector3(2.16, 1, 0.12)
+mesh = SubResource("box")
+material_override = SubResource("387784")
+
+[node name="Glass3" type="MeshInstance3D" parent="."]
+position = Vector3(-2.2, 1.66, -4.964)
+scale = Vector3(2.03, 0.066, 0.05)
+mesh = SubResource("box")
+material_override = SubResource("35b8b4")
+
+[node name="Mullion5" type="MeshInstance3D" parent="."]
+position = Vector3(-2.66, 1.72, -4.945)
+scale = Vector3(0.065, 1, 0.06)
+mesh = ExtResource("cushion")
+material_override = SubResource("f7b969")
+
+[node name="Mullion6" type="MeshInstance3D" parent="."]
+position = Vector3(-1.74, 1.72, -4.945)
+scale = Vector3(0.065, 1, 0.06)
+mesh = ExtResource("cushion")
+material_override = SubResource("f7b969")
+
+[node name="Display4" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.66, -5.034)
+scale = Vector3(2.16, 1, 0.12)
+mesh = SubResource("box")
+material_override = SubResource("215569")
+
+[node name="Glass4" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.66, -4.964)
+scale = Vector3(2.03, 0.066, 0.05)
+mesh = SubResource("box")
+material_override = SubResource("35b8b4")
+
+[node name="Mullion7" type="MeshInstance3D" parent="."]
+position = Vector3(-0.46, 1.72, -4.945)
+scale = Vector3(0.065, 1, 0.06)
+mesh = ExtResource("cushion")
+material_override = SubResource("f7b969")
+
+[node name="Mullion8" type="MeshInstance3D" parent="."]
+position = Vector3(0.46, 1.72, -4.945)
+scale = Vector3(0.065, 1, 0.06)
+mesh = ExtResource("cushion")
+material_override = SubResource("f7b969")
+
+[node name="Display5" type="MeshInstance3D" parent="."]
+position = Vector3(2.2, 1.66, -5.034)
+scale = Vector3(2.16, 1, 0.12)
+mesh = SubResource("box")
+material_override = SubResource("387784")
+
+[node name="Glass5" type="MeshInstance3D" parent="."]
+position = Vector3(2.2, 1.66, -4.964)
+scale = Vector3(2.03, 0.066, 0.05)
+mesh = SubResource("box")
+material_override = SubResource("35b8b4")
+
+[node name="Mullion9" type="MeshInstance3D" parent="."]
+position = Vector3(1.74, 1.72, -4.945)
+scale = Vector3(0.065, 1, 0.06)
+mesh = ExtResource("cushion")
+material_override = SubResource("f7b969")
+
+[node name="Mullion10" type="MeshInstance3D" parent="."]
+position = Vector3(2.66, 1.72, -4.945)
+scale = Vector3(0.065, 1, 0.06)
+mesh = ExtResource("cushion")
+material_override = SubResource("f7b969")
+
+[node name="Display6" type="MeshInstance3D" parent="."]
+position = Vector3(4.4, 1.66, -5.034)
+scale = Vector3(2.16, 1, 0.12)
+mesh = SubResource("box")
+material_override = SubResource("215569")
+
+[node name="Glass6" type="MeshInstance3D" parent="."]
+position = Vector3(4.4, 1.66, -4.964)
+scale = Vector3(2.03, 0.066, 0.05)
+mesh = SubResource("box")
+material_override = SubResource("35b8b4")
+
+[node name="Mullion11" type="MeshInstance3D" parent="."]
+position = Vector3(3.94, 1.72, -4.945)
+scale = Vector3(0.065, 1, 0.06)
+mesh = ExtResource("cushion")
+material_override = SubResource("f7b969")
+
+[node name="Mullion12" type="MeshInstance3D" parent="."]
+position = Vector3(4.86, 1.72, -4.945)
+scale = Vector3(0.065, 1, 0.06)
+mesh = ExtResource("cushion")
+material_override = SubResource("f7b969")
+
+[node name="Sauce6" type="MeshInstance3D" parent="."]
+position = Vector3(3.94, 1.4, -4.73)
+scale = Vector3(0.166, 0.32, 0.166)
+mesh = SubResource("disc")
+material_override = SubResource("ef5543")
+
+[node name="Cork6" type="MeshInstance3D" parent="."]
+position = Vector3(3.94, 1.58, -4.73)
+scale = Vector3(0.09, 0.08, 0.09)
+mesh = SubResource("disc")
+material_override = SubResource("ffbc43")
+
+[node name="Sauce7" type="MeshInstance3D" parent="."]
+position = Vector3(4.17, 1.43, -4.73)
+scale = Vector3(0.166, 0.38, 0.166)
+mesh = SubResource("disc")
+material_override = SubResource("193e55")
+
+[node name="Cork7" type="MeshInstance3D" parent="."]
+position = Vector3(4.17, 1.64, -4.73)
+scale = Vector3(0.09, 0.08, 0.09)
+mesh = SubResource("disc")
+material_override = SubResource("ffbc43")
+
+[node name="Sauce8" type="MeshInstance3D" parent="."]
+position = Vector3(4.4, 1.37, -4.73)
+scale = Vector3(0.166, 0.26, 0.166)
+mesh = SubResource("disc")
+material_override = SubResource("fff4d4")
+
+[node name="Cork8" type="MeshInstance3D" parent="."]
+position = Vector3(4.4, 1.52, -4.73)
+scale = Vector3(0.09, 0.08, 0.09)
+mesh = SubResource("disc")
+material_override = SubResource("ffbc43")
+
+[node name="Sauce9" type="MeshInstance3D" parent="."]
+position = Vector3(4.63, 1.4, -4.73)
+scale = Vector3(0.166, 0.32, 0.166)
+mesh = SubResource("disc")
+material_override = SubResource("ef5543")
+
+[node name="Cork9" type="MeshInstance3D" parent="."]
+position = Vector3(4.63, 1.58, -4.73)
+scale = Vector3(0.09, 0.08, 0.09)
+mesh = SubResource("disc")
+material_override = SubResource("ffbc43")
+
+[node name="Sauce10" type="MeshInstance3D" parent="."]
+position = Vector3(4.86, 1.43, -4.73)
+scale = Vector3(0.166, 0.38, 0.166)
+mesh = SubResource("disc")
+material_override = SubResource("193e55")
+
+[node name="Cork10" type="MeshInstance3D" parent="."]
+position = Vector3(4.86, 1.64, -4.73)
+scale = Vector3(0.09, 0.08, 0.09)
+mesh = SubResource("disc")
+material_override = SubResource("ffbc43")
+
+[node name="Display7" type="MeshInstance3D" parent="."]
+position = Vector3(6.6, 1.66, -5.034)
+scale = Vector3(2.16, 1, 0.12)
+mesh = SubResource("box")
+material_override = SubResource("387784")
+
+[node name="Glass7" type="MeshInstance3D" parent="."]
+position = Vector3(6.6, 1.66, -4.964)
+scale = Vector3(2.03, 0.066, 0.05)
+mesh = SubResource("box")
+material_override = SubResource("35b8b4")
+
+[node name="Mullion13" type="MeshInstance3D" parent="."]
+position = Vector3(6.14, 1.72, -4.945)
+scale = Vector3(0.065, 1, 0.06)
+mesh = ExtResource("cushion")
+material_override = SubResource("f7b969")
+
+[node name="Mullion14" type="MeshInstance3D" parent="."]
+position = Vector3(7.06, 1.72, -4.945)
+scale = Vector3(0.065, 1, 0.06)
+mesh = ExtResource("cushion")
+material_override = SubResource("f7b969")
+
+[node name="Pot2" instance=ExtResource("FU_PLANT") parent="."]
+position = Vector3(6.6, 1.24, -4.78)
+scale = Vector3(1.38, 1.38, 1.38)
+
+[node name="Timber" type="MeshInstance3D" parent="."]
+position = Vector3(-7.7, 1.29, -4.83)
+scale = Vector3(0.18, 2.56, 0.26)
+mesh = ExtResource("cushion")
+material_override = SubResource("ce7042")
+
+[node name="Collar" type="MeshInstance3D" parent="."]
+position = Vector3(-7.7, 0.32, -4.83)
+scale = Vector3(0.203, 0.141, 0.286)
+mesh = ExtResource("cushion")
+material_override = SubResource("ffbc43")
+
+[node name="Collar2" type="MeshInstance3D" parent="."]
+position = Vector3(-7.7, 1.18, -4.83)
+scale = Vector3(0.203, 0.141, 0.286)
+mesh = ExtResource("cushion")
+material_override = SubResource("ffbc43")
+
+[node name="Collar3" type="MeshInstance3D" parent="."]
+position = Vector3(-7.7, 2.14, -4.83)
+scale = Vector3(0.203, 0.141, 0.286)
+mesh = ExtResource("cushion")
+material_override = SubResource("ffbc43")
+
+[node name="Timber2" type="MeshInstance3D" parent="."]
+position = Vector3(-5.5, 1.29, -4.83)
+scale = Vector3(0.18, 2.56, 0.26)
+mesh = ExtResource("cushion")
+material_override = SubResource("ce7042")
+
+[node name="Collar4" type="MeshInstance3D" parent="."]
+position = Vector3(-5.5, 0.32, -4.83)
+scale = Vector3(0.203, 0.141, 0.286)
+mesh = ExtResource("cushion")
+material_override = SubResource("ffbc43")
+
+[node name="Collar5" type="MeshInstance3D" parent="."]
+position = Vector3(-5.5, 1.18, -4.83)
+scale = Vector3(0.203, 0.141, 0.286)
+mesh = ExtResource("cushion")
+material_override = SubResource("ffbc43")
+
+[node name="Collar6" type="MeshInstance3D" parent="."]
+position = Vector3(-5.5, 2.14, -4.83)
+scale = Vector3(0.203, 0.141, 0.286)
+mesh = ExtResource("cushion")
+material_override = SubResource("ffbc43")
+
+[node name="Timber3" type="MeshInstance3D" parent="."]
+position = Vector3(-3.3, 1.29, -4.83)
+scale = Vector3(0.18, 2.56, 0.26)
+mesh = ExtResource("cushion")
+material_override = SubResource("ce7042")
+
+[node name="Collar7" type="MeshInstance3D" parent="."]
+position = Vector3(-3.3, 0.32, -4.83)
+scale = Vector3(0.203, 0.141, 0.286)
+mesh = ExtResource("cushion")
+material_override = SubResource("ffbc43")
+
+[node name="Collar8" type="MeshInstance3D" parent="."]
+position = Vector3(-3.3, 1.18, -4.83)
+scale = Vector3(0.203, 0.141, 0.286)
+mesh = ExtResource("cushion")
+material_override = SubResource("ffbc43")
+
+[node name="Collar9" type="MeshInstance3D" parent="."]
+position = Vector3(-3.3, 2.14, -4.83)
+scale = Vector3(0.203, 0.141, 0.286)
+mesh = ExtResource("cushion")
+material_override = SubResource("ffbc43")
+
+[node name="Timber4" type="MeshInstance3D" parent="."]
+position = Vector3(-1.1, 1.29, -4.83)
+scale = Vector3(0.18, 2.56, 0.26)
+mesh = ExtResource("cushion")
+material_override = SubResource("ce7042")
+
+[node name="Collar10" type="MeshInstance3D" parent="."]
+position = Vector3(-1.1, 0.32, -4.83)
+scale = Vector3(0.203, 0.141, 0.286)
+mesh = ExtResource("cushion")
+material_override = SubResource("ffbc43")
+
+[node name="Collar11" type="MeshInstance3D" parent="."]
+position = Vector3(-1.1, 1.18, -4.83)
+scale = Vector3(0.203, 0.141, 0.286)
+mesh = ExtResource("cushion")
+material_override = SubResource("ffbc43")
+
+[node name="Collar12" type="MeshInstance3D" parent="."]
+position = Vector3(-1.1, 2.14, -4.83)
+scale = Vector3(0.203, 0.141, 0.286)
+mesh = ExtResource("cushion")
+material_override = SubResource("ffbc43")
+
+[node name="Timber5" type="MeshInstance3D" parent="."]
+position = Vector3(1.1, 1.29, -4.83)
+scale = Vector3(0.18, 2.56, 0.26)
+mesh = ExtResource("cushion")
+material_override = SubResource("ce7042")
+
+[node name="Collar13" type="MeshInstance3D" parent="."]
+position = Vector3(1.1, 0.32, -4.83)
+scale = Vector3(0.203, 0.141, 0.286)
+mesh = ExtResource("cushion")
+material_override = SubResource("ffbc43")
+
+[node name="Collar14" type="MeshInstance3D" parent="."]
+position = Vector3(1.1, 1.18, -4.83)
+scale = Vector3(0.203, 0.141, 0.286)
+mesh = ExtResource("cushion")
+material_override = SubResource("ffbc43")
+
+[node name="Collar15" type="MeshInstance3D" parent="."]
+position = Vector3(1.1, 2.14, -4.83)
+scale = Vector3(0.203, 0.141, 0.286)
+mesh = ExtResource("cushion")
+material_override = SubResource("ffbc43")
+
+[node name="Timber6" type="MeshInstance3D" parent="."]
+position = Vector3(3.3, 1.29, -4.83)
+scale = Vector3(0.18, 2.56, 0.26)
+mesh = ExtResource("cushion")
+material_override = SubResource("ce7042")
+
+[node name="Collar16" type="MeshInstance3D" parent="."]
+position = Vector3(3.3, 0.32, -4.83)
+scale = Vector3(0.203, 0.141, 0.286)
+mesh = ExtResource("cushion")
+material_override = SubResource("ffbc43")
+
+[node name="Collar17" type="MeshInstance3D" parent="."]
+position = Vector3(3.3, 1.18, -4.83)
+scale = Vector3(0.203, 0.141, 0.286)
+mesh = ExtResource("cushion")
+material_override = SubResource("ffbc43")
+
+[node name="Collar18" type="MeshInstance3D" parent="."]
+position = Vector3(3.3, 2.14, -4.83)
+scale = Vector3(0.203, 0.141, 0.286)
+mesh = ExtResource("cushion")
+material_override = SubResource("ffbc43")
+
+[node name="Timber7" type="MeshInstance3D" parent="."]
+position = Vector3(5.5, 1.29, -4.83)
+scale = Vector3(0.18, 2.56, 0.26)
+mesh = ExtResource("cushion")
+material_override = SubResource("ce7042")
+
+[node name="Collar19" type="MeshInstance3D" parent="."]
+position = Vector3(5.5, 0.32, -4.83)
+scale = Vector3(0.203, 0.141, 0.286)
+mesh = ExtResource("cushion")
+material_override = SubResource("ffbc43")
+
+[node name="Collar20" type="MeshInstance3D" parent="."]
+position = Vector3(5.5, 1.18, -4.83)
+scale = Vector3(0.203, 0.141, 0.286)
+mesh = ExtResource("cushion")
+material_override = SubResource("ffbc43")
+
+[node name="Collar21" type="MeshInstance3D" parent="."]
+position = Vector3(5.5, 2.14, -4.83)
+scale = Vector3(0.203, 0.141, 0.286)
+mesh = ExtResource("cushion")
+material_override = SubResource("ffbc43")
+
+[node name="Timber8" type="MeshInstance3D" parent="."]
+position = Vector3(7.7, 1.29, -4.83)
+scale = Vector3(0.18, 2.56, 0.26)
+mesh = ExtResource("cushion")
+material_override = SubResource("ce7042")
+
+[node name="Collar22" type="MeshInstance3D" parent="."]
+position = Vector3(7.7, 0.32, -4.83)
+scale = Vector3(0.203, 0.141, 0.286)
+mesh = ExtResource("cushion")
+material_override = SubResource("ffbc43")
+
+[node name="Collar23" type="MeshInstance3D" parent="."]
+position = Vector3(7.7, 1.18, -4.83)
+scale = Vector3(0.203, 0.141, 0.286)
+mesh = ExtResource("cushion")
+material_override = SubResource("ffbc43")
+
+[node name="Collar24" type="MeshInstance3D" parent="."]
+position = Vector3(7.7, 2.14, -4.83)
+scale = Vector3(0.203, 0.141, 0.286)
+mesh = ExtResource("cushion")
+material_override = SubResource("ffbc43")
+
+[node name="Awning" type="MeshInstance3D" parent="."]
+position = Vector3(-7.68, 2.497, -5.04)
+rotation = Vector3(0.238, 0, 0)
+scale = Vector3(0.65, 0.971429, 1.24)
+mesh = ExtResource("slab")
+material_override = SubResource("ef5543")
+
+[node name="Scallop" type="MeshInstance3D" parent="."]
+position = Vector3(-7.68, 2.272, -4.464)
+scale = Vector3(0.632, 0.303, 0.146)
+mesh = ExtResource("cushion")
+material_override = SubResource("ef5543")
+
+[node name="Awning2" type="MeshInstance3D" parent="."]
+position = Vector3(-7.04, 2.497, -5.04)
+rotation = Vector3(0.238, 0, 0)
+scale = Vector3(0.65, 0.971429, 1.24)
+mesh = ExtResource("slab")
+material_override = SubResource("fff4d4")
+
+[node name="Scallop2" type="MeshInstance3D" parent="."]
+position = Vector3(-7.04, 2.272, -4.464)
+scale = Vector3(0.632, 0.303, 0.146)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")
+
+[node name="Awning3" type="MeshInstance3D" parent="."]
+position = Vector3(-6.4, 2.497, -5.04)
+rotation = Vector3(0.238, 0, 0)
+scale = Vector3(0.65, 0.971429, 1.24)
+mesh = ExtResource("slab")
+material_override = SubResource("ef5543")
+
+[node name="Scallop3" type="MeshInstance3D" parent="."]
+position = Vector3(-6.4, 2.272, -4.464)
+scale = Vector3(0.632, 0.303, 0.146)
+mesh = ExtResource("cushion")
+material_override = SubResource("ef5543")
+
+[node name="Awning4" type="MeshInstance3D" parent="."]
+position = Vector3(-5.76, 2.497, -5.04)
+rotation = Vector3(0.238, 0, 0)
+scale = Vector3(0.65, 0.971429, 1.24)
+mesh = ExtResource("slab")
+material_override = SubResource("fff4d4")
+
+[node name="Scallop4" type="MeshInstance3D" parent="."]
+position = Vector3(-5.76, 2.272, -4.464)
+scale = Vector3(0.632, 0.303, 0.146)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")
+
+[node name="Awning5" type="MeshInstance3D" parent="."]
+position = Vector3(-5.12, 2.497, -5.04)
+rotation = Vector3(0.238, 0, 0)
+scale = Vector3(0.65, 0.971429, 1.24)
+mesh = ExtResource("slab")
+material_override = SubResource("ef5543")
+
+[node name="Scallop5" type="MeshInstance3D" parent="."]
+position = Vector3(-5.12, 2.272, -4.464)
+scale = Vector3(0.632, 0.303, 0.146)
+mesh = ExtResource("cushion")
+material_override = SubResource("ef5543")
+
+[node name="Awning6" type="MeshInstance3D" parent="."]
+position = Vector3(-4.48, 2.497, -5.04)
+rotation = Vector3(0.238, 0, 0)
+scale = Vector3(0.65, 0.971429, 1.24)
+mesh = ExtResource("slab")
+material_override = SubResource("fff4d4")
+
+[node name="Scallop6" type="MeshInstance3D" parent="."]
+position = Vector3(-4.48, 2.272, -4.464)
+scale = Vector3(0.632, 0.303, 0.146)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")
+
+[node name="Awning7" type="MeshInstance3D" parent="."]
+position = Vector3(-3.84, 2.497, -5.04)
+rotation = Vector3(0.238, 0, 0)
+scale = Vector3(0.65, 0.971429, 1.24)
+mesh = ExtResource("slab")
+material_override = SubResource("ef5543")
+
+[node name="Scallop7" type="MeshInstance3D" parent="."]
+position = Vector3(-3.84, 2.272, -4.464)
+scale = Vector3(0.632, 0.303, 0.146)
+mesh = ExtResource("cushion")
+material_override = SubResource("ef5543")
+
+[node name="Awning8" type="MeshInstance3D" parent="."]
+position = Vector3(-3.2, 2.497, -5.04)
+rotation = Vector3(0.238, 0, 0)
+scale = Vector3(0.65, 0.971429, 1.24)
+mesh = ExtResource("slab")
+material_override = SubResource("fff4d4")
+
+[node name="Scallop8" type="MeshInstance3D" parent="."]
+position = Vector3(-3.2, 2.272, -4.464)
+scale = Vector3(0.632, 0.303, 0.146)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")
+
+[node name="Awning9" type="MeshInstance3D" parent="."]
+position = Vector3(-2.56, 2.497, -5.04)
+rotation = Vector3(0.238, 0, 0)
+scale = Vector3(0.65, 0.971429, 1.24)
+mesh = ExtResource("slab")
+material_override = SubResource("ef5543")
+
+[node name="Scallop9" type="MeshInstance3D" parent="."]
+position = Vector3(-2.56, 2.272, -4.464)
+scale = Vector3(0.632, 0.303, 0.146)
+mesh = ExtResource("cushion")
+material_override = SubResource("ef5543")
+
+[node name="Awning10" type="MeshInstance3D" parent="."]
+position = Vector3(-1.92, 2.497, -5.04)
+rotation = Vector3(0.238, 0, 0)
+scale = Vector3(0.65, 0.971429, 1.24)
+mesh = ExtResource("slab")
+material_override = SubResource("fff4d4")
+
+[node name="Scallop10" type="MeshInstance3D" parent="."]
+position = Vector3(-1.92, 2.272, -4.464)
+scale = Vector3(0.632, 0.303, 0.146)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")
+
+[node name="Awning11" type="MeshInstance3D" parent="."]
+position = Vector3(-1.28, 2.497, -5.04)
+rotation = Vector3(0.238, 0, 0)
+scale = Vector3(0.65, 0.971429, 1.24)
+mesh = ExtResource("slab")
+material_override = SubResource("ef5543")
+
+[node name="Scallop11" type="MeshInstance3D" parent="."]
+position = Vector3(-1.28, 2.272, -4.464)
+scale = Vector3(0.632, 0.303, 0.146)
+mesh = ExtResource("cushion")
+material_override = SubResource("ef5543")
+
+[node name="Awning12" type="MeshInstance3D" parent="."]
+position = Vector3(-0.64, 2.497, -5.04)
+rotation = Vector3(0.238, 0, 0)
+scale = Vector3(0.65, 0.971429, 1.24)
+mesh = ExtResource("slab")
+material_override = SubResource("fff4d4")
+
+[node name="Scallop12" type="MeshInstance3D" parent="."]
+position = Vector3(-0.64, 2.272, -4.464)
+scale = Vector3(0.632, 0.303, 0.146)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")
+
+[node name="Awning13" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.497, -5.04)
+rotation = Vector3(0.238, 0, 0)
+scale = Vector3(0.65, 0.971429, 1.24)
+mesh = ExtResource("slab")
+material_override = SubResource("ef5543")
+
+[node name="Scallop13" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.272, -4.464)
+scale = Vector3(0.632, 0.303, 0.146)
+mesh = ExtResource("cushion")
+material_override = SubResource("ef5543")
+
+[node name="Awning14" type="MeshInstance3D" parent="."]
+position = Vector3(0.64, 2.497, -5.04)
+rotation = Vector3(0.238, 0, 0)
+scale = Vector3(0.65, 0.971429, 1.24)
+mesh = ExtResource("slab")
+material_override = SubResource("fff4d4")
+
+[node name="Scallop14" type="MeshInstance3D" parent="."]
+position = Vector3(0.64, 2.272, -4.464)
+scale = Vector3(0.632, 0.303, 0.146)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")
+
+[node name="Awning15" type="MeshInstance3D" parent="."]
+position = Vector3(1.28, 2.497, -5.04)
+rotation = Vector3(0.238, 0, 0)
+scale = Vector3(0.65, 0.971429, 1.24)
+mesh = ExtResource("slab")
+material_override = SubResource("ef5543")
+
+[node name="Scallop15" type="MeshInstance3D" parent="."]
+position = Vector3(1.28, 2.272, -4.464)
+scale = Vector3(0.632, 0.303, 0.146)
+mesh = ExtResource("cushion")
+material_override = SubResource("ef5543")
+
+[node name="Awning16" type="MeshInstance3D" parent="."]
+position = Vector3(1.92, 2.497, -5.04)
+rotation = Vector3(0.238, 0, 0)
+scale = Vector3(0.65, 0.971429, 1.24)
+mesh = ExtResource("slab")
+material_override = SubResource("fff4d4")
+
+[node name="Scallop16" type="MeshInstance3D" parent="."]
+position = Vector3(1.92, 2.272, -4.464)
+scale = Vector3(0.632, 0.303, 0.146)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")
+
+[node name="Awning17" type="MeshInstance3D" parent="."]
+position = Vector3(2.56, 2.497, -5.04)
+rotation = Vector3(0.238, 0, 0)
+scale = Vector3(0.65, 0.971429, 1.24)
+mesh = ExtResource("slab")
+material_override = SubResource("ef5543")
+
+[node name="Scallop17" type="MeshInstance3D" parent="."]
+position = Vector3(2.56, 2.272, -4.464)
+scale = Vector3(0.632, 0.303, 0.146)
+mesh = ExtResource("cushion")
+material_override = SubResource("ef5543")
+
+[node name="Awning18" type="MeshInstance3D" parent="."]
+position = Vector3(3.2, 2.497, -5.04)
+rotation = Vector3(0.238, 0, 0)
+scale = Vector3(0.65, 0.971429, 1.24)
+mesh = ExtResource("slab")
+material_override = SubResource("fff4d4")
+
+[node name="Scallop18" type="MeshInstance3D" parent="."]
+position = Vector3(3.2, 2.272, -4.464)
+scale = Vector3(0.632, 0.303, 0.146)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")
+
+[node name="Awning19" type="MeshInstance3D" parent="."]
+position = Vector3(3.84, 2.497, -5.04)
+rotation = Vector3(0.238, 0, 0)
+scale = Vector3(0.65, 0.971429, 1.24)
+mesh = ExtResource("slab")
+material_override = SubResource("ef5543")
+
+[node name="Scallop19" type="MeshInstance3D" parent="."]
+position = Vector3(3.84, 2.272, -4.464)
+scale = Vector3(0.632, 0.303, 0.146)
+mesh = ExtResource("cushion")
+material_override = SubResource("ef5543")
+
+[node name="Awning20" type="MeshInstance3D" parent="."]
+position = Vector3(4.48, 2.497, -5.04)
+rotation = Vector3(0.238, 0, 0)
+scale = Vector3(0.65, 0.971429, 1.24)
+mesh = ExtResource("slab")
+material_override = SubResource("fff4d4")
+
+[node name="Scallop20" type="MeshInstance3D" parent="."]
+position = Vector3(4.48, 2.272, -4.464)
+scale = Vector3(0.632, 0.303, 0.146)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")
+
+[node name="Awning21" type="MeshInstance3D" parent="."]
+position = Vector3(5.12, 2.497, -5.04)
+rotation = Vector3(0.238, 0, 0)
+scale = Vector3(0.65, 0.971429, 1.24)
+mesh = ExtResource("slab")
+material_override = SubResource("ef5543")
+
+[node name="Scallop21" type="MeshInstance3D" parent="."]
+position = Vector3(5.12, 2.272, -4.464)
+scale = Vector3(0.632, 0.303, 0.146)
+mesh = ExtResource("cushion")
+material_override = SubResource("ef5543")
+
+[node name="Awning22" type="MeshInstance3D" parent="."]
+position = Vector3(5.76, 2.497, -5.04)
+rotation = Vector3(0.238, 0, 0)
+scale = Vector3(0.65, 0.971429, 1.24)
+mesh = ExtResource("slab")
+material_override = SubResource("fff4d4")
+
+[node name="Scallop22" type="MeshInstance3D" parent="."]
+position = Vector3(5.76, 2.272, -4.464)
+scale = Vector3(0.632, 0.303, 0.146)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")
+
+[node name="Awning23" type="MeshInstance3D" parent="."]
+position = Vector3(6.4, 2.497, -5.04)
+rotation = Vector3(0.238, 0, 0)
+scale = Vector3(0.65, 0.971429, 1.24)
+mesh = ExtResource("slab")
+material_override = SubResource("ef5543")
+
+[node name="Scallop23" type="MeshInstance3D" parent="."]
+position = Vector3(6.4, 2.272, -4.464)
+scale = Vector3(0.632, 0.303, 0.146)
+mesh = ExtResource("cushion")
+material_override = SubResource("ef5543")
+
+[node name="Awning24" type="MeshInstance3D" parent="."]
+position = Vector3(7.04, 2.497, -5.04)
+rotation = Vector3(0.238, 0, 0)
+scale = Vector3(0.65, 0.971429, 1.24)
+mesh = ExtResource("slab")
+material_override = SubResource("fff4d4")
+
+[node name="Scallop24" type="MeshInstance3D" parent="."]
+position = Vector3(7.04, 2.272, -4.464)
+scale = Vector3(0.632, 0.303, 0.146)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")
+
+[node name="Awning25" type="MeshInstance3D" parent="."]
+position = Vector3(7.68, 2.497, -5.04)
+rotation = Vector3(0.238, 0, 0)
+scale = Vector3(0.65, 0.971429, 1.24)
+mesh = ExtResource("slab")
+material_override = SubResource("ef5543")
+
+[node name="Scallop25" type="MeshInstance3D" parent="."]
+position = Vector3(7.68, 2.272, -4.464)
+scale = Vector3(0.632, 0.303, 0.146)
+mesh = ExtResource("cushion")
+material_override = SubResource("ef5543")
+
+[node name="Noren" type="MeshInstance3D" parent="."]
+position = Vector3(-5.232, 1.942, -4.55)
+scale = Vector3(0.401, 0.652, 0.088)
+mesh = ExtResource("cushion")
+material_override = SubResource("167e99")
+
+[node name="Hem" type="MeshInstance3D" parent="."]
+position = Vector3(-5.232, 1.714, -4.494)
+scale = Vector3(0.39, 0.04, 0.024)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")
+
+[node name="Noren2" type="MeshInstance3D" parent="."]
+position = Vector3(-4.816, 1.942, -4.55)
+scale = Vector3(0.401, 0.652, 0.088)
+mesh = ExtResource("cushion")
+material_override = SubResource("167e99")
+
+[node name="Hem2" type="MeshInstance3D" parent="."]
+position = Vector3(-4.816, 1.714, -4.494)
+scale = Vector3(0.39, 0.04, 0.024)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")
+
+[node name="Noren3" type="MeshInstance3D" parent="."]
+position = Vector3(-4.4, 1.942, -4.55)
+scale = Vector3(0.401, 0.56, 0.088)
+mesh = ExtResource("cushion")
+material_override = SubResource("167e99")
+
+[node name="Hem3" type="MeshInstance3D" parent="."]
+position = Vector3(-4.4, 1.714, -4.494)
+scale = Vector3(0.39, 0.04, 0.024)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")
+
+[node name="Noren4" type="MeshInstance3D" parent="."]
+position = Vector3(-3.984, 1.942, -4.55)
+scale = Vector3(0.401, 0.652, 0.088)
+mesh = ExtResource("cushion")
+material_override = SubResource("167e99")
+
+[node name="Hem4" type="MeshInstance3D" parent="."]
+position = Vector3(-3.984, 1.714, -4.494)
+scale = Vector3(0.39, 0.04, 0.024)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")
+
+[node name="Noren5" type="MeshInstance3D" parent="."]
+position = Vector3(-3.568, 1.942, -4.55)
+scale = Vector3(0.401, 0.652, 0.088)
+mesh = ExtResource("cushion")
+material_override = SubResource("167e99")
+
+[node name="Hem5" type="MeshInstance3D" parent="."]
+position = Vector3(-3.568, 1.714, -4.494)
+scale = Vector3(0.39, 0.04, 0.024)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")
+
+[node name="Lantern" type="MeshInstance3D" parent="."]
+position = Vector3(-5.88, 1.78, -4.56)
+scale = Vector3(0.447, 0.671, 0.433)
+mesh = SubResource("ball")
+material_override = SubResource("ef5543")
+
+[node name="End" type="MeshInstance3D" parent="."]
+position = Vector3(-5.88, 1.5, -4.56)
+scale = Vector3(0.284, 0.083, 0.28)
+mesh = SubResource("disc")
+material_override = SubResource("193e55")
+
+[node name="End2" type="MeshInstance3D" parent="."]
+position = Vector3(-5.88, 2.085, -4.56)
+scale = Vector3(0.284, 0.083, 0.28)
+mesh = SubResource("disc")
+material_override = SubResource("193e55")
+
+[node name="Band" type="MeshInstance3D" parent="."]
+position = Vector3(-5.88, 1.78, -4.56)
+scale = Vector3(0.454, 0.119, 0.44)
+mesh = SubResource("disc")
+material_override = SubResource("fff4d4")
+
+[node name="Lantern2" type="MeshInstance3D" parent="."]
+position = Vector3(-2.92, 1.78, -4.56)
+scale = Vector3(0.447, 0.671, 0.433)
+mesh = SubResource("ball")
+material_override = SubResource("ef5543")
+
+[node name="End3" type="MeshInstance3D" parent="."]
+position = Vector3(-2.92, 1.5, -4.56)
+scale = Vector3(0.284, 0.083, 0.28)
+mesh = SubResource("disc")
+material_override = SubResource("193e55")
+
+[node name="End4" type="MeshInstance3D" parent="."]
+position = Vector3(-2.92, 2.085, -4.56)
+scale = Vector3(0.284, 0.083, 0.28)
+mesh = SubResource("disc")
+material_override = SubResource("193e55")
+
+[node name="Band2" type="MeshInstance3D" parent="."]
+position = Vector3(-2.92, 1.78, -4.56)
+scale = Vector3(0.454, 0.119, 0.44)
+mesh = SubResource("disc")
+material_override = SubResource("fff4d4")
+
+[node name="Noren6" type="MeshInstance3D" parent="."]
+position = Vector3(3.568, 1.942, -4.55)
+scale = Vector3(0.401, 0.652, 0.088)
+mesh = ExtResource("cushion")
+material_override = SubResource("167e99")
+
+[node name="Hem6" type="MeshInstance3D" parent="."]
+position = Vector3(3.568, 1.714, -4.494)
+scale = Vector3(0.39, 0.04, 0.024)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")
+
+[node name="Noren7" type="MeshInstance3D" parent="."]
+position = Vector3(3.984, 1.942, -4.55)
+scale = Vector3(0.401, 0.652, 0.088)
+mesh = ExtResource("cushion")
+material_override = SubResource("167e99")
+
+[node name="Hem7" type="MeshInstance3D" parent="."]
+position = Vector3(3.984, 1.714, -4.494)
+scale = Vector3(0.39, 0.04, 0.024)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")
+
+[node name="Noren8" type="MeshInstance3D" parent="."]
+position = Vector3(4.4, 1.942, -4.55)
+scale = Vector3(0.401, 0.56, 0.088)
+mesh = ExtResource("cushion")
+material_override = SubResource("167e99")
+
+[node name="Hem8" type="MeshInstance3D" parent="."]
+position = Vector3(4.4, 1.714, -4.494)
+scale = Vector3(0.39, 0.04, 0.024)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")
+
+[node name="Noren9" type="MeshInstance3D" parent="."]
+position = Vector3(4.816, 1.942, -4.55)
+scale = Vector3(0.401, 0.652, 0.088)
+mesh = ExtResource("cushion")
+material_override = SubResource("167e99")
+
+[node name="Hem9" type="MeshInstance3D" parent="."]
+position = Vector3(4.816, 1.714, -4.494)
+scale = Vector3(0.39, 0.04, 0.024)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")
+
+[node name="Noren10" type="MeshInstance3D" parent="."]
+position = Vector3(5.232, 1.942, -4.55)
+scale = Vector3(0.401, 0.652, 0.088)
+mesh = ExtResource("cushion")
+material_override = SubResource("167e99")
+
+[node name="Hem10" type="MeshInstance3D" parent="."]
+position = Vector3(5.232, 1.714, -4.494)
+scale = Vector3(0.39, 0.04, 0.024)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")
+
+[node name="Lantern3" type="MeshInstance3D" parent="."]
+position = Vector3(2.92, 1.78, -4.56)
+scale = Vector3(0.447, 0.671, 0.433)
+mesh = SubResource("ball")
+material_override = SubResource("ef5543")
+
+[node name="End5" type="MeshInstance3D" parent="."]
+position = Vector3(2.92, 1.5, -4.56)
+scale = Vector3(0.284, 0.083, 0.28)
+mesh = SubResource("disc")
+material_override = SubResource("193e55")
+
+[node name="End6" type="MeshInstance3D" parent="."]
+position = Vector3(2.92, 2.085, -4.56)
+scale = Vector3(0.284, 0.083, 0.28)
+mesh = SubResource("disc")
+material_override = SubResource("193e55")
+
+[node name="Band3" type="MeshInstance3D" parent="."]
+position = Vector3(2.92, 1.78, -4.56)
+scale = Vector3(0.454, 0.119, 0.44)
+mesh = SubResource("disc")
+material_override = SubResource("fff4d4")
+
+[node name="Lantern4" type="MeshInstance3D" parent="."]
+position = Vector3(5.88, 1.78, -4.56)
+scale = Vector3(0.447, 0.671, 0.433)
+mesh = SubResource("ball")
+material_override = SubResource("ef5543")
+
+[node name="End7" type="MeshInstance3D" parent="."]
+position = Vector3(5.88, 1.5, -4.56)
+scale = Vector3(0.284, 0.083, 0.28)
+mesh = SubResource("disc")
+material_override = SubResource("193e55")
+
+[node name="End8" type="MeshInstance3D" parent="."]
+position = Vector3(5.88, 2.085, -4.56)
+scale = Vector3(0.284, 0.083, 0.28)
+mesh = SubResource("disc")
+material_override = SubResource("193e55")
+
+[node name="Band4" type="MeshInstance3D" parent="."]
+position = Vector3(5.88, 1.78, -4.56)
+scale = Vector3(0.454, 0.119, 0.44)
+mesh = SubResource("disc")
+material_override = SubResource("fff4d4")
+
+[node name="SignBorder" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.098, -4.372)
+scale = Vector3(3.38, 1.03, 0.199)
+mesh = ExtResource("cushion")
+material_override = SubResource("ffbc43")
+
+[node name="Enamel" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.098, -4.27)
+scale = Vector3(3.232, 0.92, 0.132)
+mesh = ExtResource("cushion")
+material_override = SubResource("193e55")
+
+[node name="Fish" type="MeshInstance3D" parent="."]
+position = Vector3(-0.1557, 2.12, -4.168)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.384, 0.7958, 0.3114)
+mesh = SubResource("ball")
+material_override = SubResource("ef5543")
+
+[node name="Tail" type="MeshInstance3D" parent="."]
+position = Vector3(0.6401, 1.97295, -4.168)
+rotation = Vector3(0, 0, -0.55)
+scale = Vector3(0.6055, 0.2768, 0.2076)
+mesh = SubResource("ball")
+material_override = SubResource("ef5543")
+
+[node name="Tail2" type="MeshInstance3D" parent="."]
+position = Vector3(0.6401, 2.26705, -4.168)
+rotation = Vector3(0, 0, 0.55)
+scale = Vector3(0.6055, 0.2768, 0.2076)
+mesh = SubResource("ball")
+material_override = SubResource("ef5543")
+
+[node name="Eye" type="MeshInstance3D" parent="."]
+position = Vector3(-0.5017, 2.18055, -4.01749)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.15916, 0.15916, 0.07266)
+mesh = SubResource("ball")
+material_override = SubResource("193e55")
+
+[node name="Scale" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.12, -4.02095)
+rotation = Vector3(0, 0, -0.28)
+scale = Vector3(0.0865, 0.4325, 0.04498)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")
+
+[node name="Scale2" type="MeshInstance3D" parent="."]
+position = Vector3(0.2249, 2.12, -4.02095)
+rotation = Vector3(0, 0, -0.28)
+scale = Vector3(0.0865, 0.4325, 0.04498)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")
+
+[node name="Ray" type="MeshInstance3D" parent="."]
+position = Vector3(-1.212, 1.94, -4.19)
+rotation = Vector3(0, 0, 0.32)
+scale = Vector3(0.343, 0.064, 0.041)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")
+
+[node name="Ray2" type="MeshInstance3D" parent="."]
+position = Vector3(-1.212, 2.12, -4.19)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.343, 0.064, 0.041)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")
+
+[node name="Ray3" type="MeshInstance3D" parent="."]
+position = Vector3(-1.212, 2.3, -4.19)
+rotation = Vector3(0, 0, -0.32)
+scale = Vector3(0.343, 0.064, 0.041)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")
+
+[node name="Ray4" type="MeshInstance3D" parent="."]
+position = Vector3(1.212, 1.94, -4.19)
+rotation = Vector3(0, 0, -0.32)
+scale = Vector3(0.343, 0.064, 0.041)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")
+
+[node name="Ray5" type="MeshInstance3D" parent="."]
+position = Vector3(1.212, 2.12, -4.19)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.343, 0.064, 0.041)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")
+
+[node name="Ray6" type="MeshInstance3D" parent="."]
+position = Vector3(1.212, 2.3, -4.19)
+rotation = Vector3(0, 0, 0.32)
+scale = Vector3(0.343, 0.064, 0.041)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")
+
+[node name="FloorTrim" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.003, -4.535)
+scale = Vector3(12.98, 0.005, 0.132)
+mesh = SubResource("box")
+material_override = SubResource("167e99")
+
+[node name="Inlay" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.004, -4.398)
+scale = Vector3(12.98, 0.007, 0.035)
+mesh = SubResource("box")
+material_override = SubResource("ce7042")
+
+[node name="Diamond" type="MeshInstance3D" parent="."]
+position = Vector3(-5.9, 0.009, -4.535)
+rotation = Vector3(0, 0.7854, 0)
+scale = Vector3(0.085, 0.005, 0.085)
+mesh = SubResource("box")
+material_override = SubResource("fff4d4")
+
+[node name="Diamond2" type="MeshInstance3D" parent="."]
+position = Vector3(-4.72, 0.009, -4.535)
+rotation = Vector3(0, 0.7854, 0)
+scale = Vector3(0.085, 0.005, 0.085)
+mesh = SubResource("box")
+material_override = SubResource("fff4d4")
+
+[node name="Diamond3" type="MeshInstance3D" parent="."]
+position = Vector3(-3.54, 0.009, -4.535)
+rotation = Vector3(0, 0.7854, 0)
+scale = Vector3(0.085, 0.005, 0.085)
+mesh = SubResource("box")
+material_override = SubResource("fff4d4")
+
+[node name="Diamond4" type="MeshInstance3D" parent="."]
+position = Vector3(-2.36, 0.009, -4.535)
+rotation = Vector3(0, 0.7854, 0)
+scale = Vector3(0.085, 0.005, 0.085)
+mesh = SubResource("box")
+material_override = SubResource("fff4d4")
+
+[node name="Diamond5" type="MeshInstance3D" parent="."]
+position = Vector3(-1.18, 0.009, -4.535)
+rotation = Vector3(0, 0.7854, 0)
+scale = Vector3(0.085, 0.005, 0.085)
+mesh = SubResource("box")
+material_override = SubResource("fff4d4")
+
+[node name="Diamond6" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.009, -4.535)
+rotation = Vector3(0, 0.7854, 0)
+scale = Vector3(0.085, 0.005, 0.085)
+mesh = SubResource("box")
+material_override = SubResource("fff4d4")
+
+[node name="Diamond7" type="MeshInstance3D" parent="."]
+position = Vector3(1.18, 0.009, -4.535)
+rotation = Vector3(0, 0.7854, 0)
+scale = Vector3(0.085, 0.005, 0.085)
+mesh = SubResource("box")
+material_override = SubResource("fff4d4")
+
+[node name="Diamond8" type="MeshInstance3D" parent="."]
+position = Vector3(2.36, 0.009, -4.535)
+rotation = Vector3(0, 0.7854, 0)
+scale = Vector3(0.085, 0.005, 0.085)
+mesh = SubResource("box")
+material_override = SubResource("fff4d4")
+
+[node name="Diamond9" type="MeshInstance3D" parent="."]
+position = Vector3(3.54, 0.009, -4.535)
+rotation = Vector3(0, 0.7854, 0)
+scale = Vector3(0.085, 0.005, 0.085)
+mesh = SubResource("box")
+material_override = SubResource("fff4d4")
+
+[node name="Diamond10" type="MeshInstance3D" parent="."]
+position = Vector3(4.72, 0.009, -4.535)
+rotation = Vector3(0, 0.7854, 0)
+scale = Vector3(0.085, 0.005, 0.085)
+mesh = SubResource("box")
+material_override = SubResource("fff4d4")
+
+[node name="Diamond11" type="MeshInstance3D" parent="."]
+position = Vector3(5.9, 0.009, -4.535)
+rotation = Vector3(0, 0.7854, 0)
+scale = Vector3(0.085, 0.005, 0.085)
+mesh = SubResource("box")
+material_override = SubResource("fff4d4")
+
+[node name="FloorTrim2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.003, 4.535)
+scale = Vector3(12.98, 0.005, 0.132)
+mesh = SubResource("box")
+material_override = SubResource("167e99")
+
+[node name="Inlay2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.004, 4.398)
+scale = Vector3(12.98, 0.007, 0.035)
+mesh = SubResource("box")
+material_override = SubResource("ce7042")
+
+[node name="Diamond12" type="MeshInstance3D" parent="."]
+position = Vector3(-5.9, 0.009, 4.535)
+rotation = Vector3(0, 0.7854, 0)
+scale = Vector3(0.085, 0.005, 0.085)
+mesh = SubResource("box")
+material_override = SubResource("fff4d4")
+
+[node name="Diamond13" type="MeshInstance3D" parent="."]
+position = Vector3(-4.72, 0.009, 4.535)
+rotation = Vector3(0, 0.7854, 0)
+scale = Vector3(0.085, 0.005, 0.085)
+mesh = SubResource("box")
+material_override = SubResource("fff4d4")
+
+[node name="Diamond14" type="MeshInstance3D" parent="."]
+position = Vector3(-3.54, 0.009, 4.535)
+rotation = Vector3(0, 0.7854, 0)
+scale = Vector3(0.085, 0.005, 0.085)
+mesh = SubResource("box")
+material_override = SubResource("fff4d4")
+
+[node name="Diamond15" type="MeshInstance3D" parent="."]
+position = Vector3(-2.36, 0.009, 4.535)
+rotation = Vector3(0, 0.7854, 0)
+scale = Vector3(0.085, 0.005, 0.085)
+mesh = SubResource("box")
+material_override = SubResource("fff4d4")
+
+[node name="Diamond16" type="MeshInstance3D" parent="."]
+position = Vector3(-1.18, 0.009, 4.535)
+rotation = Vector3(0, 0.7854, 0)
+scale = Vector3(0.085, 0.005, 0.085)
+mesh = SubResource("box")
+material_override = SubResource("fff4d4")
+
+[node name="Diamond17" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.009, 4.535)
+rotation = Vector3(0, 0.7854, 0)
+scale = Vector3(0.085, 0.005, 0.085)
+mesh = SubResource("box")
+material_override = SubResource("fff4d4")
+
+[node name="Diamond18" type="MeshInstance3D" parent="."]
+position = Vector3(1.18, 0.009, 4.535)
+rotation = Vector3(0, 0.7854, 0)
+scale = Vector3(0.085, 0.005, 0.085)
+mesh = SubResource("box")
+material_override = SubResource("fff4d4")
+
+[node name="Diamond19" type="MeshInstance3D" parent="."]
+position = Vector3(2.36, 0.009, 4.535)
+rotation = Vector3(0, 0.7854, 0)
+scale = Vector3(0.085, 0.005, 0.085)
+mesh = SubResource("box")
+material_override = SubResource("fff4d4")
+
+[node name="Diamond20" type="MeshInstance3D" parent="."]
+position = Vector3(3.54, 0.009, 4.535)
+rotation = Vector3(0, 0.7854, 0)
+scale = Vector3(0.085, 0.005, 0.085)
+mesh = SubResource("box")
+material_override = SubResource("fff4d4")
+
+[node name="Diamond21" type="MeshInstance3D" parent="."]
+position = Vector3(4.72, 0.009, 4.535)
+rotation = Vector3(0, 0.7854, 0)
+scale = Vector3(0.085, 0.005, 0.085)
+mesh = SubResource("box")
+material_override = SubResource("fff4d4")
+
+[node name="Diamond22" type="MeshInstance3D" parent="."]
+position = Vector3(5.9, 0.009, 4.535)
+rotation = Vector3(0, 0.7854, 0)
+scale = Vector3(0.085, 0.005, 0.085)
+mesh = SubResource("box")
+material_override = SubResource("fff4d4")
+
+[node name="HatchPost" type="MeshInstance3D" parent="."]
+position = Vector3(8.071, 0.655, -3.6)
+scale = Vector3(0.195, 2.64, 0.198)
+mesh = ExtResource("cushion")
+material_override = SubResource("ce7042")
+
+[node name="Hook" type="MeshInstance3D" parent="."]
+position = Vector3(7.96, 1.907, -3.6)
+scale = Vector3(0.134, 0.174, 0.203)
+mesh = ExtResource("cushion")
+material_override = SubResource("ffbc43")
+
+[node name="HatchPost2" type="MeshInstance3D" parent="."]
+position = Vector3(8.071, 0.655, -1.12)
+scale = Vector3(0.195, 2.64, 0.198)
+mesh = ExtResource("cushion")
+material_override = SubResource("ce7042")
+
+[node name="Hook2" type="MeshInstance3D" parent="."]
+position = Vector3(7.96, 1.907, -1.12)
+scale = Vector3(0.134, 0.174, 0.203)
+mesh = ExtResource("cushion")
+material_override = SubResource("ffbc43")
+
+[node name="HatchRoof" type="MeshInstance3D" parent="."]
+position = Vector3(8.128, 2.084, -2.36)
+rotation = Vector3(0, 0, 0.144)
+scale = Vector3(0.83, 0.964286, 2.986)
+mesh = ExtResource("slab")
+material_override = SubResource("167e99")
+
+[node name="Valance" type="MeshInstance3D" parent="."]
+position = Vector3(7.763, 1.89, -3.48)
+scale = Vector3(0.102, 0.292, 0.545)
+mesh = ExtResource("cushion")
+material_override = SubResource("ef5543")
+
+[node name="Valance2" type="MeshInstance3D" parent="."]
+position = Vector3(7.763, 1.89, -2.92)
+scale = Vector3(0.102, 0.292, 0.545)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")
+
+[node name="Valance3" type="MeshInstance3D" parent="."]
+position = Vector3(7.763, 1.89, -2.36)
+scale = Vector3(0.102, 0.292, 0.545)
+mesh = ExtResource("cushion")
+material_override = SubResource("ef5543")
+
+[node name="Valance4" type="MeshInstance3D" parent="."]
+position = Vector3(7.763, 1.89, -1.8)
+scale = Vector3(0.102, 0.292, 0.545)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")
+
+[node name="Valance5" type="MeshInstance3D" parent="."]
+position = Vector3(7.763, 1.89, -1.24)
+scale = Vector3(0.102, 0.292, 0.545)
+mesh = ExtResource("cushion")
+material_override = SubResource("ef5543")

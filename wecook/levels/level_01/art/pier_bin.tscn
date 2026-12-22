@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kitchen/components/bin.tscn" id="bin"]
+[ext_resource type="ArrayMesh" path="res://levels/level_01/art/slab.tres" id="slab"]
+
+[sub_resource type="StandardMaterial3D" id="193e55"]
+albedo_color = Color(0.0060406, 0.044553, 0.089194, 1)
+roughness = 0.69
+
+[node name="HarborBin" instance=ExtResource("bin")]
+
+[node name="Base" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.036, 0)
+scale = Vector3(1.166, 0.471429, 1.166)
+mesh = ExtResource("slab")
+material_override = SubResource("193e55")

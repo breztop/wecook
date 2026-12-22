@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kitchen/components/pass.tscn" id="pass"]
+[ext_resource type="ArrayMesh" path="res://levels/level_01/art/cushion.tres" id="cushion"]
+
+[sub_resource type="StandardMaterial3D" id="ef5543"]
+albedo_color = Color(0.86714, 0.089194, 0.052842, 1)
+roughness = 0.69
+
+[sub_resource type="StandardMaterial3D" id="fff4d4"]
+albedo_color = Color(1, 0.90755, 0.66612, 1)
+roughness = 0.69
+
+
+[node name="HarborPass" instance=ExtResource("pass")]
+
+[node name="Enamel" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.492, 0)
+scale = Vector3(1.17, 0.46, 1.166)
+mesh = ExtResource("cushion")
+material_override = SubResource("ef5543")
+
+[node name="Arrow" type="MeshInstance3D" parent="Visual"]
+position = Vector3(-0.1, 0.528, 0.581)
+rotation = Vector3(0, 0, 0.58)
+scale = Vector3(0.32, 0.098, 0.034)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")
+
+[node name="Arrow2" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0.1, 0.528, 0.581)
+rotation = Vector3(0, 0, -0.58)
+scale = Vector3(0.32, 0.098, 0.034)
+mesh = ExtResource("cushion")
+material_override = SubResource("fff4d4")

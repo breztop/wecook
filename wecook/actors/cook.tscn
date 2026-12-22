@@ -20,11 +20,12 @@ shape = SubResource("cook_shape")
 
 
 [node name="HandAnchor" type="Node3D" parent="Avatar"]
-position = Vector3(0, 0.481, 0.505)
+position = Vector3(0, 0.84, 0.59)
 script = ExtResource("item")
+carried = true
 
 [node name="Number" type="Label3D" parent="."]
-position = Vector3(0, 1.63, 0)
+position = Vector3(0, 1.74, 0)
 pixel_size = 0.005
 billboard = 1
 no_depth_test = true
