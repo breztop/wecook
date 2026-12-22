@@ -30,7 +30,25 @@ msgstr "静音"
 msgid "Language"
 msgstr "语言"
 
-msgid "Advanced   ·   Server IP"
+msgid "Advanced"
+msgstr "高级设置"
+
+msgid "Test features"
+msgstr "测试功能"
+
+msgid "Play all levels"
+msgstr "开放所有关卡"
+
+msgid "Choose any kitchen on the world map."
+msgstr "在世界地图上可直接选择任意关卡。"
+
+msgid "In multiplayer, the host chooses."
+msgstr "联机时由房主选关。"
+
+msgid "Test runs do not affect campaign progress."
+msgstr "测试对局不影响战役进度。"
+
+msgid "Server IP"
 msgstr "服务器 IP"
 
 msgid "Test connection"
@@ -375,8 +393,8 @@ msgstr "等待订单"
 msgid "%ds"
 msgstr "%d秒"
 
-msgid "%d clean plates    /    %d to wash"
-msgstr "干净盘子 %d 个    /    待洗 %d 个"
+msgid "%s clean plates    /    %d to wash"
+msgstr "干净盘子 %s 个    /    待洗 %d 个"
 
 msgid "%d served   %d expired   %d streak"
 msgstr "已上菜 %d   已超时 %d   连击 %d"
@@ -536,9 +554,6 @@ msgstr "台面已占用"
 
 msgid "Food discarded"
 msgstr "已丢弃食物"
-
-msgid "Dish discarded. Plate sent to sink."
-msgstr "已倒掉菜品，盘子已送到水槽。"
 
 msgid "Hands full"
 msgstr "双手已满"
@@ -1496,3 +1511,48 @@ msgstr "煮焦的意面"
 
 msgid "Pick up burnt pasta"
 msgstr "拿起煮焦的意面"
+
+msgid "Take pan"
+msgstr "端起煎锅"
+
+msgid "Place pan"
+msgstr "放回煎锅"
+
+msgid "Empty pan"
+msgstr "空煎锅"
+
+msgid "Pan of tomato"
+msgstr "煎锅里的番茄"
+
+msgid "Pan of beef"
+msgstr "煎锅里的牛肉"
+
+msgid "Pan of fish"
+msgstr "煎锅里的鱼肉"
+
+msgid "Pan of shrimp"
+msgstr "煎锅里的虾仁"
+
+msgid "Pan of mushroom"
+msgstr "煎锅里的蘑菇"
+
+msgid "Burnt pan contents"
+msgstr "煎锅里的焦糊物"
+
+msgid "Dirty plates"
+msgstr "脏盘子"
+
+msgid "Dirty plate return"
+msgstr "脏盘收集台"
+
+msgid "Take dirty plates"
+msgstr "拿起整摞脏盘"
+
+msgid "Place dirty plates"
+msgstr "放下脏盘"
+
+msgid "Bring dirty plates to the sink"
+msgstr "把脏盘送到水槽，长按洗盘"
+
+msgid "Collect dirty plates at the return"
+msgstr "去脏盘收集台拿脏盘"

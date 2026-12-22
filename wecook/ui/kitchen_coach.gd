@@ -4,13 +4,19 @@ const State := preload("res://kitchen/rules/kitchen_state.gd")
 
 
 func guidance(state: State, actor_id: int) -> String:
+	if state.held_item(actor_id) == State.Item.DIRTY_PLATES:
+		return "Bring dirty plates to the sink"
+	if state.awaiting_pickup and not state.in_sink and (state.practice or not state.clean_plates):
+		return "Collect dirty plates at the return"
 	if state.served > 0 and state.practice:
 		return "7/7  Hold Use at the sink with empty hands to wash the plate."
+	if state.held_item(actor_id) in State.BURNT:
+		return "Discard the burnt food at the waste chute, then try another ingredient."
 	var mask := state.rules.recipes[0].components
 	if mask >= State.Recipe.FISH:
 		if state.matching_order(state.held_item(actor_id))>=0:
 			return "Your dish matches a ticket. Take it to the courier hatch."
-		if not state.clean_plates and state.dirty_plates:
+		if not state.clean_plates and state.in_sink:
 			return "Plate rack empty? Hold Use at the wash sink with empty hands."
 		if state.orders:
 			mask = state.orders[0].recipe.components
@@ -33,8 +39,6 @@ func guidance(state: State, actor_id: int) -> String:
 	var held := state.held_item(actor_id)
 	if held == State.Item.PLATED_PEPPER:
 		return "6/7  Deliver the plated pepper at the courier hatch."
-	if held == State.Item.BURNT:
-		return "Discard the burnt food at the waste chute, then try another ingredient."
 	if held == State.Item.CUT_PEPPER:
 		return "3/7  Put the chopped pepper on either stove."
 	if held == State.Item.PEPPER:
@@ -62,7 +66,7 @@ func _shift_tip(state: State, actor_id: int) -> String:
 	var held := state.held_item(actor_id)
 	if state.matching_order(held) >= 0:
 		return "Your dish matches a ticket. Take it to the courier hatch."
-	if state.clean_plates == 0 and state.dirty_plates > 0 and held == State.Item.EMPTY:
+	if state.clean_plates == 0 and state.in_sink > 0 and held == State.Item.EMPTY:
 		return "Plate rack empty? Hold Use at the wash sink with empty hands."
 	for order in state.orders:
 		if order.recipe.components == (State.Recipe.PEPPER | State.Recipe.MUSHROOM):
@@ -73,6 +77,4 @@ func _shift_tip(state: State, actor_id: int) -> String:
 		return "Put the chopped ingredient on either stove."
 	if held == State.Item.PLATE:
 		return "Use a stove with a ready roast to plate it."
-	if held == State.Item.BURNT:
-		return "Discard burnt food at the waste chute."
 	return "Check the tickets. Consecutive deliveries earn a streak bonus."

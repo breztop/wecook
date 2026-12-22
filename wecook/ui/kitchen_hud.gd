@@ -37,6 +37,8 @@ class View:
 	var elapsed: float
 	var coach: String
 	var held: Array[String] = []
+	var icons: Array[Texture2D] = []
+	var preview_icons: Array[bool] = []
 	var hints: Array[String] = []
 
 
@@ -163,8 +165,17 @@ func display(view: View, level := 0, connection := "") -> void:
 		var panel := players[i]
 		panel.visible = i < view.held.size()
 		if panel.visible:
-			panel.get_node("HeldItem").text = view.held[i]
-			panel.get_node("InteractionHint").text = view.hints[i]
+			var icon := panel.get_node("FoodIcon") as TextureRect
+			icon.texture = view.icons[i]
+			var held := panel.get_node("HeldItem") as Label
+			var hint := panel.get_node("InteractionHint") as Label
+			var preview := view.preview_icons[i]
+			icon.visible = icon.texture != null and (not preview or hint.visible)
+			held.offset_left = 94 if icon.visible and not preview else 65
+			hint.offset_left = 94 if icon.visible and preview else 65
+			icon.position.y = hint.position.y + 7 if preview else held.position.y
+			held.text = view.held[i]
+			hint.text = view.hints[i]
 	pause_details = "\n".join([tr(view.controls), tr(view.shortcuts), tr("M   Mute     - / +   Volume"), tr(view.coach), "",
 			tr(view.goals), view.inventory, view.service_log])
 

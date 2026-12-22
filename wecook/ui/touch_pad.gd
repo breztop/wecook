@@ -35,7 +35,7 @@ func update_actions(world, actor: int) -> void:
 				next = "Chop" if held == State.Item.EMPTY and state.slots[id].item in State.CHOPPABLE else ("Take" if held == State.Item.EMPTY else "Place")
 			State.Kind.STOVE, State.Kind.RANGE, State.Kind.PAN, State.Kind.FRYER:
 				next = "Plate" if held in State.PLATE_ITEMS else ("Take" if held == State.Item.EMPTY else "Cook")
-			State.Kind.SINK: next = "Wash"
+			State.Kind.SINK: next = "Place" if held == State.Item.DIRTY_PLATES else "Wash"
 			State.Kind.HATCH: next = "Serve"
 			State.Kind.TRASH: next = "Discard"
 			_: next = "Take" if held == State.Item.EMPTY else "Place"

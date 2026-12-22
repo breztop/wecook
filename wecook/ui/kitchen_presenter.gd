@@ -1,5 +1,7 @@
 extends RefCounted
 
+const OrderCard := preload("res://ui/order_card.gd")
+const Ingredients := preload("res://ui/ingredient_icons.gd")
 const State := preload("res://kitchen/rules/kitchen_state.gd")
 const Record := preload("res://game/kitchen_record.gd")
 const Coach := preload("res://ui/kitchen_coach.gd")
@@ -50,7 +52,8 @@ func hud_view(state: State, focused: Dictionary[int, StringName], paused: bool, 
 		ticket.can_serve = match_one == index or match_two == index
 		view.tickets.append(ticket)
 
-	view.inventory = tr("%d clean plates    /    %d to wash") % [state.clean_plates, state.dirty_plates]
+	var stock := "∞" if state.rules.plate_stock == 0 else str(state.clean_plates)
+	view.inventory = tr("%s clean plates    /    %d to wash") % [stock, state.dirty_plates]
 	view.service_log = tr("%d served   %d expired   %d streak") % [state.served, state.missed, state.streak]
 	view.goals = ("Serve one plate" if state.rules.auto_plates else "Serve once and wash a plate") if state.practice else (
 		tr("GOAL   %d/%d served  ·  %d pts") % [
@@ -59,7 +62,18 @@ func hud_view(state: State, focused: Dictionary[int, StringName], paused: bool, 
 	var actor := maxi(1, local_player)
 	view.coach = SHIFT_GUIDE if paused and state.rules.recipes[0].components < State.Recipe.FISH else _coach.guidance(state, actor)
 	for id in range(1, 3 if co_op else 2):
-		view.held.append(tr(State.ITEM_NAMES[state.held_item(id)]).to_upper())
+		var held := state.held_item(id)
+		var slot: State.Slot = state.slots.get(focused.get(id, &""))
+		var preview := held == State.Item.EMPTY and slot != null and slot.kind == State.Kind.CRATE
+		var icon := Ingredients.for_item(slot.stock if preview else held)
+		if held in State.PLATE_MASK:
+			icon = OrderCard.ICONS.get(State.PLATE_MASK[held])
+		view.icons.append(icon)
+		var label := tr(State.ITEM_NAMES[held]).to_upper()
+		if held == State.Item.DIRTY_PLATES:
+			label += " ×%d" % state.dirty_hands[id]
+		view.held.append(label)
+		view.preview_icons.append(preview)
 		var hint := _actor_hint(state, focused, id)
 		if state.elapsed < 7 and focused.get(id, &"") == &"" and state.notice_for(id).is_empty():
 			if co_op and local_player == 0:
