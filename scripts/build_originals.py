@@ -191,7 +191,8 @@ def peppers():
         save("WC_PEPPER_" + state)
 
 
-bpy.ops.wm.read_factory_settings(use_empty=True)
-chef(True)
-chef(False)
-peppers()
+if __name__ == "__main__":
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    chef(True)
+    chef(False)
+    peppers()
