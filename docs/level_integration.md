@@ -14,28 +14,42 @@
 
 | 关卡 | 时长、订单与最低交付 | 每单时限、烧焦宽限与星级分数 |
 | --- | --- | --- |
-| 01 刺身小街 | 135 秒，7 张订单，至少 3 单 | 每单 46 秒，无炉灶，星级 340／560／780 |
-| 02 运河寿司 | 160 秒，6 张订单，至少 3 单 | 每单 60 秒，煮熟后继续加热 16 秒烧焦，星级 360／600／840 |
-| 03 茶屋 | 175 秒，7 张订单，至少 3 单 | 每单 60 秒，煮熟后继续加热 16 秒烧焦，星级 360／620／860 |
-| 04 茶香庭院 | 165 秒，7 张订单，至少 4 单 | 每单 45 秒，出锅后 15 秒烧焦，星级 420／650／900 |
-| 05 双灯塔 | 175 秒，8 张订单，至少 4 单 | 每单 44 秒，出锅后 15 秒烧焦，星级 440／690／940 |
-| 06 花灯长街 | 175 秒，8 张订单，至少 4 单 | 每单 43 秒，出锅后 14 秒烧焦，星级 460／710／980 |
-| 07 极光驿站 | 185 秒，9 张订单，至少 5 单 | 每单 43 秒，出锅后 14 秒烧焦，星级 520／760／1020 |
-| 08 翡翠港 | 185 秒，9 张订单，至少 5 单 | 每单 42 秒，出锅后 13 秒烧焦，星级 540／790／1080 |
-| 09 流星航线 | 190 秒，10 张订单，至少 5 单 | 每单 41 秒，出锅后 12 秒烧焦，星级 560／820／1120 |
-| 10 海岛盛宴 | 225 秒，11 张订单，至少 6 单 | 每单 40 秒，出锅后 12 秒烧焦，星级 650／910／1200 |
+| 01 刺身小街 | 135 秒，14 张订单，至少 3 单 | 每单 46 秒，无炉灶，星级 340／560／780 |
+| 02 运河寿司 | 160 秒，12 张订单，至少 3 单 | 每单 60 秒，煮熟后继续加热 16 秒烧焦，星级 360／600／840 |
+| 03 茶屋 | 175 秒，14 张订单，至少 3 单 | 每单 60 秒，煮熟后继续加热 16 秒烧焦，星级 360／620／860 |
+| 04 茶香庭院 | 197 秒，14 张订单，至少 4 单 | 每单 75 秒，煮熟后继续加热 18 秒烧焦，星级 420／650／900 |
+| 05 双灯塔 | 222 秒，16 张订单，至少 4 单 | 每单 75 秒，煮熟后继续加热 18 秒烧焦，星级 440／690／940 |
+| 06 花灯长街 | 213 秒，16 张订单，至少 4 单 | 每单 72 秒，煮熟后继续加热 18 秒烧焦，星级 460／710／980 |
+| 07 极光驿站 | 227 秒，18 张订单，至少 5 单 | 每单 69 秒，煮熟后继续加热 18 秒烧焦，星级 520／760／1020 |
+| 08 翡翠港 | 346 秒，18 张订单，至少 5 单 | 每单 105 秒，煮熟后继续加热 24 秒烧焦，星级 540／790／1080 |
+| 09 流星航线 | 305 秒，20 张订单，至少 5 单 | 每单 84 秒，煮熟后继续加热 24 秒烧焦，星级 560／820／1120 |
+| 10 海岛盛宴 | 345 秒，22 张订单，至少 6 单 | 每单 87 秒，煮熟后继续加热 24 秒烧焦，星级 650／910／1200 |
 
 ## 工位与节奏
 
-- 默认切菜 2.6 秒，煎炒和油炸 6.5 秒，煮饭和意面 8 秒。可在关卡资源中分别修改 `chop_time`、`cook_time`、`boil_time`。
-- 正式局清空订单栏时立即提前发下一单，从实际发单时开始倒计时。排期耗尽后按原顺序补漏单，完成排期规定的交付数或时间到就结算。练习仍只发一单。
+### 加工时间与补单
+
+- 默认切菜 4.6 秒，煎炒和油炸 6.5 秒，煮饭和意面 11 秒。可在关卡资源中分别修改 `chop_time`、`cook_time`、`boil_time`。
+- 订单栏满四单时，后续订单排队，显示后才开始计时。正式局清空订单栏时立即提前发下一单，从实际发单时开始倒计时。排期耗尽后按原顺序补漏单，完成排期规定的交付数或时间到就结算。练习仍只发一单。
+
+### 洗盘与沥水
+
+- `plate_stock` 是全关净盘初始总数，多座盘架均分，余数按注册顺序分配。前两关各有两只，出餐后自动回架。设置 `auto_plates = true` 和 `plate_stock = 0` 可启用无限盘架，常显六只。往垃圾桶倒菜后，空净盘仍在手里。
+- 手洗关卡另放一个 `kitchen/components/returns.tscn`（工位名 `returns`）。出餐后脏盘叠在收集台，空手一次取走整摞，可在空工作台暂放。送到水槽后长按交互逐只清洗。移动平台上的收集台也要登记到平台。
+
 - 第 3 至 10 关直接放置一个 `kitchen/components/sink.tscn`，占 1×2 格。水槽 `sink` 是原点，沥水架 `drain` 在本地 +X 方向 1.18 米处，旋转根节点即可改变朝向。进入关卡时两个碰撞体会转为同级，移动平台需同时登记两个站点。洗好的盘子只能从沥水架取走。
-- 可以在砧板或工作台放海苔，端煮熟的米饭倒上去，再用盘子收起。也可先放盘子，逐步放入配料。盛饭后空锅仍能继续使用。
+
+### 锅具与装盘
+
+- 空锅、加热中、煮熟或烧焦的煮锅和煎锅都可以端到空工作台，离火暂停计时，放回对应灶台继续。煮锅加热时合盖，煮熟后开盖。烧焦后端锅去垃圾桶倒掉食物，保留空锅。熟食须用盘子盛取，也可端锅对准盘子装盘，再把空锅放回灶台。海苔先放在盘上再加饭。炸锅固定，熟食直接用盘子取。
+
+### 食材箱与出餐口
+
 - 从 `kitchen/components/stock/` 选择具体食材场景，为实例分配独立站点 ID。出餐口使用 `pass.tscn`，`pass_style` 选 Bell 或 Conveyor。单格用 Single。双格沿本地 +X 相隔 1.18 放置 Start 和 End，朝向相同，分别设置站点 ID。Start 绘制完整台面，两个格子都能交付。
 
 ## 前三关的房间分层
 
-直接打开 `levels/level_01/kitchen.tscn`、`levels/level_02/kitchen.tscn` 或 `levels/level_03/kitchen.tscn`。三个场景独立保存，参考图来自 `docs/level/` 中二代截图包的 1-1、1-2 和 1-3。图中遮挡处按地砖和通行空间补齐。第四至十关继续继承 `levels/shared/roast_kitchen.tscn`。
+直接打开 `levels/level_01/kitchen.tscn`、`levels/level_02/kitchen.tscn` 或 `levels/level_03/kitchen.tscn`。十关各自保存厨房场景。第 1 关的 `World/Interior` 引用 `art/market.tscn`，包含店面、招牌、出餐窗和地面镶边。`World/Street` 引用 `art/harbor.tscn`，包含水面、码头、小船和远景。可双击对应子场景编辑。下表中的独立装饰分层适用于第 2、3 关。第 4 至 10 关通过 `World/Motion` 管理机关。
 
 | World 下的节点 | 调整内容 |
 | --- | --- |
@@ -57,7 +71,7 @@
 
 1. 刺身小街从左侧箱子拿鱼或虾，放在两座备餐岛的砧板上，按住交互切好。松开再按取回，去右下角盘架装盘，送到右侧任一出餐口。前两关自动回盘。
 2. 运河寿司在下排四个灶台煮米，中央长台切鱼，拿鱼片、熟饭、海苔装在同一只盘子里。可以交换半成品、换锅或端锅离火暂停加热。烧焦后去垃圾桶倒掉，锅可复用。
-3. 茶屋由纵向传菜台分隔，左右两边可绕行。按订单做黄瓜寿司或虾刺身。出餐后脏盘进入左侧水槽，空手长按洗盘，去水槽旁的沥水架取净盘。练习要完成出餐和洗盘。
+3. 茶屋由纵向传菜台分隔，左右两边可绕行。按订单做黄瓜寿司或虾刺身。出餐后从收集台端起脏盘，送到左侧水槽并长按洗盘，去水槽旁的沥水架取净盘。练习要完成出餐和洗盘。
 
 联机跟随本机厨师，滚轮或触屏「视野」可切到全景。单人测试、练习和同屏双人使用全景。全屏默认开启并适应横屏比例。
 
@@ -68,6 +82,8 @@
 调整地图观感时，参照[选关地图美术精修计划](map_art_plan.md)分轮对比首区实机画面。
 
 地图地表由 `ui/map_terrain.gd` 的六角网格生成。调整区域轮廓和台地时，使用 XZ 平面的坐标对，顶面吸附到整格。土层、路面、高台和水域共用同一份高度表，餐车按中心与周边四个点采样，跨区通行由桥梁控制。修改后运行 world_map_flow 测试，检查格边、道路、停车点与机关。
+
+### 存档与解锁
 
 目前存档处于测试模式，测试档不做兼容。每次重启从头开始，回到地图或主页仍可继续本次进度。启动时只清理 `user://` 根目录的 `campaign.cfg`、`level_01.cfg` 至 `level_10.cfg` 及其 .tmp 文件，保留设置和发布档。
 
@@ -80,6 +96,8 @@
 | 极地群岛 | 06 | 11 | 蓝 |
 | 庆典王国 | 08 | 16 | 绿 |
 | 海岛盛宴 | 09 | 20 | 无 |
+
+### 选关预览
 
 首页分帧预建地图。选关卡片由 `ui/level_preview.gd` 按需加载当前关卡的 `kitchen.tscn`，在独立的 384×216 视口中每秒最多绘制 12 帧。预览只推进场景机关，离开旗帜或切到全图后释放厨房。修改关卡、工位和模型后无需更新预览图。
 
@@ -131,7 +149,7 @@ python3 scripts/render_levels.py --map --overview
 
 ## 模型和联机接入
 
-替换角色时保留 Head、ArmL、ArmR、BootL、BootR、Tail 节点及其动作枢轴，保留 `Avatar/HandAnchor`，角色初始模型正面朝 +Z。替换工位模型时修改 `World/Stations/<工位>/Visual`，按模型大小调整独立的 `Collision`、`reach_size` 和 `ItemAnchor`。可在厨房场景的 `item_models` 中指定食材、盘子及成品模型。模型来源和元数据见[素材资料](README.md#素材资料)。
+替换角色时保留 Head、ArmL、ArmR、BootL、BootR、Tail 节点及其动作枢轴，保留 `Avatar/HandAnchor`，角色初始模型正面朝 +Z。替换工位模型时修改 `World/Stations/<工位>/Visual`，按模型大小调整独立的 `Collision`、`reach_size` 和 `ItemAnchor`。可在厨房场景的 `item_models` 中指定食材、盘子及成品模型。模型来源和元数据见[素材资料](assets/README.md#素材查询)。
 
 [局域网模式](network/README.md)下，房主负责推进 3D 角色和 `KitchenState`，通过角色位置校验站点可达性。短按操作经 `Kitchen.try_interact(actor_id, station_id)` 处理。持续加工时，将通过距离校验的玩家和工位 ID 传给 `KitchenState.advance(delta, held_work)`。同步的数据包括角色位置、手持物、工位、订单、计分和班次阶段。
 
@@ -139,21 +157,43 @@ python3 scripts/render_levels.py --map --overview
 
 在工作区根目录运行以下命令。测试模式的键盘流程使用内存进度。前两个流程分别覆盖第 1、2 关，campaign_flow 检查十关选关和练习入口，并从第 3 关连续完成至第 10 关。
 
+### 模型导入与启动
+
 ```sh
 python3 scripts/check_models.py
 godot --headless --path wecook --import
 godot --headless --path wecook --quit-after 5
+```
+
+### 规则与关卡流程
+
+```sh
 godot --headless --path wecook --script res://tests/kitchen_rules_test.gd
 godot --headless --fixed-fps 60 --path wecook --script res://tests/level_01_flow.gd
 godot --headless --fixed-fps 60 --path wecook --script res://tests/level_02_flow.gd
+godot --headless --fixed-fps 60 --path wecook --script res://tests/campaign_flow.gd
+```
+
+### 操作与地图
+
+```sh
 godot --headless --fixed-fps 60 --path wecook --script res://tests/action_flow.gd
 godot --headless --fixed-fps 60 --path wecook --script res://tests/mobile_flow.gd -- --touch
 godot --headless --fixed-fps 60 --path wecook --script res://tests/world_map_flow.gd
-godot --headless --fixed-fps 60 --path wecook --script res://tests/campaign_flow.gd
+```
+
+### 会话与联机
+
+```sh
 godot --headless --path wecook --script res://tests/session_test.gd
-godot --headless --fixed-fps 60 --path wecook --script res://tests/model_flow.gd
 python3 scripts/test_lan.py
 python3 scripts/test_lan.py --weak
+```
+
+### 模型与视野
+
+```sh
+godot --headless --fixed-fps 60 --path wecook --script res://tests/model_flow.gd
 ```
 
 在有图形显示的环境中，先用 `mkdir -p build` 创建输出目录，再用 `godot --path wecook --fixed-fps 60 --script res://tests/model_flow.gd -- --capture` 保存主页、大厅、选关和前三关双人和跟随画面到 `build/`。
