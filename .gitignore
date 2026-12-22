@@ -9,6 +9,7 @@
 /build/
 /backup/
 /tmp/
+__pycache__/
 *.zip
 
 # 本地模型验收记录和 Blender 源文件

@@ -1,14 +1,14 @@
 # WeCook Workspace Collaboration Conventions
 
 ## Project Boundaries
-- Confirm directories and run commands from the root [README](README.md). The Godot project root is `wecook/`, and all `res://` paths resolve from there.
+- Use [docs/README.md](docs/README.md) to locate relevant material. Read only needed sections with `python3 scripts/doc.py FILE "HEADING"` or use `--row ID` for tables. Confirm run commands in the root [README](README.md). The Godot project root is `wecook/`, and all `res://` paths resolve from there.
 - Project descriptions, reference tables, and model acceptance materials go in `docs/`; original delivery packages go in `backup/`; build outputs go in `build/`.
 - Rules, recipes, and scoring live in `wecook/kitchen/rules/`, 3D interaction in `wecook/kitchen/world/`, and level configuration in `wecook/levels/`. Page transitions are managed by `wecook/game/`, and the UI uses the organized display data in `wecook/ui/`.
 
 ## Asset Maintenance
 - When moving scenes, resources, or scripts, check `project.godot`, external references in scenes and resources, script preloads, and test references at the same time. If a resource already has a `.uid`, move it together with the file.
 - GLB files in `wecook/assets/` use the asset ID as the filename. The reference mapping between levels and assets is in `wecook/assets/scenes/themes/reference.json`. Before committing, confirm that `git check-attr filter -- <GLB path>` shows `lfs`. Godot cache and auto-generated `*.glb.import` files are ignored by Git.
-- When updating models, record the source and replacement in [Asset Materials](docs/README.md#素材资料). Source files, metadata, and preview images go outside the project. When integrating characters and workstations, refer to the anchor and collision conventions in the [Level Integration Guide](docs/level_integration.md#模型和联机接入).
+- When updating models, record the source and replacement in [Asset Materials](docs/assets/README.md). Source files, metadata, and preview images go outside the project. When integrating characters and workstations, refer to the anchor and collision conventions in the [Level Integration Guide](docs/level_integration.md#模型和联机接入).
 
 ## NetLink Integration Testing
 - The plugin source is in `deps/netlink/addons/netlink/`. Run `python3 scripts/sync_netlink.py` to sync the current source to `wecook/addons/netlink/`; the generated directory is ignored by Git.
