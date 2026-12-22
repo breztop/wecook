@@ -25,4 +25,4 @@ duration = 135.0
 ticket_lifetime = 46.0
 star_scores = Vector3i(340, 560, 780)
 recipes = Array[ExtResource("recipe")]([SubResource("dish4"), SubResource("dish8")])
-order_schedule = Array[Vector2i]([Vector2i(0, 0), Vector2i(15, 1), Vector2i(31, 0), Vector2i(48, 0), Vector2i(65, 1), Vector2i(85, 0), Vector2i(102, 1)])
+order_schedule = Array[Vector2i]([Vector2i(0, 0), Vector2i(8, 1), Vector2i(16, 0), Vector2i(24, 0), Vector2i(31, 1), Vector2i(39, 0), Vector2i(47, 1), Vector2i(55, 0), Vector2i(63, 1), Vector2i(71, 0), Vector2i(78, 0), Vector2i(86, 1), Vector2i(94, 0), Vector2i(102, 1)])

@@ -101,19 +101,20 @@ func _check_cleanup() -> void:
 	kitchen.set_physics_process(false)
 	var state := kitchen.state
 	var bin := kitchen.stations[&"waste"]
-	state.hands[1] = Item.PLATE
-	bin.render_slot(state, 1)
-	await create_timer(0.24).timeout
-	check(is_zero_approx(bin.lid.rotation.x), "do not offer to discard clean plates")
+	state.interact(1, &"plates")
 	state.hands[1] = Item.PLATED_PEPPER
 	bin.render_slot(state, 1)
 	await create_timer(0.24).timeout
-	check(bin.lid.rotation.x < -1.0 and bin.pedal.rotation.x > 0.2, "open for waste")
+	check(not bin.has_node("Visual/Fixture/Lid"), "bin stays lidless during disposal")
 	state.interact(1, &"waste")
-	bin.render_slot(state, 1)
-	await create_timer(0.24).timeout
-	check(is_zero_approx(bin.lid.rotation.x) and state.dirty_plates == 1, "close after disposal")
+	check(state.held_item(1) == Item.PLATE and state.dirty_plates == 0, "empty clean plate remains in hand")
+	state.hands[1] = Item.PLATED_PEPPER
+	state.interact(1, &"hatch")
+	kitchen.refresh_world()
 	var sink := kitchen.stations[&"sink"]
+	check(sink.item_view.get_child_count() == 0 and kitchen.stations[&"returns"].item_view.get_child_count() == 1, "return before sink")
+	state.interact(1, &"returns")
+	state.interact(1, &"sink")
 	state.advance(0.2, {1: &"sink"})
 	kitchen.refresh_world()
 	check(sink.stream.visible, "running tap")

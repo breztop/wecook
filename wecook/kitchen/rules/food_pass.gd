@@ -3,6 +3,7 @@ extends RefCounted
 const State := preload("res://kitchen/rules/kitchen_state.gd")
 const LIMIT := 16
 const RANGE := 4.5
+const RELEASE_HEIGHT := 0.90
 const TIME := 0.45
 
 
@@ -50,7 +51,6 @@ func place(state: State, id: int) -> bool:
 	if parcel.station == &"" or not state.accepts(parcel.station, parcel.item):
 		return false
 	var slot := state.slots[parcel.station]
-	slot.item = state.loaded_pot() if slot.item == State.Item.POT else parcel.item
-	slot.timer = 0.0
+	state.place_item(slot, parcel.item)
 	parcels.erase(id)
 	return true

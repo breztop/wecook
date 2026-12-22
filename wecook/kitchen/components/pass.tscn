@@ -29,7 +29,7 @@ shape = SubResource("shape0")
 
 [node name="Service" parent="Visual" instance=ExtResource("K_SERVING_COUNTER")]
 position = Vector3(0, 0, 0)
-rotation = Vector3(0, 0, 0)
+rotation = Vector3(0, 3.141593, 0)
 scale = Vector3(1.25, 2.18, 1.81)
 
 [node name="Selection" type="MeshInstance3D" parent="."]

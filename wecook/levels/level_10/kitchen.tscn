@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://kitchen/world/room_motion.gd" id="controller"]
 [ext_resource type="PackedScene" path="res://kitchen/components/pass.tscn" id="pass"]
 [ext_resource type="PackedScene" path="res://kitchen/components/counter.tscn" id="counter"]
+[ext_resource type="PackedScene" path="res://kitchen/components/returns.tscn" id="returns"]
 [ext_resource type="PackedScene" path="res://kitchen/components/plates.tscn" id="plates"]
 [ext_resource type="PackedScene" path="res://kitchen/components/sink.tscn" id="sink"]
 [ext_resource type="PackedScene" path="res://kitchen/components/range.tscn" id="range"]
@@ -150,10 +151,8 @@ pass_section = 2
 station_label = "Serve"
 pass_style = 1
 
-[node name="Work" parent="World/Stations" instance=ExtResource("counter")]
+[node name="Returns" parent="World/Stations" instance=ExtResource("returns")]
 position = Vector3(-4.13, 0, -4.13)
-station_id = &"work"
-station_label = "Counter"
 
 [node name="Plates" parent="World/Stations" instance=ExtResource("plates")]
 position = Vector3(-2.95, 0, -4.13)
@@ -166,7 +165,7 @@ rotation = Vector3(0, -1.57079633, 0)
 
 [node name="Work2" parent="World/Stations" instance=ExtResource("counter")]
 position = Vector3(-1.77, 0, -2.95)
-station_id = &"work_2"
+station_id = &"work"
 station_label = "Counter"
 
 [node name="Stove" parent="World/Stations" instance=ExtResource("range")]
@@ -224,7 +223,7 @@ period = 10
 delay = 0
 belt_speed = 0
 solo_only = false
-riders = Array[StringName]([&"hatch", &"hatch_2", &"work", &"plates", &"sink", &"work_2", &"stove", &"stove_2", &"drain", &"mushroom", &"beef", &"work_4", &"waste", &"work_5", &"work_6", &"work_7"])
+riders = Array[StringName]([&"hatch", &"hatch_2", &"returns", &"plates", &"sink", &"work", &"stove", &"stove_2", &"drain", &"mushroom", &"beef", &"work_4", &"waste", &"work_5", &"work_6", &"work_7"])
 
 [node name="Floor" type="StaticBody3D" parent="World/Motion/WestMine"]
 

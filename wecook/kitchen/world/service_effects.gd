@@ -147,7 +147,7 @@ func sample() -> void:
 					_burst(at, FIRE if slot.item == State.Item.PEPPER else MINT, 2, 0.059, 1.44, 10)
 					_play(&"chop", 0.19)
 			State.Kind.STOVE,State.Kind.RANGE, State.Kind.PAN, State.Kind.FRYER:
-				if slot.item in State.CHOPPED or slot.item in State.BOILING or (slot.item in State.DISHES or slot.item in State.FULL_POTS or slot.item in State.HOT):
+				if slot.item in State.CHOPPED or slot.item in State.BOILING or slot.item in State.FRYING or (slot.item in State.DISHES or slot.item in State.FULL_POTS or slot.item in State.HOT):
 					_play(&"sizzle", 0.41)
 					if beat:
 						_burst(at, CLOUD, 2 if (slot.item in State.DISHES or slot.item in State.FULL_POTS or slot.item in State.HOT) else 1, 0.102, 1.05)

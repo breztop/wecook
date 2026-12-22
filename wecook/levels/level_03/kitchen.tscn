@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://kitchen/components/range.tscn" id="range"]
 [ext_resource type="PackedScene" path="res://kitchen/components/pass.tscn" id="pass"]
 [ext_resource type="PackedScene" path="res://kitchen/components/board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://kitchen/components/returns.tscn" id="returns"]
 [ext_resource type="PackedScene" path="res://kitchen/components/plates.tscn" id="plates"]
 [ext_resource type="PackedScene" path="res://kitchen/components/sink.tscn" id="sink"]
 [ext_resource type="PackedScene" path="res://kitchen/components/bin.tscn" id="bin"]
@@ -1157,9 +1158,9 @@ station_label = "Counter"
 [node name="Hatch" parent="World/Stations" instance=ExtResource("pass")]
 position = Vector3(-7.08, 0, -3.54)
 station_id = &"hatch"
-pass_section = 1
+pass_section = 2
 station_label = "Serve"
-rotation = Vector3(0, -1.570796, 0)
+rotation = Vector3(0, 1.570796, 0)
 
 [node name="Work6" parent="World/Stations" instance=ExtResource("counter")]
 position = Vector3(0, 0, -3.54)
@@ -1174,9 +1175,9 @@ station_label = "Counter"
 [node name="Hatch2" parent="World/Stations" instance=ExtResource("pass")]
 position = Vector3(-7.08, 0, -2.36)
 station_id = &"hatch_2"
-pass_section = 2
+pass_section = 1
 station_label = "Serve"
-rotation = Vector3(0, -1.570796, 0)
+rotation = Vector3(0, 1.570796, 0)
 
 [node name="Work8" parent="World/Stations" instance=ExtResource("counter")]
 position = Vector3(0, 0, -2.36)
@@ -1188,10 +1189,8 @@ position = Vector3(7.08, 0, -2.36)
 station_id = &"rice_2"
 station_label = "Rice"
 
-[node name="Work9" parent="World/Stations" instance=ExtResource("counter")]
+[node name="Returns" parent="World/Stations" instance=ExtResource("returns")]
 position = Vector3(-7.08, 0, -1.18)
-station_id = &"work_9"
-station_label = "Counter"
 
 [node name="Prep" parent="World/Stations" instance=ExtResource("board")]
 position = Vector3(-3.54, 0, -1.18)

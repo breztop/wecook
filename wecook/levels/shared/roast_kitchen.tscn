@@ -465,10 +465,10 @@ rotation = Vector3(0, 3.14159265, 0)
 [node name="ServiceBench" type="StaticBody3D" parent="World/Stations"]
 position = Vector3(-2.57, 0, 2.50)
 script = ExtResource("station")
-station_id = &"side_counter"
-kind = 4
+station_id = &"returns"
+kind = 12
 crate_item = 0
-station_label = "SERVICE BENCH"
+station_label = "Dirty plate return"
 
 [node name="Collision" type="CollisionShape3D" parent="World/Stations/ServiceBench"]
 position = Vector3(0, 0.45, 0)

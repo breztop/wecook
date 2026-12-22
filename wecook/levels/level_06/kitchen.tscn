@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://kitchen/components/board.tscn" id="board"]
 [ext_resource type="PackedScene" path="res://kitchen/components/pass.tscn" id="pass"]
 [ext_resource type="PackedScene" path="res://kitchen/components/counter.tscn" id="counter"]
+[ext_resource type="PackedScene" path="res://kitchen/components/returns.tscn" id="returns"]
 [ext_resource type="PackedScene" path="res://kitchen/components/plates.tscn" id="plates"]
 [ext_resource type="PackedScene" path="res://kitchen/components/bin.tscn" id="bin"]
 [ext_resource type="PackedScene" path="res://kitchen/components/sink.tscn" id="sink"]
@@ -224,10 +225,8 @@ position = Vector3(0, 0, 0)
 station_id = &"work_3"
 station_label = "Counter"
 
-[node name="Work4" parent="World/Stations" instance=ExtResource("counter")]
+[node name="Returns" parent="World/Stations" instance=ExtResource("returns")]
 position = Vector3(7.08, 0, 0)
-station_id = &"work_4"
-station_label = "Counter"
 
 [node name="Waste" parent="World/Stations" instance=ExtResource("bin")]
 position = Vector3(-7.08, 0, 1.18)
@@ -308,7 +307,7 @@ period = 10
 delay = 0
 belt_speed = 0
 solo_only = false
-riders = Array[StringName]([&"prep", &"hatch", &"work", &"hatch_2", &"prep_2", &"plates", &"work_2", &"work_3", &"work_4", &"waste", &"sink", &"work_5", &"drain", &"work_7", &"work_8", &"work_9", &"stove", &"stove_2", &"stove_3", &"stove_4", &"work_10", &"work_11", &"work_12", &"work_13"])
+riders = Array[StringName]([&"prep", &"hatch", &"work", &"hatch_2", &"prep_2", &"plates", &"work_2", &"work_3", &"returns", &"waste", &"sink", &"work_5", &"drain", &"work_7", &"work_8", &"work_9", &"stove", &"stove_2", &"stove_3", &"stove_4", &"work_10", &"work_11", &"work_12", &"work_13"])
 
 [node name="Floor" type="StaticBody3D" parent="World/Motion/StormDeck"]
 

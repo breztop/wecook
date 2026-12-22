@@ -6,6 +6,8 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "wecook/assets"
+# The upstream catalog includes these stages. Gameplay now uses WC_PEPPER_BURN.
+RETIRED = {"F_GRAIN_RICE_BURN", "F_DOUGH_PASTA_BURN", "F_SWEEP_SHRIMP_BURN"}
 
 
 def read_json(path):
@@ -34,7 +36,8 @@ def main():
     originals = {"WC_CHEF_EMBER", "WC_CHEF_TIDE", "WC_MAP_DETAILS", "WC_PEDAL_BIN", "WC_WASH_STATION"} | {
         "WC_PEPPER_" + state for state in ("RAW", "CUT", "COOK", "BURN")
     }
-    expected = {item["id"] for item in food} | set(props) | originals
+    kitchen = {item["id"] for item in food} - RETIRED
+    expected = kitchen | set(props) | originals
     files = sorted(ASSETS.rglob("*.glb"))
     index = {p.stem: "res://" + p.relative_to(ROOT / "wecook").as_posix() for p in files}
     if len(index) != len(files) or expected != index.keys():
@@ -53,7 +56,7 @@ def main():
     )
     if any(not line.endswith(": filter: lfs") for line in attrs.splitlines()):
         raise SystemExit("Some models are missing the Git LFS filter")
-    print(f"{len(food)} kitchen + {len(props)} map + {len(originals)} original models verified")
+    print(f"{len(kitchen)} kitchen + {len(props)} map + {len(originals)} original models verified")
 
 
 if __name__ == "__main__":

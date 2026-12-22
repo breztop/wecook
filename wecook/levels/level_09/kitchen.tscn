@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://kitchen/components/stock/mushroom.tscn" id="stock_mushroom"]
 [ext_resource type="PackedScene" path="res://kitchen/components/board.tscn" id="board"]
 [ext_resource type="PackedScene" path="res://kitchen/components/bin.tscn" id="bin"]
+[ext_resource type="PackedScene" path="res://kitchen/components/returns.tscn" id="returns"]
 [ext_resource type="PackedScene" path="res://kitchen/components/plates.tscn" id="plates"]
 [ext_resource type="Script" path="res://kitchen/world/motion_piece.gd" id="motion"]
 [ext_resource type="PackedScene" path="res://kitchen/components/range.tscn" id="range"]
@@ -179,10 +180,8 @@ position = Vector3(-7.67, 0, -2.95)
 station_id = &"pasta"
 station_label = "Pasta"
 
-[node name="Work2" parent="World/Stations" instance=ExtResource("counter")]
+[node name="Returns" parent="World/Stations" instance=ExtResource("returns")]
 position = Vector3(-1.77, 0, -2.95)
-station_id = &"work"
-station_label = "Counter"
 
 [node name="Beef" parent="World/Stations" instance=ExtResource("stock_beef")]
 position = Vector3(-7.67, 0, -1.77)
@@ -206,7 +205,7 @@ station_label = "Prep"
 
 [node name="Work3" parent="World/Stations" instance=ExtResource("counter")]
 position = Vector3(-1.77, 0, 1.77)
-station_id = &"work_3"
+station_id = &"work"
 station_label = "Counter"
 
 [node name="Waste" parent="World/Stations" instance=ExtResource("bin")]
@@ -244,7 +243,7 @@ period = 10
 delay = 0
 belt_speed = 0
 solo_only = false
-riders = Array[StringName]([&"hatch", &"hatch_2", &"drain", &"sink", &"pasta", &"work", &"beef", &"mushroom", &"prep", &"prep_2", &"work_3", &"waste", &"plates", &"work_4", &"work_5", &"work_6"])
+riders = Array[StringName]([&"hatch", &"hatch_2", &"drain", &"sink", &"pasta", &"returns", &"beef", &"mushroom", &"prep", &"prep_2", &"work", &"waste", &"plates", &"work_4", &"work_5", &"work_6"])
 
 [node name="Floor" type="StaticBody3D" parent="World/Motion/PrepShip"]
 

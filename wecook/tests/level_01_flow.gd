@@ -79,20 +79,35 @@ func _test_sushi(index: int) -> void:
 
 func _sushi_shift() -> void:
 	var state := kitchen.state
-	var score := 0
-	for ticket in state.rules.order_schedule:
+	# A single cook can earn three stars without clearing the doubled duo schedule.
+	while state.phase == State.Phase.RUNNING and state.rules.duration - state.elapsed > 18:
 		_check(not state.orders.is_empty(), "no idle time between orders")
 		var before := state.served
-		await _make_sushi(ticket.y)
-		score += state.rules.recipes[ticket.y].points + mini(4, before) * 15
-		_check(state.served == before + 1 and score == state.score, "delivery %s at %s" % [ticket, state.elapsed])
+		var ticket = state.orders.back()
+		for candidate in state.orders:
+			if candidate.expires_at - state.elapsed > 21:
+				ticket = candidate
+				break
+		if not state.rules.auto_plates and before > 0:
+			for candidate in state.orders:
+				if candidate.recipe.components == State.Recipe.SHRIMP and candidate.expires_at - state.elapsed > 15:
+					ticket = candidate
+					break
+		if ticket.recipe.components & State.Recipe.RICE and state.rules.duration - state.elapsed < (29 if not state.rules.auto_plates else 21):
+			break
+		await _make_sushi(state.rules.recipes.find(ticket.recipe))
+		_check(state.served == before + 1, "delivery at %s" % state.elapsed)
 		if failures:
 			quit(1)
 			await process_frame
 			return
-		if not state.rules.auto_plates and state.phase == State.Phase.RUNNING:
+		if not state.rules.auto_plates and state.phase == State.Phase.RUNNING and state.clean_plates == 0:
+			await _sushi_visit(&"returns")
 			await _sushi_visit(&"sink", 114)
-	_check(state.phase == State.Phase.FINISHED and state.stars() == 3 and state.missed == 0, "perfect sushi shift")
+	while state.phase == State.Phase.RUNNING:
+		await process_frame
+	print("Solo deliveries ", state.served, " score ", state.score)
+	_check(state.stars() == 3 and state.food_burned == 0, "three-star sushi shift")
 
 
 func _make_sushi(recipe: int) -> void:

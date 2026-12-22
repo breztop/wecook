@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kitchen/components/plates.tscn" id="rack"]
+
+[sub_resource type="StandardMaterial3D" id="return_tray"]
+albedo_color = Color(0.45, 0.318, 0.221, 1)
+roughness = 0.8
+
+[node name="Returns" instance=ExtResource("rack")]
+kind = 12
+station_id = &"returns"
+station_label = "Dirty plate return"
+
+[node name="Mat" parent="Visual" index="7"]
+material_override = SubResource("return_tray")

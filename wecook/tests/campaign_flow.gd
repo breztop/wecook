@@ -35,7 +35,7 @@ func _run() -> void:
 		else:
 			await _service()
 		print("Level ", index + 1, " served ", state.served, " score ", state.score, " time ", state.elapsed)
-		_check(state.phase == State.Phase.FINISHED and state.served == rules.order_schedule.size() and state.stars() == 3, "three stars")
+		_check(state.phase == State.Phase.FINISHED and state.served >= rules.minimum_deliveries and state.stars() == 3, "three stars")
 		if failures:
 			quit(1)
 			return
@@ -58,9 +58,13 @@ const Item := State.Item
 func _service() -> void:
 	var state := kitchen.state
 	kitchen.set_physics_process(false)
-	for ticket in state.rules.order_schedule:
+	for _ticket in state.rules.order_schedule:
+		if state.rules.duration - state.elapsed < 21:
+			_elapse(state.rules.duration)
+			await process_frame
+			break
 		_check(not state.orders.is_empty(), "next order available")
-		var mask := state.rules.recipes[ticket.y].components
+		var mask: int = state.orders[0].recipe.components
 		var previous := state.served
 		var cooked: Array[StringName] = []
 		if mask & (R.RICE | R.PASTA):
@@ -100,6 +104,7 @@ func _service() -> void:
 			await process_frame
 			return
 		if state.phase == State.Phase.RUNNING:
+			_work(&"returns")
 			_work(&"sink", state.rules.wash_time)
 		await process_frame
 

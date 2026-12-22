@@ -1,6 +1,8 @@
 extends Node3D
 
 const State := preload("res://kitchen/rules/kitchen_state.gd")
+const ItemView := preload("res://kitchen/world/kitchen_item_view.gd")
+const Ingredients := preload("res://ui/ingredient_icons.gd")
 const BRASS := "ffb634"
 const LAGOON := "19ad9d"
 const RED := "e9483c"
@@ -8,6 +10,7 @@ const RED := "e9483c"
 var burner: MeshInstance3D
 var _belt: Array[MeshInstance3D] = []
 var _plunger: MeshInstance3D
+var _bell_height := 0.0
 var _span := 1.18
 
 
@@ -22,6 +25,14 @@ func dress(kind: State.Kind) -> void:
 			burner.material_override.emission_enabled = true
 			burner.material_override.emission = Color("ff592e")
 			burner.visible = false
+			if kind == State.Kind.RANGE:
+				# The resting trivet remains visible under the pot when the flame is off.
+				var trivet := TorusMesh.new()
+				trivet.inner_radius = 0.368
+				trivet.outer_radius = 0.412
+				trivet.rings = 32
+				trivet.ring_segments = 8
+				_part(trivet, Vector3.UP * 0.906, "91999d")
 		State.Kind.COUNTER:
 			_stripe(LAGOON)
 			_bottle(preload("res://assets/ingredients/bottle/F_BOTTLE_KETCHUP_RAW.glb"), -0.64, 2.62)
@@ -83,17 +94,78 @@ func market(stock: State.Item) -> void:
 		color = "3ba6bd"
 	elif stock in [State.Item.CHICKEN, State.Item.BEEF]:
 		color = RED
-	elif stock in [State.Item.RICE, State.Item.PASTA, State.Item.WRAP]:
+	elif stock == State.Item.RICE:
+		color = LAGOON
+	elif stock == State.Item.NORI:
+		color = "227355"
+	elif stock in [State.Item.PASTA, State.Item.WRAP]:
 		color = "e59126"
-	_box(Vector3(0, 0.73, 0), Vector3(1.04, 0.05, 1.04), "ffe4a7")
+	var lining := "ffe4a7"
+	if stock in [State.Item.FISH, State.Item.SHRIMP]:
+		lining = "9eb5b8"
+	elif stock in [State.Item.CHICKEN, State.Item.BEEF]:
+		lining = "fff3e1"
+	elif color == "72ac43":
+		lining = "c3b891"
+	_box(Vector3(0, 0.73, 0), Vector3(1.04, 0.05, 1.04), lining)
+	if stock == State.Item.NORI:
+		for i in 10:
+			_box(Vector3((i - 4.5) * 0.1, 0.764, 0), Vector3(0.09, 0.014, 1.0),
+					"ae906a" if i % 2 else "c7ae86")
 	for side in [-1, 1]:
 		_box(Vector3(0, 0.69, side * 0.555), Vector3(1.09, 0.14, 0.045), color)
-		_box(Vector3(side * 0.54, 0.78, 0), Vector3(0.055, 0.065, 1.12), "de924a")
+		# A narrow dark reveal separates the removable insert from its wooden frame.
+		for axis in [Vector3.RIGHT, Vector3.BACK]:
+			var edge: Vector3 = axis * side
+			var lip := _box(edge * 0.495 + Vector3.UP * 0.757, Vector3(0.034, 0.048, 0.998), "77624b")
+			var rail := _box(edge * 0.544 + Vector3.UP * 0.78, Vector3(0.072, 0.065, 1.088), "cdac7c")
+			if axis == Vector3.BACK:
+				lip.rotation.y = PI / 2
+				rail.rotation.y = PI / 2
 		for end in [-1, 1]:
 			_disc(Vector3(side * 0.53, 0.816, end * 0.51), 0.076, 0.033, BRASS)
-	_box(Vector3(0, 0.6, 0.587), Vector3(0.44, 0.24, 0.04), "fff2c2")
-	for i in 3:
-		_box(Vector3((i - 1) * 0.092, 0.6, 0.615), Vector3(0.053, 0.14, 0.02), color).rotation.z = -0.32
+	# Tilt the enamel label up so it can be read from the overview camera.
+	_box(Vector3(0, 0.505, 0.582), Vector3(0.65, 0.405, 0.055), color)
+	_box(Vector3(0, 0.505, 0.615), Vector3(0.59, 0.356, 0.024), "fff6d9")
+	var badge := Sprite3D.new()
+	badge.name = "IngredientBadge"
+	badge.texture = Ingredients.RAW[stock]
+	badge.pixel_size = 0.395 / badge.texture.get_width()
+	badge.position = Vector3(0, 0.51, 0.65)
+	badge.rotation.x = -0.1
+	add_child(badge)
+	# A shallow relief on the side uses the same silhouette as the pickup.
+	var sample: Node3D = ItemView.FOOD[stock].instantiate()
+	add_child(sample)
+	var bounds := ItemView.model_bounds(sample)
+	var side := 1.0 if global_position.x <= 0 else -1.0
+	var scale_factor := 0.42 / maxf(bounds.size.x, bounds.size.z)
+	sample.rotation.z = -side * PI / 2
+	sample.scale = Vector3(scale_factor, 0.065 / bounds.size.y, scale_factor)
+	sample.position = Vector3(side * 0.587, 0.46, 0) - sample.basis * bounds.get_center()
+
+
+func clean_tray() -> void:
+	_disc(Vector3(0, 0.869, 0), 0.889, 0.008, "64867f")
+	var rim := TorusMesh.new()
+	rim.inner_radius = 0.413
+	rim.outer_radius = 0.453
+	rim.rings = 32
+	rim.ring_segments = 8
+	_part(rim, Vector3.UP * 0.881, "e1d7bd")
+
+
+func returns_tray() -> void:
+	for i in 7:
+		_box(Vector3((i - 3) * 0.114, 0.871, 0), Vector3(0.037, 0.008, 0.78), "92735c")
+	# Warm tray and low side rails distinguish returns from the teal clean rack.
+	for side in [-1, 1]:
+		_box(Vector3(0.47 * side, 0.903, 0), Vector3(0.066, 0.096, 0.93), "925941")
+		_box(Vector3(0.47 * side, 0.958, 0), Vector3(0.076, 0.025, 0.94), "e6c19c")
+		_box(Vector3(0, 0.66, 0.59 * side), Vector3(0.58, 0.265, 0.038), "925941")
+		for edge in [-1, 1]:
+			_box(Vector3(edge * 0.073, 0.661, 0.615 * side),
+					Vector3(0.213, 0.053, 0.022), "fff1d2").rotation.z = edge * 0.64
 
 
 # A two-cell pass keeps both independent reach targets on moving floors.
@@ -103,50 +175,89 @@ func service_counter(style: int, section: int) -> void:
 		return
 	_span = 2.36 if section == 1 else 1.18
 	var mid := (_span - 1.18) / 2
-	_box(Vector3(mid, 0.878, 0), Vector3(_span, 0.102, 1.14), "233e50")
+	# Leave the original counter's wood lip and front hatch exposed.
+	_box(Vector3(mid, 0.77, 0.579), Vector3(_span - 0.04, 0.105, 0.046), RED)
+	_box(Vector3(mid, 0.858, 0), Vector3(_span - 0.035, 0.04, 1.03), "492e3b")
 	for side in [-1, 1]:
-		_box(Vector3(mid, 0.94, side * 0.51), Vector3(_span, 0.116, 0.12), "e6ece3")
-		_box(Vector3(mid, 0.91, side * 0.58), Vector3(_span, 0.074, 0.041), RED)
+		_box(Vector3(mid, 0.91, side * 0.485), Vector3(_span, 0.08, 0.085), "fff0cc")
 		for edge in [-1, 1]:
-			var x: float = mid + edge * (_span * 0.5 - 0.09)
-			_disc(Vector3(x, 1.005, side * 0.513), 0.083, 0.037, BRASS)
+			var x: float = mid + edge * (_span * 0.5 - 0.08)
+			_disc(Vector3(x, 0.96, side * 0.485), 0.082, 0.025, BRASS)
+	# Striped valance over the open serving window, above the rear rail.
+	for side in [-1, 1]:
+		var x: float = mid + side * (_span * 0.5 - 0.066)
+		_box(Vector3(x, 1.187, -0.477), Vector3(0.084, 0.57, 0.087), "713937")
+		_disc(Vector3(x, 1.01, -0.477), 0.116, 0.10, BRASS)
+	# A recess and sill keep the opening visible under the valance.
+	_box(Vector3(mid, 1.134, -0.558), Vector3(_span - 0.19, 0.407, 0.043), "422e30")
+	_box(Vector3(mid, 0.961, -0.446), Vector3(_span - 0.184, 0.049, 0.135), "ac7343")
+	_box(Vector3(mid, 1.336, -0.506), Vector3(_span - 0.126, 0.064, 0.116), "6f3730")
+	var stripes := 11 if section == 1 else 5
+	var width := _span / stripes
+	for i in stripes:
+		var x := (i + 0.5) * width - 0.59
+		var tone := "b63b37" if i % 2 == 0 else "fff3dc"
+		_box(Vector3(x, 1.47, -0.454), Vector3(width, 0.09, 0.272), tone).rotation.x = 0.19
+		_box(Vector3(x, 1.404, -0.329), Vector3(width, 0.104, 0.046), tone)
+		var scallop := CylinderMesh.new()
+		scallop.bottom_radius = width * 0.5
+		scallop.top_radius = width * 0.5
+		scallop.height = 0.045
+		scallop.radial_segments = 12
+		_part(scallop, Vector3(x, 1.368, -0.329), tone).rotation.x = PI / 2
 	if style == 1:
 		for i in (16 if section == 1 else 8):
-			var slat := _box(Vector3(i * 0.1475 - 0.51, 0.948, 0), Vector3(0.131, 0.046, 0.86), "527087" if i % 2 else "40586d")
+			var slat := _box(Vector3(i * 0.1475 - 0.51, 0.902, 0), Vector3(0.134, 0.046, 0.86),
+					"d0d7d2" if i % 2 else "bac7c6")
 			_belt.append(slat)
-		for i in (2 if section == 1 else 1):
+	else:
+		for i in 4:
+			_box(Vector3(mid, 0.901, (i - 1.5) * 0.217), Vector3(_span - 0.055, 0.046, 0.21),
+					"fff3d9" if i % 2 else "efe4cd")
+		_service_bell(Vector3(-0.349, 0.962, -0.235))
+	# Paired chevrons point along the belt or out through the window.
+	for tile in (2 if section == 1 else 1):
+		for step in [-1, 1]:
 			for side in [-1, 1]:
-				_box(Vector3(i * 1.18, 0.979, side * 0.098), Vector3(0.082, 0.02, 0.27), BRASS).rotation.y = -side * 0.66
-		return
-	_box(Vector3(mid, 0.947, 0), Vector3(_span - 0.06, 0.045, 0.86), "c86039")
-	for i in 4:
-		_box(Vector3(mid, 0.973, (i - 1.5) * 0.2), Vector3(_span - 0.08, 0.012, 0.18), "e99b55")
-	var base := Vector3(-0.34, 1.01, -0.25)
-	_disc(base, 0.43, 0.074, "442537")
+				var mark := Vector3(step * 0.096, 0.933, side * 0.085)
+				var yaw := 0.0 if style == 1 else PI / 2
+				var at := Vector3(tile * 1.18 + (0.11 if style == 0 else 0.0), 0, 0)
+				var stripe := _box(at + mark.rotated(Vector3.UP, yaw),
+						Vector3(0.078, 0.014, 0.25), "426570" if style == 1 else "ad5339")
+				stripe.rotation.y = yaw - side * 0.72
+
+
+func _service_bell(base: Vector3) -> void:
+	_disc(base, 0.405, 0.068, "442537")
 	var bell := SphereMesh.new()
-	bell.radius = 0.19
-	bell.height = 0.19
+	bell.radius = 0.176
+	bell.height = 0.322
 	bell.is_hemisphere = true
-	_part(bell, base + Vector3.UP * 0.044, BRASS)
-	_disc(base + Vector3.UP * 0.053, 0.414, 0.038, "ffe480")
-	_disc(base + Vector3.UP * 0.24, 0.058, 0.088, "683846")
-	_plunger = _box(base + Vector3.UP * 0.294, Vector3(0.15, 0.045, 0.15), RED)
+	_part(bell, base + Vector3.UP * 0.027, BRASS)
+	_disc(base + Vector3.UP * 0.047, 0.376, 0.032, "ffe480")
+	_disc(base + Vector3.UP * 0.207, 0.057, 0.076, "683846")
+	_bell_height = base.y + 0.252
+	var top := CylinderMesh.new()
+	top.top_radius = 0.072
+	top.bottom_radius = 0.064
+	top.height = 0.048
+	_plunger = _part(top, base + Vector3.UP * 0.252, BRASS)
 
 
 func dispatch(dish: State.Item) -> void:
 	if dish not in State.PLATE_MASK:
 		return
-	var view := preload("res://kitchen/world/kitchen_item_view.gd").new()
+	var view := ItemView.new()
 	add_child(view)
 	view.show_item(dish)
-	view.position = Vector3(0.12, 0.997, 0.06)
+	view.position = Vector3(0.12 if _plunger else -0.19, 0.947, 0.06)
 	var tween := view.create_tween()
 	if _plunger:
-		tween.tween_property(_plunger, "position:y", 1.24, 0.065)
-		tween.tween_property(_plunger, "position:y", 1.304, 0.14).set_trans(Tween.TRANS_BACK)
-		tween.tween_property(view, "position:y", 1.28, 0.2)
+		tween.tween_property(_plunger, "position:y", _bell_height - 0.05, 0.065)
+		tween.tween_property(_plunger, "position:y", _bell_height, 0.14).set_trans(Tween.TRANS_BACK)
+		tween.tween_property(view, "position:z", -0.32, 0.32)
 	else:
-		tween.tween_property(view, "position:x", _span - 0.84, _span * 0.35)
+		tween.tween_property(view, "position:x", _span - 0.98, _span * 0.35)
 	tween.tween_property(view, "scale", Vector3.ZERO, 0.15)
 	tween.tween_callback(view.queue_free)
 

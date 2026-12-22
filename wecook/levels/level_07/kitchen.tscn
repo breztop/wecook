@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://kitchen/components/bin.tscn" id="bin"]
 [ext_resource type="Script" path="res://kitchen/world/motion_piece.gd" id="motion"]
 [ext_resource type="PackedScene" path="res://kitchen/components/pass.tscn" id="pass"]
+[ext_resource type="PackedScene" path="res://kitchen/components/returns.tscn" id="returns"]
 [ext_resource type="PackedScene" path="res://kitchen/components/plates.tscn" id="plates"]
 [ext_resource type="PackedScene" path="res://kitchen/components/sink.tscn" id="sink"]
 [ext_resource type="PackedScene" path="res://kitchen/components/fryer.tscn" id="fryer"]
@@ -1008,10 +1009,8 @@ pass_section = 2
 station_label = "Serve"
 pass_style = 1
 
-[node name="Work11" parent="World/Stations" instance=ExtResource("counter")]
+[node name="Returns" parent="World/Stations" instance=ExtResource("returns")]
 position = Vector3(5.31, 0, -2.95)
-station_id = &"work_11"
-station_label = "Counter"
 
 [node name="Plates" parent="World/Stations" instance=ExtResource("plates")]
 position = Vector3(6.49, 0, -2.95)
@@ -1077,7 +1076,7 @@ period = 12
 delay = 0
 belt_speed = 0
 solo_only = false
-riders = Array[StringName]([&"hatch", &"hatch_2", &"work_11", &"plates", &"work_12", &"sink", &"drain", &"fryer", &"fryer_2", &"work_14", &"fryer_3", &"waste_2", &"work_15", &"work_16", &"work_17"])
+riders = Array[StringName]([&"hatch", &"hatch_2", &"returns", &"plates", &"work_12", &"sink", &"drain", &"fryer", &"fryer_2", &"work_14", &"fryer_3", &"waste_2", &"work_15", &"work_16", &"work_17"])
 
 [node name="Floor" type="StaticBody3D" parent="World/Motion/FryingRaft"]
 

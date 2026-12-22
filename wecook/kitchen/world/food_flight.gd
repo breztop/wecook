@@ -44,7 +44,7 @@ func _path(actor: int, direction: Vector3) -> Pass.Parcel:
 	var start := Vector3(cook.position.x, 0, cook.position.z)
 	var parcel := Pass.Parcel.new()
 	parcel.owner = actor
-	parcel.origin = start + Vector3.UP * 0.61 + direction * 0.32
+	parcel.origin = start + Vector3.UP * Pass.RELEASE_HEIGHT + direction * 0.32
 	var distance := Pass.RANGE
 	for axis in [0, 2]:
 		if absf(direction[axis]) > 0.001:

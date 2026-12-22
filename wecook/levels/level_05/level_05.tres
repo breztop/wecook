@@ -19,4 +19,4 @@ burn_grace = 18.0
 minimum_deliveries = 4
 star_scores = Vector3i(440, 690, 940)
 recipes = Array[ExtResource("recipe")]([SubResource("dish0")])
-order_schedule = Array[Vector2i]([Vector2i(0, 0), Vector2i(25, 0), Vector2i(50, 0), Vector2i(75, 0), Vector2i(100, 0), Vector2i(125, 0), Vector2i(150, 0), Vector2i(175, 0)])
+order_schedule = Array[Vector2i]([Vector2i(0, 0), Vector2i(12, 0), Vector2i(23, 0), Vector2i(35, 0), Vector2i(47, 0), Vector2i(58, 0), Vector2i(70, 0), Vector2i(82, 0), Vector2i(93, 0), Vector2i(105, 0), Vector2i(117, 0), Vector2i(128, 0), Vector2i(140, 0), Vector2i(152, 0), Vector2i(163, 0), Vector2i(175, 0)])

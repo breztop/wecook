@@ -4,6 +4,7 @@ const State := preload("res://kitchen/rules/kitchen_state.gd")
 const Item := State.Item
 const PLATE := preload("res://assets/equipment/containers/K_PLATE.glb")
 const DIRTY := preload("res://assets/equipment/containers/K_PLATE_DIRTY.glb")
+const SKILLET := preload("res://assets/equipment/utensils/K_PAN.glb")
 const FOOD := {
 	Item.TOMATO: preload("res://assets/ingredients/bulb/F_BULB_TOMATO_RAW.glb"),
 	Item.LETTUCE: preload("res://assets/ingredients/leaf/F_LEAF_LETTUCE_RAW.glb"),
@@ -17,7 +18,6 @@ const FOOD := {
 	Item.CUT_POTATO: preload("res://assets/ingredients/bulb/F_BULB_POTATO_CUT.glb"),
 	Item.CUT_CHICKEN: preload("res://assets/ingredients/chunk/F_CHUNK_CHICKEN_CUT.glb"),
 	Item.CUT_BEEF: preload("res://assets/ingredients/chunk/F_CHUNK_BEEF_CUT.glb"),
-	Item.PASTA_RAW: preload("res://assets/ingredients/dough/F_DOUGH_PASTA_RAW.glb"),
 	Item.PASTA_READY: preload("res://assets/ingredients/dough/F_DOUGH_PASTA_COOK.glb"),
 	Item.HOT_TOMATO: preload("res://assets/ingredients/bulb/F_BULB_TOMATO_COOK.glb"),
 	Item.HOT_BEEF: preload("res://assets/ingredients/chunk/F_CHUNK_BEEF_COOK.glb"),
@@ -48,10 +48,7 @@ const FOOD := {
 	Item.RICE: preload("res://assets/ingredients/grain/F_GRAIN_RICE_RAW.glb"),
 	Item.NORI: preload("res://assets/ingredients/sheet/F_SHEET_NORI_SEAWEED_RAW.glb"),
 	Item.POT: preload("res://assets/equipment/utensils/K_POT.glb"),
-	Item.POT_RAW: preload("res://assets/ingredients/grain/F_GRAIN_RICE_RAW.glb"),
 	Item.POT_READY: preload("res://assets/ingredients/grain/F_GRAIN_RICE_COOK.glb"),
-	Item.PASTA_BURNT: preload("res://assets/ingredients/dough/F_DOUGH_PASTA_BURN.glb"),
-	Item.POT_BURNT: preload("res://assets/ingredients/grain/F_GRAIN_RICE_BURN.glb"),
 	Item.FISH_PLATE: preload("res://assets/dishes/sushi/D_SUSHI_FISH_SASHIMI.glb"),
 	Item.SHRIMP_PLATE: preload("res://assets/dishes/sushi/D_SUSHI_SHRIMP_SASHIMI.glb"),
 	Item.FISH_ROLL: preload("res://assets/dishes/sushi/D_SUSHI_FISH_SUSHI.glb"),
@@ -64,14 +61,28 @@ const FOOD := {
 	Item.CUT_MUSHROOM: preload("res://assets/ingredients/compound/F_COMPOUND_MUSHROOM_CUT.glb"),
 	Item.ROAST_MUSHROOM: preload("res://assets/ingredients/compound/F_COMPOUND_MUSHROOM_COOK.glb"),
 }
+
+# Stock is fitted to the crate separately. Keep these factors local to loose food.
+const PORTION_SCALE := {
+	Item.FISH: 4.05, Item.SHRIMP: 3.48, Item.CUCUMBER: 3.1, Item.PASTA: 4.12,
+	Item.BEEF: 3.2, Item.CHICKEN: 3.25, Item.MUSHROOM: 5.55, Item.RICE: 4.4, Item.WRAP: 3.8,
+	Item.POTATO: 3.8, Item.CUT_POTATO: 3.9, Item.HOT_POTATO: 3.35,
+	Item.TOMATO: 3.75, Item.CUT_TOMATO: 3.55, Item.LETTUCE: 3.55,
+	Item.PEPPER: 3.9, Item.CUT_PEPPER: 4.15, Item.ROAST_PEPPER: 4.15,
+}
+
+@export var carried := false
+
 var models: Dictionary[State.Item, PackedScene] = {}
+
 var _displayed := Item.EMPTY
 var _count := 0
 
 
-func show_item(item: State.Item, count := 1, dirty := false) -> void:
+func show_item(item: State.Item, count := 1) -> void:
 	if item == _displayed and _count == count:
 		return
+	var was_boiling := _displayed in State.BOILING
 	_displayed = item
 	_count = count
 	for child in get_children():
@@ -81,43 +92,96 @@ func show_item(item: State.Item, count := 1, dirty := false) -> void:
 		return
 	if models.get(item) != null:
 		add_child(models[item].instantiate())
+	elif item == Item.NORI:
+		for i in 3:
+			_place(FOOD[item], 3.85, Vector3(0, i * 0.022, i * 0.035), (i - 1) * 0.13)
+	elif item in State.SKILLETS:
+		_place(SKILLET, 1.88, Vector3.ZERO, 0.73)
+		if item != Item.SKILLET:
+			var food := item
+			if item in State.FRYING:
+				food = State.PAN_FOOD.find_key(item)
+			elif item == Item.PAN_BURNT:
+				food = Item.BURNT
+			_place(FOOD[food], 3.25, Vector3.UP * 0.06)
 	elif item == Item.NORI_RICE:
 		_place(FOOD[Item.NORI], 3.25, Vector3.ZERO)
 		_place(FOOD[Item.POT_READY], 2.9, Vector3.UP * 0.05)
 	elif item in State.POTS:
-		_place(FOOD[Item.POT],1.53,Vector3.ZERO)
-		if item != Item.POT:
-			_place(FOOD[item],3.24,Vector3.UP*0.32)
-	elif item in [Item.FISH_PLATE,Item.SHRIMP_PLATE,Item.FISH_ROLL,Item.CUCUMBER_ROLL, Item.TOMATO_PASTA_DISH, Item.SALAD_DISH, Item.TOMATO_SALAD_DISH, Item.GARDEN_SALAD_DISH, Item.FRIES_DISH, Item.NUGGETS_DISH, Item.COMBO_DISH, Item.BEEF_PASTA_DISH, Item.SEAFOOD_PASTA_DISH, Item.MUSHROOM_PASTA_DISH, Item.BEEF_WRAP_DISH, Item.MUSHROOM_WRAP_DISH]:
-		_place(FOOD[item],2.55,Vector3.ZERO)
+		_show_pot(item, was_boiling)
+	elif item == Item.DIRTY_PLATES:
+		_place(DIRTY, 2.55, Vector3.ZERO)
+	elif item in State.PLATE_ITEMS and item in FOOD:
+		_place(FOOD[item], 2.55, Vector3.ZERO)
 	elif item in State.PLATE_ITEMS:
-		for index in mini(count, 5):
-			_place(DIRTY if dirty else PLATE, 2.18, Vector3.UP * (index * 0.048))
+		_place(PLATE, 2.55, Vector3.ZERO)
 		if item >= Item.CUCUMBER_PLATE:
-			var h := 0.068
-			for id in State.PLATE_PARTS:
-				if id != Item.NORI_RICE and State.PLATE_MASK[item] & State.PLATE_PARTS[id]:
-					_place(FOOD[id],3.25,Vector3.UP*h)
-					h+=0.085
+			_show_partial_plate(item)
 		elif item == Item.PLATED_DUO:
 			_place(FOOD[Item.ROAST_PEPPER], 2.04, Vector3(-0.121, 0.052, 0))
-			_place(FOOD[Item.ROAST_MUSHROOM], 2.95, Vector3(0.124, 0.052, 0))
+			_place(FOOD[Item.ROAST_MUSHROOM], 1.95, Vector3(0.148, 0.052, 0))
 		elif item != Item.PLATE:
 			_place(FOOD[Item.ROAST_PEPPER if item == Item.PLATED_PEPPER else Item.ROAST_MUSHROOM],
-					2.88 if item == Item.PLATED_PEPPER else 4.42, Vector3.UP * 0.052)
+					4.15 if item == Item.PLATED_PEPPER else 3.25, Vector3.UP * 0.052)
 	else:
-		var factor := 4.7 if item in [Item.MUSHROOM, Item.CUT_MUSHROOM, Item.ROAST_MUSHROOM] else 3.25
-		if item == Item.SHRIMP:
-			factor = 4.35
-		_place(FOOD[item], factor, Vector3.ZERO)
+		var portion := _place(FOOD[item], PORTION_SCALE.get(item, 3.25), Vector3.ZERO)
+		if item == Item.PASTA:
+			portion.scale.z *= 1.65
+		elif item == Item.WRAP:
+			portion.scale.y *= 0.25
+	# Raise the whole top serving, including toppings, above the nested stack.
+	if count > 1:
+		const STEP := 0.074
+		for part in get_children():
+			part.position.y += (count - 1) * STEP
+		for index in count - 1:
+			_place(DIRTY if item == Item.DIRTY_PLATES else PLATE, 2.55, Vector3.UP * (index * STEP))
 
 
-func _place(scene: PackedScene, factor: float, at: Vector3, yaw := 0.0) -> void:
+func _show_partial_plate(item: State.Item) -> void:
+	var parts: Array[int] = []
+	for id in State.PLATE_PARTS:
+		if id != Item.NORI_RICE and State.PLATE_MASK[item] & State.PLATE_PARTS[id]:
+			parts.append(id)
+	# Spread toppings sideways so the first ingredient remains visible.
+	for id in parts:
+		var side := 0.0 if parts.size() == 1 else (-1.0 if id == parts[0] else 1.0)
+		var model := _place(FOOD[id], 3.25, Vector3(side * 0.136, 0.064, 0))
+		if side != 0:
+			model.scale *= Vector3(0.58, 0.8, 0.85)
+		if id == Item.WRAP:
+			model.scale.y *= 0.25
+
+
+func _show_pot(item: State.Item, was_boiling: bool) -> void:
+	# The GLB hinge is on +Z. Open sideways in hand to clear the chef.
+	var pot := _place(FOOD[Item.POT], 1.65, Vector3.ZERO, PI / 2 if carried else PI)
+	var lid := pot.find_child("K_POT_lid", true, false) as Node3D
+	if item in State.BOILING:
+		return
+	if item == Item.POT:
+		lid.hide()
+		return
+	if was_boiling:
+		lid.create_tween().tween_property(lid, "rotation:x", 1.85, 0.22).set_trans(Tween.TRANS_SINE)
+	else:
+		lid.rotation.x = 1.85
+	var filling_position := Vector3.UP * (0.207 * pot.scale.y)
+	if item == Item.PASTA_READY:
+		_place(FOOD[item], 3.35, filling_position)
+	elif item in State.BURNT:
+		_place(FOOD[Item.BURNT], 3.9, filling_position)
+	else:
+		_place(FOOD[item], 4.1, filling_position)
+
+
+func _place(scene: PackedScene, factor: float, at: Vector3, yaw := 0.0) -> Node3D:
 	var model := scene.instantiate() as Node3D
 	model.position = at
 	model.scale = Vector3.ONE * factor
 	model.rotation.y = yaw
 	add_child(model)
+	return model
 
 
 # Normalize by the visible mesh, including nested GLB transforms and pivots.
@@ -125,21 +189,66 @@ func show_stock(item: State.Item) -> void:
 	if _displayed == item:
 		return
 	_displayed = item
-	var layers := item in [Item.NORI, Item.WRAP]
-	var long_food := item in [Item.FISH, Item.CUCUMBER, Item.PASTA]
-	var columns := 1 if layers else (3 if item in [Item.POTATO, Item.SHRIMP, Item.TOMATO] else 2)
-	var rows := 3 if long_food or layers else 2
+	if item == Item.RICE:
+		# A single heaped bowl matches the turquoise rice icon.
+		var bowl := _place(preload("res://assets/equipment/containers/K_BOWL.glb"), 4.25, Vector3.UP * 0.022)
+		bowl.scale.y = 2.7
+		var glaze := StandardMaterial3D.new()
+		glaze.albedo_color = Color("447c7d")
+		glaze.roughness = 0.32
+		for part in bowl.find_children("*", "MeshInstance3D", true, false):
+			part.material_override = glaze
+		var rim := TorusMesh.new()
+		rim.inner_radius = 0.418
+		rim.outer_radius = 0.47
+		rim.rings = 32
+		rim.ring_segments = 8
+		var lip := MeshInstance3D.new()
+		lip.mesh = rim
+		var ceramic := StandardMaterial3D.new()
+		ceramic.albedo_color = Color("e6d7ba")
+		lip.material_override = ceramic
+		lip.position.y = 0.263
+		add_child(lip)
+		_place(FOOD[item], 5.58, Vector3.UP * 0.212)
+		return
+	if item == Item.NORI:
+		# Stagger the glossy sheets so the three dark edges stay distinct.
+		for i in 3:
+			var sheet := _place(FOOD[item], 4.05, Vector3(0.077 * (i - 1), 0.086 + i * 0.044, (1 - i) * 0.086), (i - 1) * 0.19)
+			sheet.rotation.x = 0.155
+		return
+	# A single curled prawn fills the ice bed. Two opposing cuts fill a butcher tray.
+	if item == Item.SHRIMP:
+		_place(FOOD[item], 4.95, Vector3.UP * 0.035)
+		return
+	if item in [Item.CHICKEN, Item.BEEF]:
+		for side in [-1, 1]:
+			var cut := _place(FOOD[item], 4.02, Vector3(0, 0.04, side * 0.213), PI if side > 0 else 0.0)
+			cut.scale.z *= 0.82
+		return
+	if item == Item.WRAP:
+		for i in 3:
+			var flatbread := _place(FOOD[item], 5.52, Vector3.UP * (0.02 + i * 0.084), i * 0.16)
+			flatbread.scale.y *= 0.18
+		return
+	if item == Item.CUCUMBER:
+		# Opposite stems, with enough space to read each silhouette.
+		for side in [-1, 1]:
+			var cucumber := _place(FOOD[item], 4.3, Vector3(0, 0.03, side * 0.173), PI if side < 0 else 0.0)
+			cucumber.rotation.y += 0.13
+		return
+	var long_food := item in [Item.FISH, Item.PASTA]
+	var columns := 3 if item in [Item.POTATO, Item.TOMATO] else 2
+	var rows := 3 if long_food else 2
 	if long_food:
 		columns = 1
 	var sample: Node3D = FOOD[item].instantiate()
 	add_child(sample)
-	var bounds := AABB()
-	for mesh in sample.find_children("*", "MeshInstance3D", true, false):
-		var local: AABB = global_transform.affine_inverse() * mesh.global_transform * mesh.get_aabb()
-		bounds = bounds.merge(local) if bounds.has_volume() else local
+	var bounds := model_bounds(sample)
 	var yaw := PI / 2 if long_food and bounds.size.z > bounds.size.x else 0.0
 	var oriented := Transform3D(Basis(Vector3.UP, yaw), Vector3.ZERO) * bounds
-	var depth := 1.0 if layers else 1.0 / rows
+	var depth := 1.0 / rows
 	var factor := minf(0.96 / columns / maxf(oriented.size.x, 0.01), depth / maxf(oriented.size.z, 0.01))
 	factor = minf(factor, 0.42 / maxf(oriented.size.y, 0.01))
 	for i in rows * columns:
@@ -147,8 +256,16 @@ func show_stock(item: State.Item) -> void:
 		if i > 0:
 			add_child(model)
 		var x := (float(i % columns) + 0.5) / columns - 0.5
-		var z := 0.0 if layers else (floorf(float(i) / columns) + 0.5) / rows - 0.5
-		var y := 0.02 + (i * 0.056 if layers else 0.0)
+		var z := (floorf(float(i) / columns) + 0.5) / rows - 0.5
 		model.rotation.y = yaw + (i - 1) * 0.075
 		model.scale = Vector3.ONE * factor
-		model.position = Vector3(x, y + oriented.size.y * factor * 0.5, z) - model.basis * bounds.get_center()
+		model.position = Vector3(x, 0.02 + oriented.size.y * factor * 0.5, z) - model.basis * bounds.get_center()
+
+
+static func model_bounds(sample: Node3D) -> AABB:
+	var bounds := AABB()
+	var local := sample.global_transform.affine_inverse()
+	for mesh in sample.find_children("*", "MeshInstance3D", true, false):
+		var box: AABB = local * mesh.global_transform * mesh.get_aabb()
+		bounds = bounds.merge(box) if bounds.has_volume() else box
+	return bounds
