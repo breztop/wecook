@@ -171,6 +171,8 @@ func _physics_process(_delta: float) -> void:
 
 
 func _process(_delta: float) -> void:
+	if kitchen != null and lan.match_log.performance != null:
+		lan.sample_performance(kitchen.shift_paused or kitchen.state.phase != Kitchen.State.Phase.RUNNING)
 	if OS.has_feature("android") and (page is Lobby or page is Preferences):
 		var focus := get_viewport().gui_get_focus_owner()
 		var height := DisplayServer.virtual_keyboard_get_height()

@@ -50,15 +50,37 @@ v14 增加复活剩余毫秒、表情动作请求及表现事件计数。房主�
 
 ## 客机交互排查
 
-自协议第 7 版起支持十关。LOAD 使用 0～9，结算报告使用 1～10。测试服为旧协议保留前两关，双方需要使用相同的协议版本。
+协议 v18 起测试服支持 44 关，LOAD 使用 0～43，结算报告使用 1～44。v6～17 最多十关，更早版本最多两关。双方需要使用相同的协议版本。
 
 自协议第 5 版起，房主将实际工作玩家的位掩码加入快照，防止仅靠近砧板或水槽的队友也播放工作动作。由房主为每局生成随机编号，开局时同步给客机，双方都要更新。交互键按下和松开分开发送。客机暂时没有预测到目标时，房主按该玩家的位置和朝向选择工位，仍校验距离和客机已知的工位版本。
 
 ### 对局日志上传
 
-Android 在每次正常结算时向设置中的服务器异步 POST 一次 `/relay/v1/wecook/matches`。单人、练习和同屏双人上传结算摘要，联机双方分别附带最近 256 条交互事件。中途退出或重开不上传未结算的对局。请求超时为 8 秒，失败即放弃，无本地缓存和补传。桌面端默认关闭上传。用 `python3 scripts/test_lan.py --relay --touch --report` 验证两端上传，输出中的 REPORT 包含对局编号。
+手机和桌面端默认在每次正常结算时向设置中的服务器异步 POST 一次 `/relay/v1/wecook/matches`。单人、练习和同屏双人上传结算摘要和性能统计，联机双方分别附带最近 256 条交互事件。中途退出或重开不上传未结算的对局。请求超时为 8 秒，失败即放弃，无本地缓存和补传。无界面自动化测试默认不上传，避免混入实际试玩数据。用 `python3 scripts/test_lan.py --relay --touch --report` 验证两端上传，输出中的 REPORT 包含对局编号。
 
 测试服文件位于 `~/bregame_relay/wecook-matches/YYYY-MM-DD/`，按 UTC 日期分目录，写入新日期时清理七天前的日志。同局文件以同一个编号开头，后缀分别为 `-host.json`、`-guest.json` 或 `-local.json`。服务只提供写入接口，使用 SSH 查询。
+
+### 整局性能与卡顿定位
+
+所有常规客户端都在同一份报告中附带 Performance。Total 统计整局，Windows 保留最近 60 个有数据的 10 秒窗口，时间为各端开局后经过的毫秒。暂停时停止帧间隔采样。两端开局时间可能有偏差，可结合快照序号和事件交叉确认。原有 256 条事件独立保留，正常结算时一次上传，服务器请求体上限 96 KiB。
+
+| 数据 | 读法 |
+| --- | --- |
+| Frames、FrameMs、MaxFrame、MaxFrameAt | 主循环平均 FPS 为 Frames × 1000 / FrameMs，最长一帧对应的瞬时 FPS 约为 1000 / MaxFrame。分母为零时无样本。Over50、Over100、Over250 是超过对应毫秒数的帧数 |
+| Snapshots、MaxGap、MaxGapAt | 房主统计发布间隔，客机统计有效快照应用间隔。Over150、Over450、Over800 是超过阈值的次数。At 表示间隔结束时刻 |
+| Skipped、LossSamples、LossSumBp、MaxLossBp | 客机已应用快照的序号缺口，可能包含乱序或被更新快照覆盖。整局跳号率用 Skipped / (Skipped + Snapshots)。每秒采样的比例按万分之一计，无法据此确定实际链路丢包率 |
+| RttSamples、RttSum、MaxRtt、MaxJitter | 每秒读取可用的连接统计，样本为零表示无数据，WebRTC 房主可能没有 RTT。平均 RTT 用总和除以样本数 |
+| Actions、ActionMs、MaxAction、SlowActions | 用 Request 匹配本端 send 和 action，记录耗时总和、最大值和超过 220 毫秒的次数 |
+| Route、FpsCap | local、lan、turn_only（强制中继测试）、webrtc_unknown（普通公网未暴露选中路径）。帧率上限取开局设置 |
+
+在仓库根目录运行下列命令，替换日期和编号。默认显示整局和异常窗口，加 `--all` 列出所有窗口。也可在本地直接把 JSON 文件传给脚本。
+
+```sh
+ssh zsc_gz 'python3 - ~/bregame_relay/wecook-matches/YYYY-MM-DD/编号-*.json' < scripts/analyze_match.py
+godot --headless --path wecook --script res://tests/match_performance_test.gd
+```
+
+优先查同一时段房主长帧和发布间隔是否一起升高，再对照客机长帧、快照跳号和交互回执。只凭一次间隔不能判定网络或设备故障。
 
 ### 交互事件与延迟
 

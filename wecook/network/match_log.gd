@@ -3,20 +3,27 @@ extends Node
 signal uploaded(match_id: String, success: bool)
 
 const State := preload("res://kitchen/rules/kitchen_state.gd")
+const PerformanceLog := preload("res://network/match_performance.gd")
+var performance: PerformanceLog
 const MAX_EVENTS := 256
-var enabled := OS.has_feature("android")
+# Keep automated headless runs out of playtest data unless they opt in.
+var enabled := DisplayServer.get_name() != "headless"
 var _report := {}
 var _start_ms := 0
 
 
-func begin(id: String, role: String, mode: String, level: int, protocol: int) -> void:
+func begin(id: String, role: String, mode: String, level: int, protocol: int, turn_only := false) -> void:
 	if not enabled:
 		return
 	_start_ms = Time.get_ticks_msec()
+	var route := "local" if role == "local" else "lan"
+	if mode == "online":
+		route = "turn_only" if turn_only else "webrtc_unknown"
+	performance = PerformanceLog.new(route)
 	_report = {
 		"match": id, "role": role, "mode": mode, "level": level + 1,
 		"version": ProjectSettings.get_setting("application/config/version"),
-		"protocol": protocol, "events": [],
+		"protocol": protocol, "events": [], "performance": performance.data,
 	}
 
 
@@ -28,6 +35,16 @@ func record(kind: String, actor: int, fields: Dictionary) -> void:
 		events.pop_front()
 	fields.merge({"kind": kind, "actor": actor, "ms": Time.get_ticks_msec() - _start_ms})
 	events.append(fields)
+	performance.interaction(fields.ms, kind, fields.get("request", 0))
+
+
+func frame(paused: bool) -> bool:
+	return performance != null and performance.frame(Time.get_ticks_msec() - _start_ms, paused)
+
+
+func snapshot(skipped: int, paused: bool) -> void:
+	if performance != null:
+		performance.snapshot(Time.get_ticks_msec() - _start_ms, skipped, paused)
 
 
 # A single best-effort POST. Switching pages does not destroy this node.
@@ -38,6 +55,7 @@ func finish(server: String, state: State) -> void:
 	_report.merge({"score": state.score, "served": state.served, "duration": roundi(state.elapsed * 1000)})
 	var body := JSON.stringify(_report)
 	_report = {}
+	performance = null
 	var http := HTTPRequest.new()
 	http.timeout = 8
 	http.max_redirects = 0

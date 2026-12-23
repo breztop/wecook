@@ -308,7 +308,7 @@ func _start_peer(sender: int, data: PackedByteArray) -> void:
 func _reset_round(id: String) -> void:
 	_round_live = true
 	_deadline = 0
-	match_log.begin(id, "host" if hosting else "guest", "online" if online else "lan", level, VERSION)
+	match_log.begin(id, "host" if hosting else "guest", "online" if online else "lan", level, VERSION, relay_test)
 	_sequence = 0
 	_use_sequence = 0
 	_last_update = Time.get_ticks_msec()
@@ -509,6 +509,7 @@ func _on_use(sender: int, data: PackedByteArray) -> StringName:
 
 func _publish(reliable: bool) -> void:
 	_sequence += 1
+	match_log.snapshot(0, world.shift_paused)
 	net.command().send(Message.BARRIER if reliable else Message.UPDATE, replica.snapshot(epoch, _sequence), guest)
 
 
@@ -526,6 +527,7 @@ func _receive(sender: int, data: PackedByteArray) -> void:
 	if next == _sequence:
 		return
 	var now := Time.get_ticks_msec()
+	match_log.snapshot(next - _sequence - 1, world.shift_paused)
 	if now - _last_update > 450 and not was_paused:
 		match_log.record("snapshot", 2, {"frame": next, "result": "gap", "revision": now - _last_update})
 	_last_update = now
@@ -540,20 +542,32 @@ func _receive(sender: int, data: PackedByteArray) -> void:
 		paused_changed.emit(world.shift_paused)
 
 
+func sample_performance(paused: bool) -> void:
+	if not match_log.frame(paused) or not active or net.session == null:
+		return
+	var info := _link_info()
+	match_log.performance.link(info.rtt_ms, info.jitter_ms, not hosting)
+
+
 func status() -> String:
 	if not hosting and world and not world.shift_paused and Time.get_ticks_msec() - _last_update > 800:
 		return tr("Waiting for host")
 	if Time.get_ticks_msec() < _status_refresh:
 		return _link
 	_status_refresh = Time.get_ticks_msec() + 500
+	var info := _link_info()
+	var bars := "" if info.rtt_ms < 0 else ("▂▄▆" if info.rtt_ms < 120 else ("▂▄" if info.rtt_ms < 220 else "▂"))
+	_link = bars + "  " + "%s  P%d   %s" % [tr("Online") if online else tr("LAN"), 1 if hosting else 2, (tr("%d ms") % info.rtt_ms) if info.rtt_ms >= 0 else tr("Connected")]
+	return _link
+
+
+func _link_info() -> Dictionary:
 	var info: Dictionary = net.connection_info(guest if hosting else 1)
 	if hosting and info.rtt_ms < 0 and multiplayer.multiplayer_peer is ENetMultiplayerPeer and multiplayer.get_peers().has(guest):
 		var peer := (multiplayer.multiplayer_peer as ENetMultiplayerPeer).get_peer(guest)
 		if peer != null:
 			info.rtt_ms = peer.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME)
-	var bars := "" if info.rtt_ms < 0 else ("▂▄▆" if info.rtt_ms < 120 else ("▂▄" if info.rtt_ms < 220 else "▂"))
-	_link = bars + "  " + "%s  P%d   %s" % [tr("Online") if online else tr("LAN"), 1 if hosting else 2, (tr("%d ms") % info.rtt_ms) if info.rtt_ms >= 0 else tr("Connected")]
-	return _link
+	return info
 
 
 func _connection_failed(_reason: String) -> void:
