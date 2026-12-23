@@ -1,0 +1,232 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/map/LS_FR_TREEHOUSE.glb" id="LS_FR_TREEHOUSE"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_ROCK.glb" id="LS_ROCK"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_TREE.glb" id="LS_TREE"]
+[sub_resource type="BoxMesh" id="unit"]
+
+[sub_resource type="StandardMaterial3D" id="278f9f"]
+albedo_color = Color(0.016068, 0.28012, 0.35374, 1)
+roughness = 0.79
+
+[sub_resource type="StandardMaterial3D" id="698253"]
+albedo_color = Color(0.14198, 0.22714, 0.084642, 1)
+roughness = 0.79
+
+[node name="District" type="Node3D"]
+
+[node name="Backdrop" type="Node3D" parent="."]
+
+
+[node name="Landscape" type="Node3D" parent="."]
+
+
+[node name="Props" type="Node3D" parent="."]
+
+
+[node name="Foreground" type="Node3D" parent="."]
+
+
+[node name="Silhouette" type="Node3D" parent="."]
+
+
+[node name="Horizon" type="MeshInstance3D" parent="Backdrop"]
+position = Vector3(0, -4.76, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(110, 0.32, 100)
+mesh = SubResource("unit")
+material_override = SubResource("278f9f")
+
+[node name="Bank-1" type="MeshInstance3D" parent="Backdrop"]
+position = Vector3(-15, -0.71, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(10, 0.94, 50)
+mesh = SubResource("unit")
+material_override = SubResource("698253")
+
+[node name="Trees-1_0" parent="Silhouette" instance=ExtResource("LS_FR_TREEHOUSE")]
+position = Vector3(-11, -0.42, -10.4)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.39, 1.39, 1.39)
+
+[node name="Rock-1_0" parent="Props" instance=ExtResource("LS_ROCK")]
+position = Vector3(-9.5, -0.94, -9)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="Trees-1_1" parent="Silhouette" instance=ExtResource("LS_TREE")]
+position = Vector3(-12, -0.42, -7.8)
+rotation = Vector3(0, 0.9, 0)
+scale = Vector3(1.39, 1.39, 1.39)
+
+[node name="Rock-1_1" parent="Props" instance=ExtResource("LS_ROCK")]
+position = Vector3(-9.9628, -0.94, -6.75)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="Trees-1_2" parent="Silhouette" instance=ExtResource("LS_TREE")]
+position = Vector3(-11, -0.42, -5.2)
+rotation = Vector3(0, 1.8, 0)
+scale = Vector3(1.39, 1.39, 1.39)
+
+[node name="Rock-1_2" parent="Props" instance=ExtResource("LS_ROCK")]
+position = Vector3(-10, -0.94, -4.5)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="Trees-1_3" parent="Silhouette" instance=ExtResource("LS_FR_TREEHOUSE")]
+position = Vector3(-12, -0.42, -2.6)
+rotation = Vector3(0, 2.7, 0)
+scale = Vector3(1.39, 1.39, 1.39)
+
+[node name="Rock-1_3" parent="Props" instance=ExtResource("LS_ROCK")]
+position = Vector3(-9.5776, -0.94, -2.25)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="Trees-1_4" parent="Silhouette" instance=ExtResource("LS_TREE")]
+position = Vector3(-11, -0.42, 0)
+rotation = Vector3(0, 3.6, 0)
+scale = Vector3(1.39, 1.39, 1.39)
+
+[node name="Rock-1_4" parent="Props" instance=ExtResource("LS_ROCK")]
+position = Vector3(-9.0838, -0.94, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="Trees-1_5" parent="Silhouette" instance=ExtResource("LS_TREE")]
+position = Vector3(-12, -0.42, 2.6)
+rotation = Vector3(0, 4.5, 0)
+scale = Vector3(1.39, 1.39, 1.39)
+
+[node name="Rock-1_5" parent="Props" instance=ExtResource("LS_ROCK")]
+position = Vector3(-8.9726, -0.94, 2.25)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="Trees-1_6" parent="Silhouette" instance=ExtResource("LS_FR_TREEHOUSE")]
+position = Vector3(-11, -0.42, 5.2)
+rotation = Vector3(0, 5.4, 0)
+scale = Vector3(1.39, 1.39, 1.39)
+
+[node name="Rock-1_6" parent="Props" instance=ExtResource("LS_ROCK")]
+position = Vector3(-9.3463, -0.94, 4.5)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="Trees-1_7" parent="Silhouette" instance=ExtResource("LS_TREE")]
+position = Vector3(-12, -0.42, 7.8)
+rotation = Vector3(0, 6.3, 0)
+scale = Vector3(1.39, 1.39, 1.39)
+
+[node name="Rock-1_7" parent="Props" instance=ExtResource("LS_ROCK")]
+position = Vector3(-9.8613, -0.94, 6.75)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="Trees-1_8" parent="Silhouette" instance=ExtResource("LS_TREE")]
+position = Vector3(-11, -0.42, 10.4)
+rotation = Vector3(0, 7.2, 0)
+scale = Vector3(1.39, 1.39, 1.39)
+
+[node name="Rock-1_8" parent="Props" instance=ExtResource("LS_ROCK")]
+position = Vector3(-10.044, -0.94, 9)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="Bank1" type="MeshInstance3D" parent="Backdrop"]
+position = Vector3(15, -0.71, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(10, 0.94, 50)
+mesh = SubResource("unit")
+material_override = SubResource("698253")
+
+[node name="Trees1_0" parent="Silhouette" instance=ExtResource("LS_FR_TREEHOUSE")]
+position = Vector3(11, -0.42, -10.4)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.39, 1.39, 1.39)
+
+[node name="Rock1_0" parent="Props" instance=ExtResource("LS_ROCK")]
+position = Vector3(9.5, -0.94, -9)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="Trees1_1" parent="Silhouette" instance=ExtResource("LS_TREE")]
+position = Vector3(12, -0.42, -7.8)
+rotation = Vector3(0, 0.9, 0)
+scale = Vector3(1.39, 1.39, 1.39)
+
+[node name="Rock1_1" parent="Props" instance=ExtResource("LS_ROCK")]
+position = Vector3(9.9628, -0.94, -6.75)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="Trees1_2" parent="Silhouette" instance=ExtResource("LS_TREE")]
+position = Vector3(11, -0.42, -5.2)
+rotation = Vector3(0, 1.8, 0)
+scale = Vector3(1.39, 1.39, 1.39)
+
+[node name="Rock1_2" parent="Props" instance=ExtResource("LS_ROCK")]
+position = Vector3(10, -0.94, -4.5)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="Trees1_3" parent="Silhouette" instance=ExtResource("LS_FR_TREEHOUSE")]
+position = Vector3(12, -0.42, -2.6)
+rotation = Vector3(0, 2.7, 0)
+scale = Vector3(1.39, 1.39, 1.39)
+
+[node name="Rock1_3" parent="Props" instance=ExtResource("LS_ROCK")]
+position = Vector3(9.5776, -0.94, -2.25)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="Trees1_4" parent="Silhouette" instance=ExtResource("LS_TREE")]
+position = Vector3(11, -0.42, 0)
+rotation = Vector3(0, 3.6, 0)
+scale = Vector3(1.39, 1.39, 1.39)
+
+[node name="Rock1_4" parent="Props" instance=ExtResource("LS_ROCK")]
+position = Vector3(9.0838, -0.94, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="Trees1_5" parent="Silhouette" instance=ExtResource("LS_TREE")]
+position = Vector3(12, -0.42, 2.6)
+rotation = Vector3(0, 4.5, 0)
+scale = Vector3(1.39, 1.39, 1.39)
+
+[node name="Rock1_5" parent="Props" instance=ExtResource("LS_ROCK")]
+position = Vector3(8.9726, -0.94, 2.25)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="Trees1_6" parent="Silhouette" instance=ExtResource("LS_FR_TREEHOUSE")]
+position = Vector3(11, -0.42, 5.2)
+rotation = Vector3(0, 5.4, 0)
+scale = Vector3(1.39, 1.39, 1.39)
+
+[node name="Rock1_6" parent="Props" instance=ExtResource("LS_ROCK")]
+position = Vector3(9.3463, -0.94, 4.5)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="Trees1_7" parent="Silhouette" instance=ExtResource("LS_TREE")]
+position = Vector3(12, -0.42, 7.8)
+rotation = Vector3(0, 6.3, 0)
+scale = Vector3(1.39, 1.39, 1.39)
+
+[node name="Rock1_7" parent="Props" instance=ExtResource("LS_ROCK")]
+position = Vector3(9.8613, -0.94, 6.75)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="Trees1_8" parent="Silhouette" instance=ExtResource("LS_TREE")]
+position = Vector3(11, -0.42, 10.4)
+rotation = Vector3(0, 7.2, 0)
+scale = Vector3(1.39, 1.39, 1.39)
+
+[node name="Rock1_8" parent="Props" instance=ExtResource("LS_ROCK")]
+position = Vector3(10.044, -0.94, 9)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.5, 1.5, 1.5)

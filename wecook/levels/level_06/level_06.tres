@@ -41,10 +41,10 @@ points = 140
 [resource]
 script = ExtResource("rules")
 plate_stock = 3
-duration = 213.0
+duration = 250.0
 ticket_lifetime = 72.0
 burn_grace = 18.0
 minimum_deliveries = 4
 star_scores = Vector3i(460, 710, 980)
 recipes = Array[ExtResource("recipe")]([SubResource("dish0"), SubResource("dish1"), SubResource("dish2"), SubResource("dish3"), SubResource("dish4")])
-order_schedule = Array[Vector2i]([Vector2i(0, 0), Vector2i(11, 1), Vector2i(22, 2), Vector2i(34, 0), Vector2i(45, 2), Vector2i(56, 3), Vector2i(67, 4), Vector2i(78, 3), Vector2i(90, 0), Vector2i(101, 1), Vector2i(112, 2), Vector2i(123, 0), Vector2i(134, 2), Vector2i(146, 3), Vector2i(157, 4), Vector2i(168, 3)])
+order_schedule = Array[Vector2i]([Vector2i(0, 0), Vector2i(12, 1), Vector2i(24, 2), Vector2i(36, 0), Vector2i(48, 1), Vector2i(60, 2), Vector2i(72, 0), Vector2i(84, 1), Vector2i(96, 2), Vector2i(130, 3), Vector2i(130, 4), Vector2i(160, 3), Vector2i(175, 4), Vector2i(190, 3), Vector2i(205, 4), Vector2i(220, 3)])

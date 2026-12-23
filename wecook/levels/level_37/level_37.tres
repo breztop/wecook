@@ -1,0 +1,30 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://kitchen/rules/kitchen_level.gd" id="rules"]
+[ext_resource type="Script" path="res://kitchen/rules/kitchen_recipe.gd" id="recipe"]
+
+[sub_resource type="Resource" id="dish0"]
+script = ExtResource("recipe")
+title = "Steamed fish"
+ingredients = "Fish"
+components = 2147483648
+points = 115
+
+[sub_resource type="Resource" id="dish1"]
+script = ExtResource("recipe")
+title = "Beef dumplings"
+ingredients = "Flour + beef"
+components = 536870912
+points = 155
+
+[resource]
+script = ExtResource("rules")
+swap_spawns = true
+plate_stock = 4
+duration = 270.0
+ticket_lifetime = 115.0
+burn_grace = 32.0
+minimum_deliveries = 4
+star_scores = Vector3i(350, 515, 700)
+recipes = Array[ExtResource("recipe")]([SubResource("dish0"), SubResource("dish1")])
+order_schedule = Array[Vector2i]([Vector2i(0, 0), Vector2i(19, 1), Vector2i(38, 0), Vector2i(57, 1), Vector2i(76, 0), Vector2i(95, 1), Vector2i(114, 0), Vector2i(133, 1), Vector2i(152, 0), Vector2i(171, 1), Vector2i(190, 0), Vector2i(209, 1)])

@@ -109,18 +109,35 @@ func sample() -> void:
 	if kitchen.shift_paused or finished:
 		return
 	var state: State = kitchen.state
+	var last_clock := clock
 	clock = state.elapsed
+	if kitchen.scene_file_path.contains("level_06"):
+		if last_clock < 120 and clock >= 120:
+			_play(&"dash")
+		if last_clock < 130 and clock >= 130:
+			_play(&"dock")
 	if kitchen.motion:
+		if "tracks" in kitchen.motion:
+			for track in kitchen.motion.tracks:
+				for key in track:
+					if _change("belt" + key, state.slots[key].item):
+						_play(&"conveyor", 0.45)
 		for part in kitchen.motion.pieces:
 			if part.travel.is_zero_approx() or part.mode not in [0, 2]:
 				continue
 			var moving: bool = part.offset(clock).distance_to(part.offset(clock + 0.04)) > 0.001
-			if _change("rail" + str(part.name), int(moving)) and not moving:
-				_play(&"dock", 0.4)
+			if _change("rail" + str(part.name), int(moving)):
+				_play(&"conveyor" if moving else &"dock", 0.4)
 	var beat := _change("beat", floori(clock * 15))
 	for actor in kitchen.actor_ids:
 		var cook = kitchen.cooks[actor]
 		var at: Vector3 = cook.position + Vector3.UP * 0.09
+		if kitchen.motion and not kitchen.motion.portals.is_empty():
+			var touching := false
+			for gate in kitchen.motion.portals:
+				touching = touching or at.distance_to(gate) < 0.2
+			if _change("portal%d" % actor, int(touching)) and touching:
+				_play(&"portal", 0.3)
 		var held := state.held_item(actor)
 		var names := [&"dash", &"throw", &"catch", &"pickup", &"laugh", &"fall", &"respawn", &"merge"]
 		var special := false
@@ -128,7 +145,7 @@ func sample() -> void:
 			var index: int = (actor - 1) * names.size() + i
 			if _change("event%d" % index, kitchen.cues[index]):
 				cook.gesture(names[i])
-				_play(names[i])
+				_play(&"splash" if names[i] == &"fall" and kitchen.motion and kitchen.motion.water_gaps else names[i])
 				special = true
 				if names[i] in [&"fall", &"respawn"]:
 					_burst(at, Color("#75dfff") if names[i] == &"fall" else GOLD, 16, 0.11, 2.8, 8)
@@ -151,10 +168,23 @@ func sample() -> void:
 		var at: Vector3 = station.item_view.global_position + Vector3.UP * 0.11
 		var changed := _change("item" + str(id), slot.item)
 		match slot.kind:
+			State.Kind.MIXER, State.Kind.OVEN, State.Kind.STEAM, State.Kind.GRIDDLE:
+				if changed and (slot.item in State.MIX.values() or slot.item in State.COOKED.values()):
+					_play(&"ready")
+				if changed and slot.item == State.Item.BURNT:
+					_play(&"burn")
+				if slot.timer > 0 and slot.item != State.Item.BURNT:
+					match slot.kind:
+						State.Kind.MIXER: _play(&"mixer", 0.44)
+						State.Kind.STEAM: _play(&"steam", 0.6)
+						State.Kind.OVEN: _play(&"oven", 0.8)
+						_: _play(&"sizzle", 0.5)
+					if beat:
+						_burst(at, CLOUD, 1, 0.08, 1.1)
 			State.Kind.PREP:
 				if beat and slot.working and slot.item in State.CHOPPABLE:
 					_burst(at, FIRE if slot.item == State.Item.PEPPER else MINT, 2, 0.059, 1.44, 10)
-					_play(&"chop", 0.19)
+					_play(&"knife" if floori(clock * 5) % 2 else &"chop", 0.19)
 			State.Kind.STOVE,State.Kind.RANGE, State.Kind.PAN, State.Kind.FRYER:
 				if slot.item in State.CHOPPED or slot.item in State.BOILING or slot.item in State.FRYING or (slot.item in State.DISHES or slot.item in State.FULL_POTS or slot.item in State.HOT):
 					_play(&"boil" if slot.kind == State.Kind.RANGE else &"sizzle", 0.41)
@@ -182,6 +212,7 @@ func sample() -> void:
 				if _change("washed", state.plates_washed):
 					_burst(at, MINT, 12, 0.105, 2.4, 9)
 					_play(&"clean")
+					_play(&"ceramic")
 			State.Kind.HATCH:
 				if station.pass_section != 2 and _change("served", state.served):
 					station.trim.dispatch(state.last_dish)

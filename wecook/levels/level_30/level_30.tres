@@ -1,0 +1,43 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://kitchen/rules/kitchen_level.gd" id="rules"]
+[ext_resource type="Script" path="res://kitchen/rules/kitchen_recipe.gd" id="recipe"]
+
+[sub_resource type="Resource" id="dish0"]
+script = ExtResource("recipe")
+title = "Tomato pasta"
+ingredients = "Pasta + sauce"
+components = 384
+points = 145
+
+[sub_resource type="Resource" id="dish1"]
+script = ExtResource("recipe")
+title = "Beef pasta"
+ingredients = "Pasta + beef"
+components = 8320
+points = 145
+
+[sub_resource type="Resource" id="dish2"]
+script = ExtResource("recipe")
+title = "Mushroom pasta"
+ingredients = "Pasta + mushroom"
+components = 65664
+points = 145
+
+[sub_resource type="Resource" id="dish3"]
+script = ExtResource("recipe")
+title = "Seafood pasta"
+ingredients = "Pasta + fish + shrimp"
+components = 49280
+points = 195
+
+[resource]
+script = ExtResource("rules")
+plate_stock = 4
+duration = 378.0
+ticket_lifetime = 140.0
+burn_grace = 32.0
+minimum_deliveries = 4
+star_scores = Vector3i(460, 675, 920)
+recipes = Array[ExtResource("recipe")]([SubResource("dish0"), SubResource("dish1"), SubResource("dish2"), SubResource("dish3")])
+order_schedule = Array[Vector2i]([Vector2i(0, 0), Vector2i(24, 1), Vector2i(48, 2), Vector2i(72, 3), Vector2i(96, 0), Vector2i(120, 1), Vector2i(144, 2), Vector2i(168, 3), Vector2i(192, 0), Vector2i(216, 1), Vector2i(240, 2), Vector2i(264, 3), Vector2i(288, 0), Vector2i(312, 1)])

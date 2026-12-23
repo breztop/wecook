@@ -6,6 +6,65 @@ const PLATE := preload("res://assets/equipment/containers/K_PLATE.glb")
 const DIRTY := preload("res://assets/equipment/containers/K_PLATE_DIRTY.glb")
 const SKILLET := preload("res://assets/equipment/utensils/K_PAN.glb")
 const FOOD := {
+	Item.BUN: preload("res://assets/ingredients/sheet/F_SHEET_SLICED_BUN_RAW.glb"),
+	Item.CHEESE: preload("res://assets/ingredients/chunk/F_CHUNK_CHEESE_RAW.glb"),
+	Item.CUT_CHEESE: preload("res://assets/ingredients/chunk/F_CHUNK_CHEESE_CUT.glb"),
+	Item.DOUGH: preload("res://assets/ingredients/dough/F_DOUGH_DOUGH_RAW.glb"),
+	Item.CUT_DOUGH: preload("res://assets/ingredients/dough/F_DOUGH_DOUGH_CUT.glb"),
+	Item.SAUSAGE: preload("res://assets/ingredients/sweep/F_SWEEP_SAUSAGE_RAW.glb"),
+	Item.CUT_SAUSAGE: preload("res://assets/ingredients/sweep/F_SWEEP_SAUSAGE_CUT.glb"),
+	Item.FLOUR: preload("res://assets/ingredients/grain/F_GRAIN_FLOUR_RAW.glb"),
+	Item.EGG: preload("res://assets/ingredients/bulb/F_BULB_EGG_RAW.glb"),
+	Item.HONEY: preload("res://assets/ingredients/bottle/F_BOTTLE_HONEY_RAW.glb"),
+	Item.CUT_HONEY: preload("res://assets/ingredients/bottle/F_BOTTLE_HONEY_CUT.glb"),
+	Item.CARROT: preload("res://assets/ingredients/sweep/F_SWEEP_CARROT_RAW.glb"),
+	Item.CUT_CARROT: preload("res://assets/ingredients/sweep/F_SWEEP_CARROT_CUT.glb"),
+	Item.CHOCOLATE: preload("res://assets/ingredients/sheet/F_SHEET_CHOCOLATE_RAW.glb"),
+	Item.CUT_CHOCOLATE: preload("res://assets/ingredients/sheet/F_SHEET_CHOCOLATE_CUT.glb"),
+	Item.SEARED_CHICKEN: preload("res://assets/ingredients/chunk/F_CHUNK_CHICKEN_COOK.glb"),
+	Item.CHICKEN_WRAP_DISH: preload("res://assets/dishes/burrito/D_BURRITO_CHICKEN_BURRITO.glb"),
+	Item.BURGER_DISH: preload("res://assets/dishes/burger/D_BURGER_BASIC_BURGER.glb"),
+	Item.CHEESEBURGER_DISH: preload("res://assets/dishes/burger/D_BURGER_CHEESEBURGER.glb"),
+	Item.GREEN_BURGER_DISH: preload("res://assets/dishes/burger/D_BURGER_CHEESEBURGER_LETTUCE.glb"),
+	Item.GARDEN_BURGER_DISH: preload("res://assets/dishes/burger/D_BURGER_COMPLETE_BURGER.glb"),
+	Item.DELUXE_ROLL_DISH: preload("res://assets/dishes/variants/D_V_FISH_AND_CUCUMBER_SUSHI.glb"),
+	Item.PIZZA_DISH: preload("res://assets/dishes/pizza/D_PIZZA_MARGHERITA_PIZZA.glb"),
+	Item.HOT_PIZZA: preload("res://assets/dishes/pizza/D_PIZZA_MARGHERITA_PIZZA.glb"),
+	Item.RAW_PIZZA: preload("res://assets/ingredients/dough/F_DOUGH_DOUGH_CUT.glb"),
+	Item.SALAMI_PIZZA_DISH: preload("res://assets/dishes/pizza/D_PIZZA_PEPPERONI_PIZZA.glb"),
+	Item.HOT_SALAMI_PIZZA: preload("res://assets/dishes/pizza/D_PIZZA_PEPPERONI_PIZZA.glb"),
+	Item.RAW_SALAMI_PIZZA: preload("res://assets/ingredients/dough/F_DOUGH_DOUGH_CUT.glb"),
+	Item.CHICKEN_PIZZA_DISH: preload("res://assets/dishes/pizza/D_PIZZA_CHICKEN_PIZZA.glb"),
+	Item.HOT_CHICKEN_PIZZA: preload("res://assets/dishes/pizza/D_PIZZA_CHICKEN_PIZZA.glb"),
+	Item.RAW_CHICKEN_PIZZA: preload("res://assets/ingredients/dough/F_DOUGH_DOUGH_CUT.glb"),
+	Item.PANCAKE_DISH: preload("res://assets/dishes/pancake/D_PANCAKE_PANCAKE.glb"),
+	Item.HOT_PANCAKE: preload("res://assets/dishes/pancake/D_PANCAKE_PANCAKE.glb"),
+	Item.RAW_PANCAKE: preload("res://assets/ingredients/dough/F_DOUGH_DOUGH_CUT.glb"),
+	Item.COCOA_PANCAKE_DISH: preload("res://assets/dishes/pancake/D_PANCAKE_CHOCOLATE_PANCAKE.glb"),
+	Item.HOT_COCOA_PANCAKE: preload("res://assets/dishes/pancake/D_PANCAKE_CHOCOLATE_PANCAKE.glb"),
+	Item.RAW_COCOA_PANCAKE: preload("res://assets/ingredients/dough/F_DOUGH_DOUGH_CUT.glb"),
+	Item.HONEY_CAKE_DISH: preload("res://assets/dishes/cake/D_CAKE_HONEY_CAKE.glb"),
+	Item.HOT_HONEY_CAKE: preload("res://assets/dishes/cake/D_CAKE_HONEY_CAKE.glb"),
+	Item.RAW_HONEY_CAKE: preload("res://assets/ingredients/dough/F_DOUGH_DOUGH_CUT.glb"),
+	Item.COCOA_CAKE_DISH: preload("res://assets/dishes/cake/D_CAKE_CHOCOLATE_CAKE.glb"),
+	Item.HOT_COCOA_CAKE: preload("res://assets/dishes/cake/D_CAKE_CHOCOLATE_CAKE.glb"),
+	Item.RAW_COCOA_CAKE: preload("res://assets/ingredients/dough/F_DOUGH_DOUGH_CUT.glb"),
+	Item.CARROT_CAKE_DISH: preload("res://assets/dishes/cake/D_CAKE_CARROT_CAKE.glb"),
+	Item.HOT_CARROT_CAKE: preload("res://assets/dishes/cake/D_CAKE_CARROT_CAKE.glb"),
+	Item.RAW_CARROT_CAKE: preload("res://assets/ingredients/dough/F_DOUGH_DOUGH_CUT.glb"),
+	Item.BEEF_DUMPLINGS_DISH: preload("res://assets/dishes/steam/D_STEAM_BEEF_DUMPLINGS.glb"),
+	Item.HOT_BEEF_DUMPLINGS: preload("res://assets/dishes/steam/D_STEAM_BEEF_DUMPLINGS.glb"),
+	Item.RAW_BEEF_DUMPLINGS: preload("res://assets/ingredients/dough/F_DOUGH_DOUGH_CUT.glb"),
+	Item.CARROT_DUMPLINGS_DISH: preload("res://assets/dishes/steam/D_STEAM_CARROT_DUMPLINGS.glb"),
+	Item.HOT_CARROT_DUMPLINGS: preload("res://assets/dishes/steam/D_STEAM_CARROT_DUMPLINGS.glb"),
+	Item.RAW_CARROT_DUMPLINGS: preload("res://assets/ingredients/sweep/F_SWEEP_CARROT_CUT.glb"),
+	Item.STEAMED_FISH_DISH: preload("res://assets/dishes/steam/D_STEAM_STEAMED_FISH.glb"),
+	Item.HOT_STEAMED_FISH: preload("res://assets/dishes/steam/D_STEAM_STEAMED_FISH.glb"),
+	Item.RAW_STEAMED_FISH: preload("res://assets/ingredients/sweep/F_SWEEP_CARROT_CUT.glb"),
+	Item.SHRIMP_DUMPLINGS_DISH: preload("res://assets/dishes/steam/D_STEAM_SHRIMP_DUMPLINGS.glb"),
+	Item.HOT_SHRIMP_DUMPLINGS: preload("res://assets/dishes/steam/D_STEAM_SHRIMP_DUMPLINGS.glb"),
+	Item.RAW_SHRIMP_DUMPLINGS: preload("res://assets/ingredients/sweep/F_SWEEP_CARROT_CUT.glb"),
+	Item.BOWL: preload("res://assets/equipment/containers/K_BOWL.glb"),
 	Item.TOMATO: preload("res://assets/ingredients/bulb/F_BULB_TOMATO_RAW.glb"),
 	Item.LETTUCE: preload("res://assets/ingredients/leaf/F_LEAF_LETTUCE_RAW.glb"),
 	Item.POTATO: preload("res://assets/ingredients/bulb/F_BULB_POTATO_RAW.glb"),
@@ -95,6 +154,15 @@ func show_item(item: State.Item, count := 1) -> void:
 	elif item == Item.NORI:
 		for i in 3:
 			_place(FOOD[item], 3.85, Vector3(0, i * 0.022, i * 0.035), (i - 1) * 0.13)
+	elif item in State.CONTENTS or item in State.MIX.values():
+		var base: int = State.MIX.find_key(item) if item in State.MIX.values() else item
+		var mask: int = State.CONTENTS[base]
+		_place(FOOD[Item.CUT_DOUGH if mask & 1 else Item.BOWL], 2.7, Vector3.ZERO)
+		var index := 0
+		for ingredient in State.INPUTS:
+			if ingredient != Item.CUT_DOUGH and mask & State.INPUTS[ingredient]:
+				_place(FOOD[ingredient], 1.5, Vector3(0.11, 0.14, 0).rotated(Vector3.UP, index * 2.1))
+				index += 1
 	elif item in State.SKILLETS:
 		_place(SKILLET, 1.88, Vector3.ZERO, 0.73)
 		if item != Item.SKILLET:
@@ -111,8 +179,17 @@ func show_item(item: State.Item, count := 1) -> void:
 		_show_pot(item, was_boiling)
 	elif item == Item.DIRTY_PLATES:
 		_place(DIRTY, 2.55, Vector3.ZERO)
-	elif item in State.PLATE_ITEMS and item in FOOD:
-		_place(FOOD[item], 2.55, Vector3.ZERO)
+	elif (item in State.PLATE_ITEMS and item in FOOD) or item in State.COOKED.values():
+		var serving := _place(FOOD[item], 2.55, Vector3.ZERO)
+		if item >= Item.BUN:
+			for mesh in serving.find_children("*_content", "MeshInstance3D", true, false):
+				var box: AABB = global_transform.affine_inverse() * mesh.global_transform * mesh.get_aabb()
+				var ratio := 0.57 / maxf(box.size.x, box.size.z)
+				mesh.scale *= Vector3(ratio, 1, ratio)
+			if item in State.COOKED.values():
+				var dish := serving.find_child("Porcelain", true, false)
+				if dish:
+					dish.hide()
 	elif item in State.PLATE_ITEMS:
 		_place(PLATE, 2.55, Vector3.ZERO)
 		if item >= Item.CUCUMBER_PLATE:

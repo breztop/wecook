@@ -156,7 +156,7 @@ current = true
 position = Vector3(-3.54, 0.025, 0.59)
 
 [node name="Spawn2" type="Marker3D" parent="World"]
-position = Vector3(0, 0.025, 1.77)
+position = Vector3(2.36, 0.025, -1.77)
 
 [node name="Structure" type="StaticBody3D" parent="World"]
 
@@ -908,141 +908,111 @@ material_override = SubResource("18acaa")
 
 [node name="Stations" type="Node3D" parent="World"]
 
-
 [node name="Work" parent="World/Stations" instance=ExtResource("counter")]
 position = Vector3(-5.9, 0, -4.13)
 station_id = &"work"
-station_label = "Counter"
 
 [node name="Work2" parent="World/Stations" instance=ExtResource("counter")]
 position = Vector3(-4.72, 0, -4.13)
 station_id = &"work_2"
-station_label = "Counter"
+
+[node name="Prep" parent="World/Stations" instance=ExtResource("board")]
+position = Vector3(-3.54, 0, -4.13)
+station_id = &"prep"
+
+[node name="Prep2" parent="World/Stations" instance=ExtResource("board")]
+position = Vector3(-2.36, 0, -4.13)
+station_id = &"prep_2"
+
+[node name="Prep3" parent="World/Stations" instance=ExtResource("board")]
+position = Vector3(-1.18, 0, -4.13)
+station_id = &"prep_3"
 
 [node name="Work3" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-3.54, 0, -4.13)
+position = Vector3(0, 0, -4.13)
 station_id = &"work_3"
-station_label = "Counter"
-
-[node name="Fish" parent="World/Stations" instance=ExtResource("stock_fish")]
-position = Vector3(-2.36, 0, -4.13)
-station_id = &"fish"
-station_label = "Fish"
 
 [node name="Work4" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-1.18, 0, -4.13)
-station_id = &"work_4"
-station_label = "Counter"
-
-[node name="Work5" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(0, 0, -4.13)
-station_id = &"work_5"
-station_label = "Counter"
-
-[node name="Nori" parent="World/Stations" instance=ExtResource("stock_nori")]
 position = Vector3(1.18, 0, -4.13)
-station_id = &"nori"
-station_label = "Nori"
+station_id = &"work_4"
 
-[node name="Work6" parent="World/Stations" instance=ExtResource("counter")]
+[node name="Plates" parent="World/Stations" instance=ExtResource("plates")]
 position = Vector3(2.36, 0, -4.13)
-station_id = &"work_6"
-station_label = "Counter"
+station_id = &"plates"
 
 [node name="Hatch" parent="World/Stations" instance=ExtResource("pass")]
 position = Vector3(3.54, 0, -4.13)
 station_id = &"hatch"
+pass_section = 1
 station_label = "Serve"
+pass_style = 1
 
-[node name="PlatingCounter" parent="World/Stations" instance=ExtResource("counter")]
+[node name="Hatch2" parent="World/Stations" instance=ExtResource("pass")]
 position = Vector3(4.72, 0, -4.13)
-station_id = &"plating"
-station_label = "Counter"
+station_id = &"hatch_2"
+pass_section = 2
+station_label = "Serve"
+pass_style = 1
+
+[node name="Work5" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(5.9, 0, -4.13)
+station_id = &"work_5"
+
+[node name="Rice" parent="World/Stations" instance=ExtResource("stock_rice")]
+position = Vector3(-1.18, 0, -0.59)
+station_id = &"rice"
+
+[node name="Fish" parent="World/Stations" instance=ExtResource("stock_fish")]
+position = Vector3(0, 0, -0.59)
+station_id = &"fish"
+
+[node name="Nori" parent="World/Stations" instance=ExtResource("stock_nori")]
+position = Vector3(1.18, 0, -0.59)
+station_id = &"nori"
+
+[node name="Work6" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(-5.9, 0, 4.13)
+station_id = &"work_6"
 
 [node name="Work7" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(5.9, 0, -4.13)
+position = Vector3(-4.72, 0, 4.13)
 station_id = &"work_7"
-station_label = "Counter"
 
 [node name="Work8" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-2.36, 0, -0.59)
+position = Vector3(-3.54, 0, 4.13)
 station_id = &"work_8"
-station_label = "Counter"
-
-[node name="Prep" parent="World/Stations" instance=ExtResource("board")]
-position = Vector3(-1.18, 0, -0.59)
-station_id = &"prep"
-station_label = "Prep"
-
-[node name="Plates" parent="World/Stations" instance=ExtResource("plates")]
-position = Vector3(0, 0, -0.59)
-station_id = &"plates"
-station_label = "Plates"
-
-[node name="Prep2" parent="World/Stations" instance=ExtResource("board")]
-position = Vector3(1.18, 0, -0.59)
-station_id = &"prep_2"
-station_label = "Prep"
 
 [node name="Work9" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(2.36, 0, -0.59)
-station_id = &"work_9"
-station_label = "Counter"
-
-[node name="Work10" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-5.9, 0, 4.13)
-station_id = &"work_10"
-station_label = "Counter"
-
-[node name="Work11" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-4.72, 0, 4.13)
-station_id = &"work_11"
-station_label = "Counter"
-
-[node name="Work12" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-3.54, 0, 4.13)
-station_id = &"work_12"
-station_label = "Counter"
-
-[node name="Work13" parent="World/Stations" instance=ExtResource("counter")]
 position = Vector3(-2.36, 0, 4.13)
-station_id = &"work_13"
-station_label = "Counter"
+station_id = &"work_9"
 
 [node name="Waste" parent="World/Stations" instance=ExtResource("bin")]
 position = Vector3(-1.18, 0, 4.13)
 station_id = &"waste"
-station_label = "Discard"
 
-[node name="Rice" parent="World/Stations" instance=ExtResource("stock_rice")]
+[node name="Work10" parent="World/Stations" instance=ExtResource("counter")]
 position = Vector3(0, 0, 4.13)
-station_id = &"rice"
-station_label = "Rice"
+station_id = &"work_10"
 
 [node name="Stove" parent="World/Stations" instance=ExtResource("range")]
 position = Vector3(1.18, 0, 4.13)
 station_id = &"stove"
-station_label = "Rice cooker"
 
 [node name="Stove2" parent="World/Stations" instance=ExtResource("range")]
 position = Vector3(2.36, 0, 4.13)
 station_id = &"stove_2"
-station_label = "Rice cooker"
 
 [node name="Stove3" parent="World/Stations" instance=ExtResource("range")]
 position = Vector3(3.54, 0, 4.13)
 station_id = &"stove_3"
-station_label = "Rice cooker"
 
-[node name="Stove4" parent="World/Stations" instance=ExtResource("range")]
+[node name="Work11" parent="World/Stations" instance=ExtResource("counter")]
 position = Vector3(4.72, 0, 4.13)
-station_id = &"stove_4"
-station_label = "Rice cooker"
+station_id = &"work_11"
 
-[node name="Work14" parent="World/Stations" instance=ExtResource("counter")]
+[node name="Work12" parent="World/Stations" instance=ExtResource("counter")]
 position = Vector3(5.9, 0, 4.13)
-station_id = &"work_14"
-station_label = "Counter"
+station_id = &"work_12"
 
 [node name="Interior" type="Node3D" parent="World"]
 

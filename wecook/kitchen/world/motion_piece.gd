@@ -7,8 +7,10 @@ enum Mode { DECK, BELT, RAIL, FIRE, SCENERY }
 @export var extent := Vector2.ZERO
 @export var travel := Vector3.ZERO
 @export_range(1.0, 60.0) var period := 10.0
+@export var loop_depth := 0.0
 @export var delay := 0.0
 @export var belt_speed := 0.0
+@export var vertical := false
 @export var solo_only := false
 @export var riders: Array[StringName] = []
 
@@ -32,6 +34,9 @@ func offset(seconds: float) -> Vector3:
 		return Vector3.ZERO
 	# A dwell at each end leaves enough time for a crossing or a handoff.
 	var phase := fposmod((seconds + delay) / period, 1.0)
+	if loop_depth:
+		var angle := phase * TAU
+		return travel * (0.5 - cos(angle)*0.5) + Vector3.BACK * loop_depth * sin(angle)
 	return travel * smoothstep(0.13, 0.37, minf(phase, 1.0-phase))
 
 

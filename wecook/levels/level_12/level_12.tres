@@ -1,0 +1,30 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://kitchen/rules/kitchen_level.gd" id="rules"]
+[ext_resource type="Script" path="res://kitchen/rules/kitchen_recipe.gd" id="recipe"]
+
+[sub_resource type="Resource" id="dish0"]
+script = ExtResource("recipe")
+title = "Burger"
+ingredients = "Bun + beef"
+components = 532480
+points = 170
+
+[sub_resource type="Resource" id="dish1"]
+script = ExtResource("recipe")
+title = "Cheeseburger"
+ingredients = "Bun + beef + cheese"
+components = 1581056
+points = 185
+
+[resource]
+script = ExtResource("rules")
+allow_falls = false
+plate_stock = 3
+duration = 385.0
+ticket_lifetime = 110.0
+burn_grace = 30.0
+minimum_deliveries = 6
+star_scores = Vector3i(525, 750, 1050)
+recipes = Array[ExtResource("recipe")]([SubResource("dish0"), SubResource("dish1")])
+order_schedule = Array[Vector2i]([Vector2i(0, 0), Vector2i(22, 1), Vector2i(44, 0), Vector2i(66, 1), Vector2i(88, 0), Vector2i(110, 1), Vector2i(132, 0), Vector2i(154, 1), Vector2i(176, 1), Vector2i(198, 0), Vector2i(220, 0), Vector2i(242, 1), Vector2i(264, 1), Vector2i(286, 0), Vector2i(308, 0)])

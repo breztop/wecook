@@ -3,27 +3,24 @@
 [ext_resource type="Script" path="res://kitchen/world/kitchen.gd" id="session"]
 [ext_resource type="Resource" path="res://levels/level_10/level_10.tres" id="rules"]
 [ext_resource type="Script" path="res://kitchen/world/room_motion.gd" id="controller"]
-[ext_resource type="PackedScene" path="res://kitchen/components/pass.tscn" id="pass"]
+[ext_resource type="PackedScene" path="res://actors/cook.tscn" id="cook"]
+[ext_resource type="Script" path="res://kitchen/world/campaign_deck.gd" id="deck"]
+[ext_resource type="Script" path="res://kitchen/world/stage_device.gd" id="device"]
+[ext_resource type="Script" path="res://kitchen/world/stage_scenery.gd" id="scenery"]
+
 [ext_resource type="PackedScene" path="res://kitchen/components/counter.tscn" id="counter"]
-[ext_resource type="PackedScene" path="res://kitchen/components/returns.tscn" id="returns"]
-[ext_resource type="PackedScene" path="res://kitchen/components/plates.tscn" id="plates"]
-[ext_resource type="PackedScene" path="res://kitchen/components/sink.tscn" id="sink"]
 [ext_resource type="PackedScene" path="res://kitchen/components/range.tscn" id="range"]
 [ext_resource type="PackedScene" path="res://kitchen/components/stock/mushroom.tscn" id="stock_mushroom"]
+[ext_resource type="PackedScene" path="res://kitchen/components/stock/wrap.tscn" id="stock_wrap"]
+[ext_resource type="PackedScene" path="res://kitchen/components/returns.tscn" id="returns"]
+[ext_resource type="PackedScene" path="res://kitchen/components/pass.tscn" id="pass"]
+[ext_resource type="PackedScene" path="res://kitchen/components/plates.tscn" id="plates"]
+[ext_resource type="PackedScene" path="res://kitchen/components/sink.tscn" id="sink"]
+[ext_resource type="PackedScene" path="res://kitchen/components/pan.tscn" id="pan"]
 [ext_resource type="PackedScene" path="res://kitchen/components/stock/beef.tscn" id="stock_beef"]
 [ext_resource type="PackedScene" path="res://kitchen/components/stock/rice.tscn" id="stock_rice"]
-[ext_resource type="PackedScene" path="res://kitchen/components/stock/wrap.tscn" id="stock_wrap"]
 [ext_resource type="PackedScene" path="res://kitchen/components/bin.tscn" id="bin"]
-[ext_resource type="Script" path="res://kitchen/world/motion_piece.gd" id="motion"]
 [ext_resource type="PackedScene" path="res://kitchen/components/board.tscn" id="board"]
-[ext_resource type="PackedScene" path="res://kitchen/components/pan.tscn" id="pan"]
-[ext_resource type="PackedScene" path="res://assets/map/LS_ROCK.glb" id="LS_ROCK"]
-[ext_resource type="PackedScene" path="res://assets/map/LS_MN_ENTRANCE.glb" id="LS_MN_ENTRANCE"]
-[ext_resource type="PackedScene" path="res://assets/map/LS_MN_HEADFRAME.glb" id="LS_MN_HEADFRAME"]
-[ext_resource type="PackedScene" path="res://assets/map/LS_MN_WATERWHEEL.glb" id="LS_MN_WATERWHEEL"]
-[ext_resource type="PackedScene" path="res://assets/map/LS_MN_ORE.glb" id="LS_MN_ORE"]
-[ext_resource type="PackedScene" path="res://assets/map/LS_MN_CART.glb" id="LS_MN_CART"]
-[ext_resource type="PackedScene" path="res://actors/cook.tscn" id="cook"]
 
 [sub_resource type="Environment" id="world"]
 background_mode = 1
@@ -32,69 +29,10 @@ ambient_light_source = 2
 ambient_light_color = Color(0.88, 0.91, 1, 1)
 ambient_light_energy = 0.43
 
-[sub_resource type="BoxShape3D" id="shape1"]
-size = Vector3(7.08, 0.32, 9.44)
-
-[sub_resource type="StandardMaterial3D" id="4e2c2b"]
-albedo_color = Color(0.073828, 0.020951, 0.019918, 1)
-roughness = 0.79
-
-[sub_resource type="BoxMesh" id="unit"]
-
-[sub_resource type="StandardMaterial3D" id="bc6b34"]
-albedo_color = Color(0.5114, 0.148, 0.030257, 1)
-roughness = 0.79
-
-[sub_resource type="StandardMaterial3D" id="df8b38"]
-albedo_color = Color(0.74453, 0.26317, 0.035614, 1)
-roughness = 0.79
-
-[sub_resource type="StandardMaterial3D" id="e5b83b"]
-albedo_color = Color(0.78931, 0.48777, 0.039947, 1)
-roughness = 0.79
-
-[sub_resource type="StandardMaterial3D" id="f2c478"]
-albedo_color = Color(0.89126, 0.5605, 0.19046, 1)
-roughness = 0.79
-
-[sub_resource type="StandardMaterial3D" id="ffedb9"]
-albedo_color = Color(1, 0.85125, 0.49362, 1)
-roughness = 0.79
-
-[sub_resource type="StandardMaterial3D" id="362c38"]
-albedo_color = Color(0.032876, 0.020951, 0.035614, 1)
-roughness = 0.79
-
-[sub_resource type="BoxShape3D" id="shape10"]
-size = Vector3(7.08, 0.32, 9.44)
-
-[sub_resource type="BoxShape3D" id="shape11"]
-size = Vector3(2.36, 0.32, 2.36)
-
-[sub_resource type="StandardMaterial3D" id="341c2d"]
-albedo_color = Color(0.030257, 0.007751, 0.022013, 1)
-roughness = 0.79
-
-[sub_resource type="StandardMaterial3D" id="c34517"]
-albedo_color = Color(0.55423, 0.056374, 0.0050282, 1)
-roughness = 0.79
-
-[sub_resource type="StandardMaterial3D" id="ffbd38"]
-albedo_color = Color(1, 0.5174, 0.035614, 1)
-roughness = 0.79
-
-[sub_resource type="StandardMaterial3D" id="412b31"]
-albedo_color = Color(0.049433, 0.019918, 0.026549, 1)
-roughness = 0.79
-
-[sub_resource type="StandardMaterial3D" id="6b3022"]
-albedo_color = Color(0.148, 0.025371, 0.011881, 1)
-roughness = 0.79
-
 [node name="EmberMine" type="Node3D"]
 script = ExtResource("session")
 level_rules = ExtResource("rules")
-bounds = Vector2(8.26,4.72)
+bounds = Vector2(8.26,5.31)
 
 [node name="World" type="Node3D" parent="."]
 
@@ -120,2047 +58,221 @@ rotation = Vector3(-0.48,2.41,0)
 light_energy = 0.16
 
 [node name="Camera" type="Camera3D" parent="World"]
-position = Vector3(0, 17.6, 12.948)
+position = Vector3(0, 20, 14.7172)
 rotation = Vector3(-0.94, 0, 0)
 fov = 32.5
 current = true
 
 [node name="Spawn" type="Marker3D" parent="World"]
-position = Vector3(-4.72, 0.025, 0)
+position = Vector3(-4.72, 0.025, -1.18)
 
 [node name="Spawn2" type="Marker3D" parent="World"]
-position = Vector3(4.72, 0.025, 0)
+position = Vector3(5.9, 0.025, 0)
 
 [node name="Stations" type="Node3D" parent="World"]
 
+[node name="Rim" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(-7.67, 0, -4.72)
+station_id = &"rim"
+
+[node name="Work" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(-6.49, 0, -4.72)
+station_id = &"work"
+
+[node name="Stove" parent="World/Stations" instance=ExtResource("range")]
+position = Vector3(-5.31, 0, -4.72)
+station_id = &"stove"
+
+[node name="Stove2" parent="World/Stations" instance=ExtResource("range")]
+position = Vector3(-4.13, 0, -4.72)
+station_id = &"stove_2"
+
+[node name="Work3" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(-2.95, 0, -4.72)
+station_id = &"work_3"
+
+[node name="Work4" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(-1.77, 0, -4.72)
+station_id = &"work_4"
+
+[node name="Mushroom" parent="World/Stations" instance=ExtResource("stock_mushroom")]
+position = Vector3(-7.67, 0, -3.54)
+station_id = &"mushroom"
+
+[node name="Wrap" parent="World/Stations" instance=ExtResource("stock_wrap")]
+position = Vector3(-7.67, 0, -2.36)
+station_id = &"wrap"
+
+[node name="Work5" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(-7.67, 0, -1.18)
+station_id = &"work_5"
+
+[node name="Returns" parent="World/Stations" instance=ExtResource("returns")]
+position = Vector3(-7.67, 0, 0)
+station_id = &"returns"
+
+[node name="Hatch" parent="World/Stations" instance=ExtResource("pass")]
+position = Vector3(-7.67, 0, 1.18)
+station_id = &"hatch"
+pass_section = 2
+station_label = "Serve"
+pass_style = 1
+rotation = Vector3(0, 1.5707963267948966, 0)
+
+[node name="Hatch2" parent="World/Stations" instance=ExtResource("pass")]
+position = Vector3(-7.67, 0, 2.36)
+station_id = &"hatch_2"
+pass_section = 1
+station_label = "Serve"
+pass_style = 1
+rotation = Vector3(0, 1.5707963267948966, 0)
+
+[node name="Work6" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(-7.67, 0, 4.72)
+station_id = &"work_6"
+
+[node name="Plates" parent="World/Stations" instance=ExtResource("plates")]
+position = Vector3(-6.49, 0, 4.72)
+station_id = &"plates"
+
+[node name="Work7" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(-5.31, 0, 4.72)
+station_id = &"work_7"
+
+[node name="Work8" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(-1.77, 0, -3.54)
+station_id = &"work_8"
+
+[node name="Sink" parent="World/Stations" instance=ExtResource("sink")]
+position = Vector3(5.31, 0, -4.72)
+station_id = &"sink"
+
+[node name="Work9" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(7.67, 0, -4.72)
+station_id = &"work_9"
+
+[node name="Work10" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(7.67, 0, -3.54)
+station_id = &"work_10"
+
+[node name="Pan" parent="World/Stations" instance=ExtResource("pan")]
+position = Vector3(7.67, 0, -2.36)
+station_id = &"pan"
+
+[node name="Pan2" parent="World/Stations" instance=ExtResource("pan")]
+position = Vector3(7.67, 0, -1.18)
+station_id = &"pan_2"
+
+[node name="Beef" parent="World/Stations" instance=ExtResource("stock_beef")]
+position = Vector3(7.67, 0, 0)
+station_id = &"beef"
+
+[node name="Rice" parent="World/Stations" instance=ExtResource("stock_rice")]
+position = Vector3(7.67, 0, 1.18)
+station_id = &"rice"
+
+[node name="Waste" parent="World/Stations" instance=ExtResource("bin")]
+position = Vector3(7.67, 0, 2.36)
+station_id = &"waste"
+
+[node name="Work11" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(7.67, 0, 3.54)
+station_id = &"work_11"
+
+[node name="Prep" parent="World/Stations" instance=ExtResource("board")]
+position = Vector3(1.77, 0, 1.18)
+station_id = &"prep"
+
+[node name="Prep2" parent="World/Stations" instance=ExtResource("board")]
+position = Vector3(1.77, 0, 2.36)
+station_id = &"prep_2"
+
+[node name="Work12" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(1.77, 0, 3.54)
+station_id = &"work_12"
+
+[node name="Plates2" parent="World/Stations" instance=ExtResource("plates")]
+position = Vector3(2.95, 0, 4.72)
+station_id = &"plates_2"
+
+[node name="Work13" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(4.13, 0, 4.72)
+station_id = &"work_13"
+
+[node name="Work14" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(5.31, 0, 4.72)
+station_id = &"work_14"
+
+[node name="Shuttle" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(0.59, 0, -1.77)
+station_id = &"shuttle"
 
 [node name="Motion" type="Node3D" parent="World"]
 script = ExtResource("controller")
 
-[node name="Hatch" parent="World/Stations" instance=ExtResource("pass")]
-position = Vector3(-6.49, 0, -4.13)
-station_id = &"hatch"
-pass_section = 1
-station_label = "Serve"
-pass_style = 1
-
-[node name="Hatch2" parent="World/Stations" instance=ExtResource("pass")]
-position = Vector3(-5.31, 0, -4.13)
-station_id = &"hatch_2"
-pass_section = 2
-station_label = "Serve"
-pass_style = 1
-
-[node name="Returns" parent="World/Stations" instance=ExtResource("returns")]
-position = Vector3(-4.13, 0, -4.13)
-
-[node name="Plates" parent="World/Stations" instance=ExtResource("plates")]
-position = Vector3(-2.95, 0, -4.13)
-station_id = &"plates"
-station_label = "Plates"
-
-[node name="Sink" parent="World/Stations" instance=ExtResource("sink")]
-position = Vector3(-7.67, 0, -2.95)
-rotation = Vector3(0, -1.57079633, 0)
-
-[node name="Work2" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-1.77, 0, -2.95)
-station_id = &"work"
-station_label = "Counter"
-
-[node name="Stove" parent="World/Stations" instance=ExtResource("range")]
-position = Vector3(-7.67, 0, 0.59)
-station_id = &"stove"
-station_label = "Rice cooker"
-
-[node name="Stove2" parent="World/Stations" instance=ExtResource("range")]
-position = Vector3(-7.67, 0, -0.59)
-station_id = &"stove_2"
-station_label = "Rice cooker"
-
-[node name="Mushroom" parent="World/Stations" instance=ExtResource("stock_mushroom")]
-position = Vector3(-7.67, 0, 1.77)
-station_id = &"mushroom"
-station_label = "Mushroom"
-
-[node name="Beef" parent="World/Stations" instance=ExtResource("stock_beef")]
-position = Vector3(-7.67, 0, 2.95)
-station_id = &"beef"
-station_label = "Beef"
-
-[node name="Work4" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-1.77, 0, 2.95)
-station_id = &"work_4"
-station_label = "Counter"
-
-[node name="Waste" parent="World/Stations" instance=ExtResource("bin")]
-position = Vector3(-6.49, 0, 4.13)
-station_id = &"waste"
-station_label = "Discard"
-
-[node name="Work5" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-5.31, 0, 4.13)
-station_id = &"work_5"
-station_label = "Counter"
-
-[node name="Work6" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-4.13, 0, 4.13)
-station_id = &"work_6"
-station_label = "Counter"
-
-[node name="Work7" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-2.95, 0, 4.13)
-station_id = &"work_7"
-station_label = "Counter"
+[node name="Scenery" type="Node3D" parent="World/Motion"]
+position = Vector3(0, 0, 0)
+script = ExtResource("scenery")
+mode = 4
+theme = 3
+spread = 10.6
+change_at = 0
 
 [node name="WestMine" type="Node3D" parent="World/Motion"]
-script = ExtResource("motion")
 position = Vector3(-4.72, 0, 0)
-mode = 0
-extent = Vector2(3.54, 4.72)
-travel = Vector3(0, 0, 0)
-period = 10
-delay = 0
-belt_speed = 0
-solo_only = false
-riders = Array[StringName]([&"hatch", &"hatch_2", &"returns", &"plates", &"sink", &"work", &"stove", &"stove_2", &"drain", &"mushroom", &"beef", &"work_4", &"waste", &"work_5", &"work_6", &"work_7"])
-
-[node name="Floor" type="StaticBody3D" parent="World/Motion/WestMine"]
-
-
-[node name="Collision" type="CollisionShape3D" parent="World/Motion/WestMine/Floor"]
-position = Vector3(0, -0.16, 0)
-shape = SubResource("shape1")
-
-[node name="Hull" type="MeshInstance3D" parent="World/Motion/WestMine"]
-position = Vector3(0, -0.32, 0)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(7.05, 0.52, 9.42)
-mesh = SubResource("unit")
-material_override = SubResource("4e2c2b")
-
-[node name="Surface" type="Node3D" parent="World/Motion/WestMine"]
-
-
-[node name="Trim" type="Node3D" parent="World/Motion/WestMine"]
-
-
-[node name="Tile0_0" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(-2.95, -0.051, -4.13)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile1_0" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(-1.77, -0.051, -4.13)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile2_0" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(-0.59, -0.051, -4.13)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile3_0" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(0.59, -0.051, -4.13)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile4_0" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(1.77, -0.051, -4.13)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile5_0" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(2.95, -0.051, -4.13)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile0_1" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(-2.95, -0.051, -2.95)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile1_1" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(-1.77, -0.051, -2.95)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile2_1" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(-0.59, -0.051, -2.95)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile3_1" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(0.59, -0.051, -2.95)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile4_1" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(1.77, -0.051, -2.95)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile5_1" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(2.95, -0.051, -2.95)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile0_2" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(-2.95, -0.051, -1.77)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile1_2" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(-1.77, -0.051, -1.77)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile2_2" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(-0.59, -0.051, -1.77)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile3_2" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(0.59, -0.051, -1.77)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile4_2" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(1.77, -0.051, -1.77)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile5_2" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(2.95, -0.051, -1.77)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile0_3" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(-2.95, -0.051, -0.59)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile1_3" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(-1.77, -0.051, -0.59)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile2_3" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(-0.59, -0.051, -0.59)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile3_3" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(0.59, -0.051, -0.59)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile4_3" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(1.77, -0.051, -0.59)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile5_3" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(2.95, -0.051, -0.59)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile0_4" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(-2.95, -0.051, 0.59)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile1_4" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(-1.77, -0.051, 0.59)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile2_4" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(-0.59, -0.051, 0.59)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile3_4" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(0.59, -0.051, 0.59)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile4_4" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(1.77, -0.051, 0.59)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile5_4" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(2.95, -0.051, 0.59)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile0_5" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(-2.95, -0.051, 1.77)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile1_5" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(-1.77, -0.051, 1.77)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile2_5" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(-0.59, -0.051, 1.77)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile3_5" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(0.59, -0.051, 1.77)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile4_5" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(1.77, -0.051, 1.77)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile5_5" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(2.95, -0.051, 1.77)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile0_6" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(-2.95, -0.051, 2.95)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile1_6" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(-1.77, -0.051, 2.95)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile2_6" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(-0.59, -0.051, 2.95)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile3_6" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(0.59, -0.051, 2.95)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile4_6" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(1.77, -0.051, 2.95)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile5_6" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(2.95, -0.051, 2.95)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile0_7" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(-2.95, -0.051, 4.13)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile1_7" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(-1.77, -0.051, 4.13)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile2_7" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(-0.59, -0.051, 4.13)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile3_7" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(0.59, -0.051, 4.13)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile4_7" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(1.77, -0.051, 4.13)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile5_7" type="MeshInstance3D" parent="World/Motion/WestMine/Surface"]
-position = Vector3(2.95, -0.051, 4.13)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Band-1" type="MeshInstance3D" parent="World/Motion/WestMine/Trim"]
-position = Vector3(0, -0.24, -4.692)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(7.08, 0.12, 0.062)
-mesh = SubResource("unit")
-material_override = SubResource("e5b83b")
-
-[node name="Rim-1" type="MeshInstance3D" parent="World/Motion/WestMine/Trim"]
-position = Vector3(-3.464, 0.008, 0)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.118, 0.024, 9.44)
-mesh = SubResource("unit")
-material_override = SubResource("f2c478")
-
-[node name="Edge-1" type="MeshInstance3D" parent="World/Motion/WestMine/Trim"]
-position = Vector3(0, 0.009, -4.656)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(7.08, 0.028, 0.099)
-mesh = SubResource("unit")
-material_override = SubResource("4e2c2b")
-
-[node name="Stud-1_0" type="MeshInstance3D" parent="World/Motion/WestMine/Trim"]
-position = Vector3(-3.462, 0.033, -3.8232)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.09, 0.026, 0.1)
-mesh = SubResource("unit")
-material_override = SubResource("ffedb9")
-
-[node name="Stud-1_1" type="MeshInstance3D" parent="World/Motion/WestMine/Trim"]
-position = Vector3(-3.462, 0.033, -1.2744)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.09, 0.026, 0.1)
-mesh = SubResource("unit")
-material_override = SubResource("ffedb9")
-
-[node name="Stud-1_2" type="MeshInstance3D" parent="World/Motion/WestMine/Trim"]
-position = Vector3(-3.462, 0.033, 1.2744)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.09, 0.026, 0.1)
-mesh = SubResource("unit")
-material_override = SubResource("ffedb9")
-
-[node name="Stud-1_3" type="MeshInstance3D" parent="World/Motion/WestMine/Trim"]
-position = Vector3(-3.462, 0.033, 3.8232)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.09, 0.026, 0.1)
-mesh = SubResource("unit")
-material_override = SubResource("ffedb9")
-
-[node name="Band1" type="MeshInstance3D" parent="World/Motion/WestMine/Trim"]
-position = Vector3(0, -0.24, 4.692)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(7.08, 0.12, 0.062)
-mesh = SubResource("unit")
-material_override = SubResource("e5b83b")
-
-[node name="Rim1" type="MeshInstance3D" parent="World/Motion/WestMine/Trim"]
-position = Vector3(3.464, 0.008, 0)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.118, 0.024, 9.44)
-mesh = SubResource("unit")
-material_override = SubResource("f2c478")
-
-[node name="Edge1" type="MeshInstance3D" parent="World/Motion/WestMine/Trim"]
-position = Vector3(0, 0.009, 4.656)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(7.08, 0.028, 0.099)
-mesh = SubResource("unit")
-material_override = SubResource("4e2c2b")
-
-[node name="Stud1_0" type="MeshInstance3D" parent="World/Motion/WestMine/Trim"]
-position = Vector3(3.462, 0.033, -3.8232)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.09, 0.026, 0.1)
-mesh = SubResource("unit")
-material_override = SubResource("ffedb9")
-
-[node name="Stud1_1" type="MeshInstance3D" parent="World/Motion/WestMine/Trim"]
-position = Vector3(3.462, 0.033, -1.2744)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.09, 0.026, 0.1)
-mesh = SubResource("unit")
-material_override = SubResource("ffedb9")
-
-[node name="Stud1_2" type="MeshInstance3D" parent="World/Motion/WestMine/Trim"]
-position = Vector3(3.462, 0.033, 1.2744)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.09, 0.026, 0.1)
-mesh = SubResource("unit")
-material_override = SubResource("ffedb9")
-
-[node name="Stud1_3" type="MeshInstance3D" parent="World/Motion/WestMine/Trim"]
-position = Vector3(3.462, 0.033, 3.8232)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.09, 0.026, 0.1)
-mesh = SubResource("unit")
-material_override = SubResource("ffedb9")
-
-[node name="Hazard-1_0" type="MeshInstance3D" parent="World/Motion/WestMine/Trim"]
-position = Vector3(-3.41, 0.029, -3.825)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Hazard-1_1" type="MeshInstance3D" parent="World/Motion/WestMine/Trim"]
-position = Vector3(-3.41, 0.029, -2.975)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Hazard-1_2" type="MeshInstance3D" parent="World/Motion/WestMine/Trim"]
-position = Vector3(-3.41, 0.029, -2.125)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Hazard-1_3" type="MeshInstance3D" parent="World/Motion/WestMine/Trim"]
-position = Vector3(-3.41, 0.029, -1.275)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Hazard-1_4" type="MeshInstance3D" parent="World/Motion/WestMine/Trim"]
-position = Vector3(-3.41, 0.029, -0.425)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Hazard-1_5" type="MeshInstance3D" parent="World/Motion/WestMine/Trim"]
-position = Vector3(-3.41, 0.029, 0.425)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Hazard-1_6" type="MeshInstance3D" parent="World/Motion/WestMine/Trim"]
-position = Vector3(-3.41, 0.029, 1.275)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Hazard-1_7" type="MeshInstance3D" parent="World/Motion/WestMine/Trim"]
-position = Vector3(-3.41, 0.029, 2.125)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Hazard-1_8" type="MeshInstance3D" parent="World/Motion/WestMine/Trim"]
-position = Vector3(-3.41, 0.029, 2.975)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Hazard-1_9" type="MeshInstance3D" parent="World/Motion/WestMine/Trim"]
-position = Vector3(-3.41, 0.029, 3.825)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Hazard1_0" type="MeshInstance3D" parent="World/Motion/WestMine/Trim"]
-position = Vector3(3.41, 0.029, -3.825)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Hazard1_1" type="MeshInstance3D" parent="World/Motion/WestMine/Trim"]
-position = Vector3(3.41, 0.029, -2.975)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Hazard1_2" type="MeshInstance3D" parent="World/Motion/WestMine/Trim"]
-position = Vector3(3.41, 0.029, -2.125)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Hazard1_3" type="MeshInstance3D" parent="World/Motion/WestMine/Trim"]
-position = Vector3(3.41, 0.029, -1.275)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Hazard1_4" type="MeshInstance3D" parent="World/Motion/WestMine/Trim"]
-position = Vector3(3.41, 0.029, -0.425)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Hazard1_5" type="MeshInstance3D" parent="World/Motion/WestMine/Trim"]
-position = Vector3(3.41, 0.029, 0.425)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Hazard1_6" type="MeshInstance3D" parent="World/Motion/WestMine/Trim"]
-position = Vector3(3.41, 0.029, 1.275)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Hazard1_7" type="MeshInstance3D" parent="World/Motion/WestMine/Trim"]
-position = Vector3(3.41, 0.029, 2.125)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Hazard1_8" type="MeshInstance3D" parent="World/Motion/WestMine/Trim"]
-position = Vector3(3.41, 0.029, 2.975)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Hazard1_9" type="MeshInstance3D" parent="World/Motion/WestMine/Trim"]
-position = Vector3(3.41, 0.029, 3.825)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Prep" parent="World/Stations" instance=ExtResource("board")]
-position = Vector3(2.95, 0, -4.13)
-station_id = &"prep"
-station_label = "Prep"
-
-[node name="Work8" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(4.13, 0, -4.13)
-station_id = &"work_8"
-station_label = "Counter"
-
-[node name="Prep2" parent="World/Stations" instance=ExtResource("board")]
-position = Vector3(5.31, 0, -4.13)
-station_id = &"prep_2"
-station_label = "Prep"
-
-[node name="Pan" parent="World/Stations" instance=ExtResource("pan")]
-position = Vector3(6.49, 0, -4.13)
-station_id = &"pan"
-station_label = "Pan"
-
-[node name="Work9" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(1.77, 0, -2.95)
-station_id = &"work_9"
-station_label = "Counter"
-
-[node name="Pan2" parent="World/Stations" instance=ExtResource("pan")]
-position = Vector3(7.67, 0, -2.95)
-station_id = &"pan_2"
-station_label = "Pan"
-
-[node name="Work10" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(7.67, 0, -1.77)
-station_id = &"work_10"
-station_label = "Counter"
-
-[node name="Rice" parent="World/Stations" instance=ExtResource("stock_rice")]
-position = Vector3(7.67, 0, -0.59)
-station_id = &"rice"
-station_label = "Rice"
-
-[node name="Wrap" parent="World/Stations" instance=ExtResource("stock_wrap")]
-position = Vector3(7.67, 0, 0.59)
-station_id = &"wrap"
-station_label = "Wrap"
-
-[node name="Work11" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(7.67, 0, 1.77)
-station_id = &"work_11"
-station_label = "Counter"
-
-[node name="Work12" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(1.77, 0, 2.95)
-station_id = &"work_12"
-station_label = "Counter"
-
-[node name="Waste2" parent="World/Stations" instance=ExtResource("bin")]
-position = Vector3(7.67, 0, 2.95)
-station_id = &"waste_2"
-station_label = "Discard"
-
-[node name="Plates2" parent="World/Stations" instance=ExtResource("plates")]
-position = Vector3(2.95, 0, 4.13)
-station_id = &"plates_2"
-station_label = "Plates"
-
-[node name="Work13" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(4.13, 0, 4.13)
-station_id = &"work_13"
-station_label = "Counter"
-
-[node name="Pan3" parent="World/Stations" instance=ExtResource("pan")]
-position = Vector3(5.31, 0, 4.13)
-station_id = &"pan_3"
-station_label = "Pan"
-
-[node name="Work14" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(6.49, 0, 4.13)
-station_id = &"work_14"
-station_label = "Counter"
+script = ExtResource("deck")
+tiles = Vector2i(6, 9)
+style = 3
 
 [node name="EastMine" type="Node3D" parent="World/Motion"]
-script = ExtResource("motion")
 position = Vector3(4.72, 0, 0)
-mode = 0
-extent = Vector2(3.54, 4.72)
-travel = Vector3(0, 0, 0)
-period = 10
-delay = 0
-belt_speed = 0
-solo_only = false
-riders = Array[StringName]([&"prep", &"work_8", &"prep_2", &"pan", &"work_9", &"pan_2", &"work_10", &"rice", &"wrap", &"work_11", &"work_12", &"waste_2", &"plates_2", &"work_13", &"pan_3", &"work_14"])
-
-[node name="Floor" type="StaticBody3D" parent="World/Motion/EastMine"]
-
-
-[node name="Collision" type="CollisionShape3D" parent="World/Motion/EastMine/Floor"]
-position = Vector3(0, -0.16, 0)
-shape = SubResource("shape10")
-
-[node name="Hull" type="MeshInstance3D" parent="World/Motion/EastMine"]
-position = Vector3(0, -0.32, 0)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(7.05, 0.52, 9.42)
-mesh = SubResource("unit")
-material_override = SubResource("4e2c2b")
-
-[node name="Surface" type="Node3D" parent="World/Motion/EastMine"]
-
-
-[node name="Trim" type="Node3D" parent="World/Motion/EastMine"]
-
-
-[node name="Tile0_0" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(-2.95, -0.051, -4.13)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile1_0" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(-1.77, -0.051, -4.13)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile2_0" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(-0.59, -0.051, -4.13)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile3_0" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(0.59, -0.051, -4.13)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile4_0" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(1.77, -0.051, -4.13)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile5_0" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(2.95, -0.051, -4.13)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile0_1" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(-2.95, -0.051, -2.95)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile1_1" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(-1.77, -0.051, -2.95)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile2_1" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(-0.59, -0.051, -2.95)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile3_1" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(0.59, -0.051, -2.95)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile4_1" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(1.77, -0.051, -2.95)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile5_1" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(2.95, -0.051, -2.95)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile0_2" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(-2.95, -0.051, -1.77)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile1_2" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(-1.77, -0.051, -1.77)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile2_2" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(-0.59, -0.051, -1.77)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile3_2" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(0.59, -0.051, -1.77)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile4_2" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(1.77, -0.051, -1.77)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile5_2" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(2.95, -0.051, -1.77)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile0_3" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(-2.95, -0.051, -0.59)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile1_3" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(-1.77, -0.051, -0.59)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile2_3" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(-0.59, -0.051, -0.59)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile3_3" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(0.59, -0.051, -0.59)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile4_3" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(1.77, -0.051, -0.59)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile5_3" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(2.95, -0.051, -0.59)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile0_4" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(-2.95, -0.051, 0.59)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile1_4" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(-1.77, -0.051, 0.59)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile2_4" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(-0.59, -0.051, 0.59)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile3_4" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(0.59, -0.051, 0.59)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile4_4" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(1.77, -0.051, 0.59)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile5_4" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(2.95, -0.051, 0.59)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile0_5" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(-2.95, -0.051, 1.77)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile1_5" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(-1.77, -0.051, 1.77)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile2_5" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(-0.59, -0.051, 1.77)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile3_5" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(0.59, -0.051, 1.77)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile4_5" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(1.77, -0.051, 1.77)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile5_5" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(2.95, -0.051, 1.77)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile0_6" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(-2.95, -0.051, 2.95)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile1_6" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(-1.77, -0.051, 2.95)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile2_6" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(-0.59, -0.051, 2.95)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile3_6" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(0.59, -0.051, 2.95)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile4_6" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(1.77, -0.051, 2.95)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile5_6" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(2.95, -0.051, 2.95)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile0_7" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(-2.95, -0.051, 4.13)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile1_7" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(-1.77, -0.051, 4.13)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile2_7" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(-0.59, -0.051, 4.13)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile3_7" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(0.59, -0.051, 4.13)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile4_7" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(1.77, -0.051, 4.13)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile5_7" type="MeshInstance3D" parent="World/Motion/EastMine/Surface"]
-position = Vector3(2.95, -0.051, 4.13)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Band-1" type="MeshInstance3D" parent="World/Motion/EastMine/Trim"]
-position = Vector3(0, -0.24, -4.692)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(7.08, 0.12, 0.062)
-mesh = SubResource("unit")
-material_override = SubResource("e5b83b")
-
-[node name="Rim-1" type="MeshInstance3D" parent="World/Motion/EastMine/Trim"]
-position = Vector3(-3.464, 0.008, 0)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.118, 0.024, 9.44)
-mesh = SubResource("unit")
-material_override = SubResource("f2c478")
-
-[node name="Edge-1" type="MeshInstance3D" parent="World/Motion/EastMine/Trim"]
-position = Vector3(0, 0.009, -4.656)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(7.08, 0.028, 0.099)
-mesh = SubResource("unit")
-material_override = SubResource("4e2c2b")
-
-[node name="Stud-1_0" type="MeshInstance3D" parent="World/Motion/EastMine/Trim"]
-position = Vector3(-3.462, 0.033, -3.8232)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.09, 0.026, 0.1)
-mesh = SubResource("unit")
-material_override = SubResource("ffedb9")
-
-[node name="Stud-1_1" type="MeshInstance3D" parent="World/Motion/EastMine/Trim"]
-position = Vector3(-3.462, 0.033, -1.2744)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.09, 0.026, 0.1)
-mesh = SubResource("unit")
-material_override = SubResource("ffedb9")
-
-[node name="Stud-1_2" type="MeshInstance3D" parent="World/Motion/EastMine/Trim"]
-position = Vector3(-3.462, 0.033, 1.2744)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.09, 0.026, 0.1)
-mesh = SubResource("unit")
-material_override = SubResource("ffedb9")
-
-[node name="Stud-1_3" type="MeshInstance3D" parent="World/Motion/EastMine/Trim"]
-position = Vector3(-3.462, 0.033, 3.8232)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.09, 0.026, 0.1)
-mesh = SubResource("unit")
-material_override = SubResource("ffedb9")
-
-[node name="Band1" type="MeshInstance3D" parent="World/Motion/EastMine/Trim"]
-position = Vector3(0, -0.24, 4.692)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(7.08, 0.12, 0.062)
-mesh = SubResource("unit")
-material_override = SubResource("e5b83b")
-
-[node name="Rim1" type="MeshInstance3D" parent="World/Motion/EastMine/Trim"]
-position = Vector3(3.464, 0.008, 0)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.118, 0.024, 9.44)
-mesh = SubResource("unit")
-material_override = SubResource("f2c478")
-
-[node name="Edge1" type="MeshInstance3D" parent="World/Motion/EastMine/Trim"]
-position = Vector3(0, 0.009, 4.656)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(7.08, 0.028, 0.099)
-mesh = SubResource("unit")
-material_override = SubResource("4e2c2b")
-
-[node name="Stud1_0" type="MeshInstance3D" parent="World/Motion/EastMine/Trim"]
-position = Vector3(3.462, 0.033, -3.8232)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.09, 0.026, 0.1)
-mesh = SubResource("unit")
-material_override = SubResource("ffedb9")
-
-[node name="Stud1_1" type="MeshInstance3D" parent="World/Motion/EastMine/Trim"]
-position = Vector3(3.462, 0.033, -1.2744)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.09, 0.026, 0.1)
-mesh = SubResource("unit")
-material_override = SubResource("ffedb9")
-
-[node name="Stud1_2" type="MeshInstance3D" parent="World/Motion/EastMine/Trim"]
-position = Vector3(3.462, 0.033, 1.2744)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.09, 0.026, 0.1)
-mesh = SubResource("unit")
-material_override = SubResource("ffedb9")
-
-[node name="Stud1_3" type="MeshInstance3D" parent="World/Motion/EastMine/Trim"]
-position = Vector3(3.462, 0.033, 3.8232)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.09, 0.026, 0.1)
-mesh = SubResource("unit")
-material_override = SubResource("ffedb9")
-
-[node name="Hazard-1_0" type="MeshInstance3D" parent="World/Motion/EastMine/Trim"]
-position = Vector3(-3.41, 0.029, -3.825)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Hazard-1_1" type="MeshInstance3D" parent="World/Motion/EastMine/Trim"]
-position = Vector3(-3.41, 0.029, -2.975)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Hazard-1_2" type="MeshInstance3D" parent="World/Motion/EastMine/Trim"]
-position = Vector3(-3.41, 0.029, -2.125)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Hazard-1_3" type="MeshInstance3D" parent="World/Motion/EastMine/Trim"]
-position = Vector3(-3.41, 0.029, -1.275)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Hazard-1_4" type="MeshInstance3D" parent="World/Motion/EastMine/Trim"]
-position = Vector3(-3.41, 0.029, -0.425)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Hazard-1_5" type="MeshInstance3D" parent="World/Motion/EastMine/Trim"]
-position = Vector3(-3.41, 0.029, 0.425)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Hazard-1_6" type="MeshInstance3D" parent="World/Motion/EastMine/Trim"]
-position = Vector3(-3.41, 0.029, 1.275)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Hazard-1_7" type="MeshInstance3D" parent="World/Motion/EastMine/Trim"]
-position = Vector3(-3.41, 0.029, 2.125)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Hazard-1_8" type="MeshInstance3D" parent="World/Motion/EastMine/Trim"]
-position = Vector3(-3.41, 0.029, 2.975)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Hazard-1_9" type="MeshInstance3D" parent="World/Motion/EastMine/Trim"]
-position = Vector3(-3.41, 0.029, 3.825)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Hazard1_0" type="MeshInstance3D" parent="World/Motion/EastMine/Trim"]
-position = Vector3(3.41, 0.029, -3.825)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Hazard1_1" type="MeshInstance3D" parent="World/Motion/EastMine/Trim"]
-position = Vector3(3.41, 0.029, -2.975)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Hazard1_2" type="MeshInstance3D" parent="World/Motion/EastMine/Trim"]
-position = Vector3(3.41, 0.029, -2.125)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Hazard1_3" type="MeshInstance3D" parent="World/Motion/EastMine/Trim"]
-position = Vector3(3.41, 0.029, -1.275)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Hazard1_4" type="MeshInstance3D" parent="World/Motion/EastMine/Trim"]
-position = Vector3(3.41, 0.029, -0.425)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Hazard1_5" type="MeshInstance3D" parent="World/Motion/EastMine/Trim"]
-position = Vector3(3.41, 0.029, 0.425)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Hazard1_6" type="MeshInstance3D" parent="World/Motion/EastMine/Trim"]
-position = Vector3(3.41, 0.029, 1.275)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Hazard1_7" type="MeshInstance3D" parent="World/Motion/EastMine/Trim"]
-position = Vector3(3.41, 0.029, 2.125)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Hazard1_8" type="MeshInstance3D" parent="World/Motion/EastMine/Trim"]
-position = Vector3(3.41, 0.029, 2.975)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="Hazard1_9" type="MeshInstance3D" parent="World/Motion/EastMine/Trim"]
-position = Vector3(3.41, 0.029, 3.825)
-rotation = Vector3(0, 0.21, 0)
-scale = Vector3(0.18, 0.019, 0.39)
-mesh = SubResource("unit")
-material_override = SubResource("362c38")
-
-[node name="TestBridge" type="Node3D" parent="World/Motion"]
-script = ExtResource("motion")
-position = Vector3(0, 0, 0)
-mode = 0
-extent = Vector2(1.18, 1.18)
-travel = Vector3(0, 0, 0)
-period = 10
-delay = 0
-belt_speed = 0
-solo_only = true
-riders = Array[StringName]([])
-
-[node name="Floor" type="StaticBody3D" parent="World/Motion/TestBridge"]
-
-
-[node name="Collision" type="CollisionShape3D" parent="World/Motion/TestBridge/Floor"]
-position = Vector3(0, -0.16, 0)
-shape = SubResource("shape11")
-
-[node name="Hull" type="MeshInstance3D" parent="World/Motion/TestBridge"]
-position = Vector3(0, -0.32, 0)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(2.33, 0.52, 2.34)
-mesh = SubResource("unit")
-material_override = SubResource("4e2c2b")
-
-[node name="Surface" type="Node3D" parent="World/Motion/TestBridge"]
-
-
-[node name="Trim" type="Node3D" parent="World/Motion/TestBridge"]
-
-
-[node name="Tile0_0" type="MeshInstance3D" parent="World/Motion/TestBridge/Surface"]
-position = Vector3(-0.59, -0.051, -0.59)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Tile1_0" type="MeshInstance3D" parent="World/Motion/TestBridge/Surface"]
-position = Vector3(0.59, -0.051, -0.59)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile0_1" type="MeshInstance3D" parent="World/Motion/TestBridge/Surface"]
-position = Vector3(-0.59, -0.051, 0.59)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("df8b38")
-
-[node name="Tile1_1" type="MeshInstance3D" parent="World/Motion/TestBridge/Surface"]
-position = Vector3(0.59, -0.051, 0.59)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.163, 0.101, 1.164)
-mesh = SubResource("unit")
-material_override = SubResource("bc6b34")
-
-[node name="Band-1" type="MeshInstance3D" parent="World/Motion/TestBridge/Trim"]
-position = Vector3(0, -0.24, -1.152)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(2.36, 0.12, 0.062)
-mesh = SubResource("unit")
-material_override = SubResource("e5b83b")
-
-[node name="Rim-1" type="MeshInstance3D" parent="World/Motion/TestBridge/Trim"]
-position = Vector3(-1.104, 0.008, 0)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.118, 0.024, 2.36)
-mesh = SubResource("unit")
-material_override = SubResource("f2c478")
-
-[node name="Edge-1" type="MeshInstance3D" parent="World/Motion/TestBridge/Trim"]
-position = Vector3(0, 0.009, -1.116)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(2.36, 0.028, 0.099)
-mesh = SubResource("unit")
-material_override = SubResource("4e2c2b")
-
-[node name="Stud-1_0" type="MeshInstance3D" parent="World/Motion/TestBridge/Trim"]
-position = Vector3(-1.102, 0.033, -0.9558)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.09, 0.026, 0.1)
-mesh = SubResource("unit")
-material_override = SubResource("ffedb9")
-
-[node name="Stud-1_1" type="MeshInstance3D" parent="World/Motion/TestBridge/Trim"]
-position = Vector3(-1.102, 0.033, -0.3186)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.09, 0.026, 0.1)
-mesh = SubResource("unit")
-material_override = SubResource("ffedb9")
-
-[node name="Stud-1_2" type="MeshInstance3D" parent="World/Motion/TestBridge/Trim"]
-position = Vector3(-1.102, 0.033, 0.3186)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.09, 0.026, 0.1)
-mesh = SubResource("unit")
-material_override = SubResource("ffedb9")
-
-[node name="Stud-1_3" type="MeshInstance3D" parent="World/Motion/TestBridge/Trim"]
-position = Vector3(-1.102, 0.033, 0.9558)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.09, 0.026, 0.1)
-mesh = SubResource("unit")
-material_override = SubResource("ffedb9")
-
-[node name="Band1" type="MeshInstance3D" parent="World/Motion/TestBridge/Trim"]
-position = Vector3(0, -0.24, 1.152)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(2.36, 0.12, 0.062)
-mesh = SubResource("unit")
-material_override = SubResource("e5b83b")
-
-[node name="Rim1" type="MeshInstance3D" parent="World/Motion/TestBridge/Trim"]
-position = Vector3(1.104, 0.008, 0)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.118, 0.024, 2.36)
-mesh = SubResource("unit")
-material_override = SubResource("f2c478")
-
-[node name="Edge1" type="MeshInstance3D" parent="World/Motion/TestBridge/Trim"]
-position = Vector3(0, 0.009, 1.116)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(2.36, 0.028, 0.099)
-mesh = SubResource("unit")
-material_override = SubResource("4e2c2b")
-
-[node name="Stud1_0" type="MeshInstance3D" parent="World/Motion/TestBridge/Trim"]
-position = Vector3(1.102, 0.033, -0.9558)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.09, 0.026, 0.1)
-mesh = SubResource("unit")
-material_override = SubResource("ffedb9")
-
-[node name="Stud1_1" type="MeshInstance3D" parent="World/Motion/TestBridge/Trim"]
-position = Vector3(1.102, 0.033, -0.3186)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.09, 0.026, 0.1)
-mesh = SubResource("unit")
-material_override = SubResource("ffedb9")
-
-[node name="Stud1_2" type="MeshInstance3D" parent="World/Motion/TestBridge/Trim"]
-position = Vector3(1.102, 0.033, 0.3186)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.09, 0.026, 0.1)
-mesh = SubResource("unit")
-material_override = SubResource("ffedb9")
-
-[node name="Stud1_3" type="MeshInstance3D" parent="World/Motion/TestBridge/Trim"]
-position = Vector3(1.102, 0.033, 0.9558)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.09, 0.026, 0.1)
-mesh = SubResource("unit")
-material_override = SubResource("ffedb9")
-
-[node name="Shuttle" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(0.59, 0, 1.77)
-station_id = &"shuttle"
-station_label = "Counter"
+script = ExtResource("deck")
+tiles = Vector2i(6, 9)
+style = 3
 
 [node name="FreightTray" type="Node3D" parent="World/Motion"]
-script = ExtResource("motion")
-position = Vector3(0, 0, 0)
+position = Vector3(0.59, 0, -1.77)
+script = ExtResource("device")
+device = 0
 mode = 2
-extent = Vector2(0.0, 0.0)
 travel = Vector3(-1.18, 0, 0)
 period = 6
-delay = 0
-belt_speed = 0
-solo_only = false
 riders = Array[StringName]([&"shuttle"])
-
-[node name="Backdrop" type="Node3D" parent="World"]
-
-
-[node name="Landscape" type="Node3D" parent="World"]
-
-
-[node name="Props" type="Node3D" parent="World"]
-
-
-[node name="Foreground" type="Node3D" parent="World"]
-
-
-[node name="Silhouette" type="Node3D" parent="World"]
-
-
-[node name="Horizon" type="MeshInstance3D" parent="World/Backdrop"]
-position = Vector3(0, -4.76, 0)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(110, 0.32, 100)
-mesh = SubResource("unit")
-material_override = SubResource("341c2d")
-
-[node name="Lava" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(0, -1.65, 0)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(64, 0.16, 44)
-mesh = SubResource("unit")
-material_override = SubResource("c34517")
-
-[node name="Fissure0" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(-13.51, -1.52, 0)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.08, 25)
-mesh = SubResource("unit")
-material_override = SubResource("ffbd38")
-
-[node name="Boulder0" parent="World/Foreground" instance=ExtResource("LS_ROCK")]
-position = Vector3(-13.23, -1.49, 6.73)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.6, 1.6, 1.6)
-
-[node name="Fissure1" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(-11.58, -1.52, 0)
-rotation = Vector3(0, 0.45439, 0)
-scale = Vector3(0.13, 0.08, 25)
-mesh = SubResource("unit")
-material_override = SubResource("ffbd38")
-
-[node name="Boulder1" parent="World/Foreground" instance=ExtResource("LS_ROCK")]
-position = Vector3(-11.34, -1.49, 6.5737)
-rotation = Vector3(0, 1, 0)
-scale = Vector3(1.6, 1.6, 1.6)
-
-[node name="Fissure2" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(-9.65, -1.52, 0)
-rotation = Vector3(0, 0.49102, 0)
-scale = Vector3(0.13, 0.08, 25)
-mesh = SubResource("unit")
-material_override = SubResource("ffbd38")
-
-[node name="Boulder2" parent="World/Foreground" instance=ExtResource("LS_ROCK")]
-position = Vector3(-9.45, -1.49, 6.2485)
-rotation = Vector3(0, 2, 0)
-scale = Vector3(1.6, 1.6, 1.6)
-
-[node name="Fissure3" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(-7.72, -1.52, 0)
-rotation = Vector3(0, 0.076205, 0)
-scale = Vector3(0.13, 0.08, 25)
-mesh = SubResource("unit")
-material_override = SubResource("ffbd38")
-
-[node name="Boulder3" parent="World/Foreground" instance=ExtResource("LS_ROCK")]
-position = Vector3(-7.56, -1.49, 6.0534)
-rotation = Vector3(0, 3, 0)
-scale = Vector3(1.6, 1.6, 1.6)
-
-[node name="Fissure4" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(-5.79, -1.52, 0)
-rotation = Vector3(0, -0.40867, 0)
-scale = Vector3(0.13, 0.08, 25)
-mesh = SubResource("unit")
-material_override = SubResource("ffbd38")
-
-[node name="Boulder4" parent="World/Foreground" instance=ExtResource("LS_ROCK")]
-position = Vector3(-5.67, -1.49, 6.1678)
-rotation = Vector3(0, 4, 0)
-scale = Vector3(1.6, 1.6, 1.6)
-
-[node name="Fissure5" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(-3.86, -1.52, 0)
-rotation = Vector3(0, -0.51782, 0)
-scale = Vector3(0.13, 0.08, 25)
-mesh = SubResource("unit")
-material_override = SubResource("ffbd38")
-
-[node name="Boulder5" parent="World/Foreground" instance=ExtResource("LS_ROCK")]
-position = Vector3(-3.78, -1.49, 6.4864)
-rotation = Vector3(0, 5, 0)
-scale = Vector3(1.6, 1.6, 1.6)
-
-[node name="Fissure6" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(-1.93, -1.52, 0)
-rotation = Vector3(0, -0.15088, 0)
-scale = Vector3(0.13, 0.08, 25)
-mesh = SubResource("unit")
-material_override = SubResource("ffbd38")
-
-[node name="Boulder6" parent="World/Foreground" instance=ExtResource("LS_ROCK")]
-position = Vector3(-1.89, -1.49, 6.7165)
-rotation = Vector3(0, 6, 0)
-scale = Vector3(1.6, 1.6, 1.6)
-
-[node name="Fissure7" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(0, -1.52, 0)
-rotation = Vector3(0, 0.35477, 0)
-scale = Vector3(0.13, 0.08, 25)
-mesh = SubResource("unit")
-material_override = SubResource("ffbd38")
-
-[node name="Boulder7" parent="World/Foreground" instance=ExtResource("LS_ROCK")]
-position = Vector3(0, -1.49, 6.6463)
-rotation = Vector3(0, 7, 0)
-scale = Vector3(1.6, 1.6, 1.6)
-
-[node name="Fissure8" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(1.93, -1.52, 0)
-rotation = Vector3(0, 0.53425, 0)
-scale = Vector3(0.13, 0.08, 25)
-mesh = SubResource("unit")
-material_override = SubResource("ffbd38")
-
-[node name="Boulder8" parent="World/Foreground" instance=ExtResource("LS_ROCK")]
-position = Vector3(1.89, -1.49, 6.3405)
-rotation = Vector3(0, 8, 0)
-scale = Vector3(1.6, 1.6, 1.6)
-
-[node name="Fissure9" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(3.86, -1.52, 0)
-rotation = Vector3(0, 0.22254, 0)
-scale = Vector3(0.13, 0.08, 25)
-mesh = SubResource("unit")
-material_override = SubResource("ffbd38")
-
-[node name="Boulder9" parent="World/Foreground" instance=ExtResource("LS_ROCK")]
-position = Vector3(3.78, -1.49, 6.0802)
-rotation = Vector3(0, 9, 0)
-scale = Vector3(1.6, 1.6, 1.6)
-
-[node name="Fissure10" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(5.79, -1.52, 0)
-rotation = Vector3(0, -0.29377, 0)
-scale = Vector3(0.13, 0.08, 25)
-mesh = SubResource("unit")
-material_override = SubResource("ffbd38")
-
-[node name="Boulder10" parent="World/Foreground" instance=ExtResource("LS_ROCK")]
-position = Vector3(5.67, -1.49, 6.1047)
-rotation = Vector3(0, 10, 0)
-scale = Vector3(1.6, 1.6, 1.6)
-
-[node name="Fissure11" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(7.72, -1.52, 0)
-rotation = Vector3(0, -0.53999, 0)
-scale = Vector3(0.13, 0.08, 25)
-mesh = SubResource("unit")
-material_override = SubResource("ffbd38")
-
-[node name="Boulder11" parent="World/Foreground" instance=ExtResource("LS_ROCK")]
-position = Vector3(7.56, -1.49, 6.3915)
-rotation = Vector3(0, 11, 0)
-scale = Vector3(1.6, 1.6, 1.6)
-
-[node name="Fissure12" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(9.65, -1.52, 0)
-rotation = Vector3(0, -0.28975, 0)
-scale = Vector3(0.13, 0.08, 25)
-mesh = SubResource("unit")
-material_override = SubResource("ffbd38")
-
-[node name="Boulder12" parent="World/Foreground" instance=ExtResource("LS_ROCK")]
-position = Vector3(9.45, -1.49, 6.6769)
-rotation = Vector3(0, 12, 0)
-scale = Vector3(1.6, 1.6, 1.6)
-
-[node name="Fissure13" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(11.58, -1.52, 0)
-rotation = Vector3(0, 0.22689, 0)
-scale = Vector3(0.13, 0.08, 25)
-mesh = SubResource("unit")
-material_override = SubResource("ffbd38")
-
-[node name="Boulder13" parent="World/Foreground" instance=ExtResource("LS_ROCK")]
-position = Vector3(11.34, -1.49, 6.6985)
-rotation = Vector3(0, 13, 0)
-scale = Vector3(1.6, 1.6, 1.6)
-
-[node name="Fissure14" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(13.51, -1.52, 0)
-rotation = Vector3(0, 0.53493, 0)
-scale = Vector3(0.13, 0.08, 25)
-mesh = SubResource("unit")
-material_override = SubResource("ffbd38")
-
-[node name="Boulder14" parent="World/Foreground" instance=ExtResource("LS_ROCK")]
-position = Vector3(13.23, -1.49, 6.4365)
-rotation = Vector3(0, 14, 0)
-scale = Vector3(1.6, 1.6, 1.6)
-
-[node name="Entrance-1" parent="World/Props" instance=ExtResource("LS_MN_ENTRANCE")]
-position = Vector3(-4.26, -0.98, -7.43)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.7, 1.7, 1.7)
-
-[node name="Hoist-1" parent="World/Silhouette" instance=ExtResource("LS_MN_HEADFRAME")]
-position = Vector3(-10, -1.13, -4.87)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.84, 1.84, 1.84)
-
-[node name="Wheel-1" parent="World/Props" instance=ExtResource("LS_MN_WATERWHEEL")]
-position = Vector3(-10.25, -1.25, 1.15)
-rotation = Vector3(0, 1.44, 0)
-scale = Vector3(1.33, 1.33, 1.33)
-
-[node name="Ore-1_0" parent="World/Props" instance=ExtResource("LS_MN_ORE")]
-position = Vector3(-8.25, -1.27, -3.52)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.46, 1.46, 1.46)
-
-[node name="Ore-1_1" parent="World/Props" instance=ExtResource("LS_MN_ORE")]
-position = Vector3(-8.25, -1.27, -1.76)
-rotation = Vector3(0, 1, 0)
-scale = Vector3(1.46, 1.46, 1.46)
-
-[node name="Ore-1_2" parent="World/Props" instance=ExtResource("LS_MN_ORE")]
-position = Vector3(-8.25, -1.27, 0)
-rotation = Vector3(0, 2, 0)
-scale = Vector3(1.46, 1.46, 1.46)
-
-[node name="Ore-1_3" parent="World/Props" instance=ExtResource("LS_MN_ORE")]
-position = Vector3(-8.25, -1.27, 1.76)
-rotation = Vector3(0, 3, 0)
-scale = Vector3(1.46, 1.46, 1.46)
-
-[node name="Ore-1_4" parent="World/Props" instance=ExtResource("LS_MN_ORE")]
-position = Vector3(-8.25, -1.27, 3.52)
-rotation = Vector3(0, 4, 0)
-scale = Vector3(1.46, 1.46, 1.46)
-
-[node name="Ore-1_5" parent="World/Props" instance=ExtResource("LS_MN_ORE")]
-position = Vector3(-8.25, -1.27, 5.28)
-rotation = Vector3(0, 5, 0)
-scale = Vector3(1.46, 1.46, 1.46)
-
-[node name="Track-1" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(-0.41, -0.88, 0)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.12, 0.16, 26)
-mesh = SubResource("unit")
-material_override = SubResource("412b31")
-
-[node name="Entrance1" parent="World/Props" instance=ExtResource("LS_MN_ENTRANCE")]
-position = Vector3(4.26, -0.98, -7.43)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.7, 1.7, 1.7)
-
-[node name="Hoist1" parent="World/Silhouette" instance=ExtResource("LS_MN_HEADFRAME")]
-position = Vector3(10, -1.13, -4.87)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.84, 1.84, 1.84)
-
-[node name="Wheel1" parent="World/Props" instance=ExtResource("LS_MN_WATERWHEEL")]
-position = Vector3(10.25, -1.25, 1.15)
-rotation = Vector3(0, 1.44, 0)
-scale = Vector3(1.33, 1.33, 1.33)
-
-[node name="Ore1_0" parent="World/Props" instance=ExtResource("LS_MN_ORE")]
-position = Vector3(8.25, -1.27, -3.52)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.46, 1.46, 1.46)
-
-[node name="Ore1_1" parent="World/Props" instance=ExtResource("LS_MN_ORE")]
-position = Vector3(8.25, -1.27, -1.76)
-rotation = Vector3(0, 1, 0)
-scale = Vector3(1.46, 1.46, 1.46)
-
-[node name="Ore1_2" parent="World/Props" instance=ExtResource("LS_MN_ORE")]
-position = Vector3(8.25, -1.27, 0)
-rotation = Vector3(0, 2, 0)
-scale = Vector3(1.46, 1.46, 1.46)
-
-[node name="Ore1_3" parent="World/Props" instance=ExtResource("LS_MN_ORE")]
-position = Vector3(8.25, -1.27, 1.76)
-rotation = Vector3(0, 3, 0)
-scale = Vector3(1.46, 1.46, 1.46)
-
-[node name="Ore1_4" parent="World/Props" instance=ExtResource("LS_MN_ORE")]
-position = Vector3(8.25, -1.27, 3.52)
-rotation = Vector3(0, 4, 0)
-scale = Vector3(1.46, 1.46, 1.46)
-
-[node name="Ore1_5" parent="World/Props" instance=ExtResource("LS_MN_ORE")]
-position = Vector3(8.25, -1.27, 5.28)
-rotation = Vector3(0, 5, 0)
-scale = Vector3(1.46, 1.46, 1.46)
-
-[node name="Track1" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(0.41, -0.88, 0)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.12, 0.16, 26)
-mesh = SubResource("unit")
-material_override = SubResource("412b31")
-
-[node name="Sleeper0" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(0, -1.04, -10)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.57, 0.21, 0.25)
-mesh = SubResource("unit")
-material_override = SubResource("6b3022")
-
-[node name="Sleeper1" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(0, -1.04, -9)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.57, 0.21, 0.25)
-mesh = SubResource("unit")
-material_override = SubResource("6b3022")
-
-[node name="Sleeper2" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(0, -1.04, -8)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.57, 0.21, 0.25)
-mesh = SubResource("unit")
-material_override = SubResource("6b3022")
-
-[node name="Sleeper3" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(0, -1.04, -7)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.57, 0.21, 0.25)
-mesh = SubResource("unit")
-material_override = SubResource("6b3022")
-
-[node name="Sleeper4" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(0, -1.04, -6)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.57, 0.21, 0.25)
-mesh = SubResource("unit")
-material_override = SubResource("6b3022")
-
-[node name="Sleeper5" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(0, -1.04, -5)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.57, 0.21, 0.25)
-mesh = SubResource("unit")
-material_override = SubResource("6b3022")
-
-[node name="Sleeper6" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(0, -1.04, -4)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.57, 0.21, 0.25)
-mesh = SubResource("unit")
-material_override = SubResource("6b3022")
-
-[node name="Sleeper7" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(0, -1.04, -3)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.57, 0.21, 0.25)
-mesh = SubResource("unit")
-material_override = SubResource("6b3022")
-
-[node name="Sleeper8" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(0, -1.04, -2)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.57, 0.21, 0.25)
-mesh = SubResource("unit")
-material_override = SubResource("6b3022")
-
-[node name="Sleeper9" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(0, -1.04, -1)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.57, 0.21, 0.25)
-mesh = SubResource("unit")
-material_override = SubResource("6b3022")
-
-[node name="Sleeper10" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(0, -1.04, 0)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.57, 0.21, 0.25)
-mesh = SubResource("unit")
-material_override = SubResource("6b3022")
-
-[node name="Sleeper11" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(0, -1.04, 1)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.57, 0.21, 0.25)
-mesh = SubResource("unit")
-material_override = SubResource("6b3022")
-
-[node name="Sleeper12" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(0, -1.04, 2)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.57, 0.21, 0.25)
-mesh = SubResource("unit")
-material_override = SubResource("6b3022")
-
-[node name="Sleeper13" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(0, -1.04, 3)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.57, 0.21, 0.25)
-mesh = SubResource("unit")
-material_override = SubResource("6b3022")
-
-[node name="Sleeper14" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(0, -1.04, 4)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.57, 0.21, 0.25)
-mesh = SubResource("unit")
-material_override = SubResource("6b3022")
-
-[node name="Sleeper15" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(0, -1.04, 5)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.57, 0.21, 0.25)
-mesh = SubResource("unit")
-material_override = SubResource("6b3022")
-
-[node name="Sleeper16" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(0, -1.04, 6)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.57, 0.21, 0.25)
-mesh = SubResource("unit")
-material_override = SubResource("6b3022")
-
-[node name="Sleeper17" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(0, -1.04, 7)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.57, 0.21, 0.25)
-mesh = SubResource("unit")
-material_override = SubResource("6b3022")
-
-[node name="Sleeper18" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(0, -1.04, 8)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.57, 0.21, 0.25)
-mesh = SubResource("unit")
-material_override = SubResource("6b3022")
-
-[node name="Sleeper19" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(0, -1.04, 9)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.57, 0.21, 0.25)
-mesh = SubResource("unit")
-material_override = SubResource("6b3022")
-
-[node name="Sleeper20" type="MeshInstance3D" parent="World/Landscape"]
-position = Vector3(0, -1.04, 10)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(1.57, 0.21, 0.25)
-mesh = SubResource("unit")
-material_override = SubResource("6b3022")
-
-[node name="Minecart" type="Node3D" parent="World/Motion"]
-script = ExtResource("motion")
-position = Vector3(0, 0, -7.08)
-mode = 4
-extent = Vector2(0.0, 0.0)
-travel = Vector3(0, 0, 14)
-period = 18
-delay = 0
-belt_speed = 0
-solo_only = false
-riders = Array[StringName]([])
-
-[node name="Cart" parent="World/Motion/Minecart" instance=ExtResource("LS_MN_CART")]
-position = Vector3(0, -0.81, 0)
-rotation = Vector3(0, 1.5708, 0)
-scale = Vector3(1.06, 1.06, 1.06)
-
-[node name="Load" parent="World/Motion/Minecart" instance=ExtResource("LS_MN_ORE")]
-position = Vector3(0, -0.11, 0)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.76, 0.76, 0.76)
+length = 1
+
+[node name="Track" type="Node3D" parent="World/Motion"]
+position = Vector3(0, 0, -1.77)
+script = ExtResource("device")
+device = 6
+mode = 2
+length = 2
+
+[node name="Ore" type="Node3D" parent="World/Motion"]
+position = Vector3(0, 0, -3.54)
+script = ExtResource("device")
+device = 10
+mode = 2
+
+[node name="Quartz" type="Node3D" parent="World/Motion"]
+position = Vector3(0, 0, 2.596)
+script = ExtResource("device")
+device = 10
+mode = 2
+
+[node name="SouthBridge" type="Node3D" parent="World/Motion"]
+position = Vector3(0, 0, 4.72)
+script = ExtResource("deck")
+tiles = Vector2i(2, 1)
+style = 6
+retract = true
+period = 14.0
+
+[node name="TestBridge" type="Node3D" parent="World/Motion"]
+position = Vector3(0, 0, 0)
+script = ExtResource("deck")
+tiles = Vector2i(2, 2)
+style = 6
+solo_only = true
 
 [node name="Cook" parent="World" instance=ExtResource("cook")]
 cook_number = 1

@@ -17,5 +17,6 @@ __pycache__/
 /docs/assets/food/source/blend/
 
 /wecook/addons/webrtc_native/
-dist/
+/dist/*
 /docs/level
+!/dist/upload.sh

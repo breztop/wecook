@@ -20,8 +20,8 @@ signal disconnected(message: String)
 const Kitchen := preload("res://kitchen/world/kitchen.gd")
 const Player := preload("res://network/player_sync.gd")
 const Replica := preload("res://network/kitchen_sync.gd")
-const VERSION := 14
-enum Message { HELLO = 101, LOAD, READY, START, UPDATE, BARRIER, USE, REJECT, ACTION, MAP, DRIVE, GATE }
+const VERSION := 17
+enum Message { HELLO = 101, LOAD, READY, START, UPDATE, BARRIER, USE, REJECT, ACTION, MAP, DRIVE, GATE, SIDES }
 enum Action { DASH, THROW, PICK, LAUGH }
 
 var match_log := preload("res://network/match_log.gd").new()
@@ -31,6 +31,7 @@ var active := false
 var hosting := false
 var guest := 0
 var level := 0
+var swapped := false
 var epoch := 0
 var synced := false
 var world: Kitchen
@@ -67,6 +68,7 @@ func _ready() -> void:
 	commands.define(Message.HELLO, "hello", _hello)
 	commands.define(Message.LOAD, "load", _load_level, {"host_only": true})
 	commands.define(Message.READY, "ready", _ready_peer)
+	commands.define(Message.SIDES, "sides", _sides_peer, {"host_only": true})
 	commands.define(Message.START, "start", _start_peer, {"host_only": true})
 	commands.define(Message.UPDATE, "state", _receive, {"host_only": true, "reliable": false})
 	commands.define(Message.BARRIER, "transition", _receive, {"host_only": true})
@@ -158,14 +160,14 @@ func back_to_map() -> void:
 
 
 func _map_peer(sender: int, bytes: PackedByteArray) -> void:
-	if not active or hosting or sender != 1 or bytes.size() != 96:
+	if not active or hosting or sender != 1 or bytes.size() != (4 + 2 * Catalog.NAMES.size()) * 4:
 		return
 	var values := bytes.to_int32_array()
-	if values[23] not in [0, 1]:
+	if values[-1] not in [0, 1]:
 		return
-	if values[0] != map_id + 1 or not campaign.apply(values.slice(1, 23)):
+	if values[0] != map_id + 1 or not campaign.apply(values.slice(1, values.size()-1)):
 		return
-	campaign.all_levels = bool(values[23])
+	campaign.all_levels = bool(values[-1])
 	map_id += 1
 	guest = net.local_peer()
 	_enter_map()
@@ -194,7 +196,7 @@ func _drive_peer(sender: int, bytes: PackedByteArray) -> void:
 	if not on_map or hosting or sender != 1 or bytes.size() != 32:
 		return
 	var d := bytes.to_float32_array()
-	if d[0] == map_id and d[1] > map_tick and int(d[5]) in range(-1,10):
+	if d[0] == map_id and d[1] > map_tick and int(d[5]) in range(-1, Catalog.NAMES.size()):
 		map_tick = int(d[1])
 		motion.emit(d)
 
@@ -229,7 +231,7 @@ func _rejected(sender: int, data: PackedByteArray) -> void:
 func _load_level(sender: int, data: PackedByteArray) -> void:
 	if not active or hosting or sender != 1 or not on_map:
 		return
-	if data.size() != 8 or data.decode_s32(0) != map_id or data.decode_s32(4) not in range(10):
+	if data.size() != 8 or data.decode_s32(0) != map_id or data.decode_s32(4) not in range(Catalog.NAMES.size()):
 		fail("Incompatible wecook version.")
 		return
 	on_map = false
@@ -238,11 +240,12 @@ func _load_level(sender: int, data: PackedByteArray) -> void:
 	prepared.emit(level)
 	if not _closing:
 		synced = true
-		_deadline = Time.get_ticks_msec() + 12000
+		_deadline = 0 if world.level_rules.swap_spawns else Time.get_ticks_msec() + 12000
 		net.command().send_to_host(Message.READY, data)
 
 
 func attach(kitchen: Kitchen) -> void:
+	swapped = false
 	world = kitchen
 	world.networked = true
 	world.flight.replica = not hosting
@@ -268,21 +271,38 @@ func _ready_peer(sender: int, data: PackedByteArray) -> void:
 		ready_to_start.emit()
 
 
+func swap_sides() -> void:
+	if not hosting or not synced or _round_live or not world.level_rules.swap_spawns:
+		return
+	swapped = not swapped
+	world.set_spawn_order(swapped)
+	net.command().send(Message.SIDES, PackedInt32Array([map_id, int(swapped)]).to_byte_array(), guest)
+
+
+func _sides_peer(sender: int, data: PackedByteArray) -> void:
+	if hosting or sender != 1 or not synced or _round_live or not world.level_rules.swap_spawns:
+		return
+	if data.size() == 8 and data.decode_s32(0) == map_id and data.decode_s32(4) in [0, 1]:
+		swapped = data.decode_s32(4) == 1
+		world.set_spawn_order(swapped)
+
+
 func start_round() -> void:
 	if not active or not hosting or not synced:
 		return
 	epoch += 1
 	var id := Crypto.new().generate_random_bytes(16)
-	var payload := PackedInt32Array([epoch]).to_byte_array()
+	var payload := PackedInt32Array([epoch, int(swapped)]).to_byte_array()
 	payload.append_array(id)
 	net.command().send(Message.START, payload, guest)
 	_reset_round(id.hex_encode())
 
 
 func _start_peer(sender: int, data: PackedByteArray) -> void:
-	if active and not hosting and synced and sender == 1 and data.size() == 20 and data.decode_s32(0) == epoch + 1:
+	if active and not hosting and synced and sender == 1 and data.size() == 24 and data.decode_s32(4) in [0, 1] and data.decode_s32(0) == epoch + 1:
 		epoch += 1
-		_reset_round(data.slice(4).hex_encode())
+		swapped = data.decode_s32(4) == 1
+		_reset_round(data.slice(8).hex_encode())
 
 
 func _reset_round(id: String) -> void:
@@ -295,6 +315,7 @@ func _reset_round(id: String) -> void:
 	_status_refresh = 0
 	_reset_inputs()
 	replica.reset()
+	world.set_spawn_order(swapped)
 	world.start_shift(true)
 	for player in players:
 		player.reset(epoch)

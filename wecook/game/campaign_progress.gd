@@ -1,5 +1,6 @@
 extends RefCounted
 
+var level_count := preload("res://levels/catalog.gd").NAMES.size()
 const COST := [3, 8, 12, 16, 18]
 var stars := PackedInt32Array()
 var scores := PackedInt32Array()
@@ -10,8 +11,8 @@ var path := ""
 
 
 func _init() -> void:
-	stars.resize(10)
-	scores.resize(10)
+	stars.resize(level_count)
+	scores.resize(level_count)
 
 
 func restore(file: String) -> void:
@@ -33,18 +34,21 @@ func data() -> PackedInt32Array:
 func apply(values: Variant) -> bool:
 	if (
 		not values is PackedInt32Array
-		or values.size() != 22
-		or values[0] not in range(10)
+		or values.size() < 22 or values.size() % 2 or values.size() > 2 + level_count * 2
+		or values[0] not in range((values.size()-2)/2)
 		or values[1] not in range(16)
 	):
 		return false
-	for i in 10:
-		if values[i + 2] not in range(4) or values[i + 12] < 0:
+	var count: int = (values.size()-2)/2
+	for i in count:
+		if values[i + 2] not in range(4) or values[i + count + 2] < 0:
 			return false
 	last = values[0]
 	gates = values[1]
-	stars = values.slice(2, 12)
-	scores = values.slice(12)
+	stars = values.slice(2, count+2)
+	stars.resize(level_count)
+	scores = values.slice(count+2)
+	scores.resize(level_count)
 	return true
 
 
@@ -72,6 +76,8 @@ func can_open(g: int) -> bool:
 func available(i: int) -> bool:
 	if all_levels or i == 0 or stars[i] > 0:
 		return true
+	if i >= 10:
+		return stars[i-1] > 0
 	if i % 2 == 0:
 		return bool(gates & (1 << (i / 2 - 1)))
 	return stars[i - 1] > 0 and (i != 9 or total() >= COST[4])

@@ -30,10 +30,23 @@ python3 scripts/sync_netlink.py
 使用 Godot 4.8、rsync 和对应的 Android 模板，配置 Android SDK、JDK 和调试签名。
 将 Godot WebRTC native 的完整 webrtc_native 目录放在 wecook/addons 下，或设置 WEBRTC_NATIVE 指向该目录。
 本机默认从 ../netlink/addons/webrtc_native 同步。保留扩展描述文件、Linux 调试库、Android arm64 库及第三方许可。
-执行 `bash scripts/export_android.sh`，生成 dist/wecook-0.2.0.apk 和同名 .sha256 文件。升级版本需同步工程设置与导出预设。
+执行 `bash scripts/export_android.sh`，生成 dist/wecook-0.2.1.apk 和同名 .sha256 文件。升级版本需同步工程设置与导出预设。
 
-通过测试后，在仓库根目录运行 `./dist/upload.sh`，自动打包、签名并上传到 SSH 主机 `zsc_gz`。已有当前版本的 APK 和校验文件时，可运行 `./dist/upload.sh --skip-build` 直接上传。
-脚本先在服务器校验文件，再更新[安卓测试版下载页](https://8.163.2.89/wecook/)，最后从公网下载 APK 核对 SHA-256。旧版安装包保留，原页面和同版本被替换的文件备份到服务器的 `~/wecook-download/before-upload.*`。
+### 同时打包和发布 Android 与 Windows
+
+额外安装同版本 Godot Windows x86_64 调试导出模板、`zip` 和 `unzip`。WebRTC 插件须包含 Windows x86_64 调试 DLL。两个平台共用工程版本号。Windows 版为免安装 ZIP，完整解压后运行 `WeCook/WeCook.exe`，请保留旁边的 PCK 和 DLL。
+
+在仓库根目录执行以下任一命令。
+
+| 命令 | 用途 |
+| --- | --- |
+| `./dist/upload.sh --build-only` | 只生成 APK、Windows x64 ZIP 及各自的 SHA-256 校验文件，存入 `dist/` |
+| `./dist/upload.sh` | 重新打包两个平台并一起发布到 SSH 主机 `zsc_gz` |
+| `./dist/upload.sh --skip-build` | 直接发布现有同版本双端包，缺少文件或校验不符时停止 |
+
+服务器校验两份包后，使用 `scripts/download.html` 更新[测试版下载页](https://8.163.2.89/wecook/)。通过 HTTPS 核对网页、安装包和校验文件，验证失败回滚，成功后清理公开目录中的旧版本包。
+
+### 移动端操作
 
 安卓每局结算时向设置中的服务器发送一次[对局摘要和联机交互日志](docs/network/README.md#客机交互排查)。上传失败不补传。
 
@@ -42,7 +55,7 @@ python3 scripts/sync_netlink.py
 全屏默认开启，画面随屏幕比例延展，关闭后保留 16:9。设置中可调整初始跟随距离和摇杆灵敏度，切换振动或 30 FPS 模式。默认中档视野、中档摇杆、开启振动，安卓帧率上限为 60 FPS。
 单人或房主切入后台会暂停，客机切入后台会释放操作。客机退出对局前需确认。公网大厅可复制、粘贴房间号，公开列表每 10 秒刷新。
 
-当前源码使用联机协议 v14，双方请一起升级。联机时双方各操作一位厨师。Local duo 为同屏键盘模式，第二位玩家需要键盘。
+当前源码使用联机协议 v17，双方请一起升级。联机时双方各操作一位厨师。Local duo 为同屏键盘模式，第二位玩家需要键盘。
 
 ## 渲染关卡
 

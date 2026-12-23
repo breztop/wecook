@@ -1,0 +1,276 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/map/LS_ROCK.glb" id="LS_ROCK"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_MN_ENTRANCE.glb" id="LS_MN_ENTRANCE"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_MN_HEADFRAME.glb" id="LS_MN_HEADFRAME"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_MN_WATERWHEEL.glb" id="LS_MN_WATERWHEEL"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_MN_ORE.glb" id="LS_MN_ORE"]
+[sub_resource type="BoxMesh" id="unit"]
+
+[sub_resource type="StandardMaterial3D" id="341c2d"]
+albedo_color = Color(0.030257, 0.007751, 0.022013, 1)
+roughness = 0.79
+
+[sub_resource type="StandardMaterial3D" id="c34517"]
+albedo_color = Color(0.55423, 0.056374, 0.0050282, 1)
+roughness = 0.79
+
+[sub_resource type="StandardMaterial3D" id="ffbd38"]
+albedo_color = Color(1, 0.5174, 0.035614, 1)
+roughness = 0.79
+
+[node name="District" type="Node3D"]
+
+[node name="Backdrop" type="Node3D" parent="."]
+
+
+[node name="Landscape" type="Node3D" parent="."]
+
+
+[node name="Props" type="Node3D" parent="."]
+
+
+[node name="Foreground" type="Node3D" parent="."]
+
+
+[node name="Silhouette" type="Node3D" parent="."]
+
+
+[node name="Horizon" type="MeshInstance3D" parent="Backdrop"]
+position = Vector3(0, -4.76, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(110, 0.32, 100)
+mesh = SubResource("unit")
+material_override = SubResource("341c2d")
+
+[node name="Lava" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(0, -1.65, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(64, 0.16, 44)
+mesh = SubResource("unit")
+material_override = SubResource("c34517")
+
+[node name="Fissure0" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(-13.51, -1.52, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.08, 25)
+mesh = SubResource("unit")
+material_override = SubResource("ffbd38")
+
+[node name="Boulder0" parent="Foreground" instance=ExtResource("LS_ROCK")]
+position = Vector3(-13.23, -1.49, 6.73)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="Fissure1" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(-11.58, -1.52, 0)
+rotation = Vector3(0, 0.45439, 0)
+scale = Vector3(0.13, 0.08, 25)
+mesh = SubResource("unit")
+material_override = SubResource("ffbd38")
+
+[node name="Boulder1" parent="Foreground" instance=ExtResource("LS_ROCK")]
+position = Vector3(-11.34, -1.49, 6.5737)
+rotation = Vector3(0, 1, 0)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="Fissure2" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(-9.65, -1.52, 0)
+rotation = Vector3(0, 0.49102, 0)
+scale = Vector3(0.13, 0.08, 25)
+mesh = SubResource("unit")
+material_override = SubResource("ffbd38")
+
+[node name="Boulder2" parent="Foreground" instance=ExtResource("LS_ROCK")]
+position = Vector3(-9.45, -1.49, 6.2485)
+rotation = Vector3(0, 2, 0)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="Fissure3" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(-7.72, -1.52, 0)
+rotation = Vector3(0, 0.076205, 0)
+scale = Vector3(0.13, 0.08, 25)
+mesh = SubResource("unit")
+material_override = SubResource("ffbd38")
+
+[node name="Boulder3" parent="Foreground" instance=ExtResource("LS_ROCK")]
+position = Vector3(-7.56, -1.49, 6.0534)
+rotation = Vector3(0, 3, 0)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="Fissure4" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(-5.79, -1.52, 0)
+rotation = Vector3(0, -0.40867, 0)
+scale = Vector3(0.13, 0.08, 25)
+mesh = SubResource("unit")
+material_override = SubResource("ffbd38")
+
+[node name="Boulder4" parent="Foreground" instance=ExtResource("LS_ROCK")]
+position = Vector3(-5.67, -1.49, 6.1678)
+rotation = Vector3(0, 4, 0)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="Fissure5" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(-3.86, -1.52, 0)
+rotation = Vector3(0, -0.51782, 0)
+scale = Vector3(0.13, 0.08, 25)
+mesh = SubResource("unit")
+material_override = SubResource("ffbd38")
+
+[node name="Boulder5" parent="Foreground" instance=ExtResource("LS_ROCK")]
+position = Vector3(-3.78, -1.49, 6.4864)
+rotation = Vector3(0, 5, 0)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="Fissure6" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(-1.93, -1.52, 0)
+rotation = Vector3(0, -0.15088, 0)
+scale = Vector3(0.13, 0.08, 25)
+mesh = SubResource("unit")
+material_override = SubResource("ffbd38")
+
+[node name="Boulder6" parent="Foreground" instance=ExtResource("LS_ROCK")]
+position = Vector3(-1.89, -1.49, 6.7165)
+rotation = Vector3(0, 6, 0)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="Fissure7" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(0, -1.52, 0)
+rotation = Vector3(0, 0.35477, 0)
+scale = Vector3(0.13, 0.08, 25)
+mesh = SubResource("unit")
+material_override = SubResource("ffbd38")
+
+[node name="Boulder7" parent="Foreground" instance=ExtResource("LS_ROCK")]
+position = Vector3(0, -1.49, 6.6463)
+rotation = Vector3(0, 7, 0)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="Fissure8" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(1.93, -1.52, 0)
+rotation = Vector3(0, 0.53425, 0)
+scale = Vector3(0.13, 0.08, 25)
+mesh = SubResource("unit")
+material_override = SubResource("ffbd38")
+
+[node name="Boulder8" parent="Foreground" instance=ExtResource("LS_ROCK")]
+position = Vector3(1.89, -1.49, 6.3405)
+rotation = Vector3(0, 8, 0)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="Fissure9" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(3.86, -1.52, 0)
+rotation = Vector3(0, 0.22254, 0)
+scale = Vector3(0.13, 0.08, 25)
+mesh = SubResource("unit")
+material_override = SubResource("ffbd38")
+
+[node name="Boulder9" parent="Foreground" instance=ExtResource("LS_ROCK")]
+position = Vector3(3.78, -1.49, 6.0802)
+rotation = Vector3(0, 9, 0)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="Fissure10" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(5.79, -1.52, 0)
+rotation = Vector3(0, -0.29377, 0)
+scale = Vector3(0.13, 0.08, 25)
+mesh = SubResource("unit")
+material_override = SubResource("ffbd38")
+
+[node name="Boulder10" parent="Foreground" instance=ExtResource("LS_ROCK")]
+position = Vector3(5.67, -1.49, 6.1047)
+rotation = Vector3(0, 10, 0)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="Fissure11" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(7.72, -1.52, 0)
+rotation = Vector3(0, -0.53999, 0)
+scale = Vector3(0.13, 0.08, 25)
+mesh = SubResource("unit")
+material_override = SubResource("ffbd38")
+
+[node name="Boulder11" parent="Foreground" instance=ExtResource("LS_ROCK")]
+position = Vector3(7.56, -1.49, 6.3915)
+rotation = Vector3(0, 11, 0)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="Fissure12" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(9.65, -1.52, 0)
+rotation = Vector3(0, -0.28975, 0)
+scale = Vector3(0.13, 0.08, 25)
+mesh = SubResource("unit")
+material_override = SubResource("ffbd38")
+
+[node name="Boulder12" parent="Foreground" instance=ExtResource("LS_ROCK")]
+position = Vector3(9.45, -1.49, 6.6769)
+rotation = Vector3(0, 12, 0)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="Fissure13" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(11.58, -1.52, 0)
+rotation = Vector3(0, 0.22689, 0)
+scale = Vector3(0.13, 0.08, 25)
+mesh = SubResource("unit")
+material_override = SubResource("ffbd38")
+
+[node name="Boulder13" parent="Foreground" instance=ExtResource("LS_ROCK")]
+position = Vector3(11.34, -1.49, 6.6985)
+rotation = Vector3(0, 13, 0)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="Fissure14" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(13.51, -1.52, 0)
+rotation = Vector3(0, 0.53493, 0)
+scale = Vector3(0.13, 0.08, 25)
+mesh = SubResource("unit")
+material_override = SubResource("ffbd38")
+
+[node name="Boulder14" parent="Foreground" instance=ExtResource("LS_ROCK")]
+position = Vector3(13.23, -1.49, 6.4365)
+rotation = Vector3(0, 14, 0)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="Entrance-1" parent="Props" instance=ExtResource("LS_MN_ENTRANCE")]
+position = Vector3(-4.26, -0.98, -7.43)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.7, 1.7, 1.7)
+
+[node name="Hoist-1" parent="Silhouette" instance=ExtResource("LS_MN_HEADFRAME")]
+position = Vector3(-10, -1.13, -4.87)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.84, 1.84, 1.84)
+
+[node name="Wheel-1" parent="Props" instance=ExtResource("LS_MN_WATERWHEEL")]
+position = Vector3(-10.25, -1.25, 1.15)
+rotation = Vector3(0, 1.44, 0)
+scale = Vector3(1.33, 1.33, 1.33)
+
+[node name="Ore-1_0" parent="Props" instance=ExtResource("LS_MN_ORE")]
+position = Vector3(-8.25, -1.27, -3.52)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.46, 1.46, 1.46)
+
+[node name="Ore-1_1" parent="Props" instance=ExtResource("LS_MN_ORE")]
+position = Vector3(-8.25, -1.27, -1.76)
+rotation = Vector3(0, 1, 0)
+scale = Vector3(1.46, 1.46, 1.46)
+
+[node name="Ore-1_2" parent="Props" instance=ExtResource("LS_MN_ORE")]
+position = Vector3(-8.25, -1.27, 0)
+rotation = Vector3(0, 2, 0)
+scale = Vector3(1.46, 1.46, 1.46)
+
+[node name="Ore-1_3" parent="Props" instance=ExtResource("LS_MN_ORE")]
+position = Vector3(-8.25, -1.27, 1.76)
+rotation = Vector3(0, 3, 0)
+scale = Vector3(1.46, 1.46, 1.46)
+
+[node name="Ore-1_4" parent="Props" instance=ExtResource("LS_MN_ORE")]
+position = Vector3(-8.25, -1.27, 3.52)
+rotation = Vector3(0, 4, 0)
+scale = Vector3(1.46, 1.46, 1.46)
+
+[node name="Ore-1_5" parent="Props" instance=ExtResource("LS_MN_ORE")]
+position = Vector3(-8.25, -1.27, 5.28)
+rotation = Vector3(0, 5, 0)
+scale = Vector3(1.46, 1.46, 1.46)

@@ -7,6 +7,7 @@ const Shadow := preload("res://kitchen/world/contact_shadow.gd")
 const PICKUP := 0.82
 
 signal landed(station: StringName)
+signal splashed(at: Vector3)
 signal caught(actor: int)
 signal thrown(actor: int)
 signal picked(actor: int)
@@ -59,6 +60,9 @@ func _path(actor: int, direction: Vector3) -> Pass.Parcel:
 			parcel.station = id
 	if parcel.station != &"":
 		parcel.target = world.stations[parcel.station].item_view.global_position
+	elif world.motion and world.motion.water_gaps:
+		# Keep the real endpoint. A raft can move under it during the flight.
+		parcel.target = start + direction * distance
 	else:
 		parcel.target = _floor(start + direction * distance)
 	return parcel
@@ -152,6 +156,10 @@ func advance(delta: float, holds: Dictionary) -> void:
 			if food.place(world.state, id):
 				landed.emit(parcel.station)
 				continue
+			if world.motion and world.motion.water_gaps and not world.motion.support(parcel.target):
+				food.parcels.erase(id)
+				splashed.emit(parcel.target)
+				continue
 			parcel.station = &""
 			parcel.target = _floor(parcel.target)
 			landed.emit(&"")
@@ -180,6 +188,8 @@ func render() -> void:
 		var pos := parcel.point(t)
 		var view: Node3D = views[id]
 		view.position = pos.slide(Vector3.UP)
+		if world.motion and t>=1.0:
+			view.position.y = world.motion.height(view.position)
 		view.get_child(0).position.y = pos.y
 		view.get_child(0).rotation.z = TAU * t
 	for actor: int in [1, 2]:

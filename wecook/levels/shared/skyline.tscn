@@ -1,0 +1,720 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/map/LS_PINE.glb" id="LS_PINE"]
+[sub_resource type="BoxMesh" id="unit"]
+
+[sub_resource type="StandardMaterial3D" id="e1453c"]
+albedo_color = Color(0.7593, 0.056374, 0.041452, 1)
+roughness = 0.74
+
+[sub_resource type="StandardMaterial3D" id="589ede"]
+albedo_color = Color(0.096266, 0.34886, 0.7372, 1)
+roughness = 0.79
+
+[sub_resource type="StandardMaterial3D" id="b9e0ef"]
+albedo_color = Color(0.49362, 0.7519, 0.86714, 1)
+roughness = 0.74
+
+[sub_resource type="SphereMesh" id="orb"]
+radial_segments = 16
+rings = 8
+
+[sub_resource type="StandardMaterial3D" id="ebf8ff"]
+albedo_color = Color(0.83553, 0.9406, 1, 1)
+roughness = 0.74
+
+[sub_resource type="StandardMaterial3D" id="ffedc5"]
+albedo_color = Color(1, 0.85125, 0.56681, 1)
+roughness = 0.74
+
+[sub_resource type="StandardMaterial3D" id="e9484a"]
+albedo_color = Color(0.81996, 0.061907, 0.065754, 1)
+roughness = 0.74
+
+[sub_resource type="StandardMaterial3D" id="ac622e"]
+albedo_color = Color(0.42051, 0.12199, 0.023104, 1)
+roughness = 0.79
+
+[sub_resource type="StandardMaterial3D" id="573d3a"]
+albedo_color = Color(0.093876, 0.042987, 0.038473, 1)
+roughness = 0.79
+
+[node name="District" type="Node3D"]
+
+[node name="Backdrop" type="Node3D" parent="."]
+
+
+[node name="Landscape" type="Node3D" parent="."]
+
+
+[node name="Props" type="Node3D" parent="."]
+
+
+[node name="Foreground" type="Node3D" parent="."]
+
+
+[node name="Silhouette" type="Node3D" parent="."]
+
+
+[node name="Horizon" type="MeshInstance3D" parent="Backdrop"]
+position = Vector3(0, -4.76, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(110, 0.32, 100)
+mesh = SubResource("unit")
+material_override = SubResource("589ede")
+
+[node name="Cloud0" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(-9.36, -3.98, -9)
+scale = Vector3(6.2, 1.13, 4.32)
+mesh = SubResource("orb")
+material_override = SubResource("b9e0ef")
+
+[node name="Tuft0" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(-10.31, -3.44, -8.58)
+scale = Vector3(3.6, 0.95, 2.36)
+mesh = SubResource("orb")
+material_override = SubResource("ebf8ff")
+
+[node name="Cloud1" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(7.8, -3.63, -2)
+scale = Vector3(6.2, 1.13, 4.32)
+mesh = SubResource("orb")
+material_override = SubResource("b9e0ef")
+
+[node name="Tuft1" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(6.85, -3.44, -1.58)
+scale = Vector3(3.6, 0.95, 2.36)
+mesh = SubResource("orb")
+material_override = SubResource("ebf8ff")
+
+[node name="Cloud2" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(-10.92, -3.28, 5)
+scale = Vector3(6.2, 1.13, 4.32)
+mesh = SubResource("orb")
+material_override = SubResource("b9e0ef")
+
+[node name="Tuft2" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(-11.87, -3.44, 5.42)
+scale = Vector3(3.6, 0.95, 2.36)
+mesh = SubResource("orb")
+material_override = SubResource("ebf8ff")
+
+[node name="Cloud3" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(6.24, -3.98, -4)
+scale = Vector3(6.2, 1.13, 4.32)
+mesh = SubResource("orb")
+material_override = SubResource("b9e0ef")
+
+[node name="Tuft3" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(5.29, -3.44, -3.58)
+scale = Vector3(3.6, 0.95, 2.36)
+mesh = SubResource("orb")
+material_override = SubResource("ebf8ff")
+
+[node name="Cloud4" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(-12.48, -3.63, 3)
+scale = Vector3(6.2, 1.13, 4.32)
+mesh = SubResource("orb")
+material_override = SubResource("b9e0ef")
+
+[node name="Tuft4" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(-13.43, -3.44, 3.42)
+scale = Vector3(3.6, 0.95, 2.36)
+mesh = SubResource("orb")
+material_override = SubResource("ebf8ff")
+
+[node name="Cloud5" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(4.68, -3.28, -6)
+scale = Vector3(6.2, 1.13, 4.32)
+mesh = SubResource("orb")
+material_override = SubResource("b9e0ef")
+
+[node name="Tuft5" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(3.73, -3.44, -5.58)
+scale = Vector3(3.6, 0.95, 2.36)
+mesh = SubResource("orb")
+material_override = SubResource("ebf8ff")
+
+[node name="Cloud6" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(-14.04, -3.98, 1)
+scale = Vector3(6.2, 1.13, 4.32)
+mesh = SubResource("orb")
+material_override = SubResource("b9e0ef")
+
+[node name="Tuft6" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(-14.99, -3.44, 1.42)
+scale = Vector3(3.6, 0.95, 2.36)
+mesh = SubResource("orb")
+material_override = SubResource("ebf8ff")
+
+[node name="Cloud7" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(3.12, -3.63, -8)
+scale = Vector3(6.2, 1.13, 4.32)
+mesh = SubResource("orb")
+material_override = SubResource("b9e0ef")
+
+[node name="Tuft7" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(2.17, -3.44, -7.58)
+scale = Vector3(3.6, 0.95, 2.36)
+mesh = SubResource("orb")
+material_override = SubResource("ebf8ff")
+
+[node name="Cloud8" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(-15.6, -3.28, -1)
+scale = Vector3(6.2, 1.13, 4.32)
+mesh = SubResource("orb")
+material_override = SubResource("b9e0ef")
+
+[node name="Tuft8" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(-16.55, -3.44, -0.58)
+scale = Vector3(3.6, 0.95, 2.36)
+mesh = SubResource("orb")
+material_override = SubResource("ebf8ff")
+
+[node name="Cloud9" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(1.56, -3.98, 6)
+scale = Vector3(6.2, 1.13, 4.32)
+mesh = SubResource("orb")
+material_override = SubResource("b9e0ef")
+
+[node name="Tuft9" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(0.61, -3.44, 6.42)
+scale = Vector3(3.6, 0.95, 2.36)
+mesh = SubResource("orb")
+material_override = SubResource("ebf8ff")
+
+[node name="Cloud10" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(-17.16, -3.63, -3)
+scale = Vector3(6.2, 1.13, 4.32)
+mesh = SubResource("orb")
+material_override = SubResource("b9e0ef")
+
+[node name="Tuft10" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(-18.11, -3.44, -2.58)
+scale = Vector3(3.6, 0.95, 2.36)
+mesh = SubResource("orb")
+material_override = SubResource("ebf8ff")
+
+[node name="Cloud11" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(0, -3.28, 4)
+scale = Vector3(6.2, 1.13, 4.32)
+mesh = SubResource("orb")
+material_override = SubResource("b9e0ef")
+
+[node name="Tuft11" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(-0.95, -3.44, 4.42)
+scale = Vector3(3.6, 0.95, 2.36)
+mesh = SubResource("orb")
+material_override = SubResource("ebf8ff")
+
+[node name="Cloud12" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(17.16, -3.98, -5)
+scale = Vector3(6.2, 1.13, 4.32)
+mesh = SubResource("orb")
+material_override = SubResource("b9e0ef")
+
+[node name="Tuft12" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(16.21, -3.44, -4.58)
+scale = Vector3(3.6, 0.95, 2.36)
+mesh = SubResource("orb")
+material_override = SubResource("ebf8ff")
+
+[node name="Cloud13" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(-1.56, -3.63, 2)
+scale = Vector3(6.2, 1.13, 4.32)
+mesh = SubResource("orb")
+material_override = SubResource("b9e0ef")
+
+[node name="Tuft13" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(-2.51, -3.44, 2.42)
+scale = Vector3(3.6, 0.95, 2.36)
+mesh = SubResource("orb")
+material_override = SubResource("ebf8ff")
+
+[node name="Cloud14" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(15.6, -3.28, -7)
+scale = Vector3(6.2, 1.13, 4.32)
+mesh = SubResource("orb")
+material_override = SubResource("b9e0ef")
+
+[node name="Tuft14" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(14.65, -3.44, -6.58)
+scale = Vector3(3.6, 0.95, 2.36)
+mesh = SubResource("orb")
+material_override = SubResource("ebf8ff")
+
+[node name="Cloud15" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(-3.12, -3.98, 0)
+scale = Vector3(6.2, 1.13, 4.32)
+mesh = SubResource("orb")
+material_override = SubResource("b9e0ef")
+
+[node name="Tuft15" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(-4.07, -3.44, 0.42)
+scale = Vector3(3.6, 0.95, 2.36)
+mesh = SubResource("orb")
+material_override = SubResource("ebf8ff")
+
+[node name="Cloud16" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(14.04, -3.63, -9)
+scale = Vector3(6.2, 1.13, 4.32)
+mesh = SubResource("orb")
+material_override = SubResource("b9e0ef")
+
+[node name="Tuft16" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(13.09, -3.44, -8.58)
+scale = Vector3(3.6, 0.95, 2.36)
+mesh = SubResource("orb")
+material_override = SubResource("ebf8ff")
+
+[node name="Cloud17" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(-4.68, -3.28, -2)
+scale = Vector3(6.2, 1.13, 4.32)
+mesh = SubResource("orb")
+material_override = SubResource("b9e0ef")
+
+[node name="Tuft17" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(-5.63, -3.44, -1.58)
+scale = Vector3(3.6, 0.95, 2.36)
+mesh = SubResource("orb")
+material_override = SubResource("ebf8ff")
+
+[node name="Cloud18" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(12.48, -3.98, 5)
+scale = Vector3(6.2, 1.13, 4.32)
+mesh = SubResource("orb")
+material_override = SubResource("b9e0ef")
+
+[node name="Tuft18" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(11.53, -3.44, 5.42)
+scale = Vector3(3.6, 0.95, 2.36)
+mesh = SubResource("orb")
+material_override = SubResource("ebf8ff")
+
+[node name="Cloud19" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(-6.24, -3.63, -4)
+scale = Vector3(6.2, 1.13, 4.32)
+mesh = SubResource("orb")
+material_override = SubResource("b9e0ef")
+
+[node name="Tuft19" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(-7.19, -3.44, -3.58)
+scale = Vector3(3.6, 0.95, 2.36)
+mesh = SubResource("orb")
+material_override = SubResource("ebf8ff")
+
+[node name="Cloud20" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(10.92, -3.28, 3)
+scale = Vector3(6.2, 1.13, 4.32)
+mesh = SubResource("orb")
+material_override = SubResource("b9e0ef")
+
+[node name="Tuft20" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(9.97, -3.44, 3.42)
+scale = Vector3(3.6, 0.95, 2.36)
+mesh = SubResource("orb")
+material_override = SubResource("ebf8ff")
+
+[node name="Aerostat-1" type="Node3D" parent="Silhouette"]
+position = Vector3(-10.6, -0.46, -3.6)
+scale = Vector3(1.28, 1.28, 1.28)
+
+[node name="Panel0" type="MeshInstance3D" parent="Silhouette/Aerostat-1"]
+position = Vector3(0, 0.13, 0.71)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("ffedc5")
+
+[node name="Panel1" type="MeshInstance3D" parent="Silhouette/Aerostat-1"]
+position = Vector3(0.41733, 0.13, 0.5744)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("e9484a")
+
+[node name="Panel2" type="MeshInstance3D" parent="Silhouette/Aerostat-1"]
+position = Vector3(0.67525, 0.13, 0.2194)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("ffedc5")
+
+[node name="Panel3" type="MeshInstance3D" parent="Silhouette/Aerostat-1"]
+position = Vector3(0.67525, 0.13, -0.2194)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("e9484a")
+
+[node name="Panel4" type="MeshInstance3D" parent="Silhouette/Aerostat-1"]
+position = Vector3(0.41733, 0.13, -0.5744)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("ffedc5")
+
+[node name="Panel5" type="MeshInstance3D" parent="Silhouette/Aerostat-1"]
+position = Vector3(8.695e-17, 0.13, -0.71)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("e9484a")
+
+[node name="Panel6" type="MeshInstance3D" parent="Silhouette/Aerostat-1"]
+position = Vector3(-0.41733, 0.13, -0.5744)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("ffedc5")
+
+[node name="Panel7" type="MeshInstance3D" parent="Silhouette/Aerostat-1"]
+position = Vector3(-0.67525, 0.13, -0.2194)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("e9484a")
+
+[node name="Panel8" type="MeshInstance3D" parent="Silhouette/Aerostat-1"]
+position = Vector3(-0.67525, 0.13, 0.2194)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("ffedc5")
+
+[node name="Panel9" type="MeshInstance3D" parent="Silhouette/Aerostat-1"]
+position = Vector3(-0.41733, 0.13, 0.5744)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("e9484a")
+
+[node name="Canopy" type="MeshInstance3D" parent="Silhouette/Aerostat-1"]
+position = Vector3(0, 0.03, 0)
+scale = Vector3(2.66, 1.87, 2.66)
+mesh = SubResource("orb")
+material_override = SubResource("e9484a")
+
+[node name="Basket" type="MeshInstance3D" parent="Silhouette/Aerostat-1"]
+position = Vector3(0, -2.65, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.04, 0.65, 0.9)
+mesh = SubResource("unit")
+material_override = SubResource("ac622e")
+
+[node name="Line-1" type="MeshInstance3D" parent="Silhouette/Aerostat-1"]
+position = Vector3(-0.42, -1.87, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.06, 1.14, 0.06)
+mesh = SubResource("unit")
+material_override = SubResource("573d3a")
+
+[node name="Line1" type="MeshInstance3D" parent="Silhouette/Aerostat-1"]
+position = Vector3(0.42, -1.87, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.06, 1.14, 0.06)
+mesh = SubResource("unit")
+material_override = SubResource("573d3a")
+
+[node name="Distant-1" type="Node3D" parent="Silhouette"]
+position = Vector3(-6.4, -2.68, -9.71)
+scale = Vector3(0.6, 0.6, 0.6)
+
+[node name="Panel0" type="MeshInstance3D" parent="Silhouette/Distant-1"]
+position = Vector3(0, 0.13, 0.71)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("ffedc5")
+
+[node name="Panel1" type="MeshInstance3D" parent="Silhouette/Distant-1"]
+position = Vector3(0.41733, 0.13, 0.5744)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("e1453c")
+
+[node name="Panel2" type="MeshInstance3D" parent="Silhouette/Distant-1"]
+position = Vector3(0.67525, 0.13, 0.2194)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("ffedc5")
+
+[node name="Panel3" type="MeshInstance3D" parent="Silhouette/Distant-1"]
+position = Vector3(0.67525, 0.13, -0.2194)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("e1453c")
+
+[node name="Panel4" type="MeshInstance3D" parent="Silhouette/Distant-1"]
+position = Vector3(0.41733, 0.13, -0.5744)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("ffedc5")
+
+[node name="Panel5" type="MeshInstance3D" parent="Silhouette/Distant-1"]
+position = Vector3(8.695e-17, 0.13, -0.71)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("e1453c")
+
+[node name="Panel6" type="MeshInstance3D" parent="Silhouette/Distant-1"]
+position = Vector3(-0.41733, 0.13, -0.5744)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("ffedc5")
+
+[node name="Panel7" type="MeshInstance3D" parent="Silhouette/Distant-1"]
+position = Vector3(-0.67525, 0.13, -0.2194)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("e1453c")
+
+[node name="Panel8" type="MeshInstance3D" parent="Silhouette/Distant-1"]
+position = Vector3(-0.67525, 0.13, 0.2194)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("ffedc5")
+
+[node name="Panel9" type="MeshInstance3D" parent="Silhouette/Distant-1"]
+position = Vector3(-0.41733, 0.13, 0.5744)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("e1453c")
+
+[node name="Canopy" type="MeshInstance3D" parent="Silhouette/Distant-1"]
+position = Vector3(0, 0.03, 0)
+scale = Vector3(2.66, 1.87, 2.66)
+mesh = SubResource("orb")
+material_override = SubResource("e1453c")
+
+[node name="Basket" type="MeshInstance3D" parent="Silhouette/Distant-1"]
+position = Vector3(0, -2.65, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.04, 0.65, 0.9)
+mesh = SubResource("unit")
+material_override = SubResource("ac622e")
+
+[node name="Line-1" type="MeshInstance3D" parent="Silhouette/Distant-1"]
+position = Vector3(-0.42, -1.87, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.06, 1.14, 0.06)
+mesh = SubResource("unit")
+material_override = SubResource("573d3a")
+
+[node name="Line1" type="MeshInstance3D" parent="Silhouette/Distant-1"]
+position = Vector3(0.42, -1.87, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.06, 1.14, 0.06)
+mesh = SubResource("unit")
+material_override = SubResource("573d3a")
+
+[node name="Tree-1_0" parent="Foreground" instance=ExtResource("LS_PINE")]
+position = Vector3(-8.08, -4.52, 4)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.32, 1.32, 1.32)
+
+[node name="Tree-1_1" parent="Foreground" instance=ExtResource("LS_PINE")]
+position = Vector3(-9.08, -4.52, 4.44)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.53, 1.53, 1.53)
+
+[node name="Tree-1_2" parent="Foreground" instance=ExtResource("LS_PINE")]
+position = Vector3(-10.08, -4.52, 4.88)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.74, 1.74, 1.74)
+
+[node name="Tree-1_3" parent="Foreground" instance=ExtResource("LS_PINE")]
+position = Vector3(-11.08, -4.52, 5.32)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.95, 1.95, 1.95)
+
+[node name="Aerostat1" type="Node3D" parent="Silhouette"]
+position = Vector3(10.6, -0.46, 1.67)
+scale = Vector3(1.28, 1.28, 1.28)
+
+[node name="Panel0" type="MeshInstance3D" parent="Silhouette/Aerostat1"]
+position = Vector3(0, 0.13, 0.71)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("ffedc5")
+
+[node name="Panel1" type="MeshInstance3D" parent="Silhouette/Aerostat1"]
+position = Vector3(0.41733, 0.13, 0.5744)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("e1453c")
+
+[node name="Panel2" type="MeshInstance3D" parent="Silhouette/Aerostat1"]
+position = Vector3(0.67525, 0.13, 0.2194)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("ffedc5")
+
+[node name="Panel3" type="MeshInstance3D" parent="Silhouette/Aerostat1"]
+position = Vector3(0.67525, 0.13, -0.2194)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("e1453c")
+
+[node name="Panel4" type="MeshInstance3D" parent="Silhouette/Aerostat1"]
+position = Vector3(0.41733, 0.13, -0.5744)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("ffedc5")
+
+[node name="Panel5" type="MeshInstance3D" parent="Silhouette/Aerostat1"]
+position = Vector3(8.695e-17, 0.13, -0.71)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("e1453c")
+
+[node name="Panel6" type="MeshInstance3D" parent="Silhouette/Aerostat1"]
+position = Vector3(-0.41733, 0.13, -0.5744)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("ffedc5")
+
+[node name="Panel7" type="MeshInstance3D" parent="Silhouette/Aerostat1"]
+position = Vector3(-0.67525, 0.13, -0.2194)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("e1453c")
+
+[node name="Panel8" type="MeshInstance3D" parent="Silhouette/Aerostat1"]
+position = Vector3(-0.67525, 0.13, 0.2194)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("ffedc5")
+
+[node name="Panel9" type="MeshInstance3D" parent="Silhouette/Aerostat1"]
+position = Vector3(-0.41733, 0.13, 0.5744)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("e1453c")
+
+[node name="Canopy" type="MeshInstance3D" parent="Silhouette/Aerostat1"]
+position = Vector3(0, 0.03, 0)
+scale = Vector3(2.66, 1.87, 2.66)
+mesh = SubResource("orb")
+material_override = SubResource("e1453c")
+
+[node name="Basket" type="MeshInstance3D" parent="Silhouette/Aerostat1"]
+position = Vector3(0, -2.65, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.04, 0.65, 0.9)
+mesh = SubResource("unit")
+material_override = SubResource("ac622e")
+
+[node name="Line-1" type="MeshInstance3D" parent="Silhouette/Aerostat1"]
+position = Vector3(-0.42, -1.87, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.06, 1.14, 0.06)
+mesh = SubResource("unit")
+material_override = SubResource("573d3a")
+
+[node name="Line1" type="MeshInstance3D" parent="Silhouette/Aerostat1"]
+position = Vector3(0.42, -1.87, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.06, 1.14, 0.06)
+mesh = SubResource("unit")
+material_override = SubResource("573d3a")
+
+[node name="Distant1" type="Node3D" parent="Silhouette"]
+position = Vector3(6.4, -2.68, -9.71)
+scale = Vector3(0.6, 0.6, 0.6)
+
+[node name="Panel0" type="MeshInstance3D" parent="Silhouette/Distant1"]
+position = Vector3(0, 0.13, 0.71)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("ffedc5")
+
+[node name="Panel1" type="MeshInstance3D" parent="Silhouette/Distant1"]
+position = Vector3(0.41733, 0.13, 0.5744)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("e1453c")
+
+[node name="Panel2" type="MeshInstance3D" parent="Silhouette/Distant1"]
+position = Vector3(0.67525, 0.13, 0.2194)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("ffedc5")
+
+[node name="Panel3" type="MeshInstance3D" parent="Silhouette/Distant1"]
+position = Vector3(0.67525, 0.13, -0.2194)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("e1453c")
+
+[node name="Panel4" type="MeshInstance3D" parent="Silhouette/Distant1"]
+position = Vector3(0.41733, 0.13, -0.5744)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("ffedc5")
+
+[node name="Panel5" type="MeshInstance3D" parent="Silhouette/Distant1"]
+position = Vector3(8.695e-17, 0.13, -0.71)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("e1453c")
+
+[node name="Panel6" type="MeshInstance3D" parent="Silhouette/Distant1"]
+position = Vector3(-0.41733, 0.13, -0.5744)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("ffedc5")
+
+[node name="Panel7" type="MeshInstance3D" parent="Silhouette/Distant1"]
+position = Vector3(-0.67525, 0.13, -0.2194)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("e1453c")
+
+[node name="Panel8" type="MeshInstance3D" parent="Silhouette/Distant1"]
+position = Vector3(-0.67525, 0.13, 0.2194)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("ffedc5")
+
+[node name="Panel9" type="MeshInstance3D" parent="Silhouette/Distant1"]
+position = Vector3(-0.41733, 0.13, 0.5744)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("e1453c")
+
+[node name="Canopy" type="MeshInstance3D" parent="Silhouette/Distant1"]
+position = Vector3(0, 0.03, 0)
+scale = Vector3(2.66, 1.87, 2.66)
+mesh = SubResource("orb")
+material_override = SubResource("e1453c")
+
+[node name="Basket" type="MeshInstance3D" parent="Silhouette/Distant1"]
+position = Vector3(0, -2.65, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.04, 0.65, 0.9)
+mesh = SubResource("unit")
+material_override = SubResource("ac622e")
+
+[node name="Line-1" type="MeshInstance3D" parent="Silhouette/Distant1"]
+position = Vector3(-0.42, -1.87, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.06, 1.14, 0.06)
+mesh = SubResource("unit")
+material_override = SubResource("573d3a")
+
+[node name="Line1" type="MeshInstance3D" parent="Silhouette/Distant1"]
+position = Vector3(0.42, -1.87, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.06, 1.14, 0.06)
+mesh = SubResource("unit")
+material_override = SubResource("573d3a")
+
+[node name="Tree1_0" parent="Foreground" instance=ExtResource("LS_PINE")]
+position = Vector3(8.08, -4.52, 4)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.32, 1.32, 1.32)
+
+[node name="Tree1_1" parent="Foreground" instance=ExtResource("LS_PINE")]
+position = Vector3(9.08, -4.52, 4.44)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.53, 1.53, 1.53)
+
+[node name="Tree1_2" parent="Foreground" instance=ExtResource("LS_PINE")]
+position = Vector3(10.08, -4.52, 4.88)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.74, 1.74, 1.74)
+
+[node name="Tree1_3" parent="Foreground" instance=ExtResource("LS_PINE")]
+position = Vector3(11.08, -4.52, 5.32)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.95, 1.95, 1.95)

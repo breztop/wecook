@@ -20,7 +20,7 @@ shape = SubResource("cook_shape")
 
 
 [node name="HandAnchor" type="Node3D" parent="Avatar"]
-position = Vector3(0, 0.84, 0.59)
+position = Vector3(0, 0.93, 0.59)
 script = ExtResource("item")
 carried = true
 

@@ -1,0 +1,177 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://kitchen/rules/kitchen_level.gd" id="rules"]
+[ext_resource type="Script" path="res://kitchen/rules/kitchen_recipe.gd" id="recipe"]
+
+[sub_resource type="Resource" id="dish0"]
+script = ExtResource("recipe")
+title = "Tomato salad"
+ingredients = "Lettuce + tomato"
+components = 1536
+points = 125
+
+[sub_resource type="Resource" id="dish1"]
+script = ExtResource("recipe")
+title = "Garden salad"
+ingredients = "Lettuce + tomato + cucumber"
+components = 1552
+points = 150
+
+[sub_resource type="Resource" id="dish2"]
+script = ExtResource("recipe")
+title = "Fish sashimi"
+ingredients = "Sliced fish"
+components = 4
+points = 100
+
+[sub_resource type="Resource" id="dish3"]
+script = ExtResource("recipe")
+title = "Shrimp sashimi"
+ingredients = "Sliced shrimp"
+components = 8
+points = 100
+
+[sub_resource type="Resource" id="dish4"]
+script = ExtResource("recipe")
+title = "Fish sushi"
+ingredients = "Fish + rice + nori"
+components = 100
+points = 140
+
+[sub_resource type="Resource" id="dish5"]
+script = ExtResource("recipe")
+title = "Cucumber sushi"
+ingredients = "Cucumber + rice + nori"
+components = 112
+points = 140
+
+[sub_resource type="Resource" id="dish6"]
+script = ExtResource("recipe")
+title = "Nuggets"
+ingredients = "Chicken"
+components = 4096
+points = 110
+
+[sub_resource type="Resource" id="dish7"]
+script = ExtResource("recipe")
+title = "Chicken & fries"
+ingredients = "Chicken + potato"
+components = 6144
+points = 165
+
+[sub_resource type="Resource" id="dish8"]
+script = ExtResource("recipe")
+title = "Tomato pasta"
+ingredients = "Pasta + sauce"
+components = 384
+points = 145
+
+[sub_resource type="Resource" id="dish9"]
+script = ExtResource("recipe")
+title = "Seafood pasta"
+ingredients = "Pasta + fish + shrimp"
+components = 49280
+points = 195
+
+[sub_resource type="Resource" id="dish10"]
+script = ExtResource("recipe")
+title = "Cheeseburger"
+ingredients = "Bun + beef + cheese"
+components = 1581056
+points = 185
+
+[sub_resource type="Resource" id="dish11"]
+script = ExtResource("recipe")
+title = "Garden burger"
+ingredients = "Bun + beef + tomato + lettuce"
+components = 534016
+points = 200
+
+[sub_resource type="Resource" id="dish12"]
+script = ExtResource("recipe")
+title = "Green burger"
+ingredients = "Bun + beef + cheese + lettuce"
+components = 1581568
+points = 200
+
+[sub_resource type="Resource" id="dish13"]
+script = ExtResource("recipe")
+title = "Beef burrito"
+ingredients = "Rice + beef + wrap"
+components = 139296
+points = 165
+
+[sub_resource type="Resource" id="dish14"]
+script = ExtResource("recipe")
+title = "Mushroom burrito"
+ingredients = "Rice + mushroom + wrap"
+components = 196640
+points = 165
+
+[sub_resource type="Resource" id="dish15"]
+script = ExtResource("recipe")
+title = "Pizza"
+ingredients = "Dough + tomato + cheese"
+components = 2097152
+points = 185
+
+[sub_resource type="Resource" id="dish16"]
+script = ExtResource("recipe")
+title = "Salami pizza"
+ingredients = "Dough + tomato + cheese + sausage"
+components = 4194304
+points = 200
+
+[sub_resource type="Resource" id="dish17"]
+script = ExtResource("recipe")
+title = "Beef dumplings"
+ingredients = "Flour + beef"
+components = 536870912
+points = 155
+
+[sub_resource type="Resource" id="dish18"]
+script = ExtResource("recipe")
+title = "Carrot dumplings"
+ingredients = "Flour + carrot"
+components = 1073741824
+points = 155
+
+[sub_resource type="Resource" id="dish19"]
+script = ExtResource("recipe")
+title = "Cocoa cake"
+ingredients = "Flour + egg + honey + chocolate"
+components = 134217728
+points = 210
+
+[sub_resource type="Resource" id="dish20"]
+script = ExtResource("recipe")
+title = "Carrot cake"
+ingredients = "Flour + egg + honey + carrot"
+components = 268435456
+points = 210
+
+[sub_resource type="Resource" id="dish21"]
+script = ExtResource("recipe")
+title = "Pancake"
+ingredients = "Flour + egg"
+components = 16777216
+points = 130
+
+[sub_resource type="Resource" id="dish22"]
+script = ExtResource("recipe")
+title = "Cocoa pancake"
+ingredients = "Flour + egg + chocolate"
+components = 33554432
+points = 170
+
+[resource]
+script = ExtResource("rules")
+plate_stock = 4
+round_ends = PackedInt32Array(2, 6, 10, 13, 15, 19, 23)
+duration = 686.0
+ticket_lifetime = 160.0
+burn_grace = 32.0
+minimum_deliveries = 7
+star_scores = Vector3i(790, 1160, 1580)
+recipes = Array[ExtResource("recipe")]([SubResource("dish0"), SubResource("dish1"), SubResource("dish2"), SubResource("dish3"), SubResource("dish4"), SubResource("dish5"), SubResource("dish6"), SubResource("dish7"), SubResource("dish8"), SubResource("dish9"), SubResource("dish10"), SubResource("dish11"), SubResource("dish12"), SubResource("dish13"), SubResource("dish14"), SubResource("dish15"), SubResource("dish16"), SubResource("dish17"), SubResource("dish18"), SubResource("dish19"), SubResource("dish20"), SubResource("dish21"), SubResource("dish22")])
+order_schedule = Array[Vector2i]([Vector2i(0, 0), Vector2i(28, 1), Vector2i(56, 2), Vector2i(84, 3), Vector2i(112, 4), Vector2i(140, 5), Vector2i(168, 6), Vector2i(196, 7), Vector2i(224, 8), Vector2i(252, 9), Vector2i(280, 10), Vector2i(308, 11), Vector2i(336, 12), Vector2i(364, 13), Vector2i(392, 14), Vector2i(420, 15), Vector2i(448, 16), Vector2i(476, 17), Vector2i(504, 18), Vector2i(532, 19), Vector2i(560, 20), Vector2i(588, 21), Vector2i(616, 22)])

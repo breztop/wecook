@@ -1568,3 +1568,306 @@ msgstr "暂停"
 
 msgid "Discard this round and return to the world map?"
 msgstr "放弃本局并返回选关地图？"
+
+msgid "Bun"
+msgstr "面包"
+
+msgid "Cheese"
+msgstr "芝士"
+
+msgid "Cut cheese"
+msgstr "切好的芝士"
+
+msgid "Dough"
+msgstr "面团"
+
+msgid "Cut dough"
+msgstr "切好的面团"
+
+msgid "Sausage"
+msgstr "辣肠"
+
+msgid "Cut sausage"
+msgstr "切好的辣肠"
+
+msgid "Flour"
+msgstr "面粉"
+
+msgid "Egg"
+msgstr "鸡蛋"
+
+msgid "Honey"
+msgstr "蜂蜜"
+
+msgid "Cut honey"
+msgstr "切好的蜂蜜"
+
+msgid "Carrot"
+msgstr "胡萝卜"
+
+msgid "Cut carrot"
+msgstr "切好的胡萝卜"
+
+msgid "Chocolate"
+msgstr "巧克力"
+
+msgid "Cut chocolate"
+msgstr "切好的巧克力"
+
+msgid "Chicken wrap"
+msgstr "鸡肉卷饼"
+
+msgid "Rice + wrap + chicken"
+msgstr "米饭+饼皮+鸡肉"
+
+msgid "Burger"
+msgstr "牛肉汉堡"
+
+msgid "Bun + beef"
+msgstr "面包+牛肉"
+
+msgid "Cheeseburger"
+msgstr "芝士汉堡"
+
+msgid "Bun + beef + cheese"
+msgstr "面包+牛肉+芝士"
+
+msgid "Green burger"
+msgstr "生菜芝士汉堡"
+
+msgid "Bun + beef + cheese + lettuce"
+msgstr "面包+牛肉+芝士+生菜"
+
+msgid "Garden burger"
+msgstr "生菜番茄汉堡"
+
+msgid "Bun + beef + tomato + lettuce"
+msgstr "面包+牛肉+番茄+生菜"
+
+msgid "Deluxe roll"
+msgstr "鱼黄瓜寿司"
+
+msgid "Rice + nori + fish + cucumber"
+msgstr "米饭+海苔+鱼+黄瓜"
+
+msgid "Pizza"
+msgstr "芝士披萨"
+
+msgid "Dough + tomato + cheese"
+msgstr "面团+番茄+芝士"
+
+msgid "Salami pizza"
+msgstr "辣肠披萨"
+
+msgid "Dough + tomato + cheese + sausage"
+msgstr "面团+番茄+芝士+辣肠"
+
+msgid "Chicken pizza"
+msgstr "鸡肉披萨"
+
+msgid "Dough + tomato + cheese + chicken"
+msgstr "面团+番茄+芝士+鸡肉"
+
+msgid "Pancake"
+msgstr "原味煎饼"
+
+msgid "Flour + egg"
+msgstr "面粉+鸡蛋"
+
+msgid "Cocoa pancake"
+msgstr "巧克力煎饼"
+
+msgid "Flour + egg + chocolate"
+msgstr "面粉+鸡蛋+巧克力"
+
+msgid "Honey cake"
+msgstr "蜂蜜蛋糕"
+
+msgid "Flour + egg + honey"
+msgstr "面粉+鸡蛋+蜂蜜"
+
+msgid "Cocoa cake"
+msgstr "巧克力蛋糕"
+
+msgid "Flour + egg + honey + chocolate"
+msgstr "面粉+鸡蛋+蜂蜜+巧克力"
+
+msgid "Carrot cake"
+msgstr "胡萝卜蛋糕"
+
+msgid "Flour + egg + honey + carrot"
+msgstr "面粉+鸡蛋+蜂蜜+胡萝卜"
+
+msgid "Beef dumplings"
+msgstr "牛肉蒸饺"
+
+msgid "Flour + beef"
+msgstr "面粉+牛肉"
+
+msgid "Carrot dumplings"
+msgstr "胡萝卜蒸饺"
+
+msgid "Flour + carrot"
+msgstr "面粉+胡萝卜"
+
+msgid "Steamed fish"
+msgstr "清蒸鱼"
+
+msgid "Shrimp dumplings"
+msgstr "虾仁蒸饺"
+
+msgid "Flour + shrimp"
+msgstr "面粉+虾"
+
+msgid "Prepare"
+msgstr "备料"
+
+msgid "Pick up"
+msgstr "拿取"
+
+msgid "Mixed"
+msgstr "搅拌完成"
+
+msgid "Pizza base"
+msgstr "披萨底"
+
+msgid "Mixing bowl"
+msgstr "搅拌碗"
+
+msgid "Mixer"
+msgstr "搅拌机"
+
+msgid "Oven"
+msgstr "烤箱"
+
+msgid "Steam"
+msgstr "蒸笼"
+
+msgid "Griddle"
+msgstr "煎台"
+
+msgid "Previous"
+msgstr "上一关"
+
+msgid "Next"
+msgstr "下一关"
+
+msgid "Slice fish and steam it directly."
+msgstr "切鱼后直接放进蒸笼。"
+
+msgid "Mix in the bowl, pour into the cooker, then return the bowl."
+msgstr "用搅拌机混合，倒入厨具后归还搅拌碗。"
+
+msgid "Chop dough first, add chopped toppings on a counter and bake."
+msgstr "先切面团，在台面上加入切好的配料，放入烤箱。"
+
+msgid "Fry chopped beef, plate with a bun and chopped toppings."
+msgstr "切牛肉再煎熟，与面包和切好的配料装盘。"
+
+msgid "Ore Express"
+msgstr "矿车快线"
+
+msgid "Wheelhouse"
+msgstr "转轮餐厅"
+
+msgid "Sunset Pizzeria"
+msgstr "夕阳披萨店"
+
+msgid "Step Right Up"
+msgstr "阶梯剧场"
+
+msgid "Rolling Dough"
+msgstr "流动面坊"
+
+msgid "Mirror Maze"
+msgstr "镜子迷宫"
+
+msgid "Fry Parade"
+msgstr "炸物巡游"
+
+msgid "High Water"
+msgstr "矿井涨潮"
+
+msgid "Crossing Lights"
+msgstr "灯火路口"
+
+msgid "Driftwood"
+msgstr "漂流木筏"
+
+msgid "Canopy Circuit"
+msgstr "林中回廊"
+
+msgid "Drawbridge Rapids"
+msgstr "双桥急流"
+
+msgid "Sushi Switchyard"
+msgstr "寿司十字台"
+
+msgid "The Rolling Pit"
+msgstr "环形矿井"
+
+msgid "Three Carriers"
+msgstr "三列接驳"
+
+msgid "High Altitude Grill"
+msgstr "高空煎台"
+
+msgid "The Cargo Lift"
+msgstr "矿井升降台"
+
+msgid "Portal Pancakes"
+msgstr "光门煎饼"
+
+msgid "Four Corners"
+msgstr "四角浮台"
+
+msgid "Warp Kitchen"
+msgstr "虫洞意面"
+
+msgid "Cloud Bakery"
+msgstr "云端蛋糕房"
+
+msgid "Island Hoppers"
+msgstr "浮岛接力"
+
+msgid "Cocoa Express"
+msgstr "可可快线"
+
+msgid "Firelight Feast"
+msgstr "空中盛宴"
+
+msgid "Serpent Run"
+msgstr "蛇形长台"
+
+msgid "Seven Courses"
+msgstr "七轮大宴"
+
+msgid "Steam Divide"
+msgstr "蒸笼双间"
+
+msgid "Dumpling Junction"
+msgstr "蒸饺路口"
+
+msgid "Rising Steam"
+msgstr "蒸汽升降台"
+
+msgid "Ember Court"
+msgstr "火池庭院"
+
+msgid "Rush Hour"
+msgstr "车流高峰"
+
+msgid "Pass the Basket"
+msgstr "蒸笼接力"
+
+msgid "Red Wall Kitchen"
+msgstr "红墙厨房"
+
+msgid "The Last Conveyor"
+msgstr "终点传送带"
+
+msgid "Swap positions"
+msgstr "交换位置"
+
+msgid "Start"
+msgstr "开始游戏"

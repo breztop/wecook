@@ -1,0 +1,23 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://kitchen/rules/kitchen_level.gd" id="rules"]
+[ext_resource type="Script" path="res://kitchen/rules/kitchen_recipe.gd" id="recipe"]
+
+[sub_resource type="Resource" id="dish0"]
+script = ExtResource("recipe")
+title = "Pizza"
+ingredients = "Dough + tomato + cheese"
+components = 2097152
+points = 185
+
+[resource]
+script = ExtResource("rules")
+allow_falls = false
+plate_stock = 3
+duration = 439.0
+ticket_lifetime = 120.0
+burn_grace = 30.0
+minimum_deliveries = 6
+star_scores = Vector3i(560, 800, 1120)
+recipes = Array[ExtResource("recipe")]([SubResource("dish0")])
+order_schedule = Array[Vector2i]([Vector2i(0, 0), Vector2i(24, 0), Vector2i(48, 0), Vector2i(72, 0), Vector2i(96, 0), Vector2i(120, 0), Vector2i(144, 0), Vector2i(168, 0), Vector2i(192, 0), Vector2i(216, 0), Vector2i(240, 0), Vector2i(264, 0), Vector2i(288, 0), Vector2i(312, 0), Vector2i(336, 0), Vector2i(360, 0)])

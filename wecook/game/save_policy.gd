@@ -11,7 +11,7 @@ static func start() -> void:
 		DirAccess.make_dir_recursive_absolute("user://release")
 		return
 	var legacy := ["campaign.cfg"]
-	for i in range(1, 11):
+	for i in range(1, preload("res://levels/catalog.gd").NAMES.size()+1):
 		legacy.append("level_%02d.cfg" % i)
 	for name in legacy:
 		for suffix in ["", ".tmp"]:

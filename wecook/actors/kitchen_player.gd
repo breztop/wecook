@@ -84,7 +84,7 @@ func _ready() -> void:
 	expression.pixel_size = 0.007
 	expression.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	expression.no_depth_test = true
-	expression.position.y = 2.42
+	expression.position.y = 2.62
 	expression.hide()
 	add_child(bubble)
 	bubble.font = number.font
@@ -92,12 +92,12 @@ func _ready() -> void:
 	bubble.outline_size = 18
 	bubble.modulate = Color("#ffda55")
 	bubble.outline_modulate = Color("#552038")
-	bubble.position.y = 2.3
+	bubble.position.y = 2.5
 	bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	bubble.no_depth_test = true
 	bubble.hide()
 	add_child(_meter)
-	_meter.position = Vector3(0, 1.99, 0)
+	_meter.position = Vector3(0, 2.19, 0)
 	_meter.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_meter.no_depth_test = true
 	_meter.font = number.font
@@ -108,7 +108,8 @@ func _ready() -> void:
 	number.text = "P%d" % cook_number
 	number.modulate = Color("#8ef1d8") if cook_number == 1 else Color("#a7c4ff")
 	model = CHEFS[cook_number - 1].instantiate()
-	model.scale = Vector3.ONE * 1.09
+	model.scale = Vector3(1, 1.1, 1) * 1.09
+	number.position.y *= 1.1
 	avatar.add_child(model)
 	_arms.assign([model.get_node("ArmL"), model.get_node("ArmR")])
 	_feet.assign([model.get_node("BootL"), model.get_node("BootR")])
@@ -177,7 +178,7 @@ func _process(delta: float) -> void:
 	_head.rotation.z = wave * 0.074
 	_head.rotation.x = REST_PITCH + 0.105 * _stride + 0.18 * _carry
 	_tail.rotation.y = sin(_phase * 0.55) * 0.28
-	hand_view.position.y = 0.84 + 0.06 * sin(_carry * PI) + bob + _carry * 0.06 + 0.056 * _reach
+	hand_view.position.y = 0.93 + 0.06 * sin(_carry * PI) + bob + _carry * 0.06 + 0.056 * _reach
 	hand_view.position.z = 0.59 + _reach * 0.135
 	hand_view.rotation.z = 0.046 * wave
 	for side in 2:

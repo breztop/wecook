@@ -119,6 +119,13 @@ func _confirm_leave() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	if choosing:
+		if Input.is_action_just_pressed(&"pause_shift"):
+			if lan.active and not lan.hosting:
+				_confirm_leave()
+			else:
+				_return_to_map()
+		return
 	if page is MapPage:
 		if is_instance_valid(exit_prompt) and exit_prompt.visible:
 			return
@@ -186,6 +193,7 @@ func _clear_game() -> void:
 
 
 func _unload_kitchen() -> void:
+	choosing = false
 	_set_page(null)
 	if kitchen != null:
 		_remove(kitchen)
@@ -321,7 +329,13 @@ func _enter_kitchen(duo: bool) -> void:
 	if lan.active:
 		lan.select_kitchen(_level_index)
 	else:
-		_start_shift(duo)
+		if duo and _active_rules.swap_spawns:
+			_set_page(null)
+			_create_kitchen()
+			kitchen.start_shift(true)
+			_choose_sides()
+		else:
+			_start_shift(duo)
 
 
 func _open_lobby(message := "") -> void:
@@ -355,13 +369,58 @@ func _prepare_network(index: int) -> void:
 	kitchen.hide()
 	hud.hide()
 	lan.attach(kitchen)
+	if not lan.hosting and kitchen.level_rules.swap_spawns:
+		_choose_sides()
+
+
+var choosing := false
 
 
 func _ready_to_start() -> void:
-	lan.start_round()
+	if kitchen.level_rules.swap_spawns:
+		_choose_sides()
+	else:
+		lan.start_round()
+
+
+func _choose_sides() -> void:
+	choosing = true
+	kitchen.set_shift_paused(true)
+	kitchen.set_view(0)
+	kitchen.show()
+	kitchen.camera.make_current()
+	hud.hide()
+	var overlay := Control.new()
+	var row := HBoxContainer.new()
+	row.position = Vector2(310, 650)
+	row.size = Vector2(660, 54)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 12)
+	overlay.add_child(row)
+	if lan.active and not lan.hosting:
+		_tool(row, tr("Waiting for host"), _confirm_leave).disabled = true
+		_tool(row, tr("Exit"), _confirm_leave)
+	else:
+		_tool(row, tr("World map"), _return_to_map)
+		_tool(row, tr("Swap positions"), func():
+			if lan.active:
+				lan.swap_sides()
+			else:
+				kitchen.set_spawn_order(kitchen.spawns[1] == kitchen.get_node("World/Spawn"))
+		)
+		_tool(row, tr("Start"), func():
+			choosing = false
+			if lan.active:
+				lan.start_round()
+			else:
+				hud.show()
+				_start_shift(true)
+		)
+	_set_page(overlay)
 
 
 func _show_round() -> void:
+	choosing = false
 	_set_page(null)
 	kitchen.show()
 	kitchen.camera.make_current()
@@ -462,7 +521,7 @@ func _create_kitchen() -> void:
 
 
 var tools_panel: VBoxContainer
-var faces: VBoxContainer
+var second_face: Button
 var face_button: Button
 var cooldown_until := {1: 0, 2: 0}
 
@@ -503,22 +562,22 @@ func _tray() -> VBoxContainer:
 
 func _build_tools() -> void:
 	tools_panel = _tray()
-	faces = _tray()
+	second_face = null
 	cooldown_until = {1: 0, 2: 0}
 	var x: float = hud.top.get_node("Pause").position.x
 	var settings := _tool(hud.top, tr("Settings"), func():
-		faces.hide()
 		tools_panel.visible = not tools_panel.visible
 	)
 	settings.position = Vector2(x - 40, 68)
 	settings.size.x = 96
-	face_button = _tool(hud.top, ":D", func():
-		tools_panel.hide()
-		faces.visible = not faces.visible
-	)
+	var actor := 2 if lan.active and not lan.hosting else 1
+	face_button = _tool(hud.top, ":D", _laugh.bind(actor))
 	face_button.position = Vector2(x - 104, 68)
-	face_button.tooltip_text = tr("Emotes")
-	hud.top.get_node("Link").size.x = x - 110
+	face_button.tooltip_text = tr("Laugh")
+	if not lan.active:
+		second_face = _tool(hud.top, "P2 :D", _laugh.bind(2))
+		second_face.position = Vector2(x - 178, 68)
+	hud.top.get_node("Link").size.x = x - (110 if lan.active else 184)
 	if lan.active:
 		_tool(tools_panel, tr("View"), kitchen.change_zoom.bind(1))
 	var caption := Label.new()
@@ -540,9 +599,6 @@ func _build_tools() -> void:
 	mute.button_pressed = audio.muted
 	if not lan.active or lan.hosting:
 		_tool(tools_panel, tr("Pause"), _pause)
-	for actor in ([1 if lan.hosting else 2] if lan.active else [1, 2]):
-		var button := _tool(faces, ("P%d   " % actor) + tr("Laugh"), _laugh.bind(actor))
-		button.set_meta("actor", actor)
 
 
 func _eligible(actor: int) -> bool:
@@ -550,7 +606,6 @@ func _eligible(actor: int) -> bool:
 
 
 func _laugh(actor: int) -> void:
-	faces.hide()
 	if not _eligible(actor):
 		return
 	cooldown_until[actor] = Time.get_ticks_msec() + 1000
@@ -661,27 +716,23 @@ func _set_page(next: Control) -> void:
 	page = next
 	if is_instance_valid(tools_panel):
 		tools_panel.hide()
-		faces.hide()
 	if is_instance_valid(touch):
 		touch.visible = page == null
 	if page != null:
 		interface.add_child(page)
 		preload("res://ui/screen_layout.gd").fit_page(page)
 		for button in page.find_children("*", "BaseButton", true, false):
-			button.button_down.connect(audio.play.bind(&"button"))
+			if not button.button_down.is_connected(audio.play):
+				button.button_down.connect(audio.play.bind(&"button"))
 
 
 func _refresh_hud() -> void:
 	var actor := (1 if lan.hosting else 2) if lan.active else 0
-	face_button.disabled = true
-	for button in faces.get_children():
-		var number: int = button.get_meta("actor")
-		button.visible = number in kitchen.actor_ids
-		button.disabled = not _eligible(number)
-		if not button.disabled:
-			face_button.disabled = false
-	if face_button.disabled:
-		faces.hide()
+	face_button.disabled = not _eligible(maxi(actor, 1))
+	if second_face:
+		second_face.visible = kitchen.co_op
+		second_face.disabled = not _eligible(2)
+		face_button.text = "P1 :D" if kitchen.co_op else ":D"
 	var view := _presenter.hud_view(kitchen.state, kitchen.focused, kitchen.shift_paused, kitchen.co_op, actor)
 	for id in kitchen.actor_ids:
 		if kitchen.flight.nearby(id):

@@ -209,7 +209,9 @@ func _check_serving(view: Node3D, item: State.Item) -> void:
 		elif item == State.Item.PLATE or mesh.name == &"Porcelain":
 			_check(absf(span - 0.765) < 0.01, "consistent plate diameter")
 		elif mesh.name.ends_with("_content"):
-			if item in State.PLATE_ITEMS and view.get_child_count() > 1:
+			if item in State.CONTENTS or item in State.MIX.values():
+				_check(span > 0.1 and span < 0.45, "individual topping fits mixing bowl")
+			elif item in State.PLATE_ITEMS and view.get_child_count() > 1:
 				# A partial plate can have two smaller portions side by side.
 				combined = combined.merge(bounds) if combined.has_volume() else bounds
 			elif item != State.Item.NORI_RICE:

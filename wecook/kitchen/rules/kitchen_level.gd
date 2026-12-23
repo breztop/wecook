@@ -7,6 +7,7 @@ const Difficulty := preload("res://kitchen/rules/difficulty.gd")
 @export var duo: Difficulty = preload("res://levels/shared/difficulty.tres")
 @export var trio: Difficulty
 @export var quartet: Difficulty
+@export var swap_spawns := false
 @export var allow_falls := false
 @export var respawn_seconds := 5.0
 @export var floor_lifetime := 300.0
@@ -43,6 +44,10 @@ func resolved(players: int):
 @export var cook_time := 6.5
 @export var boil_time := 11.0
 @export var burn_grace := 16.0
+@export var mix_time := 4.0
+@export var bake_time := 9.0
+@export var steam_time := 8.0
+@export var round_ends := PackedInt32Array()
 @export var wash_time := 1.8
 ## Zero gives an unlimited rack in automatic return kitchens.
 @export var plate_stock := 2
@@ -60,7 +65,14 @@ func validation_error() -> String:
 	if minf(minf(duration, ticket_lifetime), minf(chop_time, cook_time)) <= 0.0 \
 			or boil_time <= 0.0 or burn_grace <= 0.0 or wash_time <= 0.0:
 		return "Shift and station timers must be positive."
-	if respawn_seconds <= 0 or floor_lifetime <= 0:
+	var last_end := 0
+	for boundary in round_ends:
+		if boundary <= last_end:
+			return "Round boundaries must increase."
+		last_end = boundary
+	if last_end and last_end != order_schedule.size():
+		return "Final round must cover every ticket."
+	if minf(mix_time, minf(bake_time, steam_time)) <= 0 or respawn_seconds <= 0 or floor_lifetime <= 0:
 		return "Invalid floor or respawn timer."
 	if plate_stock < 0 or (plate_stock == 0 and not auto_plates) or minimum_deliveries < 1 or minimum_deliveries > order_schedule.size():
 		return "The level needs plates and a reachable delivery goal."

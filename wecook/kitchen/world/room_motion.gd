@@ -1,10 +1,14 @@
 extends Node3D
 
+const Deck := preload("res://kitchen/world/campaign_deck.gd")
+const Device := preload("res://kitchen/world/stage_device.gd")
 const Piece := preload("res://kitchen/world/motion_piece.gd")
 const Pass := preload("res://kitchen/rules/food_pass.gd")
 var decks: Array[Piece] = []
 var currents: Array[Piece] = []
 var pieces: Array[Piece] = []
+@export var portals := PackedVector3Array()
+@export var water_gaps := false
 var clock := 0.0
 
 
@@ -18,6 +22,15 @@ func bind(stations: Dictionary) -> void:
 			elif node.mode in [Piece.Mode.BELT, Piece.Mode.FIRE]:
 				currents.append(node)
 	reset(true)
+	for station in stations.values():
+		var deck := support(station.position)
+		if deck is Deck and deck.rise>0:
+			station.position.y = deck.height_at(station.position)
+
+
+func height(point: Vector3) -> float:
+	var deck := support(point)
+	return deck.height_at(point) if deck is Deck else 0.0
 
 
 func reset(duo: bool) -> void:
@@ -36,6 +49,9 @@ func seek(seconds: float) -> void:
 
 func support(point: Vector3) -> Piece:
 	var at := Vector2(point.x, point.z)
+	for part in pieces:
+		if part is Device and part.device==2 and part.area().has_point(at):
+			return null
 	for deck in decks:
 		if deck.visible and deck.area().has_point(at):
 			return deck
@@ -47,9 +63,10 @@ func flow(at: Vector3) -> Vector3:
 		if not current.area().has_point(Vector2(at.x, at.z)):
 			continue
 		if current.mode == Piece.Mode.BELT:
-			return Vector3.RIGHT * current.belt_speed
+			return (Vector3.BACK if current.vertical else Vector3.RIGHT) * current.belt_speed
 		if current.active_fire:
-			var away := (at-current.position).slide(Vector3.UP)
+			var center := current.area().get_center()
+			var away := (at-Vector3(center.x,0,center.y)).slide(Vector3.UP)
 			return (away.normalized() if away.length_squared() > 0.001 else Vector3.RIGHT)*6.2
 	return Vector3.ZERO
 
@@ -77,6 +94,11 @@ func carry(cook: CharacterBody3D, before: Vector3, delta: float, can_fall := fal
 	at = next.home + next.offset(clock + delta) + local
 	at.y = 0.001
 	cook.velocity.y = 0
+	for i in portals.size():
+		var gate := portals[i]
+		if at.distance_to(gate) < 0.58 and before.distance_to(gate) >= 0.58:
+			at = portals[i ^ 1]
+			break
 	cook.position = at
 	return false
 

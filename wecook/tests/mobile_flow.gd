@@ -56,7 +56,7 @@ func _run() -> void:
 	game._apply_options(game.page)
 	game._show_map()
 	var picker = game.page.get_node("LevelPicker")
-	assert(picker.item_count == 10)
+	assert(picker.item_count == preload("res://levels/catalog.gd").NAMES.size())
 	for i in 10:
 		picker.item_selected.emit(i)
 		assert(game.page.selected == i and not game.page.get_node("Briefing/CoOp").disabled)

@@ -20,7 +20,8 @@ points = 195
 [resource]
 script = ExtResource("rules")
 allow_falls = true
-plate_stock = 3
+plate_stock = 0
+auto_plates = true
 duration = 346.0
 ticket_lifetime = 105.0
 burn_grace = 24.0

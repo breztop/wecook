@@ -1,0 +1,31 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://kitchen/rules/kitchen_level.gd" id="rules"]
+[ext_resource type="Script" path="res://kitchen/rules/kitchen_recipe.gd" id="recipe"]
+
+[sub_resource type="Resource" id="dish0"]
+script = ExtResource("recipe")
+title = "Pizza"
+ingredients = "Dough + tomato + cheese"
+components = 2097152
+points = 185
+
+[sub_resource type="Resource" id="dish1"]
+script = ExtResource("recipe")
+title = "Salami pizza"
+ingredients = "Dough + tomato + cheese + sausage"
+components = 4194304
+points = 200
+
+[resource]
+script = ExtResource("rules")
+swap_spawns = true
+allow_falls = false
+plate_stock = 3
+duration = 487.0
+ticket_lifetime = 120.0
+burn_grace = 30.0
+minimum_deliveries = 6
+star_scores = Vector3i(630, 900, 1260)
+recipes = Array[ExtResource("recipe")]([SubResource("dish0"), SubResource("dish1")])
+order_schedule = Array[Vector2i]([Vector2i(0, 0), Vector2i(24, 1), Vector2i(48, 1), Vector2i(72, 0), Vector2i(96, 1), Vector2i(120, 0), Vector2i(144, 1), Vector2i(168, 0), Vector2i(192, 1), Vector2i(216, 0), Vector2i(240, 1), Vector2i(264, 0), Vector2i(288, 1), Vector2i(312, 0), Vector2i(336, 1), Vector2i(360, 0), Vector2i(384, 1), Vector2i(408, 0)])

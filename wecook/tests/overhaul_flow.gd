@@ -19,7 +19,7 @@ func check(ok: bool, description: String) -> void:
 
 
 func _run() -> void:
-	var caps := [1880, 2025, 2165, 2385, 2815, 2610, 2915, 3240, 3360, 3600]
+	var caps := [1880, 2025, 2165, 2385, 2815, 2620, 2915, 3240, 3360, 3600]
 	for i in 10:
 		var rules = Game.Catalog.rules(i)
 		var duo = rules.resolved(2)
@@ -34,10 +34,8 @@ func _run() -> void:
 	var state := room.state
 	var cook := room.cooks[1]
 	await process_frame
-	check(not game.tools_panel.visible and not game.faces.visible, "collapsed HUD")
+	check(not game.tools_panel.visible, "collapsed HUD")
 	game.face_button.pressed.emit()
-	check(game.faces.visible, "open emotes")
-	game.faces.get_child(0).pressed.emit()
 	room.effects.sample()
 	check(cook.laughing > 0 and not game._eligible(1), "laugh and cooldown")
 	game.cooldown_until[1] = 0
@@ -47,12 +45,12 @@ func _run() -> void:
 	state.interact(1, &"work")
 	check(state.held_item(1) == Item.COMBO_DISH and state.slots[&"work"].item == Item.PLATE, "plate merge")
 	check(state.merge_plates(Item.FRIES_DISH, Item.FRIES_DISH) == Item.EMPTY, "duplicate")
-	cook.position = (room.stations[&"work"].position + room.stations[&"potato"].position) / 2 + Vector3.BACK * 0.95
+	cook.position = (room.stations[&"plates"].position + room.stations[&"potato"].position) / 2 + Vector3.FORWARD * 0.95
 	check(room.target_for(cook) == &"", "seam")
 	cook.position.x += 0.23
 	check(room.target_for(cook) != &"", "off seam")
-	cook.position = Vector3(-1.19, 0, 0)
-	room.drive_actor(1, Vector2.RIGHT, 0.05)
+	cook.position = Vector3(0, 0, room.motion.decks[0].area().end.y - 0.01)
+	room.drive_actor(1, Vector2.DOWN, 0.05)
 	check(room.fallen(1) and state.held_item(1) == Item.PLATE, "fall with plate")
 	var sync := Sync.new(room)
 	var snapshot := sync.snapshot(1, 1)

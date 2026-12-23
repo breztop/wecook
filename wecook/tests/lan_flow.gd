@@ -162,10 +162,10 @@ func _run() -> void:
 # path from route timing. All kitchen changes come from ordinary Use events.
 func _prepare_sashimi() -> void:
 	var state := game.kitchen.state
-	await _work_at(Vector2(-6.1, -1.77), &"fish", func(): return state.held_item(2) == State.Item.FISH)
-	await _work_at(Vector2(-3.54, -1.57), &"prep", func(): return state.slots[&"prep"].item == State.Item.CUT_FISH)
-	await _work_at(Vector2(-3.54, -1.57), &"prep", func(): return state.held_item(2) == State.Item.CUT_FISH)
-	await _work_at(Vector2(6.1, 2.95), &"plates", func(): return state.held_item(2) == State.Item.FISH_PLATE)
+	await _work_at(Vector2(-6.1, -0.59), &"fish", func(): return state.held_item(2) == State.Item.FISH)
+	await _work_at(Vector2(-5.9, 3.14), &"prep", func(): return state.slots[&"prep"].item == State.Item.CUT_FISH)
+	await _work_at(Vector2(-5.9, 3.14), &"prep", func(): return state.held_item(2) == State.Item.CUT_FISH)
+	await _work_at(Vector2(6.1, -0.59), &"plates", func(): return state.held_item(2) == State.Item.FISH_PLATE)
 	await _work_at(Vector2(6.1, -2.95), &"hatch", func(): return state.served == 1)
 	_check(state.served == 1 and state.clean_plates == 2, "guest completed sashimi")
 	print("Guest sashimi OK")
@@ -253,7 +253,7 @@ func _quick_test(args: PackedStringArray, level: int, selected: int) -> void:
 		else:
 			await game.lan.started
 	if selected == 9:
-		await _work_at(Vector2(2.95, 3.14), &"plates_2", func(): return state.held_item(2) == State.Item.PLATE)
+		await _work_at(Vector2(2.95, 3.74), &"plates_2", func(): return state.held_item(2) == State.Item.PLATE)
 		if host:
 			await create_timer(0.5).timeout
 	else:

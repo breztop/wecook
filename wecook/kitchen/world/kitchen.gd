@@ -228,6 +228,12 @@ func mark(actor: int, cue: Cue) -> void:
 	cues[(actor - 1) * Cue.COUNT + cue] += 1
 
 
+func set_spawn_order(swapped: bool) -> void:
+	spawns[1] = $World/Spawn2 if swapped else $World/Spawn
+	spawns[2] = $World/Spawn if swapped else $World/Spawn2
+	_reset_cooks()
+
+
 func _reset_cooks() -> void:
 	effects.reset()
 	cues.resize(2 * Cue.COUNT)
@@ -431,6 +437,12 @@ func refresh_world() -> void:
 		stations[id].render_slot(state, focus_mask, flight.replica and not shift_paused)
 	for actor_id in actor_ids:
 		var cook := cooks[actor_id]
+		if motion and not fallen(actor_id):
+			# Keep network movement planar. Apply the same height profile to
+			# the visible chef and held items on the host and the replica.
+			var elevation := motion.height(cook.position)
+			cook.avatar.position.y = elevation
+			cook.shadow.position.y = elevation+0.024
 		cook.celebrating = state.phase == State.Phase.FINISHED and (state.practice or state.stars() > 0)
 		cook.aiming = flight.aiming[actor_id] and (state.held_item(actor_id) in State.RAW or state.held_item(actor_id) in State.CHOPPED)
 		cook.set_process(not shift_paused and (state.phase == State.Phase.RUNNING or cook.celebrating))

@@ -174,3 +174,17 @@ offset_bottom = 475
 focus_mode = 0
 text = "Practice"
 theme_override_font_sizes/font_size = 22
+
+[node name="Previous" type="Button" parent="Briefing"]
+offset_left = 20
+offset_top = 490
+offset_right = 208
+offset_bottom = 545
+text = "Previous"
+
+[node name="Next" type="Button" parent="Briefing"]
+offset_left = 220
+offset_top = 490
+offset_right = 408
+offset_bottom = 545
+text = "Next"

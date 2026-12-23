@@ -20,6 +20,14 @@ func guidance(state: State, actor_id: int) -> String:
 			return "Plate rack empty? Hold Use at the wash sink with empty hands."
 		if state.orders:
 			mask = state.orders[0].recipe.components
+		if mask == 2147483648:
+			return "Slice fish and steam it directly."
+		if mask >= 16777216:
+			return "Mix in the bowl, pour into the cooker, then return the bowl."
+		if mask >= 2097152:
+			return "Chop dough first, add chopped toppings on a counter and bake."
+		if mask & 524288:
+			return "Fry chopped beef, plate with a bun and chopped toppings."
 		if mask & State.Recipe.WRAP:
 			return "Boil rice, fry chopped filling and add a tortilla."
 		if mask & State.Recipe.PASTA:
@@ -28,7 +36,7 @@ func guidance(state: State, actor_id: int) -> String:
 			return "Chop each vegetable on the ticket and plate together."
 		if mask & (State.Recipe.FRIES | State.Recipe.NUGGETS):
 			return "Chop chicken or potato, then toss it into the fryer."
-		if state.rules.recipes[0].components == State.Recipe.FISH:
+		if mask == State.Recipe.FISH:
 			return "Slice fish or shrimp, plate and serve."
 		if state.orders and state.orders[0].recipe.components == State.Recipe.SHRIMP:
 			return "Slice shrimp, plate and serve."

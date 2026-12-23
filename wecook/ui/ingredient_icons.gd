@@ -4,6 +4,15 @@ const State := preload("res://kitchen/rules/kitchen_state.gd")
 const Item := State.Item
 const Recipe := State.Recipe
 const RAW := {
+	Item.BUN: preload("res://assets/ui/icons/ingredients/bun.svg"),
+	Item.CHEESE: preload("res://assets/ui/icons/ingredients/cheese.svg"),
+	Item.DOUGH: preload("res://assets/ui/icons/ingredients/dough.svg"),
+	Item.SAUSAGE: preload("res://assets/ui/icons/ingredients/sausage.svg"),
+	Item.FLOUR: preload("res://assets/ui/icons/ingredients/flour.svg"),
+	Item.EGG: preload("res://assets/ui/icons/ingredients/egg.svg"),
+	Item.HONEY: preload("res://assets/ui/icons/ingredients/honey.svg"),
+	Item.CARROT: preload("res://assets/ui/icons/ingredients/carrot.svg"),
+	Item.CHOCOLATE: preload("res://assets/ui/icons/ingredients/chocolate.svg"),
 	Item.BEEF: preload("res://assets/ui/icons/ingredients/beef.svg"),
 	Item.CHICKEN: preload("res://assets/ui/icons/ingredients/chicken.svg"),
 	Item.CUCUMBER: preload("res://assets/ui/icons/ingredients/cucumber.svg"),
@@ -20,10 +29,22 @@ const RAW := {
 	Item.WRAP: preload("res://assets/ui/icons/ingredients/wrap.svg"),
 }
 const PARTS := {
+	536870912: Item.BEEF,
+	1342177280: Item.CARROT,
+	8388608: Item.CHICKEN,
+	167772160: Item.CHOCOLATE,
+	14680064: Item.DOUGH,
+	520093696: Item.EGG,
+	2147483648: Item.FISH,
+	6425673728: Item.FLOUR,
+	469762048: Item.HONEY,
+	4194304: Item.SAUSAGE,
+	4294967296: Item.SHRIMP,
+	262144: Item.CHICKEN, 524288: Item.BUN, 1048576 | 14680064: Item.CHEESE,
 	Recipe.PEPPER: Item.PEPPER, Recipe.MUSHROOM | Recipe.SAUTEED_MUSHROOM: Item.MUSHROOM,
 	Recipe.FISH | Recipe.SEARED_FISH: Item.FISH, Recipe.SHRIMP | Recipe.SEARED_SHRIMP: Item.SHRIMP,
 	Recipe.CUCUMBER: Item.CUCUMBER, Recipe.RICE: Item.RICE, Recipe.NORI: Item.NORI,
-	Recipe.PASTA: Item.PASTA, Recipe.SAUCE | Recipe.TOMATO: Item.TOMATO,
+	Recipe.PASTA: Item.PASTA, Recipe.SAUCE | Recipe.TOMATO | 14680064: Item.TOMATO,
 	Recipe.LETTUCE: Item.LETTUCE, Recipe.FRIES: Item.POTATO, Recipe.NUGGETS: Item.CHICKEN,
 	Recipe.BEEF: Item.BEEF, Recipe.WRAP: Item.WRAP,
 }

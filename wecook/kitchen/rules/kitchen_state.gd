@@ -4,7 +4,7 @@ const Rules := preload("res://kitchen/rules/kitchen_level.gd")
 const Recipe := preload("res://kitchen/rules/kitchen_recipe.gd")
 
 enum Phase { READY, RUNNING, FINISHED }
-enum Kind { CRATE, PREP, STOVE, HATCH, COUNTER, TRASH, PLATES, SINK, RANGE, PAN, FRYER, DRAIN, RETURNS }
+enum Kind { CRATE, PREP, STOVE, HATCH, COUNTER, TRASH, PLATES, SINK, RANGE, PAN, FRYER, DRAIN, RETURNS, MIXER, OVEN, GRIDDLE, STEAM }
 enum Item {
 	EMPTY, PEPPER, MUSHROOM, CUT_PEPPER, CUT_MUSHROOM,
 	ROAST_PEPPER, ROAST_MUSHROOM, BURNT, PLATE, PLATED_PEPPER, PLATED_MUSHROOM, PLATED_DUO,
@@ -15,18 +15,176 @@ enum Item {
 	TOMATO, LETTUCE, POTATO, CHICKEN, BEEF, PASTA, WRAP, CUT_TOMATO, CUT_LETTUCE, CUT_POTATO, CUT_CHICKEN, CUT_BEEF, PASTA_RAW, PASTA_READY, HOT_TOMATO, HOT_BEEF, HOT_FISH, HOT_SHRIMP, HOT_MUSHROOM, HOT_CHICKEN, HOT_POTATO, TOMATO_PASTA_DISH, SALAD_DISH, TOMATO_SALAD_DISH, GARDEN_SALAD_DISH, FRIES_DISH, NUGGETS_DISH, COMBO_DISH, BEEF_PASTA_DISH, SEAFOOD_PASTA_DISH, MUSHROOM_PASTA_DISH, BEEF_WRAP_DISH, MUSHROOM_WRAP_DISH, PASTA_DISH, SAUCE_DISH, TOMATO_DISH, LETTUCE_CUCUMBER_DISH, TOMATO_CUCUMBER_DISH, BEEF_DISH, SEARED_FISH_DISH, SEARED_SHRIMP_DISH, PASTA_SEARED_FISH_DISH, PASTA_SEARED_SHRIMP_DISH, SEARED_FISH_SEARED_SHRIMP_DISH, SAUTEED_MUSHROOM_DISH, WRAP_DISH, RICE_WRAP_DISH, RICE_BEEF_DISH, WRAP_BEEF_DISH, RICE_SAUTEED_MUSHROOM_DISH, WRAP_SAUTEED_MUSHROOM_DISH,
 	NORI_RICE, PASTA_BURNT, SKILLET,
 	PAN_TOMATO, PAN_BEEF, PAN_FISH, PAN_SHRIMP, PAN_MUSHROOM, PAN_BURNT, DIRTY_PLATES,
+	BUN,
+	CHEESE,
+	CUT_CHEESE,
+	DOUGH,
+	CUT_DOUGH,
+	SAUSAGE,
+	CUT_SAUSAGE,
+	FLOUR,
+	EGG,
+	HONEY,
+	CUT_HONEY,
+	CARROT,
+	CUT_CARROT,
+	CHOCOLATE,
+	CUT_CHOCOLATE,
+	PAN_CHICKEN,
+	SEARED_CHICKEN,
+	CHICKEN_WRAP_DISH,
+	BURGER_DISH,
+	CHEESEBURGER_DISH,
+	GREEN_BURGER_DISH,
+	GARDEN_BURGER_DISH,
+	DELUXE_ROLL_DISH,
+	PIZZA_DISH,
+	HOT_PIZZA,
+	RAW_PIZZA,
+	SALAMI_PIZZA_DISH,
+	HOT_SALAMI_PIZZA,
+	RAW_SALAMI_PIZZA,
+	CHICKEN_PIZZA_DISH,
+	HOT_CHICKEN_PIZZA,
+	RAW_CHICKEN_PIZZA,
+	PANCAKE_DISH,
+	HOT_PANCAKE,
+	RAW_PANCAKE,
+	COCOA_PANCAKE_DISH,
+	HOT_COCOA_PANCAKE,
+	RAW_COCOA_PANCAKE,
+	HONEY_CAKE_DISH,
+	HOT_HONEY_CAKE,
+	RAW_HONEY_CAKE,
+	COCOA_CAKE_DISH,
+	HOT_COCOA_CAKE,
+	RAW_COCOA_CAKE,
+	CARROT_CAKE_DISH,
+	HOT_CARROT_CAKE,
+	RAW_CARROT_CAKE,
+	BEEF_DUMPLINGS_DISH,
+	HOT_BEEF_DUMPLINGS,
+	RAW_BEEF_DUMPLINGS,
+	CARROT_DUMPLINGS_DISH,
+	HOT_CARROT_DUMPLINGS,
+	RAW_CARROT_DUMPLINGS,
+	STEAMED_FISH_DISH,
+	HOT_STEAMED_FISH,
+	RAW_STEAMED_FISH,
+	SHRIMP_DUMPLINGS_DISH,
+	HOT_SHRIMP_DUMPLINGS,
+	RAW_SHRIMP_DUMPLINGS,
+	PLATE_393216,
+	PLATE_262176,
+	PLATE_262144,
+	PLATE_524288,
+	PLATE_1572864,
+	PLATE_1056768,
+	PLATE_1048576,
+	PLATE_1573376,
+	PLATE_1057280,
+	PLATE_1049088,
+	PLATE_532992,
+	PLATE_524800,
+	PLATE_8704,
+	PLATE_533504,
+	PLATE_525824,
+	PLATE_525312,
+	PLATE_9728,
+	PLATE_9216,
+	PLATE_84,
+	PLATE_52,
+	PLATE_20,
+	BOWL,
+	BASE_7,
+	BASE_5,
+	BASE_3,
+	BASE_15,
+	BASE_13,
+	BASE_11,
+	BASE_9,
+	BASE_23,
+	BASE_21,
+	BASE_19,
+	BASE_17,
+	BASE_96,
+	BASE_64,
+	BASE_32,
+	BASE_352,
+	BASE_320,
+	BASE_288,
+	BASE_256,
+	BASE_224,
+	BASE_192,
+	BASE_160,
+	BASE_128,
+	BASE_480,
+	BASE_448,
+	BASE_416,
+	BASE_384,
+	BASE_736,
+	BASE_704,
+	BASE_672,
+	BASE_640,
+	BASE_608,
+	BASE_576,
+	BASE_544,
+	BASE_512,
+	BASE_1056,
+	BASE_1024,
+	BASE_2080,
+	BASE_2048,
 }
 
-const RAW := [Item.PEPPER, Item.MUSHROOM, Item.FISH, Item.SHRIMP, Item.CUCUMBER, Item.RICE, Item.NORI, Item.TOMATO, Item.LETTUCE, Item.POTATO, Item.CHICKEN, Item.BEEF, Item.PASTA, Item.WRAP]
-const CHOPPED := [Item.CUT_PEPPER, Item.CUT_MUSHROOM, Item.CUT_FISH, Item.CUT_SHRIMP, Item.CUT_CUCUMBER, Item.CUT_TOMATO, Item.CUT_LETTUCE, Item.CUT_POTATO, Item.CUT_CHICKEN, Item.CUT_BEEF]
+const RAW := [Item.BUN, Item.CHEESE, Item.DOUGH, Item.SAUSAGE, Item.FLOUR, Item.EGG, Item.HONEY, Item.CARROT, Item.CHOCOLATE, Item.PEPPER, Item.MUSHROOM, Item.FISH, Item.SHRIMP, Item.CUCUMBER, Item.RICE, Item.NORI, Item.TOMATO, Item.LETTUCE, Item.POTATO, Item.CHICKEN, Item.BEEF, Item.PASTA, Item.WRAP]
+const CHOPPED := [Item.CUT_CHEESE, Item.CUT_DOUGH, Item.CUT_SAUSAGE, Item.CUT_HONEY, Item.CUT_CARROT, Item.CUT_CHOCOLATE, Item.CUT_PEPPER, Item.CUT_MUSHROOM, Item.CUT_FISH, Item.CUT_SHRIMP, Item.CUT_CUCUMBER, Item.CUT_TOMATO, Item.CUT_LETTUCE, Item.CUT_POTATO, Item.CUT_CHICKEN, Item.CUT_BEEF]
 const POTS := [Item.POT, Item.POT_RAW, Item.POT_READY, Item.POT_BURNT, Item.PASTA_RAW, Item.PASTA_READY, Item.PASTA_BURNT]
 const BURNT := [Item.BURNT, Item.PAN_BURNT, Item.POT_BURNT, Item.PASTA_BURNT]
-const CHOPPABLE := [Item.PEPPER, Item.MUSHROOM, Item.FISH, Item.SHRIMP, Item.CUCUMBER, Item.TOMATO, Item.LETTUCE, Item.POTATO, Item.CHICKEN, Item.BEEF]
+const CHOPPABLE := [Item.CHEESE, Item.DOUGH, Item.SAUSAGE, Item.HONEY, Item.CARROT, Item.CHOCOLATE, Item.PEPPER, Item.MUSHROOM, Item.FISH, Item.SHRIMP, Item.CUCUMBER, Item.TOMATO, Item.LETTUCE, Item.POTATO, Item.CHICKEN, Item.BEEF]
 const ROASTABLE := [Item.CUT_PEPPER, Item.CUT_MUSHROOM]
 const DISHES := [Item.ROAST_PEPPER, Item.ROAST_MUSHROOM]
 # Plate masks are recipe IDs, never enum offsets. A partial roll can be
 # set down, exchanged between cooks, and completed in any order.
 const PLATE_MASK := {
+	Item.CHICKEN_WRAP_DISH: 393248,
+	Item.BURGER_DISH: 532480,
+	Item.CHEESEBURGER_DISH: 1581056,
+	Item.GREEN_BURGER_DISH: 1581568,
+	Item.GARDEN_BURGER_DISH: 534016,
+	Item.DELUXE_ROLL_DISH: 116,
+	Item.PIZZA_DISH: 2097152,
+	Item.SALAMI_PIZZA_DISH: 4194304,
+	Item.CHICKEN_PIZZA_DISH: 8388608,
+	Item.PANCAKE_DISH: 16777216,
+	Item.COCOA_PANCAKE_DISH: 33554432,
+	Item.HONEY_CAKE_DISH: 67108864,
+	Item.COCOA_CAKE_DISH: 134217728,
+	Item.CARROT_CAKE_DISH: 268435456,
+	Item.BEEF_DUMPLINGS_DISH: 536870912,
+	Item.CARROT_DUMPLINGS_DISH: 1073741824,
+	Item.STEAMED_FISH_DISH: 2147483648,
+	Item.SHRIMP_DUMPLINGS_DISH: 4294967296,
+	Item.PLATE_393216: 393216,
+	Item.PLATE_262176: 262176,
+	Item.PLATE_262144: 262144,
+	Item.PLATE_524288: 524288,
+	Item.PLATE_1572864: 1572864,
+	Item.PLATE_1056768: 1056768,
+	Item.PLATE_1048576: 1048576,
+	Item.PLATE_1573376: 1573376,
+	Item.PLATE_1057280: 1057280,
+	Item.PLATE_1049088: 1049088,
+	Item.PLATE_532992: 532992,
+	Item.PLATE_524800: 524800,
+	Item.PLATE_8704: 8704,
+	Item.PLATE_533504: 533504,
+	Item.PLATE_525824: 525824,
+	Item.PLATE_525312: 525312,
+	Item.PLATE_9728: 9728,
+	Item.PLATE_9216: 9216,
+	Item.PLATE_84: 84,
+	Item.PLATE_52: 52,
+	Item.PLATE_20: 20,
 	Item.PLATE:0, Item.PLATED_PEPPER:1, Item.PLATED_MUSHROOM:2, Item.PLATED_DUO:3,
 	Item.FISH_PLATE:Recipe.FISH, Item.SHRIMP_PLATE:Recipe.SHRIMP, Item.CUCUMBER_PLATE:Recipe.CUCUMBER,
 	Item.RICE_PLATE:Recipe.RICE, Item.NORI_PLATE:Recipe.NORI,
@@ -65,14 +223,29 @@ const PLATE_MASK := {
 	Item.WRAP_SAUTEED_MUSHROOM_DISH: Recipe.WRAP | Recipe.SAUTEED_MUSHROOM,
 }
 const PLATE_ITEMS := PLATE_MASK
-const PLATE_PARTS := {Item.NORI_RICE: Recipe.RICE | Recipe.NORI, Item.CUT_FISH:Recipe.FISH, Item.CUT_SHRIMP:Recipe.SHRIMP, Item.CUT_CUCUMBER:Recipe.CUCUMBER, Item.NORI:Recipe.NORI, Item.POT_READY:Recipe.RICE, Item.CUT_LETTUCE: Recipe.LETTUCE, Item.CUT_TOMATO: Recipe.TOMATO, Item.PASTA_READY: Recipe.PASTA, Item.WRAP: Recipe.WRAP, Item.HOT_TOMATO: Recipe.SAUCE, Item.HOT_BEEF: Recipe.BEEF, Item.HOT_FISH: Recipe.SEARED_FISH, Item.HOT_SHRIMP: Recipe.SEARED_SHRIMP, Item.HOT_MUSHROOM: Recipe.SAUTEED_MUSHROOM, Item.HOT_CHICKEN: Recipe.NUGGETS, Item.HOT_POTATO: Recipe.FRIES}
+const PLATE_PARTS := {
+	Item.SEARED_CHICKEN: 262144,
+	Item.BUN: 524288,
+	Item.CUT_CHEESE: 1048576,
+	Item.HOT_PIZZA: 2097152,
+	Item.HOT_SALAMI_PIZZA: 4194304,
+	Item.HOT_CHICKEN_PIZZA: 8388608,
+	Item.HOT_PANCAKE: 16777216,
+	Item.HOT_COCOA_PANCAKE: 33554432,
+	Item.HOT_HONEY_CAKE: 67108864,
+	Item.HOT_COCOA_CAKE: 134217728,
+	Item.HOT_CARROT_CAKE: 268435456,
+	Item.HOT_BEEF_DUMPLINGS: 536870912,
+	Item.HOT_CARROT_DUMPLINGS: 1073741824,
+	Item.HOT_STEAMED_FISH: 2147483648,
+	Item.HOT_SHRIMP_DUMPLINGS: 4294967296,Item.NORI_RICE: Recipe.RICE | Recipe.NORI, Item.CUT_FISH:Recipe.FISH, Item.CUT_SHRIMP:Recipe.SHRIMP, Item.CUT_CUCUMBER:Recipe.CUCUMBER, Item.NORI:Recipe.NORI, Item.POT_READY:Recipe.RICE, Item.CUT_LETTUCE: Recipe.LETTUCE, Item.CUT_TOMATO: Recipe.TOMATO, Item.PASTA_READY: Recipe.PASTA, Item.WRAP: Recipe.WRAP, Item.HOT_TOMATO: Recipe.SAUCE, Item.HOT_BEEF: Recipe.BEEF, Item.HOT_FISH: Recipe.SEARED_FISH, Item.HOT_SHRIMP: Recipe.SEARED_SHRIMP, Item.HOT_MUSHROOM: Recipe.SAUTEED_MUSHROOM, Item.HOT_CHICKEN: Recipe.NUGGETS, Item.HOT_POTATO: Recipe.FRIES}
 const FULL_POTS := [Item.POT_READY, Item.PASTA_READY]
 const BOILING := {Item.POT_RAW: Item.POT_READY, Item.PASTA_RAW: Item.PASTA_READY}
-const PAN_FOOD := {Item.CUT_TOMATO: Item.PAN_TOMATO, Item.CUT_BEEF: Item.PAN_BEEF, Item.CUT_FISH: Item.PAN_FISH, Item.CUT_SHRIMP: Item.PAN_SHRIMP, Item.CUT_MUSHROOM: Item.PAN_MUSHROOM}
-const FRYING := {Item.PAN_TOMATO: Item.HOT_TOMATO, Item.PAN_BEEF: Item.HOT_BEEF, Item.PAN_FISH: Item.HOT_FISH, Item.PAN_SHRIMP: Item.HOT_SHRIMP, Item.PAN_MUSHROOM: Item.HOT_MUSHROOM}
-const SKILLETS := [Item.SKILLET, Item.PAN_BURNT, Item.PAN_TOMATO, Item.PAN_BEEF, Item.PAN_FISH, Item.PAN_SHRIMP, Item.PAN_MUSHROOM, Item.HOT_TOMATO, Item.HOT_BEEF, Item.HOT_FISH, Item.HOT_SHRIMP, Item.HOT_MUSHROOM]
+const PAN_FOOD := {Item.CUT_CHICKEN: Item.PAN_CHICKEN, Item.CUT_TOMATO: Item.PAN_TOMATO, Item.CUT_BEEF: Item.PAN_BEEF, Item.CUT_FISH: Item.PAN_FISH, Item.CUT_SHRIMP: Item.PAN_SHRIMP, Item.CUT_MUSHROOM: Item.PAN_MUSHROOM}
+const FRYING := {Item.PAN_CHICKEN: Item.SEARED_CHICKEN, Item.PAN_TOMATO: Item.HOT_TOMATO, Item.PAN_BEEF: Item.HOT_BEEF, Item.PAN_FISH: Item.HOT_FISH, Item.PAN_SHRIMP: Item.HOT_SHRIMP, Item.PAN_MUSHROOM: Item.HOT_MUSHROOM}
+const SKILLETS := [Item.PAN_CHICKEN, Item.SEARED_CHICKEN, Item.SKILLET, Item.PAN_BURNT, Item.PAN_TOMATO, Item.PAN_BEEF, Item.PAN_FISH, Item.PAN_SHRIMP, Item.PAN_MUSHROOM, Item.HOT_TOMATO, Item.HOT_BEEF, Item.HOT_FISH, Item.HOT_SHRIMP, Item.HOT_MUSHROOM]
 const FRY_FOOD := {Item.CUT_CHICKEN: Item.HOT_CHICKEN, Item.CUT_POTATO: Item.HOT_POTATO}
-const HOT := [Item.HOT_TOMATO, Item.HOT_BEEF, Item.HOT_FISH, Item.HOT_SHRIMP, Item.HOT_MUSHROOM, Item.HOT_CHICKEN, Item.HOT_POTATO]
+const HOT := [Item.SEARED_CHICKEN, Item.HOT_TOMATO, Item.HOT_BEEF, Item.HOT_FISH, Item.HOT_SHRIMP, Item.HOT_MUSHROOM, Item.HOT_CHICKEN, Item.HOT_POTATO]
 const ROAST_COMPONENTS := {Item.ROAST_PEPPER: Recipe.PEPPER, Item.ROAST_MUSHROOM: Recipe.MUSHROOM}
 const ITEM_NAMES := [
 	"Empty hands", "Red pepper", "Moon mushroom", "Chopped pepper",
@@ -85,8 +258,223 @@ const ITEM_NAMES := [
 	"Tomato", "Lettuce", "Potato", "Chicken", "Beef", "Pasta", "Tortilla", "Chopped tomato", "Chopped lettuce", "Chopped potato", "Chopped chicken", "Chopped beef", "Pot of pasta", "Boiled pasta", "Tomato sauce", "Fried beef", "Seared fish", "Seared shrimp", "Fried mushroom", "Fried chicken", "Fried potato", "Tomato pasta", "Green salad", "Tomato salad", "Garden salad", "Fries", "Nuggets", "Chicken & fries", "Beef pasta", "Seafood pasta", "Mushroom pasta", "Beef burrito", "Mushroom burrito", "Partial plate", "Partial plate", "Partial plate", "Partial plate", "Partial plate", "Partial plate", "Partial plate", "Partial plate", "Partial plate", "Partial plate", "Partial plate", "Partial plate", "Partial plate", "Partial plate", "Partial plate", "Partial plate", "Partial plate", "Partial plate",
 	"Rice and nori", "Burnt pasta", "Empty pan",
 	"Pan of tomato", "Pan of beef", "Pan of fish", "Pan of shrimp", "Pan of mushroom", "Burnt pan contents", "Dirty plates",
+	"Bun",
+	"Cheese",
+	"Cut cheese",
+	"Dough",
+	"Cut dough",
+	"Sausage",
+	"Cut sausage",
+	"Flour",
+	"Egg",
+	"Honey",
+	"Cut honey",
+	"Carrot",
+	"Cut carrot",
+	"Chocolate",
+	"Cut chocolate",
+	"Pan of chicken",
+	"Seared chicken",
+	"Chicken wrap",
+	"Burger",
+	"Cheeseburger",
+	"Green burger",
+	"Garden burger",
+	"Deluxe roll",
+	"Pizza",
+	"Pizza",
+	"Uncooked Pizza",
+	"Salami pizza",
+	"Salami pizza",
+	"Uncooked Salami pizza",
+	"Chicken pizza",
+	"Chicken pizza",
+	"Uncooked Chicken pizza",
+	"Pancake",
+	"Pancake",
+	"Uncooked Pancake",
+	"Cocoa pancake",
+	"Cocoa pancake",
+	"Uncooked Cocoa pancake",
+	"Honey cake",
+	"Honey cake",
+	"Uncooked Honey cake",
+	"Cocoa cake",
+	"Cocoa cake",
+	"Uncooked Cocoa cake",
+	"Carrot cake",
+	"Carrot cake",
+	"Uncooked Carrot cake",
+	"Beef dumplings",
+	"Beef dumplings",
+	"Uncooked Beef dumplings",
+	"Carrot dumplings",
+	"Carrot dumplings",
+	"Uncooked Carrot dumplings",
+	"Steamed fish",
+	"Steamed fish",
+	"Uncooked Steamed fish",
+	"Shrimp dumplings",
+	"Shrimp dumplings",
+	"Uncooked Shrimp dumplings",
+	"Partial plate",
+	"Partial plate",
+	"Partial plate",
+	"Partial plate",
+	"Partial plate",
+	"Partial plate",
+	"Partial plate",
+	"Partial plate",
+	"Partial plate",
+	"Partial plate",
+	"Partial plate",
+	"Partial plate",
+	"Partial plate",
+	"Partial plate",
+	"Partial plate",
+	"Partial plate",
+	"Partial plate",
+	"Partial plate",
+	"Partial plate",
+	"Partial plate",
+	"Partial plate",
+	"Mixing bowl",
+	"Pizza base",
+	"Pizza base",
+	"Pizza base",
+	"Pizza base",
+	"Pizza base",
+	"Pizza base",
+	"Pizza base",
+	"Pizza base",
+	"Pizza base",
+	"Pizza base",
+	"Pizza base",
+	"Mixing bowl",
+	"Mixing bowl",
+	"Mixing bowl",
+	"Mixing bowl",
+	"Mixing bowl",
+	"Mixing bowl",
+	"Mixing bowl",
+	"Mixing bowl",
+	"Mixing bowl",
+	"Mixing bowl",
+	"Mixing bowl",
+	"Mixing bowl",
+	"Mixing bowl",
+	"Mixing bowl",
+	"Mixing bowl",
+	"Mixing bowl",
+	"Mixing bowl",
+	"Mixing bowl",
+	"Mixing bowl",
+	"Mixing bowl",
+	"Mixing bowl",
+	"Mixing bowl",
+	"Mixing bowl",
+	"Mixing bowl",
+	"Mixing bowl",
+	"Mixing bowl",
+	"Mixing bowl",
 ]
 
+
+const CONTENTS := {
+	Item.BOWL: 0,
+	Item.CUT_DOUGH: 1,
+	Item.BASE_7: 7,
+	Item.BASE_5: 5,
+	Item.BASE_3: 3,
+	Item.BASE_15: 15,
+	Item.BASE_13: 13,
+	Item.BASE_11: 11,
+	Item.BASE_9: 9,
+	Item.BASE_23: 23,
+	Item.BASE_21: 21,
+	Item.BASE_19: 19,
+	Item.BASE_17: 17,
+	Item.BASE_96: 96,
+	Item.BASE_64: 64,
+	Item.BASE_32: 32,
+	Item.BASE_352: 352,
+	Item.BASE_320: 320,
+	Item.BASE_288: 288,
+	Item.BASE_256: 256,
+	Item.BASE_224: 224,
+	Item.BASE_192: 192,
+	Item.BASE_160: 160,
+	Item.BASE_128: 128,
+	Item.BASE_480: 480,
+	Item.BASE_448: 448,
+	Item.BASE_416: 416,
+	Item.BASE_384: 384,
+	Item.BASE_736: 736,
+	Item.BASE_704: 704,
+	Item.BASE_672: 672,
+	Item.BASE_640: 640,
+	Item.BASE_608: 608,
+	Item.BASE_576: 576,
+	Item.BASE_544: 544,
+	Item.BASE_512: 512,
+	Item.BASE_1056: 1056,
+	Item.BASE_1024: 1024,
+	Item.BASE_2080: 2080,
+	Item.BASE_2048: 2048,
+}
+const INPUTS := {
+	Item.CUT_DOUGH: 1,
+	Item.CUT_TOMATO: 2,
+	Item.CUT_CHEESE: 4,
+	Item.CUT_SAUSAGE: 8,
+	Item.CUT_CHICKEN: 16,
+	Item.FLOUR: 32,
+	Item.EGG: 64,
+	Item.CUT_HONEY: 128,
+	Item.CUT_CHOCOLATE: 256,
+	Item.CUT_CARROT: 512,
+	Item.CUT_BEEF: 1024,
+	Item.CUT_SHRIMP: 2048,
+}
+const MIX := {
+	Item.BASE_96: Item.RAW_PANCAKE,
+	Item.BASE_352: Item.RAW_COCOA_PANCAKE,
+	Item.BASE_224: Item.RAW_HONEY_CAKE,
+	Item.BASE_480: Item.RAW_COCOA_CAKE,
+	Item.BASE_736: Item.RAW_CARROT_CAKE,
+	Item.BASE_1056: Item.RAW_BEEF_DUMPLINGS,
+	Item.BASE_544: Item.RAW_CARROT_DUMPLINGS,
+	Item.BASE_2080: Item.RAW_SHRIMP_DUMPLINGS,
+}
+const COOKED := {
+	Item.BASE_7: Item.HOT_PIZZA,
+	Item.BASE_15: Item.HOT_SALAMI_PIZZA,
+	Item.BASE_23: Item.HOT_CHICKEN_PIZZA,
+	Item.RAW_PANCAKE: Item.HOT_PANCAKE,
+	Item.RAW_COCOA_PANCAKE: Item.HOT_COCOA_PANCAKE,
+	Item.RAW_HONEY_CAKE: Item.HOT_HONEY_CAKE,
+	Item.RAW_COCOA_CAKE: Item.HOT_COCOA_CAKE,
+	Item.RAW_CARROT_CAKE: Item.HOT_CARROT_CAKE,
+	Item.RAW_BEEF_DUMPLINGS: Item.HOT_BEEF_DUMPLINGS,
+	Item.RAW_CARROT_DUMPLINGS: Item.HOT_CARROT_DUMPLINGS,
+	Item.CUT_FISH: Item.HOT_STEAMED_FISH,
+	Item.RAW_SHRIMP_DUMPLINGS: Item.HOT_SHRIMP_DUMPLINGS,
+}
+const APPLIANCE := {
+	Item.BASE_7: Kind.OVEN,
+	Item.BASE_15: Kind.OVEN,
+	Item.BASE_23: Kind.OVEN,
+	Item.RAW_PANCAKE: Kind.GRIDDLE,
+	Item.RAW_COCOA_PANCAKE: Kind.GRIDDLE,
+	Item.RAW_HONEY_CAKE: Kind.OVEN,
+	Item.RAW_COCOA_CAKE: Kind.OVEN,
+	Item.RAW_CARROT_CAKE: Kind.OVEN,
+	Item.RAW_BEEF_DUMPLINGS: Kind.STEAM,
+	Item.RAW_CARROT_DUMPLINGS: Kind.STEAM,
+	Item.CUT_FISH: Kind.STEAM,
+	Item.RAW_SHRIMP_DUMPLINGS: Kind.STEAM,
+}
+const FORMULAS := {7: 2097152, 15: 4194304, 23: 8388608, 96: 16777216, 352: 33554432, 224: 67108864, 480: 134217728, 736: 268435456, 1056: 536870912, 544: 1073741824, 2080: 4294967296}
 
 class Slot:
 	var kind: Kind
@@ -104,7 +492,9 @@ class Slot:
 	func reset() -> void:
 		stack = 0
 		item = Item.EMPTY
-		if kind == Kind.RANGE:
+		if kind == Kind.MIXER:
+			item = Item.BOWL
+		elif kind == Kind.RANGE:
 			item = Item.POT
 		elif kind == Kind.PAN:
 			item = Item.SKILLET
@@ -165,7 +555,7 @@ var pot_times: Dictionary[int,float] = {}
 var hands: Dictionary[int, Item] = {}
 var notices: Dictionary[int, String] = {}
 var _notice_deadlines: Dictionary[int, float] = {}
-var grain := Item.RICE
+var grains: Array[int] = []
 var _next_order := 0
 var _practice_wash_target := 0
 
@@ -174,7 +564,9 @@ func _init(level_rules: Rules) -> void:
 	rules = level_rules
 	for recipe in rules.recipes:
 		if recipe and recipe.components & Recipe.PASTA:
-			grain = Item.PASTA
+			grains.append(Item.PASTA)
+		if recipe and recipe.components & Recipe.RICE:
+			grains.append(Item.RICE)
 
 
 func register_station(id: StringName, kind: Kind, stock: Item) -> bool:
@@ -294,6 +686,8 @@ func interact(actor_id: int, station_id: StringName) -> void:
 		if can_use(actor_id, station_id):
 			_move_dirty_stack(actor_id, slot, held)
 		return
+	if _process_food(actor_id, slot, held):
+		return
 	if _combine(actor_id,slot,held):
 		return
 	match slot.kind:
@@ -385,6 +779,10 @@ func _change_rack(slot: Slot, delta: int) -> void:
 
 
 func heat_time(slot: Slot) -> float:
+	if slot.kind == Kind.OVEN:
+		return rules.bake_time
+	if slot.kind == Kind.STEAM:
+		return rules.steam_time
 	return rules.boil_time if slot.kind == Kind.RANGE else rules.cook_time
 
 
@@ -413,10 +811,71 @@ func lose_food(actor: int) -> void:
 	var item := held_item(actor)
 	if item in [Item.EMPTY, Item.DIRTY_PLATES]:
 		return
-	hands[actor] = Item.PLATE if item in PLATE_MASK else (Item.POT if item in POTS else _empty_vessel(item))
+	hands[actor] = Item.BOWL if bowl(item) else Item.PLATE if item in PLATE_MASK else (Item.POT if item in POTS else _empty_vessel(item))
 	pot_times[actor] = 0
 	if hands[actor] != item:
 		food_discarded += 1
+
+
+func assemble(base: Item, extra: Item) -> Item:
+	if base in MIX.values():
+		base = MIX.find_key(base)
+	if base not in CONTENTS or extra not in INPUTS or extra == Item.CUT_DOUGH:
+		return Item.EMPTY
+	var mask: int = CONTENTS[base]
+	var bit: int = INPUTS[extra]
+	if mask & bit or bool(mask & 1) != (bit < 32):
+		return Item.EMPTY
+	mask |= bit
+	for formula in FORMULAS:
+		if formula & mask != mask:
+			continue
+		for recipe in rules.recipes:
+			if recipe.components == FORMULAS[formula]:
+				return CONTENTS.find_key(mask)
+	return Item.EMPTY
+
+
+func bowl(item: Item) -> bool:
+	return item in MIX.values() or (item in CONTENTS and not (CONTENTS[item] & 1))
+
+
+func special_use(slot: Slot, held: Item) -> bool:
+	if slot.kind in [Kind.COUNTER, Kind.MIXER, Kind.PREP]:
+		if assemble(slot.item, held) or (slot.kind == Kind.COUNTER and assemble(held, slot.item)):
+			return true
+	if slot.kind == Kind.MIXER:
+		return (not held and slot.item != Item.EMPTY) or (not slot.item and bowl(held))
+	if slot.kind in [Kind.OVEN, Kind.STEAM, Kind.GRIDDLE]:
+		return (not slot.item and APPLIANCE.get(held) == slot.kind) or (held == Item.PLATE and slot.item in COOKED.values()) or (not held and slot.item == Item.BURNT)
+	return slot.kind == Kind.TRASH and (held in CONTENTS or held in MIX.values()) and held != Item.BOWL
+
+
+func _process_food(actor: int, slot: Slot, held: Item) -> bool:
+	if not special_use(slot, held):
+		return false
+	var joined := assemble(slot.item, held)
+	if joined:
+		slot.item = joined
+		hands[actor] = Item.EMPTY
+	elif slot.kind == Kind.COUNTER:
+		hands[actor] = assemble(held, slot.item)
+		slot.item = Item.EMPTY
+	elif slot.kind == Kind.TRASH:
+		hands[actor] = Item.BOWL if bowl(held) else Item.EMPTY
+		food_discarded += 1
+	elif slot.kind == Kind.MIXER or held == Item.EMPTY:
+		hands[actor] = slot.item
+		slot.item = held
+	elif held == Item.PLATE:
+		hands[actor] = PLATE_MASK.find_key(PLATE_PARTS[slot.item])
+		slot.item = Item.EMPTY
+	else:
+		slot.item = held
+		hands[actor] = Item.BOWL if bowl(held) else Item.EMPTY
+	if slot.kind != Kind.TRASH:
+		slot.timer = 0
+	return true
 
 
 func _can_combine(slot: Slot, held: Item) -> bool:
@@ -425,7 +884,7 @@ func _can_combine(slot: Slot, held: Item) -> bool:
 
 
 func _can_fill(slot: Slot, held: Item) -> bool:
-	return (held == grain and slot.item == Item.POT) or (held == Item.POT and _surface_item(slot) == grain)
+	return (held in grains and slot.item == Item.POT) or (held == Item.POT and _surface_item(slot) in grains)
 
 
 func _empty_vessel(item: Item) -> Item:
@@ -439,9 +898,9 @@ func _empty_vessel(item: Item) -> Item:
 func _combine(actor:int,slot:Slot,held:Item) -> bool:
 	if slot.kind not in [Kind.RANGE,Kind.COUNTER,Kind.PREP,Kind.PLATES,Kind.DRAIN,Kind.CRATE,Kind.PAN,Kind.FRYER]:
 		return false
-	if held == Item.POT and _surface_item(slot) == grain:
+	if held == Item.POT and _surface_item(slot) in grains:
+		hands[actor] = loaded_pot(_surface_item(slot))
 		slot.item = Item.EMPTY
-		hands[actor] = loaded_pot()
 		pot_times[actor] = 0
 		return true
 	var stack := slot.kind in [Kind.PLATES, Kind.DRAIN] and slot.item == Item.EMPTY and rack_count(slot) > 0
@@ -472,14 +931,14 @@ func _combine(actor:int,slot:Slot,held:Item) -> bool:
 	return true
 
 
-func loaded_pot() -> Item:
+func loaded_pot(grain: Item) -> Item:
 	return Item.PASTA_RAW if grain == Item.PASTA else Item.POT_RAW
 
 
 # Hand placement and thrown food must create the same loaded vessel.
 func place_item(slot: Slot, item: Item, elapsed_heat := 0.0) -> void:
 	if slot.item == Item.POT:
-		slot.item = loaded_pot()
+		slot.item = loaded_pot(item)
 	elif slot.item == Item.SKILLET:
 		slot.item = PAN_FOOD[item]
 	else:
@@ -495,7 +954,7 @@ func accepts(id: StringName, item: Item) -> bool:
 		return item in PAN_FOOD
 	if slot.kind == Kind.PAN:
 		return slot.item == Item.EMPTY and item in SKILLETS
-	if slot.item == Item.POT and item == grain:
+	if slot.item == Item.POT and item in grains:
 		return true
 	return slot.item == Item.EMPTY and (slot.kind == Kind.COUNTER or
 			(slot.kind == Kind.PREP and _board_item(item)) or (slot.kind == Kind.STOVE and item in ROASTABLE) or (slot.kind == Kind.RANGE and item in POTS))
@@ -509,7 +968,7 @@ func can_use(actor: int, id: StringName) -> bool:
 				slot.kind == Kind.COUNTER and slot.item in [Item.EMPTY, Item.DIRTY_PLATES])
 	if slot.kind == Kind.RETURNS or slot.item == Item.DIRTY_PLATES:
 		return held == Item.EMPTY and slot.stack > 0
-	if _can_combine(slot,held) or _can_fill(slot,held):
+	if special_use(slot, held) or _can_combine(slot,held) or _can_fill(slot,held):
 		return true
 	if held != Item.EMPTY and accepts(id, held):
 		return true
@@ -534,7 +993,7 @@ func can_use(actor: int, id: StringName) -> bool:
 		Kind.SINK:
 			return held == Item.EMPTY and slot.stack > 0
 		Kind.TRASH:
-			return held not in [Item.EMPTY,Item.PLATE,Item.POT,Item.SKILLET]
+			return held not in [Item.EMPTY,Item.PLATE,Item.POT,Item.SKILLET,Item.BOWL]
 	return false
 
 
@@ -549,10 +1008,12 @@ func action_hint(actor_id: int, station_id: StringName) -> String:
 		if held != Item.EMPTY:
 			return "Set down your held item first"
 		return "Take dirty plates" if slot.stack else "Dirty plate return"
+	if special_use(slot, held):
+		return "Add to plate" if held == Item.PLATE else ("Pick up" if not held else "Prepare")
 	if _can_combine(slot,held):
 		return "Add to plate"
 	if _can_fill(slot,held):
-		return "Boil pasta" if grain == Item.PASTA else "Cook rice"
+		return "Boil pasta" if Item.PASTA in [held, _surface_item(slot)] else "Cook rice"
 	match slot.kind:
 		Kind.PAN, Kind.FRYER:
 			if slot.item in CHOPPED:
@@ -684,6 +1145,20 @@ func _use_plate_rack(actor_id: int, slot: Slot, held: Item) -> void:
 
 func _advance_station(slot: Slot, step: float) -> void:
 	match slot.kind:
+		Kind.MIXER:
+			if slot.item in MIX:
+				slot.timer += step
+				if slot.timer >= rules.mix_time:
+					slot.item = MIX[slot.item]
+					slot.timer = 0
+		Kind.OVEN, Kind.STEAM, Kind.GRIDDLE:
+			if slot.item in COOKED or slot.item in COOKED.values():
+				slot.timer += step
+				if slot.timer >= heat_time(slot) + rules.burn_grace:
+					slot.item = Item.BURNT
+					food_burned += 1
+				elif slot.timer >= heat_time(slot) and slot.item in COOKED:
+					slot.item = COOKED[slot.item]
 		Kind.PREP:
 			if slot.working and slot.item in CHOPPABLE:
 				slot.timer += step
@@ -736,7 +1211,28 @@ func _transfer_hint(held: Item, surface: Item, inputs: Array, verb: String) -> S
 
 # Only visible orders lose patience. Process events in time order even when
 # a long frame spans several expirations and releases.
+func round_index() -> int:
+	var index := 0
+	for boundary in rules.round_ends:
+		if served >= boundary:
+			index += 1
+	return mini(index, rules.round_ends.size() - 1)
+
+
 func _update_orders(previous := 0.0) -> void:
+	if not rules.round_ends.is_empty():
+		for ticket in orders.duplicate():
+			if ticket.expires_at <= elapsed:
+				missed += 1
+				streak = 0
+				var penalty := mini(score, rules.expiry_penalty)
+				score -= penalty
+				late_deductions += penalty
+				ticket.expires_at = elapsed + rules.ticket_lifetime
+		while _next_order < rules.round_ends[round_index()] and orders.size() < Rules.DISPLAY_ORDER_LIMIT:
+			orders.append(Ticket.new(rules.recipes[rules.order_schedule[_next_order].y], elapsed + rules.ticket_lifetime))
+			_next_order += 1
+		return
 	while true:
 		var deadline := orders[0].expires_at if not orders.is_empty() else INF
 		var issue := INF

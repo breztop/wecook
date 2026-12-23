@@ -1,0 +1,64 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://kitchen/rules/kitchen_level.gd" id="rules"]
+[ext_resource type="Script" path="res://kitchen/rules/kitchen_recipe.gd" id="recipe"]
+
+[sub_resource type="Resource" id="dish0"]
+script = ExtResource("recipe")
+title = "Burger"
+ingredients = "Bun + beef"
+components = 532480
+points = 170
+
+[sub_resource type="Resource" id="dish1"]
+script = ExtResource("recipe")
+title = "Cheeseburger"
+ingredients = "Bun + beef + cheese"
+components = 1581056
+points = 185
+
+[sub_resource type="Resource" id="dish2"]
+script = ExtResource("recipe")
+title = "Green burger"
+ingredients = "Bun + beef + cheese + lettuce"
+components = 1581568
+points = 200
+
+[sub_resource type="Resource" id="dish3"]
+script = ExtResource("recipe")
+title = "Garden burger"
+ingredients = "Bun + beef + tomato + lettuce"
+components = 534016
+points = 200
+
+[sub_resource type="Resource" id="dish4"]
+script = ExtResource("recipe")
+title = "Pizza"
+ingredients = "Dough + tomato + cheese"
+components = 2097152
+points = 185
+
+[sub_resource type="Resource" id="dish5"]
+script = ExtResource("recipe")
+title = "Salami pizza"
+ingredients = "Dough + tomato + cheese + sausage"
+components = 4194304
+points = 200
+
+[sub_resource type="Resource" id="dish6"]
+script = ExtResource("recipe")
+title = "Chicken pizza"
+ingredients = "Dough + tomato + cheese + chicken"
+components = 8388608
+points = 230
+
+[resource]
+script = ExtResource("rules")
+plate_stock = 4
+duration = 434.0
+ticket_lifetime = 160.0
+burn_grace = 32.0
+minimum_deliveries = 4
+star_scores = Vector3i(550, 805, 1100)
+recipes = Array[ExtResource("recipe")]([SubResource("dish0"), SubResource("dish1"), SubResource("dish2"), SubResource("dish3"), SubResource("dish4"), SubResource("dish5"), SubResource("dish6")])
+order_schedule = Array[Vector2i]([Vector2i(0, 0), Vector2i(28, 1), Vector2i(56, 2), Vector2i(84, 3), Vector2i(112, 4), Vector2i(140, 5), Vector2i(168, 6), Vector2i(196, 0), Vector2i(224, 1), Vector2i(252, 2), Vector2i(280, 3), Vector2i(308, 4), Vector2i(336, 5), Vector2i(364, 6)])

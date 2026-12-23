@@ -67,7 +67,7 @@ func _run() -> void:
 	_check(state.score == 100 and state.clean_plates == 1 and state.held_item(1) == State.Item.FISH_PLATE, "serve once")
 	kitchen.start_shift(true)
 	sync.reset()
-	kitchen.cooks[2].position = kitchen.stations[&"prep"].position+Vector3.BACK
+	kitchen.cooks[2].position = kitchen.stations[&"prep"].position+Vector3.FORWARD
 	state.hands[2] = State.Item.FISH
 	kitchen.flight.replica = true
 	kitchen.focused[2] = &""

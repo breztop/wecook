@@ -30,7 +30,24 @@ var trim := preload("res://kitchen/world/station_trim.gd").new()
 @onready var selection: MeshInstance3D = $Selection
 
 
+const APPLIANCES := {
+	State.Kind.MIXER: preload("res://assets/equipment/appliances/K_STAND_MIXER.glb"),
+	State.Kind.OVEN: preload("res://assets/equipment/appliances/K_OVEN.glb"),
+	State.Kind.GRIDDLE: preload("res://assets/equipment/utensils/K_MULTIPAN.glb"),
+	State.Kind.STEAM: preload("res://assets/equipment/containers/K_BAMBOO_BASKET.glb"),
+}
+
+
 func _ready() -> void:
+	if kind in APPLIANCES:
+		var machine: Node3D = APPLIANCES[kind].instantiate()
+		$Visual.add_child(machine)
+		var box := ItemView.model_bounds(machine)
+		var factor := 0.98 / box.size[box.size.max_axis_index()]
+		machine.scale *= factor
+		machine.position = Vector3.UP * 0.84 - Vector3(box.get_center().x, box.position.y, box.get_center().z) * factor
+		item_view.position.y = 0.86 + factor * box.size.y
+		status.position.y = item_view.position.y + 0.46
 	add_child(trim)
 	if kind == State.Kind.HATCH:
 		trim.service_counter(pass_style, pass_section)
@@ -160,6 +177,22 @@ func render_slot(state: State, focus_mask: int, smooth := false) -> void:
 				progress = slot.timer / state.rules.wash_time
 				text = tr("WASHING  %d%%") % floori(slot.timer / state.rules.wash_time * 100)
 			color = GOLD if slot.stack > 0 else BLUE
+		State.Kind.MIXER, State.Kind.OVEN, State.Kind.STEAM, State.Kind.GRIDDLE:
+			var mixing := kind == State.Kind.MIXER
+			if (mixing and slot.item in State.MIX) or slot.item in State.COOKED:
+				progress = slot.timer / (state.rules.mix_time if mixing else state.heat_time(slot))
+				text = "%d%%" % int(progress * 100)
+			elif slot.item in State.MIX.values() or slot.item in State.COOKED.values():
+				text = tr("READY FOR PLATE") if not mixing else tr("Mixed")
+				color = GOLD
+				if not mixing:
+					var left := state.heat_time(slot) + state.rules.burn_grace - slot.timer
+					if left <= 4:
+						text = tr("BURNS IN %ds") % ceili(left)
+						color = PINK
+			elif slot.item == State.Item.BURNT:
+				text = tr("BURNT")
+				color = PINK
 	var interpolate := smooth and meter.visible and progress > 0 and absf(progress - _progress) < 0.25
 	_progress = progress
 	set_process(interpolate)
@@ -169,7 +202,7 @@ func render_slot(state: State, focus_mask: int, smooth := false) -> void:
 			meter.scale.x = progress
 			meter.position.x = 0.54 * (progress - 1)
 		meter.material_override.albedo_color = color
-	status.visible = selection.visible or kind in [State.Kind.PREP, State.Kind.STOVE,State.Kind.RANGE, State.Kind.PAN, State.Kind.FRYER] or (
+	status.visible = kind >= State.Kind.MIXER or selection.visible or kind in [State.Kind.PREP, State.Kind.STOVE,State.Kind.RANGE, State.Kind.PAN, State.Kind.FRYER] or (
 			kind in [State.Kind.SINK, State.Kind.RETURNS] and slot.stack > 0)
 	if status.text != text:
 		status.text = text

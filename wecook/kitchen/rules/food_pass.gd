@@ -3,7 +3,7 @@ extends RefCounted
 const State := preload("res://kitchen/rules/kitchen_state.gd")
 const LIMIT := 16
 const RANGE := 4.5
-const RELEASE_HEIGHT := 0.90
+const RELEASE_HEIGHT := 0.99
 const TIME := 0.45
 
 

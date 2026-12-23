@@ -1,0 +1,44 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://kitchen/rules/kitchen_level.gd" id="rules"]
+[ext_resource type="Script" path="res://kitchen/rules/kitchen_recipe.gd" id="recipe"]
+
+[sub_resource type="Resource" id="dish0"]
+script = ExtResource("recipe")
+title = "Pancake"
+ingredients = "Flour + egg"
+components = 16777216
+points = 130
+
+[sub_resource type="Resource" id="dish1"]
+script = ExtResource("recipe")
+title = "Cocoa pancake"
+ingredients = "Flour + egg + chocolate"
+components = 33554432
+points = 170
+
+[sub_resource type="Resource" id="dish2"]
+script = ExtResource("recipe")
+title = "Honey cake"
+ingredients = "Flour + egg + honey"
+components = 67108864
+points = 175
+
+[sub_resource type="Resource" id="dish3"]
+script = ExtResource("recipe")
+title = "Cocoa cake"
+ingredients = "Flour + egg + honey + chocolate"
+components = 134217728
+points = 210
+
+[resource]
+script = ExtResource("rules")
+swap_spawns = true
+plate_stock = 4
+duration = 378.0
+ticket_lifetime = 160.0
+burn_grace = 32.0
+minimum_deliveries = 4
+star_scores = Vector3i(420, 615, 840)
+recipes = Array[ExtResource("recipe")]([SubResource("dish0"), SubResource("dish1"), SubResource("dish2"), SubResource("dish3")])
+order_schedule = Array[Vector2i]([Vector2i(0, 0), Vector2i(28, 1), Vector2i(56, 2), Vector2i(84, 3), Vector2i(112, 0), Vector2i(140, 1), Vector2i(168, 2), Vector2i(196, 3), Vector2i(224, 0), Vector2i(252, 1), Vector2i(280, 2), Vector2i(308, 3)])

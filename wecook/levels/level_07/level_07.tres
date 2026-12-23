@@ -26,8 +26,10 @@ points = 165
 
 [resource]
 script = ExtResource("rules")
+swap_spawns = true
 allow_falls = true
-plate_stock = 3
+plate_stock = 0
+auto_plates = true
 duration = 227.0
 ticket_lifetime = 69.0
 burn_grace = 18.0

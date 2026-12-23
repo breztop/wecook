@@ -1,0 +1,206 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/map/LS_CS_SHOP_B.glb" id="LS_CS_SHOP_B"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_PROP_FLOWER.glb" id="LS_PROP_FLOWER"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_CS_SHOP_A.glb" id="LS_CS_SHOP_A"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_CS_LANTERN_STRING.glb" id="LS_CS_LANTERN_STRING"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_CS_BLOSSOM_TREE.glb" id="LS_CS_BLOSSOM_TREE"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_CS_RAMEN_STALL.glb" id="LS_CS_RAMEN_STALL"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_PROP_LAMP.glb" id="LS_PROP_LAMP"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_CS_SUSHI_CART.glb" id="LS_CS_SUSHI_CART"]
+[sub_resource type="BoxMesh" id="unit"]
+
+[sub_resource type="StandardMaterial3D" id="4d3554"]
+albedo_color = Color(0.071761, 0.031551, 0.086901, 1)
+roughness = 0.79
+
+[node name="District" type="Node3D"]
+
+[node name="Backdrop" type="Node3D" parent="."]
+
+
+[node name="Landscape" type="Node3D" parent="."]
+
+
+[node name="Props" type="Node3D" parent="."]
+
+
+[node name="Foreground" type="Node3D" parent="."]
+
+
+[node name="Silhouette" type="Node3D" parent="."]
+
+
+[node name="Horizon" type="MeshInstance3D" parent="Backdrop"]
+position = Vector3(0, -4.76, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(110, 0.32, 100)
+mesh = SubResource("unit")
+material_override = SubResource("4d3554")
+
+[node name="Street" type="MeshInstance3D" parent="Landscape"]
+position = Vector3(0, -0.94, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(64, 0.3, 32)
+mesh = SubResource("unit")
+material_override = SubResource("4d3554")
+
+[node name="Shop-4" parent="Silhouette" instance=ExtResource("LS_CS_SHOP_B")]
+position = Vector3(-15.6, -0.81, -7.45)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.18, 1.18, 1.18)
+
+[node name="Flower-4" parent="Foreground" instance=ExtResource("LS_PROP_FLOWER")]
+position = Vector3(-9.84, -0.77, 6.88)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.45, 1.45, 1.45)
+
+[node name="Shop-3" parent="Silhouette" instance=ExtResource("LS_CS_SHOP_A")]
+position = Vector3(-11.7, -0.81, -7.45)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.18, 1.18, 1.18)
+
+[node name="Flower-3" parent="Foreground" instance=ExtResource("LS_PROP_FLOWER")]
+position = Vector3(-7.38, -0.77, 6.88)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.45, 1.45, 1.45)
+
+[node name="Shop-2" parent="Silhouette" instance=ExtResource("LS_CS_SHOP_B")]
+position = Vector3(-7.8, -0.81, -7.45)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.18, 1.18, 1.18)
+
+[node name="Flower-2" parent="Foreground" instance=ExtResource("LS_PROP_FLOWER")]
+position = Vector3(-4.92, -0.77, 6.88)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.45, 1.45, 1.45)
+
+[node name="Shop-1" parent="Silhouette" instance=ExtResource("LS_CS_SHOP_A")]
+position = Vector3(-3.9, -0.81, -7.45)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.18, 1.18, 1.18)
+
+[node name="Flower-1" parent="Foreground" instance=ExtResource("LS_PROP_FLOWER")]
+position = Vector3(-2.46, -0.77, 6.88)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.45, 1.45, 1.45)
+
+[node name="Shop0" parent="Silhouette" instance=ExtResource("LS_CS_SHOP_B")]
+position = Vector3(0, -0.81, -7.45)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.18, 1.18, 1.18)
+
+[node name="Flower0" parent="Foreground" instance=ExtResource("LS_PROP_FLOWER")]
+position = Vector3(0, -0.77, 6.88)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.45, 1.45, 1.45)
+
+[node name="Shop1" parent="Silhouette" instance=ExtResource("LS_CS_SHOP_A")]
+position = Vector3(3.9, -0.81, -7.45)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.18, 1.18, 1.18)
+
+[node name="Flower1" parent="Foreground" instance=ExtResource("LS_PROP_FLOWER")]
+position = Vector3(2.46, -0.77, 6.88)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.45, 1.45, 1.45)
+
+[node name="Shop2" parent="Silhouette" instance=ExtResource("LS_CS_SHOP_B")]
+position = Vector3(7.8, -0.81, -7.45)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.18, 1.18, 1.18)
+
+[node name="Flower2" parent="Foreground" instance=ExtResource("LS_PROP_FLOWER")]
+position = Vector3(4.92, -0.77, 6.88)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.45, 1.45, 1.45)
+
+[node name="Shop3" parent="Silhouette" instance=ExtResource("LS_CS_SHOP_A")]
+position = Vector3(11.7, -0.81, -7.45)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.18, 1.18, 1.18)
+
+[node name="Flower3" parent="Foreground" instance=ExtResource("LS_PROP_FLOWER")]
+position = Vector3(7.38, -0.77, 6.88)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.45, 1.45, 1.45)
+
+[node name="Shop4" parent="Silhouette" instance=ExtResource("LS_CS_SHOP_B")]
+position = Vector3(15.6, -0.81, -7.45)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.18, 1.18, 1.18)
+
+[node name="Flower4" parent="Foreground" instance=ExtResource("LS_PROP_FLOWER")]
+position = Vector3(9.84, -0.77, 6.88)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.45, 1.45, 1.45)
+
+[node name="Garland-1" parent="Props" instance=ExtResource("LS_CS_LANTERN_STRING")]
+position = Vector3(-3.81, -0.81, -6.56)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.18, 1.18, 1.18)
+
+[node name="Cherry-1" parent="Props" instance=ExtResource("LS_CS_BLOSSOM_TREE")]
+position = Vector3(-10.58, -0.76, -4)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.8, 1.8, 1.8)
+
+[node name="Cart-1" parent="Props" instance=ExtResource("LS_CS_RAMEN_STALL")]
+position = Vector3(-10.18, -0.75, 1.48)
+rotation = Vector3(0, -1.57, 0)
+scale = Vector3(1.33, 1.33, 1.33)
+
+[node name="Lamp-1_0" parent="Props" instance=ExtResource("LS_PROP_LAMP")]
+position = Vector3(-9.13, -0.75, -4.77)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.08, 1.08, 1.08)
+
+[node name="Lamp-1_1" parent="Props" instance=ExtResource("LS_PROP_LAMP")]
+position = Vector3(-9.13, -0.75, -1.59)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.08, 1.08, 1.08)
+
+[node name="Lamp-1_2" parent="Props" instance=ExtResource("LS_PROP_LAMP")]
+position = Vector3(-9.13, -0.75, 1.59)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.08, 1.08, 1.08)
+
+[node name="Lamp-1_3" parent="Props" instance=ExtResource("LS_PROP_LAMP")]
+position = Vector3(-9.13, -0.75, 4.77)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.08, 1.08, 1.08)
+
+[node name="Garland1" parent="Props" instance=ExtResource("LS_CS_LANTERN_STRING")]
+position = Vector3(3.81, -0.81, -6.56)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.18, 1.18, 1.18)
+
+[node name="Cherry1" parent="Props" instance=ExtResource("LS_CS_BLOSSOM_TREE")]
+position = Vector3(10.58, -0.76, -4)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.8, 1.8, 1.8)
+
+[node name="Cart1" parent="Props" instance=ExtResource("LS_CS_SUSHI_CART")]
+position = Vector3(10.18, -0.75, 1.48)
+rotation = Vector3(0, 1.57, 0)
+scale = Vector3(1.33, 1.33, 1.33)
+
+[node name="Lamp1_0" parent="Props" instance=ExtResource("LS_PROP_LAMP")]
+position = Vector3(9.13, -0.75, -4.77)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.08, 1.08, 1.08)
+
+[node name="Lamp1_1" parent="Props" instance=ExtResource("LS_PROP_LAMP")]
+position = Vector3(9.13, -0.75, -1.59)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.08, 1.08, 1.08)
+
+[node name="Lamp1_2" parent="Props" instance=ExtResource("LS_PROP_LAMP")]
+position = Vector3(9.13, -0.75, 1.59)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.08, 1.08, 1.08)
+
+[node name="Lamp1_3" parent="Props" instance=ExtResource("LS_PROP_LAMP")]
+position = Vector3(9.13, -0.75, 4.77)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.08, 1.08, 1.08)

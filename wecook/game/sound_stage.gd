@@ -1,6 +1,23 @@
 extends Node
 
+const MUSIC := {
+	&"bistro": preload("res://assets/audio/bistro.ogg"),
+	&"sky": preload("res://assets/audio/sky.ogg"),
+	&"river": preload("res://assets/audio/river.ogg"),
+	&"mine": preload("res://assets/audio/mine.ogg"),
+	&"castle": preload("res://assets/audio/castle.ogg"),
+	&"city": preload("res://assets/audio/city.ogg"),
+}
 const CLIPS := {
+	&"mixer": preload("res://assets/audio/mixer.wav"),
+	&"steam": preload("res://assets/audio/steam.wav"),
+	&"ceramic": preload("res://assets/audio/ceramic.wav"),
+	&"portal": preload("res://assets/audio/portal.wav"),
+	&"splash": preload("res://assets/audio/splash.wav"),
+	&"conveyor": preload("res://assets/audio/conveyor.wav"),
+	&"knife": preload("res://assets/audio/knife.wav"),
+	&"oven": preload("res://assets/audio/oven.wav"),
+
 	&"wind": preload("res://assets/audio/wind.wav"),
 	&"boil": preload("res://assets/audio/boil.wav"),
 	&"merge": preload("res://assets/audio/merge.wav"),
@@ -39,9 +56,11 @@ const CLIPS := {
 const ACTION := &"Kitchen"
 const AMBIENT := &"Environment"
 const UI := &"Interface"
-const GAINS := {&"step": -18, &"boil": -16, &"sizzle": -18, &"wash": -15, &"chop": -10, &"tick": -11}
+const GAINS := {&"knife": -11, &"conveyor": -19, &"steam": -18, &"oven": -17, &"mixer": -17, &"ceramic": -12,
+	&"step": -18, &"boil": -16, &"sizzle": -18, &"wash": -15, &"chop": -10, &"tick": -11}
 
 var pool: Array[AudioStreamPlayer] = []
+var music := AudioStreamPlayer.new()
 var background := AudioStreamPlayer.new()
 var volume := 0.8
 var muted := false
@@ -59,9 +78,12 @@ func _ready() -> void:
 		var voice := AudioStreamPlayer.new()
 		add_child(voice)
 		pool.append(voice)
+	add_child(music)
+	music.bus = AMBIENT
+	music.volume_db = -6
 	add_child(background)
 	background.bus = AMBIENT
-	background.volume_db = -13
+	background.volume_db = -17
 	adjust(volume)
 
 
@@ -94,7 +116,23 @@ func begin(level: int) -> void:
 	active = true
 	if silent:
 		return
-	var zone := &"market" if level in [1, 2, 3, 9] else (&"wind" if level in [4, 5, 7, 8] else &"harbor")
+	var theme := &"bistro"
+	match level + 1:
+		5, 6, 8, 9, 26, 31, 34: theme = &"sky"
+		7, 17, 18, 20, 21, 22, 25, 32, 33, 35: theme = &"river"
+		10, 11, 24, 27: theme = &"mine"
+		13, 14, 15, 16, 28, 29, 30, 36: theme = &"castle"
+		19, 23, 38, 41: theme = &"city"
+	var song := MUSIC[theme] as AudioStreamOggVorbis
+	song.loop = true
+	music.stream = song
+	music.stream_paused = false
+	music.play()
+	var zone := &"market"
+	if theme in [&"sky", &"castle", &"mine"]:
+		zone = &"wind"
+	elif theme == &"river":
+		zone = &"harbor"
 	var clip := CLIPS[zone].duplicate() as AudioStreamWAV
 	clip.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	clip.loop_end = roundi(clip.get_length() * clip.mix_rate)
@@ -106,6 +144,7 @@ func begin(level: int) -> void:
 
 func end() -> void:
 	active = false
+	music.stop()
 	background.stop()
 	for voice in pool:
 		if voice.bus != UI:
@@ -113,6 +152,7 @@ func end() -> void:
 
 
 func pause(value: bool) -> void:
+	music.stream_paused = value
 	background.stream_paused = value
 	for voice in pool:
 		if voice.bus == ACTION:
@@ -133,7 +173,7 @@ func play(cue: StringName) -> void:
 			voice.stream_paused = false
 			voice.bus = UI if ui else ACTION
 			voice.volume_db = GAINS.get(cue, -7)
-			voice.pitch_scale = randf_range(0.92, 1.08) if cue in [&"step", &"chop", &"place"] else 1.0
+			voice.pitch_scale = randf_range(0.92, 1.08) if cue in [&"step", &"chop", &"place", &"knife", &"wash", &"ceramic", &"sizzle", &"mixer", &"steam"] else 1.0
 			voice.stream = CLIPS[cue]
 			voice.play()
 			return

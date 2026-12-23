@@ -25,6 +25,8 @@ var status := ""
 
 func _ready() -> void:
 	controls.install_actions()
+	$Briefing/Previous.pressed.connect(func(): select_level(selected-1))
+	$Briefing/Next.pressed.connect(func(): select_level(selected+1))
 	$Back.pressed.connect(cancelled.emit)
 	$Overview.pressed.connect(_toggle)
 	$Reset.visible = not guest
@@ -72,16 +74,21 @@ func _input(event: InputEvent) -> void:
 
 
 func park(i: int) -> void:
-	route.focus = i
-	route.park(i)
+	route.focus = mini(i, 9)
+	route.park(mini(i, 9))
 	select_level(i)
 
 
 func select_level(i: int) -> void:
 	selected = i
+	$Briefing/Previous.visible = i >= 9
+	$Briefing/Next.visible = i >= 9
+	$Briefing/Previous.disabled = guest or i <= 9
+	$Briefing/Next.disabled = guest or i >= Catalog.NAMES.size()-1
+	$Briefing.size.y = 564 if i >= 9 else 500
 	if i >= 0 and has_node("LevelPicker"):
 		$LevelPicker.select(i)
-	route.focus = i
+	route.focus = mini(i, 9)
 	_update_briefing()
 	if i < 0:
 		return
@@ -97,7 +104,7 @@ func select_level(i: int) -> void:
 	else:
 		details.text = "Level configuration error."
 	record.text = tr("Best   %d") % progress.scores[i] + "    " + "★".repeat(progress.stars[i])
-	if not progress.available(i) and valid and i % 2 == 0:
+	if not progress.available(i) and valid and i < 10 and i % 2 == 0:
 		var g := i / 2 - 1
 		record.text = (
 			tr("Drive onto the switch")
@@ -148,7 +155,7 @@ func open_gate(g: int) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	$Total.text = "%s   ★ %02d / 30" % [status, progress.total()]
+	$Total.text = "%s   ★ %02d / %d" % [status, progress.total(), Catalog.NAMES.size()*3]
 	if guest:
 		$Hint.text = "Waiting for host"
 	elif route.overview or selected >= 0:
@@ -172,12 +179,12 @@ func _physics_process(delta: float) -> void:
 				if not progress.stars[g * 2 + 1]
 				else tr("Need %d more stars") % (Progress.COST[g] - progress.total())
 			)
-	if selected >= 0 and p.distance_to(Layout.stop(selected)) > 2.5:
+	if selected >= 0 and p.distance_to(Layout.stop(mini(selected, 9))) > 2.5:
 		select_level(-1)
 	if selected < 0:
 		for i in 10:
 			if p.distance_to(Layout.stop(i)) < 2:
-				select_level(i)
+				select_level(maxi(i, progress.last) if i == 9 else i)
 				break
 	if Input.is_action_just_pressed("start_shift") or Input.is_action_just_pressed("use_station"):
 		_enter()
