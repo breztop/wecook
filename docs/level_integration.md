@@ -97,7 +97,7 @@
 
 目前存档处于测试模式，测试档不做兼容。每次重启从头开始，回到地图或主页仍可继续本次进度。启动时只清理 `user://` 根目录的 `campaign.cfg`、`level_01.cfg` 至 `level_10.cfg` 及其 .tmp 文件，保留设置和发布档。
 
-在 `project.godot` 的 [application] 段将 `config/save_mode` 从 `test` 改为 `release` 后，才在 `user://release/` 保存进度并开始维护发布档兼容性。此开关独立于调试或导出类型。联机以房主进度为准，客机只记录个人成绩。每关最多计三星，全图共 30 星。餐车靠旗 2 米内显示信息卡，离开 2.5 米后收起。
+在 `project.godot` 的 [application] 段将 `config/save_mode` 从 `test` 改为 `release` 后，才在 `user://release/` 保存进度并开始维护发布档兼容性。此开关独立于调试或导出类型。联机以房主进度为准，客机只记录个人成绩。每关最多计三星，全图共 132 星。01–44 关共用一张地图，每个区域两个停车点。前四座桥需开启机关。后续道路由陆路和跨区桥组成，通行不消耗星星。第 10 关取得至少一星后开放风车丘陵（11–14）。每组内所有关卡各得至少一星后，整组开放下一段，依次为赤岩峡谷（15–20）、湖心盆地（21–26）、椰林群岛（27–32）、雪松山脊（33–38）、火山环道（39–44）。餐车靠旗 2 米内显示信息卡，离开 2.5 米后收起。
 
 | 入口 | 前置关 | 累计星数 | 机关 |
 |---|---|---|---|
@@ -120,8 +120,12 @@ python3 scripts/render_levels.py
 python3 scripts/render_levels.py --overview
 python3 scripts/render_levels.py --level 3 --hud --resolution 1280x720
 python3 scripts/render_levels.py --map --overview
+python3 scripts/render_levels.py --world --resolution 3840x2160
+python3 scripts/render_levels.py --both -j 3
 ```
 
+- `--world` 只生成一张无界面的世界地图全景。`scripts/map_overview.png` 链接到 `build/levels/world/overview.png`。全景同时展示 44 个旗帜，追加 `--level 11` 可把餐车停到第 11 关。
+- `--both` 一次生成世界地图全景、厨房和选关两套截图及拼图。默认并发 4 个 Godot 进程，`-j 3` 改为 3 个，显存有限时用 `-j 1`。每次只导入一次素材，输出按关卡编号排序。
 - 默认输出到 `build/levels/level_01.png` 等文件。`--level` 从 1 开始，只更新指定关卡。
 - `--hud` 保留开局界面，写入 `build/levels/hud/`。`--map` 导出餐车停在各关旗帜旁的选关页，写入 `build/levels/map/`。两者互斥。地图使用内存中的全三星示例进度，不写入战役存档。
 - `--overview` 在对应目录生成 `overview.png`，仅包含本次渲染的关卡，会覆盖之前的总览。此选项需要 Pillow 9.1 或更新版本。
@@ -165,7 +169,7 @@ python3 scripts/render_levels.py --map --overview
 
 ## 验证
 
-在工作区根目录运行以下命令。测试模式的键盘流程使用内存进度。前两个流程分别覆盖第 1、2 关，campaign_flow 检查十关选关和练习入口，并从第 3 关连续完成至第 10 关。
+在工作区根目录运行以下命令。测试模式的键盘流程使用内存进度。前两个流程分别覆盖第 1、2 关，campaign_flow 检查全部 44 关选关和练习入口，并从第 3 关连续完成至第 44 关。
 
 ### 模型导入与启动
 

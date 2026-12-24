@@ -1,6 +1,6 @@
 # WeCook 文档入口
 
-Godot 4.8，五区十关。支持单人练习、同屏双人、公网和局域网联机。测试模式重启清进度、保留设置。新对话可直接给出「关卡或页面、期望行为、验收方式」，续接任务再补充上次结果和未解决项。
+Godot 4.8，一张世界地图，44 关。支持单人练习、同屏双人、公网和局域网联机。测试模式重启清进度、保留设置。新对话可直接给出「关卡或页面、期望行为、验收方式」，续接任务再补充上次结果和未解决项。
 
 ## 工作区目录
 
@@ -9,6 +9,7 @@ Godot 4.8，五区十关。支持单人练习、同屏双人、公网和局域�
 | 任务 | 阅读入口 |
 | --- | --- |
 | 安装、启动、安卓打包 | [启动](../README.md#启动) · [Android](../README.md#android) |
+| 减少更新下载量 | [Android 和 Windows 增量更新方案（待评估）](incremental_updates.md) |
 | 找代码、页面、状态流转 | [工程入口](level_integration.md#工程入口) · [UI](level_integration.md#独立-ui-场景) · [架构](architecture/README.md) |
 | 加关、菜谱、工位、难度 | [接入步骤](level_integration.md#新关卡接入步骤) · [十关参数](level_integration.md#现有关卡示例) · [工位与节奏](level_integration.md#工位与节奏) |
 | 选关、存档、地图美术 | [进度](level_integration.md#世界地图与进度) · [精修计划](map_art_plan.md#工程落点) |
@@ -17,6 +18,8 @@ Godot 4.8，五区十关。支持单人练习、同屏双人、公网和局域�
 | 找改进项 | [待办与已覆盖需求](TODO.md) |
 
 ## 素材资料
+
+[01–20 关原图位置](reference/level_positions_01_20.md) · [现版差异与重做验收](reference/level_differences_01_20.md) · [本地双图对照页](reference/level_review_01_20.html)（依赖本机的 `docs/level/2` 与 `build/levels`）
 
 [模型优化与成品接入清单](assets/model_updates.md)
 
