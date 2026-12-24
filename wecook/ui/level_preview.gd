@@ -3,7 +3,8 @@ extends TextureRect
 const Catalog := preload("res://levels/catalog.gd")
 const Kitchen := preload("res://kitchen/world/kitchen.gd")
 const FRAME_TIME := 1.0 / 12.0
-const SETTLE_TIME := 0.10
+const SETTLE_TIME := 0.30
+var driving := false
 
 @onready var viewport: SubViewport = $KitchenView
 var kitchen: Kitchen
@@ -42,6 +43,9 @@ func _process(delta: float) -> void:
 
 	# Let short drive-bys pass. Only one request can be outstanding, and
 	# switching flags while it loads never instantiates the obsolete scene.
+	if driving:
+		_delay = SETTLE_TIME
+		return
 	_delay -= delta
 	if not _loading.is_empty():
 		if ResourceLoader.load_threaded_get_status(_loading) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
@@ -53,13 +57,7 @@ func _process(delta: float) -> void:
 			if scene == null:
 				set_process(false)
 				return
-			kitchen = scene.instantiate() as Kitchen
-			kitchen.process_mode = Node.PROCESS_MODE_DISABLED
-			viewport.add_child(kitchen)
-			kitchen.prepare_preview()
-			_clock = 0.0
-			_draw_preview()
-			texture = viewport.get_texture()
+			_mount(scene)
 			return
 	if _wanted.is_empty():
 		set_process(false)
@@ -68,6 +66,22 @@ func _process(delta: float) -> void:
 			_loading = _wanted
 		else:
 			set_process(false)
+
+
+# Offline captures don't need the drive-by delay or intermediate redraws.
+func render_now() -> void:
+	if kitchen == null and not _wanted.is_empty() and _loading.is_empty():
+		_mount(load(_wanted) as PackedScene)
+
+
+func _mount(scene: PackedScene) -> void:
+	kitchen = scene.instantiate() as Kitchen
+	kitchen.process_mode = Node.PROCESS_MODE_DISABLED
+	viewport.add_child(kitchen)
+	kitchen.prepare_preview()
+	_clock = 0.0
+	_draw_preview()
+	texture = viewport.get_texture()
 
 
 func _draw_preview() -> void:

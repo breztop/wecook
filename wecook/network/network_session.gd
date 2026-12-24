@@ -8,6 +8,7 @@ signal gate_opened(index: int)
 var on_map := false
 var map_id := 0
 var map_tick := 0
+var map_start := 0
 var _round_live := false
 var campaign := preload("res://game/campaign_progress.gd").new()
 signal prepared(level: int)
@@ -20,7 +21,7 @@ signal disconnected(message: String)
 const Kitchen := preload("res://kitchen/world/kitchen.gd")
 const Player := preload("res://network/player_sync.gd")
 const Replica := preload("res://network/kitchen_sync.gd")
-const VERSION := 17
+const VERSION := 18
 enum Message { HELLO = 101, LOAD, READY, START, UPDATE, BARRIER, USE, REJECT, ACTION, MAP, DRIVE, GATE, SIDES }
 enum Action { DASH, THROW, PICK, LAUGH }
 
@@ -178,6 +179,7 @@ func _enter_map() -> void:
 	_round_live = false
 	on_map = true
 	map_tick = 0
+	map_start = Time.get_ticks_msec()
 	synced = false
 	world = null
 	replica = null
@@ -186,14 +188,14 @@ func _enter_map() -> void:
 	map_entered.emit(campaign.data())
 
 
-func drive(p: Vector3, yaw: float, selected: int, speed: Vector3) -> void:
+func drive(p: Vector3, yaw: float, selected: int, speed: Vector3, relocation: int) -> void:
 	map_tick += 1
-	var state := PackedFloat32Array([map_id,map_tick,p.x,p.z,yaw,selected,speed.x,speed.z])
+	var state := PackedFloat32Array([map_id,map_tick,p.x,p.z,yaw,selected,speed.x,speed.z,Time.get_ticks_msec() - map_start,relocation])
 	net.command().send(Message.DRIVE,state.to_byte_array(),guest)
 
 
 func _drive_peer(sender: int, bytes: PackedByteArray) -> void:
-	if not on_map or hosting or sender != 1 or bytes.size() != 32:
+	if not on_map or hosting or sender != 1 or bytes.size() != 40:
 		return
 	var d := bytes.to_float32_array()
 	if d[0] == map_id and d[1] > map_tick and int(d[5]) in range(-1, Catalog.NAMES.size()):

@@ -3,6 +3,7 @@ extends RefCounted
 const Layout := preload("res://ui/map_layout.gd")
 const EDGE := Color("424657")
 const ROAD := Color("626779")
+const PAVING := [Color("867354"), Color("a65e42"), Color("75785a"), Color("b58955"), Color("68849a"), Color("514454")]
 const PAINT := Color("fff1bb")
 var strips := SurfaceTool.new()
 
@@ -16,15 +17,28 @@ func build(details) -> MeshInstance3D:
 		var center: Vector3 = Layout.CENTERS[region]
 		details.place(&"Junction", center)
 		for side in 2:
-			_street(details, center, Layout.stop(region * 2 + side), false)
-	for gate in 4:
+			_street(details, center, Layout.stop(region * 2 + side), false, region)
+	for gate in Layout.CENTERS.size() - 1:
 		var mid := Layout.middle(gate)
 		for i in [gate, gate + 1]:
 			var start: Vector3 = Layout.CENTERS[i]
 			var end := mid + mid.direction_to(start) * 3.55
-			if Layout.direction(gate).x:
-				start = Layout.stop(i * 2 + int(i == gate))
-			_street(details, start, end, true)
+			var axis := start.direction_to(Layout.stop(i * 2))
+			if absf(axis.dot(Layout.direction(gate))) > 0.8:
+				var first := Layout.stop(i * 2)
+				var second := Layout.stop(i * 2 + 1)
+				start = first if first.distance_to(mid) < second.distance_to(mid) else second
+			_street(details, start, end, true, i)
+	for i in Layout.LINKS.size():
+		var link: Array = Layout.LINKS[i]
+		var points := Layout.path(i)
+		var kind := Layout.Progress.group_of(link[1] - 1)
+		if link.size() == 4:
+			var cut := roundi((points.size() - 1) * .5 - 7)
+			_ribbon(details, points.slice(0, cut + 1), PAVING[kind], true)
+			_ribbon(details, points.slice(points.size() - cut - 1), PAVING[kind], true)
+		else:
+			_ribbon(details, points, PAVING[kind], false)
 	strips.index()
 	var mat := StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
@@ -36,32 +50,34 @@ func build(details) -> MeshInstance3D:
 	return node
 
 
-func _street(details, a: Vector3, b: Vector3, approach: bool) -> void:
+func _street(details, a: Vector3, b: Vector3, approach: bool, _region: int) -> void:
+	var paving := ROAD
 	var length := a.distance_to(b)
 	var forward := a.direction_to(b)
-	var side := forward.cross(Vector3.UP)
 	# Bend the final stretch into the axis of the bridge.
 	var tangent := Vector3.RIGHT * signf(forward.x) if absf(forward.x) > 0.5 else forward
 	var ctrl := b - tangent * length * 0.45
 	var count := roundi(length)
+	var points := PackedVector3Array()
+	for j in count + 1:
+		points.append(a.bezier_interpolate(a + forward * length * .33, ctrl, b, float(j) / count))
+	_ribbon(details, points, paving, approach)
+
+
+func _ribbon(details, points: PackedVector3Array, paving: Color, approach: bool) -> void:
+	var count := points.size() - 1
+	var side := points[0].direction_to(points[1]).cross(Vector3.UP)
 	for j in count:
-		var t := float(j) / count
-		var u := float(j + 1) / count
-		var p := a.bezier_interpolate(a + forward * length * 0.33, ctrl, b, t)
-		var q := a.bezier_interpolate(a + forward * length * 0.33, ctrl, b, u)
-		var next_side := (
-			a
-			. bezier_derivative(a + forward * length * 0.33, ctrl, b, u)
-			. normalized()
-			. cross(Vector3.UP)
-		)
+		var p := points[j]
+		var q := points[j + 1]
+		var next_side := p.direction_to(points[mini(j + 2, count)]).cross(Vector3.UP)
 		var height := 0.025 if approach else 0.015
 		p.y = height
 		q.y = height
 		_strip(p, q, side, next_side, -1.35, 1.35, EDGE)
 		p.y += 0.004
 		q.y += 0.004
-		_strip(p, q, side, next_side, -1.21, 1.21, ROAD)
+		_strip(p, q, side, next_side, -1.21, 1.21, paving)
 		p.y += 0.004
 		q.y += 0.004
 		if j >= 1 and (approach or j < count - 1):

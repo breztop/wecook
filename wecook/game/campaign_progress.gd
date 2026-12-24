@@ -1,6 +1,9 @@
 extends RefCounted
 
 var level_count := preload("res://levels/catalog.gd").NAMES.size()
+# Zero-based boundaries. The first ten levels still use the four switches.
+const GROUPS := [10, 14, 20, 26, 32, 38, 44]
+const GROUP_NAMES := ["Rolling Hills", "Red Canyon", "Lake Basin", "Golden Dunes", "Snow Ridge", "Volcanic Rim"]
 const COST := [3, 8, 12, 16, 18]
 var stars := PackedInt32Array()
 var scores := PackedInt32Array()
@@ -73,11 +76,24 @@ func can_open(g: int) -> bool:
 	return stars[g * 2 + 1] > 0 and total() >= COST[g]
 
 
+static func group_of(index: int) -> int:
+	return GROUPS.bsearch(index, false) - 1
+
+
+func missing_level(index: int) -> int:
+	var group := group_of(index)
+	var first: int = 9 if group == 0 else GROUPS[group - 1]
+	for previous in range(first, GROUPS[group]):
+		if stars[previous] == 0:
+			return previous
+	return -1
+
+
 func available(i: int) -> bool:
 	if all_levels or i == 0 or stars[i] > 0:
 		return true
 	if i >= 10:
-		return stars[i-1] > 0
+		return missing_level(i) == -1
 	if i % 2 == 0:
 		return bool(gates & (1 << (i / 2 - 1)))
 	return stars[i - 1] > 0 and (i != 9 or total() >= COST[4])

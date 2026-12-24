@@ -65,8 +65,8 @@ func _init() -> void:
 		for i in range(0, outline.size(), 2):
 			shape.append(Vector2(outline[i], outline[i + 1]))
 		shapes.append(shape)
-	for q in range(-38, 32):
-		for r in range(-36, 42):
+	for q in range(-50, 62):
+		for r in range(-59, 52):
 			var key := Vector2i(q, r)
 			var p := center(key)
 			var v := Vector2(p.x, p.z)
@@ -83,7 +83,7 @@ func _init() -> void:
 					tier = 1 if i < 2 else 2
 					color = SAND if i < 2 else COLORS[mini(i - 1, 4)]
 			# Keep a ravine across the whole boundary, with level bridge approaches.
-			for g in 4:
+			for g in Layout.CENTERS.size() - 1:
 				var axis := Layout.direction(g)
 				var offset := p - Layout.middle(g)
 				var along := absf(offset.dot(axis))
@@ -93,10 +93,132 @@ func _init() -> void:
 					color = SAND
 				elif across < 2.9 and along < 6:
 					tier = 0
-					color = COLORS[g if offset.dot(axis) < 0 else g + 1]
+					var side := g if offset.dot(axis) < 0 else g + 1
+					color = COLORS[side]
 			if tier != SEA:
 				heights[key] = tier
 				tones[key] = color
+
+
+	_expand()
+	# The clockhouse sits further up the bank beside the western exit.
+	var tower := Layout.DISTRICTS[0][0] as Array
+	var base := cell(Layout.CENTERS[0] + Vector3(tower[1], 0, tower[2]))
+	for offset in NEIGHBORS + [Vector2i.ZERO]:
+		heights[base + offset] = 0
+		tones[base + offset] = COLORS[0]
+
+
+# Roads stay at height zero. A single relief field runs across each group,
+# including the strips of land between neighboring parking areas.
+const Biome := Layout.Biome
+const SOIL := [Color("91ba52"), Color("e3aa6c"), Color("8fba76"), Color("f4cc80"), Color("c5e4ef"), Color("665265")]
+const ROCK := [Color("549442"), Color("bd5b3e"), Color("678f51"), Color("d99546"), Color("8ab6cd"), Color("483948")]
+
+
+func _ground(kind: int, tier: int) -> Color:
+	if tier < 0:
+		return Color("f47930") if kind == Biome.VOLCANO else SAND
+	if tier == 0:
+		return SOIL[kind]
+	if kind == Biome.SNOW and tier >= 3:
+		return Color("f2fbff")
+	return ROCK[kind].lightened(0.045 * tier)
+
+
+var districts: Dictionary[Vector2i, int] = {}
+var distances: Dictionary[Vector2i, float] = {}
+var spans := Layout.spans()
+var bounds := AABB(Vector3(-46, -2, -26), Vector3(85, 10, 51))
+
+
+# Rasterise the same splines used for paving, including the bridge approaches.
+func _expand() -> void:
+	for i in Layout.LINKS.size() - Layout.RETURN_COUNT:
+		var kind := Layout.Progress.group_of(Layout.LINKS[i][1] - 1)
+		var points := Layout.path(i)
+		for j in range(0, points.size(), 3):
+			var key := cell(points[j])
+			for x in range(-7, 8):
+				for z in range(-7, 8):
+					var k := key + Vector2i(x,z)
+					var p := center(k)
+					if heights.has(k) or ((p.x < 15 or p.z > -11) and p.x < 36 and p.x > -48 and p.z > -26 and p.z < 25):
+						continue
+					var d := p.distance_to(points[j])
+					if d < distances.get(k, 12.0):
+						distances[k] = d
+						districts[k] = kind
+	for k in districts:
+		var p := center(k)
+		var kind := districts[k]
+		var tier := _relief(kind, p, distances[k])
+		for span in spans:
+			var local := span.inverse() * p
+			if absf(local.x) < 2.65 and absf(local.z) < 8:
+				tier = SEA
+				break
+		if tier != SEA:
+			heights[k] = tier
+			tones[k] = _ground(kind, tier)
+			bounds = bounds.expand(p)
+	# Cut only a narrow strip for each new road through the existing landscape.
+	for i in range(Layout.LINKS.size() - Layout.RETURN_COUNT, Layout.LINKS.size()):
+		var points := Layout.path(i)
+		var span := spans[i - Layout.LINKS.size()]
+		for point in points:
+			var key := cell(point)
+			for x in range(-2, 3):
+				for z in range(-2, 3):
+					var k := key + Vector2i(x, z)
+					var p := center(k)
+					if p.distance_to(point) > 3.15:
+						continue
+					if absf((span.inverse() * p).x) < 2.65:
+						heights.erase(k)
+					else:
+						if heights.get(k, SEA) != 0:
+							tones[k] = SOIL[Layout.Progress.group_of(Layout.LINKS[i][1] - 1)]
+						heights[k] = 0
+					distances[k] = 0.0
+
+
+func _relief(kind: int, p: Vector3, d: float) -> int:
+	if d < 3.55:
+		return 0
+	var wave := sin(p.x * .43 + p.z * .21) + cos(p.z * .56 - p.x * .16)
+	var edge := d + wave
+	var v := Vector2(p.x, p.z)
+	match kind:
+		Biome.HILLS:
+			if edge < 9:
+				return clampi(roundi((d - 4) * .48 + wave), 0, 4)
+		Biome.CANYON:
+			if edge < 9.5:
+				return clampi(roundi((d - 3.7) * 1.3 + wave * 1.7), 0, 6)
+		Biome.BASIN:
+			if ((v - Vector2(5,40)) / Vector2(13,7)).length() < 1 + wave * .06:
+				return SEA
+			if edge < 8:
+				return clampi(roundi(d - 5 + wave), 0, 4)
+		Biome.DESERT:
+			# Wind-shaped ridges run across the whole plateau.
+			var crest := sin(p.x * .31 + p.z * .18 + sin(p.z * .26))
+			if edge < 10.8:
+				return clampi(roundi((d - 3.55) * (.35 + .32 * crest)), 0, 4)
+			return -1 if edge < 11.8 else SEA
+		Biome.SNOW:
+			if edge < 10:
+				return clampi(roundi(6 - absf(d - 7) * 1.65 + wave * 2), 0, 6)
+		Biome.VOLCANO:
+			var rim := v.distance_to(Vector2(35,-32)) + wave
+			if rim < 6 or wave < -1.45:
+				return -1
+			if rim < 10:
+				return clampi(roundi(6 - absf(rim - 7) * 2), 1, 6)
+			if edge < 9:
+				return clampi(roundi(d - 4 + wave), 0, 4)
+	return -1 if edge < 10 else SEA
 
 
 func floor_at(p: Vector3) -> int:
@@ -127,7 +249,7 @@ func _surface() -> ArrayMesh:
 	for key in heights:
 		var tier := heights[key]
 		var p := center(key) + Vector3.UP * (tier * STEP)
-		var ice := tones[key] == COLORS[3]
+		var ice: bool = tones[key] == COLORS[3] or districts.get(key, -1) == Biome.SNOW
 		var tone := tones[key].lightened(0.012 * posmod(key.x * 11 + key.y * 7, 4))
 		for i in 6:
 			var a := corners[i]
@@ -156,15 +278,13 @@ func _surface() -> ArrayMesh:
 			if adjacent >= tier:
 				continue
 			var height := STEP * (tier - adjacent) - lip
-			var stone := Color("749fbc") if ice else Color("a77848")
+			var stone := Color("749fbc") if ice else (tone.darkened(0.28) if tier > 0 else Color("a77848"))
 			var profile := [0.0, 0.11, 0.17, height * 0.58, height * 0.67, height]
 			var strata := [tone.darkened(0.19), tone.darkened(0.50), stone, stone.lightened(0.13), stone.darkened(0.2)]
 			for layer in strata.size():
 				var start := Vector3.UP * float(profile[layer])
 				var end := Vector3.UP * float(profile[layer + 1])
 				_quad(st, low_a - start, low_a - end, low_b - end, low_b - start, strata[layer])
-			if adjacent == SEA:
-				_shore(st, key, i)
 	st.generate_normals()
 	st.index()
 	var material := StandardMaterial3D.new()
@@ -196,15 +316,38 @@ func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, colo
 		st.add_vertex(v)
 
 
-# At an inside corner both banks extend toward the same water cell.
-# At an outside corner the two foam strips share the land cell's radius.
-func _shore(st: SurfaceTool, key: Vector2i, i: int) -> void:
-	var p := center(key) + Vector3.UP * (WATER + 0.015)
-	var a := corners[i]
-	var b := corners[(i + 1) % 6]
-	var da := b if heights.has(key + NEIGHBORS[(i + 5) % 6]) else a
-	var db := a if heights.has(key + NEIGHBORS[(i + 1) % 6]) else b
-	var edge_a := p + a + da * 0.09
-	var edge_b := p + b + db * 0.09
-	_quad(st, p + a, edge_a, edge_b, p + b, Color("ecfff9"))
-	_quad(st, edge_a, p + a + da * 0.23, p + b + db * 0.23, edge_b, Color("55cbda"))
+# Distance to coastal hex centres, cached alongside the static land mesh.
+# Only the first few metres offshore need a distance, even in the overview.
+static var coast_map: ImageTexture
+const COAST_SCALE := 4
+const COAST_RANGE := 6.0
+
+
+func bind_coast(material: ShaderMaterial) -> void:
+	var origin := Vector2(bounds.position.x, bounds.position.z) - Vector2.ONE * (COAST_RANGE + 1)
+	var size := Vector2i((Vector2(bounds.size.x, bounds.size.z) + Vector2.ONE * (COAST_RANGE + 1) * 2).ceil()) * COAST_SCALE
+	if coast_map == null:
+		var pixels := PackedByteArray()
+		pixels.resize(size.x * size.y)
+		var radius := int(COAST_RANGE * COAST_SCALE)
+		for key in heights:
+			for offset in NEIGHBORS:
+				if heights.has(key + offset):
+					continue
+				var p := center(key)
+				var c := (Vector2(p.x, p.z) - origin) * COAST_SCALE
+				for y in range(int(c.y) - radius, int(c.y) + radius + 1):
+					var dy := y + .5 - c.y
+					var row := y * size.x
+					for x in range(int(c.x) - radius, int(c.x) + radius + 1):
+						var dx := x + .5 - c.x
+						var weight := 1.0 - sqrt(dx * dx + dy * dy) / radius
+						pixels[row + x] = maxi(pixels[row + x], roundi(weight * 255))
+				break
+		var image := Image.create_from_data(size.x, size.y, false, Image.FORMAT_R8, pixels)
+		image.generate_mipmaps()
+		coast_map = ImageTexture.create_from_image(image)
+	material.set_shader_parameter("coast", coast_map)
+	material.set_shader_parameter("coast_origin", origin)
+	material.set_shader_parameter("coast_size", Vector2(size) / COAST_SCALE)
+	material.set_shader_parameter("coast_range", COAST_RANGE)

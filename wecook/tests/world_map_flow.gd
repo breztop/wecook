@@ -53,13 +53,13 @@ func _run() -> void:
 		var batch: MultiMeshInstance3D = route.get_node(id)
 		check(batch.multimesh.mesh.get_aabb().has_volume(), "detail mesh %s" % id)
 		check(batch.multimesh.instance_count > 0, "populated %s" % id)
-	check(route.get_node("Landing").multimesh.instance_count == 10, "one landing per flag")
+	check(route.get_node("Landing").multimesh.instance_count == map.Catalog.NAMES.size(), "one landing per flag")
 	check(route.van.has_node("CateringRack"), "van detail follows the vehicle")
 	check(
 		route.get_node("Clockhouse").material_override == route.details.paint,
 		"vertex colour shader"
 	)
-	check(route.get_node("Junction").multimesh.instance_count == 5, "one junction per region")
+	check(route.get_node("Junction").multimesh.instance_count == Layout.CENTERS.size(), "one junction per region")
 	check(route.get_node("SwitchRim").multimesh.instance_count == 4, "one rim per switch")
 	check(
 		route.sun.directional_shadow_max_distance > route.camera.position.distance_to(route.target),
@@ -75,7 +75,7 @@ func _run() -> void:
 	for key in grid.heights:
 		check(grid.cell(grid.center(key)) == key, "hex round trip")
 		tiers[grid.heights[key]] = true
-	check(tiers.size() == 4, "excavated soil, grass and two plateau heights")
+	check(tiers.has(-1) and tiers.has(0) and tiers.has(6), "shore, roads and high ridges")
 	for i in 6:
 		var shared: Vector3 = (grid.corners[i] + grid.corners[(i + 1) % 6]) * 0.5
 		check(grid.cell(shared * 0.99) == Vector2i.ZERO, "hex interior")
@@ -99,7 +99,7 @@ func _run() -> void:
 				"closed crossing bypass"
 			)
 	check(map.selected == 0 and progress.total() == 0, "new campaign")
-	check(not route.vehicle.clear_at(Vector3(0, 0, 40), 15), "water collision")
+	check(not route.vehicle.clear_at(Vector3(0, 0, 70), 15), "water collision")
 	for obstacle in route.vehicle.obstacles:
 		check(not route.vehicle.clear_at(obstacle, 15), "building collision")
 	for g in 4:
@@ -132,6 +132,16 @@ func _run() -> void:
 	check(restored.gates == 15 and restored.total() == 24, "saved gates")
 	progress.stars[8] = 1
 	check(progress.available(9), "finale")
+	var grouped := Progress.new()
+	for group in Progress.GROUPS.size() - 1:
+		var start: int = Progress.GROUPS[group]
+		var end: int = Progress.GROUPS[group + 1]
+		check(not grouped.available(end - 1), "group initially locked")
+		grouped.stars[start - 1] = 1
+		for index in range(start, end):
+			check(grouped.available(index), "group flag %d" % (index + 1))
+			if index < end - 1:
+				grouped.stars[index] = 1
 	var preview = map.get_node("Briefing/Preview")
 	map.park(1)
 	map.park(4)
@@ -165,6 +175,23 @@ func _run() -> void:
 	map._toggle()
 	map.select_level(-1)
 	check(not preview.is_processing(), "no rendering away from flag")
+	for i in route.road_gates:
+		check(not route.vehicle.clear_at(grid.spans[i].origin, 15), "closed road gate")
+	grouped.stars.fill(1)
+	route.refresh(grouped)
+	for g in Layout.LINKS.size():
+		for point in Layout.path(g):
+			if not route.vehicle.clear_at(point, 15):
+				check(false, "blocked road %d at %s" % [g, point])
+				break
+	map.park(9)
+	map.get_node("Briefing/Next").pressed.emit()
+	check(map.selected == 10 and route.labels[10].text == "11" and route.target == Layout.stop(10), "eleventh flag")
+	for index in range(10, map.Catalog.NAMES.size()):
+		map.park(index)
+		check(route.vehicle.clear_at(Layout.stop(index), 15), "parking %d" % index)
+		check(route.labels[index].text == "%02d" % (index + 1) and route.target == Layout.stop(index), "map flag %d" % (index + 1))
+	check(route.labels[4].visible and route.labels[43].visible and map.get_node("Briefing/Next").disabled, "all flags on one map")
 	map.park(9)
 	map._enter()
 	check(game.kitchen.co_op and game._level_index == 9, "duo campaign entry")

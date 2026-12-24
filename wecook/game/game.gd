@@ -136,7 +136,7 @@ func _physics_process(_delta: float) -> void:
 				_show_home()
 		elif lan.on_map and lan.hosting and Engine.get_physics_frames() % 4 == 0:
 			var route = page.route
-			lan.drive(route.target,route.heading,page.selected,route.vehicle.velocity)
+			lan.drive(route.target,route.heading,page.selected,route.vehicle.velocity,route.relocation)
 		return
 	if page is Lobby or page is Preferences:
 		if Input.is_action_just_pressed(&"pause_shift"):
@@ -285,12 +285,8 @@ func _network_map(_data: PackedInt32Array) -> void:
 
 
 func _motion(d: PackedFloat32Array) -> void:
-	var route = page.route
-	route.target = Vector3(d[2],0,d[3])
-	route.heading = d[4]
-	route.vehicle.velocity = Vector3(d[6],0,d[7])
-	if page.selected != int(d[5]):
-		page.select_level(int(d[5]))
+	if page is MapPage and page.guest:
+		page.receive_drive(d)
 
 
 func _show_map(test_mode := false) -> void:

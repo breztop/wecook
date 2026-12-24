@@ -1871,3 +1871,21 @@ msgstr "交换位置"
 
 msgid "Start"
 msgstr "开始游戏"
+
+msgid "Rolling Hills"
+msgstr "风车丘陵"
+
+msgid "Red Canyon"
+msgstr "赤岩峡谷"
+
+msgid "Lake Basin"
+msgstr "湖心盆地"
+
+msgid "Golden Dunes"
+msgstr "金沙大漠"
+
+msgid "Snow Ridge"
+msgstr "雪松山脊"
+
+msgid "Volcanic Rim"
+msgstr "火山环道"

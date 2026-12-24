@@ -25,8 +25,8 @@ var status := ""
 
 func _ready() -> void:
 	controls.install_actions()
-	$Briefing/Previous.pressed.connect(func(): select_level(selected-1))
-	$Briefing/Next.pressed.connect(func(): select_level(selected+1))
+	$Briefing/Previous.pressed.connect(func(): park(selected-1))
+	$Briefing/Next.pressed.connect(func(): park(selected+1))
 	$Back.pressed.connect(cancelled.emit)
 	$Overview.pressed.connect(_toggle)
 	$Reset.visible = not guest
@@ -52,6 +52,7 @@ func _ready() -> void:
 		pad.sensitivity = sensitivity
 		pad.movement_only = true
 		add_child(pad)
+	route.remote = guest
 	route.refresh(progress)
 	park(progress.last)
 
@@ -74,9 +75,8 @@ func _input(event: InputEvent) -> void:
 
 
 func park(i: int) -> void:
-	route.focus = mini(i, 9)
-	route.park(mini(i, 9))
 	select_level(i)
+	route.park(i)
 
 
 func select_level(i: int) -> void:
@@ -88,7 +88,7 @@ func select_level(i: int) -> void:
 	$Briefing.size.y = 564 if i >= 9 else 500
 	if i >= 0 and has_node("LevelPicker"):
 		$LevelPicker.select(i)
-	route.focus = mini(i, 9)
+	route.focus = i
 	_update_briefing()
 	if i < 0:
 		return
@@ -113,6 +113,8 @@ func select_level(i: int) -> void:
 		)
 		if not progress.stars[i - 1]:
 			record.text = tr("Clear %02d") % i
+	elif i >= 10 and not progress.available(i) and valid:
+		record.text = tr("Clear %02d") % (progress.missing_level(i) + 1)
 	elif not progress.available(i) and valid:
 		record.text = (
 			tr("Clear %02d") % i
@@ -158,11 +160,19 @@ func _physics_process(delta: float) -> void:
 	$Total.text = "%s   ★ %02d / %d" % [status, progress.total(), Catalog.NAMES.size()*3]
 	if guest:
 		$Hint.text = "Waiting for host"
+	elif selected >= 10 and not route.overview:
+		var group := Progress.group_of(selected)
+		$Hint.text = "%s   %02d – %02d" % [tr(Progress.GROUP_NAMES[group]), Progress.GROUPS[group] + 1, Progress.GROUPS[group + 1]]
 	elif route.overview or selected >= 0:
 		$Hint.text = "Duo · Keyboard" if mobile and not testing and status.is_empty() and not route.overview else ""
 	else:
 		$Hint.text = "Drive to a flag"
-	if guest or route.overview or route.reveal >= 0:
+	$Briefing/Preview.driving = route.vehicle.velocity.length() > 1.0
+	if guest:
+		return
+	if route.overview or route.reveal >= 0:
+		route.previous = route.target
+		route.vehicle.velocity = Vector3.ZERO
 		return
 	route.drive(controls.movement(1, false), delta, progress.gates)
 	var p: Vector3 = route.target
@@ -179,14 +189,63 @@ func _physics_process(delta: float) -> void:
 				if not progress.stars[g * 2 + 1]
 				else tr("Need %d more stars") % (Progress.COST[g] - progress.total())
 			)
-	if selected >= 0 and p.distance_to(Layout.stop(mini(selected, 9))) > 2.5:
+	if selected >= 0 and p.distance_to(Layout.stop(selected)) > 2.5:
 		select_level(-1)
 	if selected < 0:
-		for i in 10:
+		for i in Catalog.NAMES.size():
 			if p.distance_to(Layout.stop(i)) < 2:
-				select_level(maxi(i, progress.last) if i == 9 else i)
+				select_level(i)
 				break
 	if Input.is_action_just_pressed("start_shift") or Input.is_action_just_pressed("use_station"):
 		_enter()
 	elif Input.is_action_just_pressed("practice_shift"):
 		_practice()
+
+
+# Play host time, independent of packet arrival intervals. Only observers buffer.
+var snapshots: Array[PackedFloat32Array] = []
+var playback_ms := 0.0
+var delay_ms := 250.0
+
+
+func receive_drive(d: PackedFloat32Array) -> void:
+	if snapshots.is_empty() or d[9] != snapshots[-1][9]:
+		snapshots.clear()
+		playback_ms = d[8] - delay_ms
+		route.heading = d[4]
+		route.target = Vector3(d[2], 0, d[3])
+		route.van.position = route.target + Vector3.UP * .08
+		route.van.rotation.y = d[4]
+		route.vehicle.velocity = Vector3.ZERO
+		if selected != int(d[5]):
+			select_level(int(d[5]))
+		route._camera(1.0)
+	elif d[8] <= snapshots[-1][8]:
+		return
+	elif playback_ms >= snapshots[-1][8]:
+		delay_ms = minf(500, delay_ms + 50)
+	else:
+		delay_ms = maxf(250, delay_ms - .5)
+	snapshots.append(d)
+
+
+func _process(delta: float) -> void:
+	if snapshots.is_empty():
+		return
+	var latest := snapshots[-1][8]
+	var rate := clampf(1 + (latest - playback_ms - delay_ms + 33) * .001, .9, 1.1)
+	playback_ms = clampf(playback_ms + delta * 1000 * rate, latest - 500, latest + 100)
+	while snapshots.size() > 1 and snapshots[1][8] <= playback_ms:
+		snapshots.pop_front()
+	var a := snapshots[0]
+	var b := snapshots[mini(1, snapshots.size()-1)]
+	var t := clampf((playback_ms - a[8]) / maxf(1, b[8] - a[8]), 0, 1)
+	var from := Vector3(a[2], 0, a[3])
+	var to := Vector3(b[2], 0, b[3])
+	route.vehicle.velocity = Vector3(a[6], 0, a[7]).lerp(Vector3(b[6], 0, b[7]), t)
+	route.target = from.lerp(to, t) + route.vehicle.velocity * maxf(0, playback_ms - latest) * .001
+	if playback_ms >= latest + 100:
+		route.vehicle.velocity = Vector3.ZERO
+	route.heading = lerp_angle(a[4], b[4], t)
+	if selected != int(a[5]):
+		select_level(int(a[5]))
