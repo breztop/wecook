@@ -173,11 +173,11 @@ station_id = &"bench_16"
 
 [node name="Hatch" parent="World/Stations" instance=ExtResource("pass")]
 position = Vector3(-9.44, 0, 0)
+rotation = Vector3(0, 1.5707963, 0)
 station_id = &"hatch"
 pass_section = 0
 pass_style = 1
 station_label = "Serve"
-rotation = Vector3(0, 0, 0)
 
 [node name="Bench17" parent="World/Stations" instance=ExtResource("counter")]
 position = Vector3(-8.26, 0, 1.18)

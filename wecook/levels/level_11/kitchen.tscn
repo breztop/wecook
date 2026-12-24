@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://kitchen/world/kitchen.gd" id="session"]
 [ext_resource type="Resource" path="res://levels/level_11/level_11.tres" id="rules"]
-[ext_resource type="Script" path="res://kitchen/world/room_motion.gd" id="controller"]
+[ext_resource type="Script" path="res://levels/level_11/mine_motion.gd" id="controller"]
 [ext_resource type="PackedScene" path="res://actors/cook.tscn" id="cook"]
 [ext_resource type="Script" path="res://kitchen/world/campaign_deck.gd" id="deck"]
 [ext_resource type="Script" path="res://kitchen/world/stage_device.gd" id="device"]
@@ -182,9 +182,9 @@ station_id = &"work_13"
 position = Vector3(6.49, 0, 5.31)
 station_id = &"pan_3"
 
-[node name="Pan4" parent="World/Stations" instance=ExtResource("pan")]
+[node name="Work18" parent="World/Stations" instance=ExtResource("counter")]
 position = Vector3(7.67, 0, 5.31)
-station_id = &"pan_4"
+station_id = &"work_18"
 
 [node name="Waste" parent="World/Stations" instance=ExtResource("bin")]
 position = Vector3(8.85, 0, 2.95)
@@ -195,31 +195,27 @@ position = Vector3(1.77, 0, -5.31)
 station_id = &"sink"
 
 [node name="Rice" parent="World/Stations" instance=ExtResource("stock_rice")]
-position = Vector3(-5.31, 0, 0.59)
+position = Vector3(-4.13, 0, 0.59)
 station_id = &"rice"
 
 [node name="Beef" parent="World/Stations" instance=ExtResource("stock_beef")]
 position = Vector3(-7.67, 0, 0.59)
 station_id = &"beef"
 
-[node name="Chicken" parent="World/Stations" instance=ExtResource("stock_chicken")]
-position = Vector3(-6.49, 0, 0.59)
-station_id = &"chicken"
-
 [node name="Shuttle" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-4.13, 0, 0.59)
+position = Vector3(-5.31, 0, 0.59)
 station_id = &"shuttle"
 
 [node name="Rice2" parent="World/Stations" instance=ExtResource("stock_rice")]
 position = Vector3(7.67, 0, 0.59)
 station_id = &"rice_2"
 
-[node name="Chicken2" parent="World/Stations" instance=ExtResource("stock_chicken")]
-position = Vector3(8.85, 0, 0.59)
-station_id = &"chicken_2"
+[node name="Chicken" parent="World/Stations" instance=ExtResource("stock_chicken")]
+position = Vector3(6.49, 0, 0.59)
+station_id = &"chicken"
 
 [node name="Shuttle2" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(6.49, 0, 0.59)
+position = Vector3(4.13, 0, 0.59)
 station_id = &"shuttle_2"
 
 [node name="Work14" parent="World/Stations" instance=ExtResource("counter")]
@@ -345,21 +341,23 @@ position = Vector3(-5.9, 0, 0.59)
 script = ExtResource("cart")
 device = 0
 mode = 2
-travel = Vector3(9.44, 0, 0)
+cargo_x = -0.59
+travel = Vector3(7.08, 0, 0)
 period = 12
-riders = Array[StringName]([&"beef", &"chicken", &"rice", &"shuttle"])
+riders = Array[StringName]([&"beef", &"rice", &"shuttle"])
 length = 4
 
 [node name="EastCart" type="Node3D" parent="World/Motion"]
-position = Vector3(7.67, 0, 0.59)
+position = Vector3(5.9, 0, 0.59)
 script = ExtResource("cart")
 device = 0
 mode = 2
-travel = Vector3(-9.44, 0, 0)
+cargo_x = -0.59
+travel = Vector3(-7.08, 0, 0)
 delay = 6
 period = 12
-riders = Array[StringName]([&"shuttle_2", &"rice_2", &"chicken_2"])
-length = 3
+riders = Array[StringName]([&"shuttle_2", &"chicken", &"rice_2"])
+length = 4
 
 [node name="Quartz0" type="Node3D" parent="World/Motion"]
 position = Vector3(-0.5664, -0.16, -4.956)

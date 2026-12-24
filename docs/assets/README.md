@@ -46,6 +46,8 @@
 
 ## 食材与工位外观
 
+第 12 关使用的共享食材由 `scripts/build_food.py` 在 Blender 中原创建模，沿用原资源路径。芝麻汉堡胚替换 `F_SHEET_SLICED_BUN_RAW`，带孔芝士块和三层芝士片替换 `F_CHUNK_CHEESE_RAW`、`F_CHUNK_CHEESE_CUT`。仅重建这三项可运行 `blender -b -t 4 -P scripts/build_food.py -- burgers`。
+
 运行 `blender -b -t 4 -P scripts/build_food.py` 可重新生成原创番茄意面和海苔。脚本沿用素材包的 D_PASTA_TOMATO_PASTA 和 F_SHEET_NORI_SEAWEED_RAW 编号，分别替换成带盘沿、盘绕面条、番茄酱和罗勒的成品盘，以及波纹海苔片。
 
 运行 `blender -b -t 4 -P scripts/build_servings.py` 可重建其余 15 道在用成品和 18 份食材。模型由 [Blender 脚本](../../scripts/build_servings.py)生成，复用番茄意面的瓷盘和配色，按原编号覆盖素材包的 GLB。

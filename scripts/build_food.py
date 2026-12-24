@@ -1,4 +1,4 @@
-"""Run blender -b -t 4 -P scripts/build_food.py to rebuild the two food assets."""
+"""Run blender -b -t 4 -P scripts/build_food.py to rebuild food assets. Append -- burgers for burger ingredients only."""
 from math import cos, sin, tau
 from pathlib import Path
 import sys
@@ -100,7 +100,61 @@ def nori():
     kit.save("F_SHEET_NORI_SEAWEED_RAW")
 
 
+def burger_ingredients():
+    kit.PALETTE.update(Crust="d46b20", Toast="eb8c30", Crumb="ffda87", Sesame="fff1bd",
+                       Cheddar="ffb318", Hole="c76a0c", Slice="ffda47")
+    kit.OUT = ROOT / "ingredients/sheet"
+    for tone, profile in [
+        ("Crust", [(0,.064),(.005,.079),(.016,.086),(.029,.087),(.033,.082)]),
+        ("Crumb", [(.032,.082),(.036,.085),(.042,.085),(.045,.08)]),
+        ("Toast", [(.043,.08),(.047,.089),(.057,.089),(.072,.082),(.085,.065),
+                   (.094,.044),(.098,.022),(.099,.006)])]:
+        kit.lathe(tone, [(z,r,r) for z,r in profile])
+    for ring, (radius, height, count, slope) in enumerate([
+            (.015,.099,3,6), (.038,.096,6,11), (.061,.088,9,23)]):
+        for i in range(count):
+            a = (i + .26 * ring) * tau / count
+            seed = kit.oval("Sesame", (radius*cos(a), radius*sin(a), height),
+                            (.007,.003,.0022), slope, segments=8)
+            seed.rotation_euler.z = a + .6*sin(i*4.5)
+    bake("SesameBun")
+    kit.save("F_SHEET_SLICED_BUN_RAW")
+
+    kit.OUT = ROOT / "ingredients/chunk"
+    # A rounded wedge with shallow holes on both visible faces.
+    outline = [(-.087,-.062),(.086,-.062),(.084,-.015),(.071,.032),(.047,.074),(.026,.088)]
+    mesh = bpy.data.meshes.new("Wedge")
+    mesh.from_pydata([(x,y,z) for z in (0,.084) for x,y in outline], [],
+                     [tuple(reversed(range(6))), tuple(range(6,12))] +
+                     [(i,(i+1)%6,(i+1)%6+6,i+6) for i in range(6)])
+    wedge = bpy.data.objects.new("Cheddar", mesh)
+    bpy.context.collection.objects.link(wedge)
+    mesh.materials.append(kit.material("Cheddar"))
+    bevel = wedge.modifiers.new("Soft edges", "BEVEL")
+    bevel.width, bevel.segments = .006, 3
+    for x,y,r in [(-.037,-.038,.010),(.008,-.012,.016),(.054,-.033,.012),(.03,.042,.009)]:
+        kit.oval("Hole", (x,y,.084), (r,r,.0008), segments=12)
+    for x,z,r in [(-.048,.048,.013),(.006,.025,.009),(.049,.054,.016)]:
+        kit.oval("Hole", (x,-.062,z), (r,.0008,r), segments=12)
+    bake("CheddarWedge")
+    kit.save("F_CHUNK_CHEESE_RAW")
+
+    for i in range(3):
+        bpy.ops.mesh.primitive_cube_add(size=1, location=((i-1)*.019,(i-1)*.014,.007+i*.014))
+        sheet = bpy.context.object
+        sheet.scale = (.136,.128,.014)
+        sheet.rotation_euler.z = (i-1)*.23
+        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+        sheet.data.materials.append(kit.material("Cheddar" if i == 1 else "Slice"))
+        bevel = sheet.modifiers.new("Rounded corners", "BEVEL")
+        bevel.width, bevel.segments = .004, 3
+    bake("CheddarSlices")
+    kit.save("F_CHUNK_CHEESE_CUT")
+
+
 if __name__ == "__main__":
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    tomato_pasta()
-    nori()
+    if "burgers" not in sys.argv:
+        tomato_pasta()
+        nori()
+    burger_ingredients()

@@ -11,7 +11,8 @@ var burner: MeshInstance3D
 var _belt: Array[MeshInstance3D] = []
 var _plunger: MeshInstance3D
 var _bell_height := 0.0
-var _span := 1.18
+const BELT_SPEED := 0.78
+const BELT_HALF := 0.46
 
 
 func dress(kind: State.Kind) -> void:
@@ -180,27 +181,27 @@ func returns_tray() -> void:
 func service_counter(style: int, section: int) -> void:
 	if section == 2:
 		return
-	_span = 2.36 if section == 1 else 1.18
-	var mid := (_span - 1.18) / 2
+	var span := 2.36 if section == 1 else 1.18
+	var mid := (span - 1.18) / 2
 	# Leave the original counter's wood lip and front hatch exposed.
-	_box(Vector3(mid, 0.77, 0.579), Vector3(_span - 0.04, 0.105, 0.046), RED)
-	_box(Vector3(mid, 0.858, 0), Vector3(_span - 0.035, 0.04, 1.03), "492e3b")
+	_box(Vector3(mid, 0.77, 0.579), Vector3(span - 0.04, 0.105, 0.046), RED)
+	_box(Vector3(mid, 0.858, 0), Vector3(span - 0.035, 0.04, 1.03), "492e3b")
 	for side in [-1, 1]:
-		_box(Vector3(mid, 0.91, side * 0.485), Vector3(_span, 0.08, 0.085), "fff0cc")
+		_box(Vector3(mid, 0.91, side * 0.485), Vector3(span, 0.08, 0.085), "fff0cc")
 		for edge in [-1, 1]:
-			var x: float = mid + edge * (_span * 0.5 - 0.08)
+			var x: float = mid + edge * (span * 0.5 - 0.08)
 			_disc(Vector3(x, 0.96, side * 0.485), 0.082, 0.025, BRASS)
 	# Striped valance over the open serving window, above the rear rail.
 	for side in [-1, 1]:
-		var x: float = mid + side * (_span * 0.5 - 0.066)
+		var x: float = mid + side * (span * 0.5 - 0.066)
 		_box(Vector3(x, 1.187, -0.477), Vector3(0.084, 0.57, 0.087), "713937")
 		_disc(Vector3(x, 1.01, -0.477), 0.116, 0.10, BRASS)
 	# A recess and sill keep the opening visible under the valance.
-	_box(Vector3(mid, 1.134, -0.558), Vector3(_span - 0.19, 0.407, 0.043), "422e30")
-	_box(Vector3(mid, 0.961, -0.446), Vector3(_span - 0.184, 0.049, 0.135), "ac7343")
-	_box(Vector3(mid, 1.336, -0.506), Vector3(_span - 0.126, 0.064, 0.116), "6f3730")
+	_box(Vector3(mid, 1.134, -0.558), Vector3(span - 0.19, 0.407, 0.043), "422e30")
+	_box(Vector3(mid, 0.961, -0.446), Vector3(span - 0.184, 0.049, 0.135), "ac7343")
+	_box(Vector3(mid, 1.336, -0.506), Vector3(span - 0.126, 0.064, 0.116), "6f3730")
 	var stripes := 11 if section == 1 else 5
-	var width := _span / stripes
+	var width := span / stripes
 	for i in stripes:
 		var x := (i + 0.5) * width - 0.59
 		var tone := "b63b37" if i % 2 == 0 else "fff3dc"
@@ -213,25 +214,25 @@ func service_counter(style: int, section: int) -> void:
 		scallop.radial_segments = 12
 		_part(scallop, Vector3(x, 1.368, -0.329), tone).rotation.x = PI / 2
 	if style == 1:
-		for i in (16 if section == 1 else 8):
-			var slat := _box(Vector3(i * 0.1475 - 0.51, 0.902, 0), Vector3(0.134, 0.046, 0.86),
-					"d0d7d2" if i % 2 else "bac7c6")
+		# Wrap underneath the raised rails at either end of the belt.
+		var pitch := BELT_HALF * 2 / 8
+		for i in 8:
+			var slat := _box(Vector3(mid, 0.902, (i - 3.5) * pitch),
+					Vector3(span - 0.055, 0.046, pitch - 0.012), "d0d7d2" if i % 2 else "bac7c6")
 			_belt.append(slat)
 	else:
 		for i in 4:
-			_box(Vector3(mid, 0.901, (i - 1.5) * 0.217), Vector3(_span - 0.055, 0.046, 0.21),
+			_box(Vector3(mid, 0.901, (i - 1.5) * 0.217), Vector3(span - 0.055, 0.046, 0.21),
 					"fff3d9" if i % 2 else "efe4cd")
 		_service_bell(Vector3(-0.349, 0.962, -0.235))
-	# Paired chevrons point along the belt or out through the window.
+	# Local -Z points through the serving window for every counter orientation.
 	for tile in (2 if section == 1 else 1):
+		var lane := tile * 1.18 + (0.11 if style == 0 else 0.0)
 		for step in [-1, 1]:
 			for side in [-1, 1]:
-				var mark := Vector3(step * 0.096, 0.933, side * 0.085)
-				var yaw := 0.0 if style == 1 else PI / 2
-				var at := Vector3(tile * 1.18 + (0.11 if style == 0 else 0.0), 0, 0)
-				var stripe := _box(at + mark.rotated(Vector3.UP, yaw),
+				var stripe := _box(Vector3(lane + side * 0.085, 0.933, step * 0.096),
 						Vector3(0.078, 0.014, 0.25), "426570" if style == 1 else "ad5339")
-				stripe.rotation.y = yaw - side * 0.72
+				stripe.rotation.y = PI / 2 - side * 0.72
 
 
 func _service_bell(base: Vector3) -> void:
@@ -257,14 +258,14 @@ func dispatch(dish: State.Item) -> void:
 	var view := ItemView.new()
 	add_child(view)
 	view.show_item(dish)
-	view.position = Vector3(0.12 if _plunger else -0.19, 0.947, 0.06)
+	view.position = Vector3(0.12 if _plunger else 0.0, 0.947, 0.06 if _plunger else 0.17)
 	var tween := view.create_tween()
 	if _plunger:
 		tween.tween_property(_plunger, "position:y", _bell_height - 0.05, 0.065)
 		tween.tween_property(_plunger, "position:y", _bell_height, 0.14).set_trans(Tween.TRANS_BACK)
 		tween.tween_property(view, "position:z", -0.32, 0.32)
 	else:
-		tween.tween_property(view, "position:x", _span - 0.98, _span * 0.35)
+		tween.tween_property(view, "position:z", -0.32, 0.49 / BELT_SPEED)
 	tween.tween_property(view, "scale", Vector3.ZERO, 0.15)
 	tween.tween_callback(view.queue_free)
 
@@ -274,4 +275,4 @@ func _process(delta: float) -> void:
 		set_process(false)
 		return
 	for slat in _belt:
-		slat.position.x = wrapf(slat.position.x + delta * 0.78, -0.59, _span - 0.59)
+		slat.position.z = wrapf(slat.position.z - delta * BELT_SPEED, -BELT_HALF, BELT_HALF)

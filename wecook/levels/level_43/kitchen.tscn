@@ -110,11 +110,11 @@ station_label = "Steam"
 
 [node name="Hatch" parent="World/Stations" instance=ExtResource("pass")]
 position = Vector3(7.08, 0, -3.54)
+rotation = Vector3(0, -1.5707963, 0)
 station_id = &"hatch"
 pass_section = 0
 pass_style = 1
 station_label = "Serve"
-rotation = Vector3(0, 0, 0)
 
 [node name="Steam2" parent="World/Stations" instance=ExtResource("counter")]
 position = Vector3(5.9, 0, -2.36)

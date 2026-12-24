@@ -1,10 +1,25 @@
 extends "res://kitchen/world/stage_device.gd"
 
+@export var cargo_x := 0.0
 var wheels: Array[Node3D] = []
 
 
 func _ready() -> void:
 	super._ready()
+	# A solid cargo table outside Stations has no pickup or placement action.
+	var table := StaticBody3D.new()
+	add_child(table)
+	table.position = Vector3(cargo_x, 0.43, 0)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(1.18, 0.86, 1.18)
+	collision.shape = shape
+	table.add_child(collision)
+	art.box(table.position, Vector3(1.14, 0.69, 1.14), "79432c")
+	art.box(Vector3(cargo_x, 0.8, 0), Vector3(1.18, 0.12, 1.18), "d69854")
+	art.prop(preload("res://assets/map/LS_PROP_BARREL.glb"), Vector3(cargo_x - 0.18, 1.29, -0.12), 0.86)
+	art.prop(preload("res://assets/map/LS_PROP_CRATE.glb"), Vector3(cargo_x + 0.31, 1.1, 0.29), 0.48, 0.15)
+
 	var half := length * 0.59
 	for side in [-1, 1]:
 		art.box(Vector3(0, 0.42, side * 0.63), Vector3(half * 2, 0.11, 0.1), "483336")

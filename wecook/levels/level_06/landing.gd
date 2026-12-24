@@ -10,6 +10,7 @@ const RELOCATED := {
 }
 var city := {}
 var cabin := {}
+var salad := {}
 var landed := false
 var initialized := false
 @onready var kitchen := $"../.."
@@ -24,6 +25,8 @@ func bind(stations: Dictionary) -> void:
 		var station: Node3D = stations[id]
 		if station.is_in_group("street_fixture") or id == &"street_drain":
 			city[station] = station.position
+		elif id in Timeline.SALAD_CRATES:
+			salad[station] = station.position
 		elif id in RELOCATED:
 			cabin[station] = station.position
 	$Scenery.build(stations)
@@ -75,6 +78,10 @@ func _switch_kitchen() -> void:
 	basket.get_node("Floor").collision_layer = int(not landed)
 	for deck in [square, arcade]:
 		deck.art.position.y = 0
+	for station in salad:
+		station.visible = not landed
+		station.collision_layer = int(not landed)
+		station.position = salad[station] + Vector3.LEFT * 60 if landed else salad[station]
 	for station in city:
 		station.visible = landed
 		station.collision_layer = int(landed)

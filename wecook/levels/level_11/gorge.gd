@@ -1,4 +1,4 @@
-extends "res://kitchen/world/stage_scenery.gd"
+extends "res://levels/shared/mine_scenery.gd"
 
 const ROCK := preload("res://assets/map/LS_ROCK.glb")
 const ORE := preload("res://assets/map/LS_MN_ORE.glb")
@@ -56,6 +56,11 @@ func _rail() -> void:
 		var at := Vector3(0, 0.13, 0.59 + 0.51 * side)
 		art.box(at, Vector3(18.88, 0.058, 0.083), "70504a")
 		art.box(at + Vector3.UP * 0.032, Vector3(18.88, 0.018, 0.06), "d8aa77")
+		for x in [-1.16, 1.16]:
+			var end := Vector3(x, 0.14, at.z)
+			art.beam(end - Vector3.UP * 1.34, end - Vector3.UP * 0.22, 0.18, "70392c")
+			art.beam(end - Vector3.UP * 1.03, Vector3(0, -0.18, at.z), 0.13, "995032")
+			art.orb(end + Vector3.BACK * side * 0.15, Vector3.ONE * 0.16, "ffb237", true)
 		art.box(Vector3(0, -0.18, 0.59 + side * 0.49), Vector3(3.17, 0.26, 0.21), "66332a")
 
 
@@ -75,9 +80,13 @@ func _supports(side: int) -> void:
 
 
 func _rope(z: float) -> void:
-	var last := Vector3(-1.27, 0.07, z)
+	for side in [-1, 1]:
+		var post := Vector3(side * 1.27, 0.48, z)
+		art.box(post, Vector3(0.16, 1.0, 0.16), "78402a")
+		art.box(post + Vector3.UP * 0.38, Vector3(0.2, 0.13, 0.2), "d49b50")
+	var last := Vector3(-1.27, 0.86, z)
 	for i in range(1, 11):
-		var point := Vector3(-1.27 + i * 0.254, 0.07 - 0.37 * sin(i * PI / 10), z)
+		var point := Vector3(-1.27 + i * 0.254, 0.86 - 0.52 * sin(i * PI / 10), z)
 		art.beam(last, point, 0.046, "dfad71")
 		last = point
 

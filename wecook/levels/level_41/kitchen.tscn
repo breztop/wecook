@@ -107,11 +107,11 @@ station_id = &"fish"
 
 [node name="Hatch" parent="World/Stations" instance=ExtResource("pass")]
 position = Vector3(-7.67, 0, -1.18)
+rotation = Vector3(0, 1.5707963, 0)
 station_id = &"hatch"
-pass_section = 1
+pass_section = 2
 pass_style = 1
 station_label = "Serve"
-rotation = Vector3(0, -1.5707963, 0)
 
 [node name="Mixer2" parent="World/Stations" instance=ExtResource("counter")]
 position = Vector3(2.95, 0, -1.18)
@@ -129,11 +129,11 @@ station_id = &"returns"
 
 [node name="Hatch2" parent="World/Stations" instance=ExtResource("pass")]
 position = Vector3(-7.67, 0, 0)
+rotation = Vector3(0, 1.5707963, 0)
 station_id = &"hatch_2"
-pass_section = 2
+pass_section = 1
 pass_style = 1
 station_label = "Serve"
-rotation = Vector3(0, -1.5707963, 0)
 
 [node name="Flour" parent="World/Stations" instance=ExtResource("stock_flour")]
 position = Vector3(-4.13, 0, 0)

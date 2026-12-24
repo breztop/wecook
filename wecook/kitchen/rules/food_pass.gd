@@ -2,6 +2,8 @@ extends RefCounted
 
 const State := preload("res://kitchen/rules/kitchen_state.gd")
 const LIMIT := 16
+# The two street pots can fall even when all throw slots are occupied.
+const COOKWARE_LIMIT := 2
 const RANGE := 4.5
 const RELEASE_HEIGHT := 0.99
 const TIME := 0.45
@@ -14,7 +16,11 @@ class Parcel:
 	var target: Vector3
 	var station: StringName = &""
 	var grounded := 0.0
+	var heat := 0.0
 	var age := 0.0
+
+	func cookware() -> bool:
+		return item in State.POTS or item in State.SKILLETS
 
 	func point(t: float) -> Vector3:
 		return origin.lerp(target, t) + Vector3.UP * (4.8 * t * (1.0 - t))
@@ -43,6 +49,8 @@ func collect(state: State, actor: int, id: int) -> bool:
 	if not parcels.has(id) or state.held_item(actor) != State.Item.EMPTY:
 		return false
 	state.hands[actor] = parcels[id].item
+	if parcels[id].cookware():
+		state.pot_times[actor] = parcels[id].heat
 	parcels.erase(id)
 	return true
 

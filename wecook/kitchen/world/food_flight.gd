@@ -139,7 +139,7 @@ func advance(delta: float, holds: Dictionary) -> void:
 		var parcel := food.parcels[id]
 		if parcel.age >= Pass.TIME:
 			parcel.grounded += delta
-			if parcel.grounded >= world.state.rules.floor_lifetime:
+			if parcel.grounded >= world.state.rules.floor_lifetime and not parcel.cookware():
 				food.parcels.erase(id)
 			continue
 		if parcel.station != &"" and world.motion:

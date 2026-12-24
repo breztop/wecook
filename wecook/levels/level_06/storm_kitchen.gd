@@ -1,16 +1,50 @@
 extends "res://kitchen/world/kitchen.gd"
 
+const Pass := preload("res://kitchen/rules/food_pass.gd")
 const StormState := preload("res://levels/level_06/storm_state.gd")
 
 
 func _ready() -> void:
 	super._ready()
 	# Use the final station list after the kitchen has detached both drain trays.
-	state = StormState.new(level_rules)
+	var storm := StormState.new(level_rules)
+	storm.belt_changed.connect(flight.landed.emit)
+	storm.cookware_exited.connect(_drop_cookware)
+	state = storm
 	for station in stations.values():
 		state.register_station(station.station_id, station.kind, station.crate_item)
 	state.reset(actor_ids)
 	refresh_world()
+
+
+# Only the authoritative kitchen advances the belt. Replicas receive the
+# chosen floor position in the same snapshot as the emptied last cell.
+func _drop_cookware(item: State.Item, heat: float) -> void:
+	var cells: Array[Vector3] = []
+	for x in range(-5, 9):
+		for z in range(-5, 5):
+			cells.append(Vector3(x, 0, z) * 1.18)
+	cells.shuffle()
+	for at in cells:
+		if not flight._clear(at):
+			continue
+		var occupied := false
+		for actor in actor_ids:
+			if cooks[actor].position.distance_to(at) < 0.9:
+				occupied = true
+		if occupied:
+			continue
+		var food := flight.food
+		var parcel := Pass.Parcel.new()
+		parcel.item = item
+		parcel.heat = heat
+		parcel.owner = 1
+		parcel.age = Pass.TIME
+		parcel.origin = at
+		parcel.target = at
+		food.serial += 1
+		food.parcels[food.serial] = parcel
+		return
 
 
 func frame_landing(progress: float, impact: float, seconds: float) -> void:

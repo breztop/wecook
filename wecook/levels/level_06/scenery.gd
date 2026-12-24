@@ -14,6 +14,9 @@ var settled := false
 var dust: Array[MeshInstance3D] = []
 var blaze: Array[MeshInstance3D] = []
 var arrows: Array[Node3D] = []
+var anchors: Array[Node3D] = []
+var incoming: Array[Vector3] = []
+var outgoing: Array[Vector3] = []
 var sky: Array[Node3D] = []
 var spark_lights: Array[OmniLight3D] = []
 @onready var sun: DirectionalLight3D = $"../../Lighting/Sun"
@@ -32,15 +35,35 @@ func build(stations: Dictionary) -> void:
 		var spark := get_node("../Spark%d" % i)
 		var light := lamp(spark.position + Vector3.UP * 0.8, "ff682d", 3.0)
 		spark_lights.append(light)
+	var bins: Dictionary[Timeline.Item, Node3D] = {}
+	for item in Timeline.FEED:
+		if item != Timeline.Item.EMPTY:
+			var bin := Node3D.new()
+			bin.hide()
+			add_child(bin)
+			bins[item] = bin
+	var fixed_parts: Array[MeshInstance3D] = []
 	for id in stations:
 		var station: Node3D = stations[id]
-		if String(id).begins_with("belt_"):
-			_conveyor(station)
+		if Timeline.on_belt(id):
+			fixed_parts.append_array(station.get_node("Visual").find_children("*", "MeshInstance3D", true, false))
 		elif station.has_node("Visual/Honey"):
 			station.get_node("Visual/Honey").material_override = paint("93502d")
+	for track in Timeline.TRACKS:
+		for i in track.size():
+			var station: Node3D = stations[track[i]]
+			var prev: Node3D = stations[track[maxi(0, i - 1)]]
+			var next: Node3D = stations[track[mini(i + 1, track.size() - 1)]]
+			var anchor := station.get_node("ItemAnchor") as ItemView
+			anchor.portion_bins = bins
+			anchors.append(anchor)
+			incoming.append(station.position - prev.position if i > 0 else next.position - station.position)
+			outgoing.append(next.position - station.position if station != next else station.position - prev.position)
+			_conveyor(station, fixed_parts, outgoing.back())
 	_basket()
 	_market()
-	_wreck()
+	_wreck(fixed_parts)
+	_batch_landing(fixed_parts)
 	for i in 18:
 		var at := Vector3(cos(i * 2.4) * 7.7, i % 4 * 0.3, sin(i * 2.4) * 6.6)
 		cloud_bank.orb(at, Vector3(5.4, 2.5, 4.4), "e3f4ff")
@@ -143,23 +166,25 @@ func _market() -> void:
 	for i in 14:
 		var corner := Vector3(6.21 + fmod(i * 0.66, 4.6), 0, -4.19 - floorf(i / 7.0) * 0.82)
 		street.beam(corner, corner + Vector3(0.09, 0.67 + cos(i) * 0.36, 0), 0.11, "65803b")
+	# A repeating tile uses the standard material already drawn in the cabin.
+	# Mipmaps filter the fine grout lines as the camera pulls back.
+	var tile := Image.create(32, 32, false, Image.FORMAT_RGB8)
+	tile.fill(Color(0.59, 0.53, 0.71))
+	for i in 32:
+		tile.set_pixel(i, 0, Color(0.22, 0.18, 0.27))
+		tile.set_pixel(0, i, Color(0.22, 0.18, 0.27))
+	tile.generate_mipmaps()
+	var texture := ImageTexture.create_from_image(tile)
 	for deck in [$"../Square", $"../Arcade"]:
-		var floor_size: Vector2 = deck.extent
+		var floor_size: Vector2 = deck.extent * 2
 		var top := street.box(deck.position + Vector3.UP * 0.028,
-			Vector3(floor_size.x * 2, 0.012, floor_size.y * 2), "b8abc4")
-		var mat := ShaderMaterial.new()
-		var shader := Shader.new()
-		shader.code = """
-shader_type spatial;
-void fragment() {
-	vec2 grid = fract((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz / 0.295);
-	float line = smoothstep(0.013, 0.06, min(grid.x, grid.y));
-	ALBEDO = mix(vec3(0.22, 0.18, 0.27), vec3(0.59, 0.53, 0.71), line);
-	ROUGHNESS = 0.48;
-}
-"""
-		mat.shader = shader
+			Vector3(floor_size.x, 0.012, floor_size.y), "b8abc4")
+		var mat := StandardMaterial3D.new()
+		mat.albedo_texture = texture
+		mat.uv1_scale = Vector3(floor_size.x / 0.295, floor_size.y / 0.295, 1)
+		mat.roughness = 0.48
 		top.material_override = mat
+		top.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _wall(at: Vector3, length: float, vertical: bool) -> void:
@@ -188,15 +213,40 @@ func _sign(at: Vector3, yaw: float, color: String) -> void:
 	signboard.lamp(Vector3(0, 0.45, 0.71), color, 5.0).light_energy = 2.94
 
 
-func _conveyor(station: Node3D) -> void:
+# Belt bases and broken boards appear together and never move after landing.
+# Keep selection, food anchors, arrows and bouncing planks independent.
+func _batch_landing(parts: Array[MeshInstance3D]) -> void:
+	var local_from_world := debris.global_transform.affine_inverse()
+	var groups := {}
+	for part in parts:
+		var key := [part.mesh, part.material_override]
+		if not groups.has(key):
+			groups[key] = []
+		groups[key].append(local_from_world * part.global_transform)
+		part.hide()
+	for key in groups:
+		var transforms: Array = groups[key]
+		var batch := MultiMesh.new()
+		batch.transform_format = MultiMesh.TRANSFORM_3D
+		batch.mesh = key[0]
+		batch.instance_count = transforms.size()
+		for i in transforms.size():
+			batch.set_instance_transform(i, transforms[i])
+		var visual := MultiMeshInstance3D.new()
+		visual.multimesh = batch
+		visual.material_override = key[1]
+		debris.add_child(visual)
+
+
+func _conveyor(station: Node3D, parts: Array[MeshInstance3D], direction: Vector3) -> void:
 	var track := Art.new()
+	track.cube = cube
+	track.materials = materials
 	station.add_child(track)
-	var p := station.position / PITCH
-	var upright := absf(p.x) >= 4 and p.z > -6 and p.z < 5 and not (p.z == -2 and p.x > 4)
-	track.rotation.y = PI / 2 if upright else 0.0
-	track.box(Vector3.UP * 0.87, Vector3(1.17, 0.052, 1.17), "35334d")
+	track.rotation.y = atan2(-direction.z, direction.x)
+	parts.append(track.box(Vector3.UP * 0.87, Vector3(1.17, 0.052, 1.17), "35334d"))
 	for side in [-1, 1]:
-		track.box(Vector3(0, 0.89, side * 0.55), Vector3(1.18, 0.065, 0.056), "716589")
+		parts.append(track.box(Vector3(0, 0.89, side * 0.55), Vector3(1.18, 0.065, 0.056), "716589"))
 	var arrow := Art.new()
 	track.add_child(arrow)
 	arrows.append(arrow)
@@ -204,7 +254,7 @@ func _conveyor(station: Node3D) -> void:
 		arrow.beam(Vector3(-0.19, 0.91, side * 0.32), Vector3(0.11, 0.91, 0), 0.072, "877da4")
 
 
-func _wreck() -> void:
+func _wreck(parts: Array[MeshInstance3D]) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 610
 	for row in 25:
@@ -216,6 +266,7 @@ func _wreck() -> void:
 			var plank := debris.box(Vector3(x + span / 2, 0.057, z), Vector3(span - 0.015, 0.041, 0.379),
 				["d59a62", "e6b674", "c5854d", "e2a96e"][rng.randi_range(0, 3)])
 			plank.rotation.y = rng.randf_range(-0.015, 0.015)
+			parts.append(plank)
 			x += span
 	for i in 28:
 		var plank := debris.box(Vector3(rng.randf_range(-6.25, 9.44), 0.103, rng.randf_range(-2.52, 4.92)),
@@ -291,8 +342,14 @@ func animate(seconds: float, landed: bool) -> void:
 	var age := maxf(0, seconds - Timeline.LANDED)
 	for i in blaze.size():
 		blaze[i].scale.y = 0.87 + 0.32 * sin(seconds * 13.7 + i * 1.9)
-	for arrow in arrows:
-		arrow.position.x = sin(seconds * 4) * 0.15
+	# Travel between cell midpoints. Clamp prediction to the last confirmed
+	# cell so a delayed snapshot cannot move a pickup into the next slot.
+	var tick := Timeline.belt_tick($"..".kitchen.state.elapsed)
+	var phase := clampf(age / Timeline.STEP - tick, 0, 1)
+	for i in anchors.size():
+		var offset := (incoming[i] if phase < 0.5 else outgoing[i]) * (phase - 0.5)
+		anchors[i].position = Vector3.UP * 0.95 + offset
+		arrows[i].position.x = -0.15 * sin(phase * TAU)
 	if age < 1.2 or not settled:
 		settled = age >= 1.2
 		for i in planks.size():

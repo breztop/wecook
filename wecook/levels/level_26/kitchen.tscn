@@ -141,19 +141,16 @@ station_id = &"work_12"
 
 [node name="Hatch" parent="World/Stations" instance=ExtResource("pass")]
 position = Vector3(-3.54, 0, 1.18)
+rotation = Vector3(0, 1.5707963, 0)
 station_id = &"hatch"
-pass_section = 1
 pass_style = 1
 station_label = "Serve"
-rotation = Vector3(0, 0, 0)
 
 [node name="Hatch2" parent="World/Stations" instance=ExtResource("pass")]
 position = Vector3(-4.72, 0, -1.18)
 station_id = &"hatch_2"
-pass_section = 2
 pass_style = 1
 station_label = "Serve"
-rotation = Vector3(0, 0, 0)
 
 [node name="Pan3" parent="World/Stations" instance=ExtResource("pan")]
 position = Vector3(8.26, 0, -1.18)

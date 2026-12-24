@@ -15,9 +15,6 @@
 [ext_resource type="PackedScene" path="res://kitchen/components/stock/lettuce.tscn" id="stock_lettuce"]
 [ext_resource type="PackedScene" path="res://kitchen/components/stock/tomato.tscn" id="stock_tomato"]
 [ext_resource type="PackedScene" path="res://kitchen/components/stock/cucumber.tscn" id="stock_cucumber"]
-[ext_resource type="PackedScene" path="res://kitchen/components/stock/fish.tscn" id="stock_fish"]
-[ext_resource type="PackedScene" path="res://kitchen/components/stock/nori.tscn" id="stock_nori"]
-[ext_resource type="PackedScene" path="res://kitchen/components/stock/rice.tscn" id="stock_rice"]
 [ext_resource type="PackedScene" path="res://assets/map/LS_PINE.glb" id="LS_PINE"]
 [ext_resource type="PackedScene" path="res://actors/cook.tscn" id="cook"]
 
@@ -225,15 +222,15 @@ station_id = &"street_drain"
 position = Vector3(-1.18, 0, 3.54)
 station_id = &"sink"
 
-[node name="Rice" parent="World/Stations" instance=ExtResource("stock_rice") groups=["street_fixture"]]
+[node name="Rice" parent="World/Stations" instance=ExtResource("counter") groups=["street_fixture"]]
 position = Vector3(-7.08, 0, 1.18)
 station_id = &"rice"
 
-[node name="Fish" parent="World/Stations" instance=ExtResource("stock_fish") groups=["street_fixture"]]
+[node name="Fish" parent="World/Stations" instance=ExtResource("counter") groups=["street_fixture"]]
 position = Vector3(-5.9, 0, -4.72)
 station_id = &"fish"
 
-[node name="Nori" parent="World/Stations" instance=ExtResource("stock_nori") groups=["street_fixture"]]
+[node name="Nori" parent="World/Stations" instance=ExtResource("counter") groups=["street_fixture"]]
 position = Vector3(8.26, 0, -2.36)
 station_id = &"nori"
 

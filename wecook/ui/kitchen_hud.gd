@@ -50,7 +50,7 @@ var _feedback_until := 0.0
 var _score := 0
 var _shown := 0.0
 var _last := -1.0
-var _keys: Array[int] = []
+var _keys: Array[Vector3i] = []
 var _ghosts: Array[Panel] = []
 var pause_details := ""
 var _level := -1
@@ -180,12 +180,16 @@ func display(view: View, level := 0, connection := "") -> void:
 			tr(view.goals), view.inventory, view.service_log])
 
 
-# Slide by ticket deadline so removing a middle order keeps its neighbors intact.
+# Slide by ticket identity so removing a middle order keeps its neighbors intact.
 # Use the shift clock to freeze transitions while paused.
 func _animate_orders(view: View, dt: float, reset: bool) -> void:
-	var keys: Array[int] = []
+	var keys: Array[Vector3i] = []
 	for ticket in view.tickets:
-		keys.append(ticket.key)
+		# Simultaneous orders share a deadline. Distinguish repeated dishes too.
+		var key := Vector3i(ticket.key, ticket.components, 0)
+		while key in keys:
+			key.z += 1
+		keys.append(key)
 	var positions := {}
 	for i in _keys.size():
 		positions[_keys[i]] = cards[i].position

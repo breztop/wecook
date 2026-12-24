@@ -134,6 +134,8 @@ const PORTION_SCALE := {
 
 var models: Dictionary[State.Item, PackedScene] = {}
 
+# Optional shared storage for single portions moving between conveyor cells.
+var portion_bins: Dictionary[State.Item, Node3D] = {}
 var _displayed := Item.EMPTY
 var _count := 0
 
@@ -141,6 +143,8 @@ var _count := 0
 func show_item(item: State.Item, count := 1) -> void:
 	if item == _displayed and _count == count:
 		return
+	if _count > 0 and _displayed in portion_bins:
+		get_child(0).reparent(portion_bins[_displayed], false)
 	var was_boiling := _displayed in State.BOILING
 	_displayed = item
 	_count = count
@@ -148,6 +152,16 @@ func show_item(item: State.Item, count := 1) -> void:
 		remove_child(child)
 		child.queue_free()
 	if item == Item.EMPTY or count == 0:
+		return
+	if item in portion_bins:
+		var bin := portion_bins[item]
+		if bin.get_child_count():
+			bin.get_child(0).reparent(self, false)
+		else:
+			var portion := new()
+			add_child(portion)
+			portion.models = models
+			portion.show_item(item)
 		return
 	if models.get(item) != null:
 		add_child(models[item].instantiate())
@@ -266,6 +280,9 @@ func show_stock(item: State.Item) -> void:
 	if _displayed == item:
 		return
 	_displayed = item
+	if item in [Item.BUN, Item.CHEESE]:
+		_place(FOOD[item], 4.65, Vector3.UP * 0.02, -0.18)
+		return
 	if item == Item.RICE:
 		# A single heaped bowl matches the turquoise rice icon.
 		var bowl := _place(preload("res://assets/equipment/containers/K_BOWL.glb"), 4.25, Vector3.UP * 0.022)

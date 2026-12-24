@@ -181,6 +181,18 @@ func _elapse(delta: float) -> void:
 
 
 func _work(id: StringName, duration := 0.0) -> void:
+	const Storm := preload("res://levels/level_06/storm_state.gd")
+	if kitchen.state is Storm and kitchen.state.elapsed >= Storm.LANDED:
+		var supplies := {&"fish": Item.FISH, &"rice": Item.RICE, &"nori": Item.NORI, &"cucumber": Item.CUCUMBER}
+		if id in supplies:
+			for tick in Storm.FEED.size():
+				for track in Storm.TRACKS:
+					for cell in track:
+						if kitchen.state.slots[cell].item == supplies[id] and _approach(cell, duration):
+							return
+				_elapse(Storm.STEP)
+			_check(false, "missing belt supply %s" % id)
+			return
 	# A rail can be over the gorge or turning away from the aisle.
 	# Wait for a reachable pose without changing its phase or bypassing Use.
 	var target := kitchen.stations[id]

@@ -71,14 +71,22 @@ func _run() -> void:
 			9,10:
 				var tray := room.stations[&"shuttle"]
 				var parcel := Item.BEEF_PASTA_DISH if i==8 else Item.BEEF_WRAP_DISH
-				cook.position = Vector3(-1.68,0,tray.position.z)
-				room.cooks[2].position = Vector3(1.68,0,tray.position.z)
+				if i == 8:
+					# The terrace docks along the south edge of each balloon.
+					var dock := tray.position + Vector3.FORWARD * 1.18
+					cook.position = dock + decks[2].travel
+					room.cooks[2].position = dock
+				else:
+					cook.position = Vector3(-1.68,0,tray.position.z)
+					room.cooks[2].position = Vector3(1.68,0,tray.position.z)
 				room.state.hands[2] = parcel
 				_check(room.try_interact(2,&"shuttle"),"load dinner at right dock")
 				_check(not room.try_interact(1,&"shuttle"),"out of reach across gap")
-				await _frames(218)
+				await _frames(370 if i == 8 else 218)
 				_check(room.try_interact(1,&"shuttle") and room.state.held_item(1)==parcel,"collect at left dock")
 				_check(room.state.held_item(2)==Item.EMPTY and room.state.slots[&"shuttle"].item==Item.EMPTY,"unique transfer")
+				if i == 8:
+					cook.position = decks[0].position + Vector3.RIGHT * 2.36
 				Input.action_press("move_right")
 				await _frames(35)
 				Input.action_release("move_right")
@@ -104,8 +112,10 @@ func _run() -> void:
 		_check(absf(room.motion.clock-now)<0.002 and station.position.distance_to(frozen)<0.01,"client restored phase")
 		room.start_shift(false,true)
 		if i in [6,8,9]:
-			_check(room.motion.support(Vector3.ZERO)==decks.back(),"solo bridge enabled")
+			_check(room.motion.support(decks.back().position)==decks.back(),"solo bridge enabled")
 			cook.position=Vector3(0,0,-1.75) if i==6 else Vector3(-1.75,0,0)
+			if i == 8:
+				cook.position = decks.back().position + Vector3.LEFT * 1.77
 			var cross := "move_back" if i==6 else "move_right"
 			Input.action_press(cross)
 			await _frames(50)
@@ -214,6 +224,50 @@ func _river_shift() -> void:
 	_check(state.held_item(2) == Item.CUT_POTATO, "cut potato caught")
 
 
+func _check_landing_snapshot() -> void:
+	var guest: Kitchen = load(Catalog.folder(5) + "kitchen.tscn").instantiate()
+	root.add_child(guest)
+	guest.start_shift(true)
+	var host_sync := Sync.new(room)
+	var guest_sync := Sync.new(guest)
+	var packet := host_sync.snapshot(1, 1)
+	_check(guest_sync.apply(packet, 1, 0) == 1, "guest receives landing snapshot")
+	_check(guest.stations[&"rice"].visible and guest.state.orders.size() == 2, "guest opens street with both tickets")
+	var hud := preload("res://ui/gameplay_hud.tscn").instantiate()
+	root.add_child(hud)
+	var presenter := preload("res://ui/kitchen_presenter.gd").new()
+	for actor in [1, 2]:
+		var view := presenter.hud_view(room.state if actor == 1 else guest.state, {}, false, true, actor)
+		hud.display(view, 5)
+		for frame in 15:
+			view.elapsed += 1.0 / 60
+			hud.display(view, 5)
+			_check(not hud.cards[0].get_rect().intersects(hud.cards[1].get_rect()), "simultaneous sushi tickets stay separate")
+	hud.free()
+
+	const Storm := preload("res://levels/level_06/storm_state.gd")
+	var state := room.state
+	for station in guest.stations.values():
+		_check(not station.visible or station.kind != Kitchen.State.Kind.CRATE, "no street supply crates")
+	_check(state.can_use(1, &"belt_3") and state.accepts(&"belt_3", Item.FISH), "open belt accepts plates and throws")
+	var stale := guest_sync.use_payload(1, 1, true, &"belt_17")
+	var take := guest_sync.use_payload(1, 2, true, &"belt_4")
+	room.cooks[2].position = room.stations[&"belt_4"].position + Vector3.BACK * 1.18
+	_check(host_sync.apply_use(2, take) == &"" and state.held_item(2) == Item.RICE, "guest takes incoming rice")
+	_check(state.slots[&"belt_4"].item == Item.EMPTY, "pickup consumes one portion")
+	_check(state.slots[&"belt_17"].item == Item.FISH, "fish at exit")
+	room.advance_work(Storm.STEP, {})
+	_check(state.slots[&"belt_3"].item == Item.EMPTY and state.slots[&"belt_17"].item == Item.EMPTY, "gap travels and unclaimed fish exits")
+	_check(host_sync.apply_use(2, stale) == &"station_changed", "reject pickup after belt advances")
+	room.advance_work(Storm.STEP, {})
+	_check(state.slots[&"belt_4"].item == Item.FISH, "new supply arrives")
+	_check(guest_sync.apply(host_sync.snapshot(1, 2), 1, 1) == 2, "sync moving belt")
+	for track in Storm.TRACKS:
+		for cell in track:
+			_check(guest.state.slots[cell].item == state.slots[cell].item, "same food on both peers")
+	guest.free()
+
+
 func _storm_shift() -> void:
 	var cook := room.cooks[1]
 	var motion := room.motion
@@ -251,6 +305,7 @@ func _storm_shift() -> void:
 	_check(rice.visible and rice.collision_layer != 0 and prep.position != sky_prep, "street fixtures replace cabin layout")
 	_check(motion.support(Vector3(9,0,0)) != null and not motion.decks[0].visible, "street opens at 2:00 remaining")
 	_check(state.orders.size() == 2 and state.orders[0].recipe.components & Kitchen.State.Recipe.RICE != 0, "sushi starts on landing")
+	_check_landing_snapshot()
 	state.interact(1, &"plates")
 	var initial_stock := state.clean_plates
 	for pair in [[&"sink", &"drain"], [&"street_sink", &"street_drain"]]:
@@ -266,7 +321,59 @@ func _storm_shift() -> void:
 	room.advance_work(0.1, {})
 	_check(state.phase == Kitchen.State.Phase.FINISHED, "shift ends at 250 seconds")
 	room.start_shift(true)
+	_check(room.stations[&"cucumber"].visible and state.slots[&"belt_4"].item == Item.EMPTY, "restart restores crate and clears belt")
+	_check_belt_returns()
+	room.start_shift(true)
 	room.advance_work(140.0, {})
+
+
+func _check_belt_returns() -> void:
+	const Storm := preload("res://levels/level_06/storm_state.gd")
+	var state := room.state
+	room.advance_work(Storm.LANDED, {})
+	var stock := state.clean_plates
+	state.interact(1, &"plates")
+	state.interact(1, &"belt_27")
+	state.interact(2, &"belt_4")
+	state.interact(2, &"stove")
+	room.advance_work(0.4, {})
+	state.interact(2, &"stove")
+	state.interact(2, &"belt_16")
+	room.refresh_world()
+	_check(state.slots[&"belt_27"].item == Item.PLATE and state.slots[&"belt_16"].item == Item.POT_RAW, "place plate and pot on moving belt")
+	room.advance_work(Storm.STEP - 0.4, {})
+	room.refresh_world()
+	_check(state.awaiting_pickup == 1 and state.dirty_plates == 1 and state.clean_plates == stock - 1, "lost plate returns dirty")
+	_check(state.slots[&"belt_17"].item == Item.POT_RAW, "pot follows belt")
+	state.interact(1, &"returns")
+	state.interact(1, &"belt_26")
+	var food := room.flight.food
+	for i in Pass.LIMIT:
+		var loose := Pass.Parcel.new()
+		loose.owner = 2
+		loose.age = Pass.TIME
+		loose.target = Vector3(4 + i % 4, 0, floori(i / 4.0)) * 1.18
+		state.hands[2] = Item.FISH
+		_check(food.launch(state, loose), "fill loose food capacity")
+	room.advance_work(Storm.STEP * 2, {})
+	room.refresh_world()
+	_check(state.awaiting_pickup == 1 and state.dirty_plates == 1, "dirty stack returns without double counting")
+	_check(food.parcels.size() == Pass.LIMIT + 1, "pot drops even at food capacity")
+	var id := food.serial
+	var pot := food.parcels[id]
+	_check(pot.item == Item.POT_RAW and room.flight._clear(pot.target, pot), "pot lands on free floor")
+	var guest: Kitchen = load(Catalog.folder(5) + "kitchen.tscn").instantiate()
+	root.add_child(guest)
+	guest.start_shift(true)
+	var packet := Sync.new(room).snapshot(1, 1)
+	_check(Sync.new(guest).apply(packet, 1, 0) == 1, "guest accepts dropped pot")
+	var replica := guest.flight.food.parcels.get(id) as Pass.Parcel
+	_check(replica != null and replica.target.is_equal_approx(pot.target) and replica.item == pot.item, "guest sees same dropped pot")
+	guest.free()
+	room.cooks[2].position = pot.target
+	_check(room.flight.pick(2, id) and state.held_item(2) == Item.POT_RAW, "recover dropped pot")
+	state.interact(2, &"stove")
+	_check(is_equal_approx(state.slots[&"stove"].timer, 0.4), "recover rice and cooking progress")
 
 
 func _loose(at:Vector3) -> Pass.Parcel:

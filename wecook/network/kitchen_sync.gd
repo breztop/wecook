@@ -110,9 +110,10 @@ func snapshot(epoch: int, sequence: int) -> PackedByteArray:
 
 
 func _decode_loose(data: PackedInt32Array) -> Pass:
-	if data.size() % PARCEL_FIELDS or data.size() > PARCEL_FIELDS * Pass.LIMIT:
+	if data.size() % PARCEL_FIELDS or data.size() > PARCEL_FIELDS * (Pass.LIMIT + Pass.COOKWARE_LIMIT):
 		return null
 	var food := Pass.new()
+	var cookware := 0
 	for i in range(0, data.size(), PARCEL_FIELDS):
 		var id := data[i]
 		var p := Pass.Parcel.new()
@@ -124,7 +125,13 @@ func _decode_loose(data: PackedInt32Array) -> Pass:
 		var index := data[i + 8]
 		if id <= 0 or food.parcels.has(id) or p.owner not in [1, 2] or p.age < 0 or p.age > Pass.TIME:
 			return null
-		if (p.item not in State.RAW and p.item not in State.CHOPPED) or index < -1 or index >= stations.size():
+		if p.cookware():
+			cookware += 1
+			if cookware > Pass.COOKWARE_LIMIT or p.age != Pass.TIME or index != -1:
+				return null
+		elif p.item not in State.RAW and p.item not in State.CHOPPED:
+			return null
+		if index < -1 or index >= stations.size():
 			return null
 		for point in [p.origin, p.target]:
 			if absf(point.x) > kitchen.bounds.x+0.32 or absf(point.z) > kitchen.bounds.y+0.32:
@@ -134,7 +141,7 @@ func _decode_loose(data: PackedInt32Array) -> Pass:
 			p.target.y = kitchen.stations[p.station].item_view.global_position.y
 		food.parcels[id] = p
 		food.serial = maxi(food.serial, id)
-	return food
+	return food if food.parcels.size() - cookware <= Pass.LIMIT else null
 
 
 func apply(data: PackedByteArray, epoch: int, previous: int) -> int:

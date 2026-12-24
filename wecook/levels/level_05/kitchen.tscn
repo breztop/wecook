@@ -231,15 +231,17 @@ station_id = &"pasta"
 
 [node name="Hatch" parent="World/Stations" instance=ExtResource("pass")]
 position = Vector3(4.13, 0, 1.77)
+rotation = Vector3(0, 3.14159265, 0)
 station_id = &"hatch"
-pass_section = 1
+pass_section = 2
 station_label = "Serve"
 pass_style = 1
 
 [node name="Hatch2" parent="World/Stations" instance=ExtResource("pass")]
 position = Vector3(5.31, 0, 1.77)
+rotation = Vector3(0, 3.14159265, 0)
 station_id = &"hatch_2"
-pass_section = 2
+pass_section = 1
 station_label = "Serve"
 pass_style = 1
 

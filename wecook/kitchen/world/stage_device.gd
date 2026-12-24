@@ -108,13 +108,16 @@ func _ready() -> void:
 			art.lamp(Vector3.UP*0.3,tint)
 
 
+func turntable_angle(seconds: float) -> float:
+	var quarter := seconds * 4 / period
+	return (floorf(quarter) + smoothstep(0.45, 1, fposmod(quarter, 1.0))) * PI / 2
+
+
 func seek(seconds: float) -> void:
 	var phase := fposmod(seconds + delay,period)/period
 	match device:
 		1:
-			# Quarter turns around the central burner, with a dwell for service.
-			var quarter := seconds*4/period
-			var angle := (floorf(quarter)+smoothstep(0.45,1,fposmod(quarter,1.0))) * PI/2
+			var angle := turntable_angle(seconds)
 			art.rotation.y = angle
 			for station in fixtures:
 				station.position = home+(fixtures[station]-home).rotated(Vector3.UP,angle)
