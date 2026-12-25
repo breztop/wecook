@@ -1,0 +1,142 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/map/LS_CASTLE_WALL.glb" id="WALL"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_CASTLE_TOWER.glb" id="TOWER"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_CASTLE_ROUND.glb" id="ROUND"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_CASTLE_TURRET.glb" id="TURRET"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_CASTLE_GATE.glb" id="GATE"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_CASTLE_KEEP.glb" id="KEEP"]
+
+[node name="CastleCircuit" type="Node3D"]
+
+[node name="NorthRampart00" parent="." instance=ExtResource("WALL")]
+transform = Transform3D(1.04000, 0.00000, -0.00000, 0.00000, 1.41000, 0.00000, 0.00000, 0.00000, 1.06000, -15.48000, 0.12000, -9.95000)
+
+[node name="NorthRampart01" parent="." instance=ExtResource("WALL")]
+transform = Transform3D(1.04000, 0.00000, -0.00000, 0.00000, 1.41000, 0.00000, 0.00000, 0.00000, 1.06000, -12.90000, 0.12000, -9.95000)
+
+[node name="NorthRampart02" parent="." instance=ExtResource("WALL")]
+transform = Transform3D(1.04000, 0.00000, -0.00000, 0.00000, 1.41000, 0.00000, 0.00000, 0.00000, 1.06000, -10.32000, 0.12000, -9.95000)
+
+[node name="NorthRampart03" parent="." instance=ExtResource("WALL")]
+transform = Transform3D(1.04000, 0.00000, -0.00000, 0.00000, 1.41000, 0.00000, 0.00000, 0.00000, 1.06000, -7.74000, 0.12000, -9.95000)
+
+[node name="NorthRampart04" parent="." instance=ExtResource("WALL")]
+transform = Transform3D(1.04000, 0.00000, -0.00000, 0.00000, 1.41000, 0.00000, 0.00000, 0.00000, 1.06000, -5.16000, 0.12000, -9.95000)
+
+[node name="NorthRampart05" parent="." instance=ExtResource("WALL")]
+transform = Transform3D(1.04000, 0.00000, -0.00000, 0.00000, 1.41000, 0.00000, 0.00000, 0.00000, 1.06000, -2.58000, 0.12000, -12.55000)
+
+[node name="NorthRampart06" parent="." instance=ExtResource("WALL")]
+transform = Transform3D(1.04000, 0.00000, -0.00000, 0.00000, 1.41000, 0.00000, 0.00000, 0.00000, 1.06000, 0.00000, 0.12000, -12.55000)
+
+[node name="NorthRampart07" parent="." instance=ExtResource("WALL")]
+transform = Transform3D(1.04000, 0.00000, -0.00000, 0.00000, 1.41000, 0.00000, 0.00000, 0.00000, 1.06000, 2.58000, 0.12000, -12.55000)
+
+[node name="NorthRampart08" parent="." instance=ExtResource("WALL")]
+transform = Transform3D(1.04000, 0.00000, -0.00000, 0.00000, 1.41000, 0.00000, 0.00000, 0.00000, 1.06000, 5.16000, 0.12000, -9.95000)
+
+[node name="NorthRampart09" parent="." instance=ExtResource("WALL")]
+transform = Transform3D(1.04000, 0.00000, -0.00000, 0.00000, 1.41000, 0.00000, 0.00000, 0.00000, 1.06000, 7.74000, 0.12000, -9.95000)
+
+[node name="NorthRampart10" parent="." instance=ExtResource("WALL")]
+transform = Transform3D(1.04000, 0.00000, -0.00000, 0.00000, 1.41000, 0.00000, 0.00000, 0.00000, 1.06000, 10.32000, 0.12000, -9.95000)
+
+[node name="NorthRampart11" parent="." instance=ExtResource("WALL")]
+transform = Transform3D(1.04000, 0.00000, -0.00000, 0.00000, 1.41000, 0.00000, 0.00000, 0.00000, 1.06000, 12.90000, 0.12000, -9.95000)
+
+[node name="NorthRampart12" parent="." instance=ExtResource("WALL")]
+transform = Transform3D(1.04000, 0.00000, -0.00000, 0.00000, 1.41000, 0.00000, 0.00000, 0.00000, 1.06000, 15.48000, 0.12000, -9.95000)
+
+[node name="NorthKeepRecessWest" parent="." instance=ExtResource("WALL")]
+transform = Transform3D(0.00000, 0.00000, -1.04000, 0.00000, 1.41000, 0.00000, 1.06000, 0.00000, 0.00000, -3.91000, 0.12000, -11.25000)
+
+[node name="NorthKeepRecessEast" parent="." instance=ExtResource("WALL")]
+transform = Transform3D(0.00000, 0.00000, -1.04000, 0.00000, 1.41000, 0.00000, 1.06000, 0.00000, 0.00000, 3.91000, 0.12000, -11.25000)
+
+[node name="WestCurtain0" parent="." instance=ExtResource("WALL")]
+transform = Transform3D(0.00000, 0.00000, -1.02000, 0.00000, 1.08000, 0.00000, 1.04000, 0.00000, 0.00000, -17.12000, -0.20000, -7.95000)
+
+[node name="WestCurtain1" parent="." instance=ExtResource("WALL")]
+transform = Transform3D(0.00000, 0.00000, -1.02000, 0.00000, 1.08000, 0.00000, 1.04000, 0.00000, 0.00000, -17.12000, -0.20000, -5.39000)
+
+[node name="WestCurtain2" parent="." instance=ExtResource("WALL")]
+transform = Transform3D(0.00000, 0.00000, -1.02000, 0.00000, 1.08000, 0.00000, 1.04000, 0.00000, 0.00000, -17.12000, -0.20000, -2.83000)
+
+[node name="WestCurtain3" parent="." instance=ExtResource("WALL")]
+transform = Transform3D(0.00000, 0.00000, -1.02000, 0.00000, 1.08000, 0.00000, 1.04000, 0.00000, 0.00000, -17.12000, -0.20000, -0.27000)
+
+[node name="WestCurtain4" parent="." instance=ExtResource("WALL")]
+transform = Transform3D(0.00000, 0.00000, -1.02000, 0.00000, 1.08000, 0.00000, 1.04000, 0.00000, 0.00000, -17.12000, -0.20000, 2.29000)
+
+[node name="WestCurtain5" parent="." instance=ExtResource("WALL")]
+transform = Transform3D(0.00000, 0.00000, -1.02000, 0.00000, 1.08000, 0.00000, 1.04000, 0.00000, 0.00000, -17.12000, -0.20000, 4.85000)
+
+[node name="WestSouthBreakwater0" parent="." instance=ExtResource("WALL")]
+transform = Transform3D(1.04000, 0.00000, -0.00000, 0.00000, 0.51000, 0.00000, 0.00000, 0.00000, 0.95000, -8.10000, -0.62000, 8.30000)
+
+[node name="WestSouthBreakwater1" parent="." instance=ExtResource("WALL")]
+transform = Transform3D(1.04000, 0.00000, -0.00000, 0.00000, 0.51000, 0.00000, 0.00000, 0.00000, 0.95000, -10.70000, -0.62000, 8.30000)
+
+[node name="WestSouthBreakwater2" parent="." instance=ExtResource("WALL")]
+transform = Transform3D(1.04000, 0.00000, -0.00000, 0.00000, 0.51000, 0.00000, 0.00000, 0.00000, 0.95000, -13.30000, -0.62000, 8.30000)
+
+[node name="WestSouthBreakwater3" parent="." instance=ExtResource("WALL")]
+transform = Transform3D(1.04000, 0.00000, -0.00000, 0.00000, 0.51000, 0.00000, 0.00000, 0.00000, 0.95000, -15.90000, -0.62000, 8.30000)
+
+[node name="WestCornerWatch" parent="." instance=ExtResource("TOWER")]
+transform = Transform3D(1.05000, 0.00000, 0.00000, 0.00000, 1.16000, 0.00000, 0.00000, 0.00000, 1.05000, -16.40000, -0.35000, -8.98000)
+
+[node name="WestHarbourWatch" parent="." instance=ExtResource("TURRET")]
+transform = Transform3D(1.27000, 0.00000, 0.00000, 0.00000, 1.19000, 0.00000, 0.00000, 0.00000, 1.27000, -16.92000, -0.68000, 5.31000)
+
+[node name="WestFrontBastion" parent="." instance=ExtResource("ROUND")]
+transform = Transform3D(1.05000, 0.00000, 0.00000, 0.00000, 0.85000, 0.00000, 0.00000, 0.00000, 1.05000, -16.52000, -0.80000, 8.12000)
+
+[node name="EastCurtain0" parent="." instance=ExtResource("WALL")]
+transform = Transform3D(0.00000, 0.00000, -1.02000, 0.00000, 1.08000, 0.00000, 1.04000, 0.00000, 0.00000, 17.12000, -0.20000, -7.95000)
+
+[node name="EastCurtain1" parent="." instance=ExtResource("WALL")]
+transform = Transform3D(0.00000, 0.00000, -1.02000, 0.00000, 1.08000, 0.00000, 1.04000, 0.00000, 0.00000, 17.12000, -0.20000, -5.39000)
+
+[node name="EastCurtain2" parent="." instance=ExtResource("WALL")]
+transform = Transform3D(0.00000, 0.00000, -1.02000, 0.00000, 1.08000, 0.00000, 1.04000, 0.00000, 0.00000, 17.12000, -0.20000, -2.83000)
+
+[node name="EastCurtain3" parent="." instance=ExtResource("WALL")]
+transform = Transform3D(0.00000, 0.00000, -1.02000, 0.00000, 1.08000, 0.00000, 1.04000, 0.00000, 0.00000, 17.12000, -0.20000, -0.27000)
+
+[node name="EastCurtain4" parent="." instance=ExtResource("WALL")]
+transform = Transform3D(0.00000, 0.00000, -1.02000, 0.00000, 1.08000, 0.00000, 1.04000, 0.00000, 0.00000, 17.12000, -0.20000, 2.29000)
+
+[node name="EastCurtain5" parent="." instance=ExtResource("WALL")]
+transform = Transform3D(0.00000, 0.00000, -1.02000, 0.00000, 1.08000, 0.00000, 1.04000, 0.00000, 0.00000, 17.12000, -0.20000, 4.85000)
+
+[node name="EastSouthBreakwater0" parent="." instance=ExtResource("WALL")]
+transform = Transform3D(1.04000, 0.00000, -0.00000, 0.00000, 0.51000, 0.00000, 0.00000, 0.00000, 0.95000, 8.10000, -0.62000, 8.30000)
+
+[node name="EastSouthBreakwater1" parent="." instance=ExtResource("WALL")]
+transform = Transform3D(1.04000, 0.00000, -0.00000, 0.00000, 0.51000, 0.00000, 0.00000, 0.00000, 0.95000, 10.70000, -0.62000, 8.30000)
+
+[node name="EastSouthBreakwater2" parent="." instance=ExtResource("WALL")]
+transform = Transform3D(1.04000, 0.00000, -0.00000, 0.00000, 0.51000, 0.00000, 0.00000, 0.00000, 0.95000, 13.30000, -0.62000, 8.30000)
+
+[node name="EastSouthBreakwater3" parent="." instance=ExtResource("WALL")]
+transform = Transform3D(1.04000, 0.00000, -0.00000, 0.00000, 0.51000, 0.00000, 0.00000, 0.00000, 0.95000, 15.90000, -0.62000, 8.30000)
+
+[node name="EastCornerWatch" parent="." instance=ExtResource("TOWER")]
+transform = Transform3D(1.05000, 0.00000, 0.00000, 0.00000, 1.16000, 0.00000, 0.00000, 0.00000, 1.05000, 16.40000, -0.35000, -8.98000)
+
+[node name="EastHarbourWatch" parent="." instance=ExtResource("TURRET")]
+transform = Transform3D(1.27000, 0.00000, 0.00000, 0.00000, 1.19000, 0.00000, 0.00000, 0.00000, 1.27000, 16.92000, -0.68000, 5.31000)
+
+[node name="EastFrontBastion" parent="." instance=ExtResource("ROUND")]
+transform = Transform3D(1.05000, 0.00000, 0.00000, 0.00000, 0.85000, 0.00000, 0.00000, 0.00000, 1.05000, 16.52000, -0.80000, 8.12000)
+
+[node name="NorthWesternRoundKeep" parent="." instance=ExtResource("ROUND")]
+transform = Transform3D(1.30000, 0.00000, 0.00000, 0.00000, 1.64000, 0.00000, 0.00000, 0.00000, 1.30000, -7.60000, -0.48000, -9.65000)
+
+[node name="NorthEasternRoundKeep" parent="." instance=ExtResource("TURRET")]
+transform = Transform3D(1.40000, 0.00000, 0.00000, 0.00000, 1.59000, 0.00000, 0.00000, 0.00000, 1.40000, 7.60000, -0.40000, -9.55000)
+
+[node name="NorthPalaceKeep" parent="." instance=ExtResource("KEEP")]
+transform = Transform3D(1.18000, 0.00000, 0.00000, 0.00000, 1.08000, 0.00000, 0.00000, 0.00000, 1.18000, 0.30000, -0.40000, -9.45000)

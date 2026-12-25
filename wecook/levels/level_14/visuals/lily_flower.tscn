@@ -1,0 +1,107 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://levels/level_14/visuals/lily_pad.gd" id="1_yknmg"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4lj2p"]
+cull_mode = 2
+albedo_color = Color(0.29803923, 0.54509807, 0.4117647, 1)
+roughness = 0.74
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_m0w7v"]
+_surfaces = [{
+"aabb": AABB(-0.1265222, 0, -0.1273186, 0.25118983, 1e-05, 0.25403935),
+"format": 34359738375,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 33,
+"vertex_data": PackedByteArray("AAAAAAAAAAAAAAAAwFH/PQAAAACE9R09oFW3PQAAAABvdcI9AAAAAAAAAAAAAAAAoFW3PQAAAABvdcI9ckf/PAAAAAAWwwE+AAAAAAAAAAAAAAAAckf/PAAAAAAWwwE+DnsQvQAAAABWpwA+AAAAAAAAAAAAAAAADnsQvQAAAABWpwA+bpK9vQAAAAASYrw9AAAAAAAAAAAAAAAAbpK9vQAAAAASYrw93OAAvgAAAACDPQ09AAAAAAAAAAAAAAAA3OAAvgAAAACDPQ09CY8BvgAAAAAH5wK9AAAAAAAAAAAAAAAACY8BvgAAAAAH5wK9Lk3BvQAAAADijbi9AAAAAAAAAAAAAAAALk3BvQAAAADijbi9T74avQAAAACoz/+9AAAAAAAAAAAAAAAAT74avQAAAACoz/+9rXfqPAAAAADPXwK+AAAAAAAAAAAAAAAArXfqPAAAAADPXwK+rWizPQAAAAAXFsa9AAAAAAAAAAAAAAAArWizPQAAAAAXFsa9VLD9PQAAAAC6Iyi9/3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+/")
+}]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2dtyv"]
+albedo_color = Color(0.6313726, 0.7490196, 0.50980395, 1)
+roughness = 0.74
+
+[sub_resource type="BoxMesh" id="BoxMesh_xo4pg"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yuo47"]
+albedo_color = Color(0.92941177, 0.85882354, 0.76862746, 1)
+roughness = 0.74
+
+[sub_resource type="SphereMesh" id="SphereMesh_ueaot"]
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_3oaaa"]
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_qmihe"]
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_w6att"]
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_vf8xy"]
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_qf3oa"]
+radial_segments = 12
+rings = 6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6ih2q"]
+albedo_color = Color(0.9098039, 0.74509805, 0.40784314, 1)
+roughness = 0.74
+
+[sub_resource type="SphereMesh" id="SphereMesh_nu28f"]
+radial_segments = 12
+rings = 6
+
+[node name="LilyFlower" type="Node3D" unique_id=1736979527]
+script = ExtResource("1_yknmg")
+
+[node name="_MeshInstance3D_1003" type="MeshInstance3D" parent="." unique_id=919743413]
+material_override = SubResource("StandardMaterial3D_4lj2p")
+mesh = SubResource("ArrayMesh_m0w7v")
+
+[node name="_MeshInstance3D_1004" type="MeshInstance3D" parent="." unique_id=1198545271]
+transform = Transform3D(-6.993822e-10, 0.0025925743, 0.09134728, 0, 0.015788559, -0.01499976, -0.016, -1.1332502e-10, -3.9929167e-09, -0.04567337, 0.007499993, 0)
+material_override = SubResource("StandardMaterial3D_2dtyv")
+mesh = SubResource("BoxMesh_xo4pg")
+
+[node name="_MeshInstance3D_1005" type="MeshInstance3D" parent="." unique_id=1434507390]
+transform = Transform3D(0.11, 0, 0, 0, 0.045, 0, 0, 0, 0.08, 0.053, 0.035, 0)
+material_override = SubResource("StandardMaterial3D_yuo47")
+mesh = SubResource("SphereMesh_ueaot")
+
+[node name="_MeshInstance3D_1006" type="MeshInstance3D" parent="." unique_id=98728408]
+transform = Transform3D(0.054999996, 0, 0.06928203, 0, 0.045, 0, -0.095262796, 0, 0.039999995, 0.0265, 0.035, 0.045899346)
+material_override = SubResource("StandardMaterial3D_yuo47")
+mesh = SubResource("SphereMesh_3oaaa")
+
+[node name="_MeshInstance3D_1007" type="MeshInstance3D" parent="." unique_id=806431200]
+transform = Transform3D(-0.055000007, 0, 0.06928203, 0, 0.045, 0, -0.095262796, 0, -0.040000003, -0.0265, 0.035, 0.045899346)
+material_override = SubResource("StandardMaterial3D_yuo47")
+mesh = SubResource("SphereMesh_qmihe")
+
+[node name="_MeshInstance3D_1008" type="MeshInstance3D" parent="." unique_id=1865692112]
+transform = Transform3D(-0.11, 0, -6.993822e-09, 0, 0.045, 0, 9.616506e-09, 0, -0.08, -0.053, 0.035, 6.490628e-18)
+material_override = SubResource("StandardMaterial3D_yuo47")
+mesh = SubResource("SphereMesh_w6att")
+
+[node name="_MeshInstance3D_1009" type="MeshInstance3D" parent="." unique_id=1510200864]
+transform = Transform3D(-0.05499999, 0, -0.06928203, 0, 0.045, 0, 0.095262796, 0, -0.03999999, -0.0265, 0.035, -0.045899346)
+material_override = SubResource("StandardMaterial3D_yuo47")
+mesh = SubResource("SphereMesh_vf8xy")
+
+[node name="_MeshInstance3D_1010" type="MeshInstance3D" parent="." unique_id=1624788704]
+transform = Transform3D(0.05499999, 0, -0.06928203, 0, 0.045, 0, 0.095262796, 0, 0.03999999, 0.0265, 0.035, -0.045899346)
+material_override = SubResource("StandardMaterial3D_yuo47")
+mesh = SubResource("SphereMesh_qf3oa")
+
+[node name="_MeshInstance3D_1011" type="MeshInstance3D" parent="." unique_id=1880478736]
+transform = Transform3D(0.059, 0, 0, 0, 0.06, 0, 0, 0, 0.059, 0, 0.071, 0)
+material_override = SubResource("StandardMaterial3D_6ih2q")
+mesh = SubResource("SphereMesh_nu28f")

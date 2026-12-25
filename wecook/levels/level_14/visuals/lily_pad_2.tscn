@@ -1,0 +1,36 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://levels/level_14/visuals/lily_pad.gd" id="1_ipv1r"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_od2nt"]
+cull_mode = 2
+albedo_color = Color(0.29803923, 0.54509807, 0.4117647, 1)
+roughness = 0.74
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_46kkx"]
+_surfaces = [{
+"aabb": AABB(-0.15142128, 0, -0.15237442, 0.300623, 1e-05, 0.30403334),
+"format": 34359738375,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 33,
+"vertex_data": PackedByteArray("AAAAAAAAAAAAAAAAV8gYPgAAAAB2Cz09+mnbPQAAAAA6uug9AAAAAAAAAAAAAAAA+mnbPQAAAAA6uug9LcIYPQAAAAB5TBs+AAAAAAAAAAAAAAAALcIYPQAAAAB5TBs+9uksvQAAAADi+Bk+AAAAAAAAAAAAAAAA9uksvQAAAADi+Bk+B+HivQAAAADFdOE9AAAAAAAAAAAAAAAAB+HivQAAAADFdOE9uT0avgAAAAArCSk9AAAAAAAAAAAAAAAAuT0avgAAAAArCSk9Lg4bvgAAAADdqRy9AAAAAAAAAAAAAAAALg4bvgAAAADdqRy9q1fnvQAAAACv39y9AAAAAAAAAAAAAAAAq1fnvQAAAACv39y9QDI5vQAAAACvExm+AAAAAAAAAAAAAAAAQDI5vQAAAACvExm+DE4MPQAAAAAKCBy+AAAAAAAAAAAAAAAADE4MPQAAAAAKCBy+QrfWPQAAAACiEe29AAAAAAAAAAAAAAAAQrfWPQAAAACiEe29j84XPgAAAACPOkm9/3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+/")
+}]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_e6l4g"]
+albedo_color = Color(0.6313726, 0.7490196, 0.50980395, 1)
+roughness = 0.74
+
+[sub_resource type="BoxMesh" id="BoxMesh_8mtgx"]
+
+[node name="LilyPad2" type="Node3D" unique_id=1435678348]
+script = ExtResource("1_ipv1r")
+
+[node name="_MeshInstance3D_1016" type="MeshInstance3D" parent="." unique_id=1914773828]
+material_override = SubResource("StandardMaterial3D_od2nt")
+mesh = SubResource("ArrayMesh_46kkx")
+
+[node name="_MeshInstance3D_1017" type="MeshInstance3D" parent="." unique_id=204865787]
+transform = Transform3D(-6.993822e-10, 0.002174903, 0.109324045, 0, 0.015851492, -0.0149997985, -0.016, -9.506803e-11, -4.7787054e-09, -0.05466175, 0.007499993, 0)
+material_override = SubResource("StandardMaterial3D_e6l4g")
+mesh = SubResource("BoxMesh_8mtgx")

@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/level_14/visuals/harbour_flag.gd" id="1_0gshr"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7eqv4"]
+albedo_color = Color(0.7176471, 0.47843137, 0.32941177, 1)
+roughness = 0.74
+
+[sub_resource type="BoxMesh" id="BoxMesh_7sul3"]
+
+[node name="HarbourFlag" type="Node3D" unique_id=938437546]
+script = ExtResource("1_0gshr")
+
+[node name="Banner_055" type="MeshInstance3D" parent="." unique_id=549066411]
+transform = Transform3D(0.36, 0, 0, 0, 0.2, 0, 0, 0, 0.036, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_7eqv4")
+mesh = SubResource("BoxMesh_7sul3")

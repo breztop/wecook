@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/level_14/visuals/buoy.gd" id="1_o21oq"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jufkc"]
+albedo_color = Color(0.8980392, 0.73333335, 0.45490196, 1)
+roughness = 0.74
+
+[sub_resource type="SphereMesh" id="SphereMesh_vux5v"]
+radial_segments = 12
+rings = 6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_t3o33"]
+albedo_color = Color(0.60784316, 0.38431373, 0.28627452, 1)
+roughness = 0.74
+
+[sub_resource type="TorusMesh" id="TorusMesh_mkoi8"]
+inner_radius = 0.155
+outer_radius = 0.225
+rings = 36
+ring_segments = 6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_j7mjm"]
+albedo_color = Color(0.64705884, 0.5411765, 0.39215687, 1)
+roughness = 0.74
+
+[sub_resource type="BoxMesh" id="BoxMesh_0sq1w"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_civ25"]
+albedo_color = Color(1, 0.7921569, 0.46666667, 1)
+roughness = 0.74
+emission_enabled = true
+emission = Color(1, 0.7921569, 0.46666667, 1)
+emission_energy_multiplier = 1.6
+
+[sub_resource type="SphereMesh" id="SphereMesh_4mvjh"]
+radial_segments = 12
+rings = 6
+
+[node name="Buoy" type="Node3D" unique_id=270185768]
+script = ExtResource("1_o21oq")
+
+[node name="_MeshInstance3D_466" type="MeshInstance3D" parent="." unique_id=1018589974]
+transform = Transform3D(0.36, 0, 0, 0, 0.34, 0, 0, 0, 0.36, 0, 0.015, 0)
+material_override = SubResource("StandardMaterial3D_jufkc")
+mesh = SubResource("SphereMesh_vux5v")
+
+[node name="_MeshInstance3D_467" type="MeshInstance3D" parent="." unique_id=343458132]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+material_override = SubResource("StandardMaterial3D_t3o33")
+mesh = SubResource("TorusMesh_mkoi8")
+
+[node name="_MeshInstance3D_468" type="MeshInstance3D" parent="." unique_id=1936762944]
+transform = Transform3D(0.07, 0, 0, 0, 0.3, 0, 0, 0, 0.07, 0, 0.22, 0)
+material_override = SubResource("StandardMaterial3D_j7mjm")
+mesh = SubResource("BoxMesh_0sq1w")
+
+[node name="_MeshInstance3D_469" type="MeshInstance3D" parent="." unique_id=645802145]
+transform = Transform3D(0.18, 0, 0, 0, 0.18, 0, 0, 0, 0.18, 0, 0.39, 0)
+material_override = SubResource("StandardMaterial3D_civ25")
+mesh = SubResource("SphereMesh_4mvjh")

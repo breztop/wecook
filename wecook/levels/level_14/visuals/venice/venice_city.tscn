@@ -1,0 +1,138 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://levels/level_14/visuals/venice/house_peach.tscn" id="1_s2o2k"]
+[ext_resource type="PackedScene" path="res://levels/level_14/visuals/venice/palazzo_cream.tscn" id="2_mp747"]
+[ext_resource type="PackedScene" path="res://levels/level_14/visuals/venice/campanile.tscn" id="3_2ndkv"]
+[ext_resource type="PackedScene" path="res://levels/level_14/visuals/venice/merchant_rose.tscn" id="4_f78pg"]
+[ext_resource type="PackedScene" path="res://levels/level_14/visuals/venice/house_aqua.tscn" id="5_2e4xp"]
+[ext_resource type="PackedScene" path="res://levels/level_14/visuals/venice/palazzo_blue.tscn" id="6_pvltm"]
+[ext_resource type="PackedScene" path="res://levels/level_14/visuals/venice/house_gold.tscn" id="7_w1wup"]
+[ext_resource type="PackedScene" path="res://levels/level_14/visuals/venice/arched_footbridge.tscn" id="8_ea4qq"]
+[ext_resource type="PackedScene" path="res://levels/level_14/visuals/venice/market_terrace.tscn" id="9_yiu5j"]
+[ext_resource type="PackedScene" path="res://levels/level_14/visuals/venice/broken_masonry_ledge.tscn" id="10_rbc7j"]
+
+[ext_resource type="PackedScene" path="res://levels/level_14/visuals/venice/castle_circuit.tscn" id="11_castle_circuit"]
+
+[node name="VeniceWaterCity" type="Node3D" unique_id=940771232]
+
+[node name="WestCanalHouse" type="Node3D" parent="." unique_id=562148645 instance=ExtResource("1_s2o2k")]
+transform = Transform3D(0.92, 0.0, 0.0, 0.0, 0.83, 0.0, 0.0, 0.0, 0.91, -11.6, 0.0, -6.38)
+
+[node name="WestPalazzo" type="Node3D" parent="." unique_id=4100003 instance=ExtResource("2_mp747")]
+transform = Transform3D(0.96, 0.0, 0.0, 0.0, 1.03, 0.0, 0.0, 0.0, 0.95, -7.75, 0.0, -6.71)
+
+[node name="CampanileOnIsland" type="Node3D" parent="." unique_id=2026262480 instance=ExtResource("3_2ndkv")]
+transform = Transform3D(0.94, 0.0, 0.0, 0.0, 0.88, 0.0, 0.0, 0.0, 0.94, -4.16, 0.0, -6.2299999999999995)
+
+[node name="RialtoMerchant" type="Node3D" parent="." unique_id=2046942855 instance=ExtResource("4_f78pg")]
+transform = Transform3D(0.94, 0.0, 0.0, 0.0, 0.79, 0.0, 0.0, 0.0, 0.98, -0.77, 0.0, -6.529999999999999)
+
+[node name="AquaCanalHouse" type="Node3D" parent="." unique_id=1114201674 instance=ExtResource("5_2e4xp")]
+transform = Transform3D(1.08, 0.0, 0.0, 0.0, 0.97, 0.0, 0.0, 0.0, 0.99, 3.06, 0.0, -6.38)
+
+[node name="EastPalazzo" type="Node3D" parent="." unique_id=1501235048 instance=ExtResource("6_pvltm")]
+transform = Transform3D(0.98, 0.0, 0.0, 0.0, 0.86, 0.0, 0.0, 0.0, 0.98, 7.04, 0.0, -6.6899999999999995)
+
+[node name="EasternShopHouse" type="Node3D" parent="." unique_id=123916647 instance=ExtResource("7_w1wup")]
+transform = Transform3D(0.92, 0.0, 0.0, 0.0, 0.73, 0.0, 0.0, 0.0, 0.95, 10.81, 0.0, -6.3999999999999995)
+
+[node name="BackCanalBridge_7" type="Node3D" parent="." unique_id=359879523 instance=ExtResource("8_ea4qq")]
+transform = Transform3D(0.83, 0, 0, 0, 1, 0, 0, 0, 1, -9.68, -0.11, -5.91)
+
+[node name="BackCanalBridge_8" type="Node3D" parent="." unique_id=1058857223 instance=ExtResource("8_ea4qq")]
+transform = Transform3D(0.83, 0, 0, 0, 1, 0, 0, 0, 1, -6, -0.11, -5.63)
+
+[node name="BackCanalBridge_9" type="Node3D" parent="." unique_id=1956430259 instance=ExtResource("8_ea4qq")]
+transform = Transform3D(0.83, 0, 0, 0, 1, 0, 0, 0, 1, -2.53, -0.11, -5.71)
+
+[node name="BackCanalBridge_10" type="Node3D" parent="." unique_id=1852384197 instance=ExtResource("8_ea4qq")]
+transform = Transform3D(0.83, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, -0.11, -5.69)
+
+[node name="BackCanalBridge_11" type="Node3D" parent="." unique_id=2125832819 instance=ExtResource("8_ea4qq")]
+transform = Transform3D(0.83, 0, 0, 0, 1, 0, 0, 0, 1, 5.05, -0.11, -5.72)
+
+[node name="BackCanalBridge_12" type="Node3D" parent="." unique_id=1238399503 instance=ExtResource("8_ea4qq")]
+transform = Transform3D(0.83, 0, 0, 0, 1, 0, 0, 0, 1, 8.95, -0.11, -5.86)
+
+[node name="WestSideGold" type="Node3D" parent="." unique_id=1728695120 instance=ExtResource("7_w1wup")]
+transform = Transform3D(-3.715468e-08, 0, 0.8, 0, 0.8, 0, -0.85, 0, -3.4969112e-08, -14.53, 0, -3.66)
+
+[node name="WestSideAqua" type="Node3D" parent="." unique_id=192184925 instance=ExtResource("5_2e4xp")]
+transform = Transform3D(-3.584334e-08, 0, 0.74, 0, 0.79, 0, -0.82, 0, -3.2346428e-08, -14.63, 0, -0.45)
+
+[node name="WestSideRose" type="Node3D" parent="." unique_id=1064553845 instance=ExtResource("4_f78pg")]
+transform = Transform3D(-3.409488e-08, 0, 0.78, 0, 0.73, 0, -0.78, 0, -3.409488e-08, -14.81, 0, 3.04)
+
+[node name="EastSidePeach" type="Node3D" parent="." unique_id=452333433 instance=ExtResource("1_s2o2k")]
+transform = Transform3D(-3.8028908e-08, 0, -0.79, 0, 0.77, 0, 0.87, 0, -3.4531997e-08, 14.66, 0, -3.48)
+
+[node name="EastSideGold" type="Node3D" parent="." unique_id=1811687284 instance=ExtResource("7_w1wup")]
+transform = Transform3D(-3.5406224e-08, 0, -0.78, 0, 0.73, 0, 0.81, 0, -3.409488e-08, 14.85, 0, -0.17)
+
+[node name="EastSidePalazzo" type="Node3D" parent="." unique_id=1644869684 instance=ExtResource("2_mp747")]
+transform = Transform3D(-3.5406224e-08, 0, -0.72, 0, 0.83, 0, 0.81, 0, -3.14722e-08, 14.94, 0, 3.21)
+
+[node name="SideCanalBridge_19" type="Node3D" parent="." unique_id=470935628 instance=ExtResource("8_ea4qq")]
+transform = Transform3D(-2.928663e-08, 0, 0.89, 0, 0.8, 0, -0.67, 0, -3.8903135e-08, -14.66, -0.14, -2.05)
+
+[node name="SideCanalBridge_20" type="Node3D" parent="." unique_id=1691564883 instance=ExtResource("8_ea4qq")]
+transform = Transform3D(-2.928663e-08, 0, 0.89, 0, 0.8, 0, -0.67, 0, -3.8903135e-08, -14.66, -0.14, 1.46)
+
+[node name="SideCanalBridge_21" type="Node3D" parent="." unique_id=26725783 instance=ExtResource("8_ea4qq")]
+transform = Transform3D(-2.928663e-08, 0, 0.89, 0, 0.8, 0, -0.67, 0, -3.8903135e-08, 14.79, -0.14, -2.05)
+
+[node name="SideCanalBridge_22" type="Node3D" parent="." unique_id=1579088239 instance=ExtResource("8_ea4qq")]
+transform = Transform3D(-2.928663e-08, 0, 0.89, 0, 0.8, 0, -0.67, 0, -3.8903135e-08, 14.79, -0.14, 1.46)
+
+[node name="SouthWestFruitMarket" type="Node3D" parent="." unique_id=1900871590 instance=ExtResource("9_yiu5j")]
+transform = Transform3D(0.8311428, 0, -0.25710258, 0, 0.89, 0, 0.25710258, 0, 0.8311428, -12, -0.11, 6.23)
+
+[node name="SouthEastFruitMarket" type="Node3D" parent="." unique_id=316867159 instance=ExtResource("9_yiu5j")]
+transform = Transform3D(0.8649499, 0, 0.22937518, 0, 0.84, 0, -0.24872008, 0, 0.797676, 11.94, -0.1, 6.62)
+
+[node name="SouthCanalLanding" type="Node3D" parent="." unique_id=1932427967 instance=ExtResource("9_yiu5j")]
+transform = Transform3D(0.7723685, 0, 0.108843625, 0, 0.72, 0, -0.108843625, 0, 0.7723685, -8.88, -0.14, 7.33)
+
+[node name="ErodedIslandEdge_26" type="Node3D" parent="." unique_id=1114968842 instance=ExtResource("10_rbc7j")]
+transform = Transform3D(0.97, 0, 0, 0, 1, 0, 0, 0, 0.97, -12.1, 0, 3.01)
+
+[node name="ErodedIslandEdge_27" type="Node3D" parent="." unique_id=790703558 instance=ExtResource("10_rbc7j")]
+transform = Transform3D(0.72, 0, 0, 0, 1, 0, 0, 0, 0.72, -8.9, 0, 3.04)
+
+[node name="ErodedIslandEdge_28" type="Node3D" parent="." unique_id=384808673 instance=ExtResource("10_rbc7j")]
+transform = Transform3D(-3.8466023e-08, 0, 0.88, 0, 1, 0, -0.88, 0, -3.8466023e-08, -13.04, 0, -1.64)
+
+[node name="ErodedIslandEdge_29" type="Node3D" parent="." unique_id=910757525 instance=ExtResource("10_rbc7j")]
+transform = Transform3D(-3.409488e-08, 0, 0.78, 0, 1, 0, -0.78, 0, -3.409488e-08, -13.03, 0, 1.87)
+
+[node name="ErodedIslandEdge_30" type="Node3D" parent="." unique_id=534015640 instance=ExtResource("10_rbc7j")]
+transform = Transform3D(0.96, 0, 0, 0, 1, 0, 0, 0, 0.96, -3.82, 0, 3.02)
+
+[node name="ErodedIslandEdge_31" type="Node3D" parent="." unique_id=1915709003 instance=ExtResource("10_rbc7j")]
+transform = Transform3D(0.72, 0, 0, 0, 1, 0, 0, 0, 0.72, -0.66, 0, 3)
+
+[node name="ErodedIslandEdge_32" type="Node3D" parent="." unique_id=1328647480 instance=ExtResource("10_rbc7j")]
+transform = Transform3D(-3.715468e-08, 0, 0.85, 0, 1, 0, -0.85, 0, -3.715468e-08, -4.78, 0, 1.81)
+
+[node name="ErodedIslandEdge_33" type="Node3D" parent="." unique_id=2035971589 instance=ExtResource("10_rbc7j")]
+transform = Transform3D(-3.14722e-08, 0, -0.72, 0, 1, 0, 0.72, 0, -3.14722e-08, 0.04, 0, -1.92)
+
+[node name="ErodedIslandEdge_34" type="Node3D" parent="." unique_id=1458343543 instance=ExtResource("10_rbc7j")]
+transform = Transform3D(0.92, 0, 0, 0, 1, 0, 0, 0, 0.92, 5.93, 0, 3)
+
+[node name="ErodedIslandEdge_35" type="Node3D" parent="." unique_id=575535754 instance=ExtResource("10_rbc7j")]
+transform = Transform3D(0.74, 0, 0, 0, 1, 0, 0, 0, 0.74, 8.26, 0, 4.19)
+
+[node name="ErodedIslandEdge_36" type="Node3D" parent="." unique_id=813015873 instance=ExtResource("10_rbc7j")]
+transform = Transform3D(0.85, 0, 0, 0, 1, 0, 0, 0, 0.85, 11.94, 0, 4.2)
+
+[node name="ErodedIslandEdge_37" type="Node3D" parent="." unique_id=898857109 instance=ExtResource("10_rbc7j")]
+transform = Transform3D(-4.0214477e-08, 0, -0.92, 0, 1, 0, 0.92, 0, -4.0214477e-08, 13, 0, 1.87)
+
+[node name="ErodedIslandEdge_38" type="Node3D" parent="." unique_id=117463227 instance=ExtResource("10_rbc7j")]
+transform = Transform3D(-3.3220655e-08, 0, -0.76, 0, 1, 0, 0.76, 0, -3.3220655e-08, 13, 0, -1.9)
+
+[node name="ErodedIslandEdge_39" type="Node3D" parent="." unique_id=1124694860 instance=ExtResource("10_rbc7j")]
+transform = Transform3D(-0.86, 0, -7.5183586e-08, 0, 1, 0, 7.5183586e-08, 0, -0.86, 7.03, 0, -4.18)
+
+[node name="OuterCastleCircuit" parent="." instance=ExtResource("11_castle_circuit")]
