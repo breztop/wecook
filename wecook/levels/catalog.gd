@@ -16,7 +16,7 @@ const NAMES := [
 	"Sunset Pizzeria",
 	"Step Right Up",
 	"Red Rock Pizzeria",
-	"Mirror Maze",
+	"Oasis Market",
 	"Fry Parade",
 	"High Water",
 	"Crossing Lights",

@@ -1779,8 +1779,8 @@ msgstr "阶梯剧场"
 msgid "Red Rock Pizzeria"
 msgstr "赤岩披萨站"
 
-msgid "Mirror Maze"
-msgstr "镜子迷宫"
+msgid "Oasis Market"
+msgstr "绿洲集市"
 
 msgid "Fry Parade"
 msgstr "炸物巡游"
