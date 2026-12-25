@@ -2,51 +2,61 @@ extends TextureRect
 
 const Catalog := preload("res://levels/catalog.gd")
 const Kitchen := preload("res://kitchen/world/kitchen.gd")
-const FRAME_TIME := 1.0 / 12.0
-const SETTLE_TIME := 0.30
-var driving := false
+const FRAME_TIME := 1.0 / 8.0
 
 @onready var viewport: SubViewport = $KitchenView
 var kitchen: Kitchen
+var index := -1
 var _wanted := ""
+var _request_frame := 0
 var _loading := ""
-var _delay := 0.0
+var _scene: PackedScene
+var _pending: Kitchen
 var _clock := 0.0
 var _next_frame := 0.0
 
 
 func _ready() -> void:
+	viewport.set_meta("kitchen_preview", true)
 	set_process(false)
 
 
-func show_level(index: int) -> void:
-	var path := Catalog.folder(index) + "kitchen.tscn" if index >= 0 else ""
-	if path == _wanted:
+func show_level(next: int) -> void:
+	if index == next:
 		return
-	_wanted = path
-	_delay = SETTLE_TIME
+	index = next
+	_request_frame = Engine.get_process_frames() + 1
+	_wanted = Catalog.folder(index) + "kitchen.tscn" if index >= 0 else ""
 	texture = null
 	viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	if kitchen != null:
+	_scene = null
+	if _pending:
+		_pending.queue_free()
+		_pending = null
+	if kitchen:
 		viewport.remove_child(kitchen)
 		kitchen.queue_free()
 		kitchen = null
-	set_process(not _wanted.is_empty() or not _loading.is_empty())
+	set_process(index >= 0 or not _loading.is_empty())
 
 
 func _process(delta: float) -> void:
-	if kitchen != null:
-		_clock += delta
-		if _clock >= _next_frame:
-			_draw_preview()
+	if kitchen:
+		if is_visible_in_tree():
+			_clock += delta
+			if _clock >= _next_frame:
+				_draw_preview()
 		return
-
-	# Let short drive-bys pass. Only one request can be outstanding, and
-	# switching flags while it loads never instantiates the obsolete scene.
-	if driving:
-		_delay = SETTLE_TIME
+	# Keep scene construction, tree entry and first render on separate frames.
+	if _pending:
+		if not _pending.is_inside_tree():
+			viewport.add_child(_pending)
+		else:
+			_finish()
 		return
-	_delay -= delta
+	if _scene:
+		_instantiate()
+		return
 	if not _loading.is_empty():
 		if ResourceLoader.load_threaded_get_status(_loading) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 			return
@@ -54,45 +64,68 @@ func _process(delta: float) -> void:
 		var requested := _loading
 		_loading = ""
 		if requested == _wanted:
-			if scene == null:
-				set_process(false)
-				return
-			_mount(scene)
+			_scene = scene
+			set_process(scene != null)
 			return
-	if _wanted.is_empty():
+	if index < 0:
 		set_process(false)
-	elif _delay <= 0:
-		if ResourceLoader.load_threaded_request(_wanted, "PackedScene") == OK:
-			_loading = _wanted
-		else:
-			set_process(false)
+	elif Engine.get_process_frames() < _request_frame:
+		return
+	elif ResourceLoader.load_threaded_request(_wanted, "PackedScene") == OK:
+		_loading = _wanted
+	else:
+		set_process(false)
 
 
-# Offline captures don't need the drive-by delay or intermediate redraws.
-func render_now() -> void:
-	if kitchen == null and not _wanted.is_empty() and _loading.is_empty():
-		_mount(load(_wanted) as PackedScene)
+func _instantiate() -> void:
+	_pending = _scene.instantiate() as Kitchen
+	_scene = null
+	_pending.process_mode = Node.PROCESS_MODE_DISABLED
+	_pending.preview_only = true
 
 
-func _mount(scene: PackedScene) -> void:
-	kitchen = scene.instantiate() as Kitchen
-	kitchen.process_mode = Node.PROCESS_MODE_DISABLED
-	viewport.add_child(kitchen)
+func _finish() -> void:
+	kitchen = _pending
+	_pending = null
 	kitchen.prepare_preview()
 	_clock = 0.0
-	_draw_preview()
-	texture = viewport.get_texture()
+	_next_frame = 0.0
+	if is_visible_in_tree():
+		_draw_preview()
 
 
-func _draw_preview() -> void:
-	# Advance the platforms without simulating a shift.
-	if kitchen.motion:
-		kitchen.motion.seek(_clock)
-	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
-	_next_frame = _clock + FRAME_TIME
-
-
-func _exit_tree() -> void:
+# Offline captures use the same scene without waiting for process frames.
+func render_now() -> void:
+	if kitchen or index < 0:
+		return
 	if not _loading.is_empty():
 		ResourceLoader.load_threaded_get(_loading)
 		_loading = ""
+	if not _pending:
+		_scene = load(_wanted)
+		_instantiate()
+	if not _pending.is_inside_tree():
+		viewport.add_child(_pending)
+	_finish()
+
+
+func _draw_preview() -> void:
+	if kitchen.motion:
+		kitchen.motion.seek(_clock)
+	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	texture = viewport.get_texture()
+	_next_frame = _clock + FRAME_TIME
+
+
+# Balance the threaded request after leaving the map without blocking the UI.
+static func _discard(tree: SceneTree, path: String) -> void:
+	while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		await tree.process_frame
+	ResourceLoader.load_threaded_get(path)
+
+
+func _exit_tree() -> void:
+	if _pending and not _pending.get_parent():
+		_pending.queue_free()
+	if not _loading.is_empty():
+		_discard(get_tree(), _loading)

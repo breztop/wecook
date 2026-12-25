@@ -23,12 +23,8 @@ class View:
 	var clock_urgent := false
 	var score: String
 	var stars: String
-	var controls: String
-	var shortcuts: String
 	var tickets: Array[TicketView] = []
 	var empty_orders: String
-	var inventory: String
-	var service_log: String
 	var goals: String
 	var missed: int
 	var served: int
@@ -52,7 +48,8 @@ var _shown := 0.0
 var _last := -1.0
 var _keys: Array[Vector3i] = []
 var _ghosts: Array[Panel] = []
-var pause_details := ""
+@onready var bubble: Panel = $Layout/Bottom/ScoreBadge/Goal
+var bubble_timer := Timer.new()
 var _level := -1
 @onready var top := $Layout/Top
 @onready var orders := $Layout/Orders
@@ -63,6 +60,13 @@ var _level := -1
 func _ready() -> void:
 	get_viewport().size_changed.connect(_safe_layout)
 	_safe_layout()
+	bubble_timer.one_shot = true
+	add_child(bubble_timer)
+	bubble_timer.timeout.connect(bubble.hide)
+	$Layout/Bottom/ScoreBadge/Hit.pressed.connect(func():
+		bubble.visible = not bubble.visible
+		bubble_timer.start(4)
+	)
 	for index in LIMIT:
 		var card := CARD.instantiate() as Panel
 		card.hide()
@@ -83,10 +87,9 @@ func mobile_layout(actor: int, online: bool) -> void:
 	top.get_node("LevelBadge").hide()
 	bottom.get_node("ScoreBadge").position = Vector2(867, -619)
 	bottom.get_node("ScoreBadge").scale = Vector2(0.76, 0.76)
-	for part in ["TimeBadge", "Clock", "Time"]:
-		var node := bottom.get_node(part)
-		node.position = Vector2(1046, -619) + (node.position - Vector2(1055, 0)) * 0.76
-		node.scale = Vector2(0.76, 0.76)
+	bubble.position.y = 78
+	$Layout/Bottom/TimeBadge.position = Vector2(1046, -619)
+	$Layout/Bottom/TimeBadge.scale = Vector2.ONE * 0.76
 	top.get_node("Pause").position.x = 332
 	top.get_node("Pause").size.x = 58
 	top.get_node("Pause").add_theme_font_size_override("font_size", 17)
@@ -120,8 +123,8 @@ func display(view: View, level := 0, connection := "") -> void:
 		top.get_node("LevelBadge/Level").text = "%02d" % (level + 1)
 		top.get_node("LevelBadge/Shift").text = Catalog.NAMES[level]
 	top.get_node("Link").text = connection
-	bottom.get_node("Time").text = view.clock
-	bottom.get_node("Time").modulate = Color("#ff786b") if view.clock_urgent else Color.WHITE
+	bottom.get_node("TimeBadge/Time").text = view.clock
+	bottom.get_node("TimeBadge/Time").modulate = Color("#ff786b") if view.clock_urgent else Color.WHITE
 	var reset := _last < 0 or view.elapsed < _last
 	var dt := maxf(0.0, view.elapsed - _last)
 	if reset:
@@ -136,9 +139,10 @@ func display(view: View, level := 0, connection := "") -> void:
 	var goal := view.score.to_int()
 	_shown = goal if view.finished else move_toward(_shown, goal, 530 * dt)
 	bottom.get_node("ScoreBadge/Score").text = str(roundi(_shown))
-	var time: Label = bottom.get_node("Time")
-	time.pivot_offset = time.size / 2 if top.get_node("LevelBadge").visible else Vector2.ZERO
-	time.scale = Vector2.ONE * (1.0 if top.get_node("LevelBadge").visible else 0.76) * (1 + 0.065 * absf(sin(view.elapsed * PI))) if view.clock_urgent else Vector2.ONE
+	var time: Label = bottom.get_node("TimeBadge/Time")
+	time.pivot_offset = time.size / 2
+	time.scale = Vector2.ONE * (1 + 0.065 * absf(sin(view.elapsed * PI)) if view.clock_urgent else 1.0)
+	bubble.get_node("Text").text = view.goals
 	bottom.get_node("ScoreBadge/Stars").text = view.stars
 	bottom.get_node("ScoreBadge").visible = not view.score.is_empty()
 	empty.get_node("Message").text = view.empty_orders
@@ -176,8 +180,12 @@ func display(view: View, level := 0, connection := "") -> void:
 			icon.position.y = hint.position.y + 7 if preview else held.position.y
 			held.text = view.held[i]
 			hint.text = view.hints[i]
-	pause_details = "\n".join([tr(view.controls), tr(view.shortcuts), tr("M   Mute     - / +   Volume"), tr(view.coach), "",
-			tr(view.goals), view.inventory, view.service_log])
+
+
+func _input(event: InputEvent) -> void:
+	if bubble.visible and (event is InputEventMouseButton or event is InputEventScreenTouch) and event.pressed:
+		if not $Layout/Bottom/ScoreBadge.get_global_rect().has_point(event.position):
+			bubble.hide()
 
 
 # Slide by ticket identity so removing a middle order keeps its neighbors intact.

@@ -12,19 +12,41 @@ func _run() -> void:
 		game._select_level(index)
 		game._start_shift(true)
 		var state := game.kitchen.state
-		for i in 3:
-			state.orders.append(State.Ticket.new(state.rules.recipes[i%state.rules.recipes.size()], 5.0 + i))
+		for i in range(state.orders.size(), game.hud.LIMIT):
+			state.orders.append(State.Ticket.new(state.rules.recipes[i%state.rules.recipes.size()], 20.0 + i))
 		game._refresh_hud()
 		await create_timer(0.18).timeout
 		_check_controls(game.hud)
+		var badge := game.hud.bottom.get_node("TimeBadge")
+		var clock_rect: Rect2 = badge.get_global_rect()
+		var icon: Rect2 = badge.get_node("Clock").get_global_rect()
+		var digits: Rect2 = badge.get_node("Time").get_global_rect()
+		_check(icon.merge(digits).get_center().distance_to(clock_rect.get_center()) < 1, "centered timer")
+		_check(badge.get_node("Time").scale == Vector2.ONE, "normal timer inherits badge scale")
+		if index == 0:
+			var point := game.hud.bottom.get_node("ScoreBadge").get_global_rect().get_center() as Vector2
+			_click(point)
+			_check(game.hud.bubble.visible, "score click opens goals")
+			_check_controls(game.hud)
+			_click(root.get_visible_rect().get_center())
+			_check(not game.hud.bubble.visible, "outside click closes goals")
+			var center := digits.get_center()
+			var view := game._presenter.hud_view(state, game.kitchen.focused, false, true)
+			view.elapsed = 0.5
+			view.clock_urgent = true
+			view.clock = "00:14"
+			game.hud.display(view, index)
+			_check(center.distance_to(badge.get_node("Time").get_global_rect().get_center()) < 1, "pulse stays centered")
 		var cards := game.hud.cards
 		for i in 4:
 			_check(cards[i].visible and cards[i].position.y == 0, "visible order")
 			if i:
 				_check(not cards[i - 1].get_global_rect().intersects(cards[i].get_global_rect()), "order gap")
 		for station in game.kitchen.stations.values():
+			if not station.is_visible_in_tree():
+				continue
 			var pos := game.kitchen.camera.unproject_position(station.item_view.global_position)
-			_check(Rect2(0, 100, root.get_visible_rect().size.x, root.get_visible_rect().size.y-188).has_point(pos), "station remains clear")
+			_check(Rect2(0, 100, root.get_visible_rect().size.x, root.get_visible_rect().size.y-188).has_point(pos), "station remains clear %d %s %s" % [index + 1, station.name, pos])
 		if "--touch" in OS.get_cmdline_user_args():
 			var score: Rect2 = game.hud.bottom.get_node("ScoreBadge").get_global_rect()
 			var clock: Rect2 = game.hud.bottom.get_node("TimeBadge").get_global_rect()

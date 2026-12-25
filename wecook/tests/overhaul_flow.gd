@@ -34,7 +34,23 @@ func _run() -> void:
 	var state := room.state
 	var cook := room.cooks[1]
 	await process_frame
-	check(not game.tools_panel.visible, "collapsed HUD")
+	check(not game.hud.bubble.visible, "collapsed HUD")
+	var badge := game.hud.bottom.get_node("ScoreBadge")
+	badge.get_node("Hit").pressed.emit()
+	check(game.hud.bubble.visible and not room.shift_paused, "score reveals goals")
+	var goals: Label = game.hud.bubble.get_node("Text")
+	check(goals.text.contains(str(state.rules.star_scores.x)), "duo target")
+	var score := state.score
+	var served := state.served
+	state.score = state.rules.star_scores.x
+	state.served = state.rules.minimum_deliveries
+	game._refresh_hud()
+	check(goals.text == tr("Goal reached"), "both goals achieved")
+	state.score = score
+	state.served = served
+	game._refresh_hud()
+	badge.get_node("Hit").pressed.emit()
+	check(not game.hud.bubble.visible, "score toggles goals")
 	game.face_button.pressed.emit()
 	room.effects.sample()
 	check(cook.laughing > 0 and not game._eligible(1), "laugh and cooldown")
@@ -76,6 +92,12 @@ func _run() -> void:
 	room.flight.advance(0.11, {})
 	check(room.flight.food.parcels.is_empty(), "timeout")
 	game._pause()
+	var volume: HSlider = game.page.get_node("Dialog/Volume")
+	volume.value = 35
+	check(is_equal_approx(game.audio.volume, 0.35), "pause volume")
+	var mute: Button = game.page.get_node("Dialog/Mute")
+	mute.button_pressed = not mute.button_pressed
+	check(mute.button_pressed == game.audio.muted, "pause mute")
 	game.page.get_node("Dialog/Map").pressed.emit()
 	for child in game.page.get_children():
 		if child is ConfirmationDialog:

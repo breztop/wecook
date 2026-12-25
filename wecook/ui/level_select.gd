@@ -59,7 +59,24 @@ func _ready() -> void:
 
 func _update_briefing() -> void:
 	$Briefing.visible = selected >= 0 and not route.overview
-	$Briefing/Preview.show_level(selected if $Briefing.visible else -1)
+	if route.overview or selected >= 0:
+		$Briefing/Preview.show_level(-1 if route.overview else selected)
+
+
+func _warm_preview() -> int:
+	if route.overview or selected >= 0:
+		return -1
+	var preview := $Briefing/Preview
+	var nearest := -1
+	var distance := 6.0
+	for i in Catalog.NAMES.size():
+		var d: float = route.target.distance_to(Layout.stop(i))
+		if d < distance:
+			distance = d
+			nearest = i
+	if nearest >= 0 or (preview.index >= 0 and route.target.distance_to(Layout.stop(preview.index)) > 8.0):
+		preview.show_level(nearest)
+	return nearest if distance < 2.0 else -1
 
 
 func _toggle() -> void:
@@ -167,8 +184,8 @@ func _physics_process(delta: float) -> void:
 		$Hint.text = "Duo · Keyboard" if mobile and not testing and status.is_empty() and not route.overview else ""
 	else:
 		$Hint.text = "Drive to a flag"
-	$Briefing/Preview.driving = route.vehicle.velocity.length() > 1.0
 	if guest:
+		_warm_preview()
 		return
 	if route.overview or route.reveal >= 0:
 		route.previous = route.target
@@ -191,11 +208,9 @@ func _physics_process(delta: float) -> void:
 			)
 	if selected >= 0 and p.distance_to(Layout.stop(selected)) > 2.5:
 		select_level(-1)
-	if selected < 0:
-		for i in Catalog.NAMES.size():
-			if p.distance_to(Layout.stop(i)) < 2:
-				select_level(i)
-				break
+	var arrived := _warm_preview()
+	if arrived >= 0:
+		select_level(arrived)
 	if Input.is_action_just_pressed("start_shift") or Input.is_action_just_pressed("use_station"):
 		_enter()
 	elif Input.is_action_just_pressed("practice_shift"):

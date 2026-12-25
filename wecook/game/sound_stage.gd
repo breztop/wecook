@@ -63,6 +63,7 @@ var pool: Array[AudioStreamPlayer] = []
 var music := AudioStreamPlayer.new()
 var background := AudioStreamPlayer.new()
 var volume := 0.8
+signal settings_changed
 var muted := false
 var active := false
 # Fixed-fps tests can exit before the dummy mixing thread releases its voices.
@@ -93,6 +94,7 @@ func adjust(value: float) -> void:
 		var index := AudioServer.get_bus_index(bus)
 		AudioServer.set_bus_volume_db(index, linear_to_db(maxf(volume, 0.001)))
 		AudioServer.set_bus_mute(index, muted or volume == 0)
+	settings_changed.emit()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

@@ -118,7 +118,7 @@ script = ExtResource("preview")
 
 [node name="KitchenView" type="SubViewport" parent="Briefing/Preview"]
 own_world_3d = true
-size = Vector2i(384, 216)
+size = Vector2i(320, 180)
 gui_disable_input = true
 physics_object_picking = false
 render_target_update_mode = 0

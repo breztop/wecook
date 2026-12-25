@@ -25,74 +25,90 @@ mouse_filter = 0
 color = Color(0.031373, 0.058824, 0.10588, 0.50196)
 
 [node name="Dialog" type="Panel" parent="."]
-offset_left = 315.0
-offset_top = 144.0
-offset_right = 965.0
-offset_bottom = 576.0
-mouse_filter = 2
+offset_left = 840.0
+offset_top = 78.0
+offset_right = 1264.0
+offset_bottom = 400.0
 theme_type_variation = &"DialogPanel"
 
 [node name="Heading" type="Label" parent="Dialog"]
-unique_name_in_owner = true
-offset_left = 26.0
-offset_top = 20.0
-mouse_filter = 2
-theme_type_variation = &"Display"
-theme_override_font_sizes/font_size = 38
+offset_left = 20.0
+offset_top = 12.0
+offset_right = 404.0
+offset_bottom = 52.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 26
 text = "Shift paused"
 
-[node name="Details" type="Label" parent="Dialog"]
-unique_name_in_owner = true
-offset_left = 27.0
-offset_top = 84.0
-offset_right = 623.0
-offset_bottom = 266.0
-mouse_filter = 2
-theme_override_font_sizes/font_size = 18
-text = "The kitchen and order timers are paused.\n\nPress Esc or choose Resume to get back to the galley."
-autowrap_mode = 2
+[node name="Caption" type="Label" parent="Dialog"]
+offset_left = 20.0
+offset_top = 60.0
+offset_right = 120.0
+offset_bottom = 108.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 19
+text = "Volume"
+
+[node name="Volume" type="HSlider" parent="Dialog"]
+offset_left = 120.0
+offset_top = 60.0
+offset_right = 404.0
+offset_bottom = 108.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 19
+
+[node name="Mute" type="Button" parent="Dialog"]
+offset_left = 20.0
+offset_top = 118.0
+offset_right = 206.0
+offset_bottom = 172.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 19
+text = "Mute"
+toggle_mode = true
+
+[node name="View" type="Button" parent="Dialog"]
+offset_left = 218.0
+offset_top = 118.0
+offset_right = 404.0
+offset_bottom = 172.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 19
+text = "View"
 
 [node name="Primary" type="Button" parent="Dialog"]
-unique_name_in_owner = true
-offset_left = 26.0
-offset_top = 292.0
-offset_right = 317.0
-offset_bottom = 346.0
+offset_left = 20.0
+offset_top = 184.0
+offset_right = 206.0
+offset_bottom = 238.0
 focus_mode = 0
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 19
 text = "Resume"
 
 [node name="Secondary" type="Button" parent="Dialog"]
-unique_name_in_owner = true
-theme_type_variation = &"Paper"
-offset_left = 333.0
-offset_top = 292.0
-offset_right = 624.0
-offset_bottom = 346.0
+offset_left = 218.0
+offset_top = 184.0
+offset_right = 404.0
+offset_bottom = 238.0
 focus_mode = 0
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 19
 text = "Restart shift"
 
 [node name="Map" type="Button" parent="Dialog"]
-offset_left = 26.0
-offset_top = 358.0
-offset_right = 317.0
-offset_bottom = 412.0
+offset_left = 20.0
+offset_top = 250.0
+offset_right = 206.0
+offset_bottom = 304.0
 focus_mode = 0
-theme_type_variation = &"Paper"
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 19
 text = "World map"
 
 [node name="Leave" type="Button" parent="Dialog"]
-offset_left = 333.0
-offset_top = 358.0
-offset_right = 624.0
-offset_bottom = 412.0
+offset_left = 218.0
+offset_top = 250.0
+offset_right = 404.0
+offset_bottom = 304.0
 focus_mode = 0
-theme_type_variation = &"Berry"
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 19
 text = "Leave game"
-
-[connection signal="pressed" from="Dialog/Primary" to="." method="_resume"]
-
-[connection signal="pressed" from="Dialog/Secondary" to="." method="_restart"]
+theme_type_variation = &"Berry"

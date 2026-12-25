@@ -30,7 +30,7 @@ python3 scripts/sync_netlink.py
 使用 Godot 4.8、rsync 和对应的 Android 模板，配置 Android SDK、JDK 和调试签名。
 将 Godot WebRTC native 的完整 webrtc_native 目录放在 wecook/addons 下，或设置 WEBRTC_NATIVE 指向该目录。
 本机默认从 ../netlink/addons/webrtc_native 同步。保留扩展描述文件、Linux 调试库、Android arm64 库及第三方许可。
-执行 `bash scripts/export_android.sh`，生成 dist/wecook-0.2.1.apk 和同名 .sha256 文件。升级版本需同步工程设置与导出预设。
+执行 `bash scripts/export_android.sh`，生成 dist/wecook-0.2.2.apk 和同名 .sha256 文件。升级版本需同步工程设置与导出预设。
 
 ### 同时打包和发布 Android 与 Windows
 

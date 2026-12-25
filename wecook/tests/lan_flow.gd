@@ -87,7 +87,10 @@ func _run() -> void:
 				_check(not game.page.has_node("LevelPicker"), "only host can pick")
 			_check(game.page.guest and game.page.get_node("Briefing/CoOp").disabled, "guest observes")
 			if not selected:
-				await create_timer(0.8).timeout
+				# Wait for both gate delivery and buffered car playback.
+				var deadline := Time.get_ticks_msec() + 1550
+				while game.page is Game.MapPage and (game.page.selected != -1 or game.page.progress.gates != 1) and Time.get_ticks_msec() < deadline:
+					await process_frame
 				_check(game.page.progress.gates == 1 and game.campaign.gates == 0, "host switch only")
 				_check(game.page.selected == -1, "guest sees car leave flag")
 			await game.lan.started
@@ -260,8 +263,11 @@ func _quick_test(args: PackedStringArray, level: int, selected: int) -> void:
 		var start := world.cooks[2].position
 		if not host:
 			game.hud.top.get_node("Pause").pressed.emit()
+			_check(not world.shift_paused and game.page != null, "guest menu keeps playing")
+			game.page.get_node("Dialog/Leave").pressed.emit()
 			_check(game.exit_prompt.visible and game.lan.active, "confirm before disconnect")
 			game.exit_prompt.hide()
+			game.page.get_node("Dialog/Primary").pressed.emit()
 			var action := "move_forward" if level else "move_right"
 			Input.action_press(action)
 			var approach_end := Time.get_ticks_msec() + 2000

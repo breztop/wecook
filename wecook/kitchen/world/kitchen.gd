@@ -27,6 +27,7 @@ var actor_ids: Array[int] = [1]
 var co_op := false
 var shift_paused := false
 var networked := false
+var preview_only := false
 var follow_actor := 0
 @export var bounds := Vector2(7.2,4.1)
 var zoom_index := 1
@@ -96,10 +97,14 @@ func _ready() -> void:
 	_fit_view()
 	add_child(effects)
 	add_child(flight)
-	flight.caught.connect(mark.bind(Cue.CATCH))
-	flight.thrown.connect(mark.bind(Cue.THROW))
-	flight.picked.connect(mark.bind(Cue.PICK))
-	controls.install_actions()
+	if preview_only:
+		for light in $World.find_children("*", "Light3D", true, false):
+			light.shadow_enabled = false
+	else:
+		flight.caught.connect(mark.bind(Cue.CATCH))
+		flight.thrown.connect(mark.bind(Cue.THROW))
+		flight.picked.connect(mark.bind(Cue.PICK))
+		controls.install_actions()
 	if level_rules == null:
 		push_error("Assign a level resource to the kitchen scene.")
 		set_physics_process(false)
@@ -170,13 +175,13 @@ func _fit_view() -> void:
 
 
 func change_zoom(step:int) -> void:
-	if follow_actor and not shift_paused:
+	if follow_actor:
 		zoom_index = posmod(zoom_index + step, VIEWS.size() + 1)
 		_fit_view()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not follow_actor or not event is InputEventMouseButton or not event.pressed:
+	if shift_paused or not follow_actor or not event is InputEventMouseButton or not event.pressed:
 		return
 	if event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 		var step := 1 if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1
@@ -453,4 +458,5 @@ func refresh_world() -> void:
 				cook.washing = slot.kind == State.Kind.SINK
 				cook.work_time = slot.timer
 		cook.hand_view.show_item(state.held_item(actor_id), state.dirty_hands.get(actor_id, 1))
-	effects.sample()
+	if not preview_only:
+		effects.sample()

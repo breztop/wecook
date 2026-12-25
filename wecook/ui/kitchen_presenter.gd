@@ -24,12 +24,6 @@ func hud_view(state: State, focused: Dictionary[int, StringName], paused: bool, 
 	view.clock_urgent = not state.practice and remaining <= 15
 	view.score = "" if state.practice else str(state.score)
 	view.stars = "" if state.practice else _stars(state.stars())
-	view.controls = "WASD / Arrows   Move      E / Space   Use      Shift   Dash      Q   Throw"
-	view.shortcuts = "Esc   Pause       R   Restart"
-	if local_player == 2:
-		view.shortcuts = "Esc   Leave game"
-	elif co_op and local_player == 0:
-		view.controls = "P1  WASD / E     P2  Arrows / Slash     Shift L/R   Dash     Q / .   Throw"
 	view.empty_orders = "Service complete" if state.phase == State.Phase.FINISHED else "Waiting for orders"
 
 	var held_one := state.held_item(1)
@@ -52,13 +46,11 @@ func hud_view(state: State, focused: Dictionary[int, StringName], paused: bool, 
 		ticket.can_serve = match_one == index or match_two == index
 		view.tickets.append(ticket)
 
-	var stock := "∞" if state.rules.plate_stock == 0 else str(state.clean_plates)
-	view.inventory = tr("%s clean plates    /    %d to wash") % [stock, state.dirty_plates]
-	view.service_log = tr("%d served   %d expired   %d streak") % [state.served, state.missed, state.streak]
-	view.goals = ("Serve one plate" if state.rules.auto_plates else "Serve once and wash a plate") if state.practice else (
-		tr("GOAL   %d/%d served  ·  %d pts") % [
-			mini(state.served, state.rules.minimum_deliveries), state.rules.minimum_deliveries, state.rules.star_scores.x,
-		])
+	if not state.practice:
+		var plates := maxi(0, state.rules.minimum_deliveries - state.served)
+		var points := maxi(0, state.rules.star_scores.x - state.score)
+		view.goals = tr("Goal reached") if plates + points == 0 else (
+			tr("Dishes left: %d") % plates + "\n" + tr("Points left: %d") % points)
 	var actor := maxi(1, local_player)
 	view.coach = SHIFT_GUIDE if paused and state.rules.recipes[0].components < State.Recipe.FISH else _coach.guidance(state, actor)
 	for id in range(1, 3 if co_op else 2):

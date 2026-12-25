@@ -17,6 +17,7 @@ const BLUE := Color("#a7c4ff")
 @export var station_label: String
 @export var reach_size := Vector2(1.65, 1.15)
 
+var _preview := false
 var _progress := 0.0
 var meter := MeshInstance3D.new()
 var pan: Node3D
@@ -48,6 +49,7 @@ func _ready() -> void:
 		machine.position = Vector3.UP * 0.84 - Vector3(box.get_center().x, box.position.y, box.get_center().z) * factor
 		item_view.position.y = 0.86 + factor * box.size.y
 		status.position.y = item_view.position.y + 0.46
+	_preview = get_viewport().has_meta("kitchen_preview")
 	add_child(trim)
 	if kind == State.Kind.HATCH:
 		trim.service_counter(pass_style, pass_section)
@@ -61,20 +63,24 @@ func _ready() -> void:
 	elif kind == State.Kind.CRATE:
 		if not custom_crate_trim:
 			trim.market(crate_item)
-	elif not compact or kind in [State.Kind.RANGE,State.Kind.PAN,State.Kind.FRYER]:
+	elif not _preview and (not compact or kind in [State.Kind.RANGE,State.Kind.PAN,State.Kind.FRYER]):
 		trim.dress(kind)
 	if compact and kind not in [State.Kind.HATCH, State.Kind.DRAIN, State.Kind.CRATE, State.Kind.RETURNS]:
 		trim.scale = Vector3(0.72,0.92,0.99)
-	add_child(preload("res://kitchen/world/contact_shadow.gd").new(1.49 if compact else 2.35, 1.49 if compact else 1.79, 5.0))
-	selection.material_override = selection.material_override.duplicate()
-	var bar := BoxMesh.new()
-	bar.size = Vector3(1.08, 0.08, 0.07)
-	meter.mesh = bar
-	meter.position = Vector3(0, 1.47, 0.01)
-	var paint := StandardMaterial3D.new()
-	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	meter.material_override = paint
-	add_child(meter)
+	if _preview:
+		add_child(meter)
+		meter.hide()
+	else:
+		add_child(preload("res://kitchen/world/contact_shadow.gd").new(1.49 if compact else 2.35, 1.49 if compact else 1.79, 5.0))
+		selection.material_override = selection.material_override.duplicate()
+		var bar := BoxMesh.new()
+		bar.size = Vector3(1.08, 0.08, 0.07)
+		meter.mesh = bar
+		meter.position = Vector3(0, 1.47, 0.01)
+		var paint := StandardMaterial3D.new()
+		paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		meter.material_override = paint
+		add_child(meter)
 	if kind == State.Kind.STOVE:
 		pan = $Visual/Pan
 	title.text = station_label
@@ -124,6 +130,9 @@ func render_slot(state: State, focus_mask: int, smooth := false) -> void:
 			item_view.show_item(State.Item.DIRTY_PLATES, slot.stack)
 		_:
 			item_view.show_item(slot.item, maxi(slot.stack, 1))
+	if _preview:
+		status.hide()
+		return
 	var progress := 0.0
 	var text := ""
 	var color := MINT

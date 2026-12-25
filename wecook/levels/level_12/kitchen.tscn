@@ -144,19 +144,19 @@ position = Vector3(-5.9, 0, -0.59)
 station_id = &"sink"
 
 [node name="Prep" parent="World/Stations" instance=ExtResource("board")]
-position = Vector3(1.18, 0, -4.13)
+position = Vector3(2.36, 0, -4.13)
 station_id = &"prep"
 
 [node name="Work13" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(1.18, 0, -2.95)
+position = Vector3(2.36, 0, -2.95)
 station_id = &"work_13"
 
 [node name="Prep2" parent="World/Stations" instance=ExtResource("board")]
-position = Vector3(1.18, 0, -1.77)
+position = Vector3(2.36, 0, -1.77)
 station_id = &"prep_2"
 
 [node name="Work14" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(1.18, 0, -0.59)
+position = Vector3(2.36, 0, -0.59)
 station_id = &"work_14"
 
 [node name="Work15" parent="World/Stations" instance=ExtResource("counter")]
@@ -188,23 +188,23 @@ station_label = "Serve"
 pass_style = 1
 
 [node name="Pan" parent="World/Stations" instance=ExtResource("pan")]
-position = Vector3(-4.72, 0, -0.59)
+position = Vector3(-3.54, 0, -0.59)
 station_id = &"pan"
 
 [node name="WestPanRest" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-3.54, 0, -0.59)
+position = Vector3(-2.36, 0, -0.59)
 station_id = &"west_pan_rest"
 
 [node name="Pan2" parent="World/Stations" instance=ExtResource("pan")]
-position = Vector3(-2.36, 0, -0.59)
+position = Vector3(-1.18, 0, -0.59)
 station_id = &"pan_2"
 
 [node name="EastPanRest" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-1.18, 0, -0.59)
+position = Vector3(0, 0, -0.59)
 station_id = &"east_pan_rest"
 
 [node name="Pan3" parent="World/Stations" instance=ExtResource("pan")]
-position = Vector3(0, 0, -0.59)
+position = Vector3(1.18, 0, -0.59)
 station_id = &"pan_3"
 
 [node name="Motion" type="Node3D" parent="World"]
@@ -225,7 +225,7 @@ tiles = Vector2i(15, 10)
 style = 3
 
 [node name="Turntable" type="Node3D" parent="World/Motion"]
-position = Vector3(-2.36, 0, -0.59)
+position = Vector3(-1.18, 0, -0.59)
 script = ExtResource("device")
 device = 1
 mode = 2

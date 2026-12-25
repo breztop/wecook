@@ -65,6 +65,8 @@ func display(ticket) -> void:
 	$DishName.text = ticket.title
 	$DishName.add_theme_color_override("font_color", Color("#00797a") if ticket.can_serve else Color("#392438"))
 	$Recipe.text = ticket.ingredients
+	$Recipe.size.x = 135
+	$Recipe.scale.x = minf(1.0, 135.0 / maxf(135, $Recipe.get_minimum_size().x))
 	$Remaining.add_theme_color_override("font_color", Color("#d53929") if ticket.urgent else Color("#00797a"))
 	$Alert.visible = ticket.urgent
 	$Patience.visible = ticket.timed

@@ -1889,3 +1889,18 @@ msgstr "雪松山脊"
 
 msgid "Volcanic Rim"
 msgstr "火山环道"
+
+msgid "Dishes left: %d"
+msgstr "还需上菜 %d 份"
+
+msgid "Points left: %d"
+msgstr "还差 %d 分"
+
+msgid "Goal reached"
+msgstr "目标已达成"
+
+msgid "Menu"
+msgstr "菜单"
+
+msgid "Close"
+msgstr "关闭"

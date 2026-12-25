@@ -174,7 +174,12 @@ func _run() -> void:
 	check(preview.kitchen == null and preview.texture == null, "hide active preview")
 	map._toggle()
 	map.select_level(-1)
-	check(not preview.is_processing(), "no rendering away from flag")
+	route.target = Layout.stop(3) + Vector3.RIGHT * 3
+	map._warm_preview()
+	check(preview.index == 3 and not map.get_node("Briefing").visible, "warm before arrival")
+	route.target = Vector3(200, 0, 200)
+	map._warm_preview()
+	check(preview.index == -1 and preview.texture == null, "release away from flag")
 	for i in route.road_gates:
 		check(not route.vehicle.clear_at(grid.spans[i].origin, 15), "closed road gate")
 	grouped.stars.fill(1)

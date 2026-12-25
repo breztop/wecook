@@ -147,7 +147,7 @@ func _physics_process(_delta: float) -> void:
 			return
 		if Input.is_action_just_pressed(&"pause_shift"):
 			if not lan.hosting:
-				_confirm_leave()
+				_guest_menu()
 			elif kitchen.state.phase == Kitchen.State.Phase.RUNNING:
 				lan.set_paused(not kitchen.shift_paused)
 		elif lan.hosting and (Input.is_action_just_pressed(&"restart_shift") or (
@@ -267,7 +267,10 @@ func _notification(what: int) -> void:
 			_confirm_leave()
 			return
 		if kitchen and lan.active and not lan.hosting and kitchen.visible and not page is ShiftResult:
-			_confirm_leave()
+			if choosing:
+				_confirm_leave()
+			else:
+				_guest_menu()
 			return
 		if page is PauseMenu:
 			_resume()
@@ -513,12 +516,11 @@ func _create_kitchen() -> void:
 		hud.mobile_layout(2 if lan.active and not lan.hosting else 1, lan.active)
 		hud.add_child(touch)
 	_build_tools()
-	hud.top.get_node("Pause").pressed.connect(_confirm_leave if lan.active and not lan.hosting else _pause)
+	hud.top.get_node("Pause").pressed.connect(_guest_menu if lan.active and not lan.hosting else _pause)
 	if lan.active and not lan.hosting:
-		hud.top.get_node("Pause").text = "Exit"
+		hud.top.get_node("Pause").text = "Menu"
 
 
-var tools_panel: VBoxContainer
 var second_face: Button
 var face_button: Button
 var cooldown_until := {1: 0, 2: 0}
@@ -536,67 +538,18 @@ func _tool(parent: Control, caption: String, callback: Callable) -> Button:
 	return button
 
 
-func _tray() -> VBoxContainer:
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 8)
-	var panel := PanelContainer.new()
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("#352539f5")
-	style.border_color = Color("#ffcf81")
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(16)
-	style.set_content_margin_all(12)
-	style.shadow_size = 5
-	panel.add_theme_stylebox_override("panel", style)
-	panel.position = Vector2(hud.top.get_node("Pause").position.x - 172, 126)
-	box.custom_minimum_size.x = 202
-	hud.top.add_child(panel)
-	panel.add_child(box)
-	box.visibility_changed.connect(func(): panel.self_modulate.a = float(box.visible))
-	box.hide()
-	return box
-
-
 func _build_tools() -> void:
-	tools_panel = _tray()
 	second_face = null
 	cooldown_until = {1: 0, 2: 0}
 	var x: float = hud.top.get_node("Pause").position.x
-	var settings := _tool(hud.top, tr("Settings"), func():
-		tools_panel.visible = not tools_panel.visible
-	)
-	settings.position = Vector2(x - 40, 68)
-	settings.size.x = 96
 	var actor := 2 if lan.active and not lan.hosting else 1
 	face_button = _tool(hud.top, ":D", _laugh.bind(actor))
-	face_button.position = Vector2(x - 104, 68)
+	face_button.position = Vector2(x, 68)
 	face_button.tooltip_text = tr("Laugh")
 	if not lan.active:
 		second_face = _tool(hud.top, "P2 :D", _laugh.bind(2))
-		second_face.position = Vector2(x - 178, 68)
-	hud.top.get_node("Link").size.x = x - (110 if lan.active else 184)
-	if lan.active:
-		_tool(tools_panel, tr("View"), kitchen.change_zoom.bind(1))
-	var caption := Label.new()
-	caption.text = tr("Volume")
-	caption.add_theme_color_override("font_color", Color("#fff0cf"))
-	tools_panel.add_child(caption)
-	var volume := HSlider.new()
-	volume.max_value = 100
-	volume.value = audio.volume * 100
-	volume.custom_minimum_size.y = 40
-	volume.tooltip_text = tr("Volume")
-	volume.value_changed.connect(func(v): audio.adjust(v / 100.0))
-	tools_panel.add_child(volume)
-	var mute := _tool(tools_panel, tr("Mute"), func():
-		audio.muted = not audio.muted
-		audio.adjust(audio.volume)
-	)
-	mute.toggle_mode = true
-	mute.button_pressed = audio.muted
-	if not lan.active or lan.hosting:
-		_tool(tools_panel, tr("Pause"), _pause)
+		second_face.position = Vector2(x - 74, 68)
+	hud.top.get_node("Link").size.x = x - (6 if lan.active else 80)
 
 
 func _eligible(actor: int) -> bool:
@@ -646,19 +599,31 @@ func _pause_screen(paused: bool) -> void:
 		_refresh_hud()
 		return
 	_refresh_hud()
+	_show_menu(false)
+
+
+func _guest_menu() -> void:
+	if kitchen.shift_paused:
+		return
+	if page is PauseMenu:
+		_set_page(null)
+	elif page == null:
+		lan.release_controls()
+		if is_instance_valid(touch):
+			touch._reset_controls()
+		_show_menu(true)
+
+
+func _show_menu(local_only: bool) -> void:
 	var menu: PauseMenu = PAUSE_SCENE.instantiate()
-	menu.resume_requested.connect(_resume)
-	menu.restart_requested.connect(_restart)
-	_set_page(menu)
-	menu.get_node("Dialog/Details").text = hud.pause_details
-	if lan.active and not lan.hosting:
-		menu.get_node("Dialog/Primary").hide()
-		menu.get_node("Dialog/Secondary").hide()
-		menu.get_node("Dialog/Details").text = "Waiting for the host to resume."
-	var map_button := menu.get_node("Dialog/Map")
-	map_button.visible = not lan.active or lan.hosting
-	map_button.pressed.connect(_confirm_map)
+	var guest := lan.active and not lan.hosting
+	menu.configure(audio, lan.active, guest, local_only)
+	menu.get_node("Dialog/Primary").pressed.connect(_guest_menu if local_only else _resume)
+	menu.get_node("Dialog/Secondary").pressed.connect(_restart)
+	menu.get_node("Dialog/View").pressed.connect(kitchen.change_zoom.bind(1))
+	menu.get_node("Dialog/Map").pressed.connect(_confirm_map)
 	menu.get_node("Dialog/Leave").pressed.connect(_confirm_leave if lan.active else _show_home)
+	_set_page(menu)
 
 
 func _resume() -> void:
@@ -712,8 +677,8 @@ func _set_page(next: Control) -> void:
 	if page != null:
 		_remove(page)
 	page = next
-	if is_instance_valid(tools_panel):
-		tools_panel.hide()
+	if is_instance_valid(hud):
+		hud.bubble.hide()
 	if is_instance_valid(touch):
 		touch.visible = page == null
 	if page != null:
@@ -744,11 +709,7 @@ func _refresh_hud() -> void:
 		for i in view.hints.size():
 			if "WASD" in view.hints[i] or "Arrows" in view.hints[i]:
 				view.hints[i] = "Move to a station and tap Use"
-		view.controls = "Move with the stick. Hold Use to chop or wash."
-		view.shortcuts = "Tap Dash or hold Throw and release to toss."
 	hud.display(view, _level_index, lan.status() if lan.active else "")
-	if is_instance_valid(touch):
-		hud.pause_details = hud.pause_details.replace(tr("M   Mute     - / +   Volume"), "")
 
 
 func _remove(node: Node) -> void:
