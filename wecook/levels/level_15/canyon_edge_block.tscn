@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/level_15/canyon_edge_block.gd" id="edge"]
+
+[sub_resource type="BoxShape3D" id="edge_wall"]
+size = Vector3(1.10, 2.15, 8.28)
+
+[node name="CanyonEdgeBlock" type="Node3D"]
+script = ExtResource("edge")
+
+[node name="Barrier" type="StaticBody3D" parent="."]
+position = Vector3(-0.02, 0.84, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Barrier"]
+shape = SubResource("edge_wall")

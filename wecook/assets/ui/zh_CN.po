@@ -1776,8 +1776,8 @@ msgstr "夕阳披萨店"
 msgid "Step Right Up"
 msgstr "阶梯剧场"
 
-msgid "Rolling Dough"
-msgstr "流动面坊"
+msgid "Red Rock Pizzeria"
+msgstr "赤岩披萨站"
 
 msgid "Mirror Maze"
 msgstr "镜子迷宫"

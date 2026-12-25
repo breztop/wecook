@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/level_15/mine_shuttle.gd" id="shuttle"]
+
+[node name="MineShuttle" type="Node3D"]
+script = ExtResource("shuttle")
+tiles = Vector2i(3, 2)
+style = 0
+travel = Vector3(0, 0, 5.9)

@@ -1,11 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://kitchen/world/kitchen.gd" id="session"]
-[ext_resource type="Script" path="res://levels/shared/shift_motion.gd" id="controller"]
-[ext_resource type="Script" path="res://levels/shared/chapter_deck.gd" id="deck"]
-[ext_resource type="Script" path="res://kitchen/world/stage_device.gd" id="device"]
-[ext_resource type="Script" path="res://kitchen/world/stage_scenery.gd" id="scenery"]
-[ext_resource type="Script" path="res://kitchen/world/motion_piece.gd" id="motion"]
+[ext_resource type="Script" path="res://levels/level_15/canyon_motion.gd" id="controller"]
+[ext_resource type="Script" path="res://levels/level_15/desert_deck.gd" id="deck"]
+[ext_resource type="Script" path="res://levels/level_15/canyon_scenery.gd" id="scenery"]
+[ext_resource type="PackedScene" path="res://levels/level_15/mine_shuttle.tscn" id="motion"]
 [ext_resource type="Resource" path="res://levels/level_15/level_15.tres" id="rules"]
 [ext_resource type="PackedScene" path="res://actors/cook.tscn" id="cook"]
 [ext_resource type="PackedScene" path="res://kitchen/components/bin.tscn" id="bin"]
@@ -20,12 +19,14 @@
 [ext_resource type="PackedScene" path="res://kitchen/components/stock/sausage.tscn" id="stock_sausage"]
 [ext_resource type="PackedScene" path="res://kitchen/components/stock/tomato.tscn" id="stock_tomato"]
 
+[ext_resource type="PackedScene" path="res://levels/level_15/canyon_edge_block.tscn" id="edge_block"]
+
 [sub_resource type="Environment" id="world"]
 background_mode = 1
-background_color = Color(0.14497, 0.39929, 0.84337, 1)
+background_color = Color(0.70, 0.48, 0.32, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.88, 0.91, 1, 1)
-ambient_light_energy = 0.43
+ambient_light_energy = 0.40
 
 [node name="Kitchen15" type="Node3D"]
 script = ExtResource("session")
@@ -44,7 +45,7 @@ environment = SubResource("world")
 [node name="Sun" type="DirectionalLight3D" parent="World/Lighting"]
 rotation = Vector3(-1.09, -0.56, 0)
 light_color = Color(1, 0.89, 0.79, 1)
-light_energy = 0.55
+light_energy = 0.60
 shadow_enabled = true
 shadow_blur = 1.35
 shadow_opacity = 0.68
@@ -58,67 +59,47 @@ light_energy = 0.16
 [node name="Camera" type="Camera3D" parent="World"]
 position = Vector3(0, 19.7458, 12.7515)
 rotation = Vector3(-1.01, 0, 0)
-fov = 32.5
+fov = 38.0
 current = true
 
 [node name="Spawn" type="Marker3D" parent="World"]
-position = Vector3(-5.31, 0.025, -1.77)
+position = Vector3(-4.72, 0.025, -2.95)
 
 [node name="Spawn2" type="Marker3D" parent="World"]
-position = Vector3(2.95, 0.025, 2.95)
+position = Vector3(4.72, 0.025, 2.95)
 
 [node name="Stations" type="Node3D" parent="World"]
 
 [node name="Work" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-6.49, 0, -4.13)
+position = Vector3(-3.54, 0, 4.13)
 station_id = &"work"
 
 [node name="Waste" parent="World/Stations" instance=ExtResource("bin")]
-position = Vector3(-5.31, 0, -4.13)
+position = Vector3(-7.08, 0, -1.77)
 station_id = &"waste"
 
-[node name="Work2" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-4.13, 0, -4.13)
-station_id = &"work_2"
-
 [node name="Prep" parent="World/Stations" instance=ExtResource("board")]
-position = Vector3(-2.95, 0, -4.13)
+position = Vector3(-7.08, 0, 4.13)
 station_id = &"prep"
 
-[node name="Work3" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-1.77, 0, -4.13)
-station_id = &"work_3"
-
-[node name="Work4" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-0.59, 0, -4.13)
-station_id = &"work_4"
-
-[node name="Work5" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(0.59, 0, -4.13)
-station_id = &"work_5"
-
 [node name="Prep2" parent="World/Stations" instance=ExtResource("board")]
-position = Vector3(1.77, 0, -4.13)
+position = Vector3(-5.90, 0, 4.13)
 station_id = &"prep_2"
 
 [node name="Work6" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(2.95, 0, -4.13)
+position = Vector3(4.72, 0, -4.13)
 station_id = &"work_6"
 
 [node name="Work7" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(4.13, 0, -4.13)
+position = Vector3(5.90, 0, -4.13)
 station_id = &"work_7"
 
-[node name="Work8" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(5.31, 0, -4.13)
-station_id = &"work_8"
-
 [node name="Work9" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(6.49, 0, -4.13)
+position = Vector3(-4.72, 0, 0)
 station_id = &"work_9"
 
 [node name="Hatch" parent="World/Stations" instance=ExtResource("pass")]
-position = Vector3(7.67, 0, -2.95)
+position = Vector3(7.08, 0, 1.00)
 station_id = &"hatch"
 pass_section = 1
 pass_style = 1
@@ -126,204 +107,142 @@ station_label = "Serve"
 rotation = Vector3(0, -1.5707963, 0)
 
 [node name="Work10" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-0.59, 0, -1.77)
+position = Vector3(-3.54, 0, 0)
 station_id = &"work_10"
 
 [node name="Hatch2" parent="World/Stations" instance=ExtResource("pass")]
-position = Vector3(7.67, 0, -1.77)
+position = Vector3(3.54, 0, 1.18)
 station_id = &"hatch_2"
 pass_section = 2
 pass_style = 1
 station_label = "Serve"
-rotation = Vector3(0, -1.5707963, 0)
+rotation = Vector3(0, 3.1415927, 0)
 
 [node name="Plates" parent="World/Stations" instance=ExtResource("plates")]
-position = Vector3(-6.49, 0, -0.59)
+position = Vector3(2.36, 0, 4.13)
 station_id = &"plates"
 
-[node name="Work11" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-7.67, 0, -0.59)
-station_id = &"work_11"
-
-[node name="Work12" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-8.85, 0, -0.59)
-station_id = &"work_12"
-
-[node name="Work13" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-5.31, 0, -0.59)
-station_id = &"work_13"
-
 [node name="Cheese" parent="World/Stations" instance=ExtResource("stock_cheese")]
-position = Vector3(-4.13, 0, -0.59)
+position = Vector3(-4.72, 0, -4.13)
 station_id = &"cheese"
 
 [node name="Work14" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-2.95, 0, -0.59)
+position = Vector3(-4.72, 0, 4.13)
 station_id = &"work_14"
 kind = 17
 station_label = "Pizza tray"
 
 [node name="Plates2" parent="World/Stations" instance=ExtResource("plates")]
-position = Vector3(-1.77, 0, -0.59)
+position = Vector3(3.54, 0, 4.13)
 station_id = &"plates_2"
 
 [node name="Dough" parent="World/Stations" instance=ExtResource("stock_dough")]
-position = Vector3(-0.59, 0, -0.59)
+position = Vector3(-7.08, 0, -4.13)
 station_id = &"dough"
 
-[node name="Work15" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(0.59, 0, -0.59)
-station_id = &"work_15"
-
 [node name="Tomato" parent="World/Stations" instance=ExtResource("stock_tomato")]
-position = Vector3(1.77, 0, -0.59)
+position = Vector3(-5.90, 0, -4.13)
 station_id = &"tomato"
 
 [node name="Work16" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(2.95, 0, -0.59)
+position = Vector3(4.72, 0, 0)
 station_id = &"work_16"
 
 [node name="Sausage" parent="World/Stations" instance=ExtResource("stock_sausage")]
-position = Vector3(4.13, 0, -0.59)
+position = Vector3(-3.54, 0, -4.13)
 station_id = &"sausage"
 
 [node name="Work17" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(7.67, 0, -0.59)
+position = Vector3(5.90, 0, 0)
 station_id = &"work_17"
 
-[node name="Work18" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(8.85, 0, -0.59)
-station_id = &"work_18"
-
-[node name="Plates3" parent="World/Stations" instance=ExtResource("plates")]
-position = Vector3(5.31, 0, -0.59)
-station_id = &"plates_3"
-
 [node name="Returns" parent="World/Stations" instance=ExtResource("returns")]
-position = Vector3(6.49, 0, -0.59)
+position = Vector3(7.08, 0, 4.13)
 station_id = &"returns"
 
 [node name="Oven" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-8.85, 0, 1.77)
+position = Vector3(2.36, 0, -4.13)
 station_id = &"oven"
 kind = 14
 pizza_oven = true
 station_label = "Oven"
 
-[node name="Work19" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-0.59, 0, 1.77)
-station_id = &"work_19"
-
 [node name="Oven2" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(8.85, 0, 1.77)
+position = Vector3(3.54, 0, -4.13)
 station_id = &"oven_2"
 kind = 14
 pizza_oven = true
 station_label = "Oven"
 
-[node name="Work20" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-5.31, 0, 4.13)
-station_id = &"work_20"
-
-[node name="Work21" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-4.13, 0, 4.13)
-station_id = &"work_21"
-
-[node name="Work22" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-2.95, 0, 4.13)
-station_id = &"work_22"
-
 [node name="Sink" parent="World/Stations" instance=ExtResource("sink")]
-position = Vector3(-1.77, 0, 4.13)
+position = Vector3(5.9, 0, 4.13)
 station_id = &"sink"
-
-[node name="Work23" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(0.59, 0, 4.13)
-station_id = &"work_23"
-
-[node name="Work24" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(1.77, 0, 4.13)
-station_id = &"work_24"
-
-[node name="Work25" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(2.95, 0, 4.13)
-station_id = &"work_25"
-
-[node name="Work26" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(4.13, 0, 4.13)
-station_id = &"work_26"
+rotation = Vector3(0, 3.14159265, 0)
 
 [node name="Waste2" parent="World/Stations" instance=ExtResource("bin")]
-position = Vector3(5.31, 0, 4.13)
+position = Vector3(2.36, 0, 1.18)
 station_id = &"waste_2"
 
 [node name="Motion" type="Node3D" parent="World"]
 script = ExtResource("controller")
+water_gaps = true
 
 [node name="Scenery" type="Node3D" parent="World/Motion"]
-position = Vector3(0, 0, 0)
 script = ExtResource("scenery")
-mode = 4
-theme = 4
-spread = 11.38
-change_at = 0.0
 
 [node name="Floor0" type="Node3D" parent="World/Motion"]
-position = Vector3(0, 0, -0.59)
+position = Vector3(-4.72, 0, -2.36)
 script = ExtResource("deck")
-paving = "stone"
-tiles = Vector2i(12, 7)
-style = 4
+paving = "sand"
+tiles = Vector2i(5, 4)
+style = 0
 
 [node name="Floor1" type="Node3D" parent="World/Motion"]
-position = Vector3(7.67, 0, -1.77)
+position = Vector3(-4.72, 0, 2.36)
 script = ExtResource("deck")
-paving = "stone"
-tiles = Vector2i(1, 3)
-style = 4
-
-[node name="Floor2" type="Node3D" parent="World/Motion"]
-position = Vector3(-8.26, 0, -0.59)
-script = ExtResource("deck")
-paving = "stone"
-tiles = Vector2i(2, 1)
-style = 4
-
-[node name="Floor3" type="Node3D" parent="World/Motion"]
-position = Vector3(8.85, 0, -0.59)
-script = ExtResource("deck")
-paving = "stone"
-tiles = Vector2i(1, 1)
-style = 4
-
-[node name="Floor4" type="Node3D" parent="World/Motion"]
-position = Vector3(-8.26, 0, 1.77)
-script = ExtResource("deck")
-paving = "stone"
-tiles = Vector2i(2, 1)
-style = 4
-
-[node name="Floor5" type="Node3D" parent="World/Motion"]
-position = Vector3(8.26, 0, 1.77)
-script = ExtResource("deck")
-paving = "stone"
-tiles = Vector2i(2, 1)
-style = 4
+paving = "prep_clay"
+tiles = Vector2i(5, 4)
+style = 0
 
 [node name="Floor6" type="Node3D" parent="World/Motion"]
-position = Vector3(0, 0, 4.13)
+position = Vector3(4.72, 0, -2.36)
 script = ExtResource("deck")
-paving = "stone"
-tiles = Vector2i(10, 1)
-style = 4
+paving = "oven_stone"
+tiles = Vector2i(5, 4)
+style = 0
 
-[node name="Rail0" type="Node3D" parent="World/Motion"]
-position = Vector3(-0.59, 0, -1.77)
-script = ExtResource("motion")
-mode = 2
-travel = Vector3(3.54, 0, 0)
-period = 14
-riders = Array[StringName]([&"work_10", &"work_19"])
+[node name="Floor7" type="Node3D" parent="World/Motion"]
+position = Vector3(4.72, 0, 2.36)
+script = ExtResource("deck")
+paving = "service_cream"
+tiles = Vector2i(5, 4)
+style = 0
+
+[node name="WestWalk" type="Node3D" parent="World/Motion"]
+position = Vector3(-8.26, 0, 0)
+script = ExtResource("deck")
+paving = "sand"
+tiles = Vector2i(1, 7)
+style = 0
+solo_only = true
+
+[node name="EastWalk" type="Node3D" parent="World/Motion"]
+position = Vector3(8.26, 0, 0)
+script = ExtResource("deck")
+paving = "sand"
+tiles = Vector2i(1, 7)
+style = 0
+solo_only = true
+
+[node name="WestRim" parent="World/Motion" instance=ExtResource("edge_block")]
+position = Vector3(-8.26, 0, 0)
+
+[node name="EastRim" parent="World/Motion" instance=ExtResource("edge_block")]
+position = Vector3(8.26, 0, 0)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="MineShuttle" parent="World/Motion" instance=ExtResource("motion")]
+position = Vector3(0, 0, -2.95)
 
 [node name="Cook" parent="World" instance=ExtResource("cook")]
 cook_number = 1

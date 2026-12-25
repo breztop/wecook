@@ -15,7 +15,7 @@ const NAMES := [
 	"Wheelhouse",
 	"Sunset Pizzeria",
 	"Step Right Up",
-	"Rolling Dough",
+	"Red Rock Pizzeria",
 	"Mirror Maze",
 	"Fry Parade",
 	"High Water",
