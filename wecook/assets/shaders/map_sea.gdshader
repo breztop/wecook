@@ -6,6 +6,7 @@ uniform sampler2D waves : filter_linear_mipmap, repeat_enable;
 uniform vec2 coast_origin;
 uniform vec2 coast_size;
 uniform float coast_range;
+uniform bool sunset = false;
 
 varying vec2 world;
 
@@ -42,6 +43,11 @@ void fragment() {
 	// Broad sky glow and small, broken highlights on the moving crests.
 	float sun = max(dot(reflection, normalize(vec3(-0.32, 0.68, -0.73))), 0.0);
 	water += vec3(1.0, 0.96, 0.84) * (0.095 * pow(sun, 14.0) + 0.58 * pow(sun, 155.0));
+	if (sunset) {
+		water *= vec3(0.71, 0.83, 0.94);
+		float band = exp(-0.24 * pow(abs(world.x + 4.0 + 1.5 * chop), 2.0));
+		water += vec3(1.0, 0.49, 0.21) * (0.12 + band * smoothstep(0.38, 0.72, cross_wave) * 0.65);
+	}
 	float tide = 0.5 + 0.5 * sin(t * 1.65 + swell * 6.0 + world.x * 0.46);
 	float front = 0.08 + 0.34 * tide + (chop - 0.5) * 0.43;
 	float foam = 1.0 - smoothstep(front, front + 0.18, depth);

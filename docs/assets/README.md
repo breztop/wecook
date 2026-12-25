@@ -98,6 +98,10 @@ godot --headless --fixed-fps 60 --path wecook --script res://tests/world_map_flo
 
 ## wecook 原创模型
 
+### 披萨与柴火炉
+
+运行 `blender -b -noaudio -t 4 -P scripts/build_pizza.py` 生成原创分层模型 `WC_PIZZA.glb`。面团、饼底、托盘、番茄酱、芝士、辣肠、鸡肉、熟制和焦化外观按状态显隐。披萨改用该模型，原有面团和成品资源保留给其他用途。第 13、15、34、36 关启用 `pizza_oven`，用 `pizza_oven.gd` 构建拱炉，其他关卡保留 K_OVEN。第 13 关运河使用世界地图水面着色器和独立岸线数据。
+
 原始交付包没有厨师与红椒。`wecook/assets/original/` 新增两名穿围裙和厨师帽的角色 Ember 与 Tide，以及红椒的生、切、熟、焦四态。本次重建了上述六个 GLB，补充脸部细节和帽带缝线，并将颜色和粗糙度写入 Principled BSDF。模型校验脚本会检查导出后的材质颜色是否仍有区分。建模源为 [Blender 生成脚本](../../scripts/build_originals.py)，使用 Blender 5.3 在工作区根目录重新生成。
 
 ```sh

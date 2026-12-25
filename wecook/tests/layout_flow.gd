@@ -27,7 +27,8 @@ func _run() -> void:
 		print("%02d  duo 2 stars %d / %d" % [index+1,rules.star_scores.y,maximum])
 		check(maximum >= rules.star_scores.y,"two stars exceed the full chain")
 		var reached := {}
-		for t in [0, 3, 6, 9, 12, 16, 125, 238]:
+		var riders := {}
+		for t in [0, 3, 4, 6, 8, 9, 12, 16, 125, 238]:
 			if room.motion:
 				room.motion.seek(t)
 			else:
@@ -41,7 +42,10 @@ func _run() -> void:
 					p += deck.position-deck.home
 				check(room.flight._clear(p),"%d occupied spawn %d at %d" % [index+1,actor,t])
 				starts.append(p)
-			_trace(room,starts,reached)
+			for deck in riders:
+				for local in riders[deck]:
+					starts.append(deck.position + local)
+			_trace(room,starts,reached,riders)
 		for key in room.stations:
 			if room.stations[key].kind != Kitchen.State.Kind.COUNTER:
 				check(reached.has(key),"%d no approach from either cook to %s" % [index+1,key])
@@ -52,10 +56,10 @@ func _run() -> void:
 
 # Flood-fill walkable tile centres. Count only approaches connected to a
 # spawn in that pose. Portals join their actual endpoints, never a void.
-func _trace(room: Kitchen, starts: Array[Vector3], reached: Dictionary) -> void:
+func _trace(room: Kitchen, starts: Array[Vector3], reached: Dictionary, riders: Dictionary) -> void:
 	var portals := {}
 	if room.motion:
-		for i in room.motion.portals.size():
+		for i in room.motion.portal_count():
 			portals[cell(room.motion.portals[i])] = cell(room.motion.portals[i^1])
 	var queue: Array[Vector2i] = []
 	var seen := {}
@@ -73,6 +77,12 @@ func _trace(room: Kitchen, starts: Array[Vector3], reached: Dictionary) -> void:
 		var at := Vector3(pos.x,0,pos.y)
 		if not room.flight._clear(at):
 			continue
+		if room.motion:
+			var deck := room.motion.support(at)
+			if deck and not deck.travel.is_zero_approx():
+				if not riders.has(deck):
+					riders[deck] = {}
+				riders[deck][at-deck.position] = true
 		if key in portals:
 			queue.append(portals[key])
 		for id in room.stations:

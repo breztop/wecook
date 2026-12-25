@@ -33,6 +33,7 @@ class View:
 	var elapsed: float
 	var coach: String
 	var held: Array[String] = []
+	var ingredients: Array[Array] = []
 	var icons: Array[Texture2D] = []
 	var preview_icons: Array[bool] = []
 	var hints: Array[String] = []
@@ -178,6 +179,22 @@ func display(view: View, level := 0, connection := "") -> void:
 			held.offset_left = 94 if icon.visible and not preview else 65
 			hint.offset_left = 94 if icon.visible and preview else 65
 			icon.position.y = hint.position.y + 7 if preview else held.position.y
+			var parts := view.ingredients[i]
+			for j in parts.size():
+				if j == icon.get_child_count():
+					var piece := TextureRect.new()
+					piece.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+					piece.size = Vector2(22,22)
+					piece.position = Vector2(j*24,1)
+					piece.mouse_filter = Control.MOUSE_FILTER_IGNORE
+					icon.add_child(piece)
+				icon.get_child(j).texture = parts[j]
+			for j in icon.get_child_count():
+				icon.get_child(j).visible = j < parts.size()
+			if not parts.is_empty():
+				icon.show()
+				held.offset_left = 68 + 24 * parts.size()
+			held.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 			held.text = view.held[i]
 			hint.text = view.hints[i]
 

@@ -76,6 +76,12 @@ func _service() -> void:
 			_plate(mask)
 		_check(state.matching_order(state.held_item(1)) >= 0, "complete plate for mask %d" % mask)
 		_work(&"hatch")
+		if state.phase == State.Phase.RUNNING and state.slots.has(&"oven") and state.slots[&"oven"].item == Item.TRAY_0:
+			_work(&"oven")
+			for id in state.slots:
+				if state.slots[id].kind == State.Kind.PIZZA_TRAY:
+					_work(id)
+					break
 		_check(state.served == previous+1 and state.food_burned == 0, "order served")
 		if failures:
 			quit(1)
@@ -148,15 +154,21 @@ func _bake(mask: int) -> void:
 	var cooker := StringName(steps[0])
 	var pizza: bool = steps[1] == "dough"
 	var direct: bool = steps[1] == "fish"
+	var assembly := &"mixer"
+	if pizza:
+		for id in state.slots:
+			if state.slots[id].kind == State.Kind.PIZZA_TRAY:
+				assembly = id
+				break
 	for part in steps.slice(1):
 		if part in ["flour","egg"]:
 			_work(part)
 		else:
 			_cut(part)
 		if not direct:
-			_work(&"work" if pizza else &"mixer")
+			_work(assembly)
 	if pizza:
-		_work(&"work")
+		_work(assembly)
 	elif not direct:
 		_elapse(state.rules.mix_time + 0.01)
 		_work(&"mixer")

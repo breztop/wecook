@@ -10,6 +10,7 @@ const BLUE := Color("#a7c4ff")
 @export_enum("Bell", "Conveyor") var pass_style := 0
 @export_enum("Single", "Start", "End") var pass_section := 0
 @export var compact := false
+@export var pizza_oven := false
 @export var custom_crate_trim := false
 @export var station_id: StringName
 @export var kind: State.Kind
@@ -39,8 +40,27 @@ const APPLIANCES := {
 }
 
 
+const Oven := preload("res://kitchen/world/pizza_oven.gd")
+var oven: Oven
+
+
 func _ready() -> void:
-	if kind in APPLIANCES:
+	if kind == State.Kind.PIZZA_TRAY:
+		var board := preload("res://kitchen/world/stage_art.gd").new()
+		add_child(board)
+		board.box(Vector3(0,.86,0),Vector3(.98,.07,.98),"d78940")
+		board.ring(Vector3(0,.9,0),.438,.014,"ffdf9c")
+		for i in 12:
+			board.orb(Vector3(.393*sin(i*2.4),.901,.39*cos(i*2.4)),Vector3(.065,.009,.04),"fff4d6")
+		item_view.position.y = .91
+	elif kind == State.Kind.OVEN and pizza_oven:
+		oven = Oven.new()
+		add_child(oven)
+		item_view.oven = true
+		item_view.position = Vector3(0,1.01,.355)
+		status.position.y = 1.98
+		title.position.y = 2.21
+	elif kind in APPLIANCES:
 		var machine: Node3D = APPLIANCES[kind].instantiate()
 		$Visual.add_child(machine)
 		var box := ItemView.model_bounds(machine)
@@ -118,6 +138,8 @@ func render_slot(state: State, focus_mask: int, smooth := false) -> void:
 		selection.material_override.albedo_color = title.modulate
 		selection.material_override.emission = title.modulate
 	var slot := state.slots[station_id]
+	if oven:
+		oven.update_fire(slot.item, state.elapsed, state.rules.bake_time + state.rules.burn_grace - slot.timer)
 	match kind:
 		State.Kind.CRATE:
 			item_view.show_stock(crate_item)
@@ -199,7 +221,7 @@ func render_slot(state: State, focus_mask: int, smooth := false) -> void:
 					if left <= 4:
 						text = tr("BURNS IN %ds") % ceili(left)
 						color = PINK
-			elif slot.item == State.Item.BURNT:
+			elif slot.item in [State.Item.BURNT, State.Item.BURNT_TRAY]:
 				text = tr("BURNT")
 				color = PINK
 	var interpolate := smooth and meter.visible and progress > 0 and absf(progress - _progress) < 0.25

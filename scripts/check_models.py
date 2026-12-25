@@ -33,7 +33,7 @@ def main():
     sources = ROOT / "docs/assets"
     food = read_json(sources / "food/data/meta/catalog.json")["items"]
     props = read_json(sources / "map/meta/props.json")
-    originals = {"WC_CHEF_EMBER", "WC_CHEF_TIDE", "WC_MAP_DETAILS", "WC_PEDAL_BIN", "WC_WASH_STATION"} | {
+    originals = {"WC_PIZZA", "WC_CHEF_EMBER", "WC_CHEF_TIDE", "WC_MAP_DETAILS", "WC_PEDAL_BIN", "WC_WASH_STATION"} | {
         "WC_PEPPER_" + state for state in ("RAW", "CUT", "COOK", "BURN")
     }
     kitchen = {item["id"] for item in food} - RETIRED

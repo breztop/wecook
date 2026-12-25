@@ -15,6 +15,8 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	_pizza_handoff()
+	_pizza_islands()
 	for i in range(3,10):
 		room = load(Catalog.folder(i) + "kitchen.tscn").instantiate()
 		root.add_child(room)
@@ -395,3 +397,103 @@ func _check(ok:bool,message:String) -> void:
 	if not ok:
 		failures+=1
 		push_error(room.name+" "+message+" "+str(room.cooks[1].position))
+
+
+func _pizza_handoff() -> void:
+	var scene := preload("res://levels/level_13/kitchen.tscn")
+	var host: Kitchen = scene.instantiate()
+	var guest: Kitchen = scene.instantiate()
+	for world in [host, guest]:
+		root.add_child(world)
+		world.start_shift(true)
+	var sender := Sync.new(host)
+	var receiver := Sync.new(guest)
+	var tray := sender.stations.find(&"tray")
+	var at := host.stations[&"tray"].position
+	host.cooks[1].position = at + Vector3.LEFT * 1.1
+	host.cooks[2].position = at + Vector3.RIGHT * 1.1
+	host.state.hands[1] = Item.CUT_DOUGH
+	host.state.hands[2] = Item.CUT_TOMATO
+	_check(sender.use(1, tray, 0) == &"", "left cook places dough")
+	_check(sender.use(2, tray, 0) == &"station_changed", "reject stale tray action")
+	_check(sender.use(2, tray, 1) == &"", "right cook adds tomato")
+	_check(receiver.apply(sender.snapshot(1,1),1,0) == 1, "sync pizza")
+	_check(guest.state.slots[&"tray"].item == Item.BASE_3, "same toppings on both peers")
+	_check(sender.use(1, tray, 2) == &"", "take partial pizza")
+	_check(sender.use(2, tray, 2) == &"station_changed", "no simultaneous second pickup")
+	_check(receiver.apply(sender.snapshot(1,2),1,1) == 2, "sync pickup")
+	_check(guest.state.held_item(1) == Item.BASE_3 and guest.state.slots[&"tray"].item == Item.EMPTY, "tray moves without replacement")
+	host.free()
+	guest.free()
+
+
+func _pizza_islands() -> void:
+	var world: Kitchen = preload("res://levels/level_13/kitchen.tscn").instantiate()
+	root.add_child(world)
+	world.start_shift()
+	var motion := world.motion
+	var cook := world.cooks[1]
+	var ferry := motion.get_node("Ferry") as Kitchen.Motion.Deck
+	_check(world.state.clean_plates == 3 and ferry.tiles == Vector2i(2,3), "three plates and ferry")
+	var counts := {}
+	for station in world.stations.values():
+		var kind: int = station.kind
+		counts[kind] = counts.get(kind,0)+1
+		var x: float = station.position.x
+		match kind:
+			Kitchen.State.Kind.CRATE:
+				_check(absf(x) > 7, "stock only on outer islands")
+			Kitchen.State.Kind.PREP, Kitchen.State.Kind.PIZZA_TRAY:
+				_check(absf(x) < 6, "prep and trays on middle island")
+			Kitchen.State.Kind.OVEN:
+				_check(x > 7, "ovens on right island")
+	for kind in [Kitchen.State.Kind.PREP, Kitchen.State.Kind.PIZZA_TRAY, Kitchen.State.Kind.OVEN]:
+		_check(counts.get(kind,0) == 2, "two of each pizza station")
+	for id in [&"ferry_north", &"ferry_south"]:
+		var table := world.stations[id]
+		var offset := table.position-ferry.position
+		_check(world.state.slots[id].item == Item.EMPTY and table.kind == Kitchen.State.Kind.COUNTER, "empty ferry counter")
+		cook.position = table.position
+		cook.position.z = ferry.position.z
+		world.state.hands[1] = Item.CHEESE
+		_check(world.try_interact(1,id), "load ferry counter")
+		motion.seek(4)
+		_check((table.position-ferry.position).is_equal_approx(offset), "table follows ferry")
+		cook.position.x = table.position.x
+		_check(world.try_interact(1,id) and world.state.held_item(1)==Item.CHEESE, "unload ferry counter")
+		motion.seek(0)
+	var a := motion.portals[0]
+	var c := motion.portals[1]
+	_check(is_equal_approx(motion.height(a),1.8) and motion.height(a) > motion.height(Vector3(0,0,-3)) and motion.height(Vector3(0,0,-3)) > motion.height(c), "terraced kitchen")
+	for second in [7.99,8.0,9.99,10.0,19.99,20.0]:
+		motion.seek(second)
+		cook.position = a
+		motion.carry(cook,a+Vector3.LEFT,0)
+		_check(cook.position.is_equal_approx(c) == (second < 10 or second >= 20), "portal cycle")
+	motion.seek(10)
+	cook.position = c
+	motion.carry(cook,c,0)
+	_check(cook.position.distance_to(c) < 0.01, "no bounce")
+	motion.carry(cook,c+Vector3.RIGHT,0)
+	_check(cook.position.is_equal_approx(a), "return to service")
+	var flight := world.flight
+	for from in [a, c, Vector3(1.18,0,1.18), Vector3(8.26,0,1.18)]:
+		motion.seek(0 if from.x < 7 else 4)
+		cook.position = from
+		world.state.hands[1] = Item.TOMATO
+		_check(flight.launch(1, Vector2.RIGHT if from == a or is_equal_approx(from.x,1.18) else Vector2.LEFT), "island throw")
+		flight.advance(Pass.TIME,{})
+		_check(flight.food.parcels.size() == int(from == a), "only downhill throw reaches land")
+		flight.reset()
+	motion.seek(4)
+	cook.position = Vector3(1.18,0,1.18)
+	world.state.hands[1] = Item.CHEESE
+	flight.launch(1,Vector2.RIGHT)
+	flight.advance(Pass.TIME,{})
+	_check(flight.food.parcels.size()==1, "food reaches ferry")
+	if flight.food.parcels.size():
+		var parcel := flight.food.parcels.values()[0] as Pass.Parcel
+		var local := parcel.target - ferry.position
+		motion.advance(flight.food,8,flight._clear)
+		_check((parcel.target-ferry.position).is_equal_approx(local), "ferry carries food")
+	world.free()

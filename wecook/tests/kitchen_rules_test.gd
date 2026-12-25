@@ -10,6 +10,7 @@ var failures := 0
 
 
 func _initialize() -> void:
+	_test_pizza()
 	_test_schedules()
 	_test_cookware()
 	_test_pan_transfer()
@@ -455,3 +456,72 @@ func _test_schedules() -> void:
 			s.hands[1] = State.PLATE_MASK.find_key(recipe.components)
 			s.interact(1, &"hatch")
 		_check(s.phase == State.Phase.FINISHED and s.served == counts[i] and s.score == expected, "full schedule and streak")
+
+
+func _test_pizza() -> void:
+	var s := State.new(preload("res://levels/level_13/level_13.tres"))
+	s.register_station(&"tray", Kind.PIZZA_TRAY, Item.EMPTY)
+	s.register_station(&"oven", Kind.OVEN, Item.EMPTY)
+	s.register_station(&"bench", Kind.COUNTER, Item.EMPTY)
+	s.start([1, 2])
+	s.hands[1] = Item.CUT_DOUGH
+	s.interact(1, &"bench")
+	s.hands[2] = Item.CUT_CHEESE
+	_check(not s.can_use(2, &"bench"), "bare counter cannot assemble pizza")
+	s.interact(1, &"bench")
+	s.interact(1, &"tray")
+	s.interact(2, &"tray")
+	s.hands[2] = Item.CUT_CHEESE
+	_check(not s.can_use(2, &"tray"), "reject duplicate cheese")
+	s.interact(1, &"tray")
+	_check(not s.can_use(1, &"oven"), "incomplete pizza stays out of oven")
+	s.interact(1, &"bench")
+	s.hands[2] = Item.CUT_TOMATO
+	_check(s.can_use(2, &"bench"), "add on bench")
+	s.interact(1, &"bench")
+	s.interact(1, &"tray")
+	s.interact(2, &"tray")
+	s.hands[1] = Item.CUT_CHICKEN
+	s.interact(1, &"tray")
+	s.hands[1] = Item.CUT_SAUSAGE
+	_check(not s.can_use(1, &"tray"), "no mixed meats")
+	s.interact(2, &"tray")
+	s.interact(2, &"oven")
+	s.hands[1] = Item.PLATE
+	_check(not s.can_use(1, &"oven"), "no raw pizza on plate")
+	s.advance(s.rules.bake_time, {})
+	s.interact(1, &"oven")
+	_check(s.held_item(1) == Item.CHICKEN_PIZZA_DISH and s.slots[&"oven"].item == Item.TRAY_0, "plate baked chicken pizza")
+	s.interact(2, &"oven")
+	s.hands[2] = Item.BASE_15
+	s.interact(2, &"oven")
+	s.advance(s.rules.bake_time+s.rules.burn_grace+0.1, {})
+	_check(s.slots[&"oven"].item == Item.BURNT_TRAY and s.food_burned == 1, "pizza burns")
+	s.interact(2, &"oven")
+	_check(s.held_item(2) == Item.TRAY_0 and not s.slots[&"oven"].item, "recover burnt tray")
+	s.register_station(&"trash", Kind.TRASH, Item.EMPTY)
+	s.register_station(&"prep", Kind.PREP, Item.EMPTY)
+	s.slots[&"prep"].item = Item.CUT_CHEESE
+	s.interact(2, &"prep")
+	_check(s.held_item(2) == Item.TRAY_4 and not s.slots[&"prep"].item, "collect cheese before dough")
+	s.interact(2, &"trash")
+	_check(s.held_item(2) == Item.TRAY_0 and not s.can_use(2, &"trash"), "only discard toppings")
+	s.hands[2] = Item.TRAY_20
+	s.lose_food(2)
+	_check(s.held_item(2) == Item.TRAY_0, "keep tray after fall")
+	for target in [7,15,23]:
+		_check_tray_order(s, Item.TRAY_0, target, target)
+	var icons := preload("res://ui/ingredient_icons.gd")
+	_check(icons.components_for(Item.TRAY_20).size() == 2, "chicken and cheese without dough")
+	_check(icons.components_for(Item.TRAY_0).is_empty(), "no phantom dough")
+	_check(icons.components_for(Item.CHICKEN_PIZZA_DISH).size() == 4, "plated pizza icons")
+	_check(icons.components_for(Item.CHEESEBURGER_DISH).size() == 3, "burger icons")
+
+
+func _check_tray_order(s: State, tray: State.Item, remaining: int, target: int) -> void:
+	if not remaining:
+		_check(State.TRAYS.get(tray) == target and tray in State.COOKED, "complete pizza in any order")
+		return
+	for bit in [1,2,4,8,16]:
+		if bit & remaining:
+			_check_tray_order(s, s.assemble(tray, State.INPUTS.find_key(bit)), remaining ^ bit, target)

@@ -445,9 +445,7 @@ func refresh_world() -> void:
 		if motion and not fallen(actor_id):
 			# Keep network movement planar. Apply the same height profile to
 			# the visible chef and held items on the host and the replica.
-			var elevation := motion.height(cook.position)
-			cook.avatar.position.y = elevation
-			cook.shadow.position.y = elevation+0.024
+			cook.set_elevation(motion.height(cook.position))
 		cook.celebrating = state.phase == State.Phase.FINISHED and (state.practice or state.stars() > 0)
 		cook.aiming = flight.aiming[actor_id] and (state.held_item(actor_id) in State.RAW or state.held_item(actor_id) in State.CHOPPED)
 		cook.set_process(not shift_paused and (state.phase == State.Phase.RUNNING or cook.celebrating))

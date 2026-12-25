@@ -138,6 +138,7 @@ station_id = &"bench_8"
 position = Vector3(-0.59, 0, -1.18)
 station_id = &"oven"
 kind = 14
+pizza_oven = true
 station_label = "Oven"
 
 [node name="Bench9" parent="World/Stations" instance=ExtResource("counter")]
@@ -148,6 +149,7 @@ station_id = &"bench_9"
 position = Vector3(1.77, 0, -1.18)
 station_id = &"oven_2"
 kind = 14
+pizza_oven = true
 station_label = "Oven"
 
 [node name="Prep" parent="World/Stations" instance=ExtResource("board")]
@@ -177,6 +179,8 @@ station_id = &"work"
 [node name="Bench12" parent="World/Stations" instance=ExtResource("counter")]
 position = Vector3(0.59, 0, 0)
 station_id = &"bench_12"
+kind = 17
+station_label = "Pizza tray"
 
 [node name="Bench13" parent="World/Stations" instance=ExtResource("counter")]
 position = Vector3(1.77, 0, 0)

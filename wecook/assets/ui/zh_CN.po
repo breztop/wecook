@@ -1582,7 +1582,7 @@ msgid "Dough"
 msgstr "面团"
 
 msgid "Cut dough"
-msgstr "切好的面团"
+msgstr "擀好的饼底"
 
 msgid "Sausage"
 msgstr "辣肠"
@@ -1904,3 +1904,36 @@ msgstr "菜单"
 
 msgid "Close"
 msgstr "关闭"
+
+msgid "Fill a tray in any order. Bake, plate and retrieve the tray."
+msgstr "备好食材，任意顺序放入烤盘。烤熟装盘后取回烤盘。"
+
+msgid "Pizza tray"
+msgstr "披萨烤盘"
+
+msgid "Place pizza tray"
+msgstr "放回披萨烤盘"
+
+msgid "Place rolled dough"
+msgstr "放入擀好的饼底"
+
+msgid "Take pizza tray"
+msgstr "端起披萨烤盘"
+
+msgid "Add topping"
+msgstr "加入配料"
+
+msgid "Check the toppings"
+msgstr "请检查配料"
+
+msgid "Baking"
+msgstr "烘烤中"
+
+msgid "Bake pizza"
+msgstr "整盘入炉"
+
+msgid "Hold to roll dough"
+msgstr "长按擀面"
+
+msgid "Missing: %s"
+msgstr "还缺：%s"

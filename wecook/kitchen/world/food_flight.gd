@@ -46,14 +46,18 @@ func _path(actor: int, direction: Vector3) -> Pass.Parcel:
 	var parcel := Pass.Parcel.new()
 	parcel.owner = actor
 	parcel.origin = start + Vector3.UP * Pass.RELEASE_HEIGHT + direction * 0.32
+	if world.motion:
+		parcel.origin.y += world.motion.height(start)
 	var distance := Pass.RANGE
+	if world.motion:
+		distance = world.motion.throw_distance(start, direction, distance)
 	for axis in [0, 2]:
 		if absf(direction[axis]) > 0.001:
 			distance = minf(distance, (edge[axis] * signf(direction[axis]) - start[axis]) / direction[axis])
 	for id in world.stations:
 		if not world.state.accepts(id, world.state.held_item(actor)):
 			continue
-		var offset: Vector3 = world.stations[id].position - start
+		var offset: Vector3 = (world.stations[id].position - start).slide(Vector3.UP)
 		var along := offset.dot(direction)
 		if along > 0.68 and along <= distance and offset.length() <= Pass.RANGE and (offset - direction * along).length() < 0.62:
 			distance = along

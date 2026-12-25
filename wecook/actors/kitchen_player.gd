@@ -65,6 +65,17 @@ func show_recovery(left: float, duration: float) -> void:
 	_meter.hide()
 
 
+@onready var number_height: float = $Number.position.y * 1.1
+
+
+func set_elevation(height: float) -> void:
+	avatar.position.y = height
+	shadow.position.y = height + .024
+	$Number.position.y = height + number_height
+	_meter.position.y = height + 2.19
+	expression.position.y = height + 2.62
+
+
 func _ready() -> void:
 	# Preserve tangential movement when walking against a counter.
 	wall_min_slide_angle = 0.0
@@ -109,7 +120,7 @@ func _ready() -> void:
 	number.modulate = Color("#8ef1d8") if cook_number == 1 else Color("#a7c4ff")
 	model = CHEFS[cook_number - 1].instantiate()
 	model.scale = Vector3(1, 1.1, 1) * 1.09
-	number.position.y *= 1.1
+	number.position.y = number_height
 	avatar.add_child(model)
 	_arms.assign([model.get_node("ArmL"), model.get_node("ArmR")])
 	_feet.assign([model.get_node("BootL"), model.get_node("BootR")])

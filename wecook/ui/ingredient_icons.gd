@@ -51,6 +51,8 @@ const PARTS := {
 
 
 static func for_item(item: State.Item) -> Texture2D:
+	if State.on_tray(item):
+		return null
 	if item in [Item.POT_RAW, Item.POT_READY]:
 		return RAW[Item.RICE]
 	if item in [Item.PASTA_RAW, Item.PASTA_READY]:
@@ -64,3 +66,23 @@ static func for_item(item: State.Item) -> Texture2D:
 			if State.PLATE_PARTS[item] & mask:
 				return RAW[PARTS[mask]]
 	return RAW.get(item)
+
+
+# Match the ordering used on order cards, even for incomplete trays and bowls.
+static func components_for(item: State.Item) -> Array[Texture2D]:
+	var icons: Array[Texture2D] = []
+	var base: int = State.MIX.find_key(item) if item in State.MIX.values() else item
+	var mask: int = State.TRAYS.get(base, State.CONTENTS.get(base, 0))
+	var parts: int = State.PLATE_MASK.get(item, State.PLATE_PARTS.get(item, 0))
+	var actual := {}
+	if mask:
+		for input in State.INPUTS:
+			if mask & State.INPUTS[input]:
+				actual[for_item(input)] = true
+	for key in PARTS:
+		var texture: Texture2D = RAW[PARTS[key]]
+		if (parts & key or actual.has(texture)) and not icons.has(texture):
+			icons.append(texture)
+	if icons.size() < 2 and not State.on_tray(item) and base not in State.CONTENTS:
+		icons.clear()
+	return icons

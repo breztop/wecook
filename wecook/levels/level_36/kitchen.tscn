@@ -109,6 +109,8 @@ station_id = &"prep_2"
 [node name="Bench2" parent="World/Stations" instance=ExtResource("counter")]
 position = Vector3(-3.54, 0, -7.08)
 station_id = &"bench_2"
+kind = 17
+station_label = "Pizza tray"
 
 [node name="Bench3" parent="World/Stations" instance=ExtResource("counter")]
 position = Vector3(-2.36, 0, -7.08)
@@ -214,6 +216,7 @@ station_label = "Mixer"
 position = Vector3(7.08, 0, -4.72)
 station_id = &"oven"
 kind = 14
+pizza_oven = true
 station_label = "Oven"
 
 [node name="Bench13" parent="World/Stations" instance=ExtResource("counter")]
@@ -330,6 +333,7 @@ station_id = &"chicken"
 position = Vector3(-8.26, 0, 1.18)
 station_id = &"oven_2"
 kind = 14
+pizza_oven = true
 station_label = "Oven"
 
 [node name="Griddle2" parent="World/Stations" instance=ExtResource("counter")]
@@ -412,6 +416,7 @@ station_label = "Mixer"
 position = Vector3(7.08, 0, 4.72)
 station_id = &"oven_3"
 kind = 14
+pizza_oven = true
 station_label = "Oven"
 
 [node name="Bench29" parent="World/Stations" instance=ExtResource("counter")]

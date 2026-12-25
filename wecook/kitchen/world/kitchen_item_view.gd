@@ -138,6 +138,29 @@ var models: Dictionary[State.Item, PackedScene] = {}
 var portion_bins: Dictionary[State.Item, Node3D] = {}
 var _displayed := Item.EMPTY
 var _count := 0
+var oven := false
+const PIZZA := preload("res://assets/dishes/pizza/WC_PIZZA.glb")
+const BAKED := {Item.HOT_PIZZA: 7, Item.HOT_SALAMI_PIZZA: 15, Item.HOT_CHICKEN_PIZZA: 23,
+	Item.PIZZA_DISH: 7, Item.SALAMI_PIZZA_DISH: 15, Item.CHICKEN_PIZZA_DISH: 23}
+
+
+func _pizza(item: State.Item) -> void:
+	var plated := item in State.PLATE_ITEMS
+	if plated:
+		_place(PLATE, 2.55, Vector3.ZERO)
+	var model := _place(PIZZA, 1.75 if oven else (1.9 if plated else 2.2), Vector3.UP * (.054 if plated else .018))
+	var baked := item in BAKED
+	var mask: int = BAKED.get(item, State.TRAYS.get(item, 0))
+	model.get_node("Ball").visible = item == Item.DOUGH
+	model.get_node("Tray").visible = not plated and item not in [Item.DOUGH, Item.CUT_DOUGH]
+	model.get_node("Crust").visible = not baked and (bool(mask & 1) or item == Item.CUT_DOUGH)
+	model.get_node("Golden").visible = baked
+	model.get_node("Tomato").visible = bool(mask & 2)
+	model.get_node("Cheese").visible = not baked and bool(mask & 4)
+	model.get_node("Baked").visible = baked
+	model.get_node("Sausage").visible = bool(mask & 8)
+	model.get_node("Chicken").visible = bool(mask & 16)
+	model.get_node("Char").visible = item == Item.BURNT_TRAY
 
 
 func show_item(item: State.Item, count := 1) -> void:
@@ -151,6 +174,9 @@ func show_item(item: State.Item, count := 1) -> void:
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()
+	if item in [Item.DOUGH, Item.CUT_DOUGH] or item in BAKED or State.on_tray(item) or item == Item.BURNT_TRAY:
+		_pizza(item)
+		return
 	if item == Item.EMPTY or count == 0:
 		return
 	if item in portion_bins:
@@ -171,7 +197,7 @@ func show_item(item: State.Item, count := 1) -> void:
 	elif item in State.CONTENTS or item in State.MIX.values():
 		var base: int = State.MIX.find_key(item) if item in State.MIX.values() else item
 		var mask: int = State.CONTENTS[base]
-		_place(FOOD[Item.CUT_DOUGH if mask & 1 else Item.BOWL], 2.7, Vector3.ZERO)
+		_place(FOOD[Item.BOWL], 2.7, Vector3.ZERO)
 		var index := 0
 		for ingredient in State.INPUTS:
 			if ingredient != Item.CUT_DOUGH and mask & State.INPUTS[ingredient]:

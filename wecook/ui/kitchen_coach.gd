@@ -25,7 +25,7 @@ func guidance(state: State, actor_id: int) -> String:
 		if mask >= 16777216:
 			return "Mix in the bowl, pour into the cooker, then return the bowl."
 		if mask >= 2097152:
-			return "Chop dough first, add chopped toppings on a counter and bake."
+			return "Fill a tray in any order. Bake, plate and retrieve the tray."
 		if mask & 524288:
 			return "Fry chopped beef, plate with a bun and chopped toppings."
 		if mask & State.Recipe.WRAP:

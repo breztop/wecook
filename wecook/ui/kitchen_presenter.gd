@@ -60,13 +60,24 @@ func hud_view(state: State, focused: Dictionary[int, StringName], paused: bool, 
 		var icon := Ingredients.for_item(slot.stock if preview else held)
 		if held in State.PLATE_MASK:
 			icon = OrderCard.ICONS.get(State.PLATE_MASK[held])
-		view.icons.append(icon)
-		var label := tr(State.ITEM_NAMES[held]).to_upper()
+		var shown := slot.item if not held and slot != null else held
+		var ingredients := Ingredients.components_for(shown)
+		view.ingredients.append(ingredients)
+		view.icons.append(icon if ingredients.is_empty() else null)
+		var display_item := shown if not ingredients.is_empty() else held
+		var label := tr("Pizza tray" if State.on_tray(display_item) else State.ITEM_NAMES[display_item]).to_upper()
 		if held == State.Item.DIRTY_PLATES:
 			label += " ×%d" % state.dirty_hands[id]
 		view.held.append(label)
 		view.preview_icons.append(preview)
 		var hint := _actor_hint(state, focused, id)
+		if hint == "Check the toppings" and State.on_tray(held):
+			var missing := PackedStringArray()
+			for bit in [1, 2, 4]:
+				if not (State.TRAYS[held] & bit):
+					missing.append(tr(State.ITEM_NAMES[State.INPUTS.find_key(bit)]))
+			if not missing.is_empty():
+				hint = tr("Missing: %s") % ", ".join(missing)
 		if state.elapsed < 7 and focused.get(id, &"") == &"" and state.notice_for(id).is_empty():
 			if co_op and local_player == 0:
 				hint = "WASD   E Use   Shift Dash   Q Throw" if id == 1 else "Arrows   / Use   RShift Dash   . Throw"

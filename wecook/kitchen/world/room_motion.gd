@@ -94,7 +94,7 @@ func carry(cook: CharacterBody3D, before: Vector3, delta: float, can_fall := fal
 	at = next.home + next.offset(clock + delta) + local
 	at.y = 0.001
 	cook.velocity.y = 0
-	for i in portals.size():
+	for i in portal_count():
 		var gate := portals[i]
 		if at.distance_to(gate) < 0.58 and before.distance_to(gate) >= 0.58:
 			at = portals[i ^ 1]
@@ -116,3 +116,11 @@ func advance(food: Pass, seconds: float, free: Callable, replica := false) -> vo
 			parcel.target = drift
 		parcel.target = deck.home + deck.offset(seconds) + (parcel.target - deck.position)
 	seek(seconds)
+
+
+func throw_distance(_start: Vector3, _direction: Vector3, distance: float) -> float:
+	return distance
+
+
+func portal_count() -> int:
+	return portals.size()

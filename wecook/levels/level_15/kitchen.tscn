@@ -160,6 +160,8 @@ station_id = &"cheese"
 [node name="Work14" parent="World/Stations" instance=ExtResource("counter")]
 position = Vector3(-2.95, 0, -0.59)
 station_id = &"work_14"
+kind = 17
+station_label = "Pizza tray"
 
 [node name="Plates2" parent="World/Stations" instance=ExtResource("plates")]
 position = Vector3(-1.77, 0, -0.59)
@@ -205,6 +207,7 @@ station_id = &"returns"
 position = Vector3(-8.85, 0, 1.77)
 station_id = &"oven"
 kind = 14
+pizza_oven = true
 station_label = "Oven"
 
 [node name="Work19" parent="World/Stations" instance=ExtResource("counter")]
@@ -215,6 +218,7 @@ station_id = &"work_19"
 position = Vector3(8.85, 0, 1.77)
 station_id = &"oven_2"
 kind = 14
+pizza_oven = true
 station_label = "Oven"
 
 [node name="Work20" parent="World/Stations" instance=ExtResource("counter")]

@@ -10,14 +10,29 @@ ingredients = "Dough + tomato + cheese"
 components = 2097152
 points = 185
 
+[sub_resource type="Resource" id="dish1"]
+script = ExtResource("recipe")
+title = "Salami pizza"
+ingredients = "Dough + tomato + cheese + sausage"
+components = 4194304
+points = 200
+
+[sub_resource type="Resource" id="dish2"]
+script = ExtResource("recipe")
+title = "Chicken pizza"
+ingredients = "Dough + tomato + cheese + chicken"
+components = 8388608
+points = 205
+
 [resource]
 script = ExtResource("rules")
-allow_falls = false
 plate_stock = 3
-duration = 439.0
-ticket_lifetime = 120.0
-burn_grace = 30.0
+duration = 420.0
+chop_time = 3.2
+bake_time = 10.0
+ticket_lifetime = 110.0
+burn_grace = 18.0
 minimum_deliveries = 6
-star_scores = Vector3i(560, 800, 1120)
-recipes = Array[ExtResource("recipe")]([SubResource("dish0")])
-order_schedule = Array[Vector2i]([Vector2i(0, 0), Vector2i(24, 0), Vector2i(48, 0), Vector2i(72, 0), Vector2i(96, 0), Vector2i(120, 0), Vector2i(144, 0), Vector2i(168, 0), Vector2i(192, 0), Vector2i(216, 0), Vector2i(240, 0), Vector2i(264, 0), Vector2i(288, 0), Vector2i(312, 0), Vector2i(336, 0), Vector2i(360, 0)])
+star_scores = Vector3i(1200, 1650, 2100)
+recipes = Array[ExtResource("recipe")]([SubResource("dish0"), SubResource("dish1"), SubResource("dish2")])
+order_schedule = Array[Vector2i]([Vector2i(0, 0), Vector2i(32, 0), Vector2i(64, 1), Vector2i(96, 2), Vector2i(128, 1), Vector2i(156, 0), Vector2i(156, 2), Vector2i(205, 1), Vector2i(231, 2), Vector2i(260, 0), Vector2i(287, 1), Vector2i(287, 2), Vector2i(336, 0), Vector2i(365, 1)])

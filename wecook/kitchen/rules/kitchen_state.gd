@@ -4,7 +4,7 @@ const Rules := preload("res://kitchen/rules/kitchen_level.gd")
 const Recipe := preload("res://kitchen/rules/kitchen_recipe.gd")
 
 enum Phase { READY, RUNNING, FINISHED }
-enum Kind { CRATE, PREP, STOVE, HATCH, COUNTER, TRASH, PLATES, SINK, RANGE, PAN, FRYER, DRAIN, RETURNS, MIXER, OVEN, GRIDDLE, STEAM }
+enum Kind { CRATE, PREP, STOVE, HATCH, COUNTER, TRASH, PLATES, SINK, RANGE, PAN, FRYER, DRAIN, RETURNS, MIXER, OVEN, GRIDDLE, STEAM, PIZZA_TRAY }
 enum Item {
 	EMPTY, PEPPER, MUSHROOM, CUT_PEPPER, CUT_MUSHROOM,
 	ROAST_PEPPER, ROAST_MUSHROOM, BURNT, PLATE, PLATED_PEPPER, PLATED_MUSHROOM, PLATED_DUO,
@@ -134,6 +134,20 @@ enum Item {
 	BASE_1024,
 	BASE_2080,
 	BASE_2048,
+	TRAY_DOUGH,
+	BURNT_TRAY,
+	TRAY_0,
+	TRAY_2,
+	TRAY_4,
+	TRAY_6,
+	TRAY_8,
+	TRAY_10,
+	TRAY_12,
+	TRAY_14,
+	TRAY_16,
+	TRAY_18,
+	TRAY_20,
+	TRAY_22,
 }
 
 const RAW := [Item.BUN, Item.CHEESE, Item.DOUGH, Item.SAUSAGE, Item.FLOUR, Item.EGG, Item.HONEY, Item.CARROT, Item.CHOCOLATE, Item.PEPPER, Item.MUSHROOM, Item.FISH, Item.SHRIMP, Item.CUCUMBER, Item.RICE, Item.NORI, Item.TOMATO, Item.LETTUCE, Item.POTATO, Item.CHICKEN, Item.BEEF, Item.PASTA, Item.WRAP]
@@ -377,12 +391,38 @@ const ITEM_NAMES := [
 	"Mixing bowl",
 	"Mixing bowl",
 	"Mixing bowl",
+	"Pizza tray",
+	"Burnt",
+	"Pizza tray",
+	"Pizza tray",
+	"Pizza tray",
+	"Pizza tray",
+	"Pizza tray",
+	"Pizza tray",
+	"Pizza tray",
+	"Pizza tray",
+	"Pizza tray",
+	"Pizza tray",
+	"Pizza tray",
+	"Pizza tray",
 ]
 
 
-const CONTENTS := {
-	Item.BOWL: 0,
-	Item.CUT_DOUGH: 1,
+const TRAYS := {
+	Item.TRAY_0: 0,
+	Item.TRAY_2: 2,
+	Item.TRAY_4: 4,
+	Item.TRAY_6: 6,
+	Item.TRAY_8: 8,
+	Item.TRAY_10: 10,
+	Item.TRAY_12: 12,
+	Item.TRAY_14: 14,
+	Item.TRAY_16: 16,
+	Item.TRAY_18: 18,
+	Item.TRAY_20: 20,
+	Item.TRAY_22: 22,
+
+	Item.TRAY_DOUGH: 1,
 	Item.BASE_7: 7,
 	Item.BASE_5: 5,
 	Item.BASE_3: 3,
@@ -394,6 +434,9 @@ const CONTENTS := {
 	Item.BASE_21: 21,
 	Item.BASE_19: 19,
 	Item.BASE_17: 17,
+}
+const CONTENTS := {
+	Item.BOWL: 0,
 	Item.BASE_96: 96,
 	Item.BASE_64: 64,
 	Item.BASE_32: 32,
@@ -492,7 +535,9 @@ class Slot:
 	func reset() -> void:
 		stack = 0
 		item = Item.EMPTY
-		if kind == Kind.MIXER:
+		if kind == Kind.PIZZA_TRAY:
+			item = Item.TRAY_0
+		elif kind == Kind.MIXER:
 			item = Item.BOWL
 		elif kind == Kind.RANGE:
 			item = Item.POT
@@ -811,7 +856,7 @@ func lose_food(actor: int) -> void:
 	var item := held_item(actor)
 	if item in [Item.EMPTY, Item.DIRTY_PLATES]:
 		return
-	hands[actor] = Item.BOWL if bowl(item) else Item.PLATE if item in PLATE_MASK else (Item.POT if item in POTS else _empty_vessel(item))
+	hands[actor] = Item.TRAY_0 if on_tray(item) else Item.BOWL if bowl(item) else Item.PLATE if item in PLATE_MASK else (Item.POT if item in POTS else _empty_vessel(item))
 	pot_times[actor] = 0
 	if hands[actor] != item:
 		food_discarded += 1
@@ -820,11 +865,12 @@ func lose_food(actor: int) -> void:
 func assemble(base: Item, extra: Item) -> Item:
 	if base in MIX.values():
 		base = MIX.find_key(base)
-	if base not in CONTENTS or extra not in INPUTS or extra == Item.CUT_DOUGH:
+	var tray := on_tray(base)
+	if (not tray and base not in CONTENTS) or extra not in INPUTS:
 		return Item.EMPTY
-	var mask: int = CONTENTS[base]
+	var mask: int = TRAYS[base] if tray else CONTENTS[base]
 	var bit: int = INPUTS[extra]
-	if mask & bit or bool(mask & 1) != (bit < 32):
+	if mask & bit or tray != (bit < 32):
 		return Item.EMPTY
 	mask |= bit
 	for formula in FORMULAS:
@@ -832,7 +878,7 @@ func assemble(base: Item, extra: Item) -> Item:
 			continue
 		for recipe in rules.recipes:
 			if recipe.components == FORMULAS[formula]:
-				return CONTENTS.find_key(mask)
+				return TRAYS.find_key(mask) if tray else CONTENTS.find_key(mask)
 	return Item.EMPTY
 
 
@@ -840,15 +886,27 @@ func bowl(item: Item) -> bool:
 	return item in MIX.values() or (item in CONTENTS and not (CONTENTS[item] & 1))
 
 
+static func on_tray(item: Item) -> bool:
+	return item in TRAYS
+
+
 func special_use(slot: Slot, held: Item) -> bool:
+	if slot.kind == Kind.PIZZA_TRAY:
+		if not slot.item or not held:
+			return on_tray(held) or on_tray(slot.item)
+		return assemble(slot.item, held) != Item.EMPTY
 	if slot.kind in [Kind.COUNTER, Kind.MIXER, Kind.PREP]:
+		if on_tray(slot.item) or on_tray(held):
+			return (slot.kind == Kind.COUNTER and assemble(slot.item, held) != Item.EMPTY) or (slot.kind != Kind.MIXER and assemble(held, slot.item) != Item.EMPTY)
 		if assemble(slot.item, held) or (slot.kind == Kind.COUNTER and assemble(held, slot.item)):
 			return true
 	if slot.kind == Kind.MIXER:
 		return (not held and slot.item != Item.EMPTY) or (not slot.item and bowl(held))
+	if slot.kind == Kind.OVEN and slot.item in [Item.TRAY_0, Item.BURNT_TRAY]:
+		return not held
 	if slot.kind in [Kind.OVEN, Kind.STEAM, Kind.GRIDDLE]:
 		return (not slot.item and APPLIANCE.get(held) == slot.kind) or (held == Item.PLATE and slot.item in COOKED.values()) or (not held and slot.item == Item.BURNT)
-	return slot.kind == Kind.TRASH and (held in CONTENTS or held in MIX.values()) and held != Item.BOWL
+	return slot.kind == Kind.TRASH and ((on_tray(held) and held != Item.TRAY_0) or held in CONTENTS or held in MIX.values()) and held != Item.BOWL
 
 
 func _process_food(actor: int, slot: Slot, held: Item) -> bool:
@@ -858,18 +916,24 @@ func _process_food(actor: int, slot: Slot, held: Item) -> bool:
 	if joined:
 		slot.item = joined
 		hands[actor] = Item.EMPTY
-	elif slot.kind == Kind.COUNTER:
+	elif slot.kind == Kind.PIZZA_TRAY:
+		hands[actor] = slot.item
+		slot.item = held
+	elif slot.kind in [Kind.COUNTER, Kind.PREP]:
 		hands[actor] = assemble(held, slot.item)
 		slot.item = Item.EMPTY
 	elif slot.kind == Kind.TRASH:
-		hands[actor] = Item.BOWL if bowl(held) else Item.EMPTY
+		hands[actor] = Item.BOWL if bowl(held) else Item.TRAY_0
 		food_discarded += 1
+	elif slot.item == Item.BURNT_TRAY:
+		hands[actor] = Item.TRAY_0
+		slot.item = Item.EMPTY
 	elif slot.kind == Kind.MIXER or held == Item.EMPTY:
 		hands[actor] = slot.item
 		slot.item = held
 	elif held == Item.PLATE:
 		hands[actor] = PLATE_MASK.find_key(PLATE_PARTS[slot.item])
-		slot.item = Item.EMPTY
+		slot.item = Item.TRAY_0 if on_tray(COOKED.find_key(slot.item)) else Item.EMPTY
 	else:
 		slot.item = held
 		hands[actor] = Item.BOWL if bowl(held) else Item.EMPTY
@@ -993,7 +1057,7 @@ func can_use(actor: int, id: StringName) -> bool:
 		Kind.SINK:
 			return held == Item.EMPTY and slot.stack > 0
 		Kind.TRASH:
-			return held not in [Item.EMPTY,Item.PLATE,Item.POT,Item.SKILLET,Item.BOWL]
+			return held not in [Item.EMPTY,Item.PLATE,Item.POT,Item.SKILLET,Item.BOWL,Item.TRAY_0]
 	return false
 
 
@@ -1008,6 +1072,23 @@ func action_hint(actor_id: int, station_id: StringName) -> String:
 		if held != Item.EMPTY:
 			return "Set down your held item first"
 		return "Take dirty plates" if slot.stack else "Dirty plate return"
+	if slot.kind == Kind.PIZZA_TRAY:
+		if not slot.item:
+			return "Place pizza tray"
+		if not held:
+			return "Take pizza tray"
+		return "Add topping" if special_use(slot, held) else "Check the toppings"
+	if slot.kind == Kind.OVEN:
+		if slot.item in [Item.TRAY_0, Item.BURNT_TRAY]:
+			return "Take pizza tray"
+		if slot.item in COOKED.values():
+			return "Add to plate" if held == Item.PLATE else "Bring a clean plate"
+		if slot.item == Item.BURNT:
+			return "Take"
+		if slot.item:
+			return "Baking"
+		if on_tray(held):
+			return "Bake pizza" if held in COOKED else "Check the toppings"
 	if special_use(slot, held):
 		return "Add to plate" if held == Item.PLATE else ("Pick up" if not held else "Prepare")
 	if _can_combine(slot,held):
@@ -1034,7 +1115,7 @@ func action_hint(actor_id: int, station_id: StringName) -> String:
 			return "Take " + ITEM_NAMES[slot.stock].to_lower() if held == Item.EMPTY else "Hands full"
 		Kind.PREP:
 			if slot.item in CHOPPABLE:
-				return "Hold to chop" if held == Item.EMPTY else "Free your hands to chop"
+				return ("Hold to roll dough" if slot.item == Item.DOUGH else "Hold to chop") if held == Item.EMPTY else "Free your hands to chop"
 			if held != Item.EMPTY and _board_item(held) and held not in CHOPPABLE:
 				return "Set down item"
 			return _transfer_hint(held, slot.item, CHOPPABLE, "Place ingredient, then keep holding to chop")
@@ -1155,7 +1236,7 @@ func _advance_station(slot: Slot, step: float) -> void:
 			if slot.item in COOKED or slot.item in COOKED.values():
 				slot.timer += step
 				if slot.timer >= heat_time(slot) + rules.burn_grace:
-					slot.item = Item.BURNT
+					slot.item = Item.BURNT_TRAY if on_tray(slot.item) or (slot.item in COOKED.values() and on_tray(COOKED.find_key(slot.item))) else Item.BURNT
 					food_burned += 1
 				elif slot.timer >= heat_time(slot) and slot.item in COOKED:
 					slot.item = COOKED[slot.item]

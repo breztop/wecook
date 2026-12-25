@@ -121,6 +121,8 @@ func _decode_loose(data: PackedInt32Array) -> Pass:
 		p.owner = data[i + 2]
 		p.age = data[i + 3] / 1000.0
 		p.origin = Vector3(data[i + 4], Pass.RELEASE_HEIGHT * 1000, data[i + 5]) / 1000.0
+		if kitchen.motion:
+			p.origin.y += kitchen.motion.height(p.origin)
 		p.target = Vector3(data[i + 6], 0, data[i + 7]) / 1000.0
 		var index := data[i + 8]
 		if id <= 0 or food.parcels.has(id) or p.owner not in [1, 2] or p.age < 0 or p.age > Pass.TIME:
