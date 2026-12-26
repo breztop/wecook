@@ -1,5 +1,6 @@
 extends "res://kitchen/world/motion_piece.gd"
 # Reusable presentation only; no station, collision or recipe logic.
+const StaticBatch := preload("res://kitchen/world/static_mesh_batch.gd")
 const Art := preload("res://kitchen/world/stage_art.gd")
 const Boat := preload("res://levels/level_14/visuals/boat.tscn")
 const Buoy := preload("res://levels/level_14/visuals/buoy.tscn")
@@ -84,6 +85,7 @@ func _ready() -> void:
 			var z := -3.40+i*.26
 			art.beam(Vector3(a.x,.12,z),Vector3(a.x,-.39,z+.24),.018,"bcab85")
 			art.beam(Vector3(a.x,.12,z+.24),Vector3(a.x,-.39,z),.018,"bcab85")
+	StaticBatch.batch_region(art, 4.0)
 func _post(at: Vector3,h:float) -> void:
 	var mesh := CylinderMesh.new()
 	mesh.top_radius=.105

@@ -1,4 +1,10 @@
 extends "res://levels/shared/chapter_deck.gd"
+const StaticBatch := preload("res://kitchen/world/static_mesh_batch.gd")
+
+func _ready() -> void:
+	super._ready()
+	StaticBatch.batch_region(art, 4.0)
+
 # Narrow staggered timber planks, worn in the footpath. Functional deck remains collision-compatible.
 func _tiles()->void:
 	var palette:=["b99162","c29a67","bd925d","b58b60","caa775","bf9866","c49f71"]
