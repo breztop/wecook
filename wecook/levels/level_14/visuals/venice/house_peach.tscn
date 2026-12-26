@@ -1,5 +1,7 @@
 [gd_scene format=4]
 
+[ext_resource type="ArrayMesh" path="res://assets/scene_meshes/shared_house_aqua_hyv5q_1c2366e7.res" id="mesh_shared_0"]
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_afnup"]
 albedo_color = Color(0.46666667, 0.46666667, 0.46666667, 1)
 roughness = 0.74
@@ -162,16 +164,6 @@ roughness = 0.74
 cull_mode = 2
 albedo_color = Color(0.22745098, 0.29411766, 0.31764707, 1)
 roughness = 0.74
-
-[sub_resource type="ArrayMesh" id="ArrayMesh_10ni7"]
-_surfaces = [{
-"aabb": AABB(-0.31, 0.56, 0.045, 0.62, 0.31, 1e-05),
-"format": 34359738375,
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 36,
-"vertex_data": PackedByteArray("AAAAAClcDz/sUTg9UriePilcDz/sUTg9z0+ZPl7mIz/sUTg9AAAAAClcDz/sUTg9z0+ZPl7mIz/sUTg9n3SJPj0KNz/sUTg9AAAAAClcDz/sUTg9n3SJPj0KNz/sUTg9x3ZgPtt5Rz/sUTg9AAAAAClcDz/sUTg9x3ZgPtt5Rz/sUTg9UrgePngWVD/sUTg9AAAAAClcDz/sUTg9UrgePngWVD/sUTg9rFGkPRAEXD/sUTg9AAAAAClcDz/sUTg9rFGkPRAEXD/sUTg9ChSvI1K4Xj/sUTg9AAAAAClcDz/sUTg9ChSvI1K4Xj/sUTg9rFGkvRAEXD/sUTg9AAAAAClcDz/sUTg9rFGkvRAEXD/sUTg9UrgevngWVD/sUTg9AAAAAClcDz/sUTg9UrgevngWVD/sUTg9x3Zgvtt5Rz/sUTg9AAAAAClcDz/sUTg9x3Zgvtt5Rz/sUTg9n3SJvj0KNz/sUTg9AAAAAClcDz/sUTg9n3SJvj0KNz/sUTg9z0+Zvl7mIz/sUTg9AAAAAClcDz/sUTg9z0+Zvl7mIz/sUTg9UrievilcDz/sUTg9//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA")
-}]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_llkbt"]
 albedo_color = Color(0.84705883, 0.75686276, 0.6431373, 1)
@@ -527,7 +519,7 @@ mesh = SubResource("BoxMesh_gp4ng")
 [node name="@MeshInstance3D@45" type="MeshInstance3D" parent="." unique_id=252756314]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 1.035)
 material_override = SubResource("StandardMaterial3D_ywg6j")
-mesh = SubResource("ArrayMesh_10ni7")
+mesh = ExtResource("mesh_shared_0")
 
 [node name="@MeshInstance3D@46" type="MeshInstance3D" parent="." unique_id=1532102217]
 transform = Transform3D(0.1, 0, 0, 0, 0.56, 0, 0, 0, 0.13, -0.365, 0.3, 1.0649999)

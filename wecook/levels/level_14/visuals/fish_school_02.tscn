@@ -1,5 +1,7 @@
 [gd_scene format=4]
 
+[ext_resource type="ArrayMesh" path="res://assets/scene_meshes/shared_fish_school_v6tw5_c99d83e1.res" id="mesh_shared_0"]
+
 [ext_resource type="Script" path="res://levels/level_14/visuals/fish_school.gd" id="1_kvc2p"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_j7jq2"]
@@ -31,16 +33,6 @@ cull_mode = 2
 albedo_color = Color(0.40784314, 0.62352943, 0.58431375, 1)
 roughness = 0.74
 
-[sub_resource type="ArrayMesh" id="ArrayMesh_w04ma"]
-_surfaces = [{
-"aabb": AABB(-0.18, 0, -0.1, 0.18, 1e-05, 0.2),
-"format": 34359738375,
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 6,
-"vertex_data": PackedByteArray("AAAAAAAAAAAAAAAA7FE4vgAAAADNzMy9mpkZvgAAAAAAAAAAAAAAAAAAAAAAAAAAmpkZvgAAAAAAAAAA7FE4vgAAAADNzMw9/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/")
-}]
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gcvcy"]
 albedo_color = Color(0.4862745, 0.68235296, 0.6156863, 1)
 roughness = 0.74
@@ -69,16 +61,6 @@ rings = 6
 cull_mode = 2
 albedo_color = Color(0.40784314, 0.62352943, 0.58431375, 1)
 roughness = 0.74
-
-[sub_resource type="ArrayMesh" id="ArrayMesh_nijvw"]
-_surfaces = [{
-"aabb": AABB(-0.18, 0, -0.1, 0.18, 1e-05, 0.2),
-"format": 34359738375,
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 6,
-"vertex_data": PackedByteArray("AAAAAAAAAAAAAAAA7FE4vgAAAADNzMy9mpkZvgAAAAAAAAAAAAAAAAAAAAAAAAAAmpkZvgAAAAAAAAAA7FE4vgAAAADNzMw9/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/")
-}]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3eat7"]
 albedo_color = Color(0.29411766, 0.57254905, 0.627451, 1)
@@ -109,16 +91,6 @@ cull_mode = 2
 albedo_color = Color(0.40784314, 0.62352943, 0.58431375, 1)
 roughness = 0.74
 
-[sub_resource type="ArrayMesh" id="ArrayMesh_ovfkh"]
-_surfaces = [{
-"aabb": AABB(-0.18, 0, -0.1, 0.18, 1e-05, 0.2),
-"format": 34359738375,
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 6,
-"vertex_data": PackedByteArray("AAAAAAAAAAAAAAAA7FE4vgAAAADNzMy9mpkZvgAAAAAAAAAAAAAAAAAAAAAAAAAAmpkZvgAAAAAAAAAA7FE4vgAAAADNzMw9/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/")
-}]
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7kapd"]
 albedo_color = Color(0.4862745, 0.68235296, 0.6156863, 1)
 roughness = 0.74
@@ -147,16 +119,6 @@ rings = 6
 cull_mode = 2
 albedo_color = Color(0.40784314, 0.62352943, 0.58431375, 1)
 roughness = 0.74
-
-[sub_resource type="ArrayMesh" id="ArrayMesh_c7ppc"]
-_surfaces = [{
-"aabb": AABB(-0.18, 0, -0.1, 0.18, 1e-05, 0.2),
-"format": 34359738375,
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 6,
-"vertex_data": PackedByteArray("AAAAAAAAAAAAAAAA7FE4vgAAAADNzMy9mpkZvgAAAAAAAAAAAAAAAAAAAAAAAAAAmpkZvgAAAAAAAAAA7FE4vgAAAADNzMw9/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/")
-}]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_n1rie"]
 albedo_color = Color(0.29411766, 0.57254905, 0.627451, 1)
@@ -187,16 +149,6 @@ cull_mode = 2
 albedo_color = Color(0.40784314, 0.62352943, 0.58431375, 1)
 roughness = 0.74
 
-[sub_resource type="ArrayMesh" id="ArrayMesh_rpeyf"]
-_surfaces = [{
-"aabb": AABB(-0.18, 0, -0.1, 0.18, 1e-05, 0.2),
-"format": 34359738375,
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 6,
-"vertex_data": PackedByteArray("AAAAAAAAAAAAAAAA7FE4vgAAAADNzMy9mpkZvgAAAAAAAAAAAAAAAAAAAAAAAAAAmpkZvgAAAAAAAAAA7FE4vgAAAADNzMw9/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/")
-}]
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hx757"]
 albedo_color = Color(0.4862745, 0.68235296, 0.6156863, 1)
 roughness = 0.74
@@ -225,16 +177,6 @@ rings = 6
 cull_mode = 2
 albedo_color = Color(0.40784314, 0.62352943, 0.58431375, 1)
 roughness = 0.74
-
-[sub_resource type="ArrayMesh" id="ArrayMesh_mrals"]
-_surfaces = [{
-"aabb": AABB(-0.18, 0, -0.1, 0.18, 1e-05, 0.2),
-"format": 34359738375,
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 6,
-"vertex_data": PackedByteArray("AAAAAAAAAAAAAAAA7FE4vgAAAADNzMy9mpkZvgAAAAAAAAAAAAAAAAAAAAAAAAAAmpkZvgAAAAAAAAAA7FE4vgAAAADNzMw9/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/")
-}]
 
 [node name="FishSchool" type="Node3D" unique_id=1799162624]
 script = ExtResource("1_kvc2p")
@@ -267,7 +209,7 @@ transform = Transform3D(0.9721846, 0, 0.23421605, 0, 1, 0, -0.23421605, 0, 0.972
 
 [node name="_MeshInstance3D_1147" type="MeshInstance3D" parent="Fish_01/Tail" unique_id=813914258]
 material_override = SubResource("StandardMaterial3D_7y0lk")
-mesh = SubResource("ArrayMesh_w04ma")
+mesh = ExtResource("mesh_shared_0")
 
 [node name="Fish_02" type="Node3D" parent="." unique_id=889915732]
 metadata/formation = {
@@ -297,7 +239,7 @@ transform = Transform3D(0.9993701, 0, 0.03548884, 0, 1, 0, -0.03548884, 0, 0.999
 
 [node name="_MeshInstance3D_1153" type="MeshInstance3D" parent="Fish_02/Tail" unique_id=3828935]
 material_override = SubResource("StandardMaterial3D_oxogf")
-mesh = SubResource("ArrayMesh_nijvw")
+mesh = ExtResource("mesh_shared_0")
 
 [node name="Fish_03" type="Node3D" parent="." unique_id=1222809769]
 metadata/formation = {
@@ -327,7 +269,7 @@ transform = Transform3D(0.9839386, 0, -0.17850739, 0, 1, 0, 0.17850739, 0, 0.983
 
 [node name="_MeshInstance3D_1159" type="MeshInstance3D" parent="Fish_03/Tail" unique_id=1514802536]
 material_override = SubResource("StandardMaterial3D_pvlve")
-mesh = SubResource("ArrayMesh_ovfkh")
+mesh = ExtResource("mesh_shared_0")
 
 [node name="Fish_04" type="Node3D" parent="." unique_id=486309644]
 metadata/formation = {
@@ -357,7 +299,7 @@ transform = Transform3D(0.9481606, 0, -0.31779152, 0, 1, 0, 0.31779152, 0, 0.948
 
 [node name="_MeshInstance3D_1165" type="MeshInstance3D" parent="Fish_04/Tail" unique_id=1958184695]
 material_override = SubResource("StandardMaterial3D_p05ly")
-mesh = SubResource("ArrayMesh_c7ppc")
+mesh = ExtResource("mesh_shared_0")
 
 [node name="Fish_05" type="Node3D" parent="." unique_id=839359131]
 metadata/formation = {
@@ -387,7 +329,7 @@ transform = Transform3D(0.94297945, 0, -0.3328509, 0, 1, 0, 0.3328509, 0, 0.9429
 
 [node name="_MeshInstance3D_1171" type="MeshInstance3D" parent="Fish_05/Tail" unique_id=1985358109]
 material_override = SubResource("StandardMaterial3D_v0u01")
-mesh = SubResource("ArrayMesh_rpeyf")
+mesh = ExtResource("mesh_shared_0")
 
 [node name="Fish_06" type="Node3D" parent="." unique_id=857816073]
 metadata/formation = {
@@ -417,4 +359,4 @@ transform = Transform3D(0.97569114, 0, -0.21915011, 0, 1, 0, 0.21915011, 0, 0.97
 
 [node name="_MeshInstance3D_1177" type="MeshInstance3D" parent="Fish_06/Tail" unique_id=946739949]
 material_override = SubResource("StandardMaterial3D_jib5s")
-mesh = SubResource("ArrayMesh_mrals")
+mesh = ExtResource("mesh_shared_0")
