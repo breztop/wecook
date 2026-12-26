@@ -391,7 +391,15 @@ func try_interact(actor_id: int, station_id: StringName) -> bool:
 		state._announce(actor_id, state.action_hint(actor_id, station_id))
 	if state.merge_plates(state.held_item(actor_id), state.slots[station_id].item) != State.Item.EMPTY:
 		mark(actor_id, Cue.MERGE)
-	state.interact(actor_id, station_id)
+	var crimp := state.slots[station_id]
+	if crimp.kind == State.Kind.BAO_CRIMP and crimp.item in State.BAO_RAW and int(crimp.timer) < 3 and state.held_item(actor_id) == State.Item.EMPTY:
+		var offset := stations[station_id].to_local(cook.global_position)
+		if absf(offset.z) < absf(offset.x):
+			state._announce(actor_id, tr("Press north or south side"))
+			return false
+		state.bao_crimp_press(actor_id, station_id, 1 if offset.z < 0 else 2)
+	else:
+		state.interact(actor_id, station_id)
 	# The network host commits the station revision and logs the action first.
 	if not networked and state.phase == State.Phase.FINISHED:
 		_on_shift_finished()

@@ -41,7 +41,7 @@ const NAMES := [
 	"Fresh Pork Bun Shop",
 	"Green Market Lane",
 	"City Gate Breakfast",
-	"Rush Hour",
+	"Lantern Roll Street",
 	"Pass the Basket",
 	"Red Wall Kitchen",
 	"The Last Conveyor",

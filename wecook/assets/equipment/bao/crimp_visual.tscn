@@ -1,0 +1,30 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://assets/equipment/bao/form_visual.tscn" id="base"]
+[sub_resource type="BoxMesh" id="pad"]
+size = Vector3(0.28,0.05,0.11)
+[sub_resource type="StandardMaterial3D" id="red"]
+albedo_color = Color(0.74,0.25,0.12,1)
+roughness = 0.75
+[sub_resource type="StandardMaterial3D" id="green"]
+albedo_color = Color(0.19,0.86,0.37,1)
+emission_enabled = true
+emission = Color(0.04,0.30,0.08,1)
+[node name="CrimpVisual" instance=ExtResource("base")]
+[node name="NorthPad" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.13,-0.39)
+mesh = SubResource("pad")
+material_override = SubResource("red")
+[node name="SouthPad" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.13,0.39)
+mesh = SubResource("pad")
+material_override = SubResource("red")
+[node name="NorthDone" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.16,-0.39)
+mesh = SubResource("pad")
+material_override = SubResource("green")
+visible = false
+[node name="SouthDone" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.16,0.39)
+mesh = SubResource("pad")
+material_override = SubResource("green")
+visible = false

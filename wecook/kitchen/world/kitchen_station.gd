@@ -42,6 +42,7 @@ const APPLIANCES := {
 	State.Kind.BAO_PROOF: preload("res://assets/equipment/bao/proof_slot_visual.tscn"),
 	State.Kind.BAO_ROLL: preload("res://assets/equipment/bao/roll_visual.tscn"),
 	State.Kind.BAO_FORM: preload("res://assets/equipment/bao/form_visual.tscn"),
+	State.Kind.BAO_CRIMP: preload("res://assets/equipment/bao/crimp_visual.tscn"),
 	State.Kind.SOUP: preload("res://assets/equipment/seafood/soup_kettle_visual.tscn"),
 	State.Kind.SEAFOOD_GRILL: preload("res://assets/equipment/seafood/seafood_grill_visual.tscn"),
 	State.Kind.CATCH: preload("res://assets/equipment/seafood/seafood_capture_visual.tscn"),
@@ -79,6 +80,8 @@ func _ready() -> void:
 		title.position.y = 2.21
 	elif kind in APPLIANCES:
 		var machine: Node3D = APPLIANCES[kind].instantiate()
+		if kind == State.Kind.BAO_CRIMP:
+			crimp_machine = machine
 		$Visual.add_child(machine)
 		var box := ItemView.model_bounds(machine)
 		var factor := 0.98 / box.size[box.size.max_axis_index()]
@@ -157,6 +160,8 @@ func _process(delta: float) -> void:
 		set_process(false)
 
 
+var crimp_machine: Node3D
+
 func render_slot(state: State, focus_mask: int, smooth := false) -> void:
 	selection.visible = focus_mask != 0
 	title.visible = selection.visible and not compact
@@ -202,8 +207,12 @@ func render_slot(state: State, focus_mask: int, smooth := false) -> void:
 		State.Kind.CATCH:
 			text = tr("Catch seafood") if slot.item != State.Item.EMPTY else tr("Waiting for seafood")
 			color = MINT if slot.item != State.Item.EMPTY else BLUE
-		State.Kind.BAO_MIX, State.Kind.BAO_PROOF, State.Kind.BAO_ROLL, State.Kind.BAO_FORM:
+		State.Kind.BAO_MIX, State.Kind.BAO_PROOF, State.Kind.BAO_ROLL, State.Kind.BAO_FORM, State.Kind.BAO_CRIMP:
 			progress = state.bao_progress(slot)
+			if crimp_machine != null:
+				var bits := int(slot.timer) if slot.item in State.BAO_RAW else 0
+				crimp_machine.get_node("NorthDone").visible = (bits & 1) != 0
+				crimp_machine.get_node("SouthDone").visible = (bits & 2) != 0
 			text = tr(state.bao_hint(slot)) if slot.item != State.Item.EMPTY or selection.visible else " "
 			color = GOLD if progress > 0.0 and progress < 1.0 else MINT
 		State.Kind.RINSE:

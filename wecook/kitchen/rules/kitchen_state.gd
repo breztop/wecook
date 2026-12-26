@@ -4,7 +4,7 @@ const Rules := preload("res://kitchen/rules/kitchen_level.gd")
 const Recipe := preload("res://kitchen/rules/kitchen_recipe.gd")
 
 enum Phase { READY, RUNNING, FINISHED }
-enum Kind { CRATE, PREP, STOVE, HATCH, COUNTER, TRASH, PLATES, SINK, RANGE, PAN, FRYER, DRAIN, RETURNS, MIXER, OVEN, GRIDDLE, STEAM, PIZZA_TRAY, CATCH, RINSE, SOUP, SEAFOOD_GRILL, BAO_MIX, BAO_PROOF, BAO_ROLL, BAO_FORM }
+enum Kind { CRATE, PREP, STOVE, HATCH, COUNTER, TRASH, PLATES, SINK, RANGE, PAN, FRYER, DRAIN, RETURNS, MIXER, OVEN, GRIDDLE, STEAM, PIZZA_TRAY, CATCH, RINSE, SOUP, SEAFOOD_GRILL, BAO_MIX, BAO_PROOF, BAO_ROLL, BAO_FORM, BAO_CRIMP }
 enum Item {
 	EMPTY, PEPPER, MUSHROOM, CUT_PEPPER, CUT_MUSHROOM,
 	ROAST_PEPPER, ROAST_MUSHROOM, BURNT, PLATE, PLATED_PEPPER, PLATED_MUSHROOM, PLATED_DUO,
@@ -703,7 +703,7 @@ const FORMULAS := {7: 2097152, 15: 4194304, 23: 8388608, 96: 16777216, 352: 3355
 
 # Dedicated bakery production chain. All values remain in the existing slot
 # state and authoritative timer; older MIXER, PREP, STEAM and recipes remain.
-const BAO_KINDS := [Kind.BAO_MIX, Kind.BAO_PROOF, Kind.BAO_ROLL, Kind.BAO_FORM]
+const BAO_KINDS := [Kind.BAO_MIX, Kind.BAO_PROOF, Kind.BAO_ROLL, Kind.BAO_FORM, Kind.BAO_CRIMP]
 const BAO_RAW := [Item.RAW_MANTOU, Item.RAW_PORK_BAO, Item.RAW_GREEN_BAO, Item.RAW_BEEF_CARROT_BAO, Item.RAW_SHRIMP_BAO, Item.RAW_SCALLION_ROLL]
 const BAO_HOT := [Item.HOT_MANTOU, Item.HOT_PORK_BAO, Item.HOT_GREEN_BAO, Item.HOT_BEEF_CARROT_BAO, Item.HOT_SHRIMP_BAO, Item.HOT_SCALLION_ROLL]
 const BAO_FILL := {
@@ -742,11 +742,17 @@ func bao_can_use(slot: Slot, held: Item) -> bool:
 			return (slot.item == Item.EMPTY and held == Item.BAO_KNEADED) or (held == Item.EMPTY and slot.item == Item.BAO_PROOFED)
 		Kind.BAO_ROLL:
 			return (slot.item == Item.EMPTY and held == Item.BAO_PROOFED) or (held == Item.EMPTY and slot.item != Item.EMPTY)
+		Kind.BAO_CRIMP:
+			if slot.item == Item.EMPTY:
+				return held == Item.BAO_WRAPPER
+			if slot.item == Item.BAO_WRAPPER and held in BAO_FILL:
+				return held != Item.CUT_SPRING_ONION
+			return held == Item.EMPTY
 		Kind.BAO_FORM:
 			if slot.item == Item.EMPTY:
 				return held in [Item.BAO_PROOFED, Item.BAO_WRAPPER]
 			if slot.item == Item.BAO_WRAPPER and held in BAO_FILL:
-				return true
+				return not rules.crimp_required or held == Item.CUT_SPRING_ONION
 			return held == Item.EMPTY
 	return false
 
@@ -758,6 +764,8 @@ func _bao_can_take(slot: Slot) -> bool:
 			return slot.item == Item.BAO_PROOFED
 		Kind.BAO_ROLL:
 			return slot.item == Item.BAO_WRAPPER
+		Kind.BAO_CRIMP:
+			return slot.item == Item.BAO_WRAPPER or (slot.item in BAO_RAW and int(slot.timer) == 3)
 		Kind.BAO_FORM:
 			return slot.item == Item.BAO_WRAPPER or (slot.item in BAO_RAW and slot.timer >= BAO_FORM_TIME)
 	return false
@@ -776,12 +784,28 @@ func _use_bao(actor: int, slot: Slot, held: Item) -> void:
 	elif slot.kind == Kind.BAO_MIX:
 		slot.item = bao_pair(slot.item, held)
 		hands[actor] = Item.EMPTY
-	elif slot.kind == Kind.BAO_FORM:
+	elif slot.kind in [Kind.BAO_FORM, Kind.BAO_CRIMP]:
 		slot.item = BAO_FILL[held]
 		hands[actor] = Item.EMPTY
 	slot.timer = 0.0
 
+# Two idempotent side bits are serialized in the existing fixed-point timer.
+# Host only derives side from the authoritative cook position; no client bit.
+func bao_crimp_press(actor: int, id: StringName, side: int) -> bool:
+	if phase != Phase.RUNNING or not hands.has(actor) or not slots.has(id):
+		return false
+	var slot := slots[id]
+	if slot.kind != Kind.BAO_CRIMP or held_item(actor) != Item.EMPTY or slot.item not in BAO_RAW or side not in [1, 2]:
+		return false
+	var bits := int(slot.timer)
+	if bits < 0 or bits >= 3:
+		return false
+	slot.timer = float(bits | side)
+	return true
+
 func bao_progress(slot: Slot) -> float:
+	if slot.kind == Kind.BAO_CRIMP and slot.item in BAO_RAW:
+		return 1.0 if int(slot.timer) == 3 else (0.5 if int(slot.timer) in [1,2] else 0.0)
 	if slot.kind == Kind.BAO_MIX and slot.item in BAO_MIX_OUTPUT:
 		return clampf(slot.timer / rules.mix_time, 0.0, 1.0)
 	if slot.kind == Kind.BAO_PROOF and slot.item == Item.BAO_KNEADED:
@@ -799,8 +823,14 @@ func bao_hint(slot: Slot) -> String:
 			Kind.BAO_PROOF: return "Add kneaded dough"
 			Kind.BAO_ROLL: return "Add risen dough"
 			Kind.BAO_FORM: return "Add risen dough or wrapper"
+			Kind.BAO_CRIMP: return "Add wrapper"
 	if _bao_can_take(slot):
-		return "Add filling / pick up" if slot.kind == Kind.BAO_FORM and slot.item == Item.BAO_WRAPPER else "Ready to pick up"
+		return "Add filling / pick up" if slot.kind in [Kind.BAO_FORM, Kind.BAO_CRIMP] and slot.item == Item.BAO_WRAPPER else "Ready to pick up"
+	if slot.kind == Kind.BAO_CRIMP:
+		match int(slot.timer):
+			1: return "Press south side"
+			2: return "Press north side"
+		return "Press both sides"
 	if slot.kind == Kind.BAO_PROOF:
 		return "Proofing"
 	if slot.kind == Kind.BAO_MIX:

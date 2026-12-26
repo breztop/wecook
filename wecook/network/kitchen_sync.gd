@@ -175,6 +175,10 @@ func apply(data: PackedByteArray, epoch: int, previous: int) -> int:
 			return previous
 		if v[i + 4] < 0 or v[i + 4] > s.rules.plate_stock:
 			return previous
+		var id: StringName = stations[(i - cursor) / SLOT_FIELDS]
+		if s.slots[id].kind == State.Kind.BAO_CRIMP:
+			if v[i + 1] not in [0, 1000, 2000, 3000] or (v[i + 1] != 0 and v[i] not in State.BAO_RAW):
+				return previous
 	for i in range(players, base, PLAYER_FIELDS):
 		if v[i] < 0 or v[i] >= State.ITEM_NAMES.size() or v[i + 1] >= stations.size() or v[i + 1] < -1:
 			return previous

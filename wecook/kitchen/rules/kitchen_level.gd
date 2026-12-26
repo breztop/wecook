@@ -9,6 +9,8 @@ const Difficulty := preload("res://kitchen/rules/difficulty.gd")
 @export var quartet: Difficulty
 @export var swap_spawns := false
 @export var allow_falls := false
+## Optional two-side bun pressing; ordinary form remains for scallion rolls.
+@export var crimp_required := false
 @export var respawn_seconds := 5.0
 @export var floor_lifetime := 300.0
 var profile: Difficulty

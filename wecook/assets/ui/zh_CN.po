@@ -2165,3 +2165,24 @@ msgstr "牛肉胡萝卜切碎拌馅、包制蒸熟"
 
 msgid "Flour + shrimp → chop, fill, steam"
 msgstr "虾仁切碎包馅、蒸制"
+
+msgid "Add wrapper"
+msgstr "放入擀好的面皮"
+
+msgid "Press both sides"
+msgstr "两侧各压一次"
+
+msgid "Press north side"
+msgstr "从上侧压褶"
+
+msgid "Press south side"
+msgstr "从下侧压褶"
+
+msgid "Press north or south side"
+msgstr "请站在压褶台的上侧或下侧"
+
+msgid "Lantern Roll Street"
+msgstr "灯笼花卷街"
+
+msgid "Flour + scallion → chop, roll, shape, steam"
+msgstr "葱切碎、擀皮卷花、整形蒸熟"
