@@ -1,0 +1,136 @@
+[gd_scene format=4]
+
+[ext_resource type="ArrayMesh" path="res://assets/scene_meshes/shared_palazzo_blue_smlqs_a13d1f6c.res" id="mesh_shared_1"]
+
+[ext_resource type="StandardMaterial3D" path="res://assets/map/components/venice_parts/resources/standardmaterial3d_ae0865773762.tres" id="r_ae0865773762"]
+
+[ext_resource type="BoxMesh" path="res://assets/map/components/venice_parts/resources/boxmesh_aa29bf796994.tres" id="r_aa29bf796994"]
+
+[ext_resource type="StandardMaterial3D" path="res://assets/map/components/venice_parts/resources/standardmaterial3d_0602f8d051b4.tres" id="r_0602f8d051b4"]
+
+[ext_resource type="StandardMaterial3D" path="res://assets/map/components/venice_parts/resources/standardmaterial3d_7a2cb52760fd.tres" id="r_7a2cb52760fd"]
+
+[ext_resource type="StandardMaterial3D" path="res://assets/map/components/venice_parts/resources/standardmaterial3d_c5acfe7ceb53.tres" id="r_c5acfe7ceb53"]
+
+[ext_resource type="StandardMaterial3D" path="res://assets/map/components/venice_parts/resources/standardmaterial3d_9a048d0478c3.tres" id="r_9a048d0478c3"]
+
+[ext_resource type="StandardMaterial3D" path="res://assets/map/components/venice_parts/resources/standardmaterial3d_6581fc609ca3.tres" id="r_6581fc609ca3"]
+
+[ext_resource type="StandardMaterial3D" path="res://assets/map/components/venice_parts/resources/standardmaterial3d_83c6ffb7bb89.tres" id="r_83c6ffb7bb89"]
+
+[node name="arched_window_upper_a14540" type="Node3D"]
+
+[node name="Detail_01" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.38, 0.0, 0.0, 0.0, 0.45, 0.0, 0.0, 0.0, 0.07, 0.0, 0.0, 0.0)
+material_override = ExtResource("r_ae0865773762")
+mesh = ExtResource("r_aa29bf796994")
+
+[node name="Detail_02" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, -0.2250000000000001, 0.0)
+material_override = ExtResource("r_0602f8d051b4")
+mesh = ExtResource("mesh_shared_1")
+
+[node name="Detail_03" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.1, 0.0, 0.0, 0.0, 0.45, 0.0, 0.0, 0.0, 0.13, -0.2450000000000001, 0.0, 0.030000000000000027)
+material_override = ExtResource("r_7a2cb52760fd")
+mesh = ExtResource("r_aa29bf796994")
+
+[node name="Detail_04" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.1, 0.0, 0.0, 0.0, 0.45, 0.0, 0.0, 0.0, 0.13, 0.245, 0.0, 0.030000000000000027)
+material_override = ExtResource("r_7a2cb52760fd")
+mesh = ExtResource("r_aa29bf796994")
+
+[node name="Detail_05" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.11817692, -0.016890144, 0.0, 0.02083778, 0.09578877, 0.0, 0.0, 0.0, 0.14, 0.24620193999999995, 0.26841209999999993, 0.0399999000000002)
+material_override = ExtResource("r_7a2cb52760fd")
+mesh = ExtResource("r_aa29bf796994")
+
+[node name="Detail_06" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.103923045, -0.048633233, 0.0, 0.06, 0.08423523, 0.0, 0.0, 0.0, 0.14, 0.2165064, 0.34999999999999987, 0.0399999000000002)
+material_override = ExtResource("r_7a2cb52760fd")
+mesh = ExtResource("r_aa29bf796994")
+
+[node name="Detail_07" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.07713451, -0.07451043, 0.0, 0.09192533, 0.06252168, 0.0, 0.0, 0.0, 0.14, 0.16069694, 0.41651119999999997, 0.0399999000000002)
+material_override = ExtResource("r_7a2cb52760fd")
+mesh = ExtResource("r_aa29bf796994")
+
+[node name="Detail_08" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.041042417, -0.09140058, 0.0, 0.112763114, 0.033267092, 0.0, 0.0, 0.0, 0.14, 0.08550499999999994, 0.4599230999999999, 0.0399999000000002)
+material_override = ExtResource("r_7a2cb52760fd")
+mesh = ExtResource("r_aa29bf796994")
+
+[node name="Detail_09" type="MeshInstance3D" parent="."]
+transform = Transform3D(-5.2453664e-09, -0.097266465, 0.0, 0.12, -4.2516524e-09, 0.0, 0.0, 0.0, 0.14, 0.0, 0.47499999999999987, 0.0399999000000002)
+material_override = ExtResource("r_7a2cb52760fd")
+mesh = ExtResource("r_aa29bf796994")
+
+[node name="Detail_10" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.041042414, -0.09140058, 0.0, 0.112763114, -0.03326709, 0.0, 0.0, 0.0, 0.14, -0.08550500000000005, 0.4599230999999999, 0.0399999000000002)
+material_override = ExtResource("r_7a2cb52760fd")
+mesh = ExtResource("r_aa29bf796994")
+
+[node name="Detail_11" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.07713451, -0.07451043, 0.0, 0.09192533, -0.06252168, 0.0, 0.0, 0.0, 0.14, -0.16069690000000003, 0.41651119999999997, 0.0399999000000002)
+material_override = ExtResource("r_7a2cb52760fd")
+mesh = ExtResource("r_aa29bf796994")
+
+[node name="Detail_12" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.103923045, -0.04863324, 0.0, 0.060000006, -0.08423523, 0.0, 0.0, 0.0, 0.14, -0.21650634999999996, 0.34999999999999987, 0.0399999000000002)
+material_override = ExtResource("r_7a2cb52760fd")
+mesh = ExtResource("r_aa29bf796994")
+
+[node name="Detail_13" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.11817692, -0.016890157, 0.0, 0.020837795, -0.09578877, 0.0, 0.0, 0.0, 0.14, -0.24620189999999997, 0.26841209999999993, 0.0399999000000002)
+material_override = ExtResource("r_7a2cb52760fd")
+mesh = ExtResource("r_aa29bf796994")
+
+[node name="Detail_14" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.14, 0.0, 0.0, 0.0, 0.16, 0.0, 0.0, 0.0, 0.17, 0.0, 0.5349999999999999, 0.059999899999999995)
+material_override = ExtResource("r_c5acfe7ceb53")
+mesh = ExtResource("r_aa29bf796994")
+
+[node name="Detail_15" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.17, 0.0, 0.0, 0.0, 0.5632, 0.0, 0.0, 0.0, 0.075, -0.3000001000000001, 0.059999899999999995, 0.0399999000000002)
+material_override = ExtResource("r_9a048d0478c3")
+mesh = ExtResource("r_aa29bf796994")
+
+[node name="Detail_16" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.15, 0.0, 0.0, 0.0, 0.027, 0.0, 0.0, 0.0, 0.024, -0.3000001000000001, -0.05220010000000008, 0.08500000000000019)
+material_override = ExtResource("r_6581fc609ca3")
+mesh = ExtResource("r_aa29bf796994")
+
+[node name="Detail_17" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.15, 0.0, 0.0, 0.0, 0.027, 0.0, 0.0, 0.0, 0.024, -0.3000001000000001, 0.09499989999999991, 0.08500000000000019)
+material_override = ExtResource("r_6581fc609ca3")
+mesh = ExtResource("r_aa29bf796994")
+
+[node name="Detail_18" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.15, 0.0, 0.0, 0.0, 0.027, 0.0, 0.0, 0.0, 0.024, -0.3000001000000001, 0.2421998999999999, 0.08500000000000019)
+material_override = ExtResource("r_6581fc609ca3")
+mesh = ExtResource("r_aa29bf796994")
+
+[node name="Detail_19" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.17, 0.0, 0.0, 0.0, 0.5632, 0.0, 0.0, 0.0, 0.075, 0.30000002, 0.059999899999999995, 0.0399999000000002)
+material_override = ExtResource("r_9a048d0478c3")
+mesh = ExtResource("r_aa29bf796994")
+
+[node name="Detail_20" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.15, 0.0, 0.0, 0.0, 0.027, 0.0, 0.0, 0.0, 0.024, 0.30000002, -0.05220010000000008, 0.08500000000000019)
+material_override = ExtResource("r_6581fc609ca3")
+mesh = ExtResource("r_aa29bf796994")
+
+[node name="Detail_21" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.15, 0.0, 0.0, 0.0, 0.027, 0.0, 0.0, 0.0, 0.024, 0.30000002, 0.09499989999999991, 0.08500000000000019)
+material_override = ExtResource("r_6581fc609ca3")
+mesh = ExtResource("r_aa29bf796994")
+
+[node name="Detail_22" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.15, 0.0, 0.0, 0.0, 0.027, 0.0, 0.0, 0.0, 0.024, 0.30000002, 0.2421998999999999, 0.08500000000000019)
+material_override = ExtResource("r_6581fc609ca3")
+mesh = ExtResource("r_aa29bf796994")
+
+[node name="Detail_23" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.56, 0.0, 0.0, 0.0, 0.11, 0.0, 0.0, 0.0, 0.2, 0.0, -0.3000001000000001, 0.09000000000000008)
+material_override = ExtResource("r_83c6ffb7bb89")
+mesh = ExtResource("r_aa29bf796994")

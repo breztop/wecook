@@ -1,0 +1,48 @@
+[gd_scene format=4]
+
+[ext_resource type="StandardMaterial3D" path="res://assets/map/components/venice_parts/resources/standardmaterial3d_b77d485bcf9f.tres" id="r_b77d485bcf9f"]
+
+[ext_resource type="CylinderMesh" path="res://assets/map/components/venice_parts/resources/cylindermesh_b29e909d7cad.tres" id="r_b29e909d7cad"]
+
+[ext_resource type="StandardMaterial3D" path="res://assets/map/components/venice_parts/resources/standardmaterial3d_4fddd8f4f1ff.tres" id="r_4fddd8f4f1ff"]
+
+[ext_resource type="StandardMaterial3D" path="res://assets/map/components/venice_parts/resources/standardmaterial3d_0ca59d4b6495.tres" id="r_0ca59d4b6495"]
+
+[ext_resource type="SphereMesh" path="res://assets/map/components/venice_parts/resources/spheremesh_134edd17e1bb.tres" id="r_134edd17e1bb"]
+
+[node name="mooring_post_red_d8a9b1" type="Node3D"]
+
+[node name="Detail_01" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)
+material_override = ExtResource("r_b77d485bcf9f")
+mesh = ExtResource("r_b29e909d7cad")
+
+[node name="Detail_02" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.13833333, 0.0)
+material_override = ExtResource("r_4fddd8f4f1ff")
+mesh = ExtResource("r_b29e909d7cad")
+
+[node name="Detail_03" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.27666667, 0.0)
+material_override = ExtResource("r_b77d485bcf9f")
+mesh = ExtResource("r_b29e909d7cad")
+
+[node name="Detail_04" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.41499999, 0.0)
+material_override = ExtResource("r_4fddd8f4f1ff")
+mesh = ExtResource("r_b29e909d7cad")
+
+[node name="Detail_05" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.55333334, 0.0)
+material_override = ExtResource("r_b77d485bcf9f")
+mesh = ExtResource("r_b29e909d7cad")
+
+[node name="Detail_06" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.69166664, 0.0)
+material_override = ExtResource("r_4fddd8f4f1ff")
+mesh = ExtResource("r_b29e909d7cad")
+
+[node name="Detail_07" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.16, 0.0, 0.0, 0.0, 0.12, 0.0, 0.0, 0.0, 0.16, 0.0, 0.76083329, 0.0)
+material_override = ExtResource("r_0ca59d4b6495")
+mesh = ExtResource("r_134edd17e1bb")
