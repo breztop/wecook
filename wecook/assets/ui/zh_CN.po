@@ -2150,3 +2150,9 @@ msgstr "揉面、发酵、整形，蒸熟后装盘。"
 
 msgid "Knead and proof dough, roll a wrapper, prepare filling, form, steam and plate."
 msgstr "揉面发酵、擀皮备馅、包制蒸熟再装盘。"
+
+msgid "Green Market Lane"
+msgstr "青蔬巷口"
+
+msgid "Flour + bok choy + mushroom → chop, mix, fill, steam"
+msgstr "青菜香菇切碎拌馅、包制蒸熟"

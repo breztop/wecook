@@ -39,7 +39,7 @@ const NAMES := [
 	"Seven Courses",
 	"Morning Bun Shop",
 	"Fresh Pork Bun Shop",
-	"Rising Steam",
+	"Green Market Lane",
 	"Ember Court",
 	"Rush Hour",
 	"Pass the Basket",
