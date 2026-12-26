@@ -1068,81 +1068,192 @@ func advance(delta: float, held_work: Dictionary[int, StringName]) -> void:
 
 
 # The scene controller validates 3D reach before calling this command.
+# A small local decision, never serialized and never supplied by a remote peer.
+# Preview, hints and the authoritative command share this classification.
+enum HandAction {
+	REJECT, HOLD, CRIMP, BAO_TRANSFER, CATCH_TAKE, RINSE_PLACE, RINSE_TAKE,
+	DIRTY_TRANSFER, PLATE_SWAP, SPECIAL, MERGE_PLATES, COMBINE,
+	CRATE_TAKE, PREP_TRANSFER, STOVE_TRANSFER, SERVE, SURFACE_TAKE,
+	SURFACE_PLACE, DISCARD, RACK_TRANSFER
+}
+const COMBINE_SURFACES := [
+	Kind.RANGE, Kind.COUNTER, Kind.PREP, Kind.PLATES, Kind.DRAIN,
+	Kind.CRATE, Kind.PAN, Kind.FRYER
+]
+
+
+func _dirty_action(slot: Slot, held: Item) -> HandAction:
+	if held == Item.DIRTY_PLATES:
+		var valid := slot.kind in [Kind.SINK, Kind.RETURNS] or (slot.kind == Kind.COUNTER and slot.item in [Item.EMPTY, Item.DIRTY_PLATES])
+		return HandAction.DIRTY_TRANSFER if valid else HandAction.REJECT
+	return HandAction.DIRTY_TRANSFER if held == Item.EMPTY and slot.stack > 0 else HandAction.REJECT
+
+
+func _bao_action(slot: Slot, held: Item) -> HandAction:
+	if not bao_can_use(slot, held):
+		return HandAction.REJECT
+	if held != Item.EMPTY or _bao_can_take(slot):
+		return HandAction.BAO_TRANSFER
+	if slot.kind == Kind.BAO_CRIMP and slot.item in BAO_RAW and int(slot.timer) < 3:
+		return HandAction.CRIMP
+	# Match the actual continuous work predicates, not merely an empty hand.
+	var can_work := (slot.kind == Kind.BAO_MIX and BAO_MIX_OUTPUT.has(slot.item)) or (slot.kind == Kind.BAO_ROLL and slot.item == Item.BAO_PROOFED) or (slot.kind == Kind.BAO_FORM and (slot.item == Item.BAO_PROOFED or slot.item in BAO_RAW))
+	return HandAction.HOLD if can_work else HandAction.REJECT
+
+
+func _food_action(slot: Slot, held: Item) -> HandAction:
+	if special_use(slot, held):
+		return HandAction.SPECIAL
+	if slot.kind not in COMBINE_SURFACES:
+		return HandAction.REJECT
+	var surface := _surface_item(slot)
+	if held == Item.POT and surface in grains:
+		return HandAction.COMBINE
+	if merge_plates(held, surface) != Item.EMPTY:
+		return HandAction.MERGE_PLATES
+	if _combined(held, surface) != Item.EMPTY or _combined(surface, held) != Item.EMPTY:
+		return HandAction.COMBINE
+	return HandAction.REJECT
+
+
+func _ordinary_action(slot: Slot, held: Item, id: StringName) -> HandAction:
+	match slot.kind:
+		Kind.CRATE:
+			return HandAction.CRATE_TAKE if held == Item.EMPTY else HandAction.REJECT
+		Kind.PREP:
+			if held == Item.EMPTY and slot.item in CHOPPABLE:
+				return HandAction.HOLD
+			if (slot.item == Item.EMPTY and held != Item.EMPTY and _board_item(held)) or (held == Item.EMPTY and slot.item != Item.EMPTY):
+				return HandAction.PREP_TRANSFER
+		Kind.STOVE:
+			if (slot.item == Item.EMPTY and held in ROASTABLE) or (slot.item in DISHES and _can_plate(held, slot.item)) or (slot.item == Item.BURNT and held == Item.EMPTY):
+				return HandAction.STOVE_TRANSFER
+		Kind.HATCH:
+			return HandAction.SERVE if matching_order(held) >= 0 else HandAction.REJECT
+		Kind.PAN, Kind.FRYER, Kind.RANGE, Kind.COUNTER:
+			if held != Item.EMPTY:
+				return HandAction.SURFACE_PLACE if accepts(id, held) else HandAction.REJECT
+			var take := slot.item == Item.BURNT if slot.kind == Kind.FRYER else slot.item != Item.EMPTY
+			return HandAction.SURFACE_TAKE if take else HandAction.REJECT
+		Kind.TRASH:
+			return HandAction.DISCARD if _can_discard(held) else HandAction.REJECT
+		Kind.PLATES, Kind.DRAIN:
+			if slot.item != Item.EMPTY:
+				return HandAction.RACK_TRANSFER if held == Item.EMPTY else HandAction.REJECT
+			if held == Item.PLATE or (held == Item.EMPTY and rack_count(slot) > 0):
+				return HandAction.RACK_TRANSFER
+		Kind.SINK:
+			if held == Item.EMPTY and slot.stack > 0:
+				return HandAction.HOLD
+	return HandAction.REJECT
+
+
+func resolve_hand(actor: int, id: StringName) -> HandAction:
+	var slot: Slot = slots.get(id)
+	if slot == null:
+		return HandAction.REJECT
+	var held := held_item(actor)
+	if slot.kind in BAO_KINDS:
+		return _bao_action(slot, held)
+	if slot.kind == Kind.CATCH:
+		return HandAction.CATCH_TAKE if held == Item.EMPTY and slot.item == slot.stock and RINSE_MAP.has(slot.item) else HandAction.REJECT
+	if slot.kind == Kind.RINSE:
+		if held == Item.EMPTY and RINSE_MAP.has(slot.item):
+			return HandAction.HOLD
+		if held == Item.EMPTY and slot.item in RINSE_MAP.values():
+			return HandAction.RINSE_TAKE
+		return HandAction.RINSE_PLACE if slot.item == Item.EMPTY and RINSE_MAP.has(held) else HandAction.REJECT
+	if held == Item.DIRTY_PLATES or slot.kind == Kind.RETURNS or slot.item == Item.DIRTY_PLATES:
+		return _dirty_action(slot, held)
+	if can_exchange_plate(slot, held):
+		return HandAction.PLATE_SWAP
+	var food_action := _food_action(slot, held)
+	return food_action if food_action != HandAction.REJECT else _ordinary_action(slot, held, id)
+
+
+func _can_discard(held: Item) -> bool:
+	return ((held in SKILLETS or held in POTS) and held not in [Item.SKILLET, Item.POT]) or held in [Item.BURNT, Item.BAO_BURNT, Item.NORI_RICE] or held in BAO_HOT or held in HOT or held in RAW or held in CHOPPED or (held in PLATE_MASK and held != Item.PLATE)
+
+
+func _discard(actor: int, held: Item) -> void:
+	if (held in SKILLETS or held in POTS) and held not in [Item.SKILLET, Item.POT]:
+		hands[actor] = Item.POT if held in POTS else Item.SKILLET
+		pot_times[actor] = 0
+	elif held in PLATE_MASK and held != Item.PLATE:
+		hands[actor] = Item.PLATE
+		_announce(actor, "Food discarded")
+	else:
+		hands[actor] = Item.EMPTY
+		_announce(actor, "Food discarded")
+	food_discarded += 1
+
+
+# Compatibility entry point for gameplay tests and existing level code.
 func interact(actor_id: int, station_id: StringName) -> void:
 	if phase != Phase.RUNNING or not hands.has(actor_id) or not slots.has(station_id):
 		return
+	var action := resolve_hand(actor_id, station_id)
+	if action == HandAction.REJECT:
+		_announce(actor_id, action_hint(actor_id, station_id, action))
+		return
+	apply_hand(actor_id, station_id, action)
+
+
+# The controller calls this immediately after resolving current host state.
+# Each branch performs the operation that the preview actually classified.
+func apply_hand(actor_id: int, station_id: StringName, action: HandAction) -> HandAction:
+	if phase != Phase.RUNNING or not hands.has(actor_id) or not slots.has(station_id):
+		return HandAction.REJECT
 	var slot := slots[station_id]
 	var held := held_item(actor_id)
-	if slot.kind in BAO_KINDS:
-		_use_bao(actor_id, slot, held)
-		return
-	if slot.kind == Kind.CATCH:
-		if held == Item.EMPTY and slot.item == slot.stock and RINSE_MAP.has(slot.item):
+	match action:
+		HandAction.HOLD, HandAction.CRIMP:
+			pass
+		HandAction.BAO_TRANSFER:
+			_use_bao(actor_id, slot, held)
+		HandAction.CATCH_TAKE, HandAction.RINSE_TAKE:
 			hands[actor_id] = slot.item
 			slot.item = Item.EMPTY
 			slot.timer = 0
-		return
-	if slot.kind == Kind.RINSE:
-		if slot.item == Item.EMPTY and RINSE_MAP.has(held):
-			place_item(slot,held)
+		HandAction.RINSE_PLACE:
+			place_item(slot, held)
 			hands[actor_id] = Item.EMPTY
-		elif held == Item.EMPTY and slot.item in RINSE_MAP.values():
+		HandAction.DIRTY_TRANSFER:
+			_move_dirty_stack(actor_id, slot, held)
+		HandAction.PLATE_SWAP:
 			hands[actor_id] = slot.item
+			slot.item = Item.PLATE
+			slot.timer = 0.0
+			pot_times[actor_id] = 0.0
+		HandAction.SPECIAL:
+			if not _process_food(actor_id, slot, held):
+				return HandAction.REJECT
+		HandAction.COMBINE, HandAction.MERGE_PLATES:
+			if not _combine(actor_id, slot, held):
+				return HandAction.REJECT
+		HandAction.CRATE_TAKE:
+			hands[actor_id] = slot.stock
+		HandAction.PREP_TRANSFER:
+			_use_prep(actor_id, slot, held)
+		HandAction.STOVE_TRANSFER:
+			_use_stove(actor_id, slot, held)
+		HandAction.SERVE:
+			_serve(actor_id, held)
+		HandAction.SURFACE_TAKE:
+			hands[actor_id] = slot.item
+			pot_times[actor_id] = slot.timer
 			slot.item = Item.EMPTY
 			slot.timer = 0
-		return
-	if held == Item.DIRTY_PLATES or slot.kind == Kind.RETURNS or slot.item == Item.DIRTY_PLATES:
-		if can_use(actor_id, station_id):
-			_move_dirty_stack(actor_id, slot, held)
-		return
-	if can_exchange_plate(slot, held):
-		hands[actor_id] = slot.item
-		slot.item = Item.PLATE
-		slot.timer = 0.0
-		pot_times[actor_id] = 0.0
-		return
-	if _process_food(actor_id, slot, held):
-		return
-	if _combine(actor_id,slot,held):
-		return
-	match slot.kind:
-		Kind.CRATE:
-			if held == Item.EMPTY:
-				hands[actor_id] = slot.stock
-			else:
-				_announce(actor_id, "Your hands are full")
-		Kind.PREP:
-			_use_prep(actor_id, slot, held)
-		Kind.STOVE:
-			_use_stove(actor_id, slot, held)
-		Kind.HATCH:
-			_serve(actor_id, held)
-		Kind.PAN, Kind.FRYER, Kind.RANGE, Kind.COUNTER:
-			if not can_use(actor_id, station_id):
-				return
-			if held == Item.EMPTY:
-				hands[actor_id] = slot.item
-				pot_times[actor_id] = slot.timer
-				slot.item = Item.EMPTY
-				slot.timer = 0
-			else:
-				place_item(slot, held, pot_times.get(actor_id, 0.0))
-				hands[actor_id] = Item.EMPTY
-		Kind.TRASH:
-			if (held in SKILLETS or held in POTS) and held not in [Item.SKILLET, Item.POT]:
-				hands[actor_id] = Item.POT if held in POTS else Item.SKILLET
-				pot_times[actor_id] = 0
-				food_discarded += 1
-			elif held in [Item.BURNT, Item.BAO_BURNT, Item.NORI_RICE] or held in BAO_HOT or held in HOT or held in RAW or held in CHOPPED:
-				food_discarded += 1
-				hands[actor_id] = Item.EMPTY
-				_announce(actor_id, "Food discarded")
-			elif held in PLATE_MASK and held != Item.PLATE:
-				food_discarded += 1
-				hands[actor_id] = Item.PLATE
-				_announce(actor_id, "Food discarded")
-		Kind.PLATES, Kind.DRAIN:
+		HandAction.SURFACE_PLACE:
+			place_item(slot, held, pot_times.get(actor_id, 0.0))
+			hands[actor_id] = Item.EMPTY
+		HandAction.DISCARD:
+			_discard(actor_id, held)
+		HandAction.RACK_TRANSFER:
 			_use_plate_rack(actor_id, slot, held)
+		_:
+			return HandAction.REJECT
+	return action
 
 
 func _move_dirty_stack(actor: int, slot: Slot, held: Item) -> void:
@@ -1313,6 +1424,8 @@ func _process_food(actor: int, slot: Slot, held: Item) -> bool:
 
 
 func _can_combine(slot: Slot, held: Item) -> bool:
+	if slot.kind not in COMBINE_SURFACES:
+		return false
 	var surface := _surface_item(slot)
 	return merge_plates(held, surface) != Item.EMPTY or _combined(held,surface) != Item.EMPTY or _combined(surface,held) != Item.EMPTY
 
@@ -1330,7 +1443,7 @@ func _empty_vessel(item: Item) -> Item:
 
 
 func _combine(actor:int,slot:Slot,held:Item) -> bool:
-	if slot.kind not in [Kind.RANGE,Kind.COUNTER,Kind.PREP,Kind.PLATES,Kind.DRAIN,Kind.CRATE,Kind.PAN,Kind.FRYER]:
+	if slot.kind not in COMBINE_SURFACES:
 		return false
 	if held == Item.POT and _surface_item(slot) in grains:
 		hands[actor] = loaded_pot(_surface_item(slot))
@@ -1404,53 +1517,15 @@ func can_exchange_plate(slot: Slot, held: Item) -> bool:
 
 
 func can_use(actor: int, id: StringName) -> bool:
-	var slot := slots[id]
-	var held := held_item(actor)
-	if slot.kind in BAO_KINDS:
-		return bao_can_use(slot, held)
-	if slot.kind == Kind.CATCH:
-		return held == Item.EMPTY and slot.item == slot.stock and RINSE_MAP.has(slot.item)
-	if slot.kind == Kind.RINSE:
-		return (slot.item == Item.EMPTY and RINSE_MAP.has(held)) or (held == Item.EMPTY and (RINSE_MAP.has(slot.item) or slot.item in RINSE_MAP.values()))
-	if held == Item.DIRTY_PLATES:
-		return slot.kind in [Kind.SINK, Kind.RETURNS] or (
-				slot.kind == Kind.COUNTER and slot.item in [Item.EMPTY, Item.DIRTY_PLATES])
-	if slot.kind == Kind.RETURNS or slot.item == Item.DIRTY_PLATES:
-		return held == Item.EMPTY and slot.stack > 0
-	if can_exchange_plate(slot, held) or special_use(slot, held) or _can_combine(slot,held) or _can_fill(slot,held):
-		return true
-	if held != Item.EMPTY and accepts(id, held):
-		return true
-	match slot.kind:
-		Kind.CRATE:
-			return held == Item.EMPTY
-		Kind.PREP:
-			return held == Item.EMPTY and _board_item(slot.item)
-		Kind.FRYER:
-			return held == Item.EMPTY and slot.item == Item.BURNT
-		Kind.PAN, Kind.COUNTER, Kind.RANGE:
-			return held == Item.EMPTY and slot.item != Item.EMPTY
-		Kind.STOVE:
-			return (slot.item == Item.BURNT and held == Item.EMPTY) or (
-					slot.item in DISHES and _can_plate(held, slot.item))
-		Kind.HATCH:
-			return matching_order(held) >= 0
-		Kind.PLATES, Kind.DRAIN:
-			if slot.item != Item.EMPTY:
-				return held == Item.EMPTY
-			return held == Item.PLATE or (held == Item.EMPTY and rack_count(slot) > 0)
-		Kind.SINK:
-			return held == Item.EMPTY and slot.stack > 0
-		Kind.TRASH:
-			return held not in [Item.EMPTY,Item.PLATE,Item.POT,Item.SKILLET,Item.BOWL,Item.TRAY_0]
-	return false
+	return resolve_hand(actor, id) != HandAction.REJECT
 
 
-func action_hint(actor_id: int, station_id: StringName) -> String:
+func action_hint(actor_id: int, station_id: StringName, resolved := -1) -> String:
 	var slot: Slot = slots.get(station_id)
 	if slot == null:
 		return ""
 	var held := held_item(actor_id)
+	var action: int = resolve_hand(actor_id, station_id) if resolved < 0 else resolved
 	if slot.kind in BAO_KINDS:
 		return bao_hint(slot)
 	if slot.kind == Kind.CATCH:
@@ -1462,7 +1537,7 @@ func action_hint(actor_id: int, station_id: StringName) -> String:
 			return "Take clean seafood"
 		return "Put dirty seafood in the rinse station"
 	if held == Item.DIRTY_PLATES:
-		return "Place dirty plates" if can_use(actor_id, station_id) else "Bring dirty plates to the sink"
+		return "Place dirty plates" if action == HandAction.DIRTY_TRANSFER else "Bring dirty plates to the sink"
 	if slot.kind == Kind.RETURNS or slot.item == Item.DIRTY_PLATES:
 		if held != Item.EMPTY:
 			return "Set down your held item first"
@@ -1472,7 +1547,7 @@ func action_hint(actor_id: int, station_id: StringName) -> String:
 			return "Place pizza tray"
 		if not held:
 			return "Take pizza tray"
-		return "Add topping" if special_use(slot, held) else "Check the toppings"
+		return "Add topping" if action == HandAction.SPECIAL else "Check the toppings"
 	if slot.kind == Kind.OVEN:
 		if slot.item in [Item.TRAY_0, Item.BURNT_TRAY]:
 			return "Take pizza tray"
@@ -1484,13 +1559,13 @@ func action_hint(actor_id: int, station_id: StringName) -> String:
 			return "Baking"
 		if on_tray(held):
 			return "Bake pizza" if held in COOKED else "Check the toppings"
-	if can_exchange_plate(slot, held):
+	if action == HandAction.PLATE_SWAP:
 		return "Exchange plates"
-	if special_use(slot, held):
+	if action == HandAction.SPECIAL:
 		return "Add to plate" if held == Item.PLATE else ("Pick up" if not held else "Prepare")
-	if _can_combine(slot,held):
+	if action == HandAction.MERGE_PLATES or (action == HandAction.COMBINE and not (held == Item.POT and _surface_item(slot) in grains)):
 		return "Add to plate"
-	if _can_fill(slot,held):
+	if action == HandAction.COMBINE or (action == HandAction.SURFACE_PLACE and held in grains and slot.item == Item.POT):
 		return "Boil pasta" if Item.PASTA in [held, _surface_item(slot)] else "Cook rice"
 	match slot.kind:
 		Kind.PAN, Kind.FRYER:

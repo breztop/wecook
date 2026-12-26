@@ -411,7 +411,7 @@ func _send_use(actor: int, pressed: bool) -> bool:
 	if pressed:
 		_press_request = request
 		_press_time = Time.get_ticks_msec()
-		if not hosting:
+		if not hosting and station != &"" and world.state.can_use(actor, station):
 			world.cooks[actor].reach()
 	return true
 
@@ -482,7 +482,10 @@ func _on_action_result(request: int, reason: StringName) -> void:
 	if reason == &"":
 		return
 	_action_error = "Move closer" if reason == &"out_of_range" else "Station changed. Try again."
-	if reason == &"cooldown":
+	if reason == &"unavailable":
+		# The authoritative snapshot supplies the specific station hint.
+		_action_error = ""
+	elif reason == &"cooldown":
 		_action_error = "Dash recharging"
 	elif reason == &"cannot_throw":
 		_action_error = "Check ingredient or clear floor"

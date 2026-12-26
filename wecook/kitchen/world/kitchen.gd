@@ -15,6 +15,8 @@ const REACH := 0.84
 
 # Per-actor monotonic counters survive dropped snapshots. Never emit from movement replay.
 enum Cue { DASH, THROW, CATCH, PICK, LAUGH, FALL, RESPAWN, MERGE, COUNT }
+# Local-only outcome; packet schema and cue indices remain unchanged.
+enum UseResult { OUT_OF_RANGE, REJECTED, HOLD, APPLIED, UNCHANGED }
 var cues := PackedInt32Array()
 var effects := preload("res://kitchen/world/service_effects.gd").new()
 var flight := preload("res://kitchen/world/food_flight.gd").new()
@@ -337,8 +339,10 @@ func _step(delta: float) -> void:
 			_hold_targets.erase(actor_id)
 			if ground:
 				flight.pick(actor_id, ground)
-			elif target and try_interact(actor_id, target):
-				_hold_targets[actor_id] = target
+			elif target:
+				var result := try_interact_result(actor_id, target)
+				if result in [UseResult.HOLD, UseResult.APPLIED]:
+					_hold_targets[actor_id] = target
 		if not controls.use_held(actor_id):
 			_hold_targets.erase(actor_id)
 	advance_work(delta, _hold_targets)
@@ -406,33 +410,46 @@ func advance_work(delta: float, holds: Dictionary[int, StringName]) -> void:
 		_on_shift_finished()
 
 
+# Legacy callers still receive a bool; the host uses the explicit outcome.
 func try_interact(actor_id: int, station_id: StringName) -> bool:
+	return try_interact_result(actor_id, station_id) in [UseResult.HOLD, UseResult.APPLIED, UseResult.UNCHANGED]
+
+
+func try_interact_result(actor_id: int, station_id: StringName) -> UseResult:
 	if state.phase != State.Phase.RUNNING or shift_paused or actor_id not in actor_ids:
-		return false
+		return UseResult.OUT_OF_RANGE
 	if fallen(actor_id) or not _can_reach(cooks[actor_id], station_id):
-		return false
+		return UseResult.OUT_OF_RANGE
 	var cook := cooks[actor_id]
 	if cook.dash_left > 0:
-		return false
-	cook.face(stations[station_id].horizontal_offset(cook.global_position))
-	cook.reach()
-	if not state.can_use(actor_id, station_id):
-		state._announce(actor_id, state.action_hint(actor_id, station_id))
-	if state.can_exchange_plate(state.slots[station_id], state.held_item(actor_id)) or state.merge_plates(state.held_item(actor_id), state.slots[station_id].item) != State.Item.EMPTY:
-		mark(actor_id, Cue.MERGE)
-	var crimp := state.slots[station_id]
-	if crimp.kind == State.Kind.BAO_CRIMP and crimp.item in State.BAO_RAW and int(crimp.timer) < 3 and state.held_item(actor_id) == State.Item.EMPTY:
+		return UseResult.OUT_OF_RANGE
+	var action := state.resolve_hand(actor_id, station_id)
+	if action == State.HandAction.REJECT:
+		state._announce(actor_id, state.action_hint(actor_id, station_id, action))
+		return UseResult.REJECTED
+	if action == State.HandAction.CRIMP:
 		var offset := stations[station_id].to_local(cook.global_position)
 		if absf(offset.z) < absf(offset.x):
 			state._announce(actor_id, tr("Press north or south side"))
-			return false
-		state.bao_crimp_press(actor_id, station_id, 1 if offset.z < 0 else 2)
+			return UseResult.REJECTED
+		var before := state.slots[station_id].timer
+		if not state.bao_crimp_press(actor_id, station_id, 1 if offset.z < 0 else 2):
+			return UseResult.REJECTED
+		if state.slots[station_id].timer == before:
+			return UseResult.UNCHANGED
 	else:
-		state.interact(actor_id, station_id)
-	# The network host commits the station revision and logs the action first.
+		action = state.apply_hand(actor_id, station_id, action)
+		if action == State.HandAction.REJECT:
+			state._announce(actor_id, state.action_hint(actor_id, station_id, action))
+			return UseResult.REJECTED
+	# Only confirmed actions or legal hold starts animate and change focus.
+	cook.face(stations[station_id].horizontal_offset(cook.global_position))
+	cook.reach()
+	if action in [State.HandAction.PLATE_SWAP, State.HandAction.MERGE_PLATES]:
+		mark(actor_id, Cue.MERGE)
 	if not networked and state.phase == State.Phase.FINISHED:
 		_on_shift_finished()
-	return true
+	return UseResult.HOLD if action == State.HandAction.HOLD else UseResult.APPLIED
 
 
 func _can_reach(cook: Cook, station_id: StringName) -> bool:

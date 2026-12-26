@@ -73,10 +73,21 @@ func use(actor: int, index: int, revision: int) -> StringName:
 	var id := stations[index]
 	if revisions[id] != revision:
 		return &"station_changed"
-	if not kitchen.try_interact(actor, id):
-		return &"out_of_range"
-	holds[actor] = id
-	revisions[id] += 1
+	var result := kitchen.try_interact_result(actor, id)
+	match result:
+		Kitchen.UseResult.OUT_OF_RANGE:
+			return &"out_of_range"
+		Kitchen.UseResult.REJECTED:
+			return &"unavailable"
+		Kitchen.UseResult.HOLD:
+			# Multiple empty-hand cooks may work on one board/sink. A hold
+			# has not mutated the inventory, so it does not invalidate a peer.
+			holds[actor] = id
+		Kitchen.UseResult.APPLIED:
+			holds[actor] = id
+			revisions[id] += 1
+		Kitchen.UseResult.UNCHANGED:
+			pass
 	return &""
 
 
