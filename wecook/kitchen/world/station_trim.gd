@@ -98,7 +98,7 @@ func _box(at: Vector3, size: Vector3, tone: String) -> MeshInstance3D:
 
 func market(stock: State.Item) -> void:
 	var color := "72ac43"
-	if stock in [State.Item.FISH, State.Item.SHRIMP]:
+	if stock in [State.Item.FISH, State.Item.SHRIMP, State.Item.CRAB]:
 		color = "3ba6bd"
 	elif stock in [State.Item.CHICKEN, State.Item.BEEF]:
 		color = RED
@@ -109,7 +109,7 @@ func market(stock: State.Item) -> void:
 	elif stock in [State.Item.PASTA, State.Item.WRAP]:
 		color = "e59126"
 	var lining := "ffe4a7"
-	if stock in [State.Item.FISH, State.Item.SHRIMP]:
+	if stock in [State.Item.FISH, State.Item.SHRIMP, State.Item.CRAB]:
 		lining = "9eb5b8"
 	elif stock in [State.Item.CHICKEN, State.Item.BEEF]:
 		lining = "fff3e1"

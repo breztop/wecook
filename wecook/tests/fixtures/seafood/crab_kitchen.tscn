@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://levels/level_38/kitchen.tscn" id="base"]
+[ext_resource type="Resource" path="res://tests/fixtures/seafood/steamed_crab.tres" id="rules"]
+
+[node name="CrabPrototype" instance=ExtResource("base")]
+level_rules = ExtResource("rules")
+
+[node name="Fish" parent="World/Stations" index="25"]
+crate_item = 230
+station_id = &"crab"
+station_label = "Crab"

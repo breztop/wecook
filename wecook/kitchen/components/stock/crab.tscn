@@ -1,0 +1,6 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://kitchen/components/crate.tscn" id="base"]
+
+[node name="Crab" instance=ExtResource("base")]
+crate_item = 230
+station_label = "Crab"

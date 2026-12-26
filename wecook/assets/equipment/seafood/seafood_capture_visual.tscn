@@ -1,0 +1,35 @@
+[gd_scene format=3]
+[sub_resource type="StandardMaterial3D" id="water"]
+albedo_color = Color(0.21,0.62,0.72,1)
+metallic = 0.14
+roughness = 0.25
+[sub_resource type="BoxMesh" id="water_mesh"]
+material = SubResource("water")
+size = Vector3(0.60,0.021,0.55)
+[sub_resource type="StandardMaterial3D" id="rim"]
+albedo_color = Color(0.35,0.48,0.47,1)
+roughness = 0.63
+[sub_resource type="BoxMesh" id="side"]
+material = SubResource("rim")
+size = Vector3(0.034,0.046,0.61)
+[sub_resource type="BoxMesh" id="front"]
+material = SubResource("rim")
+size = Vector3(0.60,0.046,0.034)
+[node name="ShallowCatchWater" type="Node3D"]
+[node name="Water" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.012,0)
+mesh = SubResource("water_mesh")
+[node name="Left" type="MeshInstance3D" parent="."]
+position = Vector3(-0.31,0.023,0)
+mesh = SubResource("side")
+[node name="Right" type="MeshInstance3D" parent="."]
+position = Vector3(0.31,0.023,0)
+mesh = SubResource("side")
+[node name="Front" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.023,0.285)
+mesh = SubResource("front")
+[node name="Back" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.023,-0.285)
+mesh = SubResource("front")
+[node name="FoodAnchor" type="Marker3D" parent="."]
+position = Vector3(0,0.025,0)

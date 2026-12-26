@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/equipment/containers/K_PLATE.glb" id="vessel"]
+[ext_resource type="PackedScene" path="res://assets/dishes/seafood/parts/d_steam_shrimp_dumplings_garnish.glb" id="rest"]
+[ext_resource type="PackedScene" path="res://assets/dishes/seafood/parts/shrimp_dumpling_unit.glb" id="shrimp_dumpling_unit"]
+
+[node name="D_STEAM_SHRIMP_DUMPLINGS" type="Node3D"]
+
+[node name="Vessel" parent="." instance=ExtResource("vessel")]
+
+
+[node name="Garnish" parent="." instance=ExtResource("rest")]
+
+
+[node name="shrimp_dumpling_unit1" parent="." instance=ExtResource("shrimp_dumpling_unit")]
+position = Vector3(0.041012193, 0.022000000, -0.041012193)
+rotation = Vector3(0, 1.535398163, 0)
+scale = Vector3(1.000000000, 1.000000000, 1.000000000)
+
+[node name="shrimp_dumpling_unit2" parent="." instance=ExtResource("shrimp_dumpling_unit")]
+position = Vector3(-0.041012193, 0.022000000, -0.041012193)
+rotation = Vector3(0, 3.106194490, 0)
+scale = Vector3(1.000000000, 1.000000000, 1.000000000)
+
+[node name="shrimp_dumpling_unit3" parent="." instance=ExtResource("shrimp_dumpling_unit")]
+position = Vector3(-0.041012193, 0.022000000, 0.041012193)
+rotation = Vector3(0, 4.676990817, 0)
+scale = Vector3(1.000000000, 1.000000000, 1.000000000)
+
+[node name="shrimp_dumpling_unit4" parent="." instance=ExtResource("shrimp_dumpling_unit")]
+position = Vector3(0.041012193, 0.022000000, 0.041012193)
+rotation = Vector3(0, 6.247787144, 0)
+scale = Vector3(1.000000000, 1.000000000, 1.000000000)

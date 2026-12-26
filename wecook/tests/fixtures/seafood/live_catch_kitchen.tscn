@@ -1,0 +1,24 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://levels/level_38/kitchen.tscn" id="base"]
+[ext_resource type="Resource" path="res://tests/fixtures/seafood/steamed_crab.tres" id="rules"]
+[node name="LiveCatchPrototype" instance=ExtResource("base")]
+level_rules = ExtResource("rules")
+[node name="Bench" parent="World/Stations" index="0"]
+station_id = &"rinse"
+station_label = "Rinse seafood"
+kind = 19
+[node name="Flour" parent="World/Stations" index="10"]
+station_id = &"catch_lobster"
+station_label = "Lobster"
+kind = 18
+crate_item = 236
+[node name="Fish" parent="World/Stations" index="25"]
+station_id = &"catch_crab"
+station_label = "Crab"
+kind = 18
+crate_item = 237
+[node name="Shrimp" parent="World/Stations" index="26"]
+station_id = &"catch_clam"
+station_label = "Clam"
+kind = 18
+crate_item = 238

@@ -1937,3 +1937,117 @@ msgstr "长按擀面"
 
 msgid "Missing: %s"
 msgstr "还缺：%s"
+
+msgid "Crab"
+msgstr "螃蟹"
+
+msgid "Prepared crab"
+msgstr "处理好的螃蟹"
+
+msgid "Steamed crab"
+msgstr "清蒸螃蟹"
+
+msgid "Prepare crab on the board, steam it directly, then plate and serve."
+msgstr "在砧板上处理螃蟹，放入蒸笼蒸熟，装盘出餐。"
+
+msgid "Lobster"
+msgstr "龙虾"
+
+msgid "Clam"
+msgstr "蛤蜊"
+
+msgid "Dirty live lobster"
+msgstr "带泥沙的活龙虾"
+
+msgid "Dirty live crab"
+msgstr "带泥沙的活蟹"
+
+msgid "Dirty live clam"
+msgstr "带泥沙的活蛤蜊"
+
+msgid "Catch seafood"
+msgstr "捕捞海鲜"
+
+msgid "Waiting for seafood"
+msgstr "等待海鲜出现"
+
+msgid "Hold to rinse"
+msgstr "长按冲洗"
+
+msgid "Take clean seafood"
+msgstr "取出干净海鲜"
+
+msgid "Put dirty seafood in the rinse station"
+msgstr "把待洗海鲜放进清洗台"
+
+msgid "Rinse seafood"
+msgstr "清洗海鲜"
+
+msgid "Morning Harbor"
+msgstr "清晨渔港"
+
+msgid "Harbor Sushi Market"
+msgstr "渔港寿司铺"
+
+msgid "Shrimp sushi"
+msgstr "虾寿司"
+
+msgid "Shrimp + rice"
+msgstr "虾 + 米饭"
+
+msgid "Harbor Hot Kitchen"
+msgstr "渔港热厨"
+
+msgid "Steamed lobster"
+msgstr "清蒸龙虾"
+
+msgid "Clam soup"
+msgstr "蛤蜊汤"
+
+msgid "Garlic scallops"
+msgstr "蒜蓉扇贝"
+
+msgid "Scallop"
+msgstr "扇贝"
+
+msgid "Grilled squid rings"
+msgstr "烤鱿鱼圈"
+
+msgid "Squid"
+msgstr "鱿鱼"
+
+msgid "Cut squid"
+msgstr "鱿鱼圈"
+
+msgid "Seafood grill"
+msgstr "海鲜烤架"
+
+msgid "Soup kettle"
+msgstr "汤锅"
+
+msgid "Dirty live fish"
+msgstr "未清洗活鱼"
+
+msgid "Dirty live shrimp"
+msgstr "未清洗活虾"
+
+msgid "Put the seafood in the rinse station, then hold Use with empty hands."
+msgstr "把海鲜放入清洗池，空手长按交互清洗。"
+
+msgid "Catch and rinse the crab, chop it, steam it, then plate and serve."
+msgstr "捕捞螃蟹，清洗并切配，蒸熟后装盘出餐。"
+
+msgid "Catch and rinse the lobster, steam it whole, then plate and serve."
+msgstr "捕捞龙虾，清洗后整只蒸熟，装盘出餐。"
+
+msgid "Catch and rinse the clams, boil them in the soup kettle, then plate and serve."
+msgstr "捕捞蛤蜊，清洗后放入汤锅煮熟，装盘出餐。"
+
+msgid "Grill the scallops, then plate and serve."
+msgstr "用烤架烤熟扇贝，装盘出餐。"
+
+msgid "Slice the squid into rings, grill it, then plate and serve."
+msgstr "将鱿鱼切成圈，烤熟后装盘出餐。"
+
+msgid "Rinse and slice the shrimp, boil rice, then combine on a plate."
+msgstr "清洗并切配虾仁，煮饭后装盘组合。"

@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/dishes/seafood/parts/da_seafood_platter_content_garnish.glb" id="rest"]
+[ext_resource type="PackedScene" path="res://assets/dishes/seafood/parts/prawn_unit.glb" id="prawn_unit"]
+
+[ext_resource type="PackedScene" path="res://assets/ingredients/sweep/F_SWEEP_CRAB_COOK.glb" id="cooked_crab"]
+
+[node name="DA_SEAFOOD_PLATTER_CONTENT" type="Node3D"]
+
+[node name="Garnish" parent="." instance=ExtResource("rest")]
+
+
+[node name="prawn_unit1" parent="." instance=ExtResource("prawn_unit")]
+position = Vector3(0.065000000, 0.035000000, 0.065000000)
+rotation = Vector3(0, 0.500000000, 0)
+scale = Vector3(0.720000000, 0.720000000, 0.720000000)
+
+[node name="prawn_unit2" parent="." instance=ExtResource("prawn_unit")]
+position = Vector3(0.107000000, 0.035000000, -0.016000000)
+rotation = Vector3(0, 2.700000000, 0)
+scale = Vector3(0.720000000, 0.720000000, 0.720000000)
+
+
+[node name="CookedCrab" parent="." instance=ExtResource("cooked_crab")]
+position = Vector3(-0.069, 0.032, -0.013)
+scale = Vector3(0.8, 0.8, 0.8)

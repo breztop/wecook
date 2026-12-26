@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/dishes/seafood/parts/da_seafood_mixed_hotpot_content_garnish.glb" id="rest"]
+[ext_resource type="PackedScene" path="res://assets/dishes/seafood/parts/prawn_unit.glb" id="prawn_unit"]
+[ext_resource type="PackedScene" path="res://assets/dishes/seafood/parts/hotpot_liquid.tscn" id="liquid"]
+[ext_resource type="Material" path="res://assets/dishes/seafood/parts/hotpot_liquid_variant.tres" id="liquid_mat"]
+
+[node name="DA_SEAFOOD_MIXED_HOTPOT_CONTENT" type="Node3D"]
+
+[node name="Garnish" parent="." instance=ExtResource("rest")]
+
+
+[node name="prawn_unit1" parent="." instance=ExtResource("prawn_unit")]
+position = Vector3(-0.050000000, 0.073000000, -0.028000000)
+rotation = Vector3(0, 0.500000000, 0)
+scale = Vector3(0.620000000, 0.620000000, 0.620000000)
+
+[node name="prawn_unit2" parent="." instance=ExtResource("prawn_unit")]
+position = Vector3(0.046000000, 0.073000000, -0.043000000)
+rotation = Vector3(0, 2.200000000, 0)
+scale = Vector3(0.620000000, 0.620000000, 0.620000000)
+
+[node name="Broth" parent="." instance=ExtResource("liquid")]
+material_override = ExtResource("liquid_mat")

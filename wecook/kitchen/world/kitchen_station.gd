@@ -20,11 +20,12 @@ const BLUE := Color("#a7c4ff")
 
 var _preview := false
 var _progress := 0.0
-var meter := MeshInstance3D.new()
+var meter: MeshInstance3D
 var pan: Node3D
 var knife: Node3D
 var stream: Node3D
-var trim := preload("res://kitchen/world/station_trim.gd").new()
+const Trim := preload("res://kitchen/world/station_trim.gd")
+var trim: Trim
 
 @onready var item_view: ItemView = $ItemAnchor
 @onready var title: Label3D = $Title
@@ -32,7 +33,15 @@ var trim := preload("res://kitchen/world/station_trim.gd").new()
 @onready var selection: MeshInstance3D = $Selection
 
 
+var rinse_machine: Node3D
+var capture_machine: Node3D
+var rinse_dirty_anchor: Vector3
+var rinse_clean_anchor: Vector3
 const APPLIANCES := {
+	State.Kind.SOUP: preload("res://assets/equipment/seafood/soup_kettle_visual.tscn"),
+	State.Kind.SEAFOOD_GRILL: preload("res://assets/equipment/seafood/seafood_grill_visual.tscn"),
+	State.Kind.CATCH: preload("res://assets/equipment/seafood/seafood_capture_visual.tscn"),
+	State.Kind.RINSE: preload("res://assets/equipment/seafood/wash/seafood_rinse_visual.tscn"),
 	State.Kind.MIXER: preload("res://assets/equipment/appliances/K_STAND_MIXER.glb"),
 	State.Kind.OVEN: preload("res://assets/equipment/appliances/K_OVEN.glb"),
 	State.Kind.GRIDDLE: preload("res://assets/equipment/utensils/K_MULTIPAN.glb"),
@@ -45,6 +54,10 @@ var oven: Oven
 
 
 func _ready() -> void:
+	# Lazy scene children: inherited station scenes may replace the base script
+	# before entering the tree. Eager Node.new() allocations become orphaned.
+	meter = MeshInstance3D.new()
+	trim = Trim.new()
 	if kind == State.Kind.PIZZA_TRAY:
 		var board := preload("res://kitchen/world/stage_art.gd").new()
 		add_child(board)
@@ -68,6 +81,16 @@ func _ready() -> void:
 		machine.scale *= factor
 		machine.position = Vector3.UP * 0.84 - Vector3(box.get_center().x, box.position.y, box.get_center().z) * factor
 		item_view.position.y = 0.86 + factor * box.size.y
+		if kind == State.Kind.CATCH:
+			capture_machine = machine
+			item_view.position = to_local(machine.get_node("FoodAnchor").global_position)
+		elif kind == State.Kind.RINSE:
+			rinse_machine = machine
+			rinse_dirty_anchor = to_local(machine.get_node("DirtyInputAnchor").global_position)
+			rinse_clean_anchor = to_local(machine.get_node("CleanOutputAnchor").global_position)
+			item_view.position = rinse_dirty_anchor
+		elif kind in [State.Kind.SOUP, State.Kind.SEAFOOD_GRILL] and machine.has_node("FoodAnchor"):
+			item_view.position = to_local(machine.get_node("FoodAnchor").global_position)
 		status.position.y = item_view.position.y + 0.46
 	_preview = get_viewport().has_meta("kitchen_preview")
 	add_child(trim)
@@ -141,6 +164,19 @@ func render_slot(state: State, focus_mask: int, smooth := false) -> void:
 	if oven:
 		oven.update_fire(slot.item, state.elapsed, state.rules.bake_time + state.rules.burn_grace - slot.timer)
 	match kind:
+		State.Kind.CATCH:
+			item_view.show_item(slot.item)
+			if item_view.get_child_count():
+				var visual := item_view.get_child(0) as Node3D
+				if visual.has_method("set_carried"): visual.call("set_carried",true)
+				var at := State.catch_offset(slot)
+				visual.position = visual.position.lerp(at,.32) if smooth else at
+		State.Kind.RINSE:
+			item_view.position = rinse_clean_anchor if slot.item in State.RINSE_MAP.values() else rinse_dirty_anchor
+			if rinse_machine: rinse_machine.call("set_washing",slot.working and State.RINSE_MAP.has(slot.item))
+			item_view.show_item(slot.item)
+			if item_view.get_child_count() and item_view.get_child(0).has_method("set_carried"):
+				item_view.get_child(0).call("set_carried",true)
 		State.Kind.CRATE:
 			item_view.show_stock(crate_item)
 		State.Kind.PLATES, State.Kind.DRAIN:
@@ -159,6 +195,17 @@ func render_slot(state: State, focus_mask: int, smooth := false) -> void:
 	var text := ""
 	var color := MINT
 	match kind:
+		State.Kind.CATCH:
+			text = tr("Catch seafood") if slot.item != State.Item.EMPTY else tr("Waiting for seafood")
+			color = MINT if slot.item != State.Item.EMPTY else BLUE
+		State.Kind.RINSE:
+			if State.RINSE_MAP.has(slot.item):
+				progress = slot.timer / State.RINSE_TIME
+				text = tr("Hold to rinse") if not slot.working else "%d%%" % int(progress*100)
+				color = GOLD
+			elif slot.item in State.RINSE_MAP.values():
+				text = tr("Take clean seafood")
+				color = MINT
 		State.Kind.PREP:
 			knife.rotation.z = -absf(sin(slot.timer * 13.0)) * 0.52 if slot.working and slot.item in State.CHOPPABLE else 0.0
 			if slot.item in State.CHOPPABLE:
@@ -208,7 +255,7 @@ func render_slot(state: State, focus_mask: int, smooth := false) -> void:
 				progress = slot.timer / state.rules.wash_time
 				text = tr("WASHING  %d%%") % floori(slot.timer / state.rules.wash_time * 100)
 			color = GOLD if slot.stack > 0 else BLUE
-		State.Kind.MIXER, State.Kind.OVEN, State.Kind.STEAM, State.Kind.GRIDDLE:
+		State.Kind.MIXER, State.Kind.OVEN, State.Kind.STEAM, State.Kind.GRIDDLE, State.Kind.SOUP, State.Kind.SEAFOOD_GRILL:
 			var mixing := kind == State.Kind.MIXER
 			if (mixing and slot.item in State.MIX) or slot.item in State.COOKED:
 				progress = slot.timer / (state.rules.mix_time if mixing else state.heat_time(slot))

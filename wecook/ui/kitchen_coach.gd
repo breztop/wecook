@@ -12,6 +12,8 @@ func guidance(state: State, actor_id: int) -> String:
 		return "7/7  Hold Use at the sink with empty hands to wash the plate."
 	if state.held_item(actor_id) in State.BURNT:
 		return "Discard the burnt food at the waste chute, then try another ingredient."
+	if State.RINSE_MAP.has(state.held_item(actor_id)):
+		return "Put the seafood in the rinse station, then hold Use with empty hands."
 	var mask := state.rules.recipes[0].components
 	if mask >= State.Recipe.FISH:
 		if state.matching_order(state.held_item(actor_id))>=0:
@@ -20,6 +22,18 @@ func guidance(state: State, actor_id: int) -> String:
 			return "Plate rack empty? Hold Use at the wash sink with empty hands."
 		if state.orders:
 			mask = state.orders[0].recipe.components
+		if mask == State.Recipe.STEAMED_CRAB:
+			return "Catch and rinse the crab, chop it, steam it, then plate and serve."
+		if mask == State.Recipe.STEAMED_LOBSTER:
+			return "Catch and rinse the lobster, steam it whole, then plate and serve."
+		if mask == State.Recipe.CLAM_SOUP:
+			return "Catch and rinse the clams, boil them in the soup kettle, then plate and serve."
+		if mask == State.Recipe.GARLIC_SCALLOPS:
+			return "Grill the scallops, then plate and serve."
+		if mask == State.Recipe.GRILLED_SQUID:
+			return "Slice the squid into rings, grill it, then plate and serve."
+		if mask == State.Recipe.SHRIMP_SUSHI:
+			return "Rinse and slice the shrimp, boil rice, then combine on a plate."
 		if mask == 2147483648:
 			return "Slice fish and steam it directly."
 		if mask >= 16777216:

@@ -1,0 +1,97 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/dishes/seafood/parts/da_seafood_clam_soup_content_garnish.glb" id="rest"]
+[ext_resource type="PackedScene" path="res://assets/dishes/seafood/parts/clam_lower_unit.glb" id="clam_lower_unit"]
+[ext_resource type="PackedScene" path="res://assets/dishes/seafood/parts/clam_upper_unit.glb" id="clam_upper_unit"]
+[ext_resource type="PackedScene" path="res://assets/dishes/seafood/parts/clam_mantle_unit.glb" id="clam_mantle_unit"]
+[ext_resource type="PackedScene" path="res://assets/dishes/seafood/parts/clam_flesh_unit.glb" id="clam_flesh_unit"]
+[ext_resource type="PackedScene" path="res://assets/dishes/seafood/parts/hotpot_liquid.tscn" id="liquid"]
+[ext_resource type="Material" path="res://assets/dishes/seafood/parts/hotpot_liquid_clear.tres" id="liquid_mat"]
+
+[node name="DA_SEAFOOD_CLAM_SOUP_CONTENT" type="Node3D"]
+
+[node name="Garnish" parent="." instance=ExtResource("rest")]
+
+
+[node name="clam_lower_unit1" parent="." instance=ExtResource("clam_lower_unit")]
+position = Vector3(-0.044000000, 0.074000000, 0.034000000)
+rotation = Vector3(0, -0.700000000, 0)
+scale = Vector3(0.940000000, 0.940000000, 0.940000000)
+
+[node name="clam_lower_unit2" parent="." instance=ExtResource("clam_lower_unit")]
+position = Vector3(0.042000000, 0.074000000, 0.030000000)
+rotation = Vector3(0, 0.480000000, 0)
+scale = Vector3(0.930000000, 0.930000000, 0.930000000)
+
+[node name="clam_lower_unit3" parent="." instance=ExtResource("clam_lower_unit")]
+position = Vector3(-0.020000000, 0.074000000, -0.049000000)
+rotation = Vector3(0, 2.800000000, 0)
+scale = Vector3(0.930000000, 0.930000000, 0.930000000)
+
+[node name="clam_lower_unit4" parent="." instance=ExtResource("clam_lower_unit")]
+position = Vector3(0.047000000, 0.074000000, -0.037000000)
+rotation = Vector3(0, 2.000000000, 0)
+scale = Vector3(0.760000000, 0.760000000, 0.760000000)
+
+[node name="clam_upper_unit1" parent="." instance=ExtResource("clam_upper_unit")]
+position = Vector3(-0.044000000, 0.082000000, 0.034000000)
+rotation = Vector3(0, -0.700000000, 0)
+scale = Vector3(0.940000000, 0.940000000, 0.940000000)
+
+[node name="clam_upper_unit2" parent="." instance=ExtResource("clam_upper_unit")]
+position = Vector3(0.042000000, 0.082000000, 0.030000000)
+rotation = Vector3(0, 0.480000000, 0)
+scale = Vector3(0.930000000, 0.930000000, 0.930000000)
+
+[node name="clam_upper_unit3" parent="." instance=ExtResource("clam_upper_unit")]
+position = Vector3(-0.020000000, 0.082000000, -0.049000000)
+rotation = Vector3(0, 2.800000000, 0)
+scale = Vector3(0.930000000, 0.930000000, 0.930000000)
+
+[node name="clam_upper_unit4" parent="." instance=ExtResource("clam_upper_unit")]
+position = Vector3(0.047000000, 0.082000000, -0.037000000)
+rotation = Vector3(0, 2.000000000, 0)
+scale = Vector3(0.760000000, 0.760000000, 0.760000000)
+
+[node name="clam_mantle_unit1" parent="." instance=ExtResource("clam_mantle_unit")]
+position = Vector3(-0.044000000, 0.083000000, 0.034000000)
+rotation = Vector3(0, -0.700000000, 0)
+scale = Vector3(0.940000000, 0.940000000, 0.940000000)
+
+[node name="clam_mantle_unit2" parent="." instance=ExtResource("clam_mantle_unit")]
+position = Vector3(0.042000000, 0.083000000, 0.030000000)
+rotation = Vector3(0, 0.480000000, 0)
+scale = Vector3(0.930000000, 0.930000000, 0.930000000)
+
+[node name="clam_mantle_unit3" parent="." instance=ExtResource("clam_mantle_unit")]
+position = Vector3(-0.020000000, 0.083000000, -0.049000000)
+rotation = Vector3(0, 2.800000000, 0)
+scale = Vector3(0.930000000, 0.930000000, 0.930000000)
+
+[node name="clam_mantle_unit4" parent="." instance=ExtResource("clam_mantle_unit")]
+position = Vector3(0.047000000, 0.083000000, -0.037000000)
+rotation = Vector3(0, 2.000000000, 0)
+scale = Vector3(0.760000000, 0.760000000, 0.760000000)
+
+[node name="clam_flesh_unit1" parent="." instance=ExtResource("clam_flesh_unit")]
+position = Vector3(-0.044000000, 0.090000000, 0.034000000)
+rotation = Vector3(0, -0.700000000, 0)
+scale = Vector3(0.940000000, 0.940000000, 0.940000000)
+
+[node name="clam_flesh_unit2" parent="." instance=ExtResource("clam_flesh_unit")]
+position = Vector3(0.042000000, 0.090000000, 0.030000000)
+rotation = Vector3(0, 0.480000000, 0)
+scale = Vector3(0.930000000, 0.930000000, 0.930000000)
+
+[node name="clam_flesh_unit3" parent="." instance=ExtResource("clam_flesh_unit")]
+position = Vector3(-0.020000000, 0.090000000, -0.049000000)
+rotation = Vector3(0, 2.800000000, 0)
+scale = Vector3(0.930000000, 0.930000000, 0.930000000)
+
+[node name="clam_flesh_unit4" parent="." instance=ExtResource("clam_flesh_unit")]
+position = Vector3(0.047000000, 0.090000000, -0.037000000)
+rotation = Vector3(0, 2.000000000, 0)
+scale = Vector3(0.760000000, 0.760000000, 0.760000000)
+
+[node name="Broth" parent="." instance=ExtResource("liquid")]
+material_override = ExtResource("liquid_mat")

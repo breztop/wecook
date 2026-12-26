@@ -1,0 +1,63 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://levels/seafood_preview/visuals/harbor_occupied_counter.tscn" id="counter"]
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.56,0.33,0.16,1)
+roughness = 0.89
+[sub_resource type="StandardMaterial3D" id="trim"]
+albedo_color = Color(0.79,0.55,0.27,1)
+roughness = 0.89
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.23,0.18,0.13,1)
+roughness = 0.89
+[sub_resource type="StandardMaterial3D" id="teal"]
+albedo_color = Color(0.17,0.50,0.52,1)
+roughness = 0.89
+[sub_resource type="BoxMesh" id="crate"]
+size = Vector3(1.03,0.66,1.03)
+material = SubResource("wood")
+[sub_resource type="BoxMesh" id="lid"]
+size = Vector3(1.08,0.12,1.08)
+material = SubResource("trim")
+[sub_resource type="BoxMesh" id="slat"]
+size = Vector3(0.11,0.68,0.055)
+material = SubResource("trim")
+[sub_resource type="BoxMesh" id="metal"]
+size = Vector3(0.13,0.065,0.16)
+material = SubResource("dark")
+[sub_resource type="BoxMesh" id="band"]
+size = Vector3(0.08,0.07,1.08)
+material = SubResource("teal")
+[node name="HarborCargoCrate" instance=ExtResource("counter")]
+[node name="Cargo" type="Node3D" parent="."]
+position = Vector3(0,0.86,0)
+scale = Vector3(0.84,0.65,0.84)
+[node name="Body" type="MeshInstance3D" parent="Cargo"]
+position = Vector3(0,0.35,0)
+mesh = SubResource("crate")
+[node name="Lid" type="MeshInstance3D" parent="Cargo"]
+position = Vector3(0,0.74,0)
+mesh = SubResource("lid")
+[node name="Brace00" type="MeshInstance3D" parent="Cargo"]
+position = Vector3(-0.42,0.36,-0.52)
+mesh = SubResource("slat")
+[node name="Brace01" type="MeshInstance3D" parent="Cargo"]
+position = Vector3(-0.42,0.36,0.52)
+mesh = SubResource("slat")
+[node name="Band0" type="MeshInstance3D" parent="Cargo"]
+position = Vector3(-0.42,0.83,0)
+mesh = SubResource("band")
+[node name="Handle0" type="MeshInstance3D" parent="Cargo"]
+position = Vector3(-0.42,0.60,0.56)
+mesh = SubResource("metal")
+[node name="Brace10" type="MeshInstance3D" parent="Cargo"]
+position = Vector3(0.42,0.36,-0.52)
+mesh = SubResource("slat")
+[node name="Brace11" type="MeshInstance3D" parent="Cargo"]
+position = Vector3(0.42,0.36,0.52)
+mesh = SubResource("slat")
+[node name="Band1" type="MeshInstance3D" parent="Cargo"]
+position = Vector3(0.42,0.83,0)
+mesh = SubResource("band")
+[node name="Handle1" type="MeshInstance3D" parent="Cargo"]
+position = Vector3(0.42,0.60,0.56)
+mesh = SubResource("metal")

@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/dishes/seafood/parts/grill_scallop_unit.glb" id="grill_scallop_unit"]
+
+[node name="DA_SEAFOOD_GRILL_SCALLOPS" type="Node3D"]
+
+[node name="grill_scallop_unit1" parent="." instance=ExtResource("grill_scallop_unit")]
+position = Vector3(-0.042000000, 0.000000000, 0.035000000)
+rotation = Vector3(0, 0.000000000, 0)
+scale = Vector3(1.000000000, 1.000000000, 1.000000000)
+
+[node name="grill_scallop_unit2" parent="." instance=ExtResource("grill_scallop_unit")]
+position = Vector3(0.041000000, 0.000000000, 0.035000000)
+rotation = Vector3(0, 0.000000000, 0)
+scale = Vector3(1.000000000, 1.000000000, 1.000000000)
+
+[node name="grill_scallop_unit3" parent="." instance=ExtResource("grill_scallop_unit")]
+position = Vector3(0.000000000, 0.000000000, -0.046000000)
+rotation = Vector3(0, 0.000000000, 0)
+scale = Vector3(1.000000000, 1.000000000, 1.000000000)

@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+; Original visual composition. No gameplay logic.
+[ext_resource type="PackedScene" path="res://assets/equipment/containers/K_PLATE.glb" id="1"]
+[ext_resource type="PackedScene" path="res://assets/ingredients/sweep/F_SWEEP_SQUID_COOK.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/dishes/seafood/DA_SEAFOOD_CITRUS_HERB.glb" id="3"]
+
+[node name="GrilledSquidVisual" type="Node3D"]
+
+[node name="Plate" parent="." instance=ExtResource("1")]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="GrilledRings" parent="." instance=ExtResource("2")]
+position = Vector3(-0.02, 0.03, 0)
+rotation = Vector3(0, -0.32, 0)
+scale = Vector3(0.98, 0.98, 0.98)
+
+[node name="CitrusHerb" parent="." instance=ExtResource("3")]
+position = Vector3(0.07, 0.03, 0.066)
+rotation = Vector3(0, 2.3, 0)
+scale = Vector3(0.75, 0.75, 0.75)

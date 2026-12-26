@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "lobster_tail"
+cull_mode = 2
+albedo_color = Color(0.89411765, 0.43529415, 0.20392159, 1)
+roughness = 0.53

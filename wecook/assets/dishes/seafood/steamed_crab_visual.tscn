@@ -1,0 +1,8 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://assets/equipment/containers/K_PLATE.glb" id="plate"]
+[ext_resource type="PackedScene" path="res://assets/ingredients/sweep/F_SWEEP_CRAB_COOK.glb" id="crab"]
+[node name="SteamedCrabVisual" type="Node3D"]
+[node name="Plate" parent="." instance=ExtResource("plate")]
+[node name="CookedCrab" parent="." instance=ExtResource("crab")]
+position = Vector3(0, 0.03, 0)
+scale = Vector3(0.92, 0.92, 0.92)

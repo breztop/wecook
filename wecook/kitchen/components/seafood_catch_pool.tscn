@@ -1,0 +1,23 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://kitchen/components/counter.tscn" id="base"]
+[ext_resource type="Script" path="res://kitchen/components/seafood_floor_fixture.gd" id="fixture"]
+[ext_resource type="PackedScene" path="res://assets/equipment/seafood/pool/harbor_catch_pool.tscn" id="pool"]
+[sub_resource type="BoxShape3D" id="pool_collision"]
+size = Vector3(2.34,0.48,2.34)
+[sub_resource type="BoxMesh" id="focus"]
+size = Vector3(2.38,0.06,2.38)
+[node name="SeafoodCatchPool" instance=ExtResource("base")]
+script = ExtResource("fixture")
+kind = 18
+crate_item = 237
+station_label = "Catch seafood"
+reach_size = Vector2(2.34,2.34)
+compact = false
+floor_fixture = ExtResource("pool")
+item_scale = 1.22
+[node name="Collision" parent="." index="0"]
+position = Vector3(0,0.24,0)
+shape = SubResource("pool_collision")
+[node name="Selection" parent="." index="2"]
+position = Vector3(0,0.035,0)
+mesh = SubResource("focus")

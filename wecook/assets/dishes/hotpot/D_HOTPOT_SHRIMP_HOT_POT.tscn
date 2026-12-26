@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/equipment/containers/K_BOWL.glb" id="vessel"]
+[ext_resource type="PackedScene" path="res://assets/dishes/seafood/parts/shrimp_hotpot_stock_single.glb" id="rest"]
+[ext_resource type="PackedScene" path="res://assets/dishes/seafood/parts/prawn_unit.glb" id="part"]
+
+[ext_resource type="PackedScene" path="res://assets/dishes/seafood/parts/hotpot_liquid.tscn" id="liquid"]
+[ext_resource type="Material" path="res://assets/dishes/seafood/parts/hotpot_liquid_single.tres" id="liquid_mat"]
+
+[node name="D_HOTPOT_SHRIMP_HOT_POT" type="Node3D"]
+
+[node name="D_HOTPOT_SHRIMP_HOT_POT_container" parent="." instance=ExtResource("vessel")]
+
+[node name="D_HOTPOT_SHRIMP_HOT_POT_content" type="Node3D" parent="."]
+
+[node name="GarnishOrBroth" parent="D_HOTPOT_SHRIMP_HOT_POT_content" instance=ExtResource("rest")]
+
+[node name="Prawn1" parent="D_HOTPOT_SHRIMP_HOT_POT_content" instance=ExtResource("part")]
+position = Vector3(0.046000000, 0.073000000, -0.000000000)
+rotation = Vector3(0, 0.650000000, 0)
+scale = Vector3(0.600000000, 0.600000000, 0.600000000)
+
+[node name="Prawn2" parent="D_HOTPOT_SHRIMP_HOT_POT_content" instance=ExtResource("part")]
+position = Vector3(0.000000000, 0.073000000, -0.046000000)
+rotation = Vector3(0, 2.220796327, 0)
+scale = Vector3(0.600000000, 0.600000000, 0.600000000)
+
+[node name="Prawn3" parent="D_HOTPOT_SHRIMP_HOT_POT_content" instance=ExtResource("part")]
+position = Vector3(-0.046000000, 0.073000000, -0.000000000)
+rotation = Vector3(0, 3.791592654, 0)
+scale = Vector3(0.600000000, 0.600000000, 0.600000000)
+
+[node name="Prawn4" parent="D_HOTPOT_SHRIMP_HOT_POT_content" instance=ExtResource("part")]
+position = Vector3(-0.000000000, 0.073000000, 0.046000000)
+rotation = Vector3(0, 5.362388980, 0)
+scale = Vector3(0.600000000, 0.600000000, 0.600000000)
+
+
+[node name="Broth" parent="D_HOTPOT_SHRIMP_HOT_POT_content" instance=ExtResource("liquid")]
+material_override = ExtResource("liquid_mat")

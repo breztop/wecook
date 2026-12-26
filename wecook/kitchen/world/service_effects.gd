@@ -168,7 +168,7 @@ func sample() -> void:
 		var at: Vector3 = station.item_view.global_position + Vector3.UP * 0.11
 		var changed := _change("item" + str(id), slot.item)
 		match slot.kind:
-			State.Kind.MIXER, State.Kind.OVEN, State.Kind.STEAM, State.Kind.GRIDDLE:
+			State.Kind.MIXER, State.Kind.OVEN, State.Kind.STEAM, State.Kind.GRIDDLE, State.Kind.SOUP, State.Kind.SEAFOOD_GRILL:
 				if changed and (slot.item in State.MIX.values() or slot.item in State.COOKED.values()):
 					_play(&"ready")
 				if changed and slot.item == State.Item.BURNT:
@@ -176,7 +176,7 @@ func sample() -> void:
 				if slot.timer > 0 and slot.item != State.Item.BURNT:
 					match slot.kind:
 						State.Kind.MIXER: _play(&"mixer", 0.44)
-						State.Kind.STEAM: _play(&"steam", 0.6)
+						State.Kind.STEAM, State.Kind.SOUP: _play(&"steam", 0.6)
 						State.Kind.OVEN: _play(&"oven", 0.8)
 						_: _play(&"sizzle", 0.5)
 					if beat:

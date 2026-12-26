@@ -3,6 +3,13 @@ extends Panel
 const Ingredients := preload("res://ui/ingredient_icons.gd")
 const Recipe := preload("res://kitchen/rules/kitchen_recipe.gd")
 const ICONS := {
+	Recipe.STEAMED_LOBSTER: preload("res://assets/ui/icons/steamed_lobster.svg"),
+	Recipe.CLAM_SOUP: preload("res://assets/ui/icons/clam_soup.svg"),
+	Recipe.GARLIC_SCALLOPS: preload("res://assets/ui/icons/garlic_scallops.svg"),
+	Recipe.GRILLED_SQUID: preload("res://assets/ui/icons/grilled_squid.svg"),
+
+	Recipe.SHRIMP_SUSHI: preload("res://assets/ui/icons/shrimp_sushi.svg"),
+	Recipe.STEAMED_CRAB: preload("res://assets/ui/icons/steamed_crab.svg"),
 	393248: preload("res://assets/ui/icons/chicken_wrap.svg"),
 	532480: preload("res://assets/ui/icons/burger.svg"),
 	1581056: preload("res://assets/ui/icons/cheeseburger.svg"),

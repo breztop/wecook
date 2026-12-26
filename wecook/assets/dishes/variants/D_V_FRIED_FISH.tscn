@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/equipment/containers/K_PLATE.glb" id="vessel"]
+[ext_resource type="PackedScene" path="res://assets/dishes/seafood/parts/fried_fish_garnish.glb" id="rest"]
+[ext_resource type="PackedScene" path="res://assets/dishes/seafood/parts/crisp_fillet_unit.glb" id="part"]
+
+[node name="D_V_FRIED_FISH" type="Node3D"]
+
+[node name="D_V_FRIED_FISH_container" parent="." instance=ExtResource("vessel")]
+
+[node name="D_V_FRIED_FISH_content" type="Node3D" parent="."]
+
+[node name="GarnishOrBroth" parent="D_V_FRIED_FISH_content" instance=ExtResource("rest")]
+
+[node name="BreadedFillet1" parent="D_V_FRIED_FISH_content" instance=ExtResource("part")]
+position = Vector3(-0.019000000, 0.024000000, 0.055000000)
+rotation = Vector3(0, 0.130000000, 0)
+scale = Vector3(1.180000000, 1.180000000, 1.180000000)
+
+[node name="BreadedFillet2" parent="D_V_FRIED_FISH_content" instance=ExtResource("part")]
+position = Vector3(0.010000000, 0.024000000, -0.055000000)
+rotation = Vector3(0, 3.320000000, 0)
+scale = Vector3(1.180000000, 1.180000000, 1.180000000)

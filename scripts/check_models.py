@@ -1,4 +1,4 @@
-"""Check the GLB index against the source catalogs and the working tree."""
+"""Check catalog model IDs and all GLB data; composite models may be TSCN."""
 import json
 from pathlib import Path
 import struct
@@ -39,11 +39,19 @@ def main():
     kitchen = {item["id"] for item in food} - RETIRED
     expected = kitchen | set(props) | originals
     files = sorted(ASSETS.rglob("*.glb"))
-    index = {p.stem: "res://" + p.relative_to(ROOT / "wecook").as_posix() for p in files}
-    if len(index) != len(files) or expected != index.keys():
-        raise SystemExit(f"Duplicate or unmatched model IDs: {expected ^ index.keys()}")
-    if index != read_json(ASSETS / "models.json"):
-        raise SystemExit("Update wecook/assets/models.json to match model paths")
+    index = read_json(ASSETS / "models.json")
+    if expected != index.keys():
+        raise SystemExit(f"Unmatched catalog model IDs: {expected ^ index.keys()}")
+    # Internal reusable parts and directly loaded visual assets are not catalog IDs.
+    # Every registered model must identify a canonical, present GLB or TSCN.
+    for key, resource in index.items():
+        if not resource.startswith("res://assets/"):
+            raise SystemExit(f"Invalid model path: {key}: {resource}")
+        path = ROOT / "wecook" / resource.removeprefix("res://")
+        if path.stem != key or path.suffix not in {".glb", ".tscn"} or not path.is_file():
+            raise SystemExit(f"Invalid or missing registered model: {key}: {resource}")
+    if len({path.stem for path in files}) != len(files):
+        raise SystemExit("Duplicate GLB model IDs")
     for path in files:
         with path.open("rb") as stream:
             if stream.read(4) != b"glTF":

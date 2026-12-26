@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/equipment/containers/K_PLATE.glb" id="vessel"]
+[ext_resource type="PackedScene" path="res://assets/dishes/seafood/parts/d_v_fish_and_cucumber_sushi_garnish.glb" id="rest"]
+[ext_resource type="PackedScene" path="res://assets/dishes/seafood/parts/maki_rice_nori_unit.glb" id="maki_rice_nori_unit"]
+
+[ext_resource type="PackedScene" path="res://assets/dishes/seafood/parts/maki_salmon_marbling.glb" id="marbling"]
+
+[node name="D_V_FISH_AND_CUCUMBER_SUSHI" type="Node3D"]
+
+[node name="Vessel" parent="." instance=ExtResource("vessel")]
+
+
+[node name="Garnish" parent="." instance=ExtResource("rest")]
+
+
+[node name="maki_rice_nori_unit1" parent="." instance=ExtResource("maki_rice_nori_unit")]
+position = Vector3(-0.074000000, 0.023000000, 0.039500000)
+rotation = Vector3(0, 0.000000000, 0)
+scale = Vector3(1.000000000, 1.000000000, 1.000000000)
+
+[node name="maki_rice_nori_unit2" parent="." instance=ExtResource("maki_rice_nori_unit")]
+position = Vector3(0.000000000, 0.023000000, 0.039500000)
+rotation = Vector3(0, 0.000000000, 0)
+scale = Vector3(1.000000000, 1.000000000, 1.000000000)
+
+[node name="maki_rice_nori_unit3" parent="." instance=ExtResource("maki_rice_nori_unit")]
+position = Vector3(0.074000000, 0.023000000, 0.039500000)
+rotation = Vector3(0, 0.000000000, 0)
+scale = Vector3(1.000000000, 1.000000000, 1.000000000)
+
+[node name="maki_rice_nori_unit4" parent="." instance=ExtResource("maki_rice_nori_unit")]
+position = Vector3(-0.074000000, 0.023000000, -0.039500000)
+rotation = Vector3(0, 0.000000000, 0)
+scale = Vector3(1.000000000, 1.000000000, 1.000000000)
+
+[node name="maki_rice_nori_unit5" parent="." instance=ExtResource("maki_rice_nori_unit")]
+position = Vector3(0.000000000, 0.023000000, -0.039500000)
+rotation = Vector3(0, 0.000000000, 0)
+scale = Vector3(1.000000000, 1.000000000, 1.000000000)
+
+[node name="maki_rice_nori_unit6" parent="." instance=ExtResource("maki_rice_nori_unit")]
+position = Vector3(0.074000000, 0.023000000, -0.039500000)
+rotation = Vector3(0, 0.000000000, 0)
+scale = Vector3(1.000000000, 1.000000000, 1.000000000)
+
+
+[node name="SalmonMarbling" parent="." instance=ExtResource("marbling")]

@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/equipment/containers/K_PLATE.glb" id="vessel"]
+[ext_resource type="PackedScene" path="res://assets/dishes/seafood/parts/d_v_prawn_sushi_garnish.glb" id="rest"]
+[ext_resource type="PackedScene" path="res://assets/dishes/seafood/parts/prawn_nigiri_unit.glb" id="prawn_nigiri_unit"]
+
+[node name="D_V_PRAWN_SUSHI" type="Node3D"]
+
+[node name="Vessel" parent="." instance=ExtResource("vessel")]
+
+
+[node name="Garnish" parent="." instance=ExtResource("rest")]
+
+
+[node name="prawn_nigiri_unit1" parent="." instance=ExtResource("prawn_nigiri_unit")]
+position = Vector3(-0.054000000, 0.022000000, 0.052000000)
+rotation = Vector3(0, 0.200000000, 0)
+scale = Vector3(1.000000000, 1.000000000, 1.000000000)
+
+[node name="prawn_nigiri_unit2" parent="." instance=ExtResource("prawn_nigiri_unit")]
+position = Vector3(0.052000000, 0.022000000, 0.052000000)
+rotation = Vector3(0, -0.200000000, 0)
+scale = Vector3(1.000000000, 1.000000000, 1.000000000)
+
+[node name="prawn_nigiri_unit3" parent="." instance=ExtResource("prawn_nigiri_unit")]
+position = Vector3(-0.054000000, 0.022000000, -0.047000000)
+rotation = Vector3(0, 0.130000000, 0)
+scale = Vector3(1.000000000, 1.000000000, 1.000000000)
+
+[node name="prawn_nigiri_unit4" parent="." instance=ExtResource("prawn_nigiri_unit")]
+position = Vector3(0.052000000, 0.022000000, -0.047000000)
+rotation = Vector3(0, -0.200000000, 0)
+scale = Vector3(1.000000000, 1.000000000, 1.000000000)

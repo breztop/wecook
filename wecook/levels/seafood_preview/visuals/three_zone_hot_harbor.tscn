@@ -1,0 +1,6 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://levels/seafood_preview/visuals/divided_harbor_scenery.gd" id="art"]
+[node name="ThreeZoneHotHarbor" type="Node3D"]
+script = ExtResource("art")
+mode = 4
+chapter = 23

@@ -1,0 +1,80 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/furniture/furnishings/FU_COUNTER.glb" id="FU_COUNTER"]
+
+[sub_resource type="BoxShape3D" id="shape0"]
+size = Vector3(1.18, 0.816, 1.18)
+
+[sub_resource type="StandardMaterial3D" id="a45437"]
+albedo_color = Color(0.37868, 0.086901, 0.03423, 1)
+roughness = 0.79
+
+[sub_resource type="BoxMesh" id="unit"]
+
+[sub_resource type="StandardMaterial3D" id="edb66d"]
+albedo_color = Color(0.85125, 0.47618, 0.15415, 1)
+roughness = 0.79
+
+[sub_resource type="StandardMaterial3D" id="cf8e52"]
+albedo_color = Color(0.63204, 0.27583, 0.082414, 1)
+roughness = 0.79
+
+[sub_resource type="StandardMaterial3D" id="ffc85c"]
+albedo_color = Color(1, 0.58597, 0.10616, 1)
+roughness = 0.79
+
+[node name="OccupiedCounter" type="StaticBody3D" groups=["food_blocker"]]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.408, 0)
+shape = SubResource("shape0")
+
+[node name="Visual" type="Node3D" parent="."]
+
+
+[node name="Counter" parent="Visual" instance=ExtResource("FU_COUNTER")]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.1, 2.2, 2.1)
+
+[node name="Oak" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.789, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.179, 0.084, 1.179)
+mesh = SubResource("unit")
+material_override = SubResource("a45437")
+
+[node name="Honey" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.832, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.167, 0.046, 1.167)
+mesh = SubResource("unit")
+material_override = SubResource("edb66d")
+
+[node name="Inlay-1" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.857, -0.48)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.161, 0.005, 0.014)
+mesh = SubResource("unit")
+material_override = SubResource("cf8e52")
+
+[node name="Brass-1" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.686, -0.586)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.35, 0.046, 0.045)
+mesh = SubResource("unit")
+material_override = SubResource("ffc85c")
+
+[node name="Inlay1" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.857, 0.48)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.161, 0.005, 0.014)
+mesh = SubResource("unit")
+material_override = SubResource("cf8e52")
+
+[node name="Brass1" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.686, 0.586)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.35, 0.046, 0.045)
+mesh = SubResource("unit")
+material_override = SubResource("ffc85c")

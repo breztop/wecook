@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "black"
+cull_mode = 2
+albedo_color = Color(0.14509805, 0.16078432, 0.20392159, 1)
+roughness = 0.5

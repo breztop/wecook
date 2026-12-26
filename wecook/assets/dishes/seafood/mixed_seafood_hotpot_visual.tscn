@@ -1,0 +1,6 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://assets/equipment/containers/K_BOWL.glb" id="1"]
+[ext_resource type="PackedScene" path="res://assets/dishes/seafood/DA_SEAFOOD_MIXED_HOTPOT_CONTENT.tscn" id="2"]
+[node name="MixedSeafoodHotpotVisual" type="Node3D"]
+[node name="Vessel" parent="." instance=ExtResource("1")]
+[node name="Contents" parent="." instance=ExtResource("2")]

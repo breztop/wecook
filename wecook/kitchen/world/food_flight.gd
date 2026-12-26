@@ -78,6 +78,11 @@ func _clear(at: Vector3, ignore: Pass.Parcel = null) -> bool:
 	for station in world.stations.values():
 		if station.horizontal_offset(at).length() < 0.32:
 			return false
+	for obstacle in world.get_node("World/Stations").get_children():
+		if obstacle.is_in_group("food_blocker"):
+			var offset: Vector3 = obstacle.to_local(at)
+			if absf(offset.x) < .91 and absf(offset.z) < .91:
+				return false
 	for parcel in food.parcels.values():
 		if parcel != ignore and parcel.age >= Pass.TIME and parcel.target.distance_to(at) < 0.42:
 			return false

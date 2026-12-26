@@ -1,0 +1,8 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://kitchen/components/counter.tscn" id="base"]
+[ext_resource type="Script" path="res://kitchen/components/seafood_floor_fixture.gd" id="fixture"]
+[ext_resource type="PackedScene" path="res://assets/equipment/seafood/pool/floor_grill.tscn" id="machine"]
+[node name="SeafoodFloorGrill" instance=ExtResource("base")]
+script = ExtResource("fixture")
+kind = 21
+floor_fixture = ExtResource("machine")

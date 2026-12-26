@@ -1,0 +1,7 @@
+[gd_resource type="ShaderMaterial" format=3]
+[ext_resource type="Shader" path="res://assets/dishes/seafood/parts/hotpot_liquid.gdshader" id="shader"]
+[resource]
+shader = ExtResource("shader")
+shader_parameter/broth_color = Color(0.8, 0.596078431, 0.329411765, 1)
+shader_parameter/oil_color = Color(0.8627451, 0.6666667, 0.4, 1)
+shader_parameter/heated = false

@@ -1,0 +1,99 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://levels/seafood_preview/visuals/harbor_occupied_counter.tscn" id="counter"]
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.56,0.33,0.16,1)
+roughness = 0.89
+[sub_resource type="StandardMaterial3D" id="trim"]
+albedo_color = Color(0.79,0.55,0.27,1)
+roughness = 0.89
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.23,0.18,0.13,1)
+roughness = 0.89
+[sub_resource type="StandardMaterial3D" id="teal"]
+albedo_color = Color(0.17,0.50,0.52,1)
+roughness = 0.89
+[sub_resource type="BoxMesh" id="base"]
+size = Vector3(1.03,0.12,1.03)
+material = SubResource("wood")
+[sub_resource type="BoxMesh" id="basket"]
+size = Vector3(0.76,0.48,0.76)
+material = SubResource("teal")
+[sub_resource type="BoxMesh" id="rail"]
+size = Vector3(0.86,0.075,0.07)
+material = SubResource("trim")
+[sub_resource type="BoxMesh" id="rail_side"]
+size = Vector3(0.07,0.075,0.86)
+material = SubResource("trim")
+[sub_resource type="BoxMesh" id="slat"]
+size = Vector3(0.058,0.39,0.035)
+material = SubResource("wood")
+[sub_resource type="BoxMesh" id="tackle"]
+size = Vector3(0.48,0.24,0.52)
+material = SubResource("trim")
+[sub_resource type="BoxMesh" id="strap"]
+size = Vector3(0.065,0.05,0.53)
+material = SubResource("dark")
+[node name="HarborFishingBasket" instance=ExtResource("counter")]
+[node name="Cargo" type="Node3D" parent="."]
+position = Vector3(0,0.86,0)
+scale = Vector3(0.84,0.65,0.84)
+[node name="Pallet" type="MeshInstance3D" parent="Cargo"]
+position = Vector3(0,0.06,0)
+mesh = SubResource("base")
+[node name="Basket" type="MeshInstance3D" parent="Cargo"]
+position = Vector3(0,0.36,0)
+mesh = SubResource("basket")
+[node name="FrontRail00" type="MeshInstance3D" parent="Cargo"]
+position = Vector3(0,0.16,-0.4)
+mesh = SubResource("rail")
+[node name="SideRail00" type="MeshInstance3D" parent="Cargo"]
+position = Vector3(-0.4,0.16,0)
+mesh = SubResource("rail_side")
+[node name="FrontRail01" type="MeshInstance3D" parent="Cargo"]
+position = Vector3(0,0.56,-0.4)
+mesh = SubResource("rail")
+[node name="SideRail01" type="MeshInstance3D" parent="Cargo"]
+position = Vector3(-0.4,0.56,0)
+mesh = SubResource("rail_side")
+[node name="Weave00" type="MeshInstance3D" parent="Cargo"]
+position = Vector3(-0.29,0.36,-0.4)
+mesh = SubResource("slat")
+[node name="Weave01" type="MeshInstance3D" parent="Cargo"]
+position = Vector3(-0.1,0.36,-0.4)
+mesh = SubResource("slat")
+[node name="Weave02" type="MeshInstance3D" parent="Cargo"]
+position = Vector3(0.1,0.36,-0.4)
+mesh = SubResource("slat")
+[node name="Weave03" type="MeshInstance3D" parent="Cargo"]
+position = Vector3(0.29,0.36,-0.4)
+mesh = SubResource("slat")
+[node name="FrontRail10" type="MeshInstance3D" parent="Cargo"]
+position = Vector3(0,0.16,0.4)
+mesh = SubResource("rail")
+[node name="SideRail10" type="MeshInstance3D" parent="Cargo"]
+position = Vector3(0.4,0.16,0)
+mesh = SubResource("rail_side")
+[node name="FrontRail11" type="MeshInstance3D" parent="Cargo"]
+position = Vector3(0,0.56,0.4)
+mesh = SubResource("rail")
+[node name="SideRail11" type="MeshInstance3D" parent="Cargo"]
+position = Vector3(0.4,0.56,0)
+mesh = SubResource("rail_side")
+[node name="Weave10" type="MeshInstance3D" parent="Cargo"]
+position = Vector3(-0.29,0.36,0.4)
+mesh = SubResource("slat")
+[node name="Weave11" type="MeshInstance3D" parent="Cargo"]
+position = Vector3(-0.1,0.36,0.4)
+mesh = SubResource("slat")
+[node name="Weave12" type="MeshInstance3D" parent="Cargo"]
+position = Vector3(0.1,0.36,0.4)
+mesh = SubResource("slat")
+[node name="Weave13" type="MeshInstance3D" parent="Cargo"]
+position = Vector3(0.29,0.36,0.4)
+mesh = SubResource("slat")
+[node name="TackleBox" type="MeshInstance3D" parent="Cargo"]
+position = Vector3(0,0.73,0)
+mesh = SubResource("tackle")
+[node name="TackleStrap" type="MeshInstance3D" parent="Cargo"]
+position = Vector3(0,0.87,0)
+mesh = SubResource("strap")

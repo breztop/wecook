@@ -1,0 +1,171 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/equipment/seafood/seafood_grill_visual.tscn" id="upper"]
+
+[sub_resource type="StandardMaterial3D" id="metal"]
+albedo_color = Color(0.61,0.71,0.74,1)
+roughness = 0.44
+metallic = 0.3
+
+[sub_resource type="StandardMaterial3D" id="frame"]
+albedo_color = Color(0.22,0.32,0.34,1)
+roughness = 0.44
+metallic = 0.3
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.14,0.21,0.23,1)
+roughness = 0.44
+metallic = 0.3
+
+[sub_resource type="StandardMaterial3D" id="warm"]
+albedo_color = Color(0.83,0.46,0.16,1)
+roughness = 0.44
+metallic = 0.3
+
+[sub_resource type="StandardMaterial3D" id="green"]
+albedo_color = Color(0.18,0.56,0.58,1)
+roughness = 0.44
+metallic = 0.3
+
+[sub_resource type="BoxMesh" id="cube"]
+
+[sub_resource type="CylinderMesh" id="cyl"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 20
+
+[node name="FloorGrill" type="Node3D"]
+
+[node name="Leg0_0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.42,0.12,-0.39)
+scale = Vector3(0.095,0.24,0.095)
+mesh = SubResource("cube")
+material_override = SubResource("frame")
+
+[node name="Foot0_0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.42,0.022,-0.39)
+scale = Vector3(0.14,0.044,0.14)
+mesh = SubResource("cyl")
+material_override = SubResource("dark")
+
+[node name="Leg0_2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.42,0.12,0.39)
+scale = Vector3(0.095,0.24,0.095)
+mesh = SubResource("cube")
+material_override = SubResource("frame")
+
+[node name="Foot0_2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.42,0.022,0.39)
+scale = Vector3(0.14,0.044,0.14)
+mesh = SubResource("cyl")
+material_override = SubResource("dark")
+
+[node name="Leg2_0" type="MeshInstance3D" parent="."]
+position = Vector3(0.42,0.12,-0.39)
+scale = Vector3(0.095,0.24,0.095)
+mesh = SubResource("cube")
+material_override = SubResource("frame")
+
+[node name="Foot2_0" type="MeshInstance3D" parent="."]
+position = Vector3(0.42,0.022,-0.39)
+scale = Vector3(0.14,0.044,0.14)
+mesh = SubResource("cyl")
+material_override = SubResource("dark")
+
+[node name="Leg2_2" type="MeshInstance3D" parent="."]
+position = Vector3(0.42,0.12,0.39)
+scale = Vector3(0.095,0.24,0.095)
+mesh = SubResource("cube")
+material_override = SubResource("frame")
+
+[node name="Foot2_2" type="MeshInstance3D" parent="."]
+position = Vector3(0.42,0.022,0.39)
+scale = Vector3(0.14,0.044,0.14)
+mesh = SubResource("cyl")
+material_override = SubResource("dark")
+
+[node name="HeaterCabinet" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.36,0)
+scale = Vector3(1.04,0.48,1.02)
+mesh = SubResource("cube")
+material_override = SubResource("frame")
+
+[node name="ServicePanel" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.36,0.52)
+scale = Vector3(0.91,0.31,0.055)
+mesh = SubResource("cube")
+material_override = SubResource("metal")
+
+[node name="ControlPlate" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.46,0.553)
+scale = Vector3(0.8,0.09,0.03)
+mesh = SubResource("cube")
+material_override = SubResource("dark")
+
+[node name="Knob0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.27,0.46,0.58)
+scale = Vector3(0.075,0.075,0.055)
+mesh = SubResource("cyl")
+material_override = SubResource("warm")
+
+[node name="Knob1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.09,0.46,0.58)
+scale = Vector3(0.075,0.075,0.055)
+mesh = SubResource("cyl")
+material_override = SubResource("green")
+
+[node name="Knob2" type="MeshInstance3D" parent="."]
+position = Vector3(0.09,0.46,0.58)
+scale = Vector3(0.075,0.075,0.055)
+mesh = SubResource("cyl")
+material_override = SubResource("green")
+
+[node name="Knob3" type="MeshInstance3D" parent="."]
+position = Vector3(0.27,0.46,0.58)
+scale = Vector3(0.075,0.075,0.055)
+mesh = SubResource("cyl")
+material_override = SubResource("green")
+
+[node name="Vent0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.275,0.27,0.555)
+scale = Vector3(0.06,0.025,0.028)
+mesh = SubResource("cube")
+material_override = SubResource("dark")
+
+[node name="Vent1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.165,0.27,0.555)
+scale = Vector3(0.06,0.025,0.028)
+mesh = SubResource("cube")
+material_override = SubResource("dark")
+
+[node name="Vent2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.055,0.27,0.555)
+scale = Vector3(0.06,0.025,0.028)
+mesh = SubResource("cube")
+material_override = SubResource("dark")
+
+[node name="Vent3" type="MeshInstance3D" parent="."]
+position = Vector3(0.055,0.27,0.555)
+scale = Vector3(0.06,0.025,0.028)
+mesh = SubResource("cube")
+material_override = SubResource("dark")
+
+[node name="Vent4" type="MeshInstance3D" parent="."]
+position = Vector3(0.165,0.27,0.555)
+scale = Vector3(0.06,0.025,0.028)
+mesh = SubResource("cube")
+material_override = SubResource("dark")
+
+[node name="Vent5" type="MeshInstance3D" parent="."]
+position = Vector3(0.275,0.27,0.555)
+scale = Vector3(0.06,0.025,0.028)
+mesh = SubResource("cube")
+material_override = SubResource("dark")
+
+[node name="Upper" parent="." instance=ExtResource("upper")]
+position = Vector3(0,0.56,0)
+scale = Vector3(1.52,1.52,1.52)
+
+[node name="FoodAnchor" type="Marker3D" parent="."]
+position = Vector3(0,0.925,0)

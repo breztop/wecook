@@ -1,0 +1,14 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://assets/equipment/containers/K_PLATE.glb" id="plate"]
+[ext_resource type="PackedScene" path="res://assets/ingredients/sweep/F_SWEEP_LOBSTER_COOK.tscn" id="lobster"]
+[ext_resource type="PackedScene" path="res://assets/dishes/seafood/DA_SEAFOOD_CITRUS_HERB.glb" id="garnish"]
+[node name="SteamedLobsterVisual" type="Node3D"]
+[node name="Plate" parent="." instance=ExtResource("plate")]
+[node name="CookedLobster" parent="." instance=ExtResource("lobster")]
+position = Vector3(0,0.028,0)
+rotation = Vector3(0,-0.8,0)
+scale = Vector3(0.80,0.80,0.80)
+[node name="CitrusHerb" parent="." instance=ExtResource("garnish")]
+position = Vector3(0.078,0.031,0.076)
+rotation = Vector3(0,2.2,0)
+scale = Vector3(0.75,0.75,0.75)

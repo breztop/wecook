@@ -6,6 +6,30 @@ const PLATE := preload("res://assets/equipment/containers/K_PLATE.glb")
 const DIRTY := preload("res://assets/equipment/containers/K_PLATE_DIRTY.glb")
 const SKILLET := preload("res://assets/equipment/utensils/K_PAN.glb")
 const FOOD := {
+	Item.DIRTY_FISH: preload("res://assets/ingredients/live/fish_live_visual.tscn"),
+	Item.DIRTY_SHRIMP: preload("res://assets/ingredients/live/prawn_live_visual.tscn"),
+	Item.SQUID_RAW: preload("res://assets/ingredients/sweep/F_SWEEP_SQUID_RAW.glb"),
+	Item.CUT_SQUID: preload("res://assets/ingredients/sweep/F_SWEEP_SQUID_CUT.glb"),
+	Item.SCALLOP_RAW: preload("res://assets/ingredients/sweep/F_SWEEP_SCALLOP_RAW.glb"),
+	Item.HOT_STEAMED_LOBSTER: preload("res://assets/ingredients/sweep/F_SWEEP_LOBSTER_COOK.tscn"),
+	Item.STEAMED_LOBSTER_DISH: preload("res://assets/dishes/seafood/steamed_lobster_visual.tscn"),
+	Item.HOT_CLAM_SOUP: preload("res://assets/dishes/seafood/DA_SEAFOOD_CLAM_SOUP_CONTENT.tscn"),
+	Item.CLAM_SOUP_DISH: preload("res://assets/dishes/seafood/clam_soup_visual.tscn"),
+	Item.HOT_GARLIC_SCALLOPS: preload("res://assets/ingredients/sweep/F_SWEEP_SCALLOP_COOK.glb"),
+	Item.GARLIC_SCALLOPS_DISH: preload("res://assets/dishes/seafood/garlic_scallops_visual.tscn"),
+	Item.HOT_GRILLED_SQUID: preload("res://assets/ingredients/sweep/F_SWEEP_SQUID_COOK.glb"),
+	Item.GRILLED_SQUID_DISH: preload("res://assets/dishes/seafood/grilled_squid_visual.tscn"),
+
+	Item.SHRIMP_SUSHI_DISH: preload("res://assets/dishes/variants/D_V_PRAWN_SUSHI.tscn"),
+	Item.LOBSTER_RAW: preload("res://assets/ingredients/sweep/F_SWEEP_LOBSTER_RAW.glb"),
+	Item.CLAM_RAW: preload("res://assets/ingredients/sweep/F_SWEEP_CLAM_RAW.glb"),
+	Item.DIRTY_LOBSTER: preload("res://assets/ingredients/live/lobster_live_visual.tscn"),
+	Item.DIRTY_CRAB: preload("res://assets/ingredients/live/crab_live_visual.tscn"),
+	Item.DIRTY_CLAM: preload("res://assets/ingredients/live/clam_live_visual.tscn"),
+	Item.CRAB: preload("res://assets/ingredients/sweep/F_SWEEP_CRAB_RAW.glb"),
+	Item.CUT_CRAB: preload("res://assets/ingredients/sweep/F_SWEEP_CRAB_CUT.glb"),
+	Item.HOT_STEAMED_CRAB: preload("res://assets/ingredients/sweep/F_SWEEP_CRAB_COOK.glb"),
+	Item.STEAMED_CRAB_DISH: preload("res://assets/dishes/seafood/steamed_crab_visual.tscn"),
 	Item.BUN: preload("res://assets/ingredients/sheet/F_SHEET_SLICED_BUN_RAW.glb"),
 	Item.CHEESE: preload("res://assets/ingredients/chunk/F_CHUNK_CHEESE_RAW.glb"),
 	Item.CUT_CHEESE: preload("res://assets/ingredients/chunk/F_CHUNK_CHEESE_CUT.glb"),
@@ -27,7 +51,7 @@ const FOOD := {
 	Item.CHEESEBURGER_DISH: preload("res://assets/dishes/burger/D_BURGER_CHEESEBURGER.glb"),
 	Item.GREEN_BURGER_DISH: preload("res://assets/dishes/burger/D_BURGER_CHEESEBURGER_LETTUCE.glb"),
 	Item.GARDEN_BURGER_DISH: preload("res://assets/dishes/burger/D_BURGER_COMPLETE_BURGER.glb"),
-	Item.DELUXE_ROLL_DISH: preload("res://assets/dishes/variants/D_V_FISH_AND_CUCUMBER_SUSHI.glb"),
+	Item.DELUXE_ROLL_DISH: preload("res://assets/dishes/variants/D_V_FISH_AND_CUCUMBER_SUSHI.tscn"),
 	Item.PIZZA_DISH: preload("res://assets/dishes/pizza/D_PIZZA_MARGHERITA_PIZZA.glb"),
 	Item.HOT_PIZZA: preload("res://assets/dishes/pizza/D_PIZZA_MARGHERITA_PIZZA.glb"),
 	Item.RAW_PIZZA: preload("res://assets/ingredients/dough/F_DOUGH_DOUGH_CUT.glb"),
@@ -61,8 +85,8 @@ const FOOD := {
 	Item.STEAMED_FISH_DISH: preload("res://assets/dishes/steam/D_STEAM_STEAMED_FISH.glb"),
 	Item.HOT_STEAMED_FISH: preload("res://assets/dishes/steam/D_STEAM_STEAMED_FISH.glb"),
 	Item.RAW_STEAMED_FISH: preload("res://assets/ingredients/sweep/F_SWEEP_CARROT_CUT.glb"),
-	Item.SHRIMP_DUMPLINGS_DISH: preload("res://assets/dishes/steam/D_STEAM_SHRIMP_DUMPLINGS.glb"),
-	Item.HOT_SHRIMP_DUMPLINGS: preload("res://assets/dishes/steam/D_STEAM_SHRIMP_DUMPLINGS.glb"),
+	Item.SHRIMP_DUMPLINGS_DISH: preload("res://assets/dishes/steam/D_STEAM_SHRIMP_DUMPLINGS.tscn"),
+	Item.HOT_SHRIMP_DUMPLINGS: preload("res://assets/dishes/steam/D_STEAM_SHRIMP_DUMPLINGS.tscn"),
 	Item.RAW_SHRIMP_DUMPLINGS: preload("res://assets/ingredients/sweep/F_SWEEP_CARROT_CUT.glb"),
 	Item.BOWL: preload("res://assets/equipment/containers/K_BOWL.glb"),
 	Item.TOMATO: preload("res://assets/ingredients/bulb/F_BULB_TOMATO_RAW.glb"),
@@ -123,6 +147,9 @@ const FOOD := {
 
 # Stock is fitted to the crate separately. Keep these factors local to loose food.
 const PORTION_SCALE := {
+	Item.DIRTY_FISH: 3.35, Item.DIRTY_SHRIMP: 3.38,
+	Item.LOBSTER_RAW: 2.3, Item.CLAM_RAW: 3.25, Item.DIRTY_LOBSTER: 2.3, Item.DIRTY_CRAB: 2.65, Item.DIRTY_CLAM: 3.25,
+	Item.CRAB: 2.65, Item.CUT_CRAB: 2.85,
 	Item.FISH: 4.05, Item.SHRIMP: 3.48, Item.CUCUMBER: 3.1, Item.PASTA: 4.12,
 	Item.BEEF: 3.2, Item.CHICKEN: 3.25, Item.MUSHROOM: 5.55, Item.RICE: 4.4, Item.WRAP: 3.8,
 	Item.POTATO: 3.8, Item.CUT_POTATO: 3.9, Item.HOT_POTATO: 3.35,
@@ -298,6 +325,8 @@ func _place(scene: PackedScene, factor: float, at: Vector3, yaw := 0.0) -> Node3
 	model.scale = Vector3.ONE * factor
 	model.rotation.y = yaw
 	add_child(model)
+	if model.has_method("set_carried"):
+		model.call("set_carried",carried)
 	return model
 
 
@@ -339,6 +368,9 @@ func show_stock(item: State.Item) -> void:
 			sheet.rotation.x = 0.155
 		return
 	# A single curled prawn fills the ice bed. Two opposing cuts fill a butcher tray.
+	if item == Item.CRAB:
+		_place(FOOD[item], 3.75, Vector3.UP * 0.035)
+		return
 	if item == Item.SHRIMP:
 		_place(FOOD[item], 4.95, Vector3.UP * 0.035)
 		return

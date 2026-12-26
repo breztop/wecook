@@ -1,0 +1,6 @@
+[gd_scene format=3]
+[sub_resource type="PlaneMesh" id="liquid"]
+size = Vector2(0.2002, 0.2002)
+[node name="HotpotLiquid" type="MeshInstance3D"]
+position = Vector3(0, 0.079, 0)
+mesh = SubResource("liquid")

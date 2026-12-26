@@ -1,0 +1,5 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://levels/seafood_preview/visuals/morning_harbor_scenery.gd" id="art"]
+[node name="MorningHarborScenery" type="Node3D"]
+script = ExtResource("art")
+mode = 4

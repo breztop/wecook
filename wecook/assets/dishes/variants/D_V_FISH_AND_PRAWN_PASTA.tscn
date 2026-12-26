@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/equipment/containers/K_PLATE.glb" id="vessel"]
+[ext_resource type="PackedScene" path="res://assets/dishes/seafood/parts/d_v_fish_and_prawn_pasta_garnish.glb" id="rest"]
+[ext_resource type="PackedScene" path="res://assets/dishes/seafood/parts/prawn_unit.glb" id="prawn_unit"]
+
+[node name="D_V_FISH_AND_PRAWN_PASTA" type="Node3D"]
+
+[node name="Vessel" parent="." instance=ExtResource("vessel")]
+
+
+[node name="Garnish" parent="." instance=ExtResource("rest")]
+
+
+[node name="prawn_unit1" parent="." instance=ExtResource("prawn_unit")]
+position = Vector3(-0.035000000, 0.049000000, -0.047000000)
+rotation = Vector3(0, 1.000000000, 0)
+scale = Vector3(0.660000000, 0.660000000, 0.660000000)
+
+[node name="prawn_unit2" parent="." instance=ExtResource("prawn_unit")]
+position = Vector3(0.058000000, 0.049000000, -0.019000000)
+rotation = Vector3(0, 2.300000000, 0)
+scale = Vector3(0.660000000, 0.660000000, 0.660000000)
+
+[node name="prawn_unit3" parent="." instance=ExtResource("prawn_unit")]
+position = Vector3(0.024000000, 0.049000000, 0.062000000)
+rotation = Vector3(0, 0.800000000, 0)
+scale = Vector3(0.660000000, 0.660000000, 0.660000000)

@@ -452,8 +452,8 @@ func refresh_world() -> void:
 		var slot: State.Slot = state.slots.get(focused.get(actor_id, &""))
 		cook.work_time = -1.0
 		if workers & actor_id and slot != null and slot.working and state.held_item(actor_id) == State.Item.EMPTY:
-			if (slot.kind == State.Kind.PREP and slot.item in State.CHOPPABLE) or (slot.kind == State.Kind.SINK and slot.stack > 0):
-				cook.washing = slot.kind == State.Kind.SINK
+			if (slot.kind == State.Kind.PREP and slot.item in State.CHOPPABLE) or (slot.kind == State.Kind.SINK and slot.stack > 0) or (slot.kind == State.Kind.RINSE and State.RINSE_MAP.has(slot.item)):
+				cook.washing = slot.kind in [State.Kind.SINK,State.Kind.RINSE]
 				cook.work_time = slot.timer
 		cook.hand_view.show_item(state.held_item(actor_id), state.dirty_hands.get(actor_id, 1))
 	if not preview_only:

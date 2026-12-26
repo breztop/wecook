@@ -1,0 +1,10 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://assets/equipment/appliances/K_SEAFOOD_GRILL.glb" id="1"]
+[node name="SeafoodGrillVisual" type="Node3D"]
+[node name="Grill" parent="." instance=ExtResource("1")]
+[node name="LeftFoodAnchor" type="Marker3D" parent="."]
+position = Vector3(-0.13, 0.251, 0)
+[node name="RightFoodAnchor" type="Marker3D" parent="."]
+position = Vector3(0.13, 0.251, 0)
+[node name="FoodAnchor" type="Marker3D" parent="."]
+position = Vector3(0,0.245,0)

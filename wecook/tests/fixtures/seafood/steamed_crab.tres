@@ -1,0 +1,21 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://kitchen/rules/kitchen_level.gd" id="rules"]
+[ext_resource type="Script" path="res://kitchen/rules/kitchen_recipe.gd" id="recipe"]
+
+[sub_resource type="Resource" id="dish"]
+script = ExtResource("recipe")
+title = "Steamed crab"
+ingredients = "Crab"
+components = 8589934592
+points = 120
+
+[resource]
+script = ExtResource("rules")
+plate_stock = 2
+duration = 120.0
+ticket_lifetime = 100.0
+minimum_deliveries = 1
+star_scores = Vector3i(30, 60, 90)
+recipes = Array[ExtResource("recipe")]([SubResource("dish")])
+order_schedule = Array[Vector2i]([Vector2i(0, 0)])

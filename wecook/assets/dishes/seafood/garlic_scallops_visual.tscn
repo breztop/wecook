@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+; Original visual composition. No gameplay logic.
+[ext_resource type="PackedScene" path="res://assets/equipment/containers/K_PLATE.glb" id="1"]
+[ext_resource type="PackedScene" path="res://assets/ingredients/sweep/F_SWEEP_SCALLOP_RAW.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/dishes/seafood/DA_SEAFOOD_GARLIC_SCALLOP_FILL.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/dishes/seafood/DA_SEAFOOD_CITRUS_HERB.glb" id="4"]
+
+[node name="GarlicScallopsVisual" type="Node3D"]
+
+[node name="Plate" parent="." instance=ExtResource("1")]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="FanLeft" parent="." instance=ExtResource("2")]
+position = Vector3(-0.063, 0.028, 0.025)
+rotation = Vector3(0, 0.25, 0)
+scale = Vector3(0.66, 0.66, 0.66)
+
+[node name="FanRight" parent="." instance=ExtResource("2")]
+position = Vector3(0.058, 0.028, -0.036)
+rotation = Vector3(0, -0.45, 0)
+scale = Vector3(0.66, 0.66, 0.66)
+
+[node name="GarlicToppingLeft" parent="." instance=ExtResource("3")]
+position = Vector3(-0.062, 0.052, 0.025)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="GarlicToppingRight" parent="." instance=ExtResource("3")]
+position = Vector3(0.058, 0.052, -0.036)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="CitrusHerb" parent="." instance=ExtResource("4")]
+position = Vector3(0.042, 0.03, 0.086)
+rotation = Vector3(0, 2.3, 0)
+scale = Vector3(0.58, 0.58, 0.58)

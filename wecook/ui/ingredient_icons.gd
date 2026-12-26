@@ -4,6 +4,16 @@ const State := preload("res://kitchen/rules/kitchen_state.gd")
 const Item := State.Item
 const Recipe := State.Recipe
 const RAW := {
+	Item.DIRTY_FISH: preload("res://assets/ui/icons/ingredients/fish.svg"),
+	Item.DIRTY_SHRIMP: preload("res://assets/ui/icons/ingredients/shrimp.svg"),
+	Item.SCALLOP_RAW: preload("res://assets/ui/icons/ingredients/scallop.svg"),
+	Item.SQUID_RAW: preload("res://assets/ui/icons/ingredients/squid.svg"),
+	Item.LOBSTER_RAW: preload("res://assets/ui/icons/ingredients/lobster.svg"),
+	Item.CLAM_RAW: preload("res://assets/ui/icons/ingredients/clam.svg"),
+	Item.DIRTY_LOBSTER: preload("res://assets/ui/icons/ingredients/lobster.svg"),
+	Item.DIRTY_CRAB: preload("res://assets/ui/icons/ingredients/crab.svg"),
+	Item.DIRTY_CLAM: preload("res://assets/ui/icons/ingredients/clam.svg"),
+	Item.CRAB: preload("res://assets/ui/icons/ingredients/crab.svg"),
 	Item.BUN: preload("res://assets/ui/icons/ingredients/bun.svg"),
 	Item.CHEESE: preload("res://assets/ui/icons/ingredients/cheese.svg"),
 	Item.DOUGH: preload("res://assets/ui/icons/ingredients/dough.svg"),
@@ -29,6 +39,12 @@ const RAW := {
 	Item.WRAP: preload("res://assets/ui/icons/ingredients/wrap.svg"),
 }
 const PARTS := {
+	Recipe.STEAMED_LOBSTER: Item.LOBSTER_RAW,
+	Recipe.CLAM_SOUP: Item.CLAM_RAW,
+	Recipe.GARLIC_SCALLOPS: Item.SCALLOP_RAW,
+	Recipe.GRILLED_SQUID: Item.SQUID_RAW,
+
+	Recipe.STEAMED_CRAB: Item.CRAB,
 	536870912: Item.BEEF,
 	1342177280: Item.CARROT,
 	8388608: Item.CHICKEN,
@@ -51,6 +67,16 @@ const PARTS := {
 
 
 static func for_item(item: State.Item) -> Texture2D:
+	if item in [Item.HOT_STEAMED_LOBSTER, Item.STEAMED_LOBSTER_DISH]:
+		return RAW[Item.LOBSTER_RAW]
+	if item in [Item.HOT_CLAM_SOUP, Item.CLAM_SOUP_DISH]:
+		return RAW[Item.CLAM_RAW]
+	if item in [Item.HOT_GARLIC_SCALLOPS, Item.GARLIC_SCALLOPS_DISH]:
+		return RAW[Item.SCALLOP_RAW]
+	if item in [Item.HOT_GRILLED_SQUID, Item.GRILLED_SQUID_DISH]:
+		return RAW[Item.SQUID_RAW]
+	if item in [Item.HOT_STEAMED_CRAB, Item.STEAMED_CRAB_DISH]:
+		return RAW[Item.CRAB]
 	if State.on_tray(item):
 		return null
 	if item in [Item.POT_RAW, Item.POT_READY]:

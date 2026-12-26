@@ -1,0 +1,5 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://assets/ingredients/live/LIVING_FISH_CLEAN_RAW.glb" id="model"]
+[node name="CleanFISH" type="Node3D"]
+[node name="Model" parent="." instance=ExtResource("model")]
+scale = Vector3(4.05,4.05,4.05)

@@ -1,0 +1,8 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://assets/ingredients/live/live_fish_shrimp_visual.gd" id="script"]
+[ext_resource type="PackedScene" path="res://assets/ingredients/live/LIVING_PRAWN_DIRTY.glb" id="model"]
+[node name="LivePRAWNVisual" type="Node3D"]
+script = ExtResource("script")
+species = 1
+phase_offset = 0.9
+[node name="Rig" parent="." instance=ExtResource("model")]

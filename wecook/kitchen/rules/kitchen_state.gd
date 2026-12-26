@@ -4,7 +4,7 @@ const Rules := preload("res://kitchen/rules/kitchen_level.gd")
 const Recipe := preload("res://kitchen/rules/kitchen_recipe.gd")
 
 enum Phase { READY, RUNNING, FINISHED }
-enum Kind { CRATE, PREP, STOVE, HATCH, COUNTER, TRASH, PLATES, SINK, RANGE, PAN, FRYER, DRAIN, RETURNS, MIXER, OVEN, GRIDDLE, STEAM, PIZZA_TRAY }
+enum Kind { CRATE, PREP, STOVE, HATCH, COUNTER, TRASH, PLATES, SINK, RANGE, PAN, FRYER, DRAIN, RETURNS, MIXER, OVEN, GRIDDLE, STEAM, PIZZA_TRAY, CATCH, RINSE, SOUP, SEAFOOD_GRILL }
 enum Item {
 	EMPTY, PEPPER, MUSHROOM, CUT_PEPPER, CUT_MUSHROOM,
 	ROAST_PEPPER, ROAST_MUSHROOM, BURNT, PLATE, PLATED_PEPPER, PLATED_MUSHROOM, PLATED_DUO,
@@ -148,18 +148,68 @@ enum Item {
 	TRAY_18,
 	TRAY_20,
 	TRAY_22,
+	CRAB,
+	CUT_CRAB,
+	HOT_STEAMED_CRAB,
+	STEAMED_CRAB_DISH,
+	LOBSTER_RAW,
+	CLAM_RAW,
+	DIRTY_LOBSTER,
+	DIRTY_CRAB,
+	DIRTY_CLAM,
+	SHRIMP_SUSHI_DISH,
+	SQUID_RAW,
+	CUT_SQUID,
+	SCALLOP_RAW,
+	HOT_STEAMED_LOBSTER,
+	STEAMED_LOBSTER_DISH,
+	HOT_CLAM_SOUP,
+	CLAM_SOUP_DISH,
+	HOT_GARLIC_SCALLOPS,
+	GARLIC_SCALLOPS_DISH,
+	HOT_GRILLED_SQUID,
+	GRILLED_SQUID_DISH,
+	DIRTY_FISH,
+	DIRTY_SHRIMP,
 }
 
-const RAW := [Item.BUN, Item.CHEESE, Item.DOUGH, Item.SAUSAGE, Item.FLOUR, Item.EGG, Item.HONEY, Item.CARROT, Item.CHOCOLATE, Item.PEPPER, Item.MUSHROOM, Item.FISH, Item.SHRIMP, Item.CUCUMBER, Item.RICE, Item.NORI, Item.TOMATO, Item.LETTUCE, Item.POTATO, Item.CHICKEN, Item.BEEF, Item.PASTA, Item.WRAP]
-const CHOPPED := [Item.CUT_CHEESE, Item.CUT_DOUGH, Item.CUT_SAUSAGE, Item.CUT_HONEY, Item.CUT_CARROT, Item.CUT_CHOCOLATE, Item.CUT_PEPPER, Item.CUT_MUSHROOM, Item.CUT_FISH, Item.CUT_SHRIMP, Item.CUT_CUCUMBER, Item.CUT_TOMATO, Item.CUT_LETTUCE, Item.CUT_POTATO, Item.CUT_CHICKEN, Item.CUT_BEEF]
+const RAW := [Item.BUN, Item.CHEESE, Item.DOUGH, Item.SAUSAGE, Item.FLOUR, Item.EGG, Item.HONEY, Item.CARROT, Item.CHOCOLATE, Item.PEPPER, Item.MUSHROOM, Item.FISH, Item.SHRIMP, Item.CUCUMBER, Item.RICE, Item.NORI, Item.TOMATO, Item.LETTUCE, Item.POTATO, Item.CHICKEN, Item.BEEF, Item.PASTA, Item.WRAP, Item.CRAB, Item.LOBSTER_RAW, Item.CLAM_RAW, Item.DIRTY_LOBSTER, Item.DIRTY_CRAB, Item.DIRTY_CLAM, Item.SQUID_RAW, Item.SCALLOP_RAW, Item.DIRTY_FISH, Item.DIRTY_SHRIMP]
+const CHOPPED := [Item.CUT_CHEESE, Item.CUT_DOUGH, Item.CUT_SAUSAGE, Item.CUT_HONEY, Item.CUT_CARROT, Item.CUT_CHOCOLATE, Item.CUT_PEPPER, Item.CUT_MUSHROOM, Item.CUT_FISH, Item.CUT_SHRIMP, Item.CUT_CUCUMBER, Item.CUT_TOMATO, Item.CUT_LETTUCE, Item.CUT_POTATO, Item.CUT_CHICKEN, Item.CUT_BEEF, Item.CUT_CRAB, Item.CUT_SQUID]
 const POTS := [Item.POT, Item.POT_RAW, Item.POT_READY, Item.POT_BURNT, Item.PASTA_RAW, Item.PASTA_READY, Item.PASTA_BURNT]
 const BURNT := [Item.BURNT, Item.PAN_BURNT, Item.POT_BURNT, Item.PASTA_BURNT]
-const CHOPPABLE := [Item.CHEESE, Item.DOUGH, Item.SAUSAGE, Item.HONEY, Item.CARROT, Item.CHOCOLATE, Item.PEPPER, Item.MUSHROOM, Item.FISH, Item.SHRIMP, Item.CUCUMBER, Item.TOMATO, Item.LETTUCE, Item.POTATO, Item.CHICKEN, Item.BEEF]
+const CHOPPABLE := [Item.CHEESE, Item.DOUGH, Item.SAUSAGE, Item.HONEY, Item.CARROT, Item.CHOCOLATE, Item.PEPPER, Item.MUSHROOM, Item.FISH, Item.SHRIMP, Item.CUCUMBER, Item.TOMATO, Item.LETTUCE, Item.POTATO, Item.CHICKEN, Item.BEEF, Item.CRAB, Item.SQUID_RAW]
+# Distinct live dirty stock; only rinse accepts it as processing input.
+const RINSE_MAP := {Item.DIRTY_LOBSTER: Item.LOBSTER_RAW, Item.DIRTY_CRAB: Item.CRAB, Item.DIRTY_CLAM: Item.CLAM_RAW, Item.DIRTY_FISH: Item.FISH, Item.DIRTY_SHRIMP: Item.SHRIMP}
+const RINSE_TIME := 2.8
+const CATCH_RESPAWN := 3.0
+const CATCH_STEP := 3.4
+const CATCH_RADIUS := 0.35 # < one 1.18 m tile between any two positions.
+
+static func _catch_point(stock: Item, epoch: int) -> Vector3:
+	if epoch < 0 or stock == Item.DIRTY_CLAM:
+		return Vector3.ZERO
+	# Host stock timer advances once; integer pseudo-random hash avoids per-peer RNG.
+	var bits: int = ((epoch+1)*1103515245+int(stock)*12345) & 0x7fffffff
+	var angle: float = float((bits >> 11) % 8)*TAU/8.0
+	return Vector3(cos(angle),0,sin(angle))*CATCH_RADIUS
+
+static func catch_offset(slot: Slot) -> Vector3:
+	if slot.kind != Kind.CATCH or slot.item == Item.EMPTY or slot.stock == Item.DIRTY_CLAM:
+		return Vector3.ZERO
+	var cycle: int = floori(slot.timer/CATCH_STEP)
+	var fraction := smoothstep(0.0,1.0,clampf(fposmod(slot.timer,CATCH_STEP)/1.25,0.0,1.0))
+	return _catch_point(slot.stock,cycle-1).lerp(_catch_point(slot.stock,cycle),fraction)
+
 const ROASTABLE := [Item.CUT_PEPPER, Item.CUT_MUSHROOM]
 const DISHES := [Item.ROAST_PEPPER, Item.ROAST_MUSHROOM]
 # Plate masks are recipe IDs, never enum offsets. A partial roll can be
 # set down, exchanged between cooks, and completed in any order.
 const PLATE_MASK := {
+	Item.STEAMED_LOBSTER_DISH: Recipe.STEAMED_LOBSTER,
+	Item.CLAM_SOUP_DISH: Recipe.CLAM_SOUP,
+	Item.GARLIC_SCALLOPS_DISH: Recipe.GARLIC_SCALLOPS,
+	Item.GRILLED_SQUID_DISH: Recipe.GRILLED_SQUID,
+	Item.SHRIMP_SUSHI_DISH: Recipe.SHRIMP_SUSHI,
 	Item.CHICKEN_WRAP_DISH: 393248,
 	Item.BURGER_DISH: 532480,
 	Item.CHEESEBURGER_DISH: 1581056,
@@ -178,6 +228,7 @@ const PLATE_MASK := {
 	Item.CARROT_DUMPLINGS_DISH: 1073741824,
 	Item.STEAMED_FISH_DISH: 2147483648,
 	Item.SHRIMP_DUMPLINGS_DISH: 4294967296,
+	Item.STEAMED_CRAB_DISH: Recipe.STEAMED_CRAB,
 	Item.PLATE_393216: 393216,
 	Item.PLATE_262176: 262176,
 	Item.PLATE_262144: 262144,
@@ -238,6 +289,10 @@ const PLATE_MASK := {
 }
 const PLATE_ITEMS := PLATE_MASK
 const PLATE_PARTS := {
+	Item.HOT_STEAMED_LOBSTER: Recipe.STEAMED_LOBSTER,
+	Item.HOT_CLAM_SOUP: Recipe.CLAM_SOUP,
+	Item.HOT_GARLIC_SCALLOPS: Recipe.GARLIC_SCALLOPS,
+	Item.HOT_GRILLED_SQUID: Recipe.GRILLED_SQUID,
 	Item.SEARED_CHICKEN: 262144,
 	Item.BUN: 524288,
 	Item.CUT_CHEESE: 1048576,
@@ -252,6 +307,7 @@ const PLATE_PARTS := {
 	Item.HOT_BEEF_DUMPLINGS: 536870912,
 	Item.HOT_CARROT_DUMPLINGS: 1073741824,
 	Item.HOT_STEAMED_FISH: 2147483648,
+	Item.HOT_STEAMED_CRAB: Recipe.STEAMED_CRAB,
 	Item.HOT_SHRIMP_DUMPLINGS: 4294967296,Item.NORI_RICE: Recipe.RICE | Recipe.NORI, Item.CUT_FISH:Recipe.FISH, Item.CUT_SHRIMP:Recipe.SHRIMP, Item.CUT_CUCUMBER:Recipe.CUCUMBER, Item.NORI:Recipe.NORI, Item.POT_READY:Recipe.RICE, Item.CUT_LETTUCE: Recipe.LETTUCE, Item.CUT_TOMATO: Recipe.TOMATO, Item.PASTA_READY: Recipe.PASTA, Item.WRAP: Recipe.WRAP, Item.HOT_TOMATO: Recipe.SAUCE, Item.HOT_BEEF: Recipe.BEEF, Item.HOT_FISH: Recipe.SEARED_FISH, Item.HOT_SHRIMP: Recipe.SEARED_SHRIMP, Item.HOT_MUSHROOM: Recipe.SAUTEED_MUSHROOM, Item.HOT_CHICKEN: Recipe.NUGGETS, Item.HOT_POTATO: Recipe.FRIES}
 const FULL_POTS := [Item.POT_READY, Item.PASTA_READY]
 const BOILING := {Item.POT_RAW: Item.POT_READY, Item.PASTA_RAW: Item.PASTA_READY}
@@ -405,6 +461,29 @@ const ITEM_NAMES := [
 	"Pizza tray",
 	"Pizza tray",
 	"Pizza tray",
+	"Crab",
+	"Prepared crab",
+	"Steamed crab",
+	"Steamed crab",
+	"Lobster",
+	"Clam",
+	"Dirty live lobster",
+	"Dirty live crab",
+	"Dirty live clam",
+	"Shrimp sushi",
+	"Squid",
+	"Cut squid",
+	"Scallop",
+	"Steamed lobster",
+	"Steamed lobster",
+	"Clam soup",
+	"Clam soup",
+	"Garlic scallops",
+	"Garlic scallops",
+	"Grilled squid rings",
+	"Grilled squid rings",
+	"Dirty live fish",
+	"Dirty live shrimp",
 ]
 
 
@@ -490,6 +569,10 @@ const MIX := {
 	Item.BASE_2080: Item.RAW_SHRIMP_DUMPLINGS,
 }
 const COOKED := {
+	Item.LOBSTER_RAW: Item.HOT_STEAMED_LOBSTER,
+	Item.CLAM_RAW: Item.HOT_CLAM_SOUP,
+	Item.SCALLOP_RAW: Item.HOT_GARLIC_SCALLOPS,
+	Item.CUT_SQUID: Item.HOT_GRILLED_SQUID,
 	Item.BASE_7: Item.HOT_PIZZA,
 	Item.BASE_15: Item.HOT_SALAMI_PIZZA,
 	Item.BASE_23: Item.HOT_CHICKEN_PIZZA,
@@ -501,9 +584,14 @@ const COOKED := {
 	Item.RAW_BEEF_DUMPLINGS: Item.HOT_BEEF_DUMPLINGS,
 	Item.RAW_CARROT_DUMPLINGS: Item.HOT_CARROT_DUMPLINGS,
 	Item.CUT_FISH: Item.HOT_STEAMED_FISH,
+	Item.CUT_CRAB: Item.HOT_STEAMED_CRAB,
 	Item.RAW_SHRIMP_DUMPLINGS: Item.HOT_SHRIMP_DUMPLINGS,
 }
 const APPLIANCE := {
+	Item.LOBSTER_RAW: Kind.STEAM,
+	Item.CLAM_RAW: Kind.SOUP,
+	Item.SCALLOP_RAW: Kind.SEAFOOD_GRILL,
+	Item.CUT_SQUID: Kind.SEAFOOD_GRILL,
 	Item.BASE_7: Kind.OVEN,
 	Item.BASE_15: Kind.OVEN,
 	Item.BASE_23: Kind.OVEN,
@@ -515,6 +603,7 @@ const APPLIANCE := {
 	Item.RAW_BEEF_DUMPLINGS: Kind.STEAM,
 	Item.RAW_CARROT_DUMPLINGS: Kind.STEAM,
 	Item.CUT_FISH: Kind.STEAM,
+	Item.CUT_CRAB: Kind.STEAM,
 	Item.RAW_SHRIMP_DUMPLINGS: Kind.STEAM,
 }
 const FORMULAS := {7: 2097152, 15: 4194304, 23: 8388608, 96: 16777216, 352: 33554432, 224: 67108864, 480: 134217728, 736: 268435456, 1056: 536870912, 544: 1073741824, 2080: 4294967296}
@@ -543,6 +632,8 @@ class Slot:
 			item = Item.POT
 		elif kind == Kind.PAN:
 			item = Item.SKILLET
+		elif kind == Kind.CATCH:
+			item = stock
 		timer = 0.0
 		working = false
 
@@ -615,7 +706,7 @@ func _init(level_rules: Rules) -> void:
 
 
 func register_station(id: StringName, kind: Kind, stock: Item) -> bool:
-	if id.is_empty() or slots.has(id) or (kind == Kind.CRATE and stock not in RAW):
+	if id.is_empty() or slots.has(id) or (kind == Kind.CRATE and stock not in RAW) or (kind == Kind.CATCH and not RINSE_MAP.has(stock)):
 		return false
 	slots[id] = Slot.new(kind, stock)
 	match kind:
@@ -727,6 +818,21 @@ func interact(actor_id: int, station_id: StringName) -> void:
 		return
 	var slot := slots[station_id]
 	var held := held_item(actor_id)
+	if slot.kind == Kind.CATCH:
+		if held == Item.EMPTY and slot.item == slot.stock and RINSE_MAP.has(slot.item):
+			hands[actor_id] = slot.item
+			slot.item = Item.EMPTY
+			slot.timer = 0
+		return
+	if slot.kind == Kind.RINSE:
+		if slot.item == Item.EMPTY and RINSE_MAP.has(held):
+			place_item(slot,held)
+			hands[actor_id] = Item.EMPTY
+		elif held == Item.EMPTY and slot.item in RINSE_MAP.values():
+			hands[actor_id] = slot.item
+			slot.item = Item.EMPTY
+			slot.timer = 0
+		return
 	if held == Item.DIRTY_PLATES or slot.kind == Kind.RETURNS or slot.item == Item.DIRTY_PLATES:
 		if can_use(actor_id, station_id):
 			_move_dirty_stack(actor_id, slot, held)
@@ -828,7 +934,7 @@ func heat_time(slot: Slot) -> float:
 		return rules.bake_time
 	if slot.kind == Kind.STEAM:
 		return rules.steam_time
-	return rules.boil_time if slot.kind == Kind.RANGE else rules.cook_time
+	return rules.boil_time if slot.kind in [Kind.RANGE, Kind.SOUP] else rules.cook_time
 
 
 func _surface_item(slot: Slot) -> Item:
@@ -904,7 +1010,7 @@ func special_use(slot: Slot, held: Item) -> bool:
 		return (not held and slot.item != Item.EMPTY) or (not slot.item and bowl(held))
 	if slot.kind == Kind.OVEN and slot.item in [Item.TRAY_0, Item.BURNT_TRAY]:
 		return not held
-	if slot.kind in [Kind.OVEN, Kind.STEAM, Kind.GRIDDLE]:
+	if slot.kind in [Kind.OVEN, Kind.STEAM, Kind.GRIDDLE, Kind.SOUP, Kind.SEAFOOD_GRILL]:
 		return (not slot.item and APPLIANCE.get(held) == slot.kind) or (held == Item.PLATE and slot.item in COOKED.values()) or (not held and slot.item == Item.BURNT)
 	return slot.kind == Kind.TRASH and ((on_tray(held) and held != Item.TRAY_0) or held in CONTENTS or held in MIX.values()) and held != Item.BOWL
 
@@ -1012,6 +1118,8 @@ func place_item(slot: Slot, item: Item, elapsed_heat := 0.0) -> void:
 
 func accepts(id: StringName, item: Item) -> bool:
 	var slot := slots[id]
+	if slot.kind == Kind.RINSE:
+		return slot.item == Item.EMPTY and RINSE_MAP.has(item)
 	if slot.kind == Kind.FRYER:
 		return slot.item == Item.EMPTY and item in FRY_FOOD
 	if slot.item == Item.SKILLET:
@@ -1027,6 +1135,10 @@ func accepts(id: StringName, item: Item) -> bool:
 func can_use(actor: int, id: StringName) -> bool:
 	var slot := slots[id]
 	var held := held_item(actor)
+	if slot.kind == Kind.CATCH:
+		return held == Item.EMPTY and slot.item == slot.stock and RINSE_MAP.has(slot.item)
+	if slot.kind == Kind.RINSE:
+		return (slot.item == Item.EMPTY and RINSE_MAP.has(held)) or (held == Item.EMPTY and (RINSE_MAP.has(slot.item) or slot.item in RINSE_MAP.values()))
 	if held == Item.DIRTY_PLATES:
 		return slot.kind in [Kind.SINK, Kind.RETURNS] or (
 				slot.kind == Kind.COUNTER and slot.item in [Item.EMPTY, Item.DIRTY_PLATES])
@@ -1066,6 +1178,14 @@ func action_hint(actor_id: int, station_id: StringName) -> String:
 	if slot == null:
 		return ""
 	var held := held_item(actor_id)
+	if slot.kind == Kind.CATCH:
+		return "Catch seafood" if slot.item != Item.EMPTY else "Waiting for seafood"
+	if slot.kind == Kind.RINSE:
+		if RINSE_MAP.has(slot.item):
+			return "Hold to rinse"
+		if slot.item in RINSE_MAP.values():
+			return "Take clean seafood"
+		return "Put dirty seafood in the rinse station"
 	if held == Item.DIRTY_PLATES:
 		return "Place dirty plates" if can_use(actor_id, station_id) else "Bring dirty plates to the sink"
 	if slot.kind == Kind.RETURNS or slot.item == Item.DIRTY_PLATES:
@@ -1226,13 +1346,24 @@ func _use_plate_rack(actor_id: int, slot: Slot, held: Item) -> void:
 
 func _advance_station(slot: Slot, step: float) -> void:
 	match slot.kind:
+		Kind.CATCH:
+			slot.timer += step
+			if slot.item == Item.EMPTY and slot.timer >= CATCH_RESPAWN:
+				slot.item = slot.stock
+				slot.timer = 0.0
+		Kind.RINSE:
+			if slot.working and RINSE_MAP.has(slot.item):
+				slot.timer += step
+				if slot.timer >= RINSE_TIME:
+					slot.item = RINSE_MAP[slot.item]
+					slot.timer = 0.0
 		Kind.MIXER:
 			if slot.item in MIX:
 				slot.timer += step
 				if slot.timer >= rules.mix_time:
 					slot.item = MIX[slot.item]
 					slot.timer = 0
-		Kind.OVEN, Kind.STEAM, Kind.GRIDDLE:
+		Kind.OVEN, Kind.STEAM, Kind.GRIDDLE, Kind.SOUP, Kind.SEAFOOD_GRILL:
 			if slot.item in COOKED or slot.item in COOKED.values():
 				slot.timer += step
 				if slot.timer >= heat_time(slot) + rules.burn_grace:

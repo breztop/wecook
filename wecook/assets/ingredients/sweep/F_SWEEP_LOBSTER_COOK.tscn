@@ -1,0 +1,18 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://assets/ingredients/sweep/F_SWEEP_LOBSTER_RAW.glb" id="raw"]
+[ext_resource type="Material" path="res://assets/dishes/seafood/parts/lobster_cooked_0.tres" id="m0"]
+[ext_resource type="Material" path="res://assets/dishes/seafood/parts/lobster_cooked_1.tres" id="m1"]
+[ext_resource type="Material" path="res://assets/dishes/seafood/parts/lobster_cooked_2.tres" id="m2"]
+[ext_resource type="Material" path="res://assets/dishes/seafood/parts/lobster_cooked_3.tres" id="m3"]
+[ext_resource type="Material" path="res://assets/dishes/seafood/parts/lobster_cooked_4.tres" id="m4"]
+[ext_resource type="Material" path="res://assets/dishes/seafood/parts/lobster_cooked_5.tres" id="m5"]
+
+[node name="F_SWEEP_LOBSTER_COOK" instance=ExtResource("raw")]
+
+[node name="F_SWEEP_LOBSTER_RAW" parent="." index="0"]
+surface_material_override/0 = ExtResource("m0")
+surface_material_override/1 = ExtResource("m1")
+surface_material_override/2 = ExtResource("m2")
+surface_material_override/3 = ExtResource("m3")
+surface_material_override/4 = ExtResource("m4")
+surface_material_override/5 = ExtResource("m5")
