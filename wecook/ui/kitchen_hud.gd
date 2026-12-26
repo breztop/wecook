@@ -118,7 +118,7 @@ func display(view: View, level := 0, connection := "") -> void:
 	if _level != level:
 		_level = level
 		top.get_node("LevelBadge/Level").text = "%02d" % (level + 1)
-		top.get_node("LevelBadge/Shift").text = Catalog.NAMES[level]
+		top.get_node("LevelBadge/Shift").text = tr(Catalog.NAMES[level])
 	top.get_node("Link").text = connection
 	bottom.get_node("TimeBadge/Time").text = view.clock
 	bottom.get_node("TimeBadge/Time").modulate = Color("#ff786b") if view.clock_urgent else Color.WHITE

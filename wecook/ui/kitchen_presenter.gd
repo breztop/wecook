@@ -35,7 +35,7 @@ func hud_view(state: State, focused: Dictionary[int, StringName], paused: bool, 
 		var ticket := HUD.TicketView.new()
 		ticket.key = roundi(order.expires_at * 1000) if not state.practice else -1
 		ticket.timed = not state.practice
-		ticket.title = order.recipe.title
+		ticket.title = tr(order.recipe.title)
 		ticket.components = order.recipe.components
 		ticket.ingredients = tr(order.recipe.ingredients).replace(" on one plate", "")
 		if ticket.timed:

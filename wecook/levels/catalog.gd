@@ -38,7 +38,7 @@ const NAMES := [
 	"Serpent Run",
 	"Seven Courses",
 	"Morning Bun Shop",
-	"Dumpling Junction",
+	"Fresh Pork Bun Shop",
 	"Rising Steam",
 	"Ember Court",
 	"Rush Hour",

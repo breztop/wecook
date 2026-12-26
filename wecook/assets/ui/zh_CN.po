@@ -2081,3 +2081,72 @@ msgstr "本地双人"
 
 msgid "Network duo"
 msgstr "联机双人"
+
+msgid "Morning Bun Shop"
+msgstr "面点开张"
+
+msgid "Fresh Pork Bun Shop"
+msgstr "鲜肉小铺"
+
+msgid "Steamed mantou"
+msgstr "白馒头"
+
+msgid "Pork bao"
+msgstr "鲜肉包"
+
+msgid "Green bao"
+msgstr "青菜香菇包"
+
+msgid "Beef carrot bao"
+msgstr "牛肉胡萝卜包"
+
+msgid "Shrimp bao"
+msgstr "虾仁包"
+
+msgid "Scallion roll"
+msgstr "葱花卷"
+
+msgid "Flour → knead → proof → shape → steam"
+msgstr "揉面、发酵、整形、蒸制"
+
+msgid "Flour + pork → proof, roll, fill, steam"
+msgstr "面粉＋猪肉：发面擀皮、包馅蒸制"
+
+msgid "Add flour or filling ingredients"
+msgstr "加入面粉或馅料"
+
+msgid "Add kneaded dough"
+msgstr "放入揉好的面团"
+
+msgid "Add risen dough"
+msgstr "放入发好的面团"
+
+msgid "Add risen dough or wrapper"
+msgstr "放入发好的面团或面皮"
+
+msgid "Add filling / pick up"
+msgstr "加馅或取走面皮"
+
+msgid "Ready to pick up"
+msgstr "可以取走"
+
+msgid "Proofing"
+msgstr "发酵中"
+
+msgid "Hold to mix"
+msgstr "长按揉面/搅馅"
+
+msgid "Add matching filling"
+msgstr "加入对应馅料"
+
+msgid "Hold to form"
+msgstr "长按成型"
+
+msgid "Hold to roll"
+msgstr "长按擀皮"
+
+msgid "Knead flour, proof in a free rack, shape, steam, then plate."
+msgstr "揉面、发酵、整形，蒸熟后装盘。"
+
+msgid "Knead and proof dough, roll a wrapper, prepare filling, form, steam and plate."
+msgstr "揉面发酵、擀皮备馅、包制蒸熟再装盘。"
