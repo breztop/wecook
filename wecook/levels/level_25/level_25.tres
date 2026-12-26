@@ -1,40 +1,44 @@
 [gd_resource type="Resource" format=3]
 
 [ext_resource type="Script" path="res://kitchen/rules/kitchen_level.gd" id="rules"]
+
 [ext_resource type="Script" path="res://kitchen/rules/kitchen_recipe.gd" id="recipe"]
 
+[ext_resource type="Resource" path="res://levels/shared/seafood_difficulty.tres" id="duo"]
 [sub_resource type="Resource" id="dish0"]
 script = ExtResource("recipe")
-title = "Fish sushi"
-ingredients = "Fish + rice + nori"
-components = 100
-points = 140
+title = "Steamed lobster"
+ingredients = "Lobster"
+components = 17179869184
+points = 145
 
 [sub_resource type="Resource" id="dish1"]
 script = ExtResource("recipe")
-title = "Cucumber sushi"
-ingredients = "Cucumber + rice + nori"
-components = 112
-points = 140
+title = "Clam soup"
+ingredients = "Clam"
+components = 34359738368
+points = 125
 
 [sub_resource type="Resource" id="dish2"]
 script = ExtResource("recipe")
-title = "Deluxe roll"
-ingredients = "Rice + fish + cucumber + nori"
-components = 116
-points = 185
+title = "Shrimp sashimi"
+ingredients = "Sliced shrimp"
+components = 8
+points = 100
 
 [sub_resource type="Resource" id="dish3"]
 script = ExtResource("recipe")
-title = "Burger"
-ingredients = "Bun + beef"
-components = 532480
-points = 170
+title = "Grilled squid rings"
+ingredients = "Squid"
+components = 137438953472
+points = 125
 
 [resource]
 script = ExtResource("rules")
 plate_stock = 4
-duration = 364.0
+duration = 420.0
+allow_falls = true
+duo = ExtResource("duo")
 ticket_lifetime = 135.0
 burn_grace = 32.0
 minimum_deliveries = 4

@@ -1,0 +1,3217 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/map/LS_PROP_BUSH.glb" id="e1"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_HOUSE_A.glb" id="e2"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_HOUSE_B.glb" id="e3"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_DL_BCH_PALM.glb" id="e4"]
+[ext_resource type="PackedScene" path="res://levels/level_14/visuals/boat.tscn" id="e5"]
+[ext_resource type="PackedScene" path="res://levels/level_14/visuals/buoy.tscn" id="e6"]
+[ext_resource type="PackedScene" path="res://levels/level_14/visuals/fish_school.tscn" id="e7"]
+[ext_resource type="Script" path="res://levels/shared/coastal_water.gd" id="e8"]
+
+[sub_resource type="StandardMaterial3D" id="mat0"]
+albedo_color = Color(0.313725,0.431373,0.447059,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh0"]
+material = SubResource("mat0")
+top_radius = 0.94
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 10
+
+[sub_resource type="StandardMaterial3D" id="mat1"]
+albedo_color = Color(0.435294,0.537255,0.529412,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh1"]
+material = SubResource("mat1")
+top_radius = 0.94
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 10
+
+[sub_resource type="StandardMaterial3D" id="mat2"]
+albedo_color = Color(0.654902,0.725490,0.643137,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh2"]
+material = SubResource("mat2")
+top_radius = 0.94
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 10
+
+[sub_resource type="StandardMaterial3D" id="mat3"]
+albedo_color = Color(0.635294,0.709804,0.631373,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh3"]
+material = SubResource("mat3")
+top_radius = 0.7831277167398633
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="StandardMaterial3D" id="mat4"]
+albedo_color = Color(0.490196,0.592157,0.533333,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh4"]
+material = SubResource("mat4")
+top_radius = 0.7548121365522056
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="StandardMaterial3D" id="mat5"]
+albedo_color = Color(0.368627,0.556863,0.439216,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh5"]
+material = SubResource("mat5")
+top_radius = 0.72
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="StandardMaterial3D" id="mat6"]
+albedo_color = Color(0.325490,0.435294,0.450980,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh6"]
+material = SubResource("mat6")
+top_radius = 0.6582955381205754
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="StandardMaterial3D" id="mat7"]
+albedo_color = Color(0.450980,0.545098,0.513725,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh7"]
+material = SubResource("mat7")
+top_radius = 0.5579364895142704
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh8"]
+material = SubResource("mat3")
+top_radius = 0.6472367207142365
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh9"]
+material = SubResource("mat3")
+top_radius = 0.763998240626459
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh10"]
+material = SubResource("mat7")
+top_radius = 0.8038601557684601
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh11"]
+material = SubResource("mat7")
+top_radius = 0.5989607929720815
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh12"]
+material = SubResource("mat4")
+top_radius = 0.8110049482896435
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh13"]
+material = SubResource("mat4")
+top_radius = 0.8031602104880368
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh14"]
+material = SubResource("mat4")
+top_radius = 0.6886760025689898
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh15"]
+material = SubResource("mat4")
+top_radius = 0.7823729472689358
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="StandardMaterial3D" id="mat8"]
+albedo_color = Color(0.615686,0.721569,0.678431,1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="mesh16"]
+material = SubResource("mat8")
+size = Vector3(1,1,1)
+
+[sub_resource type="CylinderMesh" id="mesh17"]
+material = SubResource("mat4")
+top_radius = 0.7894352363324352
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh18"]
+material = SubResource("mat4")
+top_radius = 0.7825567854291318
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh19"]
+material = SubResource("mat4")
+top_radius = 0.672623156630314
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh20"]
+material = SubResource("mat6")
+top_radius = 0.6867968763253041
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh21"]
+material = SubResource("mat4")
+top_radius = 0.8153493185751077
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh22"]
+material = SubResource("mat3")
+top_radius = 0.589840112858731
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh23"]
+material = SubResource("mat7")
+top_radius = 0.6402026260768247
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh24"]
+material = SubResource("mat4")
+top_radius = 0.7176765075919591
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh25"]
+material = SubResource("mat4")
+top_radius = 0.6778720024038272
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh26"]
+material = SubResource("mat3")
+top_radius = 0.7265945533501632
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh27"]
+material = SubResource("mat7")
+top_radius = 0.70340800082196
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh28"]
+material = SubResource("mat3")
+top_radius = 0.779582333548152
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh29"]
+material = SubResource("mat4")
+top_radius = 0.8123547649459051
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh30"]
+material = SubResource("mat7")
+top_radius = 0.8051690832331911
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh31"]
+material = SubResource("mat7")
+top_radius = 0.5973863796377682
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh32"]
+material = SubResource("mat3")
+top_radius = 0.6483363117434922
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh33"]
+material = SubResource("mat4")
+top_radius = 0.8249520205226495
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh34"]
+material = SubResource("mat4")
+top_radius = 0.6583875304686959
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh35"]
+material = SubResource("mat7")
+top_radius = 0.6752712158932394
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh36"]
+material = SubResource("mat3")
+top_radius = 0.8001598417783127
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh37"]
+material = SubResource("mat7")
+top_radius = 0.7664219541392763
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh38"]
+material = SubResource("mat7")
+top_radius = 0.6576201334354064
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh39"]
+material = SubResource("mat6")
+top_radius = 0.7294269274347145
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh40"]
+material = SubResource("mat6")
+top_radius = 0.5985905365336605
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="StandardMaterial3D" id="mat9"]
+albedo_color = Color(0.470588,0.325490,0.223529,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh41"]
+material = SubResource("mat9")
+top_radius = 0.87
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 10
+
+[sub_resource type="StandardMaterial3D" id="mat10"]
+albedo_color = Color(0.658824,0.647059,0.549020,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh42"]
+material = SubResource("mat10")
+top_radius = 1
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 10
+
+[sub_resource type="StandardMaterial3D" id="mat11"]
+albedo_color = Color(0.482353,0.317647,0.223529,1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="mesh43"]
+material = SubResource("mat11")
+size = Vector3(1,1,1)
+
+[sub_resource type="CylinderMesh" id="mesh44"]
+material = SubResource("mat4")
+top_radius = 0.7347494890121584
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh45"]
+material = SubResource("mat6")
+top_radius = 0.5706986772375098
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh46"]
+material = SubResource("mat3")
+top_radius = 0.7352599432811348
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh47"]
+material = SubResource("mat7")
+top_radius = 0.8223660761814997
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh48"]
+material = SubResource("mat3")
+top_radius = 0.7636223597200262
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh49"]
+material = SubResource("mat3")
+top_radius = 0.5795341495529003
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh50"]
+material = SubResource("mat7")
+top_radius = 0.5561187911168078
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh51"]
+material = SubResource("mat4")
+top_radius = 0.7872505140495328
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh52"]
+material = SubResource("mat4")
+top_radius = 0.5708765380881158
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh53"]
+material = SubResource("mat7")
+top_radius = 0.6061340691180452
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh54"]
+material = SubResource("mat4")
+top_radius = 0.5945226577532078
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh55"]
+material = SubResource("mat3")
+top_radius = 0.6626582313335863
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh56"]
+material = SubResource("mat4")
+top_radius = 0.7991543882229515
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh57"]
+material = SubResource("mat4")
+top_radius = 0.7953662632058064
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh58"]
+material = SubResource("mat4")
+top_radius = 0.8271312590234171
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh59"]
+material = SubResource("mat6")
+top_radius = 0.8105989935707161
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh60"]
+material = SubResource("mat6")
+top_radius = 0.8148679974515198
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh61"]
+material = SubResource("mat7")
+top_radius = 0.6514072739662624
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh62"]
+material = SubResource("mat3")
+top_radius = 0.6561038913426568
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh63"]
+material = SubResource("mat4")
+top_radius = 0.7121559689158543
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh64"]
+material = SubResource("mat7")
+top_radius = 0.7311195961817835
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh65"]
+material = SubResource("mat4")
+top_radius = 0.669582181190868
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh66"]
+material = SubResource("mat4")
+top_radius = 0.8084168102837944
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh67"]
+material = SubResource("mat6")
+top_radius = 0.5727430040340407
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh68"]
+material = SubResource("mat6")
+top_radius = 0.7855478708617821
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh69"]
+material = SubResource("mat4")
+top_radius = 0.7013627379230791
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh70"]
+material = SubResource("mat4")
+top_radius = 0.827063589614444
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh71"]
+material = SubResource("mat3")
+top_radius = 0.6936285245240674
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh72"]
+material = SubResource("mat4")
+top_radius = 0.614884358233236
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh73"]
+material = SubResource("mat3")
+top_radius = 0.6649120784373982
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh74"]
+material = SubResource("mat4")
+top_radius = 0.6369468713621653
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh75"]
+material = SubResource("mat3")
+top_radius = 0.6118987012396793
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh76"]
+material = SubResource("mat3")
+top_radius = 0.7816388040438896
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh77"]
+material = SubResource("mat7")
+top_radius = 0.6618304233920759
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh78"]
+material = SubResource("mat6")
+top_radius = 0.6335102210041351
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh79"]
+material = SubResource("mat4")
+top_radius = 0.6890972850942192
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh80"]
+material = SubResource("mat6")
+top_radius = 0.7649448176619664
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh81"]
+material = SubResource("mat6")
+top_radius = 0.7231005199175722
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh82"]
+material = SubResource("mat7")
+top_radius = 0.7625330302146325
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh83"]
+material = SubResource("mat4")
+top_radius = 0.7403744424022491
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh84"]
+material = SubResource("mat7")
+top_radius = 0.7221755094444198
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh85"]
+material = SubResource("mat3")
+top_radius = 0.7996354880020048
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh86"]
+material = SubResource("mat3")
+top_radius = 0.6032221693485216
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh87"]
+material = SubResource("mat7")
+top_radius = 0.7341410066850165
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh88"]
+material = SubResource("mat7")
+top_radius = 0.697345892751575
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh89"]
+material = SubResource("mat4")
+top_radius = 0.7720579828625938
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh90"]
+material = SubResource("mat7")
+top_radius = 0.7410616616286432
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh91"]
+material = SubResource("mat3")
+top_radius = 0.5526988125852877
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh92"]
+material = SubResource("mat6")
+top_radius = 0.8234609181706661
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh93"]
+material = SubResource("mat4")
+top_radius = 0.5555077755636529
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh94"]
+material = SubResource("mat4")
+top_radius = 0.6614920272942822
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh95"]
+material = SubResource("mat4")
+top_radius = 0.7029814850626102
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh96"]
+material = SubResource("mat3")
+top_radius = 0.6564924668950387
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh97"]
+material = SubResource("mat3")
+top_radius = 0.7150525164647479
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh98"]
+material = SubResource("mat6")
+top_radius = 0.6606904270313717
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh99"]
+material = SubResource("mat4")
+top_radius = 0.5556095387305593
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh100"]
+material = SubResource("mat7")
+top_radius = 0.7486197651219414
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh101"]
+material = SubResource("mat6")
+top_radius = 0.6477925636048875
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh102"]
+material = SubResource("mat4")
+top_radius = 0.7389294517323177
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh103"]
+material = SubResource("mat3")
+top_radius = 0.5505614265220875
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh104"]
+material = SubResource("mat3")
+top_radius = 0.5615378103693938
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh105"]
+material = SubResource("mat6")
+top_radius = 0.8206846654863671
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh106"]
+material = SubResource("mat7")
+top_radius = 0.5534802396379517
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh107"]
+material = SubResource("mat4")
+top_radius = 0.7347804586812344
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh108"]
+material = SubResource("mat6")
+top_radius = 0.5597032410773796
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh109"]
+material = SubResource("mat3")
+top_radius = 0.7631464561101411
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh110"]
+material = SubResource("mat3")
+top_radius = 0.5867393437125913
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh111"]
+material = SubResource("mat7")
+top_radius = 0.6839981301147815
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh112"]
+material = SubResource("mat6")
+top_radius = 0.713536587595796
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh113"]
+material = SubResource("mat3")
+top_radius = 0.7207575322968677
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh114"]
+material = SubResource("mat7")
+top_radius = 0.6879173270013269
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh115"]
+material = SubResource("mat4")
+top_radius = 0.5854631171935621
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh116"]
+material = SubResource("mat7")
+top_radius = 0.5881275766874607
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh117"]
+material = SubResource("mat4")
+top_radius = 0.6559133793099862
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh118"]
+material = SubResource("mat6")
+top_radius = 0.8267177917623912
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh119"]
+material = SubResource("mat7")
+top_radius = 0.5783205108673686
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh120"]
+material = SubResource("mat7")
+top_radius = 0.6041316810959915
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh121"]
+material = SubResource("mat6")
+top_radius = 0.5748946716395468
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh122"]
+material = SubResource("mat7")
+top_radius = 0.7932159249108404
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh123"]
+material = SubResource("mat7")
+top_radius = 0.6766729995543018
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh124"]
+material = SubResource("mat4")
+top_radius = 0.7587417629788488
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh125"]
+material = SubResource("mat4")
+top_radius = 0.7194270700662397
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh126"]
+material = SubResource("mat6")
+top_radius = 0.6493737304291067
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh127"]
+material = SubResource("mat4")
+top_radius = 0.6133408554465487
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="StandardMaterial3D" id="mat12"]
+albedo_color = Color(0.658824,0.749020,0.705882,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh128"]
+material = SubResource("mat12")
+top_radius = 0.95
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="mat13"]
+albedo_color = Color(0.925490,0.894118,0.780392,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh129"]
+material = SubResource("mat13")
+top_radius = 0.95
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="mat14"]
+albedo_color = Color(0.788235,0.388235,0.305882,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh130"]
+material = SubResource("mat14")
+top_radius = 0.95
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="mat15"]
+albedo_color = Color(0.337255,0.498039,0.494118,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh131"]
+material = SubResource("mat15")
+top_radius = 0.95
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="mat16"]
+albedo_color = Color(0.941176,0.788235,0.478431,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh132"]
+material = SubResource("mat16")
+top_radius = 1
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="mat17"]
+albedo_color = Color(0.282353,0.372549,0.364706,1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="mesh133"]
+material = SubResource("mat17")
+size = Vector3(1,1,1)
+
+[sub_resource type="StandardMaterial3D" id="mat18"]
+albedo_color = Color(0.250980,0.435294,0.443137,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh134"]
+material = SubResource("mat18")
+top_radius = 0.08
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="mat19"]
+albedo_color = Color(0.823529,0.713725,0.431373,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh135"]
+material = SubResource("mat19")
+top_radius = 0.87
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="mat20"]
+albedo_color = Color(0.698039,0.756863,0.674510,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh136"]
+material = SubResource("mat20")
+top_radius = 0.89
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 15
+
+[sub_resource type="StandardMaterial3D" id="mat21"]
+albedo_color = Color(0.180392,0.545098,0.537255,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh137"]
+material = SubResource("mat21")
+top_radius = 0.98
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 16
+
+[sub_resource type="StandardMaterial3D" id="mat22"]
+albedo_color = Color(0.443137,0.556863,0.494118,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh138"]
+material = SubResource("mat22")
+top_radius = 0.72
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="StandardMaterial3D" id="mat23"]
+albedo_color = Color(0.517647,0.611765,0.552941,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh139"]
+material = SubResource("mat23")
+top_radius = 0.45
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="StandardMaterial3D" id="mat24"]
+albedo_color = Color(0.600000,0.678431,0.615686,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh140"]
+material = SubResource("mat24")
+top_radius = 0.45
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="StandardMaterial3D" id="mat25"]
+albedo_color = Color(0.443137,0.549020,0.525490,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh141"]
+material = SubResource("mat25")
+top_radius = 0.45
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[node name="TidalReefCookery" type="Node3D"]
+script = ExtResource("e8")
+mode = 4
+coast_rects = Array[Rect2]([Rect2(-10.62, -5.31, 5.8999999999999995, 5.8999999999999995), Rect2(-3.54, -1.7699999999999998, 7.08, 5.8999999999999995), Rect2(4.72, -4.13, 7.08, 7.08), Rect2(-4.72, -1.77, 1.18, 2.36), Rect2(3.54, -0.59, 1.18, 2.36), Rect2(-10.62, -6.49, 4.72, 1.18), Rect2(5.9, 2.95, 5.8999999999999995, 1.18), Rect2(-2.36, -5.3100000000000005, 4.72, 3.54), Rect2(-13.8, -10.4, 24.0, 3.9), Rect2(-14.7, -6.6, 3.2, 11.8), Rect2(11.8, -7.0, 3.0, 14.5)])
+
+[node name="TidalLedge_1" type="MeshInstance3D" parent="."]
+position = Vector3(-7.67, -1.05, -2.36)
+rotation = Vector3(0, 0.08, 0)
+scale = Vector3(3.5399999999999996, 0.84, 3.5399999999999996)
+mesh = SubResource("mesh0")
+
+[node name="TidalLedge_2" type="MeshInstance3D" parent="."]
+position = Vector3(-7.67, -0.59, -2.36)
+rotation = Vector3(0, -0.13, 0)
+scale = Vector3(3.2155, 0.52, 3.2155)
+mesh = SubResource("mesh1")
+
+[node name="TidalLedge_3" type="MeshInstance3D" parent="."]
+position = Vector3(-7.67, -0.24, -2.36)
+rotation = Vector3(0, 0.1, 0)
+scale = Vector3(2.9795, 0.23, 2.9795)
+mesh = SubResource("mesh2")
+
+[node name="JaggedRocks_4" type="MeshInstance3D" parent="."]
+position = Vector3(-4.720000000000001, -0.43, -2.36)
+rotation = Vector3(0, 0.0, 0)
+scale = Vector3(0.4749719274566414, 0.4957731463261046, 0.39829750514469014)
+mesh = SubResource("mesh3")
+
+[node name="JaggedRocks_5" type="MeshInstance3D" parent="."]
+position = Vector3(-5.115225058835906, -0.43, -0.8850000000000002)
+rotation = Vector3(0, 0.5235987755982988, 0)
+scale = Vector3(0.47977668874918966, 0.6235434841296268, 0.5373843058081897)
+mesh = SubResource("mesh4")
+
+[node name="AlgaeStone_6" type="MeshInstance3D" parent="."]
+position = Vector3(-5.115225058835906, -0.13, -0.8850000000000002)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_7" type="MeshInstance3D" parent="."]
+position = Vector3(-6.195, -0.43, 0.19477494116409355)
+rotation = Vector3(0, 1.0471975511965976, 0)
+scale = Vector3(0.5937648922515492, 0.5401231835025917, 0.5509831744270868)
+mesh = SubResource("mesh6")
+
+[node name="JaggedRocks_8" type="MeshInstance3D" parent="."]
+position = Vector3(-7.67, -0.43, 0.5899999999999999)
+rotation = Vector3(0, 1.5707963267948966, 0)
+scale = Vector3(0.48830151034532954, 0.5640306629564302, 0.3427370785692811)
+mesh = SubResource("mesh7")
+
+[node name="JaggedRocks_9" type="MeshInstance3D" parent="."]
+position = Vector3(-9.145, -0.43, 0.194774941164094)
+rotation = Vector3(0, 2.0943951023931953, 0)
+scale = Vector3(0.4806988445871392, 0.4872174367054566, 0.6332547010454831)
+mesh = SubResource("mesh8")
+
+[node name="AlgaeStone_10" type="MeshInstance3D" parent="."]
+position = Vector3(-9.145, -0.13, 0.194774941164094)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_11" type="MeshInstance3D" parent="."]
+position = Vector3(-10.224774941164094, -0.43, -0.8850000000000002)
+rotation = Vector3(0, 2.6179938779914944, 0)
+scale = Vector3(0.4968782877416288, 0.47716555733224464, 0.6256185484939296)
+mesh = SubResource("mesh9")
+
+[node name="JaggedRocks_12" type="MeshInstance3D" parent="."]
+position = Vector3(-10.62, -0.43, -2.3599999999999994)
+rotation = Vector3(0, 3.141592653589793, 0)
+scale = Vector3(0.39149471797707147, 0.6547258265542074, 0.40047314203712303)
+mesh = SubResource("mesh10")
+
+[node name="JaggedRocks_13" type="MeshInstance3D" parent="."]
+position = Vector3(-10.224774941164094, -0.43, -3.834999999999999)
+rotation = Vector3(0, 3.665191429188092, 0)
+scale = Vector3(0.7646049060779463, 0.6084762385942653, 0.6373890360071357)
+mesh = SubResource("mesh11")
+
+[node name="AlgaeStone_14" type="MeshInstance3D" parent="."]
+position = Vector3(-10.224774941164094, -0.13, -3.834999999999999)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_15" type="MeshInstance3D" parent="."]
+position = Vector3(-9.145000000000001, -0.43, -4.914774941164093)
+rotation = Vector3(0, 4.1887902047863905, 0)
+scale = Vector3(0.7646193877520819, 0.4824617038382848, 0.3458313414903156)
+mesh = SubResource("mesh12")
+
+[node name="JaggedRocks_16" type="MeshInstance3D" parent="."]
+position = Vector3(-7.670000000000001, -0.43, -5.31)
+rotation = Vector3(0, 4.71238898038469, 0)
+scale = Vector3(0.7355185295517666, 0.6622407529214529, 0.47313377559430037)
+mesh = SubResource("mesh13")
+
+[node name="JaggedRocks_17" type="MeshInstance3D" parent="."]
+position = Vector3(-6.195, -0.43, -4.914774941164094)
+rotation = Vector3(0, 5.235987755982989, 0)
+scale = Vector3(0.5944067505250017, 0.38251414460164995, 0.4689774912323781)
+mesh = SubResource("mesh14")
+
+[node name="AlgaeStone_18" type="MeshInstance3D" parent="."]
+position = Vector3(-6.195, -0.13, -4.914774941164094)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_19" type="MeshInstance3D" parent="."]
+position = Vector3(-5.115225058835907, -0.43, -3.835000000000001)
+rotation = Vector3(0, 5.759586531581287, 0)
+scale = Vector3(0.5823624940781043, 0.47397431759579933, 0.3437196042659042)
+mesh = SubResource("mesh15")
+
+[node name="StoneCoping_20" type="MeshInstance3D" parent="."]
+position = Vector3(-7.67, -0.2, -5.25)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(5.8999999999999995, 0.23, 0.22)
+mesh = SubResource("mesh16")
+
+[node name="StoneCoping_21" type="MeshInstance3D" parent="."]
+position = Vector3(-10.559999999999999, -0.2, -2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.22, 0.23, 5.8999999999999995)
+mesh = SubResource("mesh16")
+
+[node name="StoneCoping_22" type="MeshInstance3D" parent="."]
+position = Vector3(-7.67, -0.2, 0.5299999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(5.8999999999999995, 0.23, 0.22)
+mesh = SubResource("mesh16")
+
+[node name="StoneCoping_23" type="MeshInstance3D" parent="."]
+position = Vector3(-4.78, -0.2, -2.36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.22, 0.23, 5.8999999999999995)
+mesh = SubResource("mesh16")
+
+[node name="TidalLedge_24" type="MeshInstance3D" parent="."]
+position = Vector3(0, -1.05, 1.18)
+rotation = Vector3(0, 0.08, 0)
+scale = Vector3(4.248, 0.84, 3.5399999999999996)
+mesh = SubResource("mesh0")
+
+[node name="TidalLedge_25" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.59, 1.18)
+rotation = Vector3(0, -0.13, 0)
+scale = Vector3(3.8586000000000005, 0.52, 3.2155)
+mesh = SubResource("mesh1")
+
+[node name="TidalLedge_26" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.24, 1.18)
+rotation = Vector3(0, 0.1, 0)
+scale = Vector3(3.5754, 0.23, 2.9795)
+mesh = SubResource("mesh2")
+
+[node name="JaggedRocks_27" type="MeshInstance3D" parent="."]
+position = Vector3(3.54, -0.43, 1.18)
+rotation = Vector3(0, 0.0, 0)
+scale = Vector3(0.7615583947646887, 0.33908292925366007, 0.601238219622757)
+mesh = SubResource("mesh17")
+
+[node name="JaggedRocks_28" type="MeshInstance3D" parent="."]
+position = Vector3(3.065729929396913, -0.43, 2.6549999999999994)
+rotation = Vector3(0, 0.5235987755982988, 0)
+scale = Vector3(0.5246986454626414, 0.3319188854227591, 0.3904974104262382)
+mesh = SubResource("mesh18")
+
+[node name="AlgaeStone_29" type="MeshInstance3D" parent="."]
+position = Vector3(3.065729929396913, -0.13, 2.6549999999999994)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_30" type="MeshInstance3D" parent="."]
+position = Vector3(1.7700000000000005, -0.43, 3.734774941164093)
+rotation = Vector3(0, 1.0471975511965976, 0)
+scale = Vector3(0.7564495700223643, 0.47384872794731375, 0.34040715405575867)
+mesh = SubResource("mesh19")
+
+[node name="JaggedRocks_31" type="MeshInstance3D" parent="."]
+position = Vector3(2.1676248344908153e-16, -0.43, 4.13)
+rotation = Vector3(0, 1.5707963267948966, 0)
+scale = Vector3(0.4725256202895469, 0.3756511615187145, 0.5134686848746655)
+mesh = SubResource("mesh20")
+
+[node name="JaggedRocks_32" type="MeshInstance3D" parent="."]
+position = Vector3(-1.7699999999999991, -0.43, 3.734774941164094)
+rotation = Vector3(0, 2.0943951023931953, 0)
+scale = Vector3(0.5746472053396725, 0.3629870899774378, 0.3521217954416517)
+mesh = SubResource("mesh21")
+
+[node name="AlgaeStone_33" type="MeshInstance3D" parent="."]
+position = Vector3(-1.7699999999999991, -0.13, 3.734774941164094)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_34" type="MeshInstance3D" parent="."]
+position = Vector3(-3.065729929396913, -0.43, 2.6549999999999994)
+rotation = Vector3(0, 2.6179938779914944, 0)
+scale = Vector3(0.6045878482167151, 0.5549117566820753, 0.6573416096847868)
+mesh = SubResource("mesh22")
+
+[node name="JaggedRocks_35" type="MeshInstance3D" parent="."]
+position = Vector3(-3.54, -0.43, 1.1800000000000004)
+rotation = Vector3(0, 3.141592653589793, 0)
+scale = Vector3(0.5829715805592699, 0.5055364422965467, 0.4046742077231749)
+mesh = SubResource("mesh23")
+
+[node name="JaggedRocks_36" type="MeshInstance3D" parent="."]
+position = Vector3(-3.0657299293969134, -0.43, -0.29499999999999904)
+rotation = Vector3(0, 3.665191429188092, 0)
+scale = Vector3(0.6870930105595774, 0.4681723061526817, 0.5425239297476637)
+mesh = SubResource("mesh24")
+
+[node name="AlgaeStone_37" type="MeshInstance3D" parent="."]
+position = Vector3(-3.0657299293969134, -0.13, -0.29499999999999904)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_38" type="MeshInstance3D" parent="."]
+position = Vector3(-1.7700000000000016, -0.43, -1.374774941164093)
+rotation = Vector3(0, 4.1887902047863905, 0)
+scale = Vector3(0.458727028456862, 0.3915214645803331, 0.5994641878505271)
+mesh = SubResource("mesh25")
+
+[node name="JaggedRocks_39" type="MeshInstance3D" parent="."]
+position = Vector3(-6.502874503472445e-16, -0.43, -1.7699999999999998)
+rotation = Vector3(0, 4.71238898038469, 0)
+scale = Vector3(0.44690586128889254, 0.36315562819491093, 0.40480755859154416)
+mesh = SubResource("mesh26")
+
+[node name="JaggedRocks_40" type="MeshInstance3D" parent="."]
+position = Vector3(1.7700000000000005, -0.43, -1.3747749411640935)
+rotation = Vector3(0, 5.235987755982989, 0)
+scale = Vector3(0.4650481233728317, 0.3900352090909908, 0.5450923534820142)
+mesh = SubResource("mesh27")
+
+[node name="AlgaeStone_41" type="MeshInstance3D" parent="."]
+position = Vector3(1.7700000000000005, -0.13, -1.3747749411640935)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_42" type="MeshInstance3D" parent="."]
+position = Vector3(3.065729929396912, -0.43, -0.29500000000000126)
+rotation = Vector3(0, 5.759586531581287, 0)
+scale = Vector3(0.670285879207404, 0.593175277744785, 0.3938996566919676)
+mesh = SubResource("mesh28")
+
+[node name="StoneCoping_43" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.2, -1.7099999999999997)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(7.08, 0.23, 0.22)
+mesh = SubResource("mesh16")
+
+[node name="StoneCoping_44" type="MeshInstance3D" parent="."]
+position = Vector3(-3.48, -0.2, 1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.22, 0.23, 5.8999999999999995)
+mesh = SubResource("mesh16")
+
+[node name="StoneCoping_45" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.2, 4.069999999999999)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(7.08, 0.23, 0.22)
+mesh = SubResource("mesh16")
+
+[node name="StoneCoping_46" type="MeshInstance3D" parent="."]
+position = Vector3(3.48, -0.2, 1.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.22, 0.23, 5.8999999999999995)
+mesh = SubResource("mesh16")
+
+[node name="TidalLedge_47" type="MeshInstance3D" parent="."]
+position = Vector3(8.26, -1.05, -0.59)
+rotation = Vector3(0, 0.08, 0)
+scale = Vector3(4.248, 0.84, 4.248)
+mesh = SubResource("mesh0")
+
+[node name="TidalLedge_48" type="MeshInstance3D" parent="."]
+position = Vector3(8.26, -0.59, -0.59)
+rotation = Vector3(0, -0.13, 0)
+scale = Vector3(3.8586000000000005, 0.52, 3.8586000000000005)
+mesh = SubResource("mesh1")
+
+[node name="TidalLedge_49" type="MeshInstance3D" parent="."]
+position = Vector3(8.26, -0.24, -0.59)
+rotation = Vector3(0, 0.1, 0)
+scale = Vector3(3.5754, 0.23, 3.5754)
+mesh = SubResource("mesh2")
+
+[node name="JaggedRocks_50" type="MeshInstance3D" parent="."]
+position = Vector3(11.8, -0.43, -0.59)
+rotation = Vector3(0, 0.0, 0)
+scale = Vector3(0.6206851759012814, 0.6315484936208926, 0.5043353991265814)
+mesh = SubResource("mesh29")
+
+[node name="JaggedRocks_51" type="MeshInstance3D" parent="."]
+position = Vector3(11.325729929396912, -0.43, 1.1799999999999997)
+rotation = Vector3(0, 0.5235987755982988, 0)
+scale = Vector3(0.5830183327993396, 0.5768440598184224, 0.6020916757824841)
+mesh = SubResource("mesh30")
+
+[node name="AlgaeStone_52" type="MeshInstance3D" parent="."]
+position = Vector3(11.325729929396912, -0.13, 1.1799999999999997)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_53" type="MeshInstance3D" parent="."]
+position = Vector3(10.030000000000001, -0.43, 2.4757299293969126)
+rotation = Vector3(0, 1.0471975511965976, 0)
+scale = Vector3(0.7612426228733404, 0.44031672642663655, 0.3876513884511537)
+mesh = SubResource("mesh31")
+
+[node name="JaggedRocks_54" type="MeshInstance3D" parent="."]
+position = Vector3(8.26, -0.43, 2.95)
+rotation = Vector3(0, 1.5707963267948966, 0)
+scale = Vector3(0.5204924780827236, 0.4743207132769534, 0.4223733213957466)
+mesh = SubResource("mesh32")
+
+[node name="JaggedRocks_55" type="MeshInstance3D" parent="."]
+position = Vector3(6.49, -0.43, 2.475729929396913)
+rotation = Vector3(0, 2.0943951023931953, 0)
+scale = Vector3(0.6784868443931735, 0.618187050308219, 0.5241639005966298)
+mesh = SubResource("mesh33")
+
+[node name="AlgaeStone_56" type="MeshInstance3D" parent="."]
+position = Vector3(6.49, -0.13, 2.475729929396913)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_57" type="MeshInstance3D" parent="."]
+position = Vector3(5.194270070603087, -0.43, 1.1799999999999997)
+rotation = Vector3(0, 2.6179938779914944, 0)
+scale = Vector3(0.4014833237200404, 0.4174142063679342, 0.37258341016473884)
+mesh = SubResource("mesh34")
+
+[node name="JaggedRocks_58" type="MeshInstance3D" parent="."]
+position = Vector3(4.72, -0.43, -0.5899999999999995)
+rotation = Vector3(0, 3.141592653589793, 0)
+scale = Vector3(0.765878219055987, 0.5499511408206585, 0.39589735055868747)
+mesh = SubResource("mesh35")
+
+[node name="JaggedRocks_59" type="MeshInstance3D" parent="."]
+position = Vector3(5.194270070603086, -0.43, -2.359999999999999)
+rotation = Vector3(0, 3.665191429188092, 0)
+scale = Vector3(0.701723156550528, 0.4009012146239982, 0.4639175404100745)
+mesh = SubResource("mesh36")
+
+[node name="AlgaeStone_60" type="MeshInstance3D" parent="."]
+position = Vector3(5.194270070603086, -0.13, -2.359999999999999)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_61" type="MeshInstance3D" parent="."]
+position = Vector3(6.489999999999998, -0.43, -3.655729929396912)
+rotation = Vector3(0, 4.1887902047863905, 0)
+scale = Vector3(0.4109626451323347, 0.5834150265552974, 0.3743796749073553)
+mesh = SubResource("mesh37")
+
+[node name="JaggedRocks_62" type="MeshInstance3D" parent="."]
+position = Vector3(8.26, -0.43, -4.13)
+rotation = Vector3(0, 4.71238898038469, 0)
+scale = Vector3(0.737939354737082, 0.511892334556227, 0.4325087002259641)
+mesh = SubResource("mesh38")
+
+[node name="JaggedRocks_63" type="MeshInstance3D" parent="."]
+position = Vector3(10.030000000000001, -0.43, -3.6557299293969123)
+rotation = Vector3(0, 5.235987755982989, 0)
+scale = Vector3(0.4350986659522589, 0.6426291616641693, 0.4116966378182788)
+mesh = SubResource("mesh39")
+
+[node name="AlgaeStone_64" type="MeshInstance3D" parent="."]
+position = Vector3(10.030000000000001, -0.13, -3.6557299293969123)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_65" type="MeshInstance3D" parent="."]
+position = Vector3(11.325729929396912, -0.43, -2.3600000000000017)
+rotation = Vector3(0, 5.759586531581287, 0)
+scale = Vector3(0.6363973288572664, 0.48600846519762186, 0.5283176896932633)
+mesh = SubResource("mesh40")
+
+[node name="StoneCoping_66" type="MeshInstance3D" parent="."]
+position = Vector3(8.26, -0.2, -4.07)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(7.08, 0.23, 0.22)
+mesh = SubResource("mesh16")
+
+[node name="StoneCoping_67" type="MeshInstance3D" parent="."]
+position = Vector3(4.779999999999999, -0.2, -0.59)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.22, 0.23, 7.08)
+mesh = SubResource("mesh16")
+
+[node name="StoneCoping_68" type="MeshInstance3D" parent="."]
+position = Vector3(8.26, -0.2, 2.89)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(7.08, 0.23, 0.22)
+mesh = SubResource("mesh16")
+
+[node name="StoneCoping_69" type="MeshInstance3D" parent="."]
+position = Vector3(11.74, -0.2, -0.59)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.22, 0.23, 7.08)
+mesh = SubResource("mesh16")
+
+[node name="DockPiling_70" type="MeshInstance3D" parent="."]
+position = Vector3(-4.4399999999999995, -0.37, -1.62)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh41")
+
+[node name="IronCollar_71" type="MeshInstance3D" parent="."]
+position = Vector3(-4.4399999999999995, -0.03699999999999998, -1.62)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh42")
+
+[node name="DockPiling_72" type="MeshInstance3D" parent="."]
+position = Vector3(-4.57, -0.37, -1.49)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh41")
+
+[node name="IronCollar_73" type="MeshInstance3D" parent="."]
+position = Vector3(-4.57, -0.03699999999999998, -1.49)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh42")
+
+[node name="DockPiling_74" type="MeshInstance3D" parent="."]
+position = Vector3(-4.57, -0.37, 0.30999999999999983)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh41")
+
+[node name="IronCollar_75" type="MeshInstance3D" parent="."]
+position = Vector3(-4.57, -0.03699999999999998, 0.30999999999999983)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh42")
+
+[node name="DockFascia_76" type="MeshInstance3D" parent="."]
+position = Vector3(-4.13, -0.27, -1.69)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.18, 0.28, 0.14)
+mesh = SubResource("mesh43")
+
+[node name="DockFascia_77" type="MeshInstance3D" parent="."]
+position = Vector3(-4.64, -0.27, -0.59)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.14, 0.28, 2.36)
+mesh = SubResource("mesh43")
+
+[node name="DockPiling_78" type="MeshInstance3D" parent="."]
+position = Vector3(-4.4399999999999995, -0.37, 0.44000000000000006)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh41")
+
+[node name="IronCollar_79" type="MeshInstance3D" parent="."]
+position = Vector3(-4.4399999999999995, -0.03699999999999998, 0.44000000000000006)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh42")
+
+[node name="DockPiling_80" type="MeshInstance3D" parent="."]
+position = Vector3(-3.69, -0.37, -1.49)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh41")
+
+[node name="IronCollar_81" type="MeshInstance3D" parent="."]
+position = Vector3(-3.69, -0.03699999999999998, -1.49)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh42")
+
+[node name="DockPiling_82" type="MeshInstance3D" parent="."]
+position = Vector3(-3.69, -0.37, 0.30999999999999983)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh41")
+
+[node name="IronCollar_83" type="MeshInstance3D" parent="."]
+position = Vector3(-3.69, -0.03699999999999998, 0.30999999999999983)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh42")
+
+[node name="DockFascia_84" type="MeshInstance3D" parent="."]
+position = Vector3(-4.13, -0.27, 0.5099999999999999)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.18, 0.28, 0.14)
+mesh = SubResource("mesh43")
+
+[node name="DockFascia_85" type="MeshInstance3D" parent="."]
+position = Vector3(-3.62, -0.27, -0.59)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.14, 0.28, 2.36)
+mesh = SubResource("mesh43")
+
+[node name="DockPiling_86" type="MeshInstance3D" parent="."]
+position = Vector3(3.8200000000000003, -0.37, -0.44000000000000006)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh41")
+
+[node name="IronCollar_87" type="MeshInstance3D" parent="."]
+position = Vector3(3.8200000000000003, -0.03699999999999998, -0.44000000000000006)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh42")
+
+[node name="DockPiling_88" type="MeshInstance3D" parent="."]
+position = Vector3(3.69, -0.37, -0.30999999999999994)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh41")
+
+[node name="IronCollar_89" type="MeshInstance3D" parent="."]
+position = Vector3(3.69, -0.03699999999999998, -0.30999999999999994)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh42")
+
+[node name="DockPiling_90" type="MeshInstance3D" parent="."]
+position = Vector3(3.69, -0.37, 1.4899999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh41")
+
+[node name="IronCollar_91" type="MeshInstance3D" parent="."]
+position = Vector3(3.69, -0.03699999999999998, 1.4899999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh42")
+
+[node name="DockFascia_92" type="MeshInstance3D" parent="."]
+position = Vector3(4.13, -0.27, -0.5099999999999999)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.18, 0.28, 0.14)
+mesh = SubResource("mesh43")
+
+[node name="DockFascia_93" type="MeshInstance3D" parent="."]
+position = Vector3(3.62, -0.27, 0.59)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.14, 0.28, 2.36)
+mesh = SubResource("mesh43")
+
+[node name="DockPiling_94" type="MeshInstance3D" parent="."]
+position = Vector3(3.8200000000000003, -0.37, 1.62)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh41")
+
+[node name="IronCollar_95" type="MeshInstance3D" parent="."]
+position = Vector3(3.8200000000000003, -0.03699999999999998, 1.62)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh42")
+
+[node name="DockPiling_96" type="MeshInstance3D" parent="."]
+position = Vector3(4.57, -0.37, -0.30999999999999994)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh41")
+
+[node name="IronCollar_97" type="MeshInstance3D" parent="."]
+position = Vector3(4.57, -0.03699999999999998, -0.30999999999999994)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh42")
+
+[node name="DockPiling_98" type="MeshInstance3D" parent="."]
+position = Vector3(4.57, -0.37, 1.4899999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh41")
+
+[node name="IronCollar_99" type="MeshInstance3D" parent="."]
+position = Vector3(4.57, -0.03699999999999998, 1.4899999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh42")
+
+[node name="DockFascia_100" type="MeshInstance3D" parent="."]
+position = Vector3(4.13, -0.27, 1.69)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.18, 0.28, 0.14)
+mesh = SubResource("mesh43")
+
+[node name="DockFascia_101" type="MeshInstance3D" parent="."]
+position = Vector3(4.64, -0.27, 0.59)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.14, 0.28, 2.36)
+mesh = SubResource("mesh43")
+
+[node name="DockPiling_102" type="MeshInstance3D" parent="."]
+position = Vector3(-10.34, -0.37, -6.34)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh41")
+
+[node name="IronCollar_103" type="MeshInstance3D" parent="."]
+position = Vector3(-10.34, -0.03699999999999998, -6.34)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh42")
+
+[node name="DockPiling_104" type="MeshInstance3D" parent="."]
+position = Vector3(-8.26, -0.37, -6.34)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh41")
+
+[node name="IronCollar_105" type="MeshInstance3D" parent="."]
+position = Vector3(-8.26, -0.03699999999999998, -6.34)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh42")
+
+[node name="DockPiling_106" type="MeshInstance3D" parent="."]
+position = Vector3(-6.18, -0.37, -6.34)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh41")
+
+[node name="IronCollar_107" type="MeshInstance3D" parent="."]
+position = Vector3(-6.18, -0.03699999999999998, -6.34)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh42")
+
+[node name="DockPiling_108" type="MeshInstance3D" parent="."]
+position = Vector3(-10.469999999999999, -0.37, -6.21)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh41")
+
+[node name="IronCollar_109" type="MeshInstance3D" parent="."]
+position = Vector3(-10.469999999999999, -0.03699999999999998, -6.21)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh42")
+
+[node name="DockFascia_110" type="MeshInstance3D" parent="."]
+position = Vector3(-8.26, -0.27, -6.41)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(4.72, 0.28, 0.14)
+mesh = SubResource("mesh43")
+
+[node name="DockFascia_111" type="MeshInstance3D" parent="."]
+position = Vector3(-10.54, -0.27, -5.9)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.14, 0.28, 1.18)
+mesh = SubResource("mesh43")
+
+[node name="DockPiling_112" type="MeshInstance3D" parent="."]
+position = Vector3(-10.34, -0.37, -5.460000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh41")
+
+[node name="IronCollar_113" type="MeshInstance3D" parent="."]
+position = Vector3(-10.34, -0.03699999999999998, -5.460000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh42")
+
+[node name="DockPiling_114" type="MeshInstance3D" parent="."]
+position = Vector3(-8.26, -0.37, -5.460000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh41")
+
+[node name="IronCollar_115" type="MeshInstance3D" parent="."]
+position = Vector3(-8.26, -0.03699999999999998, -5.460000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh42")
+
+[node name="DockPiling_116" type="MeshInstance3D" parent="."]
+position = Vector3(-6.18, -0.37, -5.460000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh41")
+
+[node name="IronCollar_117" type="MeshInstance3D" parent="."]
+position = Vector3(-6.18, -0.03699999999999998, -5.460000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh42")
+
+[node name="DockPiling_118" type="MeshInstance3D" parent="."]
+position = Vector3(-6.05, -0.37, -6.21)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh41")
+
+[node name="IronCollar_119" type="MeshInstance3D" parent="."]
+position = Vector3(-6.05, -0.03699999999999998, -6.21)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh42")
+
+[node name="DockFascia_120" type="MeshInstance3D" parent="."]
+position = Vector3(-8.26, -0.27, -5.390000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(4.72, 0.28, 0.14)
+mesh = SubResource("mesh43")
+
+[node name="DockFascia_121" type="MeshInstance3D" parent="."]
+position = Vector3(-5.98, -0.27, -5.9)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.14, 0.28, 1.18)
+mesh = SubResource("mesh43")
+
+[node name="DockPiling_122" type="MeshInstance3D" parent="."]
+position = Vector3(6.180000000000001, -0.37, 3.1)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh41")
+
+[node name="IronCollar_123" type="MeshInstance3D" parent="."]
+position = Vector3(6.180000000000001, -0.03699999999999998, 3.1)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh42")
+
+[node name="DockPiling_124" type="MeshInstance3D" parent="."]
+position = Vector3(7.960000000000001, -0.37, 3.1)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh41")
+
+[node name="IronCollar_125" type="MeshInstance3D" parent="."]
+position = Vector3(7.960000000000001, -0.03699999999999998, 3.1)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh42")
+
+[node name="DockPiling_126" type="MeshInstance3D" parent="."]
+position = Vector3(9.74, -0.37, 3.1)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh41")
+
+[node name="IronCollar_127" type="MeshInstance3D" parent="."]
+position = Vector3(9.74, -0.03699999999999998, 3.1)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh42")
+
+[node name="DockPiling_128" type="MeshInstance3D" parent="."]
+position = Vector3(11.52, -0.37, 3.1)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh41")
+
+[node name="IronCollar_129" type="MeshInstance3D" parent="."]
+position = Vector3(11.52, -0.03699999999999998, 3.1)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh42")
+
+[node name="DockPiling_130" type="MeshInstance3D" parent="."]
+position = Vector3(6.05, -0.37, 3.2300000000000004)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh41")
+
+[node name="IronCollar_131" type="MeshInstance3D" parent="."]
+position = Vector3(6.05, -0.03699999999999998, 3.2300000000000004)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh42")
+
+[node name="DockFascia_132" type="MeshInstance3D" parent="."]
+position = Vector3(8.85, -0.27, 3.0300000000000002)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(5.8999999999999995, 0.28, 0.14)
+mesh = SubResource("mesh43")
+
+[node name="DockFascia_133" type="MeshInstance3D" parent="."]
+position = Vector3(5.98, -0.27, 3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.14, 0.28, 1.18)
+mesh = SubResource("mesh43")
+
+[node name="DockPiling_134" type="MeshInstance3D" parent="."]
+position = Vector3(6.180000000000001, -0.37, 3.98)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh41")
+
+[node name="IronCollar_135" type="MeshInstance3D" parent="."]
+position = Vector3(6.180000000000001, -0.03699999999999998, 3.98)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh42")
+
+[node name="DockPiling_136" type="MeshInstance3D" parent="."]
+position = Vector3(7.960000000000001, -0.37, 3.98)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh41")
+
+[node name="IronCollar_137" type="MeshInstance3D" parent="."]
+position = Vector3(7.960000000000001, -0.03699999999999998, 3.98)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh42")
+
+[node name="DockPiling_138" type="MeshInstance3D" parent="."]
+position = Vector3(9.74, -0.37, 3.98)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh41")
+
+[node name="IronCollar_139" type="MeshInstance3D" parent="."]
+position = Vector3(9.74, -0.03699999999999998, 3.98)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh42")
+
+[node name="DockPiling_140" type="MeshInstance3D" parent="."]
+position = Vector3(11.52, -0.37, 3.98)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh41")
+
+[node name="IronCollar_141" type="MeshInstance3D" parent="."]
+position = Vector3(11.52, -0.03699999999999998, 3.98)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh42")
+
+[node name="DockPiling_142" type="MeshInstance3D" parent="."]
+position = Vector3(11.649999999999999, -0.37, 3.2300000000000004)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh41")
+
+[node name="IronCollar_143" type="MeshInstance3D" parent="."]
+position = Vector3(11.649999999999999, -0.03699999999999998, 3.2300000000000004)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh42")
+
+[node name="DockFascia_144" type="MeshInstance3D" parent="."]
+position = Vector3(8.85, -0.27, 4.05)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(5.8999999999999995, 0.28, 0.14)
+mesh = SubResource("mesh43")
+
+[node name="DockFascia_145" type="MeshInstance3D" parent="."]
+position = Vector3(11.719999999999999, -0.27, 3.54)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.14, 0.28, 1.18)
+mesh = SubResource("mesh43")
+
+[node name="TidalLedge_146" type="MeshInstance3D" parent="."]
+position = Vector3(0, -1.05, -3.54)
+rotation = Vector3(0, 0.08, 0)
+scale = Vector3(2.832, 0.84, 2.124)
+mesh = SubResource("mesh0")
+
+[node name="TidalLedge_147" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.59, -3.54)
+rotation = Vector3(0, -0.13, 0)
+scale = Vector3(2.5724, 0.52, 1.9293000000000002)
+mesh = SubResource("mesh1")
+
+[node name="TidalLedge_148" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.24, -3.54)
+rotation = Vector3(0, 0.1, 0)
+scale = Vector3(2.3836, 0.23, 1.7877)
+mesh = SubResource("mesh2")
+
+[node name="JaggedRocks_149" type="MeshInstance3D" parent="."]
+position = Vector3(2.36, -0.43, -3.54)
+rotation = Vector3(0, 0.0, 0)
+scale = Vector3(0.5536042978111609, 0.4229309688186099, 0.6673943946589181)
+mesh = SubResource("mesh44")
+
+[node name="JaggedRocks_150" type="MeshInstance3D" parent="."]
+position = Vector3(2.0438199529312753, -0.43, -2.6550000000000002)
+rotation = Vector3(0, 0.5235987755982988, 0)
+scale = Vector3(0.5308161827361852, 0.34748616469206944, 0.5773889791436643)
+mesh = SubResource("mesh45")
+
+[node name="AlgaeStone_151" type="MeshInstance3D" parent="."]
+position = Vector3(2.0438199529312753, -0.13, -2.6550000000000002)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_152" type="MeshInstance3D" parent="."]
+position = Vector3(1.1800000000000002, -0.43, -2.007135035301544)
+rotation = Vector3(0, 1.0471975511965976, 0)
+scale = Vector3(0.6250009829529315, 0.6148866640119871, 0.56002997682708)
+mesh = SubResource("mesh46")
+
+[node name="JaggedRocks_153" type="MeshInstance3D" parent="."]
+position = Vector3(1.4450832229938768e-16, -0.43, -1.77)
+rotation = Vector3(0, 1.5707963267948966, 0)
+scale = Vector3(0.7472954145810802, 0.3647900180880167, 0.4245372985195588)
+mesh = SubResource("mesh47")
+
+[node name="JaggedRocks_154" type="MeshInstance3D" parent="."]
+position = Vector3(-1.1799999999999995, -0.43, -2.007135035301544)
+rotation = Vector3(0, 2.0943951023931953, 0)
+scale = Vector3(0.7359990690154739, 0.626853690064328, 0.5976931966744408)
+mesh = SubResource("mesh48")
+
+[node name="AlgaeStone_155" type="MeshInstance3D" parent="."]
+position = Vector3(-1.1799999999999995, -0.13, -2.007135035301544)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_156" type="MeshInstance3D" parent="."]
+position = Vector3(-2.0438199529312753, -0.43, -2.6550000000000002)
+rotation = Vector3(0, 2.6179938779914944, 0)
+scale = Vector3(0.5967077274388392, 0.47099100599856636, 0.46996014934345454)
+mesh = SubResource("mesh49")
+
+[node name="JaggedRocks_157" type="MeshInstance3D" parent="."]
+position = Vector3(-2.36, -0.43, -3.54)
+rotation = Vector3(0, 3.141592653589793, 0)
+scale = Vector3(0.39249274085453634, 0.6692375501952714, 0.5646303039690818)
+mesh = SubResource("mesh50")
+
+[node name="JaggedRocks_158" type="MeshInstance3D" parent="."]
+position = Vector3(-2.0438199529312757, -0.43, -4.425)
+rotation = Vector3(0, 3.665191429188092, 0)
+scale = Vector3(0.7387248729747314, 0.3796960076245342, 0.3438307682715971)
+mesh = SubResource("mesh51")
+
+[node name="AlgaeStone_159" type="MeshInstance3D" parent="."]
+position = Vector3(-2.0438199529312757, -0.13, -4.425)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_160" type="MeshInstance3D" parent="."]
+position = Vector3(-1.180000000000001, -0.43, -5.072864964698456)
+rotation = Vector3(0, 4.1887902047863905, 0)
+scale = Vector3(0.3998741499665115, 0.34137344054217417, 0.358642091193868)
+mesh = SubResource("mesh52")
+
+[node name="JaggedRocks_161" type="MeshInstance3D" parent="."]
+position = Vector3(-4.3352496689816296e-16, -0.43, -5.3100000000000005)
+rotation = Vector3(0, 4.71238898038469, 0)
+scale = Vector3(0.7642357650489129, 0.5767584100320657, 0.584222536173187)
+mesh = SubResource("mesh53")
+
+[node name="JaggedRocks_162" type="MeshInstance3D" parent="."]
+position = Vector3(1.1800000000000002, -0.43, -5.072864964698456)
+rotation = Vector3(0, 5.235987755982989, 0)
+scale = Vector3(0.46792031268560197, 0.6585947729907196, 0.636624045661377)
+mesh = SubResource("mesh54")
+
+[node name="AlgaeStone_163" type="MeshInstance3D" parent="."]
+position = Vector3(1.1800000000000002, -0.13, -5.072864964698456)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_164" type="MeshInstance3D" parent="."]
+position = Vector3(2.0438199529312744, -0.43, -4.425000000000001)
+rotation = Vector3(0, 5.759586531581287, 0)
+scale = Vector3(0.7058765568126761, 0.6192903479544329, 0.6286269448079057)
+mesh = SubResource("mesh55")
+
+[node name="TidalLedge_165" type="MeshInstance3D" parent="."]
+position = Vector3(-12.8, -1.05, -6.7)
+rotation = Vector3(0, 0.08, 0)
+scale = Vector3(2.94, 0.84, 4.919999999999999)
+mesh = SubResource("mesh0")
+
+[node name="TidalLedge_166" type="MeshInstance3D" parent="."]
+position = Vector3(-12.8, -0.59, -6.7)
+rotation = Vector3(0, -0.13, 0)
+scale = Vector3(2.6705000000000005, 0.52, 4.469)
+mesh = SubResource("mesh1")
+
+[node name="TidalLedge_167" type="MeshInstance3D" parent="."]
+position = Vector3(-12.8, -0.24, -6.7)
+rotation = Vector3(0, 0.1, 0)
+scale = Vector3(2.4745000000000004, 0.23, 4.141)
+mesh = SubResource("mesh2")
+
+[node name="JaggedRocks_168" type="MeshInstance3D" parent="."]
+position = Vector3(-10.350000000000001, -0.43, -6.7)
+rotation = Vector3(0, 0.0, 0)
+scale = Vector3(0.7363207592964076, 0.3681173068555309, 0.5401852490548289)
+mesh = SubResource("mesh56")
+
+[node name="JaggedRocks_169" type="MeshInstance3D" parent="."]
+position = Vector3(-10.678237760728125, -0.43, -4.65)
+rotation = Vector3(0, 0.5235987755982988, 0)
+scale = Vector3(0.5701381076749563, 0.39665054244008024, 0.45882575547590404)
+mesh = SubResource("mesh57")
+
+[node name="AlgaeStone_170" type="MeshInstance3D" parent="."]
+position = Vector3(-10.678237760728125, -0.13, -4.65)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_171" type="MeshInstance3D" parent="."]
+position = Vector3(-11.575000000000001, -0.43, -3.1492958444838024)
+rotation = Vector3(0, 1.0471975511965976, 0)
+scale = Vector3(0.7615304783183127, 0.3930797291048516, 0.4120140613627623)
+mesh = SubResource("mesh58")
+
+[node name="JaggedRocks_172" type="MeshInstance3D" parent="."]
+position = Vector3(-12.8, -0.43, -2.6000000000000005)
+rotation = Vector3(0, 1.5707963267948966, 0)
+scale = Vector3(0.5940705628440492, 0.5291909947383509, 0.5351619678917432)
+mesh = SubResource("mesh59")
+
+[node name="JaggedRocks_173" type="MeshInstance3D" parent="."]
+position = Vector3(-14.025, -0.43, -3.149295844483802)
+rotation = Vector3(0, 2.0943951023931953, 0)
+scale = Vector3(0.4865285091261735, 0.3698450736244393, 0.6998804208069971)
+mesh = SubResource("mesh60")
+
+[node name="AlgaeStone_174" type="MeshInstance3D" parent="."]
+position = Vector3(-14.025, -0.13, -3.149295844483802)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_175" type="MeshInstance3D" parent="."]
+position = Vector3(-14.921762239271876, -0.43, -4.65)
+rotation = Vector3(0, 2.6179938779914944, 0)
+scale = Vector3(0.7638465647453592, 0.5253314213765252, 0.3533445246171477)
+mesh = SubResource("mesh61")
+
+[node name="JaggedRocks_176" type="MeshInstance3D" parent="."]
+position = Vector3(-15.25, -0.43, -6.699999999999999)
+rotation = Vector3(0, 3.141592653589793, 0)
+scale = Vector3(0.38016218088133286, 0.5747836185038089, 0.4012310254668805)
+mesh = SubResource("mesh62")
+
+[node name="JaggedRocks_177" type="MeshInstance3D" parent="."]
+position = Vector3(-14.921762239271876, -0.43, -8.749999999999998)
+rotation = Vector3(0, 3.665191429188092, 0)
+scale = Vector3(0.7479584115926134, 0.3290580545004982, 0.4148913994496531)
+mesh = SubResource("mesh63")
+
+[node name="AlgaeStone_178" type="MeshInstance3D" parent="."]
+position = Vector3(-14.921762239271876, -0.13, -8.749999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_179" type="MeshInstance3D" parent="."]
+position = Vector3(-14.025000000000002, -0.43, -10.250704155516196)
+rotation = Vector3(0, 4.1887902047863905, 0)
+scale = Vector3(0.7633260445392228, 0.40368410420105166, 0.5674235464252676)
+mesh = SubResource("mesh64")
+
+[node name="JaggedRocks_180" type="MeshInstance3D" parent="."]
+position = Vector3(-12.8, -0.43, -10.8)
+rotation = Vector3(0, 4.71238898038469, 0)
+scale = Vector3(0.597221912605622, 0.6046216244176565, 0.6879169337570161)
+mesh = SubResource("mesh65")
+
+[node name="JaggedRocks_181" type="MeshInstance3D" parent="."]
+position = Vector3(-11.575000000000001, -0.43, -10.250704155516198)
+rotation = Vector3(0, 5.235987755982989, 0)
+scale = Vector3(0.728794099583427, 0.44758605325917056, 0.3468297781474132)
+mesh = SubResource("mesh66")
+
+[node name="AlgaeStone_182" type="MeshInstance3D" parent="."]
+position = Vector3(-11.575000000000001, -0.13, -10.250704155516198)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_183" type="MeshInstance3D" parent="."]
+position = Vector3(-10.678237760728127, -0.43, -8.750000000000002)
+rotation = Vector3(0, 5.759586531581287, 0)
+scale = Vector3(0.7086938256755524, 0.4232418495086774, 0.46771884720201495)
+mesh = SubResource("mesh67")
+
+[node name="TidalLedge_184" type="MeshInstance3D" parent="."]
+position = Vector3(-6.1, -1.05, -8.5)
+rotation = Vector3(0, 0.08, 0)
+scale = Vector3(4.919999999999999, 0.84, 1.9799999999999998)
+mesh = SubResource("mesh0")
+
+[node name="TidalLedge_185" type="MeshInstance3D" parent="."]
+position = Vector3(-6.1, -0.59, -8.5)
+rotation = Vector3(0, -0.13, 0)
+scale = Vector3(4.469, 0.52, 1.7985)
+mesh = SubResource("mesh1")
+
+[node name="TidalLedge_186" type="MeshInstance3D" parent="."]
+position = Vector3(-6.1, -0.24, -8.5)
+rotation = Vector3(0, 0.1, 0)
+scale = Vector3(4.141, 0.23, 1.6664999999999999)
+mesh = SubResource("mesh2")
+
+[node name="JaggedRocks_187" type="MeshInstance3D" parent="."]
+position = Vector3(-2.0, -0.43, -8.5)
+rotation = Vector3(0, 0.0, 0)
+scale = Vector3(0.4152325431650463, 0.6527217475972055, 0.3939895790785548)
+mesh = SubResource("mesh68")
+
+[node name="JaggedRocks_188" type="MeshInstance3D" parent="."]
+position = Vector3(-2.5492958444838014, -0.43, -7.675)
+rotation = Vector3(0, 0.5235987755982988, 0)
+scale = Vector3(0.6713834112261983, 0.4256781584842373, 0.4665846172701831)
+mesh = SubResource("mesh69")
+
+[node name="AlgaeStone_189" type="MeshInstance3D" parent="."]
+position = Vector3(-2.5492958444838014, -0.13, -7.675)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_190" type="MeshInstance3D" parent="."]
+position = Vector3(-4.049999999999999, -0.43, -7.071058083755677)
+rotation = Vector3(0, 1.0471975511965976, 0)
+scale = Vector3(0.5312814585593801, 0.46200891227560176, 0.598874518743514)
+mesh = SubResource("mesh70")
+
+[node name="JaggedRocks_191" type="MeshInstance3D" parent="."]
+position = Vector3(-6.1, -0.43, -6.85)
+rotation = Vector3(0, 1.5707963267948966, 0)
+scale = Vector3(0.6814570517545191, 0.3341985440357143, 0.4326087031868792)
+mesh = SubResource("mesh71")
+
+[node name="JaggedRocks_192" type="MeshInstance3D" parent="."]
+position = Vector3(-8.149999999999999, -0.43, -7.071058083755676)
+rotation = Vector3(0, 2.0943951023931953, 0)
+scale = Vector3(0.38567367369261263, 0.48258215340426047, 0.4205450980282952)
+mesh = SubResource("mesh72")
+
+[node name="AlgaeStone_193" type="MeshInstance3D" parent="."]
+position = Vector3(-8.149999999999999, -0.13, -7.071058083755676)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_194" type="MeshInstance3D" parent="."]
+position = Vector3(-9.650704155516198, -0.43, -7.675)
+rotation = Vector3(0, 2.6179938779914944, 0)
+scale = Vector3(0.5757685316448954, 0.5814476703098096, 0.4102320718883804)
+mesh = SubResource("mesh73")
+
+[node name="JaggedRocks_195" type="MeshInstance3D" parent="."]
+position = Vector3(-10.2, -0.43, -8.5)
+rotation = Vector3(0, 3.141592653589793, 0)
+scale = Vector3(0.49920884876559984, 0.6103089486279366, 0.3785662410953853)
+mesh = SubResource("mesh74")
+
+[node name="JaggedRocks_196" type="MeshInstance3D" parent="."]
+position = Vector3(-9.650704155516198, -0.43, -9.325)
+rotation = Vector3(0, 3.665191429188092, 0)
+scale = Vector3(0.5212943812566873, 0.3910771082652065, 0.5084750767280474)
+mesh = SubResource("mesh75")
+
+[node name="AlgaeStone_197" type="MeshInstance3D" parent="."]
+position = Vector3(-9.650704155516198, -0.13, -9.325)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_198" type="MeshInstance3D" parent="."]
+position = Vector3(-8.150000000000002, -0.43, -9.928941916244323)
+rotation = Vector3(0, 4.1887902047863905, 0)
+scale = Vector3(0.5960695100069093, 0.4740783690160191, 0.448626065768881)
+mesh = SubResource("mesh76")
+
+[node name="JaggedRocks_199" type="MeshInstance3D" parent="."]
+position = Vector3(-6.1000000000000005, -0.43, -10.15)
+rotation = Vector3(0, 4.71238898038469, 0)
+scale = Vector3(0.6601902718238116, 0.6089935252397376, 0.5509091131162965)
+mesh = SubResource("mesh77")
+
+[node name="JaggedRocks_200" type="MeshInstance3D" parent="."]
+position = Vector3(-4.049999999999999, -0.43, -9.928941916244323)
+rotation = Vector3(0, 5.235987755982989, 0)
+scale = Vector3(0.6364536031888639, 0.3476012900397771, 0.3601830885840557)
+mesh = SubResource("mesh78")
+
+[node name="AlgaeStone_201" type="MeshInstance3D" parent="."]
+position = Vector3(-4.049999999999999, -0.13, -9.928941916244323)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_202" type="MeshInstance3D" parent="."]
+position = Vector3(-2.5492958444838028, -0.43, -9.325000000000001)
+rotation = Vector3(0, 5.759586531581287, 0)
+scale = Vector3(0.48523975721705126, 0.34936807505720086, 0.48909460279744077)
+mesh = SubResource("mesh79")
+
+[node name="TidalLedge_203" type="MeshInstance3D" parent="."]
+position = Vector3(3.6, -1.05, -8.6)
+rotation = Vector3(0, 0.08, 0)
+scale = Vector3(5.1, 0.84, 2.28)
+mesh = SubResource("mesh0")
+
+[node name="TidalLedge_204" type="MeshInstance3D" parent="."]
+position = Vector3(3.6, -0.59, -8.6)
+rotation = Vector3(0, -0.13, 0)
+scale = Vector3(4.6325, 0.52, 2.071)
+mesh = SubResource("mesh1")
+
+[node name="TidalLedge_205" type="MeshInstance3D" parent="."]
+position = Vector3(3.6, -0.24, -8.6)
+rotation = Vector3(0, 0.1, 0)
+scale = Vector3(4.2925, 0.23, 1.9189999999999998)
+mesh = SubResource("mesh2")
+
+[node name="JaggedRocks_206" type="MeshInstance3D" parent="."]
+position = Vector3(7.85, -0.43, -8.6)
+rotation = Vector3(0, 0.0, 0)
+scale = Vector3(0.7567084833297282, 0.5159145698996166, 0.5105218797558317)
+mesh = SubResource("mesh80")
+
+[node name="JaggedRocks_207" type="MeshInstance3D" parent="."]
+position = Vector3(7.280607966083865, -0.43, -7.6499999999999995)
+rotation = Vector3(0, 0.5235987755982988, 0)
+scale = Vector3(0.7655563508203442, 0.4671979453978504, 0.42313702668266756)
+mesh = SubResource("mesh81")
+
+[node name="AlgaeStone_208" type="MeshInstance3D" parent="."]
+position = Vector3(7.280607966083865, -0.13, -7.6499999999999995)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_209" type="MeshInstance3D" parent="."]
+position = Vector3(5.7250000000000005, -0.43, -6.954551732809566)
+rotation = Vector3(0, 1.0471975511965976, 0)
+scale = Vector3(0.5115693740610463, 0.40940398318625193, 0.5465672728016827)
+mesh = SubResource("mesh82")
+
+[node name="JaggedRocks_210" type="MeshInstance3D" parent="."]
+position = Vector3(3.6000000000000005, -0.43, -6.699999999999999)
+rotation = Vector3(0, 1.5707963267948966, 0)
+scale = Vector3(0.4622549814822342, 0.6453805086292355, 0.5405147714112414)
+mesh = SubResource("mesh83")
+
+[node name="JaggedRocks_211" type="MeshInstance3D" parent="."]
+position = Vector3(1.475000000000001, -0.43, -6.954551732809566)
+rotation = Vector3(0, 2.0943951023931953, 0)
+scale = Vector3(0.7418846854619414, 0.45490112063046195, 0.42880080630750905)
+mesh = SubResource("mesh84")
+
+[node name="AlgaeStone_212" type="MeshInstance3D" parent="."]
+position = Vector3(1.475000000000001, -0.13, -6.954551732809566)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_213" type="MeshInstance3D" parent="."]
+position = Vector3(-0.08060796608386456, -0.43, -7.6499999999999995)
+rotation = Vector3(0, 2.6179938779914944, 0)
+scale = Vector3(0.5978787665464678, 0.4754452722120496, 0.5968821374967628)
+mesh = SubResource("mesh85")
+
+[node name="JaggedRocks_214" type="MeshInstance3D" parent="."]
+position = Vector3(-0.6499999999999999, -0.43, -8.6)
+rotation = Vector3(0, 3.141592653589793, 0)
+scale = Vector3(0.7633056975507295, 0.5930263596406493, 0.5291228169430389)
+mesh = SubResource("mesh86")
+
+[node name="JaggedRocks_215" type="MeshInstance3D" parent="."]
+position = Vector3(-0.080607966083865, -0.43, -9.549999999999999)
+rotation = Vector3(0, 3.665191429188092, 0)
+scale = Vector3(0.43267633538204575, 0.4938925207965472, 0.5704079968483253)
+mesh = SubResource("mesh87")
+
+[node name="AlgaeStone_216" type="MeshInstance3D" parent="."]
+position = Vector3(-0.080607966083865, -0.13, -9.549999999999999)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_217" type="MeshInstance3D" parent="."]
+position = Vector3(1.4749999999999983, -0.43, -10.245448267190433)
+rotation = Vector3(0, 4.1887902047863905, 0)
+scale = Vector3(0.39358398800724054, 0.4491863314827646, 0.6543776673410218)
+mesh = SubResource("mesh88")
+
+[node name="JaggedRocks_218" type="MeshInstance3D" parent="."]
+position = Vector3(3.599999999999999, -0.43, -10.5)
+rotation = Vector3(0, 4.71238898038469, 0)
+scale = Vector3(0.4184636895204387, 0.494370712673566, 0.5839400846469547)
+mesh = SubResource("mesh89")
+
+[node name="JaggedRocks_219" type="MeshInstance3D" parent="."]
+position = Vector3(5.7250000000000005, -0.43, -10.245448267190433)
+rotation = Vector3(0, 5.235987755982989, 0)
+scale = Vector3(0.45558614306409856, 0.482626486215467, 0.5197188848769365)
+mesh = SubResource("mesh90")
+
+[node name="AlgaeStone_220" type="MeshInstance3D" parent="."]
+position = Vector3(5.7250000000000005, -0.13, -10.245448267190433)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_221" type="MeshInstance3D" parent="."]
+position = Vector3(7.280607966083863, -0.43, -9.55)
+rotation = Vector3(0, 5.759586531581287, 0)
+scale = Vector3(0.4626434396987018, 0.44025178430121736, 0.5911213911199164)
+mesh = SubResource("mesh91")
+
+[node name="TidalLedge_222" type="MeshInstance3D" parent="."]
+position = Vector3(13.2, -1.05, -3.6)
+rotation = Vector3(0, 0.08, 0)
+scale = Vector3(1.92, 0.84, 5.34)
+mesh = SubResource("mesh0")
+
+[node name="TidalLedge_223" type="MeshInstance3D" parent="."]
+position = Vector3(13.2, -0.59, -3.6)
+rotation = Vector3(0, -0.13, 0)
+scale = Vector3(1.7440000000000002, 0.52, 4.8505)
+mesh = SubResource("mesh1")
+
+[node name="TidalLedge_224" type="MeshInstance3D" parent="."]
+position = Vector3(13.2, -0.24, -3.6)
+rotation = Vector3(0, 0.1, 0)
+scale = Vector3(1.616, 0.23, 4.4945)
+mesh = SubResource("mesh2")
+
+[node name="JaggedRocks_225" type="MeshInstance3D" parent="."]
+position = Vector3(14.799999999999999, -0.43, -3.6)
+rotation = Vector3(0, 0.0, 0)
+scale = Vector3(0.396600628297205, 0.5263902576405789, 0.34695189208498717)
+mesh = SubResource("mesh92")
+
+[node name="JaggedRocks_226" type="MeshInstance3D" parent="."]
+position = Vector3(14.5856406460551, -0.43, -1.3750000000000004)
+rotation = Vector3(0, 0.5235987755982988, 0)
+scale = Vector3(0.4931962546990267, 0.6609769464504966, 0.5689712218942466)
+mesh = SubResource("mesh93")
+
+[node name="AlgaeStone_227" type="MeshInstance3D" parent="."]
+position = Vector3(14.5856406460551, -0.13, -1.3750000000000004)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_228" type="MeshInstance3D" parent="."]
+position = Vector3(14.0, -0.43, 0.2538130468407518)
+rotation = Vector3(0, 1.0471975511965976, 0)
+scale = Vector3(0.6669011567121891, 0.5008464703659212, 0.5575644214020531)
+mesh = SubResource("mesh94")
+
+[node name="JaggedRocks_229" type="MeshInstance3D" parent="."]
+position = Vector3(13.2, -0.43, 0.8500000000000001)
+rotation = Vector3(0, 1.5707963267948966, 0)
+scale = Vector3(0.42244360793797575, 0.6287043382521892, 0.5505993262377782)
+mesh = SubResource("mesh95")
+
+[node name="JaggedRocks_230" type="MeshInstance3D" parent="."]
+position = Vector3(12.4, -0.43, 0.25381304684075223)
+rotation = Vector3(0, 2.0943951023931953, 0)
+scale = Vector3(0.6972326503139636, 0.5356940199343965, 0.5434974254020084)
+mesh = SubResource("mesh96")
+
+[node name="AlgaeStone_231" type="MeshInstance3D" parent="."]
+position = Vector3(12.4, -0.13, 0.25381304684075223)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_232" type="MeshInstance3D" parent="."]
+position = Vector3(11.814359353944898, -0.43, -1.3750000000000004)
+rotation = Vector3(0, 2.6179938779914944, 0)
+scale = Vector3(0.7673846229183425, 0.6045502417921993, 0.6763267600054319)
+mesh = SubResource("mesh97")
+
+[node name="JaggedRocks_233" type="MeshInstance3D" parent="."]
+position = Vector3(11.6, -0.43, -3.5999999999999996)
+rotation = Vector3(0, 3.141592653589793, 0)
+scale = Vector3(0.5223727543241461, 0.501347706395407, 0.41910672907118546)
+mesh = SubResource("mesh98")
+
+[node name="JaggedRocks_234" type="MeshInstance3D" parent="."]
+position = Vector3(11.814359353944898, -0.43, -5.824999999999999)
+rotation = Vector3(0, 3.665191429188092, 0)
+scale = Vector3(0.4648800535643833, 0.4761697204000731, 0.5697898310776007)
+mesh = SubResource("mesh99")
+
+[node name="AlgaeStone_235" type="MeshInstance3D" parent="."]
+position = Vector3(11.814359353944898, -0.13, -5.824999999999999)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_236" type="MeshInstance3D" parent="."]
+position = Vector3(12.399999999999999, -0.43, -7.453813046840751)
+rotation = Vector3(0, 4.1887902047863905, 0)
+scale = Vector3(0.5314569834603701, 0.5360703641882808, 0.49791303743418514)
+mesh = SubResource("mesh100")
+
+[node name="JaggedRocks_237" type="MeshInstance3D" parent="."]
+position = Vector3(13.2, -0.43, -8.05)
+rotation = Vector3(0, 4.71238898038469, 0)
+scale = Vector3(0.593403114924072, 0.3281338260796714, 0.34013803987055397)
+mesh = SubResource("mesh101")
+
+[node name="JaggedRocks_238" type="MeshInstance3D" parent="."]
+position = Vector3(14.0, -0.43, -7.453813046840752)
+rotation = Vector3(0, 5.235987755982989, 0)
+scale = Vector3(0.5234522464232377, 0.5281840343576516, 0.43525485788776813)
+mesh = SubResource("mesh102")
+
+[node name="AlgaeStone_239" type="MeshInstance3D" parent="."]
+position = Vector3(14.0, -0.13, -7.453813046840752)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_240" type="MeshInstance3D" parent="."]
+position = Vector3(14.5856406460551, -0.43, -5.825000000000002)
+rotation = Vector3(0, 5.759586531581287, 0)
+scale = Vector3(0.4337422561034601, 0.5537765134104495, 0.4972487743214018)
+mesh = SubResource("mesh103")
+
+[node name="TidalLedge_241" type="MeshInstance3D" parent="."]
+position = Vector3(11.7, -1.05, 6.3)
+rotation = Vector3(0, 0.08, 0)
+scale = Vector3(2.16, 0.84, 2.76)
+mesh = SubResource("mesh0")
+
+[node name="TidalLedge_242" type="MeshInstance3D" parent="."]
+position = Vector3(11.7, -0.59, 6.3)
+rotation = Vector3(0, -0.13, 0)
+scale = Vector3(1.9620000000000002, 0.52, 2.507)
+mesh = SubResource("mesh1")
+
+[node name="TidalLedge_243" type="MeshInstance3D" parent="."]
+position = Vector3(11.7, -0.24, 6.3)
+rotation = Vector3(0, 0.1, 0)
+scale = Vector3(1.818, 0.23, 2.323)
+mesh = SubResource("mesh2")
+
+[node name="JaggedRocks_244" type="MeshInstance3D" parent="."]
+position = Vector3(13.5, -0.43, 6.3)
+rotation = Vector3(0, 0.0, 0)
+scale = Vector3(0.6064952943242431, 0.39200339964337805, 0.5711089723832086)
+mesh = SubResource("mesh104")
+
+[node name="JaggedRocks_245" type="MeshInstance3D" parent="."]
+position = Vector3(13.25884572681199, -0.43, 7.449999999999999)
+rotation = Vector3(0, 0.5235987755982988, 0)
+scale = Vector3(0.5552658501871367, 0.44370594315369155, 0.4436509842421694)
+mesh = SubResource("mesh105")
+
+[node name="AlgaeStone_246" type="MeshInstance3D" parent="."]
+position = Vector3(13.25884572681199, -0.13, 7.449999999999999)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_247" type="MeshInstance3D" parent="."]
+position = Vector3(12.6, -0.43, 8.29185842870421)
+rotation = Vector3(0, 1.0471975511965976, 0)
+scale = Vector3(0.6935189226268208, 0.46666071049402646, 0.6538614091932964)
+mesh = SubResource("mesh106")
+
+[node name="JaggedRocks_248" type="MeshInstance3D" parent="."]
+position = Vector3(11.7, -0.43, 8.6)
+rotation = Vector3(0, 1.5707963267948966, 0)
+scale = Vector3(0.4632583532727106, 0.5839040762611056, 0.5028295561616959)
+mesh = SubResource("mesh107")
+
+[node name="JaggedRocks_249" type="MeshInstance3D" parent="."]
+position = Vector3(10.799999999999999, -0.43, 8.29185842870421)
+rotation = Vector3(0, 2.0943951023931953, 0)
+scale = Vector3(0.4041198775131066, 0.5941371641576585, 0.619978812996216)
+mesh = SubResource("mesh108")
+
+[node name="AlgaeStone_250" type="MeshInstance3D" parent="."]
+position = Vector3(10.799999999999999, -0.13, 8.29185842870421)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_251" type="MeshInstance3D" parent="."]
+position = Vector3(10.14115427318801, -0.43, 7.449999999999999)
+rotation = Vector3(0, 2.6179938779914944, 0)
+scale = Vector3(0.7185645895040897, 0.42859650194848026, 0.5603153706928167)
+mesh = SubResource("mesh109")
+
+[node name="JaggedRocks_252" type="MeshInstance3D" parent="."]
+position = Vector3(9.899999999999999, -0.43, 6.3)
+rotation = Vector3(0, 3.141592653589793, 0)
+scale = Vector3(0.7362283109836044, 0.3755561290718343, 0.5013915101072528)
+mesh = SubResource("mesh110")
+
+[node name="JaggedRocks_253" type="MeshInstance3D" parent="."]
+position = Vector3(10.14115427318801, -0.43, 5.15)
+rotation = Vector3(0, 3.665191429188092, 0)
+scale = Vector3(0.723169607808313, 0.3306637361810006, 0.638740020470371)
+mesh = SubResource("mesh111")
+
+[node name="AlgaeStone_254" type="MeshInstance3D" parent="."]
+position = Vector3(10.14115427318801, -0.13, 5.15)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_255" type="MeshInstance3D" parent="."]
+position = Vector3(10.799999999999999, -0.43, 4.308141571295792)
+rotation = Vector3(0, 4.1887902047863905, 0)
+scale = Vector3(0.7035867883368729, 0.526289834113554, 0.5513155303971877)
+mesh = SubResource("mesh112")
+
+[node name="JaggedRocks_256" type="MeshInstance3D" parent="."]
+position = Vector3(11.7, -0.43, 4.0)
+rotation = Vector3(0, 4.71238898038469, 0)
+scale = Vector3(0.43002558858189477, 0.41004291014184235, 0.5065433866187962)
+mesh = SubResource("mesh113")
+
+[node name="JaggedRocks_257" type="MeshInstance3D" parent="."]
+position = Vector3(12.6, -0.43, 4.308141571295791)
+rotation = Vector3(0, 5.235987755982989, 0)
+scale = Vector3(0.557207468845578, 0.5369789264513221, 0.40376084218295893)
+mesh = SubResource("mesh114")
+
+[node name="AlgaeStone_258" type="MeshInstance3D" parent="."]
+position = Vector3(12.6, -0.13, 4.308141571295791)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_259" type="MeshInstance3D" parent="."]
+position = Vector3(13.258845726811987, -0.43, 5.149999999999999)
+rotation = Vector3(0, 5.759586531581287, 0)
+scale = Vector3(0.4963249036302655, 0.5632099365178187, 0.5150228963222347)
+mesh = SubResource("mesh115")
+
+[node name="TidalLedge_260" type="MeshInstance3D" parent="."]
+position = Vector3(-12.1, -1.05, 5.5)
+rotation = Vector3(0, 0.08, 0)
+scale = Vector3(2.28, 0.84, 3.0)
+mesh = SubResource("mesh0")
+
+[node name="TidalLedge_261" type="MeshInstance3D" parent="."]
+position = Vector3(-12.1, -0.59, 5.5)
+rotation = Vector3(0, -0.13, 0)
+scale = Vector3(2.071, 0.52, 2.725)
+mesh = SubResource("mesh1")
+
+[node name="TidalLedge_262" type="MeshInstance3D" parent="."]
+position = Vector3(-12.1, -0.24, 5.5)
+rotation = Vector3(0, 0.1, 0)
+scale = Vector3(1.9189999999999998, 0.23, 2.525)
+mesh = SubResource("mesh2")
+
+[node name="JaggedRocks_263" type="MeshInstance3D" parent="."]
+position = Vector3(-10.2, -0.43, 5.5)
+rotation = Vector3(0, 0.0, 0)
+scale = Vector3(0.4674323351904573, 0.6464241038090717, 0.6804676992105267)
+mesh = SubResource("mesh116")
+
+[node name="JaggedRocks_264" type="MeshInstance3D" parent="."]
+position = Vector3(-10.454551732809566, -0.43, 6.75)
+rotation = Vector3(0, 0.5235987755982988, 0)
+scale = Vector3(0.496968154151779, 0.32814360594722347, 0.563806805937043)
+mesh = SubResource("mesh117")
+
+[node name="AlgaeStone_265" type="MeshInstance3D" parent="."]
+position = Vector3(-10.454551732809566, -0.13, 6.75)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_266" type="MeshInstance3D" parent="."]
+position = Vector3(-11.149999999999999, -0.43, 7.665063509461096)
+rotation = Vector3(0, 1.0471975511965976, 0)
+scale = Vector3(0.6945575986161685, 0.5076184627724514, 0.6140646333740312)
+mesh = SubResource("mesh118")
+
+[node name="JaggedRocks_267" type="MeshInstance3D" parent="."]
+position = Vector3(-12.1, -0.43, 8.0)
+rotation = Vector3(0, 1.5707963267948966, 0)
+scale = Vector3(0.44879501713741077, 0.6696776667421356, 0.5292993847034766)
+mesh = SubResource("mesh119")
+
+[node name="JaggedRocks_268" type="MeshInstance3D" parent="."]
+position = Vector3(-13.049999999999999, -0.43, 7.665063509461097)
+rotation = Vector3(0, 2.0943951023931953, 0)
+scale = Vector3(0.6298548470877178, 0.6162075454042246, 0.44986276650223034)
+mesh = SubResource("mesh120")
+
+[node name="AlgaeStone_269" type="MeshInstance3D" parent="."]
+position = Vector3(-13.049999999999999, -0.13, 7.665063509461097)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_270" type="MeshInstance3D" parent="."]
+position = Vector3(-13.745448267190433, -0.43, 6.75)
+rotation = Vector3(0, 2.6179938779914944, 0)
+scale = Vector3(0.4122325624505832, 0.5341063089518867, 0.3716103059882778)
+mesh = SubResource("mesh121")
+
+[node name="JaggedRocks_271" type="MeshInstance3D" parent="."]
+position = Vector3(-14.0, -0.43, 5.5)
+rotation = Vector3(0, 3.141592653589793, 0)
+scale = Vector3(0.6055854087735418, 0.6157152147550786, 0.5733712161953928)
+mesh = SubResource("mesh122")
+
+[node name="JaggedRocks_272" type="MeshInstance3D" parent="."]
+position = Vector3(-13.745448267190433, -0.43, 4.250000000000001)
+rotation = Vector3(0, 3.665191429188092, 0)
+scale = Vector3(0.6038654344515303, 0.5526551898689696, 0.34468596339386576)
+mesh = SubResource("mesh123")
+
+[node name="AlgaeStone_273" type="MeshInstance3D" parent="."]
+position = Vector3(-13.745448267190433, -0.13, 4.250000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_274" type="MeshInstance3D" parent="."]
+position = Vector3(-13.05, -0.43, 3.334936490538904)
+rotation = Vector3(0, 4.1887902047863905, 0)
+scale = Vector3(0.5891929495926393, 0.399189814027504, 0.5262930676682052)
+mesh = SubResource("mesh124")
+
+[node name="JaggedRocks_275" type="MeshInstance3D" parent="."]
+position = Vector3(-12.1, -0.43, 3.0)
+rotation = Vector3(0, 4.71238898038469, 0)
+scale = Vector3(0.6120060814874819, 0.36530352584875236, 0.6157653091881847)
+mesh = SubResource("mesh125")
+
+[node name="JaggedRocks_276" type="MeshInstance3D" parent="."]
+position = Vector3(-11.149999999999999, -0.43, 3.3349364905389036)
+rotation = Vector3(0, 5.235987755982989, 0)
+scale = Vector3(0.5800863182681071, 0.5581255130682535, 0.645714226556193)
+mesh = SubResource("mesh126")
+
+[node name="AlgaeStone_277" type="MeshInstance3D" parent="."]
+position = Vector3(-11.149999999999999, -0.13, 3.3349364905389036)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = SubResource("mesh5")
+
+[node name="JaggedRocks_278" type="MeshInstance3D" parent="."]
+position = Vector3(-10.454551732809566, -0.43, 4.249999999999999)
+rotation = Vector3(0, 5.759586531581287, 0)
+scale = Vector3(0.5897890699417524, 0.4887079943213602, 0.4166498953663267)
+mesh = SubResource("mesh127")
+
+[node name="CoastLight_279" type="Node3D" parent="."]
+position = Vector3(-11.8, -0.1, -6.4)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="QuayBase_280" type="MeshInstance3D" parent="CoastLight_279"]
+position = Vector3(0, 0.14, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.74, 0.28, 0.74)
+mesh = SubResource("mesh128")
+
+[node name="TowerCourse_281" type="MeshInstance3D" parent="CoastLight_279"]
+position = Vector3(0, 0.55, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.46, 0.54, 0.46)
+mesh = SubResource("mesh129")
+
+[node name="TowerCourse_282" type="MeshInstance3D" parent="CoastLight_279"]
+position = Vector3(0, 1.09, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.432, 0.54, 0.432)
+mesh = SubResource("mesh130")
+
+[node name="TowerCourse_283" type="MeshInstance3D" parent="CoastLight_279"]
+position = Vector3(0, 1.6300000000000001, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.404, 0.54, 0.404)
+mesh = SubResource("mesh129")
+
+[node name="TowerCourse_284" type="MeshInstance3D" parent="CoastLight_279"]
+position = Vector3(0, 2.17, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.376, 0.54, 0.376)
+mesh = SubResource("mesh130")
+
+[node name="TowerCourse_285" type="MeshInstance3D" parent="CoastLight_279"]
+position = Vector3(0, 2.71, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.34800000000000003, 0.54, 0.34800000000000003)
+mesh = SubResource("mesh129")
+
+[node name="LightGallery_286" type="MeshInstance3D" parent="CoastLight_279"]
+position = Vector3(0, 3.12, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.59, 0.19, 0.59)
+mesh = SubResource("mesh131")
+
+[node name="LightGlazing_287" type="MeshInstance3D" parent="CoastLight_279"]
+position = Vector3(0, 3.42, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.39, 0.48, 0.39)
+mesh = SubResource("mesh132")
+
+[node name="WindowMullion_288" type="MeshInstance3D" parent="CoastLight_279"]
+position = Vector3(0.4, 3.42, 0.0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.048, 0.5, 0.048)
+mesh = SubResource("mesh133")
+
+[node name="WindowMullion_289" type="MeshInstance3D" parent="CoastLight_279"]
+position = Vector3(0.28284271247461906, 3.42, 0.282842712474619)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.048, 0.5, 0.048)
+mesh = SubResource("mesh133")
+
+[node name="WindowMullion_290" type="MeshInstance3D" parent="CoastLight_279"]
+position = Vector3(2.4492935982947065e-17, 3.42, 0.4)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.048, 0.5, 0.048)
+mesh = SubResource("mesh133")
+
+[node name="WindowMullion_291" type="MeshInstance3D" parent="CoastLight_279"]
+position = Vector3(-0.282842712474619, 3.42, 0.28284271247461906)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.048, 0.5, 0.048)
+mesh = SubResource("mesh133")
+
+[node name="WindowMullion_292" type="MeshInstance3D" parent="CoastLight_279"]
+position = Vector3(-0.4, 3.42, 4.898587196589413e-17)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.048, 0.5, 0.048)
+mesh = SubResource("mesh133")
+
+[node name="WindowMullion_293" type="MeshInstance3D" parent="CoastLight_279"]
+position = Vector3(-0.28284271247461906, 3.42, -0.282842712474619)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.048, 0.5, 0.048)
+mesh = SubResource("mesh133")
+
+[node name="WindowMullion_294" type="MeshInstance3D" parent="CoastLight_279"]
+position = Vector3(-7.347880794884119e-17, 3.42, -0.4)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.048, 0.5, 0.048)
+mesh = SubResource("mesh133")
+
+[node name="WindowMullion_295" type="MeshInstance3D" parent="CoastLight_279"]
+position = Vector3(0.28284271247461895, 3.42, -0.28284271247461906)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.048, 0.5, 0.048)
+mesh = SubResource("mesh133")
+
+[node name="Roof_296" type="MeshInstance3D" parent="CoastLight_279"]
+position = Vector3(0, 3.8, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.63, 0.42, 0.63)
+mesh = SubResource("mesh134")
+
+[node name="Cap_297" type="MeshInstance3D" parent="CoastLight_279"]
+position = Vector3(0, 4.04, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.09, 0.12, 0.09)
+mesh = SubResource("mesh135")
+
+[node name="ReefShrub_298" parent="." instance=ExtResource("e1")]
+position = Vector3(-13.4, 0.04, -5.7)
+rotation = Vector3(0, 0.0, 0)
+scale = Vector3(0.85, 0.85, 0.85)
+
+[node name="ReefShrub_299" parent="." instance=ExtResource("e1")]
+position = Vector3(-10.1, 0.04, -8.2)
+rotation = Vector3(0, 0.3, 0)
+scale = Vector3(0.85, 0.85, 0.85)
+
+[node name="ReefShrub_300" parent="." instance=ExtResource("e1")]
+position = Vector3(-5, 0.04, -8.35)
+rotation = Vector3(0, 0.6, 0)
+scale = Vector3(0.85, 0.85, 0.85)
+
+[node name="ReefShrub_301" parent="." instance=ExtResource("e1")]
+position = Vector3(2.7, 0.04, -8.5)
+rotation = Vector3(0, 0.8999999999999999, 0)
+scale = Vector3(0.85, 0.85, 0.85)
+
+[node name="ReefShrub_302" parent="." instance=ExtResource("e1")]
+position = Vector3(6.8, 0.04, -8.15)
+rotation = Vector3(0, 1.2, 0)
+scale = Vector3(0.85, 0.85, 0.85)
+
+[node name="ReefShrub_303" parent="." instance=ExtResource("e1")]
+position = Vector3(13.5, 0.04, -2.2)
+rotation = Vector3(0, 1.5, 0)
+scale = Vector3(0.85, 0.85, 0.85)
+
+[node name="ReefShrub_304" parent="." instance=ExtResource("e1")]
+position = Vector3(12.0, 0.04, 5.7)
+rotation = Vector3(0, 1.7999999999999998, 0)
+scale = Vector3(0.85, 0.85, 0.85)
+
+[node name="LookoutShed_305" parent="." instance=ExtResource("e2")]
+position = Vector3(4.9, 0.02, -8.7)
+rotation = Vector3(0, -0.1, 0)
+scale = Vector3(0.86, 0.86, 0.86)
+
+[node name="LookoutShed_306" parent="." instance=ExtResource("e3")]
+position = Vector3(-4, 0.02, -8.55)
+rotation = Vector3(0, 0.12, 0)
+scale = Vector3(0.7, 0.7, 0.7)
+
+[node name="TidePoolLip_307" type="MeshInstance3D" parent="."]
+position = Vector3(-12, -0.53, -1.1)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.18, 0.2, 0.82)
+mesh = SubResource("mesh136")
+
+[node name="TidePool_308" type="MeshInstance3D" parent="."]
+position = Vector3(-12, -0.395, -1.1)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.91, 0.075, 0.62)
+mesh = SubResource("mesh137")
+
+[node name="WetPebble_309" type="MeshInstance3D" parent="."]
+position = Vector3(-10.97, -0.34, -1.1)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.17, 0.17, 0.17)
+mesh = SubResource("mesh138")
+
+[node name="WetPebble_310" type="MeshInstance3D" parent="."]
+position = Vector3(-11.357805504085505, -0.34, -0.5527179622723792)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.17, 0.17, 0.17)
+mesh = SubResource("mesh138")
+
+[node name="WetPebble_311" type="MeshInstance3D" parent="."]
+position = Vector3(-12.229196561975003, -0.34, -0.41755046147272357)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.17, 0.17, 0.17)
+mesh = SubResource("mesh138")
+
+[node name="WetPebble_312" type="MeshInstance3D" parent="."]
+position = Vector3(-12.927997933939492, -0.34, -0.7962813826177093)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.17, 0.17, 0.17)
+mesh = SubResource("mesh138")
+
+[node name="WetPebble_313" type="MeshInstance3D" parent="."]
+position = Vector3(-12.927997933939492, -0.34, -1.4037186173822906)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.17, 0.17, 0.17)
+mesh = SubResource("mesh138")
+
+[node name="WetPebble_314" type="MeshInstance3D" parent="."]
+position = Vector3(-12.229196561975003, -0.34, -1.7824495385272767)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.17, 0.17, 0.17)
+mesh = SubResource("mesh138")
+
+[node name="WetPebble_315" type="MeshInstance3D" parent="."]
+position = Vector3(-11.357805504085505, -0.34, -1.647282037727621)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.17, 0.17, 0.17)
+mesh = SubResource("mesh138")
+
+[node name="TidePoolLip_316" type="MeshInstance3D" parent="."]
+position = Vector3(2, -0.53, -5.6)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.18, 0.2, 0.82)
+mesh = SubResource("mesh136")
+
+[node name="TidePool_317" type="MeshInstance3D" parent="."]
+position = Vector3(2, -0.395, -5.6)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.91, 0.075, 0.62)
+mesh = SubResource("mesh137")
+
+[node name="WetPebble_318" type="MeshInstance3D" parent="."]
+position = Vector3(3.0300000000000002, -0.34, -5.6)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.17, 0.17, 0.17)
+mesh = SubResource("mesh138")
+
+[node name="WetPebble_319" type="MeshInstance3D" parent="."]
+position = Vector3(2.6421944959144956, -0.34, -5.052717962272379)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.17, 0.17, 0.17)
+mesh = SubResource("mesh138")
+
+[node name="WetPebble_320" type="MeshInstance3D" parent="."]
+position = Vector3(1.7708034380249962, -0.34, -4.9175504614727235)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.17, 0.17, 0.17)
+mesh = SubResource("mesh138")
+
+[node name="WetPebble_321" type="MeshInstance3D" parent="."]
+position = Vector3(1.0720020660605085, -0.34, -5.296281382617709)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.17, 0.17, 0.17)
+mesh = SubResource("mesh138")
+
+[node name="WetPebble_322" type="MeshInstance3D" parent="."]
+position = Vector3(1.0720020660605083, -0.34, -5.903718617382291)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.17, 0.17, 0.17)
+mesh = SubResource("mesh138")
+
+[node name="WetPebble_323" type="MeshInstance3D" parent="."]
+position = Vector3(1.770803438024996, -0.34, -6.282449538527276)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.17, 0.17, 0.17)
+mesh = SubResource("mesh138")
+
+[node name="WetPebble_324" type="MeshInstance3D" parent="."]
+position = Vector3(2.642194495914495, -0.34, -6.147282037727621)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.17, 0.17, 0.17)
+mesh = SubResource("mesh138")
+
+[node name="TidePoolLip_325" type="MeshInstance3D" parent="."]
+position = Vector3(10.9, -0.53, 5.4)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.18, 0.2, 0.82)
+mesh = SubResource("mesh136")
+
+[node name="TidePool_326" type="MeshInstance3D" parent="."]
+position = Vector3(10.9, -0.395, 5.4)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.91, 0.075, 0.62)
+mesh = SubResource("mesh137")
+
+[node name="WetPebble_327" type="MeshInstance3D" parent="."]
+position = Vector3(11.93, -0.34, 5.4)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.17, 0.17, 0.17)
+mesh = SubResource("mesh138")
+
+[node name="WetPebble_328" type="MeshInstance3D" parent="."]
+position = Vector3(11.542194495914496, -0.34, 5.947282037727621)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.17, 0.17, 0.17)
+mesh = SubResource("mesh138")
+
+[node name="WetPebble_329" type="MeshInstance3D" parent="."]
+position = Vector3(10.670803438024997, -0.34, 6.0824495385272765)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.17, 0.17, 0.17)
+mesh = SubResource("mesh138")
+
+[node name="WetPebble_330" type="MeshInstance3D" parent="."]
+position = Vector3(9.972002066060508, -0.34, 5.703718617382291)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.17, 0.17, 0.17)
+mesh = SubResource("mesh138")
+
+[node name="WetPebble_331" type="MeshInstance3D" parent="."]
+position = Vector3(9.972002066060508, -0.34, 5.096281382617709)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.17, 0.17, 0.17)
+mesh = SubResource("mesh138")
+
+[node name="WetPebble_332" type="MeshInstance3D" parent="."]
+position = Vector3(10.670803438024997, -0.34, 4.717550461472724)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.17, 0.17, 0.17)
+mesh = SubResource("mesh138")
+
+[node name="WetPebble_333" type="MeshInstance3D" parent="."]
+position = Vector3(11.542194495914496, -0.34, 4.852717962272379)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.17, 0.17, 0.17)
+mesh = SubResource("mesh138")
+
+[node name="ReefStoneStack_334" type="MeshInstance3D" parent="."]
+position = Vector3(-11.58, 0.16, 5.15)
+rotation = Vector3(0, 0.0, 0)
+scale = Vector3(0.58, 0.68, 0.48)
+mesh = SubResource("mesh139")
+
+[node name="ReefStoneStack_335" type="MeshInstance3D" parent="."]
+position = Vector3(-12.077507764050038, 0.16, 5.635038823310529)
+rotation = Vector3(0, 1.2566370614359172, 0)
+scale = Vector3(0.58, 1.1300000000000001, 0.48)
+mesh = SubResource("mesh140")
+
+[node name="ReefStoneStack_336" type="MeshInstance3D" parent="."]
+position = Vector3(-12.882492235949963, 0.16, 5.449770478669162)
+rotation = Vector3(0, 2.5132741228718345, 0)
+scale = Vector3(0.58, 1.58, 0.48)
+mesh = SubResource("mesh141")
+
+[node name="ReefStoneStack_337" type="MeshInstance3D" parent="."]
+position = Vector3(-12.882492235949963, 0.16, 4.8502295213308395)
+rotation = Vector3(0, 3.7699111843077517, 0)
+scale = Vector3(0.58, 0.68, 0.48)
+mesh = SubResource("mesh139")
+
+[node name="ReefStoneStack_338" type="MeshInstance3D" parent="."]
+position = Vector3(-12.077507764050038, 0.16, 4.664961176689472)
+rotation = Vector3(0, 5.026548245743669, 0)
+scale = Vector3(0.58, 1.1300000000000001, 0.48)
+mesh = SubResource("mesh140")
+
+[node name="CoastalPalm_339" parent="." instance=ExtResource("e4")]
+position = Vector3(-12.63, 0.02, 5.7700000000000005)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.72, 0.72, 0.72)
+
+[node name="ReefStoneStack_340" type="MeshInstance3D" parent="."]
+position = Vector3(12.72, 0.16, 6.3)
+rotation = Vector3(0, 0.0, 0)
+scale = Vector3(0.58, 0.68, 0.48)
+mesh = SubResource("mesh139")
+
+[node name="ReefStoneStack_341" type="MeshInstance3D" parent="."]
+position = Vector3(12.222492235949963, 0.16, 6.785038823310528)
+rotation = Vector3(0, 1.2566370614359172, 0)
+scale = Vector3(0.58, 1.1300000000000001, 0.48)
+mesh = SubResource("mesh140")
+
+[node name="ReefStoneStack_342" type="MeshInstance3D" parent="."]
+position = Vector3(11.417507764050038, 0.16, 6.5997704786691616)
+rotation = Vector3(0, 2.5132741228718345, 0)
+scale = Vector3(0.58, 1.58, 0.48)
+mesh = SubResource("mesh141")
+
+[node name="ReefStoneStack_343" type="MeshInstance3D" parent="."]
+position = Vector3(11.417507764050038, 0.16, 6.000229521330839)
+rotation = Vector3(0, 3.7699111843077517, 0)
+scale = Vector3(0.58, 0.68, 0.48)
+mesh = SubResource("mesh139")
+
+[node name="ReefStoneStack_344" type="MeshInstance3D" parent="."]
+position = Vector3(12.222492235949963, 0.16, 5.814961176689471)
+rotation = Vector3(0, 5.026548245743669, 0)
+scale = Vector3(0.58, 1.1300000000000001, 0.48)
+mesh = SubResource("mesh140")
+
+[node name="CoastalPalm_345" parent="." instance=ExtResource("e4")]
+position = Vector3(11.67, 0.02, 6.92)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.72, 0.72, 0.72)
+
+[node name="FishingSkiff_346" parent="." instance=ExtResource("e5")]
+position = Vector3(-11.8, -0.62, 2.0)
+rotation = Vector3(0, 0.5, 0)
+scale = Vector3(1.1, 1.1, 1.1)
+
+[node name="FishingSkiff_347" parent="." instance=ExtResource("e5")]
+position = Vector3(-4.1, -0.62, 5.1)
+rotation = Vector3(0, -0.7, 0)
+scale = Vector3(1.1, 1.1, 1.1)
+
+[node name="FishingSkiff_348" parent="." instance=ExtResource("e5")]
+position = Vector3(5.3, -0.62, 5.9)
+rotation = Vector3(0, 1.3, 0)
+scale = Vector3(1.1, 1.1, 1.1)
+
+[node name="FishingSkiff_349" parent="." instance=ExtResource("e5")]
+position = Vector3(14, -0.62, 2.5)
+rotation = Vector3(0, 0.2, 0)
+scale = Vector3(1.1, 1.1, 1.1)
+
+[node name="ReefMarker_350" parent="." instance=ExtResource("e6")]
+position = Vector3(-5.1, -0.69, 3.7)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="ReefMarker_351" parent="." instance=ExtResource("e6")]
+position = Vector3(3.0, -0.69, -4.2)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="ReefMarker_352" parent="." instance=ExtResource("e6")]
+position = Vector3(11.0, -0.69, -4.9)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="ReefMarker_353" parent="." instance=ExtResource("e6")]
+position = Vector3(8.5, -0.69, 6.5)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="FishShoal_354" parent="." instance=ExtResource("e7")]
+position = Vector3(-5.2, -0.72, -4.4)
+rotation = Vector3(0, 0.4, 0)
+scale = Vector3(1.1, 1.1, 1.1)
+
+[node name="FishShoal_355" parent="." instance=ExtResource("e7")]
+position = Vector3(3.4, -0.72, 4.7)
+rotation = Vector3(0, 0.4, 0)
+scale = Vector3(1.1, 1.1, 1.1)
+
+[node name="FishShoal_356" parent="." instance=ExtResource("e7")]
+position = Vector3(-1.3, -0.72, -4.8)
+rotation = Vector3(0, 0.4, 0)
+scale = Vector3(1.1, 1.1, 1.1)
