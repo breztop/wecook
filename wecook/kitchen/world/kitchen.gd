@@ -423,7 +423,8 @@ func try_interact_result(actor_id: int, station_id: StringName) -> UseResult:
 	var cook := cooks[actor_id]
 	if cook.dash_left > 0:
 		return UseResult.OUT_OF_RANGE
-	var action := state.resolve_hand(actor_id, station_id)
+	var decision := state.resolve_hand_plan(actor_id, station_id)
+	var action := decision.x as State.HandAction
 	if action == State.HandAction.REJECT:
 		state._announce(actor_id, state.action_hint(actor_id, station_id, action))
 		return UseResult.REJECTED
@@ -438,7 +439,7 @@ func try_interact_result(actor_id: int, station_id: StringName) -> UseResult:
 		if state.slots[station_id].timer == before:
 			return UseResult.UNCHANGED
 	else:
-		action = state.apply_hand(actor_id, station_id, action)
+		action = state.apply_hand(actor_id, station_id, action, Vector2i(decision.y, decision.z))
 		if action == State.HandAction.REJECT:
 			state._announce(actor_id, state.action_hint(actor_id, station_id, action))
 			return UseResult.REJECTED

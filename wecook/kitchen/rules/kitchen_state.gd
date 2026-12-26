@@ -1101,19 +1101,32 @@ func _bao_action(slot: Slot, held: Item) -> HandAction:
 	return HandAction.HOLD if can_work else HandAction.REJECT
 
 
-func _food_action(slot: Slot, held: Item) -> HandAction:
-	if special_use(slot, held):
-		return HandAction.SPECIAL
-	if slot.kind not in COMBINE_SURFACES:
-		return HandAction.REJECT
-	var surface := _surface_item(slot)
-	if held == Item.POT and surface in grains:
-		return HandAction.COMBINE
-	if merge_plates(held, surface) != Item.EMPTY:
-		return HandAction.MERGE_PLATES
-	if _combined(held, surface) != Item.EMPTY or _combined(surface, held) != Item.EMPTY:
-		return HandAction.COMBINE
-	return HandAction.REJECT
+# Value-only food plan: x = operation, y = resolved item. Packing it alongside
+# HandAction avoids allocations and repeated assembly/recipe lookup on a press.
+enum FoodOp {
+	NONE, JOIN_SLOT, JOIN_HAND, VESSEL_SWAP, DISCARD_CONTAINER, BURNT_TRAY,
+	PLATE_COOKED, LOAD_APPLIANCE, FILL_HELD_POT, MERGE,
+	COMBINE_HAND, COMBINE_SURFACE
+}
+const FOOD_TIMER_RESET := [
+	FoodOp.JOIN_SLOT, FoodOp.JOIN_HAND, FoodOp.VESSEL_SWAP, FoodOp.BURNT_TRAY,
+	FoodOp.PLATE_COOKED, FoodOp.LOAD_APPLIANCE, FoodOp.MERGE, FoodOp.COMBINE_HAND
+]
+const COOKING_APPLIANCES := [Kind.OVEN, Kind.STEAM, Kind.GRIDDLE, Kind.SOUP, Kind.SEAFOOD_GRILL]
+
+
+func _decision(action: HandAction, food := Vector2i.ZERO) -> Vector3i:
+	return Vector3i(action, food.x, food.y)
+
+
+func _resolved_food_action(slot: Slot, held: Item) -> Vector3i:
+	var special := _special_food_plan(slot, held)
+	if special.x != FoodOp.NONE:
+		return _decision(HandAction.SPECIAL, special)
+	var combined := _combine_food_plan(slot, held)
+	if combined.x == FoodOp.NONE:
+		return _decision(HandAction.REJECT)
+	return _decision(HandAction.MERGE_PLATES if combined.x == FoodOp.MERGE else HandAction.COMBINE, combined)
 
 
 func _ordinary_action(slot: Slot, held: Item, id: StringName) -> HandAction:
@@ -1148,27 +1161,31 @@ func _ordinary_action(slot: Slot, held: Item, id: StringName) -> HandAction:
 	return HandAction.REJECT
 
 
-func resolve_hand(actor: int, id: StringName) -> HandAction:
+func resolve_hand_plan(actor: int, id: StringName) -> Vector3i:
 	var slot: Slot = slots.get(id)
 	if slot == null:
-		return HandAction.REJECT
+		return _decision(HandAction.REJECT)
 	var held := held_item(actor)
 	if slot.kind in BAO_KINDS:
-		return _bao_action(slot, held)
+		return _decision(_bao_action(slot, held))
 	if slot.kind == Kind.CATCH:
-		return HandAction.CATCH_TAKE if held == Item.EMPTY and slot.item == slot.stock and RINSE_MAP.has(slot.item) else HandAction.REJECT
+		return _decision(HandAction.CATCH_TAKE if held == Item.EMPTY and slot.item == slot.stock and RINSE_MAP.has(slot.item) else HandAction.REJECT)
 	if slot.kind == Kind.RINSE:
 		if held == Item.EMPTY and RINSE_MAP.has(slot.item):
-			return HandAction.HOLD
+			return _decision(HandAction.HOLD)
 		if held == Item.EMPTY and slot.item in RINSE_MAP.values():
-			return HandAction.RINSE_TAKE
-		return HandAction.RINSE_PLACE if slot.item == Item.EMPTY and RINSE_MAP.has(held) else HandAction.REJECT
+			return _decision(HandAction.RINSE_TAKE)
+		return _decision(HandAction.RINSE_PLACE if slot.item == Item.EMPTY and RINSE_MAP.has(held) else HandAction.REJECT)
 	if held == Item.DIRTY_PLATES or slot.kind == Kind.RETURNS or slot.item == Item.DIRTY_PLATES:
-		return _dirty_action(slot, held)
+		return _decision(_dirty_action(slot, held))
 	if can_exchange_plate(slot, held):
-		return HandAction.PLATE_SWAP
-	var food_action := _food_action(slot, held)
-	return food_action if food_action != HandAction.REJECT else _ordinary_action(slot, held, id)
+		return _decision(HandAction.PLATE_SWAP)
+	var food := _resolved_food_action(slot, held)
+	return food if food.x != HandAction.REJECT else _decision(_ordinary_action(slot, held, id))
+
+
+func resolve_hand(actor: int, id: StringName) -> HandAction:
+	return resolve_hand_plan(actor, id).x as HandAction
 
 
 func _can_discard(held: Item) -> bool:
@@ -1192,16 +1209,17 @@ func _discard(actor: int, held: Item) -> void:
 func interact(actor_id: int, station_id: StringName) -> void:
 	if phase != Phase.RUNNING or not hands.has(actor_id) or not slots.has(station_id):
 		return
-	var action := resolve_hand(actor_id, station_id)
+	var decision := resolve_hand_plan(actor_id, station_id)
+	var action := decision.x as HandAction
 	if action == HandAction.REJECT:
 		_announce(actor_id, action_hint(actor_id, station_id, action))
 		return
-	apply_hand(actor_id, station_id, action)
+	apply_hand(actor_id, station_id, action, Vector2i(decision.y, decision.z))
 
 
 # The controller calls this immediately after resolving current host state.
 # Each branch performs the operation that the preview actually classified.
-func apply_hand(actor_id: int, station_id: StringName, action: HandAction) -> HandAction:
+func apply_hand(actor_id: int, station_id: StringName, action: HandAction, food := Vector2i.ZERO) -> HandAction:
 	if phase != Phase.RUNNING or not hands.has(actor_id) or not slots.has(station_id):
 		return HandAction.REJECT
 	var slot := slots[station_id]
@@ -1225,11 +1243,13 @@ func apply_hand(actor_id: int, station_id: StringName, action: HandAction) -> Ha
 			slot.item = Item.PLATE
 			slot.timer = 0.0
 			pot_times[actor_id] = 0.0
-		HandAction.SPECIAL:
-			if not _process_food(actor_id, slot, held):
-				return HandAction.REJECT
-		HandAction.COMBINE, HandAction.MERGE_PLATES:
-			if not _combine(actor_id, slot, held):
+		HandAction.SPECIAL, HandAction.COMBINE, HandAction.MERGE_PLATES:
+			# Normal authority passes its already-computed plan; the fallback
+			# keeps existing internal callers compatible.
+			var plan := food
+			if plan.x == FoodOp.NONE:
+				plan = _special_food_plan(slot, held) if action == HandAction.SPECIAL else _combine_food_plan(slot, held)
+			if not _apply_food_plan(actor_id, slot, held, plan):
 				return HandAction.REJECT
 		HandAction.CRATE_TAKE:
 			hands[actor_id] = slot.stock
@@ -1289,7 +1309,8 @@ func _combined(plate:Item, ingredient:Item) -> Item:
 	var mask := current | added
 	for recipe in rules.recipes:
 		if (mask & recipe.components) == mask:
-			return PLATE_MASK.find_key(mask)
+			var result = PLATE_MASK.find_key(mask)
+			return result if result != null else Item.EMPTY
 	return Item.EMPTY
 
 
@@ -1359,7 +1380,8 @@ func assemble(base: Item, extra: Item) -> Item:
 			continue
 		for recipe in rules.recipes:
 			if recipe.components == FORMULAS[formula]:
-				return TRAYS.find_key(mask) if tray else CONTENTS.find_key(mask)
+				var result = TRAYS.find_key(mask) if tray else CONTENTS.find_key(mask)
+				return result if result != null else Item.EMPTY
 	return Item.EMPTY
 
 
@@ -1371,67 +1393,143 @@ static func on_tray(item: Item) -> bool:
 	return item in TRAYS
 
 
-func special_use(slot: Slot, held: Item) -> bool:
+# Pure assembly plans preserve each device's permitted direction. The
+# resulting item is calculated once rather than in both validate and apply.
+func _assembly_plan(slot: Slot, held: Item) -> Vector2i:
 	if slot.kind == Kind.PIZZA_TRAY:
-		if not slot.item or not held:
-			return on_tray(held) or on_tray(slot.item)
-		return assemble(slot.item, held) != Item.EMPTY
-	if slot.kind in [Kind.COUNTER, Kind.MIXER, Kind.PREP]:
-		if on_tray(slot.item) or on_tray(held):
-			return (slot.kind == Kind.COUNTER and assemble(slot.item, held) != Item.EMPTY) or (slot.kind != Kind.MIXER and assemble(held, slot.item) != Item.EMPTY)
-		if assemble(slot.item, held) or (slot.kind == Kind.COUNTER and assemble(held, slot.item)):
-			return true
-	if slot.kind == Kind.MIXER:
-		return (not held and slot.item != Item.EMPTY) or (not slot.item and bowl(held))
+		if slot.item == Item.EMPTY or held == Item.EMPTY:
+			return Vector2i(FoodOp.VESSEL_SWAP, 0) if on_tray(held) or on_tray(slot.item) else Vector2i.ZERO
+		var joined := assemble(slot.item, held)
+		return Vector2i(FoodOp.JOIN_SLOT, joined) if joined != Item.EMPTY else Vector2i.ZERO
+	if slot.kind not in [Kind.COUNTER, Kind.PREP, Kind.MIXER]:
+		return Vector2i.ZERO
+	var tray := on_tray(slot.item) or on_tray(held)
+	if not tray or slot.kind == Kind.COUNTER:
+		var joined := assemble(slot.item, held)
+		if joined != Item.EMPTY:
+			return Vector2i(FoodOp.JOIN_SLOT, joined)
+	if slot.kind == Kind.COUNTER or (tray and slot.kind == Kind.PREP):
+		var joined := assemble(held, slot.item)
+		if joined != Item.EMPTY:
+			return Vector2i(FoodOp.JOIN_HAND, joined)
+	if not tray and slot.kind == Kind.MIXER and ((held == Item.EMPTY and slot.item != Item.EMPTY) or (slot.item == Item.EMPTY and bowl(held))):
+		return Vector2i(FoodOp.VESSEL_SWAP, 0)
+	return Vector2i.ZERO
+
+
+func _appliance_plan(slot: Slot, held: Item) -> Vector2i:
 	if slot.kind == Kind.OVEN and slot.item in [Item.TRAY_0, Item.BURNT_TRAY]:
-		return not held
-	if slot.kind in [Kind.OVEN, Kind.STEAM, Kind.GRIDDLE, Kind.SOUP, Kind.SEAFOOD_GRILL]:
-		return (not slot.item and APPLIANCE.get(held) == slot.kind) or (held == Item.PLATE and slot.item in COOKED.values()) or (not held and slot.item in [Item.BURNT, Item.BAO_BURNT])
-	return slot.kind == Kind.TRASH and ((on_tray(held) and held != Item.TRAY_0) or held in CONTENTS or held in MIX.values()) and held != Item.BOWL
+		if held != Item.EMPTY:
+			return Vector2i.ZERO
+		return Vector2i(FoodOp.BURNT_TRAY if slot.item == Item.BURNT_TRAY else FoodOp.VESSEL_SWAP, 0)
+	if slot.kind not in COOKING_APPLIANCES:
+		return Vector2i.ZERO
+	if slot.item == Item.EMPTY and APPLIANCE.get(held) == slot.kind:
+		return Vector2i(FoodOp.LOAD_APPLIANCE, Item.BOWL if bowl(held) else Item.EMPTY)
+	if held == Item.PLATE and slot.item in COOKED.values():
+		var result = PLATE_MASK.find_key(PLATE_PARTS[slot.item])
+		return Vector2i(FoodOp.PLATE_COOKED, result) if result != null else Vector2i.ZERO
+	if held == Item.EMPTY and slot.item in [Item.BURNT, Item.BAO_BURNT]:
+		return Vector2i(FoodOp.VESSEL_SWAP, 0)
+	return Vector2i.ZERO
 
 
-func _process_food(actor: int, slot: Slot, held: Item) -> bool:
-	if not special_use(slot, held):
-		return false
-	var joined := assemble(slot.item, held)
-	if joined:
-		slot.item = joined
-		hands[actor] = Item.EMPTY
-	elif slot.kind == Kind.PIZZA_TRAY:
-		hands[actor] = slot.item
-		slot.item = held
-	elif slot.kind in [Kind.COUNTER, Kind.PREP]:
-		hands[actor] = assemble(held, slot.item)
-		slot.item = Item.EMPTY
-	elif slot.kind == Kind.TRASH:
-		hands[actor] = Item.BOWL if bowl(held) else Item.TRAY_0
-		food_discarded += 1
-	elif slot.item == Item.BURNT_TRAY:
-		hands[actor] = Item.TRAY_0
-		slot.item = Item.EMPTY
-	elif slot.kind == Kind.MIXER or held == Item.EMPTY:
-		hands[actor] = slot.item
-		slot.item = held
-	elif held == Item.PLATE:
-		hands[actor] = PLATE_MASK.find_key(PLATE_PARTS[slot.item])
-		slot.item = Item.TRAY_0 if on_tray(COOKED.find_key(slot.item)) else Item.EMPTY
-	else:
-		slot.item = held
-		hands[actor] = Item.BOWL if bowl(held) else Item.EMPTY
-	if slot.kind != Kind.TRASH:
-		slot.timer = 0
+func _special_food_plan(slot: Slot, held: Item) -> Vector2i:
+	if slot.kind in [Kind.PIZZA_TRAY, Kind.COUNTER, Kind.PREP, Kind.MIXER]:
+		return _assembly_plan(slot, held)
+	if slot.kind in COOKING_APPLIANCES:
+		return _appliance_plan(slot, held)
+	if slot.kind == Kind.TRASH and ((on_tray(held) and held != Item.TRAY_0) or held in CONTENTS or held in MIX.values()) and held != Item.BOWL:
+		return Vector2i(FoodOp.DISCARD_CONTAINER, Item.BOWL if bowl(held) else Item.TRAY_0)
+	return Vector2i.ZERO
+
+
+func _combine_food_plan(slot: Slot, held: Item) -> Vector2i:
+	if slot.kind not in COMBINE_SURFACES:
+		return Vector2i.ZERO
+	var surface := _surface_item(slot)
+	if held == Item.POT and surface in grains:
+		return Vector2i(FoodOp.FILL_HELD_POT, loaded_pot(surface))
+	var result := merge_plates(held, surface)
+	if result != Item.EMPTY:
+		return Vector2i(FoodOp.MERGE, result)
+	result = _combined(held, surface)
+	if result != Item.EMPTY:
+		return Vector2i(FoodOp.COMBINE_HAND, result)
+	result = _combined(surface, held)
+	if result != Item.EMPTY:
+		return Vector2i(FoodOp.COMBINE_SURFACE, result)
+	return Vector2i.ZERO
+
+
+func _apply_food_plan(actor: int, slot: Slot, held: Item, plan: Vector2i) -> bool:
+	var result := plan.y as Item
+	match plan.x:
+		FoodOp.JOIN_SLOT:
+			slot.item = result
+			hands[actor] = Item.EMPTY
+		FoodOp.JOIN_HAND:
+			hands[actor] = result
+			slot.item = Item.EMPTY
+		FoodOp.VESSEL_SWAP:
+			hands[actor] = slot.item
+			slot.item = held
+		FoodOp.DISCARD_CONTAINER:
+			hands[actor] = result
+			food_discarded += 1
+		FoodOp.BURNT_TRAY:
+			hands[actor] = Item.TRAY_0
+			slot.item = Item.EMPTY
+		FoodOp.PLATE_COOKED:
+			hands[actor] = result
+			slot.item = Item.TRAY_0 if on_tray(COOKED.find_key(slot.item)) else Item.EMPTY
+		FoodOp.LOAD_APPLIANCE:
+			slot.item = held
+			hands[actor] = result
+		FoodOp.FILL_HELD_POT:
+			hands[actor] = result
+			slot.item = Item.EMPTY
+			pot_times[actor] = 0
+		FoodOp.MERGE:
+			hands[actor] = result
+			slot.item = Item.PLATE
+		FoodOp.COMBINE_HAND:
+			hands[actor] = result
+			slot.item = _empty_vessel(_surface_item(slot))
+		FoodOp.COMBINE_SURFACE:
+			var stack := slot.kind in [Kind.PLATES, Kind.DRAIN] and slot.item == Item.EMPTY and rack_count(slot) > 0
+			var vessel := _empty_vessel(held)
+			if stack:
+				_change_rack(slot, -1)
+			if stack and vessel == Item.EMPTY:
+				hands[actor] = result
+			else:
+				slot.item = result
+				hands[actor] = vessel
+				pot_times[actor] = 0
+		_:
+			return false
+	# Preserve the distinct timer / vessel reset semantics of every operation.
+	if plan.x in FOOD_TIMER_RESET:
+		slot.timer = 0.0
 	return true
 
 
+# Compatibility helpers delegate to the same pure decision as hand input.
+func special_use(slot: Slot, held: Item) -> bool:
+	return _special_food_plan(slot, held).x != FoodOp.NONE
+
+
+func _process_food(actor: int, slot: Slot, held: Item) -> bool:
+	return _apply_food_plan(actor, slot, held, _special_food_plan(slot, held))
+
+
 func _can_combine(slot: Slot, held: Item) -> bool:
-	if slot.kind not in COMBINE_SURFACES:
-		return false
-	var surface := _surface_item(slot)
-	return merge_plates(held, surface) != Item.EMPTY or _combined(held,surface) != Item.EMPTY or _combined(surface,held) != Item.EMPTY
+	return _combine_food_plan(slot, held).x in [FoodOp.MERGE, FoodOp.COMBINE_HAND, FoodOp.COMBINE_SURFACE]
 
 
 func _can_fill(slot: Slot, held: Item) -> bool:
-	return (held in grains and slot.item == Item.POT) or (held == Item.POT and _surface_item(slot) in grains)
+	return _combine_food_plan(slot, held).x == FoodOp.FILL_HELD_POT or (slot.kind in [Kind.PAN, Kind.RANGE, Kind.COUNTER] and held in grains and slot.item == Item.POT)
 
 
 func _empty_vessel(item: Item) -> Item:
@@ -1442,40 +1540,8 @@ func _empty_vessel(item: Item) -> Item:
 	return Item.EMPTY
 
 
-func _combine(actor:int,slot:Slot,held:Item) -> bool:
-	if slot.kind not in COMBINE_SURFACES:
-		return false
-	if held == Item.POT and _surface_item(slot) in grains:
-		hands[actor] = loaded_pot(_surface_item(slot))
-		slot.item = Item.EMPTY
-		pot_times[actor] = 0
-		return true
-	var stack := slot.kind in [Kind.PLATES, Kind.DRAIN] and slot.item == Item.EMPTY and rack_count(slot) > 0
-	var surface := _surface_item(slot)
-	var result := merge_plates(held, surface)
-	if result != Item.EMPTY:
-		hands[actor] = result
-		slot.item = Item.PLATE
-		slot.timer = 0
-		return true
-	result = _combined(held,surface)
-	if result != Item.EMPTY:
-		hands[actor] = result
-		slot.item = _empty_vessel(surface)
-		slot.timer = 0
-		return true
-	result = _combined(surface,held)
-	if result == Item.EMPTY:
-		return false
-	if stack:
-		_change_rack(slot, -1)
-	if stack and _empty_vessel(held) == Item.EMPTY:
-		hands[actor] = result
-	else:
-		slot.item = result
-		hands[actor] = _empty_vessel(held)
-		pot_times[actor] = 0
-	return true
+func _combine(actor: int, slot: Slot, held: Item) -> bool:
+	return _apply_food_plan(actor, slot, held, _combine_food_plan(slot, held))
 
 
 func loaded_pot(grain: Item) -> Item:
