@@ -15,7 +15,7 @@ INVENTORY = ("assets/ingredients/", "assets/dishes/")
 LITERAL = re.compile(r'res://([^"\'\s<>]+)')
 def make_closure(project: Path):
     files = {p.relative_to(project).as_posix() for p in project.rglob("*")
-             if p.is_file() and not set(p.relative_to(project).parts) & {".godot", ".git", "tests", "__pycache__"}
+             if p.is_file() and not set(p.relative_to(project).parts) & {".godot", ".git", "tests", "drafts", "__pycache__"}
              and p.suffix.lower() in TYPES}
     roots = {p for p in files if not p.startswith(INVENTORY)}
     pending = list(roots)
