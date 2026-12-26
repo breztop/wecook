@@ -23,6 +23,7 @@ var controls := Controls.new()
 var stations: Dictionary[StringName, Station] = {}
 var focused: Dictionary[int, StringName] = {}
 var _hold_targets: Dictionary[int, StringName] = {}
+var _mouse_throw_axis: Dictionary[int, Vector2] = {}
 var actor_ids: Array[int] = [1]
 var co_op := false
 var shift_paused := false
@@ -247,6 +248,7 @@ func start_shift(local_co_op: bool = false, practice_mode: bool = false) -> void
 
 func set_shift_paused(paused: bool) -> void:
 	shift_paused = paused
+	_mouse_throw_axis.clear()
 	workers = 0
 	controls.buffer.clear()
 	_hold_targets.clear()
@@ -264,6 +266,7 @@ func set_spawn_order(swapped: bool) -> void:
 
 
 func _reset_cooks() -> void:
+	_mouse_throw_axis.clear()
 	effects.reset()
 	cues.resize(2 * Cue.COUNT)
 	cues.fill(0)
@@ -284,35 +287,61 @@ func _reset_cooks() -> void:
 		cook.hand_view.show_item(State.Item.EMPTY)
 
 
+# Shared local/online aim path. Mouse is optional; the normal stick/keyboard
+# keeps its old directional throw. Hold right mouse during Q to refine aim,
+# retain that directional and distance adjustment until the throw releases.
+func throw_axis(actor: int, movement: Vector2, input_actor: int) -> Vector2:
+	var held := controls.throwing(input_actor)
+	var was_aiming: bool = flight.aiming[actor]
+	var cook := cooks[actor]
+	if input_actor == 1 and (held or was_aiming) and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+		var cursor := get_viewport().get_mouse_position()
+		var origin := camera.project_ray_origin(cursor)
+		var ray := camera.project_ray_normal(cursor)
+		if absf(ray.y) > .0001:
+			var plane := origin + ray * ((cook.global_position.y - origin.y) / ray.y)
+			var delta := (plane - cook.global_position).slide(Vector3.UP)
+			if delta.length() > .20:
+				_mouse_throw_axis[actor] = flight.encode_fine_axis(actor, Vector2(delta.x, delta.z), delta.length())
+	var aiming_now := held or was_aiming
+	if not aiming_now:
+		_mouse_throw_axis.erase(actor)
+	if aiming_now and _mouse_throw_axis.has(actor):
+		return _mouse_throw_axis[actor]
+	var right := camera.global_basis.x.slide(Vector3.UP).normalized()
+	var back := camera.global_basis.z.slide(Vector3.UP).normalized()
+	var heading := cook.facing if movement.is_zero_approx() else (right * movement.x + back * movement.y).normalized()
+	return Vector2(heading.x, heading.z)
+
+
 func _step(delta: float) -> void:
 	for actor_id in actor_ids:
 		var direction := controls.movement(actor_id, co_op)
 		if controls.dash_pressed(actor_id) and try_dash(actor_id, direction):
 			_hold_targets.erase(actor_id)
 		drive_actor(actor_id, direction, delta)
+		var axis := throw_axis(actor_id, direction, actor_id)
+		flight.aim_axes[actor_id] = axis
 		flight.aiming[actor_id] = controls.throwing(actor_id)
-		if controls.released_throw(actor_id) and flight.launch(actor_id, direction):
-			_hold_targets.erase(actor_id)
-	var presses: Array[int] = []
+		if controls.released_throw(actor_id):
+			if flight.launch(actor_id, axis):
+				_hold_targets.erase(actor_id)
+			_mouse_throw_axis.erase(actor_id)
+	# Execute the selected press exactly once before advancing moving platforms.
+	# Never use the re-focused target calculated by the following simulation tick.
 	for actor_id in actor_ids:
 		var cook := cooks[actor_id]
 		var ground := flight.nearby(actor_id)
 		var target := target_for(cook)
 		if controls.consume_use(actor_id, ground != 0 or target != &"", delta, cook.dash_left):
-			presses.append(actor_id)
-			if not ground and target:
+			_hold_targets.erase(actor_id)
+			if ground:
+				flight.pick(actor_id, ground)
+			elif target and try_interact(actor_id, target):
 				_hold_targets[actor_id] = target
 		if not controls.use_held(actor_id):
 			_hold_targets.erase(actor_id)
 	advance_work(delta, _hold_targets)
-	for actor_id in presses:
-		if state.phase != State.Phase.RUNNING:
-			break
-		var ground := flight.nearby(actor_id)
-		if ground:
-			flight.pick(actor_id, ground)
-		else:
-			try_interact(actor_id, focused[actor_id])
 
 
 func try_dash(actor: int, direction: Vector2) -> bool:
@@ -380,7 +409,7 @@ func advance_work(delta: float, holds: Dictionary[int, StringName]) -> void:
 func try_interact(actor_id: int, station_id: StringName) -> bool:
 	if state.phase != State.Phase.RUNNING or shift_paused or actor_id not in actor_ids:
 		return false
-	if fallen(actor_id) or not _can_reach(cooks[actor_id], station_id) or in_seam(cooks[actor_id], station_id):
+	if fallen(actor_id) or not _can_reach(cooks[actor_id], station_id):
 		return false
 	var cook := cooks[actor_id]
 	if cook.dash_left > 0:
@@ -418,39 +447,27 @@ func preview_guest_target() -> void:
 		focused[2] = target_for(cooks[2])
 
 
-# Compare neighboring faces along their shared row, independent of item priority.
-func in_seam(cook: Cook, id: StringName) -> bool:
-	var a := stations[id]
-	for b in stations.values():
-		if a == b:
-			continue
-		var row: Vector3 = b.position - a.position
-		var span := row.length()
-		if span < 0.1 or span > 1.85 or minf(absf(row.x), absf(row.z)) > 0.04:
-			continue
-		if absf((cook.position - a.position).dot(row) / span - span * 0.5) <= span * 0.1 and b.horizontal_offset(cook.position).length() <= REACH:
-			return true
-	return false
-
-
+# Seams are valid interaction areas. Rank actual tabletop edges, aim direction
+# and distance; a small usability bonus breaks close ties without stealing focus.
 func target_for(cook: Cook) -> StringName:
 	if fallen(cook.cook_number) or cook.dash_left > 0 or flight.nearby(cook.cook_number):
 		return &""
 	var best_rank := INF
 	var best: StringName = &""
 	for id in stations:
-		var offset := stations[id].horizontal_offset(cook.global_position)
+		var station := stations[id]
+		var offset := station.horizontal_offset(cook.global_position)
 		var distance := offset.length()
-		if distance > REACH or in_seam(cook, id):
+		if distance > REACH:
 			continue
-		var rank := distance - offset.normalized().dot(cook.facing) * 0.34
+		var center := (station.global_position - cook.global_position).slide(Vector3.UP)
+		var towards := center.normalized() if not center.is_zero_approx() else offset.normalized()
+		var rank := distance + .055 * center.length() - towards.dot(cook.facing) * .32
 		if state.can_use(cook.cook_number, id):
-			rank -= 0.13 if stations[id].kind == State.Kind.COUNTER else 0.40
-			if stations[id].kind in [State.Kind.HATCH, State.Kind.STOVE, State.Kind.RANGE, State.Kind.PAN, State.Kind.FRYER]:
-				rank -= 0.12
+			rank -= .12
 		if focused.get(cook.cook_number, &"") == id:
-			rank -= 0.045
-		if rank < best_rank:
+			rank -= .035
+		if rank < best_rank or (is_equal_approx(rank, best_rank) and String(id) < String(best)):
 			best = id
 			best_rank = rank
 	return best

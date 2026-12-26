@@ -21,7 +21,7 @@ signal disconnected(message: String)
 const Kitchen := preload("res://kitchen/world/kitchen.gd")
 const Player := preload("res://network/player_sync.gd")
 const Replica := preload("res://network/kitchen_sync.gd")
-const VERSION := 26
+const VERSION := 27
 enum Message { HELLO = 101, LOAD, READY, START, UPDATE, BARRIER, USE, REJECT, ACTION, MAP, DRIVE, GATE, SIDES }
 enum Action { DASH, THROW, PICK, LAUGH }
 
@@ -347,12 +347,17 @@ func _tick(tick: int) -> void:
 	if not active or world == null or epoch == 0 or world.shift_paused or world.state.phase != Kitchen.State.Phase.RUNNING:
 		return
 	var actor := 1 if hosting else 2
-	world.flight.aiming[actor] = world.controls.throwing(1)
 	var axis := world.controls.movement(1, false)
+	var throw_aim := world.throw_axis(actor, axis, 1)
+	# The preview uses the same quantized direction transmitted to the host.
+	throw_aim = Vector2(roundi(throw_aim.x * 100), roundi(throw_aim.y * 100)) / 100.0
+	world.flight.aim_axes[actor] = throw_aim
+	world.flight.aiming[actor] = world.controls.throwing(1)
 	if world.controls.dash_pressed(1):
 		_request(Action.DASH, axis, 0)
 	elif world.controls.released_throw(1):
-		_request(Action.THROW, axis, world.state.held_item(actor))
+		_request(Action.THROW, throw_aim, world.state.held_item(actor))
+		world._mouse_throw_axis.erase(actor)
 	if not hosting:
 		world.flight.render()
 		var previous := world.focused.get(2, &"") as StringName
@@ -416,6 +421,8 @@ func _request(action: Action, axis: Vector2, expected: int) -> void:
 	var request: int = net.request_action(Message.ACTION, payload.to_byte_array())
 	if request > 0:
 		_pending[request] = epoch
+		if action == Action.THROW and not hosting and world.flight._active(2) and (expected in Kitchen.State.RAW or expected in Kitchen.State.CHOPPED):
+			world.cooks[2].reach()
 
 
 func _on_action(sender: int, data: PackedByteArray) -> StringName:
@@ -457,6 +464,7 @@ func _reset_inputs() -> void:
 	_wait_until_release = world != null and world.controls.use_held(1)
 	if world != null:
 		world.controls.buffer.clear()
+		world._mouse_throw_axis.clear()
 	_pending.clear()
 	_error_until = 0
 

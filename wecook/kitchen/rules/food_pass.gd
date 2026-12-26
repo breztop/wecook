@@ -18,12 +18,17 @@ class Parcel:
 	var grounded := 0.0
 	var heat := 0.0
 	var age := 0.0
+	var valid := true
+	# Local authority only; already stored as actor and launch position on wire.
+	var throw_start := Vector3.INF
 
 	func cookware() -> bool:
 		return item in State.POTS or item in State.SKILLETS
 
 	func point(t: float) -> Vector3:
-		return origin.lerp(target, t) + Vector3.UP * (4.8 * t * (1.0 - t))
+		var span := origin.slide(Vector3.UP).distance_to(target.slide(Vector3.UP))
+		var arc := lerpf(0.28, 1.10, clampf(span / RANGE, 0.0, 1.0))
+		return origin.lerp(target, t) + Vector3.UP * (4.0 * arc * t * (1.0 - t))
 
 
 var parcels: Dictionary[int, Parcel] = {}
@@ -31,6 +36,8 @@ var serial := 0
 
 
 func launch(state: State, parcel: Parcel) -> bool:
+	if not parcel.valid:
+		return false
 	var held := state.held_item(parcel.owner)
 	if held not in State.RAW and held not in State.CHOPPED:
 		state._announce(parcel.owner, "Only throw raw or chopped ingredients")
