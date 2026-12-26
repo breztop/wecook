@@ -1,0 +1,12 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://assets/ingredients/sweep/F_SWEEP_SHRIMP_CUT.glb" id="base"]
+[ext_resource type="Material" path="res://assets/dishes/shared_parts/shrimp_cooked_0.tres" id="m0"]
+[ext_resource type="Material" path="res://assets/dishes/shared_parts/shrimp_cooked_1.tres" id="m1"]
+[ext_resource type="Material" path="res://assets/dishes/shared_parts/shrimp_cooked_2.tres" id="m2"]
+
+[node name="F_SWEEP_SHRIMP_COOK" instance=ExtResource("base")]
+
+[node name="F_SWEEP_SHRIMP_CUT_content" parent="." index="0"]
+surface_material_override/0 = ExtResource("m0")
+surface_material_override/1 = ExtResource("m1")
+surface_material_override/2 = ExtResource("m2")

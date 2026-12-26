@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/porcelain_rim_plate.glb" id="1"]
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/d_salad_lettuce_tomato_salad_content.glb" id="2"]
+
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/classic_salad_leaf_base.glb" id="classic_salad_leaf_base"]
+
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/classic_salad_tomato_slices.glb" id="classic_salad_tomato_slices"]
+
+[node name="D_SALAD_LETTUCE_TOMATO_SALAD" type="Node3D"]
+
+[node name="Porcelain" parent="." instance=ExtResource("1")]
+
+[node name="D_SALAD_LETTUCE_TOMATO_SALAD_contents" parent="." instance=ExtResource("2")]
+
+
+[node name="classic_salad_leaf_base" parent="." instance=ExtResource("classic_salad_leaf_base")]
+
+[node name="classic_salad_tomato_slices" parent="." instance=ExtResource("classic_salad_tomato_slices")]

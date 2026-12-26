@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/porcelain_rim_plate.glb" id="1"]
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/d_sushi_fish_sashimi_content.glb" id="2"]
+
+[node name="D_SUSHI_FISH_SASHIMI" type="Node3D"]
+
+[node name="Porcelain" parent="." instance=ExtResource("1")]
+
+[node name="D_SUSHI_FISH_SASHIMI_contents" parent="." instance=ExtResource("2")]

@@ -1,0 +1,12 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://assets/original/WC_PEPPER_COOK.glb" id="base"]
+[ext_resource type="Material" path="res://assets/dishes/shared_parts/wc_pepper_burn_0.tres" id="m0"]
+[ext_resource type="Material" path="res://assets/dishes/shared_parts/wc_pepper_burn_1.tres" id="m1"]
+[ext_resource type="Material" path="res://assets/dishes/shared_parts/wc_pepper_burn_2.tres" id="m2"]
+
+[node name="WC_PEPPER_BURN" instance=ExtResource("base")]
+
+[node name="PepperPieces" parent="." index="0"]
+surface_material_override/0 = ExtResource("m0")
+surface_material_override/1 = ExtResource("m1")
+surface_material_override/2 = ExtResource("m2")

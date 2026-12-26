@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/porcelain_rim_plate.glb" id="1"]
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/d_fried_nuggets_fries_content.glb" id="2"]
+
+[node name="D_FRIED_NUGGETS_FRIES" type="Node3D"]
+
+[node name="Porcelain" parent="." instance=ExtResource("1")]
+
+[node name="D_FRIED_NUGGETS_FRIES_contents" parent="." instance=ExtResource("2")]

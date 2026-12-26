@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/porcelain_rim_plate.glb" id="1"]
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/d_sushi_fish_sushi_content.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/classic_nori_rice_rows.glb" id="3"]
+
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/classic_sushi_rice_grains.glb" id="classic_sushi_rice_grains"]
+
+[node name="D_SUSHI_FISH_SUSHI" type="Node3D"]
+
+[node name="Porcelain" parent="." instance=ExtResource("1")]
+
+[node name="D_SUSHI_FISH_SUSHI_contents" parent="." instance=ExtResource("2")]
+
+[node name="classic_nori_rice_rows" parent="." instance=ExtResource("3")]
+
+
+[node name="classic_sushi_rice_grains" parent="." instance=ExtResource("classic_sushi_rice_grains")]

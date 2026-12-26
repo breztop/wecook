@@ -171,13 +171,13 @@ func _run() -> void:
 					lid = hand.find_child("K_POT_lid", true, false)
 					_check(lid.rotation.x > PI / 2, "lifted cooked pot stays open")
 			if item in State.BURNT:
-				_check(hand.get_child(-1).scene_file_path.ends_with("WC_PEPPER_BURN.glb"), "shared burnt food")
+				_check(hand.get_child(-1).scene_file_path == Game.Kitchen.Cook.ItemView.FOOD[State.Item.BURNT].resource_path, "shared burnt food")
 			if item in State.SKILLETS:
 				_check(hand.get_child(0).scene_file_path.ends_with("K_PAN.glb"), "carry skillet with food")
 			if item == State.Item.NORI:
 				_check(hand.get_child_count() == 3, "layered nori")
 			for part in hand.get_children():
-				_check(part.scene_file_path.ends_with(".glb"), "imported prop")
+				_check((ResourceLoader.exists(part.scene_file_path, "PackedScene") and not part.find_children("*", "MeshInstance3D", true, false).is_empty()), "renderable model prop")
 		hand.show_item(State.Item.EMPTY)
 		var head := kitchen.cooks[1].model.get_node("Head")
 		var idle_angle: float = head.rotation.x
@@ -201,6 +201,32 @@ func _check_serving(view: Node3D, item: State.Item) -> void:
 	var meshes := view.find_children("*", "MeshInstance3D", true, false)
 	var local := view.global_transform.affine_inverse()
 	var combined := AABB()
+	# A legacy composed dish has one parent containing separately reused food
+	# meshes and a shared plate. Validate the whole food portion, not each garnish.
+	var composed := view.get_child_count() == 1 and view.get_child(0).scene_file_path.ends_with(".tscn") and view.get_child(0).scene_file_path.begins_with("res://assets/dishes/") and view.get_child(0).scene_file_path.get_base_dir().get_file() in ["burger", "burrito", "fried", "pasta", "salad", "sushi"]
+	if composed:
+		var serving := AABB()
+		var plate_found := false
+		for mesh in meshes:
+			var box: AABB = local * mesh.global_transform * mesh.get_aabb()
+			var plate := false
+			var piece: Node = mesh
+			while piece != view:
+				if piece.scene_file_path.ends_with("/porcelain_rim_plate.glb") or piece.scene_file_path.ends_with("/simple_burger_plate.glb"):
+					plate = true
+					break
+				piece = piece.get_parent()
+			if plate:
+				plate_found = true
+				if piece.scene_file_path.ends_with("/porcelain_rim_plate.glb"):
+					_check(absf(maxf(box.size.x, box.size.z) - 0.765) < 0.01, "consistent shared plate diameter")
+			else:
+				serving = serving.merge(box) if serving.has_volume() else box
+		_check(plate_found and serving.has_volume(), "shared plate and edible meshes")
+		_check(maxf(serving.size.x, serving.size.z) >= 0.50 and maxf(serving.size.x, serving.size.z) <= 0.65, "composed serving size")
+		if item == State.Item.SEAFOOD_PASTA_DISH:
+			_check(serving.size.z >= 0.45 and serving.size.y >= 0.15, "composed seafood pasta nest")
+		return
 	for mesh in meshes:
 		var bounds: AABB = local * mesh.global_transform * mesh.get_aabb()
 		var span := maxf(bounds.size.x, bounds.size.z)
