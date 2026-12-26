@@ -2,7 +2,8 @@ extends "res://levels/shared/shift_motion.gd"
 
 const OrbitCart:=preload("res://levels/level_16/orbit_cart.gd")
 @onready var cart:OrbitCart=$OrbitCart
-const MOVING_IDS:=[&"bench_2",&"bench_3",&"bench_4",&"bench_5"]
+@onready var carts: Array[OrbitCart] = [$OrbitCart, $OrbitCart2, $OrbitCart3]
+const MOVING_IDS:=[&"bench_2",&"bench_3",&"bench_4",&"bench_5",&"cart_2_bench_1",&"cart_2_bench_2",&"cart_2_bench_3",&"cart_2_bench_4",&"cart_3_bench_1",&"cart_3_bench_2",&"cart_3_bench_3",&"cart_3_bench_4"]
 
 func _dress()->void:
 	# Stone pier edges and small colored stop markings identify four docks.

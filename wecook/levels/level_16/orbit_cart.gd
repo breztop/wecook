@@ -1,10 +1,12 @@
 extends "res://levels/shared/chapter_deck.gd"
 
-const IRX:=4.13
-const IRZ:=3.54
-const ORX:=11.21
-const ORZ:=10.62
+const IRX:=2.95
+const IRZ:=2.36
+const ORX:=10.03
+const ORZ:=9.44
 const FONT:=preload("res://assets/ui/fonts/LilitaOne-Regular.ttf")
+@export_range(0,2) var phase_index := 0
+@export var draw_railway := true
 var points: PackedVector3Array = []
 var times: PackedFloat32Array = []
 var sections:PackedInt32Array=[]
@@ -131,7 +133,7 @@ func _curve(a:Vector3,b:Vector3,c:Vector3,d:Vector3,height:float,section:int)->v
 		_append(p,section)
 
 func sample(seconds:float)->Dictionary:
-	var t:=fposmod(maxf(seconds,0),total)
+	var t:=fposmod(maxf(seconds,0)+total*float(phase_index)/3.0,total)
 	var lo:=0;var hi:=times.size()-1
 	while lo+1<hi:
 		var mid: int=(lo+hi)/2
@@ -155,6 +157,9 @@ func height_at(_point:Vector3)->float:
 
 func bind(stations:Dictionary)->void:
 	super.bind(stations)
+	if not draw_railway:
+		track.free()
+		return
 	# Railway is static in world space, not a moving child of the cart.
 	# Its steel/timber pieces are batched into a handful of draw instances.
 	track.name="StaticRailway"
@@ -257,5 +262,5 @@ func seek(seconds:float)->void:
 	var section:int=int(sample(seconds).section)
 	if section!=previous_section:
 		previous_section=section
-		deck_sign.text=["IN","EXIT","OUT","ENTRY"][section]
+		deck_sign.text=["IN","EXIT","OUT","ENTRY"][section] + " " + str(phase_index+1)
 		deck_sign.modulate=Color("e7c77c") if section in [1,3] else Color("87dfd1")
