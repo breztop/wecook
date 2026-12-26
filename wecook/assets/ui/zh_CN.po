@@ -2051,3 +2051,33 @@ msgstr "将鱿鱼切成圈，烤熟后装盘出餐。"
 
 msgid "Rinse and slice the shrimp, boil rice, then combine on a plate."
 msgstr "清洗并切配虾仁，煮饭后装盘组合。"
+
+msgid "Room paused"
+msgstr "房间已暂停"
+
+msgid "Personal settings"
+msgstr "个人设置"
+
+msgid "Room settings"
+msgstr "房间设置"
+
+msgid "Scores"
+msgstr "分数记录"
+
+msgid "No record"
+msgstr "暂无记录"
+
+msgid "Current score"
+msgstr "当前得分"
+
+msgid "Campaign best"
+msgstr "关卡最佳"
+
+msgid "Solo"
+msgstr "单人"
+
+msgid "Local"
+msgstr "本地双人"
+
+msgid "Network duo"
+msgstr "联机双人"

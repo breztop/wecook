@@ -28,7 +28,9 @@ const Catalog := preload("res://levels/catalog.gd")
 
 const Pad := preload("res://ui/touch_pad.gd")
 var touch: Pad
-var zoom := 1
+var zoom := 1.0
+var zoom_local := 3.0
+var score_panel: Control
 var sensitivity := 1
 var vibration := true
 var exit_prompt: ConfirmationDialog
@@ -92,6 +94,7 @@ func _apply_options(prefs: Preferences) -> void:
 			campaign.gates = 15
 	server = prefs.server
 	zoom = prefs.zoom
+	zoom_local = prefs.zoom_local
 	sensitivity = prefs.sensitivity
 	vibration = prefs.vibration
 	if OS.has_feature("android"):
@@ -146,17 +149,17 @@ func _physics_process(_delta: float) -> void:
 		if kitchen == null or not kitchen.visible:
 			return
 		if Input.is_action_just_pressed(&"pause_shift"):
-			if not lan.hosting:
-				_guest_menu()
-			elif kitchen.state.phase == Kitchen.State.Phase.RUNNING:
-				lan.set_paused(not kitchen.shift_paused)
-		elif lan.hosting and (Input.is_action_just_pressed(&"restart_shift") or (
+			_pause()
+		elif page == null and lan.hosting and (Input.is_action_just_pressed(&"restart_shift") or (
 				kitchen.state.phase == Kitchen.State.Phase.FINISHED and Input.is_action_just_pressed(&"start_shift"))):
 			lan.start_round()
 		return
 	if kitchen == null:
 		if not page is Home and Input.is_action_just_pressed(&"pause_shift"):
 			_show_home()
+		return
+	if is_instance_valid(score_panel) and page == score_panel and Input.is_action_just_pressed(&"pause_shift"):
+		score_panel.closed.emit()
 		return
 	if Input.is_action_just_pressed(&"restart_shift"):
 		_restart()
@@ -272,8 +275,14 @@ func _notification(what: int) -> void:
 			else:
 				_guest_menu()
 			return
+		if is_instance_valid(score_panel) and page == score_panel:
+			score_panel.closed.emit()
+			return
 		if page is PauseMenu:
-			_resume()
+			if page.local_only:
+				_close_personal()
+			else:
+				_resume()
 			return
 		if page is Home:
 			get_tree().quit()
@@ -489,6 +498,7 @@ func _begin(local_co_op: bool, practice: bool) -> void:
 	lan.match_log.begin(Crypto.new().generate_random_bytes(16).hex_encode(), "local", mode, _level_index, Session.VERSION)
 	kitchen.start_shift(local_co_op, practice)
 	kitchen.set_view(0)
+	kitchen.set_zoom(zoom_local)
 	audio.begin(_level_index)
 	_refresh_hud()
 
@@ -516,9 +526,9 @@ func _create_kitchen() -> void:
 		hud.mobile_layout(2 if lan.active and not lan.hosting else 1, lan.active)
 		hud.add_child(touch)
 	_build_tools()
-	hud.top.get_node("Pause").pressed.connect(_guest_menu if lan.active and not lan.hosting else _pause)
-	if lan.active and not lan.hosting:
-		hud.top.get_node("Pause").text = "Menu"
+	hud.top.get_node("Pause").pressed.connect(_pause)
+	hud.top.get_node("Pause").text = "Menu"
+	hud.bottom.get_node("ScoreBadge/Hit").pressed.connect(_show_scores)
 
 
 var second_face: Button
@@ -585,52 +595,108 @@ func _confirm_map() -> void:
 
 
 func _pause() -> void:
+	if kitchen == null or kitchen.state.phase != Kitchen.State.Phase.RUNNING:
+		return
+	if is_instance_valid(score_panel) and page == score_panel:
+		score_panel.closed.emit()
+		return
 	if lan.active:
-		lan.set_paused(true)
+		if page is PauseMenu and page.local_only:
+			_close_personal()
+		else:
+			_show_menu(true)
+	elif kitchen.shift_paused:
+		_resume()
 	else:
 		_pause_screen(true)
 
 
 func _pause_screen(paused: bool) -> void:
+	if kitchen == null:
+		return
 	audio.pause(paused)
 	kitchen.set_shift_paused(paused)
+	if page is PauseMenu and page.local_only:
+		page.get_node("Dialog/Heading").text = "Room paused" if paused else "Personal settings"
 	if not paused:
-		_set_page(null)
+		if page is PauseMenu and not page.local_only:
+			_set_page(null)
 		_refresh_hud()
 		return
 	_refresh_hud()
-	_show_menu(false)
+	if not (page is PauseMenu and page.local_only) and page != score_panel:
+		_show_menu(false)
+	elif page == null:
+		_show_menu(false)
 
 
 func _guest_menu() -> void:
+	_pause()
+
+
+func _close_personal() -> void:
 	if kitchen.shift_paused:
-		return
-	if page is PauseMenu:
+		_show_menu(false)
+	else:
 		_set_page(null)
-	elif page == null:
-		lan.release_controls()
-		if is_instance_valid(touch):
-			touch._reset_controls()
-		_show_menu(true)
+
+
+func _room_settings() -> void:
+	if not lan.active or not lan.hosting:
+		return
+	if not kitchen.shift_paused:
+		lan.set_paused(true)
+	_show_menu(false)
+
+
+func _set_local_zoom(value: float) -> void:
+	if lan.active:
+		zoom = value
+	else:
+		zoom_local = value
+	kitchen.set_zoom(value)
+	var cfg := ConfigFile.new()
+	cfg.load(Preferences.FILE)
+	cfg.set_value("game", "zoom" if lan.active else "zoom_local", value)
+	cfg.save(Preferences.FILE)
 
 
 func _show_menu(local_only: bool) -> void:
 	var menu: PauseMenu = PAUSE_SCENE.instantiate()
 	var guest := lan.active and not lan.hosting
 	menu.configure(audio, lan.active, guest, local_only)
-	menu.get_node("Dialog/Primary").pressed.connect(_guest_menu if local_only else _resume)
+	menu.set_zoom(kitchen.zoom_index, _set_local_zoom)
+	menu.get_node("Dialog/Primary").pressed.connect(_close_personal if local_only else _resume)
 	menu.get_node("Dialog/Secondary").pressed.connect(_restart)
-	menu.get_node("Dialog/View").pressed.connect(kitchen.change_zoom.bind(1))
 	menu.get_node("Dialog/Map").pressed.connect(_confirm_map)
+	menu.get_node("Dialog/Room").pressed.connect(_room_settings)
+	menu.get_node("Dialog/Personal").pressed.connect(_show_menu.bind(true))
 	menu.get_node("Dialog/Leave").pressed.connect(_confirm_leave if lan.active else _show_home)
 	_set_page(menu)
 
 
 func _resume() -> void:
 	if lan.active:
-		lan.set_paused(false)
+		if lan.hosting:
+			lan.set_paused(false)
 	else:
 		_pause_screen(false)
+
+
+func _show_scores() -> void:
+	if kitchen == null or kitchen.state.practice or kitchen.state.phase != Kitchen.State.Phase.RUNNING:
+		return
+	var panel := preload("res://ui/score_panel.gd").new()
+	panel.closed.connect(func():
+		if kitchen.shift_paused:
+			_show_menu(false)
+		else:
+			_set_page(null)
+	)
+	panel.setup(Catalog.NAMES[_level_index], records, campaign.stars[_level_index], campaign.scores[_level_index])
+	score_panel = panel
+	_set_page(panel)
+	panel.refresh(kitchen.state)
 
 
 func _show_result() -> void:
@@ -672,6 +738,14 @@ func _show_result() -> void:
 
 
 func _set_page(next: Control) -> void:
+	if is_instance_valid(kitchen):
+		if next != null and lan.active:
+			lan.release_controls()
+			if is_instance_valid(touch):
+				touch._reset_controls()
+		kitchen.controls.blocked = next != null
+		kitchen.controls.buffer.clear()
+		kitchen.controls.cancel_throw = true
 	if is_instance_valid(exit_prompt):
 		exit_prompt.hide()
 	if page != null:
@@ -690,6 +764,8 @@ func _set_page(next: Control) -> void:
 
 
 func _refresh_hud() -> void:
+	if is_instance_valid(score_panel) and page == score_panel:
+		score_panel.refresh(kitchen.state)
 	var actor := (1 if lan.hosting else 2) if lan.active else 0
 	face_button.disabled = not _eligible(maxi(actor, 1))
 	if second_face:

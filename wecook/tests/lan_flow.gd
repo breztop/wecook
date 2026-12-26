@@ -140,7 +140,7 @@ func _run() -> void:
 			_check(game.kitchen.cues[cue] == 1, "guest emote once")
 			if host:
 				await create_timer(0.25).timeout
-				game._pause()
+				game._room_settings()
 				game._return_to_map()
 			else:
 				await game.lan.map_entered
@@ -299,6 +299,17 @@ func _quick_test(args: PackedStringArray, level: int, selected: int) -> void:
 			await create_timer(0.35).timeout
 			_check(not game.lan.replica.holds.has(2), "guest released station")
 			game.hud.top.get_node("Pause").pressed.emit()
+			_check(not world.shift_paused and game.page.local_only, "host personal menu keeps playing")
+			var elapsed := state.elapsed
+			await create_timer(0.2).timeout
+			_check(state.elapsed > elapsed, "clock continues while host settings open")
+			var old_view := world.zoom_index
+			game.page.get_node("Dialog/View").value = 2.3
+			_check(is_equal_approx(world.zoom_index,2.3), "continuous local camera")
+			game.page.get_node("Dialog/View").value = old_view
+			game.page.get_node("Dialog/Room").pressed.emit()
+			_check(game.page.room_only, "explicit host room menu")
+
 		if not host and not world.shift_paused:
 			await game.lan.paused_changed
 		print("PAUSED ", state.elapsed, " ", world.cooks[2].position, " ", state.hands)

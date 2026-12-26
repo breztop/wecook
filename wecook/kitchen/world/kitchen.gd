@@ -30,7 +30,8 @@ var networked := false
 var preview_only := false
 var follow_actor := 0
 @export var bounds := Vector2(7.2,4.1)
-var zoom_index := 1
+var zoom_index := 1.0
+var _manual_overview_zoom := false
 const VIEWS := [5.95, 6.95, 8.1]
 var workers := 0
 const FOLLOW_RATE := 17.0
@@ -172,6 +173,7 @@ func prepare_preview() -> void:
 # Camera movement is local presentation, independent of network prediction.
 func set_view(actor: int) -> void:
 	follow_actor = actor
+	_manual_overview_zoom = false
 	_fit_view()
 
 
@@ -180,20 +182,26 @@ func _fit_view() -> void:
 		return
 	var viewport := get_viewport().get_visible_rect().size
 	var extra := maxf(1,16.0*viewport.y/(9.0*maxf(1,viewport.x)))
-	var close := follow_actor != 0 and zoom_index < VIEWS.size()
-	var span:float = VIEWS[zoom_index] if close else _overview_size * extra
+	var close := not preview_only and zoom_index < VIEWS.size() and (follow_actor != 0 or _manual_overview_zoom)
+	var lo := mini(floori(zoom_index), 2)
+	var hi: float = VIEWS[lo + 1] if lo < 2 else _overview_size * extra
+	var span := lerpf(VIEWS[lo], hi, clampf(zoom_index - lo, 0.0, 1.0)) if close else _overview_size * extra
 	if camera.projection == Camera3D.PROJECTION_PERSPECTIVE:
 		camera.fov = rad_to_deg(2*atan(span/(2*_overview.length()))) if close else rad_to_deg(2*atan(tan(deg_to_rad(_overview_fov)*.5)*extra))
 	else:
 		camera.size = span
-	camera.position = _camera_target() if close else _overview
-	set_process(close)
+	camera.position = _camera_target() if close and follow_actor else _overview
+	set_process(close and follow_actor != 0)
 
 
-func change_zoom(step:int) -> void:
-	if follow_actor:
-		zoom_index = posmod(zoom_index + step, VIEWS.size() + 1)
-		_fit_view()
+func set_zoom(value: float) -> void:
+	zoom_index = clampf(value, 0.0, float(VIEWS.size()))
+	_manual_overview_zoom = true
+	_fit_view()
+
+
+func change_zoom(step: float) -> void:
+	set_zoom(fposmod(zoom_index + step, float(VIEWS.size() + 1)))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -201,14 +209,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 		var step := 1 if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1
-		change_zoom(clampi(zoom_index + step, 0, VIEWS.size()) - zoom_index)
+		change_zoom(clampf(zoom_index + step * 0.2, 0.0, float(VIEWS.size())) - zoom_index)
 
 
 func _camera_target() -> Vector3:
 	var cook := cooks[follow_actor]
 	var at := cook.position + cook.velocity.slide(Vector3.UP).limit_length(5.2)*0.04
 	var limit := (bounds - Vector2(2.18,1.34)).max(Vector2.ZERO)
-	return _overview + Vector3(clampf(at.x,-limit.x,limit.x),0,clampf(at.z,-limit.y,limit.y))
+	return _overview + Vector3(clampf(at.x,-limit.x,limit.x),0,clampf(at.z,-limit.y,limit.y)) * clampf(3.0 - zoom_index, 0.0, 1.0)
 
 
 func _process(delta: float) -> void:

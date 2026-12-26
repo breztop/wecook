@@ -64,10 +64,6 @@ func _ready() -> void:
 	bubble_timer.one_shot = true
 	add_child(bubble_timer)
 	bubble_timer.timeout.connect(bubble.hide)
-	$Layout/Bottom/ScoreBadge/Hit.pressed.connect(func():
-		bubble.visible = not bubble.visible
-		bubble_timer.start(4)
-	)
 	for index in LIMIT:
 		var card := CARD.instantiate() as Panel
 		card.hide()

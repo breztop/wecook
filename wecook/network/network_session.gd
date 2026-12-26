@@ -328,8 +328,8 @@ func release_controls() -> void:
 	if world == null or epoch == 0:
 		return
 	world.controls.buffer.clear()
-	if not hosting and _held and not world.shift_paused:
-		if _send_use(2, false):
+	if _held and not world.shift_paused:
+		if _send_use(1 if hosting else 2, false):
 			_held = false
 
 

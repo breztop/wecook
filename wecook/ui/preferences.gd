@@ -11,7 +11,8 @@ var feedback: Label
 var audio
 var http: HTTPRequest
 var tuning: VBoxContainer
-var zoom := 1
+var zoom := 1.0
+var zoom_local := 3.0
 var sensitivity := 1
 var vibration := true
 var fullscreen := true
@@ -26,7 +27,8 @@ func load_options(sound) -> void:
 	audio = sound
 	var cfg := ConfigFile.new()
 	cfg.load(FILE)
-	zoom = clampi(cfg.get_value("game", "zoom", 1), 0, 2)
+	zoom = clampf(float(cfg.get_value("game", "zoom", 1)), 0, 3)
+	zoom_local = clampf(float(cfg.get_value("game", "zoom_local", 3)), 0, 3)
 	sensitivity = clampi(cfg.get_value("game", "sensitivity", 1), 0, 2)
 	vibration = cfg.get_value("game", "vibration", true)
 	fullscreen = cfg.get_value("game","fullscreen",true)
@@ -134,14 +136,28 @@ func build(about: bool) -> void:
 		box.add_child(tuning)
 		var row := HBoxContainer.new()
 		tuning.add_child(row)
-		for key in ["zoom", "sensitivity"]:
-			var options := OptionButton.new()
-			for title in (["View: Near", "View: Medium", "View: Far"] if key == "zoom" else ["Stick: Low", "Stick: Medium", "Stick: High"]):
-				options.add_item(tr(title))
-			options.select(get(key))
-			options.item_selected.connect(func(i): set(key, i))
-			options.custom_minimum_size = Vector2(250, 50)
-			row.add_child(options)
+		var view_caption := Label.new()
+		view_caption.text = "View"
+		row.add_child(view_caption)
+		var view := HSlider.new()
+		view.min_value = 0.0
+		view.max_value = 3.0
+		view.step = 0.1
+		view.value = zoom
+		view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		view.custom_minimum_size.y = 50
+		view.value_changed.connect(func(value):
+			zoom = value
+			zoom_local = value
+		)
+		row.add_child(view)
+		var options := OptionButton.new()
+		for title in ["Stick: Low", "Stick: Medium", "Stick: High"]:
+			options.add_item(tr(title))
+		options.select(sensitivity)
+		options.item_selected.connect(func(i): sensitivity = i)
+		options.custom_minimum_size = Vector2(210, 50)
+		row.add_child(options)
 		row = HBoxContainer.new()
 		tuning.add_child(row)
 		for key in ["vibration", "low_power", "fullscreen"]:
@@ -237,7 +253,7 @@ func _save() -> void:
 	if base.is_empty():
 		return
 	var cfg := ConfigFile.new()
-	for key in ["zoom", "sensitivity", "vibration", "low_power", "fullscreen", "all_levels"]:
+	for key in ["zoom", "zoom_local", "sensitivity", "vibration", "low_power", "fullscreen", "all_levels"]:
 		cfg.set_value("game", key, get(key))
 	cfg.set_value("game", "language", language)
 	cfg.set_value("game", "server", base)

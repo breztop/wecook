@@ -1,5 +1,6 @@
 extends RefCounted
 
+var blocked := false
 var cancel_throw := false
 var buffer := {}
 
@@ -54,6 +55,8 @@ func install_actions() -> void:
 
 
 func movement(actor_id: int, co_op: bool) -> Vector2:
+	if blocked:
+		return Vector2.ZERO
 	var arrows := Input.get_vector(&"move_left_p2", &"move_right_p2", &"move_forward_p2", &"move_back_p2", 0.0)
 	if actor_id == 2:
 		return arrows
@@ -66,22 +69,32 @@ func use_action(actor_id: int) -> StringName:
 
 
 func use_pressed(actor_id: int) -> bool:
+	if blocked:
+		return false
 	return Input.is_action_just_pressed(use_action(actor_id))
 
 
 func use_held(actor_id: int) -> bool:
+	if blocked:
+		return false
 	return Input.is_action_pressed(use_action(actor_id))
 
 
 func dash_pressed(actor: int) -> bool:
+	if blocked:
+		return false
 	return Input.is_action_just_pressed(&"dash" if actor == 1 else &"dash_p2")
 
 
 func throwing(actor: int) -> bool:
+	if blocked:
+		return false
 	return Input.is_action_pressed(&"throw_food" if actor == 1 else &"throw_food_p2")
 
 
 func released_throw(actor: int) -> bool:
+	if blocked:
+		return false
 	if actor == 1 and cancel_throw:
 		if not Input.is_action_pressed(&"throw_food"):
 			return false
