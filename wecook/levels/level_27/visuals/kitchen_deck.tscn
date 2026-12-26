@@ -1,0 +1,421 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/map/LS_PROP_CRATE.glb" id="e1"]
+
+[sub_resource type="BoxMesh" id="box"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.57,0.34,0.17,1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="end"]
+albedo_color = Color(0.33,0.22,0.14,1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="plank0"]
+albedo_color = Color(0.640,0.400,0.190,1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="plank1"]
+albedo_color = Color(0.663,0.421,0.209,1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="plank2"]
+albedo_color = Color(0.686,0.442,0.228,1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="plank3"]
+albedo_color = Color(0.709,0.463,0.247,1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="plank4"]
+albedo_color = Color(0.732,0.484,0.266,1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="cream"]
+albedo_color = Color(0.95,0.87,0.66,1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="teal"]
+albedo_color = Color(0.12,0.53,0.55,1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="red"]
+albedo_color = Color(0.80,0.23,0.15,1)
+roughness = 0.9
+
+[node name="KitchenDeck" type="Node3D"]
+
+[node name="Foundation" type="MeshInstance3D" parent="."]
+position = Vector3(-4.50000,-0.31000,0.00000)
+scale = Vector3(9.90000,0.52000,9.80000)
+mesh = SubResource("box")
+material_override = SubResource("end")
+
+[node name="Plank0" type="MeshInstance3D" parent="."]
+position = Vector3(-4.50000,-0.03200,-4.80000)
+scale = Vector3(9.82000,0.06500,0.39500)
+mesh = SubResource("box")
+material_override = SubResource("plank3")
+
+[node name="Plank1" type="MeshInstance3D" parent="."]
+position = Vector3(-4.50000,-0.03200,-4.39300)
+scale = Vector3(9.82000,0.06500,0.39500)
+mesh = SubResource("box")
+material_override = SubResource("plank2")
+
+[node name="Plank2" type="MeshInstance3D" parent="."]
+position = Vector3(-4.50000,-0.03200,-3.98600)
+scale = Vector3(9.82000,0.06500,0.39500)
+mesh = SubResource("box")
+material_override = SubResource("plank2")
+
+[node name="Plank3" type="MeshInstance3D" parent="."]
+position = Vector3(-4.50000,-0.03200,-3.57900)
+scale = Vector3(9.82000,0.06500,0.39500)
+mesh = SubResource("box")
+material_override = SubResource("plank1")
+
+[node name="Plank4" type="MeshInstance3D" parent="."]
+position = Vector3(-4.50000,-0.03200,-3.17200)
+scale = Vector3(9.82000,0.06500,0.39500)
+mesh = SubResource("box")
+material_override = SubResource("plank0")
+
+[node name="Plank5" type="MeshInstance3D" parent="."]
+position = Vector3(-4.50000,-0.03200,-2.76500)
+scale = Vector3(9.82000,0.06500,0.39500)
+mesh = SubResource("box")
+material_override = SubResource("plank0")
+
+[node name="Plank6" type="MeshInstance3D" parent="."]
+position = Vector3(-4.50000,-0.03200,-2.35800)
+scale = Vector3(9.82000,0.06500,0.39500)
+mesh = SubResource("box")
+material_override = SubResource("plank2")
+
+[node name="Plank7" type="MeshInstance3D" parent="."]
+position = Vector3(-4.50000,-0.03200,-1.95100)
+scale = Vector3(9.82000,0.06500,0.39500)
+mesh = SubResource("box")
+material_override = SubResource("plank4")
+
+[node name="Plank8" type="MeshInstance3D" parent="."]
+position = Vector3(-4.50000,-0.03200,-1.54400)
+scale = Vector3(9.82000,0.06500,0.39500)
+mesh = SubResource("box")
+material_override = SubResource("plank2")
+
+[node name="Plank9" type="MeshInstance3D" parent="."]
+position = Vector3(-4.50000,-0.03200,-1.13700)
+scale = Vector3(9.82000,0.06500,0.39500)
+mesh = SubResource("box")
+material_override = SubResource("plank2")
+
+[node name="Plank10" type="MeshInstance3D" parent="."]
+position = Vector3(-4.50000,-0.03200,-0.73000)
+scale = Vector3(9.82000,0.06500,0.39500)
+mesh = SubResource("box")
+material_override = SubResource("plank2")
+
+[node name="Plank11" type="MeshInstance3D" parent="."]
+position = Vector3(-4.50000,-0.03200,-0.32300)
+scale = Vector3(9.82000,0.06500,0.39500)
+mesh = SubResource("box")
+material_override = SubResource("plank3")
+
+[node name="Plank12" type="MeshInstance3D" parent="."]
+position = Vector3(-4.50000,-0.03200,0.08400)
+scale = Vector3(9.82000,0.06500,0.39500)
+mesh = SubResource("box")
+material_override = SubResource("plank1")
+
+[node name="Plank13" type="MeshInstance3D" parent="."]
+position = Vector3(-4.50000,-0.03200,0.49100)
+scale = Vector3(9.82000,0.06500,0.39500)
+mesh = SubResource("box")
+material_override = SubResource("plank1")
+
+[node name="Plank14" type="MeshInstance3D" parent="."]
+position = Vector3(-4.50000,-0.03200,0.89800)
+scale = Vector3(9.82000,0.06500,0.39500)
+mesh = SubResource("box")
+material_override = SubResource("plank1")
+
+[node name="Plank15" type="MeshInstance3D" parent="."]
+position = Vector3(-4.50000,-0.03200,1.30500)
+scale = Vector3(9.82000,0.06500,0.39500)
+mesh = SubResource("box")
+material_override = SubResource("plank3")
+
+[node name="Plank16" type="MeshInstance3D" parent="."]
+position = Vector3(-4.50000,-0.03200,1.71200)
+scale = Vector3(9.82000,0.06500,0.39500)
+mesh = SubResource("box")
+material_override = SubResource("plank0")
+
+[node name="Plank17" type="MeshInstance3D" parent="."]
+position = Vector3(-4.50000,-0.03200,2.11900)
+scale = Vector3(9.82000,0.06500,0.39500)
+mesh = SubResource("box")
+material_override = SubResource("plank4")
+
+[node name="Plank18" type="MeshInstance3D" parent="."]
+position = Vector3(-4.50000,-0.03200,2.52600)
+scale = Vector3(9.82000,0.06500,0.39500)
+mesh = SubResource("box")
+material_override = SubResource("plank0")
+
+[node name="Plank19" type="MeshInstance3D" parent="."]
+position = Vector3(-4.50000,-0.03200,2.93300)
+scale = Vector3(9.82000,0.06500,0.39500)
+mesh = SubResource("box")
+material_override = SubResource("plank4")
+
+[node name="Plank20" type="MeshInstance3D" parent="."]
+position = Vector3(-4.50000,-0.03200,3.34000)
+scale = Vector3(9.82000,0.06500,0.39500)
+mesh = SubResource("box")
+material_override = SubResource("plank3")
+
+[node name="Plank21" type="MeshInstance3D" parent="."]
+position = Vector3(-4.50000,-0.03200,3.74700)
+scale = Vector3(9.82000,0.06500,0.39500)
+mesh = SubResource("box")
+material_override = SubResource("plank3")
+
+[node name="Plank22" type="MeshInstance3D" parent="."]
+position = Vector3(-4.50000,-0.03200,4.15400)
+scale = Vector3(9.82000,0.06500,0.39500)
+mesh = SubResource("box")
+material_override = SubResource("plank0")
+
+[node name="Plank23" type="MeshInstance3D" parent="."]
+position = Vector3(-4.50000,-0.03200,4.56100)
+scale = Vector3(9.82000,0.06500,0.39500)
+mesh = SubResource("box")
+material_override = SubResource("plank3")
+
+[node name="BorderM4_85" type="MeshInstance3D" parent="."]
+position = Vector3(-4.50000,0.02000,-4.85000)
+scale = Vector3(9.96000,0.16000,0.17000)
+mesh = SubResource("box")
+material_override = SubResource("wood")
+
+[node name="Border4_85" type="MeshInstance3D" parent="."]
+position = Vector3(-4.50000,0.02000,4.85000)
+scale = Vector3(9.96000,0.16000,0.17000)
+mesh = SubResource("box")
+material_override = SubResource("wood")
+
+[node name="Step0" type="MeshInstance3D" parent="."]
+position = Vector3(0.57000,-0.10000,0.00000)
+scale = Vector3(0.36000,0.21000,4.00000)
+mesh = SubResource("box")
+material_override = SubResource("plank2")
+
+[node name="Step1" type="MeshInstance3D" parent="."]
+position = Vector3(0.79000,-0.15500,0.00000)
+scale = Vector3(0.36000,0.21000,4.00000)
+mesh = SubResource("box")
+material_override = SubResource("plank2")
+
+[node name="Step2" type="MeshInstance3D" parent="."]
+position = Vector3(1.01000,-0.21000,0.00000)
+scale = Vector3(0.36000,0.21000,4.00000)
+mesh = SubResource("box")
+material_override = SubResource("plank2")
+
+[node name="Canopy" type="Node3D" parent="."]
+
+[node name="ColumnM9_1_M5_0" type="MeshInstance3D" parent="Canopy"]
+position = Vector3(-9.10000,1.10000,-5.00000)
+scale = Vector3(0.11000,2.20000,0.11000)
+mesh = SubResource("box")
+material_override = SubResource("end")
+
+[node name="ColumnM9_1_M3_8" type="MeshInstance3D" parent="Canopy"]
+position = Vector3(-9.10000,1.10000,-3.80000)
+scale = Vector3(0.11000,2.20000,0.11000)
+mesh = SubResource("box")
+material_override = SubResource("end")
+
+[node name="ColumnM5_3_M5_0" type="MeshInstance3D" parent="Canopy"]
+position = Vector3(-5.30000,1.10000,-5.00000)
+scale = Vector3(0.11000,2.20000,0.11000)
+mesh = SubResource("box")
+material_override = SubResource("end")
+
+[node name="ColumnM5_3_M3_8" type="MeshInstance3D" parent="Canopy"]
+position = Vector3(-5.30000,1.10000,-3.80000)
+scale = Vector3(0.11000,2.20000,0.11000)
+mesh = SubResource("box")
+material_override = SubResource("end")
+
+[node name="ColumnM1_5_M5_0" type="MeshInstance3D" parent="Canopy"]
+position = Vector3(-1.50000,1.10000,-5.00000)
+scale = Vector3(0.11000,2.20000,0.11000)
+mesh = SubResource("box")
+material_override = SubResource("end")
+
+[node name="ColumnM1_5_M3_8" type="MeshInstance3D" parent="Canopy"]
+position = Vector3(-1.50000,1.10000,-3.80000)
+scale = Vector3(0.11000,2.20000,0.11000)
+mesh = SubResource("box")
+material_override = SubResource("end")
+
+[node name="Fabric0" type="MeshInstance3D" parent="Canopy"]
+position = Vector3(-9.35000,2.18000,-4.53000)
+rotation = Vector3(-0.10000,0.00000,0.00000)
+scale = Vector3(0.43700,0.07500,1.75000)
+mesh = SubResource("box")
+material_override = SubResource("teal")
+
+[node name="Fabric1" type="MeshInstance3D" parent="Canopy"]
+position = Vector3(-8.91500,2.18000,-4.53000)
+rotation = Vector3(-0.10000,0.00000,0.00000)
+scale = Vector3(0.43700,0.07500,1.75000)
+mesh = SubResource("box")
+material_override = SubResource("cream")
+
+[node name="Fabric2" type="MeshInstance3D" parent="Canopy"]
+position = Vector3(-8.48000,2.18000,-4.53000)
+rotation = Vector3(-0.10000,0.00000,0.00000)
+scale = Vector3(0.43700,0.07500,1.75000)
+mesh = SubResource("box")
+material_override = SubResource("teal")
+
+[node name="Fabric3" type="MeshInstance3D" parent="Canopy"]
+position = Vector3(-8.04500,2.18000,-4.53000)
+rotation = Vector3(-0.10000,0.00000,0.00000)
+scale = Vector3(0.43700,0.07500,1.75000)
+mesh = SubResource("box")
+material_override = SubResource("cream")
+
+[node name="Fabric4" type="MeshInstance3D" parent="Canopy"]
+position = Vector3(-7.61000,2.18000,-4.53000)
+rotation = Vector3(-0.10000,0.00000,0.00000)
+scale = Vector3(0.43700,0.07500,1.75000)
+mesh = SubResource("box")
+material_override = SubResource("teal")
+
+[node name="Fabric5" type="MeshInstance3D" parent="Canopy"]
+position = Vector3(-7.17500,2.18000,-4.53000)
+rotation = Vector3(-0.10000,0.00000,0.00000)
+scale = Vector3(0.43700,0.07500,1.75000)
+mesh = SubResource("box")
+material_override = SubResource("cream")
+
+[node name="Fabric6" type="MeshInstance3D" parent="Canopy"]
+position = Vector3(-6.74000,2.18000,-4.53000)
+rotation = Vector3(-0.10000,0.00000,0.00000)
+scale = Vector3(0.43700,0.07500,1.75000)
+mesh = SubResource("box")
+material_override = SubResource("teal")
+
+[node name="Fabric7" type="MeshInstance3D" parent="Canopy"]
+position = Vector3(-6.30500,2.18000,-4.53000)
+rotation = Vector3(-0.10000,0.00000,0.00000)
+scale = Vector3(0.43700,0.07500,1.75000)
+mesh = SubResource("box")
+material_override = SubResource("cream")
+
+[node name="Fabric8" type="MeshInstance3D" parent="Canopy"]
+position = Vector3(-5.87000,2.18000,-4.53000)
+rotation = Vector3(-0.10000,0.00000,0.00000)
+scale = Vector3(0.43700,0.07500,1.75000)
+mesh = SubResource("box")
+material_override = SubResource("teal")
+
+[node name="Fabric9" type="MeshInstance3D" parent="Canopy"]
+position = Vector3(-5.43500,2.18000,-4.53000)
+rotation = Vector3(-0.10000,0.00000,0.00000)
+scale = Vector3(0.43700,0.07500,1.75000)
+mesh = SubResource("box")
+material_override = SubResource("cream")
+
+[node name="Fabric10" type="MeshInstance3D" parent="Canopy"]
+position = Vector3(-5.00000,2.18000,-4.53000)
+rotation = Vector3(-0.10000,0.00000,0.00000)
+scale = Vector3(0.43700,0.07500,1.75000)
+mesh = SubResource("box")
+material_override = SubResource("teal")
+
+[node name="Fabric11" type="MeshInstance3D" parent="Canopy"]
+position = Vector3(-4.56500,2.18000,-4.53000)
+rotation = Vector3(-0.10000,0.00000,0.00000)
+scale = Vector3(0.43700,0.07500,1.75000)
+mesh = SubResource("box")
+material_override = SubResource("cream")
+
+[node name="Fabric12" type="MeshInstance3D" parent="Canopy"]
+position = Vector3(-4.13000,2.18000,-4.53000)
+rotation = Vector3(-0.10000,0.00000,0.00000)
+scale = Vector3(0.43700,0.07500,1.75000)
+mesh = SubResource("box")
+material_override = SubResource("teal")
+
+[node name="Fabric13" type="MeshInstance3D" parent="Canopy"]
+position = Vector3(-3.69500,2.18000,-4.53000)
+rotation = Vector3(-0.10000,0.00000,0.00000)
+scale = Vector3(0.43700,0.07500,1.75000)
+mesh = SubResource("box")
+material_override = SubResource("cream")
+
+[node name="Fabric14" type="MeshInstance3D" parent="Canopy"]
+position = Vector3(-3.26000,2.18000,-4.53000)
+rotation = Vector3(-0.10000,0.00000,0.00000)
+scale = Vector3(0.43700,0.07500,1.75000)
+mesh = SubResource("box")
+material_override = SubResource("teal")
+
+[node name="Fabric15" type="MeshInstance3D" parent="Canopy"]
+position = Vector3(-2.82500,2.18000,-4.53000)
+rotation = Vector3(-0.10000,0.00000,0.00000)
+scale = Vector3(0.43700,0.07500,1.75000)
+mesh = SubResource("box")
+material_override = SubResource("cream")
+
+[node name="Fabric16" type="MeshInstance3D" parent="Canopy"]
+position = Vector3(-2.39000,2.18000,-4.53000)
+rotation = Vector3(-0.10000,0.00000,0.00000)
+scale = Vector3(0.43700,0.07500,1.75000)
+mesh = SubResource("box")
+material_override = SubResource("teal")
+
+[node name="Fabric17" type="MeshInstance3D" parent="Canopy"]
+position = Vector3(-1.95500,2.18000,-4.53000)
+rotation = Vector3(-0.10000,0.00000,0.00000)
+scale = Vector3(0.43700,0.07500,1.75000)
+mesh = SubResource("box")
+material_override = SubResource("cream")
+
+[node name="Fabric18" type="MeshInstance3D" parent="Canopy"]
+position = Vector3(-1.52000,2.18000,-4.53000)
+rotation = Vector3(-0.10000,0.00000,0.00000)
+scale = Vector3(0.43700,0.07500,1.75000)
+mesh = SubResource("box")
+material_override = SubResource("teal")
+
+[node name="BackShelf" type="MeshInstance3D" parent="Canopy"]
+position = Vector3(-5.30000,0.67000,-5.13000)
+scale = Vector3(7.95000,0.16000,0.43000)
+mesh = SubResource("box")
+material_override = SubResource("wood")
+
+[node name="Crate0" instance=ExtResource("e1") parent="Canopy"]
+position = Vector3(-8.70000,0.76000,-5.10000)
+scale = Vector3(0.52000,0.52000,0.52000)
+
+[node name="Crate1" instance=ExtResource("e1") parent="Canopy"]
+position = Vector3(-7.90000,0.76000,-5.10000)
+scale = Vector3(0.52000,0.52000,0.52000)
+
+[node name="Crate2" instance=ExtResource("e1") parent="Canopy"]
+position = Vector3(-3.00000,0.76000,-5.10000)
+scale = Vector3(0.52000,0.52000,0.52000)
+
+[node name="Crate3" instance=ExtResource("e1") parent="Canopy"]
+position = Vector3(-2.20000,0.76000,-5.10000)
+scale = Vector3(0.52000,0.52000,0.52000)

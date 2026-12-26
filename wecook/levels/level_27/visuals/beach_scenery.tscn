@@ -1,0 +1,341 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/map/LS_DL_BCH_PALM.glb" id="e1"]
+
+[ext_resource type="PackedScene" path="res://assets/map/LS_ROCK.glb" id="e2"]
+
+[ext_resource type="PackedScene" path="res://assets/map/LS_PROP_BUSH.glb" id="e3"]
+
+[ext_resource type="PackedScene" path="res://assets/map/LS_PROP_BARREL.glb" id="e4"]
+
+[ext_resource type="PackedScene" path="res://levels/seafood_preview/visuals/harbor_fishing_basket.tscn" id="e5"]
+
+[ext_resource type="PackedScene" path="res://levels/level_14/visuals/boat.tscn" id="e6"]
+
+[ext_resource type="PackedScene" path="res://levels/level_14/visuals/buoy.tscn" id="e7"]
+
+[ext_resource type="PackedScene" path="res://assets/map/LS_HOUSE_A.glb" id="e8"]
+
+[ext_resource type="PackedScene" path="res://assets/map/LS_DL_BCH_UMBRELLA.glb" id="e9"]
+
+[ext_resource type="PackedScene" path="res://assets/map/LS_DL_BCH_CHAIR.glb" id="e10"]
+
+[sub_resource type="BoxMesh" id="box"]
+size = Vector3(1, 1, 1)
+
+[node name="BeachScenery" type="Node3D"]
+
+[node name="Palm0" instance=ExtResource("e1") parent="."]
+position = Vector3(-10.30000,-0.12000,-5.60000)
+rotation = Vector3(0.00000,5.95623,0.00000)
+scale = Vector3(2.00000,2.00000,2.00000)
+
+[node name="Palm1" instance=ExtResource("e1") parent="."]
+position = Vector3(-10.25,-0.12,5.85)
+rotation = Vector3(0.00000,0.07262,0.00000)
+scale = Vector3(0.9,0.9,0.9)
+
+[node name="Palm2" instance=ExtResource("e1") parent="."]
+position = Vector3(-5.4,-0.12,6.15)
+rotation = Vector3(0.00000,5.84659,0.00000)
+scale = Vector3(0.75,0.75,0.75)
+
+[node name="Palm3" instance=ExtResource("e1") parent="."]
+position = Vector3(1.10000,-0.12000,-5.70000)
+rotation = Vector3(0.00000,3.85649,0.00000)
+scale = Vector3(1.65000,1.65000,1.65000)
+
+[node name="Palm4" instance=ExtResource("e1") parent="."]
+position = Vector3(3.80000,-0.12000,-5.85000)
+rotation = Vector3(0.00000,1.51763,0.00000)
+scale = Vector3(1.70000,1.70000,1.70000)
+
+[node name="Palm5" instance=ExtResource("e1") parent="."]
+position = Vector3(1.1,-0.12,5.95)
+rotation = Vector3(0.00000,3.67466,0.00000)
+scale = Vector3(0.8,0.8,0.8)
+
+[node name="Palm6" instance=ExtResource("e1") parent="."]
+position = Vector3(-10.90000,-0.12000,3.00000)
+rotation = Vector3(0.00000,2.02699,0.00000)
+scale = Vector3(1.50000,1.50000,1.50000)
+
+[node name="Rock0" instance=ExtResource("e2") parent="."]
+position = Vector3(-0.92994,-0.20000,-5.27342)
+rotation = Vector3(0.00000,1.81222,0.00000)
+scale = Vector3(0.68516,0.68516,0.68516)
+
+[node name="Bush0" instance=ExtResource("e3") parent="."]
+position = Vector3(-0.92994,0.02000,-5.27342)
+rotation = Vector3(0.00000,5.58736,0.00000)
+scale = Vector3(0.83723,0.83723,0.83723)
+
+[node name="Rock1" instance=ExtResource("e2") parent="."]
+position = Vector3(1.08802,-0.20000,-5.36273)
+rotation = Vector3(0.00000,1.59034,0.00000)
+scale = Vector3(0.87452,0.87452,0.87452)
+
+[node name="Rock2" instance=ExtResource("e2") parent="."]
+position = Vector3(4.65647,-0.20000,-6.36936)
+rotation = Vector3(0.00000,2.71242,0.00000)
+scale = Vector3(0.84019,0.84019,0.84019)
+
+[node name="Bush2" instance=ExtResource("e3") parent="."]
+position = Vector3(4.65647,0.02000,-6.36936)
+rotation = Vector3(0.00000,5.33803,0.00000)
+scale = Vector3(0.56805,0.56805,0.56805)
+
+[node name="Rock3" instance=ExtResource("e2") parent="."]
+position = Vector3(-2.14793,-0.20000,-5.53490)
+rotation = Vector3(0.00000,4.89481,0.00000)
+scale = Vector3(0.71261,0.71261,0.71261)
+
+[node name="Rock4" instance=ExtResource("e2") parent="."]
+position = Vector3(-5.72143,-0.20000,5.34622)
+rotation = Vector3(0.00000,2.89805,0.00000)
+scale = Vector3(0.60924,0.60924,0.60924)
+
+[node name="Bush4" instance=ExtResource("e3") parent="."]
+position = Vector3(-5.72143,0.02000,5.34622)
+rotation = Vector3(0.00000,0.36888,0.00000)
+scale = Vector3(0.89545,0.89545,0.89545)
+
+[node name="Rock5" instance=ExtResource("e2") parent="."]
+position = Vector3(-7.38716,-0.20000,-6.10554)
+rotation = Vector3(0.00000,0.54869,0.00000)
+scale = Vector3(0.74348,0.74348,0.74348)
+
+[node name="Rock6" instance=ExtResource("e2") parent="."]
+position = Vector3(-5.95229,-0.20000,-5.64135)
+rotation = Vector3(0.00000,1.81180,0.00000)
+scale = Vector3(0.83158,0.83158,0.83158)
+
+[node name="Bush6" instance=ExtResource("e3") parent="."]
+position = Vector3(-5.95229,0.02000,-5.64135)
+rotation = Vector3(0.00000,4.17204,0.00000)
+scale = Vector3(0.85834,0.85834,0.85834)
+
+[node name="Rock7" instance=ExtResource("e2") parent="."]
+position = Vector3(-10.07334,-0.20000,5.72932)
+rotation = Vector3(0.00000,3.51510,0.00000)
+scale = Vector3(0.75793,0.75793,0.75793)
+
+[node name="Rock8" instance=ExtResource("e2") parent="."]
+position = Vector3(3.20183,-0.20000,-6.25573)
+rotation = Vector3(0.00000,3.25573,0.00000)
+scale = Vector3(0.73658,0.73658,0.73658)
+
+[node name="Bush8" instance=ExtResource("e3") parent="."]
+position = Vector3(3.20183,0.02000,-6.25573)
+rotation = Vector3(0.00000,0.72559,0.00000)
+scale = Vector3(0.93586,0.93586,0.93586)
+
+[node name="Rock9" instance=ExtResource("e2") parent="."]
+position = Vector3(-1.86024,-0.20000,6.14643)
+rotation = Vector3(0.00000,3.68520,0.00000)
+scale = Vector3(0.62770,0.62770,0.62770)
+
+[node name="Rock10" instance=ExtResource("e2") parent="."]
+position = Vector3(-9.83674,-0.20000,5.66330)
+rotation = Vector3(0.00000,0.02082,0.00000)
+scale = Vector3(0.72636,0.72636,0.72636)
+
+[node name="Bush10" instance=ExtResource("e3") parent="."]
+position = Vector3(-9.83674,0.02000,5.66330)
+rotation = Vector3(0.00000,5.06385,0.00000)
+scale = Vector3(0.90308,0.90308,0.90308)
+
+[node name="Rock11" instance=ExtResource("e2") parent="."]
+position = Vector3(0.54843,-0.20000,-5.43358)
+rotation = Vector3(0.00000,5.02741,0.00000)
+scale = Vector3(0.56509,0.56509,0.56509)
+
+[node name="Rock12" instance=ExtResource("e2") parent="."]
+position = Vector3(-6.09738,-0.20000,6.18289)
+rotation = Vector3(0.00000,5.91077,0.00000)
+scale = Vector3(0.48768,0.48768,0.48768)
+
+[node name="Bush12" instance=ExtResource("e3") parent="."]
+position = Vector3(-6.09738,0.02000,6.18289)
+rotation = Vector3(0.00000,0.37531,0.00000)
+scale = Vector3(0.51911,0.51911,0.51911)
+
+[node name="Rock13" instance=ExtResource("e2") parent="."]
+position = Vector3(-10.13879,-0.20000,-5.32154)
+rotation = Vector3(0.00000,4.94671,0.00000)
+scale = Vector3(0.72742,0.72742,0.72742)
+
+[node name="Rock14" instance=ExtResource("e2") parent="."]
+position = Vector3(-9.75006,-0.20000,6.21978)
+rotation = Vector3(0.00000,2.94563,0.00000)
+scale = Vector3(0.46822,0.46822,0.46822)
+
+[node name="Bush14" instance=ExtResource("e3") parent="."]
+position = Vector3(-9.75006,0.02000,6.21978)
+rotation = Vector3(0.00000,2.80464,0.00000)
+scale = Vector3(0.64053,0.64053,0.64053)
+
+[node name="Rock15" instance=ExtResource("e2") parent="."]
+position = Vector3(1.98191,-0.20000,6.15578)
+rotation = Vector3(0.00000,3.05634,0.00000)
+scale = Vector3(0.85218,0.85218,0.85218)
+
+[node name="Rock16" instance=ExtResource("e2") parent="."]
+position = Vector3(1.64602,-0.20000,6.39452)
+rotation = Vector3(0.00000,5.40700,0.00000)
+scale = Vector3(0.86506,0.86506,0.86506)
+
+[node name="Bush16" instance=ExtResource("e3") parent="."]
+position = Vector3(1.64602,0.02000,6.39452)
+rotation = Vector3(0.00000,3.64852,0.00000)
+scale = Vector3(0.55625,0.55625,0.55625)
+
+[node name="Rock17" instance=ExtResource("e2") parent="."]
+position = Vector3(-1.61064,-0.20000,-5.45514)
+rotation = Vector3(0.00000,0.26201,0.00000)
+scale = Vector3(0.64074,0.64074,0.64074)
+
+[node name="Rock18" instance=ExtResource("e2") parent="."]
+position = Vector3(-9.73408,-0.20000,-5.61801)
+rotation = Vector3(0.00000,4.52052,0.00000)
+scale = Vector3(0.57246,0.57246,0.57246)
+
+[node name="Bush18" instance=ExtResource("e3") parent="."]
+position = Vector3(-9.73408,0.02000,-5.61801)
+rotation = Vector3(0.00000,5.73872,0.00000)
+scale = Vector3(0.83152,0.83152,0.83152)
+
+[node name="Rock19" instance=ExtResource("e2") parent="."]
+position = Vector3(-8.38290,-0.20000,6.29957)
+rotation = Vector3(0.00000,3.12640,0.00000)
+scale = Vector3(0.79815,0.79815,0.79815)
+
+[node name="Rock20" instance=ExtResource("e2") parent="."]
+position = Vector3(2.29534,-0.20000,-5.42734)
+rotation = Vector3(0.00000,1.21603,0.00000)
+scale = Vector3(1.00803,1.00803,1.00803)
+
+[node name="Bush20" instance=ExtResource("e3") parent="."]
+position = Vector3(2.29534,0.02000,-5.42734)
+rotation = Vector3(0.00000,3.27741,0.00000)
+scale = Vector3(0.75129,0.75129,0.75129)
+
+[node name="Rock21" instance=ExtResource("e2") parent="."]
+position = Vector3(0.93559,-0.20000,5.56213)
+rotation = Vector3(0.00000,2.35138,0.00000)
+scale = Vector3(0.75148,0.75148,0.75148)
+
+[node name="Rock22" instance=ExtResource("e2") parent="."]
+position = Vector3(-8.32833,-0.20000,-5.58702)
+rotation = Vector3(0.00000,4.35833,0.00000)
+scale = Vector3(0.76267,0.76267,0.76267)
+
+[node name="Bush22" instance=ExtResource("e3") parent="."]
+position = Vector3(-8.32833,0.02000,-5.58702)
+rotation = Vector3(0.00000,5.77762,0.00000)
+scale = Vector3(0.90879,0.90879,0.90879)
+
+[node name="Rock23" instance=ExtResource("e2") parent="."]
+position = Vector3(-3.82498,-0.20000,-5.45594)
+rotation = Vector3(0.00000,4.59301,0.00000)
+scale = Vector3(0.49413,0.49413,0.49413)
+
+[node name="Rock24" instance=ExtResource("e2") parent="."]
+position = Vector3(2.61261,-0.20000,-5.20865)
+rotation = Vector3(0.00000,2.93900,0.00000)
+scale = Vector3(0.81289,0.81289,0.81289)
+
+[node name="Bush24" instance=ExtResource("e3") parent="."]
+position = Vector3(2.61261,0.02000,-5.20865)
+rotation = Vector3(0.00000,0.62154,0.00000)
+scale = Vector3(0.54218,0.54218,0.54218)
+
+[node name="Rock25" instance=ExtResource("e2") parent="."]
+position = Vector3(0.64745,-0.20000,5.97263)
+rotation = Vector3(0.00000,5.60779,0.00000)
+scale = Vector3(0.95986,0.95986,0.95986)
+
+[node name="Barrel0" instance=ExtResource("e4") parent="."]
+position = Vector3(-10.20000,-0.02000,-2.30000)
+rotation = Vector3(0.00000,4.21033,0.00000)
+scale = Vector3(0.80000,0.80000,0.80000)
+
+[node name="Barrel1" instance=ExtResource("e4") parent="."]
+position = Vector3(-10.50000,-0.02000,2.30000)
+rotation = Vector3(0.00000,4.30904,0.00000)
+scale = Vector3(0.80000,0.80000,0.80000)
+
+[node name="Barrel2" instance=ExtResource("e4") parent="."]
+position = Vector3(-8.80000,-0.02000,5.50000)
+rotation = Vector3(0.00000,5.78321,0.00000)
+scale = Vector3(0.80000,0.80000,0.80000)
+
+[node name="Barrel3" instance=ExtResource("e4") parent="."]
+position = Vector3(-7.60000,-0.02000,5.45000)
+rotation = Vector3(0.00000,2.29412,0.00000)
+scale = Vector3(0.80000,0.80000,0.80000)
+
+[node name="Barrel4" instance=ExtResource("e4") parent="."]
+position = Vector3(-9.50000,-0.02000,-5.70000)
+rotation = Vector3(0.00000,2.01629,0.00000)
+scale = Vector3(0.80000,0.80000,0.80000)
+
+[node name="Basket0" instance=ExtResource("e5") parent="."]
+position = Vector3(-3.8,0.02,5.6)
+rotation = Vector3(0.00000,5.94940,0.00000)
+scale = Vector3(0.7,0.7,0.7)
+
+[node name="Basket1" instance=ExtResource("e5") parent="."]
+position = Vector3(-2.1999999999999997,0.02,5.6)
+rotation = Vector3(0.00000,0.38033,0.00000)
+scale = Vector3(0.7,0.7,0.7)
+
+[node name="Basket2" instance=ExtResource("e5") parent="."]
+position = Vector3(-0.5999999999999996,0.02,5.6)
+rotation = Vector3(0.00000,2.07351,0.00000)
+scale = Vector3(0.7,0.7,0.7)
+
+[node name="Boat0" instance=ExtResource("e6") parent="."]
+position = Vector3(11.80000,0.08000,-4.20000)
+rotation = Vector3(0.00000,0.50000,0.00000)
+scale = Vector3(1.70000,1.70000,1.70000)
+
+[node name="Boat1" instance=ExtResource("e6") parent="."]
+position = Vector3(12.80000,0.08000,3.75000)
+rotation = Vector3(0.00000,2.10000,0.00000)
+scale = Vector3(1.70000,1.70000,1.70000)
+
+[node name="Boat2" instance=ExtResource("e6") parent="."]
+position = Vector3(14.10000,0.08000,-1.40000)
+rotation = Vector3(0.00000,-0.90000,0.00000)
+scale = Vector3(1.70000,1.70000,1.70000)
+
+[node name="Buoy0" instance=ExtResource("e7") parent="."]
+position = Vector3(11.30000,0.10000,1.20000)
+rotation = Vector3(0.00000,4.46016,0.00000)
+scale = Vector3(1.30000,1.30000,1.30000)
+
+[node name="Buoy1" instance=ExtResource("e7") parent="."]
+position = Vector3(14.50000,0.10000,4.50000)
+rotation = Vector3(0.00000,5.65453,0.00000)
+scale = Vector3(1.30000,1.30000,1.30000)
+
+[node name="Buoy2" instance=ExtResource("e7") parent="."]
+position = Vector3(13.00000,0.10000,-5.60000)
+rotation = Vector3(0.00000,4.78894,0.00000)
+scale = Vector3(1.30000,1.30000,1.30000)
+
+[node name="Cabana" instance=ExtResource("e8") parent="."]
+position = Vector3(-7.90000,-0.12000,-7.50000)
+rotation = Vector3(0.00000,0.00000,0.00000)
+scale = Vector3(1.00000,1.00000,1.00000)
+
+[node name="BeachUmbrella" instance=ExtResource("e9") parent="."]
+position = Vector3(2.1,-0.05,-5.7)
+rotation = Vector3(0.00000,0.30000,0.00000)
+scale = Vector3(0.95,0.95,0.95)
+
+[node name="BeachChair" instance=ExtResource("e10") parent="."]
+position = Vector3(3,-0.05,-5.7)
+rotation = Vector3(0.00000,-0.60000,0.00000)
+scale = Vector3(0.8,0.8,0.8)
