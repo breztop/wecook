@@ -18,6 +18,8 @@ func _run():
 	assert(not foods.is_empty())
 	for value in foods.values():
 		assert(value is PackedScene or (value is String and ResourceLoader.exists(value)))
+		if value is String:
+			assert(load(value) is PackedScene, value)
 	var game: Game = load("res://game/game.tscn").instantiate()
 	game.campaign_path = ""
 	game.audio.silent = true
