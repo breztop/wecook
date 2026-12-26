@@ -21,7 +21,7 @@ const NAMES := [
 	"High Water",
 	"Crossing Lights",
 	"Driftwood",
-	"Canopy Circuit",
+	"Morning Harbor",
 	"Drawbridge Rapids",
 	"Sushi Switchyard",
 	"The Rolling Pit",
