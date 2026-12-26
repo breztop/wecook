@@ -1,7 +1,7 @@
 extends "res://levels/shared/shift_motion.gd"
 
 const MineShuttle := preload("res://levels/level_15/mine_shuttle.gd")
-const DIVIDERS := [Vector3(-7.08,0,0),Vector3(-5.90,0,0),Vector3(-2.36,0,0),Vector3(2.36,0,0),Vector3(3.54,0,0),Vector3(7.08,0,0)]
+const DIVIDERS := [Vector3(-7.08,0,0),Vector3(-2.36,0,0),Vector3(2.36,0,0),Vector3(3.54,0,0),Vector3(7.08,0,0)]
 @onready var shuttle:MineShuttle=$MineShuttle
 
 func _dress()->void:
@@ -14,7 +14,8 @@ func _dress()->void:
 			trim.box(at+Vector3(side*.58,.51,0),Vector3(.17,.10,1.15),"e0b880")
 		trim.lamp(at+Vector3(0,1.3,.36),"ffbd70",2.5).light_energy=.75
 	# These occupied worktops are real colliders, not interactive food slots.
-	# Exactly two empty counters per bank are available for passing food.
+	# Remaining decorative worktops preserve the full divider. The west bank
+	# now has three interactive counters, including the converted worktop.
 	for at in DIVIDERS:
 		var body:=StaticBody3D.new()
 		add_child(body);body.position=at+Vector3.UP*.43
