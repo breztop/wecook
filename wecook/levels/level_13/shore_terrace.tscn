@@ -1,0 +1,805 @@
+[gd_scene format=3]
+
+
+[sub_resource type="StandardMaterial3D" id="R1"]
+albedo_color = Color(0.65882, 0.54902, 0.50980, 1)
+metallic = 0
+roughness = 0.68
+
+[sub_resource type="StandardMaterial3D" id="R2"]
+albedo_color = Color(0.92549, 0.82745, 0.64314, 1)
+metallic = 0
+roughness = 0.68
+
+[sub_resource type="StandardMaterial3D" id="R3"]
+albedo_color = Color(0.68235, 0.45882, 0.31373, 1)
+metallic = 0
+roughness = 0.68
+
+[sub_resource type="StandardMaterial3D" id="R4"]
+albedo_color = Color(0.29804, 0.54510, 0.55294, 1)
+metallic = 0
+roughness = 0.68
+
+[sub_resource type="StandardMaterial3D" id="R5"]
+albedo_color = Color(0.23922, 0.31373, 0.34118, 1)
+metallic = 0.32
+roughness = 0.68
+
+[sub_resource type="StandardMaterial3D" id="R6"]
+albedo_color = Color(0.90980, 0.63137, 0.66667, 1)
+metallic = 0
+roughness = 0.68
+
+[sub_resource type="StandardMaterial3D" id="R7"]
+albedo_color = Color(0.40000, 0.56078, 0.34510, 1)
+metallic = 0
+roughness = 0.68
+
+[sub_resource type="StandardMaterial3D" id="R8"]
+albedo_color = Color(0.65882, 0.36471, 0.25882, 1)
+metallic = 0
+roughness = 0.68
+
+[sub_resource type="StandardMaterial3D" id="R9"]
+albedo_color = Color(1.00000, 0.81176, 0.45098, 1)
+metallic = 0.1
+roughness = 0.68
+emission_enabled = true
+emission = Color(1.00000, 0.81176, 0.45098, 1)
+emission_energy_multiplier = 1.25
+
+[sub_resource type="BoxMesh" id="R10"]
+size = Vector3(0.27000, 0.07000, 0.43000)
+
+[sub_resource type="CylinderMesh" id="R11"]
+top_radius = 0.095
+bottom_radius = 0.095
+height = 0.54
+radial_segments = 20
+
+[sub_resource type="CylinderMesh" id="R12"]
+top_radius = 0.25
+bottom_radius = 0.25
+height = 0.1
+radial_segments = 20
+
+[sub_resource type="CylinderMesh" id="R13"]
+top_radius = 0.46
+bottom_radius = 0.46
+height = 0.1
+radial_segments = 20
+
+[sub_resource type="CylinderMesh" id="R14"]
+top_radius = 0.17
+bottom_radius = 0.17
+height = 0.025
+radial_segments = 20
+
+[sub_resource type="CylinderMesh" id="R15"]
+top_radius = 0.07
+bottom_radius = 0.07
+height = 0.13
+radial_segments = 20
+
+[sub_resource type="BoxMesh" id="R16"]
+size = Vector3(0.40000, 0.09000, 0.36000)
+
+[sub_resource type="BoxMesh" id="R17"]
+size = Vector3(0.38000, 0.43000, 0.07500)
+
+[sub_resource type="CylinderMesh" id="R18"]
+top_radius = 0.026
+bottom_radius = 0.026
+height = 0.24
+radial_segments = 20
+
+[sub_resource type="CylinderMesh" id="R19"]
+top_radius = 0.035
+bottom_radius = 0.035
+height = 1.24
+radial_segments = 20
+
+[sub_resource type="CylinderMesh" id="R20"]
+top_radius = 0.045
+bottom_radius = 0.67
+height = 0.25
+radial_segments = 20
+
+[sub_resource type="TorusMesh" id="R21"]
+inner_radius = 0.63
+outer_radius = 0.67
+rings = 32
+ring_segments = 10
+
+[sub_resource type="BoxMesh" id="R22"]
+size = Vector3(0.36000, 0.29000, 0.52000)
+
+[sub_resource type="BoxMesh" id="R23"]
+size = Vector3(0.40000, 0.08000, 0.57000)
+
+[sub_resource type="CylinderMesh" id="R24"]
+top_radius = 0.027
+bottom_radius = 0.027
+height = 0.22
+radial_segments = 20
+
+[sub_resource type="CylinderMesh" id="R25"]
+top_radius = 0.095
+bottom_radius = 0.095
+height = 0.1
+radial_segments = 20
+
+[node name="CanalCafeTerrace" type="Node3D"]
+
+[node name="Paver0_0" type="MeshInstance3D" parent="."]
+position = Vector3(0.19000, 0.03500, -1.54000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R1")
+
+[node name="Paver0_1" type="MeshInstance3D" parent="."]
+position = Vector3(0.19000, 0.03500, -1.10000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R1")
+
+[node name="Paver0_2" type="MeshInstance3D" parent="."]
+position = Vector3(0.19000, 0.03500, -0.66000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R1")
+
+[node name="Paver0_3" type="MeshInstance3D" parent="."]
+position = Vector3(0.19000, 0.03500, -0.22000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R1")
+
+[node name="Paver0_4" type="MeshInstance3D" parent="."]
+position = Vector3(0.19000, 0.03500, 0.22000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R1")
+
+[node name="Paver0_5" type="MeshInstance3D" parent="."]
+position = Vector3(0.19000, 0.03500, 0.66000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R1")
+
+[node name="Paver0_6" type="MeshInstance3D" parent="."]
+position = Vector3(0.19000, 0.03500, 1.10000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R1")
+
+[node name="Paver0_7" type="MeshInstance3D" parent="."]
+position = Vector3(0.19000, 0.03500, 1.54000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R1")
+
+[node name="Paver1_0" type="MeshInstance3D" parent="."]
+position = Vector3(0.47000, 0.03500, -1.54000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R2")
+
+[node name="Paver1_1" type="MeshInstance3D" parent="."]
+position = Vector3(0.47000, 0.03500, -1.10000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R2")
+
+[node name="Paver1_2" type="MeshInstance3D" parent="."]
+position = Vector3(0.47000, 0.03500, -0.66000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R2")
+
+[node name="Paver1_3" type="MeshInstance3D" parent="."]
+position = Vector3(0.47000, 0.03500, -0.22000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R2")
+
+[node name="Paver1_4" type="MeshInstance3D" parent="."]
+position = Vector3(0.47000, 0.03500, 0.22000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R2")
+
+[node name="Paver1_5" type="MeshInstance3D" parent="."]
+position = Vector3(0.47000, 0.03500, 0.66000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R2")
+
+[node name="Paver1_6" type="MeshInstance3D" parent="."]
+position = Vector3(0.47000, 0.03500, 1.10000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R2")
+
+[node name="Paver1_7" type="MeshInstance3D" parent="."]
+position = Vector3(0.47000, 0.03500, 1.54000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R2")
+
+[node name="Paver2_0" type="MeshInstance3D" parent="."]
+position = Vector3(0.75000, 0.03500, -1.54000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R3")
+
+[node name="Paver2_1" type="MeshInstance3D" parent="."]
+position = Vector3(0.75000, 0.03500, -1.10000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R3")
+
+[node name="Paver2_2" type="MeshInstance3D" parent="."]
+position = Vector3(0.75000, 0.03500, -0.66000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R3")
+
+[node name="Paver2_3" type="MeshInstance3D" parent="."]
+position = Vector3(0.75000, 0.03500, -0.22000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R3")
+
+[node name="Paver2_4" type="MeshInstance3D" parent="."]
+position = Vector3(0.75000, 0.03500, 0.22000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R3")
+
+[node name="Paver2_5" type="MeshInstance3D" parent="."]
+position = Vector3(0.75000, 0.03500, 0.66000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R3")
+
+[node name="Paver2_6" type="MeshInstance3D" parent="."]
+position = Vector3(0.75000, 0.03500, 1.10000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R3")
+
+[node name="Paver2_7" type="MeshInstance3D" parent="."]
+position = Vector3(0.75000, 0.03500, 1.54000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R3")
+
+[node name="Paver3_0" type="MeshInstance3D" parent="."]
+position = Vector3(1.03000, 0.03500, -1.54000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R1")
+
+[node name="Paver3_1" type="MeshInstance3D" parent="."]
+position = Vector3(1.03000, 0.03500, -1.10000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R1")
+
+[node name="Paver3_2" type="MeshInstance3D" parent="."]
+position = Vector3(1.03000, 0.03500, -0.66000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R1")
+
+[node name="Paver3_3" type="MeshInstance3D" parent="."]
+position = Vector3(1.03000, 0.03500, -0.22000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R1")
+
+[node name="Paver3_4" type="MeshInstance3D" parent="."]
+position = Vector3(1.03000, 0.03500, 0.22000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R1")
+
+[node name="Paver3_5" type="MeshInstance3D" parent="."]
+position = Vector3(1.03000, 0.03500, 0.66000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R1")
+
+[node name="Paver3_6" type="MeshInstance3D" parent="."]
+position = Vector3(1.03000, 0.03500, 1.10000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R1")
+
+[node name="Paver3_7" type="MeshInstance3D" parent="."]
+position = Vector3(1.03000, 0.03500, 1.54000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R1")
+
+[node name="Paver4_0" type="MeshInstance3D" parent="."]
+position = Vector3(1.31000, 0.03500, -1.54000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R2")
+
+[node name="Paver4_1" type="MeshInstance3D" parent="."]
+position = Vector3(1.31000, 0.03500, -1.10000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R2")
+
+[node name="Paver4_2" type="MeshInstance3D" parent="."]
+position = Vector3(1.31000, 0.03500, -0.66000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R2")
+
+[node name="Paver4_3" type="MeshInstance3D" parent="."]
+position = Vector3(1.31000, 0.03500, -0.22000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R2")
+
+[node name="Paver4_4" type="MeshInstance3D" parent="."]
+position = Vector3(1.31000, 0.03500, 0.22000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R2")
+
+[node name="Paver4_5" type="MeshInstance3D" parent="."]
+position = Vector3(1.31000, 0.03500, 0.66000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R2")
+
+[node name="Paver4_6" type="MeshInstance3D" parent="."]
+position = Vector3(1.31000, 0.03500, 1.10000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R2")
+
+[node name="Paver4_7" type="MeshInstance3D" parent="."]
+position = Vector3(1.31000, 0.03500, 1.54000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R2")
+
+[node name="Paver5_0" type="MeshInstance3D" parent="."]
+position = Vector3(1.59000, 0.03500, -1.54000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R3")
+
+[node name="Paver5_1" type="MeshInstance3D" parent="."]
+position = Vector3(1.59000, 0.03500, -1.10000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R3")
+
+[node name="Paver5_2" type="MeshInstance3D" parent="."]
+position = Vector3(1.59000, 0.03500, -0.66000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R3")
+
+[node name="Paver5_3" type="MeshInstance3D" parent="."]
+position = Vector3(1.59000, 0.03500, -0.22000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R3")
+
+[node name="Paver5_4" type="MeshInstance3D" parent="."]
+position = Vector3(1.59000, 0.03500, 0.22000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R3")
+
+[node name="Paver5_5" type="MeshInstance3D" parent="."]
+position = Vector3(1.59000, 0.03500, 0.66000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R3")
+
+[node name="Paver5_6" type="MeshInstance3D" parent="."]
+position = Vector3(1.59000, 0.03500, 1.10000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R3")
+
+[node name="Paver5_7" type="MeshInstance3D" parent="."]
+position = Vector3(1.59000, 0.03500, 1.54000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R10")
+material_override = SubResource("R3")
+
+[node name="TablePedestal0" type="MeshInstance3D" parent="."]
+position = Vector3(0.81000, 0.31000, -1.02000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R11")
+material_override = SubResource("R5")
+
+[node name="TableBase0" type="MeshInstance3D" parent="."]
+position = Vector3(0.81000, 0.07500, -1.02000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R12")
+material_override = SubResource("R5")
+
+[node name="TableTop0" type="MeshInstance3D" parent="."]
+position = Vector3(0.81000, 0.61000, -1.02000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R13")
+material_override = SubResource("R3")
+
+[node name="TableCoaster0" type="MeshInstance3D" parent="."]
+position = Vector3(0.81000, 0.68000, -1.02000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R14")
+material_override = SubResource("R2")
+
+[node name="Mug0" type="MeshInstance3D" parent="."]
+position = Vector3(0.85000, 0.75000, -1.02000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R15")
+material_override = SubResource("R4")
+
+[node name="Seat0-1" type="MeshInstance3D" parent="."]
+position = Vector3(0.81000, 0.28000, -1.56000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R16")
+material_override = SubResource("R4")
+
+[node name="Back0-1" type="MeshInstance3D" parent="."]
+position = Vector3(0.81000, 0.52000, -1.72000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R17")
+material_override = SubResource("R3")
+
+[node name="Leg0-1-0.14-0.12" type="MeshInstance3D" parent="."]
+position = Vector3(0.67000, 0.13000, -1.68000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R18")
+material_override = SubResource("R5")
+
+[node name="Leg0-1-0.140.12" type="MeshInstance3D" parent="."]
+position = Vector3(0.67000, 0.13000, -1.44000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R18")
+material_override = SubResource("R5")
+
+[node name="Leg0-10.14-0.12" type="MeshInstance3D" parent="."]
+position = Vector3(0.95000, 0.13000, -1.68000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R18")
+material_override = SubResource("R5")
+
+[node name="Leg0-10.140.12" type="MeshInstance3D" parent="."]
+position = Vector3(0.95000, 0.13000, -1.44000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R18")
+material_override = SubResource("R5")
+
+[node name="Seat01" type="MeshInstance3D" parent="."]
+position = Vector3(0.81000, 0.28000, -0.48000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R16")
+material_override = SubResource("R4")
+
+[node name="Back01" type="MeshInstance3D" parent="."]
+position = Vector3(0.81000, 0.52000, -0.32000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R17")
+material_override = SubResource("R3")
+
+[node name="Leg01-0.14-0.12" type="MeshInstance3D" parent="."]
+position = Vector3(0.67000, 0.13000, -0.60000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R18")
+material_override = SubResource("R5")
+
+[node name="Leg01-0.140.12" type="MeshInstance3D" parent="."]
+position = Vector3(0.67000, 0.13000, -0.36000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R18")
+material_override = SubResource("R5")
+
+[node name="Leg010.14-0.12" type="MeshInstance3D" parent="."]
+position = Vector3(0.95000, 0.13000, -0.60000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R18")
+material_override = SubResource("R5")
+
+[node name="Leg010.140.12" type="MeshInstance3D" parent="."]
+position = Vector3(0.95000, 0.13000, -0.36000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R18")
+material_override = SubResource("R5")
+
+[node name="UmbrellaPole0" type="MeshInstance3D" parent="."]
+position = Vector3(0.81000, 1.21000, -1.02000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R19")
+material_override = SubResource("R5")
+
+[node name="Umbrella0" type="MeshInstance3D" parent="."]
+position = Vector3(0.81000, 1.82000, -1.02000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R20")
+material_override = SubResource("R4")
+
+[node name="UmbrellaTrim0" type="MeshInstance3D" parent="."]
+position = Vector3(0.81000, 1.68500, -1.02000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R21")
+material_override = SubResource("R2")
+
+[node name="TablePedestal1" type="MeshInstance3D" parent="."]
+position = Vector3(0.81000, 0.31000, 1.02000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R11")
+material_override = SubResource("R5")
+
+[node name="TableBase1" type="MeshInstance3D" parent="."]
+position = Vector3(0.81000, 0.07500, 1.02000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R12")
+material_override = SubResource("R5")
+
+[node name="TableTop1" type="MeshInstance3D" parent="."]
+position = Vector3(0.81000, 0.61000, 1.02000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R13")
+material_override = SubResource("R3")
+
+[node name="TableCoaster1" type="MeshInstance3D" parent="."]
+position = Vector3(0.81000, 0.68000, 1.02000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R14")
+material_override = SubResource("R2")
+
+[node name="Mug1" type="MeshInstance3D" parent="."]
+position = Vector3(0.85000, 0.75000, 1.02000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R15")
+material_override = SubResource("R4")
+
+[node name="Seat1-1" type="MeshInstance3D" parent="."]
+position = Vector3(0.81000, 0.28000, 0.48000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R16")
+material_override = SubResource("R4")
+
+[node name="Back1-1" type="MeshInstance3D" parent="."]
+position = Vector3(0.81000, 0.52000, 0.32000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R17")
+material_override = SubResource("R3")
+
+[node name="Leg1-1-0.14-0.12" type="MeshInstance3D" parent="."]
+position = Vector3(0.67000, 0.13000, 0.36000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R18")
+material_override = SubResource("R5")
+
+[node name="Leg1-1-0.140.12" type="MeshInstance3D" parent="."]
+position = Vector3(0.67000, 0.13000, 0.60000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R18")
+material_override = SubResource("R5")
+
+[node name="Leg1-10.14-0.12" type="MeshInstance3D" parent="."]
+position = Vector3(0.95000, 0.13000, 0.36000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R18")
+material_override = SubResource("R5")
+
+[node name="Leg1-10.140.12" type="MeshInstance3D" parent="."]
+position = Vector3(0.95000, 0.13000, 0.60000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R18")
+material_override = SubResource("R5")
+
+[node name="Seat11" type="MeshInstance3D" parent="."]
+position = Vector3(0.81000, 0.28000, 1.56000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R16")
+material_override = SubResource("R4")
+
+[node name="Back11" type="MeshInstance3D" parent="."]
+position = Vector3(0.81000, 0.52000, 1.72000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R17")
+material_override = SubResource("R3")
+
+[node name="Leg11-0.14-0.12" type="MeshInstance3D" parent="."]
+position = Vector3(0.67000, 0.13000, 1.44000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R18")
+material_override = SubResource("R5")
+
+[node name="Leg11-0.140.12" type="MeshInstance3D" parent="."]
+position = Vector3(0.67000, 0.13000, 1.68000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R18")
+material_override = SubResource("R5")
+
+[node name="Leg110.14-0.12" type="MeshInstance3D" parent="."]
+position = Vector3(0.95000, 0.13000, 1.44000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R18")
+material_override = SubResource("R5")
+
+[node name="Leg110.140.12" type="MeshInstance3D" parent="."]
+position = Vector3(0.95000, 0.13000, 1.68000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R18")
+material_override = SubResource("R5")
+
+[node name="UmbrellaPole1" type="MeshInstance3D" parent="."]
+position = Vector3(0.81000, 1.21000, 1.02000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R19")
+material_override = SubResource("R5")
+
+[node name="Umbrella1" type="MeshInstance3D" parent="."]
+position = Vector3(0.81000, 1.82000, 1.02000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R20")
+material_override = SubResource("R4")
+
+[node name="UmbrellaTrim1" type="MeshInstance3D" parent="."]
+position = Vector3(0.81000, 1.68500, 1.02000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R21")
+material_override = SubResource("R2")
+
+[node name="FlowerTrough0" type="MeshInstance3D" parent="."]
+position = Vector3(0.21000, 0.19000, -1.80000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R22")
+material_override = SubResource("R8")
+
+[node name="FlowerRim0" type="MeshInstance3D" parent="."]
+position = Vector3(0.21000, 0.35000, -1.80000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R23")
+material_override = SubResource("R2")
+
+[node name="Stem00" type="MeshInstance3D" parent="."]
+position = Vector3(0.21000, 0.48000, -1.94000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R24")
+material_override = SubResource("R7")
+
+[node name="Flower00" type="MeshInstance3D" parent="."]
+position = Vector3(0.21000, 0.60000, -1.94000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R25")
+material_override = SubResource("R6")
+
+[node name="Stem01" type="MeshInstance3D" parent="."]
+position = Vector3(0.21000, 0.48000, -1.80000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R24")
+material_override = SubResource("R7")
+
+[node name="Flower01" type="MeshInstance3D" parent="."]
+position = Vector3(0.21000, 0.60000, -1.80000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R25")
+material_override = SubResource("R6")
+
+[node name="Stem02" type="MeshInstance3D" parent="."]
+position = Vector3(0.21000, 0.48000, -1.66000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R24")
+material_override = SubResource("R7")
+
+[node name="Flower02" type="MeshInstance3D" parent="."]
+position = Vector3(0.21000, 0.60000, -1.66000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R25")
+material_override = SubResource("R6")
+
+[node name="FlowerTrough1" type="MeshInstance3D" parent="."]
+position = Vector3(0.21000, 0.19000, 0.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R22")
+material_override = SubResource("R8")
+
+[node name="FlowerRim1" type="MeshInstance3D" parent="."]
+position = Vector3(0.21000, 0.35000, 0.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R23")
+material_override = SubResource("R2")
+
+[node name="Stem10" type="MeshInstance3D" parent="."]
+position = Vector3(0.21000, 0.48000, -0.14000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R24")
+material_override = SubResource("R7")
+
+[node name="Flower10" type="MeshInstance3D" parent="."]
+position = Vector3(0.21000, 0.60000, -0.14000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R25")
+material_override = SubResource("R6")
+
+[node name="Stem11" type="MeshInstance3D" parent="."]
+position = Vector3(0.21000, 0.48000, 0.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R24")
+material_override = SubResource("R7")
+
+[node name="Flower11" type="MeshInstance3D" parent="."]
+position = Vector3(0.21000, 0.60000, 0.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R25")
+material_override = SubResource("R6")
+
+[node name="Stem12" type="MeshInstance3D" parent="."]
+position = Vector3(0.21000, 0.48000, 0.14000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R24")
+material_override = SubResource("R7")
+
+[node name="Flower12" type="MeshInstance3D" parent="."]
+position = Vector3(0.21000, 0.60000, 0.14000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R25")
+material_override = SubResource("R6")
+
+[node name="FlowerTrough2" type="MeshInstance3D" parent="."]
+position = Vector3(0.21000, 0.19000, 1.80000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R22")
+material_override = SubResource("R8")
+
+[node name="FlowerRim2" type="MeshInstance3D" parent="."]
+position = Vector3(0.21000, 0.35000, 1.80000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R23")
+material_override = SubResource("R2")
+
+[node name="Stem20" type="MeshInstance3D" parent="."]
+position = Vector3(0.21000, 0.48000, 1.66000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R24")
+material_override = SubResource("R7")
+
+[node name="Flower20" type="MeshInstance3D" parent="."]
+position = Vector3(0.21000, 0.60000, 1.66000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R25")
+material_override = SubResource("R6")
+
+[node name="Stem21" type="MeshInstance3D" parent="."]
+position = Vector3(0.21000, 0.48000, 1.80000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R24")
+material_override = SubResource("R7")
+
+[node name="Flower21" type="MeshInstance3D" parent="."]
+position = Vector3(0.21000, 0.60000, 1.80000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R25")
+material_override = SubResource("R6")
+
+[node name="Stem22" type="MeshInstance3D" parent="."]
+position = Vector3(0.21000, 0.48000, 1.94000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R24")
+material_override = SubResource("R7")
+
+[node name="Flower22" type="MeshInstance3D" parent="."]
+position = Vector3(0.21000, 0.60000, 1.94000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+mesh = SubResource("R25")
+material_override = SubResource("R6")

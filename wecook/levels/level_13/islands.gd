@@ -1,6 +1,7 @@
 extends "res://kitchen/world/room_motion.gd"
 
 const Art := preload("res://kitchen/world/stage_art.gd")
+const PORTAL_INTERVAL := 9.2
 const GATES := [Vector3(-8.26,0,1.18), Vector3(-4.72,0,1.18)]
 var fields: Array[ShaderMaterial] = []
 var previous := {}
@@ -65,7 +66,7 @@ func reset(duo: bool) -> void:
 
 func seek(seconds: float) -> void:
 	super.seek(seconds)
-	var entrance := int(seconds / 10.0) % 2
+	var entrance := int(seconds / PORTAL_INTERVAL) % 2
 	portals = PackedVector3Array([GATES[entrance], GATES[1-entrance]])
 	for i in fields.size():
 		fields[i].set_shader_parameter("clock",seconds)

@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/level_13/ferry_deck.gd" id="motion"]
+
+[node name="Ferry" type="Node3D"]
+script = ExtResource("motion")
+tiles = Vector2i(2, 3)
+rise = 0.0
+style = 2
+travel = Vector3(3.54, 0, 0)
+period = 10.4
+

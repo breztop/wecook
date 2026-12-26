@@ -1,5 +1,7 @@
 extends "res://kitchen/world/motion_piece.gd"
 
+const Pavilion := preload("res://levels/level_13/shore_pavilion.tscn")
+const Terrace := preload("res://levels/level_13/shore_terrace.tscn")
 const Art := preload("res://kitchen/world/stage_art.gd")
 var quay := Art.new()
 var boats: Array[Node3D] = []
@@ -17,11 +19,17 @@ func _ready() -> void:
 		quay.box(Vector3(x,-.5,0),Vector3(3.8,1,16),"88655e")
 		for i in range(-6,7):
 			quay.box(Vector3(side*13.75,0,i*1.14),Vector3(.42,.24,1.105),"e8c391")
-		for z in [-5,0,5]:
-			quay.prop(preload("res://assets/map/LS_TREE.glb"),Vector3(x+.7*side,1,z),2.4,z)
-			if not simple:
-				_cafe(side*14.7,z+1.5)
-				_post(side*13.75,z)
+		# Modular waterside cafe and pavilion; no physics bodies, never on cook decks.
+		for z in [-3.65,3.65]:
+			var pavilion := Pavilion.instantiate() as Node3D
+			quay.add_child(pavilion)
+			pavilion.position = Vector3(side*13.88,0.0,z)
+			pavilion.rotation.y = 0.0 if side > 0 else PI
+		var terrace := Terrace.instantiate() as Node3D
+		quay.add_child(terrace)
+		terrace.position = Vector3(side*13.88,0.0,0.0)
+		terrace.rotation.y = 0.0 if side>0 else PI
+
 		_boat(side)
 		for i in range(-2,3):
 			quay.box(Vector3(12.31*side,-.45,i*1.96),Vector3(.36,.95,.36),"784236")
