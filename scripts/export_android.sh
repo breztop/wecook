@@ -17,7 +17,7 @@ test -f wecook/addons/webrtc_native/lib/libwebrtc_native.android.template_debug.
 mkdir -p dist build
 apk="wecook-$version.apk"
 godot --headless --path wecook --import
-godot --headless --path wecook --export-debug Android "$PWD/build/$apk"
+python3 scripts/export_resources.py --mode debug --export Android "$PWD/build/$apk"
 "$tools" verify --verbose "build/$apk"
 "${tools%/*}/aapt" dump badging "build/$apk" > build/android-badging.txt
 grep -F "package: name='com.breeze.wecook' versionCode='$code' versionName='$version'" build/android-badging.txt

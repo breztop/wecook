@@ -68,3 +68,11 @@ python3 scripts/sync_netlink.py
 ## 验证
 
 [测试命令与预览生成](docs/level_integration.md#验证) · [NetLink 联调](docs/network/README.md#netlink-联调)
+
+### Release resource closure
+The export scripts derive a release root set from the current runtime scripts and
+scene dependencies, retaining every level and common asset. The source catalog
+remains complete, including unused food variants. Dynamic inventory paths fall
+back to full export. Run `python3 scripts/export_resources.py` to inspect the
+generated build-only list, or pass `--full-assets` to opt out of filtering.
+The checked-in editor presets are restored after export.

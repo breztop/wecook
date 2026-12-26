@@ -10,7 +10,7 @@ test -s "wecook/addons/webrtc_native/lib/$dll" || { echo "Missing Windows WebRTC
 stage=$(mktemp -d "$PWD/build/windows.XXXXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
 mkdir "$stage/WeCook"
-godot --headless --path wecook --export-debug "Windows Desktop" "$stage/WeCook/WeCook.exe"
+python3 scripts/export_resources.py --mode debug --export "Windows Desktop" "$stage/WeCook/WeCook.exe"
 archive="wecook-$version-windows-x64.zip"
 (
     cd "$stage"
