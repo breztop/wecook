@@ -418,7 +418,7 @@ func try_interact(actor_id: int, station_id: StringName) -> bool:
 	cook.reach()
 	if not state.can_use(actor_id, station_id):
 		state._announce(actor_id, state.action_hint(actor_id, station_id))
-	if state.merge_plates(state.held_item(actor_id), state.slots[station_id].item) != State.Item.EMPTY:
+	if state.can_exchange_plate(state.slots[station_id], state.held_item(actor_id)) or state.merge_plates(state.held_item(actor_id), state.slots[station_id].item) != State.Item.EMPTY:
 		mark(actor_id, Cue.MERGE)
 	var crimp := state.slots[station_id]
 	if crimp.kind == State.Kind.BAO_CRIMP and crimp.item in State.BAO_RAW and int(crimp.timer) < 3 and state.held_item(actor_id) == State.Item.EMPTY:

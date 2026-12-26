@@ -2189,3 +2189,6 @@ msgstr "葱切碎、擀皮卷花、整形蒸熟"
 
 msgid "Steam Banquet"
 msgstr "百味蒸笼宴"
+
+msgid "Exchange plates"
+msgstr "交换餐盘"

@@ -105,6 +105,39 @@ func _play(key: StringName, period := 0.06) -> void:
 		last_sound[key] = clock + period
 
 
+# Animate the displayed meshes only after the host confirms a plate exchange.
+# The item anchors (interaction positions) never move.
+func _plate_glide(anchor: Node3D, source: Vector3) -> void:
+	var offset := (anchor.global_basis.inverse() * (source - anchor.global_position)).limit_length(.62)
+	for child in anchor.get_children():
+		if child is not Node3D:
+			continue
+		var end: Vector3 = child.position
+		child.position = end + offset + Vector3.UP * .08
+		var tween := child.create_tween()
+		tween.tween_property(child, "position", end, .16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+func _animate_plate_exchange(actor: int, held: int) -> bool:
+	var cook = kitchen.cooks[actor]
+	var nearest = null
+	var best := 2.25
+	for id in kitchen.stations:
+		var slot := kitchen.state.slots[id] as State.Slot
+		if slot.kind != State.Kind.COUNTER or slot.item != State.Item.PLATE or previous.get("item" + str(id), 0) != held:
+			continue
+		var station = kitchen.stations[id]
+		var distance: float = cook.global_position.distance_to(station.global_position)
+		if distance < best:
+			best = distance
+			nearest = station
+	if nearest != null:
+		_plate_glide(cook.hand_view, nearest.item_view.global_position)
+		_plate_glide(nearest.item_view, cook.hand_view.global_position)
+		return true
+	return false
+
+
 func sample() -> void:
 	if kitchen.shift_paused or finished:
 		return
@@ -145,6 +178,10 @@ func sample() -> void:
 			var index: int = (actor - 1) * names.size() + i
 			if _change("event%d" % index, kitchen.cues[index]):
 				cook.gesture(names[i])
+				if names[i] == &"merge" and previous.get("hand%d" % actor, State.Item.EMPTY) == State.Item.PLATE and _animate_plate_exchange(actor, held):
+					cook.reach()
+					_play(&"ceramic")
+					_burst(at + Vector3.UP * .72, MINT, 5, .043, .72, 6)
 				_play(&"splash" if names[i] == &"fall" and kitchen.motion and kitchen.motion.water_gaps else names[i])
 				special = true
 				if names[i] in [&"fall", &"respawn"]:

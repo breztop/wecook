@@ -1095,6 +1095,12 @@ func interact(actor_id: int, station_id: StringName) -> void:
 		if can_use(actor_id, station_id):
 			_move_dirty_stack(actor_id, slot, held)
 		return
+	if can_exchange_plate(slot, held):
+		hands[actor_id] = slot.item
+		slot.item = Item.PLATE
+		slot.timer = 0.0
+		pot_times[actor_id] = 0.0
+		return
 	if _process_food(actor_id, slot, held):
 		return
 	if _combine(actor_id,slot,held):
@@ -1390,6 +1396,13 @@ func accepts(id: StringName, item: Item) -> bool:
 			(slot.kind == Kind.PREP and _board_item(item)) or (slot.kind == Kind.STOVE and item in ROASTABLE) or (slot.kind == Kind.RANGE and item in POTS))
 
 
+# An empty plate can exchange with any loaded plate on a normal countertop.
+# This includes partially assembled dishes, but excludes bowls, cookware,
+# dirty plates and empty plates. Both plates remain in the game's inventory.
+func can_exchange_plate(slot: Slot, held: Item) -> bool:
+	return slot.kind == Kind.COUNTER and held == Item.PLATE and int(PLATE_MASK.get(slot.item, 0)) > 0
+
+
 func can_use(actor: int, id: StringName) -> bool:
 	var slot := slots[id]
 	var held := held_item(actor)
@@ -1404,7 +1417,7 @@ func can_use(actor: int, id: StringName) -> bool:
 				slot.kind == Kind.COUNTER and slot.item in [Item.EMPTY, Item.DIRTY_PLATES])
 	if slot.kind == Kind.RETURNS or slot.item == Item.DIRTY_PLATES:
 		return held == Item.EMPTY and slot.stack > 0
-	if special_use(slot, held) or _can_combine(slot,held) or _can_fill(slot,held):
+	if can_exchange_plate(slot, held) or special_use(slot, held) or _can_combine(slot,held) or _can_fill(slot,held):
 		return true
 	if held != Item.EMPTY and accepts(id, held):
 		return true
@@ -1471,6 +1484,8 @@ func action_hint(actor_id: int, station_id: StringName) -> String:
 			return "Baking"
 		if on_tray(held):
 			return "Bake pizza" if held in COOKED else "Check the toppings"
+	if can_exchange_plate(slot, held):
+		return "Exchange plates"
 	if special_use(slot, held):
 		return "Add to plate" if held == Item.PLATE else ("Pick up" if not held else "Prepare")
 	if _can_combine(slot,held):
