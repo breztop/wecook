@@ -70,6 +70,10 @@
 
 [ext_resource type="PackedScene" path="res://kitchen/components/bin.tscn" id="bin"]
 
+[ext_resource type="PackedScene" path="res://kitchen/components/stock/tomato.tscn" id="stock_tomato"]
+
+[ext_resource type="PackedScene" path="res://kitchen/components/stock/mushroom.tscn" id="stock_mushroom"]
+
 [sub_resource type="Environment" id="world"]
 
 background_mode = 1
@@ -140,7 +144,7 @@ position = Vector3(2.95,0.025,7.08)
 
 [node name="BeachFishA" parent="World/Stations" instance=ExtResource("beach_pickup") groups=["finale_left_fixture"]]
 
-position = Vector3(-17.7,0,-9.44)
+position = Vector3(-17.7,0,-10.03)
 
 station_id = &"beachfisha"
 
@@ -148,7 +152,7 @@ crate_item = 251
 
 [node name="BeachFishB" parent="World/Stations" instance=ExtResource("beach_pickup") groups=["finale_left_fixture"]]
 
-position = Vector3(-15.34,0,-8.26)
+position = Vector3(-15.34,0,-10.03)
 
 station_id = &"beachfishb"
 
@@ -156,7 +160,7 @@ crate_item = 251
 
 [node name="BeachFishC" parent="World/Stations" instance=ExtResource("beach_pickup") groups=["finale_left_fixture"]]
 
-position = Vector3(-11.8,0,-9.44)
+position = Vector3(-12.98,0,-10.03)
 
 station_id = &"beachfishc"
 
@@ -164,7 +168,7 @@ crate_item = 251
 
 [node name="BeachShrimpA" parent="World/Stations" instance=ExtResource("beach_pickup") groups=["finale_left_fixture"]]
 
-position = Vector3(-17.7,0,-5.9)
+position = Vector3(-10.62,0,-10.03)
 
 station_id = &"beachshrimpa"
 
@@ -172,7 +176,7 @@ crate_item = 252
 
 [node name="BeachShrimpB" parent="World/Stations" instance=ExtResource("beach_pickup") groups=["finale_left_fixture"]]
 
-position = Vector3(-15.34,0,-4.72)
+position = Vector3(-17.7,0,-7.08)
 
 station_id = &"beachshrimpb"
 
@@ -180,7 +184,7 @@ crate_item = 252
 
 [node name="BeachShrimpC" parent="World/Stations" instance=ExtResource("beach_pickup") groups=["finale_left_fixture"]]
 
-position = Vector3(-11.8,0,-5.9)
+position = Vector3(-15.34,0,-7.08)
 
 station_id = &"beachshrimpc"
 
@@ -188,7 +192,7 @@ crate_item = 252
 
 [node name="BeachCrabA" parent="World/Stations" instance=ExtResource("beach_pickup") groups=["finale_left_fixture"]]
 
-position = Vector3(-17.7,0,4.72)
+position = Vector3(-12.98,0,-7.08)
 
 station_id = &"beachcraba"
 
@@ -196,7 +200,7 @@ crate_item = 237
 
 [node name="BeachCrabB" parent="World/Stations" instance=ExtResource("beach_pickup") groups=["finale_left_fixture"]]
 
-position = Vector3(-13.57,0,5.9)
+position = Vector3(-10.62,0,-7.08)
 
 station_id = &"beachcrabb"
 
@@ -204,7 +208,7 @@ crate_item = 237
 
 [node name="BeachLobsterA" parent="World/Stations" instance=ExtResource("beach_pickup") groups=["finale_left_fixture"]]
 
-position = Vector3(-17.7,0,9.44)
+position = Vector3(-17.7,0,-4.13)
 
 station_id = &"beachlobstera"
 
@@ -212,7 +216,7 @@ crate_item = 236
 
 [node name="BeachLobsterB" parent="World/Stations" instance=ExtResource("beach_pickup") groups=["finale_left_fixture"]]
 
-position = Vector3(-11.8,0,9.44)
+position = Vector3(-15.34,0,-4.13)
 
 station_id = &"beachlobsterb"
 
@@ -220,7 +224,7 @@ crate_item = 236
 
 [node name="BeachClamA" parent="World/Stations" instance=ExtResource("beach_pickup") groups=["finale_left_fixture"]]
 
-position = Vector3(-15.34,0,10.62)
+position = Vector3(-12.98,0,-4.13)
 
 station_id = &"beachclama"
 
@@ -228,11 +232,35 @@ crate_item = 238
 
 [node name="BeachClamB" parent="World/Stations" instance=ExtResource("beach_pickup") groups=["finale_left_fixture"]]
 
-position = Vector3(-11.8,0,4.72)
+position = Vector3(-10.62,0,-4.13)
 
 station_id = &"beachclamb"
 
 crate_item = 238
+
+[node name="DockTransfer1" parent="World/Stations" instance=ExtResource("counter") groups=["finale_left_fixture"]]
+
+position = Vector3(-17.7,0,4.72)
+
+station_id = &"docktransfer1"
+
+[node name="DockTransfer2" parent="World/Stations" instance=ExtResource("counter") groups=["finale_left_fixture"]]
+
+position = Vector3(-17.7,0,9.44)
+
+station_id = &"docktransfer2"
+
+[node name="DockTransfer3" parent="World/Stations" instance=ExtResource("counter") groups=["finale_left_fixture"]]
+
+position = Vector3(-12.98,0,4.72)
+
+station_id = &"docktransfer3"
+
+[node name="DockTransfer4" parent="World/Stations" instance=ExtResource("counter") groups=["finale_left_fixture"]]
+
+position = Vector3(-12.98,0,9.44)
+
+station_id = &"docktransfer4"
 
 [node name="CatchFish" parent="World/Stations" instance=ExtResource("seafood_catch_pool") groups=["finale_right_fixture"]]
 
@@ -339,6 +367,18 @@ station_id = &"potato"
 position = Vector3(4.72,0,-12.39)
 
 station_id = &"pasta"
+
+[node name="Tomato" parent="World/Stations" instance=ExtResource("stock_tomato")]
+
+position = Vector3(0,0,-12.39)
+
+station_id = &"tomato"
+
+[node name="Mushroom" parent="World/Stations" instance=ExtResource("stock_mushroom")]
+
+position = Vector3(1.18,0,-12.39)
+
+station_id = &"mushroom"
 
 [node name="Rinse1" parent="World/Stations" instance=ExtResource("seafood_floor_rinse")]
 
@@ -558,15 +598,15 @@ paving = "beach"
 
 style = 0
 
-[node name="BeachSouth" type="Node3D" parent="World/Motion" groups=["finale_left_deck"]]
+[node name="DockSouth" type="Node3D" parent="World/Motion" groups=["finale_left_deck"]]
 
 position = Vector3(-14.16,0,7.08)
 
-script = ExtResource("beach")
+script = ExtResource("deck")
 
 tiles = Vector2i(9,8)
 
-paving = "beach"
+paving = "oak"
 
 style = 0
 

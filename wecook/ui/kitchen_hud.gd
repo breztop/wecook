@@ -232,6 +232,15 @@ func _animate_orders(view: View, dt: float, reset: bool) -> void:
 			var end := Vector2(216 * i, 0)
 			var start: Vector2 = positions.get(keys[i], end if reset else end - Vector2(0, 111))
 			card.position = start.move_toward(end, 1170 * dt)
+			# Only the finale uses a deliberately paced change of the menu rail.
+			# A reconnect/reset displays immediately rather than replaying old cards.
+			var menu_age := view.elapsed - (330.0 if view.elapsed >= 330.0 else 180.0)
+			if _level == 27 and not reset and menu_age >= 0.0 and menu_age < 1.15:
+				var appear := smoothstep(0.22+0.07*i,0.82+0.07*i,menu_age)
+				card.position.y = -76.0*(1.0-appear)
+				card.modulate.a = appear
+			else:
+				card.modulate.a = 1.0
 			card.rotation = 0.019 * sin(view.elapsed * 28) if view.tickets[i].urgent else 0.0
 			card.display(view.tickets[i])
 	_keys = keys

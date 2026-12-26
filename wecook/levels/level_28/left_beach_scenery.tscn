@@ -3,6 +3,8 @@
 [ext_resource type="PackedScene" path="res://assets/map/LS_ROCK.glb" id="e1"]
 [ext_resource type="PackedScene" path="res://assets/map/LS_DL_BCH_CHAIR.glb" id="e2"]
 
+[ext_resource type="PackedScene" path="res://levels/level_28/gold_market_stall.tscn" id="dock_stall"]
+
 [sub_resource type="StandardMaterial3D" id="mat0"]
 albedo_color = Color(0.435294,0.521569,0.505882,1)
 roughness = 0.88
@@ -71,30 +73,6 @@ radial_segments = 7
 
 [node name="BeachScenery" type="Node3D"]
 
-[node name="CoastalLimestone_1" type="MeshInstance3D" parent="."]
-position = Vector3(-14.16, -1.08, -7.08)
-rotation = Vector3(0, 3.78, 0)
-scale = Vector3(6.115200000000001, 1.0, 5.5272000000000014)
-mesh = SubResource("mesh0")
-
-[node name="CoastalLimestone_2" type="MeshInstance3D" parent="."]
-position = Vector3(-14.16, -0.58, -7.08)
-rotation = Vector3(0, 3.78, 0)
-scale = Vector3(5.824000000000001, 0.55, 5.264000000000001)
-mesh = SubResource("mesh1")
-
-[node name="CoastalLimestone_3" type="MeshInstance3D" parent="."]
-position = Vector3(-14.16, -0.25, -7.08)
-rotation = Vector3(0, 3.78, 0)
-scale = Vector3(5.47456, 0.24, 4.948160000000001)
-mesh = SubResource("mesh2")
-
-[node name="CoastalLimestone_4" type="MeshInstance3D" parent="."]
-position = Vector3(-14.16, -0.09, -7.08)
-rotation = Vector3(0, 3.78, 0)
-scale = Vector3(5.358080000000001, 0.16, 4.842880000000001)
-mesh = SubResource("mesh3")
-
 [node name="ShoreBoulder_5" type="MeshInstance3D" parent="."]
 position = Vector3(-9.065855723240173, -0.45, -6.583029240978076)
 rotation = Vector3(0, 0.11, 0)
@@ -156,87 +134,7 @@ position = Vector3(-19.060000000000002, -0.05, -4.48)
 rotation = Vector3(0, 1.57, 0)
 scale = Vector3(0.65, 0.65, 0.65)
 
-[node name="CoastalLimestone_16" type="MeshInstance3D" parent="."]
-position = Vector3(-14.16, -1.08, 7.08)
-rotation = Vector3(0, 3.78, 0)
-scale = Vector3(6.115200000000001, 1.0, 5.5272000000000014)
-mesh = SubResource("mesh0")
-
-[node name="CoastalLimestone_17" type="MeshInstance3D" parent="."]
-position = Vector3(-14.16, -0.58, 7.08)
-rotation = Vector3(0, 3.78, 0)
-scale = Vector3(5.824000000000001, 0.55, 5.264000000000001)
-mesh = SubResource("mesh1")
-
-[node name="CoastalLimestone_18" type="MeshInstance3D" parent="."]
-position = Vector3(-14.16, -0.25, 7.08)
-rotation = Vector3(0, 3.78, 0)
-scale = Vector3(5.47456, 0.24, 4.948160000000001)
-mesh = SubResource("mesh2")
-
-[node name="CoastalLimestone_19" type="MeshInstance3D" parent="."]
-position = Vector3(-14.16, -0.09, 7.08)
-rotation = Vector3(0, 3.78, 0)
-scale = Vector3(5.358080000000001, 0.16, 4.842880000000001)
-mesh = SubResource("mesh3")
-
-[node name="ShoreBoulder_20" type="MeshInstance3D" parent="."]
-position = Vector3(-9.065855723240173, -0.45, 7.576970759021924)
-rotation = Vector3(0, 0.11, 0)
-scale = Vector3(0.4526452355836287, 0.3577533341190267, 0.38250879551073574)
-mesh = SubResource("mesh4")
-
-[node name="ShoreBoulder_21" type="MeshInstance3D" parent="."]
-position = Vector3(-12.100177106325845, -0.45, 11.225321714245574)
-rotation = Vector3(0, 1.1571975511965977, 0)
-scale = Vector3(0.3176752407017889, 0.3817735046131673, 0.5222003234003028)
-mesh = SubResource("mesh5")
-
-[node name="ShoreBoulder_22" type="MeshInstance3D" parent="."]
-position = Vector3(-17.19432138308567, -0.45, 10.72835095522365)
-rotation = Vector3(0, 2.204395102393195, 0)
-scale = Vector3(0.3034734848099424, 0.48079576410243385, 0.3089391658314211)
-mesh = SubResource("mesh4")
-
-[node name="ShoreBoulder_23" type="MeshInstance3D" parent="."]
-position = Vector3(-19.254144276759828, -0.45, 6.583029240978077)
-rotation = Vector3(0, 3.251592653589793, 0)
-scale = Vector3(0.3428184412154997, 0.5366258060054939, 0.46837351888158385)
-mesh = SubResource("mesh5")
-
-[node name="ShoreBoulder_24" type="MeshInstance3D" parent="."]
-position = Vector3(-16.219822893674156, -0.45, 2.9346782857544262)
-rotation = Vector3(0, 4.298790204786391, 0)
-scale = Vector3(0.4554687982004713, 0.5189318589869971, 0.366132186612209)
-mesh = SubResource("mesh5")
-
-[node name="ShoreBoulder_25" type="MeshInstance3D" parent="."]
-position = Vector3(-11.125678616914328, -0.45, 3.431649044776351)
-rotation = Vector3(0, 5.345987755982989, 0)
-scale = Vector3(0.355111491222279, 0.6194830994458096, 0.5276422101389302)
-mesh = SubResource("mesh4")
-
-[node name="Stone_26" parent="." instance=ExtResource("e1")]
-position = Vector3(-18.759999999999998, -0.06, 2.88)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.28, 0.28, 0.28)
-
-[node name="Stone_27" parent="." instance=ExtResource("e1")]
-position = Vector3(-9.56, -0.06, 11.280000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.28, 0.28, 0.28)
-
-[node name="Stone_28" parent="." instance=ExtResource("e1")]
-position = Vector3(-18.86, -0.06, 10.879999999999999)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.28, 0.28, 0.28)
-
-[node name="BeachChair_29" parent="." instance=ExtResource("e2")]
-position = Vector3(-19.060000000000002, -0.05, 4.48)
-rotation = Vector3(0, 1.57, 0)
-scale = Vector3(0.65, 0.65, 0.65)
-
-[node name="BeachChair_30" parent="." instance=ExtResource("e2")]
-position = Vector3(-19.060000000000002, -0.05, 9.68)
-rotation = Vector3(0, 1.57, 0)
-scale = Vector3(0.65, 0.65, 0.65)
+[node name="DockStall" parent="." instance=ExtResource("dock_stall")]
+position = Vector3(-20.0,0,7.1)
+rotation = Vector3(0,1.57,0)
+scale = Vector3(0.70,0.70,0.70)

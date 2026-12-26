@@ -1,14 +1,12 @@
 extends "res://kitchen/world/room_motion.gd"
-## Existing authoritative room clock drives all deterministic zone transitions.
-const WARN_AT := 177.0
-const FLOOD_AT := 180.0
-const RISE_END := 183.0
+const WARN_AT := 175.0
+const TRANSFER_START := 178.0
+const MENU_AT := 180.0
+const TRANSFER_END := 182.0
 var left_decks: Array[Deck] = []
 var right_decks: Array[Deck] = []
 var left_fixtures := {}
 var right_fixtures := {}
-var last_stage := -1
-var initialized := false
 @onready var kitchen = $"../.."
 @onready var warning_lights: Node3D = $WarningLights
 @onready var left_art: Node3D = $LeftScenery
@@ -28,60 +26,121 @@ func bind(stations: Dictionary) -> void:
 			right_fixtures[station] = station.position
 	super.bind(stations)
 
+func is_transitioning() -> bool:
+	return clock >= TRANSFER_START and clock < TRANSFER_END
+
+func is_left(point: Vector3) -> bool:
+	for deck in left_decks:
+		if deck.area().has_point(Vector2(point.x,point.z)):
+			return true
+	return false
+
 func support(point: Vector3) -> Piece:
 	var deck := super.support(point)
-	if deck in left_decks and clock >= FLOOD_AT:
+	if deck in left_decks and clock >= TRANSFER_END:
 		return null
-	if deck in right_decks and clock < RISE_END:
+	if deck in right_decks and clock < TRANSFER_END:
 		return null
 	return deck
 
+func height(point: Vector3) -> float:
+	# Visual elevation only: left cooks travel down with the sinking platform
+	# before the authoritative transfer. Snapshot/player positions stay planar.
+	if is_transitioning():
+		if is_left(point):
+			return -2.5*smoothstep(TRANSFER_START,TRANSFER_END,clock)
+		for deck in right_decks:
+			if deck.area().has_point(Vector2(point.x,point.z)):
+				return -2.5*(1.0-smoothstep(TRANSFER_START,TRANSFER_END,clock))
+	return super.height(point)
+
 func seek(seconds: float) -> void:
 	super.seek(seconds)
-	var stage := 0 if seconds < FLOOD_AT else (1 if seconds < RISE_END else 2)
-	if not initialized or stage != last_stage:
-		last_stage = stage
-		initialized = true
-		for station in left_fixtures:
-			_set_fixture(station,left_fixtures[station],stage==0,-90.0)
-		for station in right_fixtures:
-			_set_fixture(station,right_fixtures[station],stage==2,90.0)
+	var progress := smoothstep(TRANSFER_START,TRANSFER_END,seconds)
+	var changing := is_transitioning()
+	var outgoing := seconds < TRANSFER_END
+	var incoming := seconds >= TRANSFER_START
+	var left_y := -2.5*progress
+	var right_y := -2.5*(1.0-progress)
+	for station in left_fixtures:
+		_set_fixture(station,left_fixtures[station],outgoing,not changing,left_y,-90.0)
+	for station in right_fixtures:
+		_set_fixture(station,right_fixtures[station],incoming,seconds>=TRANSFER_END,right_y,90.0)
 	for deck in left_decks:
-		deck.visible = stage == 0
-		deck.get_node("Floor").collision_layer = int(stage==0)
-		deck.art.position.y = -0.35*smoothstep(WARN_AT,FLOOD_AT,seconds)
+		deck.visible = outgoing
+		deck.get_node("Floor").collision_layer = int(outgoing and not changing)
+		deck.art.position.y = left_y
+		deck.ropes.position.y = left_y
+		if deck.has_method("tide"):
+			deck.tide(progress)
 	for deck in right_decks:
-		deck.visible = stage > 0
-		deck.get_node("Floor").collision_layer = int(stage==2)
-		deck.art.position.y = -2.3*(1.0-smoothstep(FLOOD_AT,RISE_END,seconds))
-	left_art.visible = stage == 0
-	left_art.position.y = -0.35*smoothstep(WARN_AT,FLOOD_AT,seconds)
-	right_art.visible = stage > 0
-	right_art.position.y = -2.3*(1.0-smoothstep(FLOOD_AT,RISE_END,seconds))
-	warning_lights.visible = seconds >= WARN_AT and seconds < FLOOD_AT and fmod(seconds,0.5)<0.25
+		deck.visible = incoming
+		deck.get_node("Floor").collision_layer = int(seconds>=TRANSFER_END)
+		deck.art.position.y = right_y
+		deck.ropes.position.y = right_y
+	left_art.visible = outgoing
+	left_art.position.y = left_y
+	right_art.visible = incoming
+	right_art.position.y = right_y
+	warning_lights.visible = seconds >= WARN_AT and seconds < TRANSFER_START and fmod(seconds,0.5)<0.25
 	if kitchen.has_method("frame_tide"):
-		kitchen.frame_tide(smoothstep(WARN_AT,RISE_END,seconds))
+		kitchen.frame_tide(progress)
 
-func _set_fixture(station: Node3D, at: Vector3, active: bool, hidden_x: float) -> void:
-	station.position = at if active else at+Vector3(hidden_x,0,0)
+func _set_fixture(station: Node3D, at: Vector3, visible_now: bool, active: bool, y: float, hidden_x: float) -> void:
+	station.position = at+Vector3(0,y,0) if visible_now else at+Vector3(hidden_x,0,0)
 	if station.has_method("set_submerged"):
-		station.set_submerged(not active)
+		station.set_submerged(not visible_now)
 	else:
-		station.visible = active
+		station.visible = visible_now
 		station.collision_layer = int(active)
+
+func _safe_right(from: Vector3, index: int) -> Vector3:
+	# Free central walking band between the northern/southern tank rows.
+	return Vector3(11.8+float(index)*3.54,.001,-7.08 if from.z<0 else 7.08)
 
 func advance(food: Pass, seconds: float, free: Callable, replica := false) -> void:
 	var before := clock
 	super.advance(food,seconds,free,replica)
-	if replica or not (before < FLOOD_AT and seconds >= FLOOD_AT):
+	if replica:
 		return
-	# Do not wait for a movement input to register the loss of support.
+	if before < MENU_AT and seconds >= MENU_AT:
+		_transfer_players()
+	if not (before < TRANSFER_END and seconds >= TRANSFER_END):
+		return
+	_transfer_food(food)
+
+func _transfer_players() -> void:
+	# Host only. Transfer left-side players once, with all hands/score intact.
+	# Existing movement synchronizer listens to respawned to reset its predictor;
+	# no FALL/RESPAWN cue or recovery timer is emitted.
 	for actor in kitchen.actor_ids:
-		if not kitchen.fallen(actor) and support(kitchen.cooks[actor].position)==null:
-			kitchen.state.lose_food(actor)
-			kitchen.set_recovery(actor,kitchen.state.rules.respawn_seconds)
-			kitchen.mark(actor,kitchen.Cue.FALL)
-	for serial in food.parcels.keys():
-		var parcel = food.parcels[serial]
-		if parcel.age>=Pass.TIME and support(parcel.target)==null:
-			food.parcels.erase(serial)
+		var cook = kitchen.cooks[actor]
+		if kitchen.fallen(actor) or not is_left(cook.position):
+			continue
+		var old: Vector3 = cook.position
+		cook.position = _safe_right(old,actor-1)
+		cook.velocity = Vector3.ZERO
+		cook.dash_left = 0
+		cook.compensate_platform(cook.position-old)
+		kitchen.focused[actor] = &""
+		kitchen.respawned.emit(actor)
+
+func _transfer_food(food: Pass) -> void:
+	# Preserve food from the temporary work dock: four matching empty right tables.
+	for i in range(1,5):
+		var old_id := StringName("docktransfer%d"%i)
+		var new_id := StringName("pooltransfer%d"%i)
+		var old_slot = kitchen.state.slots[old_id]
+		var new_slot = kitchen.state.slots[new_id]
+		new_slot.item = old_slot.item
+		new_slot.stack = old_slot.stack
+		new_slot.timer = old_slot.timer
+		new_slot.working = old_slot.working
+		old_slot.item = kitchen.State.Item.EMPTY
+		old_slot.stack = 0
+		old_slot.timer = 0.0
+		old_slot.working = false
+	for parcel in food.parcels.values():
+		if parcel.age >= Pass.TIME and is_left(parcel.target):
+			var at := _safe_right(parcel.target,0)
+			parcel.target = kitchen.flight._floor(at)
