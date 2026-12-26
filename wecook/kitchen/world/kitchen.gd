@@ -87,6 +87,22 @@ func set_recovery(actor: int, left: float) -> void:
 	cook.show_recovery(left, state.rules.respawn_seconds)
 
 
+func _food_plan(preview: bool) -> Dictionary:
+	var stocks: Array[int] = []
+	for child in $World/Stations.get_children():
+		if child is Station and child.crate_item != State.Item.EMPTY:
+			stocks.append(child.crate_item)
+	return Station.ItemView.visual_plan(stocks, level_rules, preview)
+
+func _enter_tree() -> void:
+	Station.ItemView.begin_food_scope(get_instance_id(), _food_plan(preview_only))
+
+func _exit_tree() -> void:
+	Station.ItemView.end_food_scope(get_instance_id(), preview_only, get_tree())
+
+func prewarm_food_for_match() -> void:
+	Station.ItemView.warm_preview(get_instance_id(), _food_plan(false), get_tree())
+
 func _ready() -> void:
 	if has_node("World/Lighting"):
 		var rig := $World/Lighting

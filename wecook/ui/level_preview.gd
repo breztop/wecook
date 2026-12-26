@@ -88,6 +88,7 @@ func _finish() -> void:
 	kitchen = _pending
 	_pending = null
 	kitchen.prepare_preview()
+	kitchen.prewarm_food_for_match()
 	_clock = 0.0
 	_next_frame = 0.0
 	if is_visible_in_tree():

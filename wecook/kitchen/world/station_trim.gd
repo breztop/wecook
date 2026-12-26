@@ -143,7 +143,7 @@ func market(stock: State.Item) -> void:
 	badge.rotation.x = -0.1
 	add_child(badge)
 	# A shallow relief on the side uses the same silhouette as the pickup.
-	var sample: Node3D = ItemView.FOOD[stock].instantiate()
+	var sample: Node3D = ItemView.food_scene(stock).instantiate()
 	add_child(sample)
 	var bounds := ItemView.model_bounds(sample)
 	var side := 1.0 if global_position.x <= 0 else -1.0
