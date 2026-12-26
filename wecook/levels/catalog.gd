@@ -37,7 +37,7 @@ const NAMES := [
 	"Firelight Feast",
 	"Serpent Run",
 	"Seven Courses",
-	"Steam Divide",
+	"Morning Bun Shop",
 	"Dumpling Junction",
 	"Rising Steam",
 	"Ember Court",

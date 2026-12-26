@@ -24,14 +24,14 @@ scale = Vector3(1,1,1)
 rotation = Vector3(0,0,0)
 
 [node name="Mark1" type="MeshInstance3D" parent="."]
-position = Vector3(-0.006,0.115,0)
+position = Vector3(-0.006,0.155,0)
 scale = Vector3(0.011,0.005,0.016)
 rotation = Vector3(0,0.6,0)
 mesh = SubResource("m2")
 material_override = SubResource("c2")
 
 [node name="Mark2" type="MeshInstance3D" parent="."]
-position = Vector3(0.006,0.115,0)
+position = Vector3(0.006,0.155,0)
 scale = Vector3(0.011,0.005,0.016)
 rotation = Vector3(0,0.6,0)
 mesh = SubResource("m3")

@@ -1,30 +1,24 @@
 [gd_resource type="Resource" format=3]
-
 [ext_resource type="Script" path="res://kitchen/rules/kitchen_level.gd" id="rules"]
 [ext_resource type="Script" path="res://kitchen/rules/kitchen_recipe.gd" id="recipe"]
-
+[ext_resource type="Resource" path="res://levels/bao_shop/difficulty.tres" id="duo"]
 [sub_resource type="Resource" id="dish0"]
 script = ExtResource("recipe")
-title = "Steamed fish"
-ingredients = "Fish"
-components = 2147483648
-points = 115
-
-[sub_resource type="Resource" id="dish1"]
-script = ExtResource("recipe")
-title = "Beef dumplings"
-ingredients = "Flour + beef"
-components = 536870912
-points = 155
-
+title = "Steamed mantou"
+ingredients = "Flour → knead → proof → shape → steam"
+components = 274877906944
+points = 105
 [resource]
 script = ExtResource("rules")
-swap_spawns = true
-plate_stock = 4
-duration = 270.0
-ticket_lifetime = 115.0
-burn_grace = 32.0
-minimum_deliveries = 4
-star_scores = Vector3i(350, 515, 700)
-recipes = Array[ExtResource("recipe")]([SubResource("dish0"), SubResource("dish1")])
-order_schedule = Array[Vector2i]([Vector2i(0, 0), Vector2i(19, 1), Vector2i(38, 0), Vector2i(57, 1), Vector2i(76, 0), Vector2i(95, 1), Vector2i(114, 0), Vector2i(133, 1), Vector2i(152, 0), Vector2i(171, 1), Vector2i(190, 0), Vector2i(209, 1)])
+duo = ExtResource("duo")
+duration = 180.0
+ticket_lifetime = 80.0
+plate_stock = 0
+auto_plates = true
+minimum_deliveries = 3
+mix_time = 4.0
+steam_time = 8.0
+burn_grace = 22.0
+star_scores = Vector3i(450, 650, 850)
+recipes = Array[ExtResource("recipe")]([SubResource("dish0")])
+order_schedule = Array[Vector2i]([Vector2i(0, 0), Vector2i(23, 0), Vector2i(46, 0), Vector2i(69, 0), Vector2i(92, 0), Vector2i(115, 0), Vector2i(138, 0)])

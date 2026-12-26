@@ -51,7 +51,7 @@ scale = Vector3(0.54,0.54,0.54)
 rotation = Vector3(0,0,0)
 
 [node name="Mark2" type="MeshInstance3D" parent="."]
-position = Vector3(-0.053,0.0951,-0.028)
+position = Vector3(-0.053,0.1167,-0.028)
 scale = Vector3(0.00648,0.00432,0.00918)
 rotation = Vector3(0,0,0)
 mesh = SubResource("m3")
@@ -63,7 +63,7 @@ scale = Vector3(0.54,0.54,0.54)
 rotation = Vector3(0,0,0)
 
 [node name="Mark4" type="MeshInstance3D" parent="."]
-position = Vector3(0.053,0.0951,-0.028)
+position = Vector3(0.053,0.1167,-0.028)
 scale = Vector3(0.00648,0.00432,0.00918)
 rotation = Vector3(0,0,0)
 mesh = SubResource("m5")
@@ -75,7 +75,7 @@ scale = Vector3(0.54,0.54,0.54)
 rotation = Vector3(0,0,0)
 
 [node name="Mark6" type="MeshInstance3D" parent="."]
-position = Vector3(0,0.0951,0.055)
+position = Vector3(0,0.1167,0.055)
 scale = Vector3(0.00648,0.00432,0.00918)
 rotation = Vector3(0,0,0)
 mesh = SubResource("m7")

@@ -9,7 +9,7 @@ radial_segments = 24
 rings = 12
 
 [sub_resource type="StandardMaterial3D" id="c2"]
-albedo_color = Color(0.96,0.9,0.77,1)
+albedo_color = Color(0.86,0.78,0.63,1)
 roughness = 0.78
 
 [sub_resource type="CylinderMesh" id="m3"]
@@ -19,7 +19,7 @@ height = 1.0
 radial_segments = 32
 
 [sub_resource type="StandardMaterial3D" id="c3"]
-albedo_color = Color(0.96,0.9,0.77,1)
+albedo_color = Color(0.86,0.78,0.63,1)
 roughness = 0.78
 
 [sub_resource type="SphereMesh" id="m4"]
@@ -29,7 +29,7 @@ radial_segments = 24
 rings = 12
 
 [sub_resource type="StandardMaterial3D" id="c4"]
-albedo_color = Color(0.96,0.9,0.77,1)
+albedo_color = Color(0.86,0.78,0.63,1)
 roughness = 0.78
 
 [sub_resource type="CylinderMesh" id="m5"]
@@ -39,7 +39,7 @@ height = 1.0
 radial_segments = 32
 
 [sub_resource type="StandardMaterial3D" id="c5"]
-albedo_color = Color(0.96,0.9,0.77,1)
+albedo_color = Color(0.86,0.78,0.63,1)
 roughness = 0.78
 
 [sub_resource type="SphereMesh" id="m6"]
@@ -49,7 +49,7 @@ radial_segments = 24
 rings = 12
 
 [sub_resource type="StandardMaterial3D" id="c6"]
-albedo_color = Color(0.96,0.9,0.77,1)
+albedo_color = Color(0.86,0.78,0.63,1)
 roughness = 0.78
 
 [sub_resource type="CylinderMesh" id="m7"]
@@ -59,7 +59,7 @@ height = 1.0
 radial_segments = 32
 
 [sub_resource type="StandardMaterial3D" id="c7"]
-albedo_color = Color(0.96,0.9,0.77,1)
+albedo_color = Color(0.86,0.78,0.63,1)
 roughness = 0.78
 
 [node name="MantouDish" type="Node3D"]

@@ -1,0 +1,709 @@
+[gd_scene format=3]
+
+[ext_resource type="FontFile" path="res://assets/ui/fonts/Chinese.otf" id="font"]
+
+[sub_resource type="BoxMesh" id="box"]
+
+[sub_resource type="SphereMesh" id="sphere"]
+radius = 0.5
+height = 1.0
+radial_segments = 16
+rings = 8
+
+[sub_resource type="CylinderMesh" id="cylinder"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 14
+
+[sub_resource type="StandardMaterial3D" id="mat0"]
+albedo_color = Color(0.34,0.33,0.3,1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="mat1"]
+albedo_color = Color(0.85,0.74,0.58,1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="mat2"]
+albedo_color = Color(0.43,0.14,0.1,1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="mat3"]
+albedo_color = Color(0.23,0.15,0.11,1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="mat4"]
+albedo_color = Color(0.53,0.34,0.2,1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="mat5"]
+albedo_color = Color(0.88,0.68,0.38,1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="mat6"]
+albedo_color = Color(0.75,0.45,0.16,1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="mat7"]
+albedo_color = Color(0.15,0.25,0.26,1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="mat8"]
+albedo_color = Color(0.2,0.31,0.31,1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="mat9"]
+albedo_color = Color(0.74,0.13,0.08,1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="mat10"]
+albedo_color = Color(0.6,0.09,0.055,1)
+roughness = 0.82
+
+[node name="BaoHouseMain" type="Node3D"]
+
+[node name="Foundation" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.16,0)
+scale = Vector3(3.65,0.34,1.65)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat0")
+
+[node name="Wall" type="MeshInstance3D" parent="."]
+position = Vector3(0,1.28,-0.08)
+scale = Vector3(3.43,2.4,1.38)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat1")
+
+[node name="GroundTrim" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.38,0.67)
+scale = Vector3(3.54,0.22,0.16)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat0")
+
+[node name="Post0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.61,1.32,0.69)
+scale = Vector3(0.14,2.26,0.18)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat2")
+
+[node name="Post1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.56,1.32,0.69)
+scale = Vector3(0.14,2.26,0.18)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat2")
+
+[node name="Post2" type="MeshInstance3D" parent="."]
+position = Vector3(0.57,1.32,0.69)
+scale = Vector3(0.14,2.26,0.18)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat2")
+
+[node name="Post3" type="MeshInstance3D" parent="."]
+position = Vector3(1.61,1.32,0.69)
+scale = Vector3(0.14,2.26,0.18)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat2")
+
+[node name="UpperBeam" type="MeshInstance3D" parent="."]
+position = Vector3(0,2.43,0.73)
+scale = Vector3(3.54,0.15,0.22)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat3")
+
+[node name="MidBeam" type="MeshInstance3D" parent="."]
+position = Vector3(0,1.9,0.73)
+scale = Vector3(3.54,0.13,0.18)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat2")
+
+[node name="Inset0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.1,1.04,0.69)
+scale = Vector3(0.88,1.34,0.13)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat3")
+
+[node name="Panel0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.1,1.04,0.78)
+scale = Vector3(0.76,1.22,0.08)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat4")
+
+[node name="Paper0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.1,1.37,0.835)
+scale = Vector3(0.66,0.51,0.035)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat5")
+
+[node name="Lattice0_0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.34,1.37,0.87)
+scale = Vector3(0.035,0.5,0.04)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat3")
+
+[node name="Lattice0_1" type="MeshInstance3D" parent="."]
+position = Vector3(-1.18,1.37,0.87)
+scale = Vector3(0.035,0.5,0.04)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat3")
+
+[node name="Lattice0_2" type="MeshInstance3D" parent="."]
+position = Vector3(-1.02,1.37,0.87)
+scale = Vector3(0.035,0.5,0.04)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat3")
+
+[node name="Lattice0_3" type="MeshInstance3D" parent="."]
+position = Vector3(-0.86,1.37,0.87)
+scale = Vector3(0.035,0.5,0.04)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat3")
+
+[node name="Cross0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.1,1.37,0.88)
+scale = Vector3(0.66,0.034,0.045)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat3")
+
+[node name="Handle0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.88,0.84,0.86)
+scale = Vector3(0.07,0.11,0.05)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat6")
+
+[node name="Inset1" type="MeshInstance3D" parent="."]
+position = Vector3(0.0,1.04,0.69)
+scale = Vector3(0.88,1.34,0.13)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat3")
+
+[node name="Panel1" type="MeshInstance3D" parent="."]
+position = Vector3(0.0,1.04,0.78)
+scale = Vector3(0.76,1.22,0.08)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat4")
+
+[node name="Paper1" type="MeshInstance3D" parent="."]
+position = Vector3(0.0,1.37,0.835)
+scale = Vector3(0.66,0.51,0.035)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat5")
+
+[node name="Lattice1_0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.24,1.37,0.87)
+scale = Vector3(0.035,0.5,0.04)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat3")
+
+[node name="Lattice1_1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.08,1.37,0.87)
+scale = Vector3(0.035,0.5,0.04)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat3")
+
+[node name="Lattice1_2" type="MeshInstance3D" parent="."]
+position = Vector3(0.08,1.37,0.87)
+scale = Vector3(0.035,0.5,0.04)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat3")
+
+[node name="Lattice1_3" type="MeshInstance3D" parent="."]
+position = Vector3(0.24,1.37,0.87)
+scale = Vector3(0.035,0.5,0.04)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat3")
+
+[node name="Cross1" type="MeshInstance3D" parent="."]
+position = Vector3(0.0,1.37,0.88)
+scale = Vector3(0.66,0.034,0.045)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat3")
+
+[node name="Handle1" type="MeshInstance3D" parent="."]
+position = Vector3(0.22,0.84,0.86)
+scale = Vector3(0.07,0.11,0.05)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat6")
+
+[node name="Inset2" type="MeshInstance3D" parent="."]
+position = Vector3(1.1,1.04,0.69)
+scale = Vector3(0.88,1.34,0.13)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat3")
+
+[node name="Panel2" type="MeshInstance3D" parent="."]
+position = Vector3(1.1,1.04,0.78)
+scale = Vector3(0.76,1.22,0.08)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat4")
+
+[node name="Paper2" type="MeshInstance3D" parent="."]
+position = Vector3(1.1,1.37,0.835)
+scale = Vector3(0.66,0.51,0.035)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat5")
+
+[node name="Lattice2_0" type="MeshInstance3D" parent="."]
+position = Vector3(0.86,1.37,0.87)
+scale = Vector3(0.035,0.5,0.04)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat3")
+
+[node name="Lattice2_1" type="MeshInstance3D" parent="."]
+position = Vector3(1.02,1.37,0.87)
+scale = Vector3(0.035,0.5,0.04)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat3")
+
+[node name="Lattice2_2" type="MeshInstance3D" parent="."]
+position = Vector3(1.18,1.37,0.87)
+scale = Vector3(0.035,0.5,0.04)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat3")
+
+[node name="Lattice2_3" type="MeshInstance3D" parent="."]
+position = Vector3(1.34,1.37,0.87)
+scale = Vector3(0.035,0.5,0.04)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat3")
+
+[node name="Cross2" type="MeshInstance3D" parent="."]
+position = Vector3(1.1,1.37,0.88)
+scale = Vector3(0.66,0.034,0.045)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat3")
+
+[node name="Handle2" type="MeshInstance3D" parent="."]
+position = Vector3(1.32,0.84,0.86)
+scale = Vector3(0.07,0.11,0.05)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat6")
+
+[node name="SignBorder" type="MeshInstance3D" parent="."]
+position = Vector3(0,2.08,0.86)
+scale = Vector3(1.84,0.36,0.16)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat6")
+
+[node name="SignBoard" type="MeshInstance3D" parent="."]
+position = Vector3(0,2.08,0.955)
+scale = Vector3(1.7,0.25,0.05)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat3")
+
+[node name="ShopSign" type="Label3D" parent="."]
+text = "面点铺"
+font = ExtResource("font")
+font_size = 36
+pixel_size = 0.010
+modulate = Color(1,0.81,0.40,1)
+outline_size = 3
+position = Vector3(0,2.08,0.994)
+
+[node name="RoofPlane-1" type="MeshInstance3D" parent="."]
+position = Vector3(0,2.63,-0.46)
+scale = Vector3(3.95,0.16,1.19)
+rotation = Vector3(-0.36,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat7")
+
+[node name="Tile-1_0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.82,2.68,-0.49)
+scale = Vector3(0.28,0.12,1.19)
+rotation = Vector3(-0.36,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat8")
+
+[node name="Tile-1_1" type="MeshInstance3D" parent="."]
+position = Vector3(-1.49,2.68,-0.49)
+scale = Vector3(0.28,0.12,1.19)
+rotation = Vector3(-0.36,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat8")
+
+[node name="Tile-1_2" type="MeshInstance3D" parent="."]
+position = Vector3(-1.16,2.68,-0.49)
+scale = Vector3(0.28,0.12,1.19)
+rotation = Vector3(-0.36,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat8")
+
+[node name="Tile-1_3" type="MeshInstance3D" parent="."]
+position = Vector3(-0.83,2.68,-0.49)
+scale = Vector3(0.28,0.12,1.19)
+rotation = Vector3(-0.36,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat8")
+
+[node name="Tile-1_4" type="MeshInstance3D" parent="."]
+position = Vector3(-0.5,2.68,-0.49)
+scale = Vector3(0.28,0.12,1.19)
+rotation = Vector3(-0.36,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat8")
+
+[node name="Tile-1_5" type="MeshInstance3D" parent="."]
+position = Vector3(-0.17,2.68,-0.49)
+scale = Vector3(0.28,0.12,1.19)
+rotation = Vector3(-0.36,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat8")
+
+[node name="Tile-1_6" type="MeshInstance3D" parent="."]
+position = Vector3(0.16,2.68,-0.49)
+scale = Vector3(0.28,0.12,1.19)
+rotation = Vector3(-0.36,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat8")
+
+[node name="Tile-1_7" type="MeshInstance3D" parent="."]
+position = Vector3(0.49,2.68,-0.49)
+scale = Vector3(0.28,0.12,1.19)
+rotation = Vector3(-0.36,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat8")
+
+[node name="Tile-1_8" type="MeshInstance3D" parent="."]
+position = Vector3(0.82,2.68,-0.49)
+scale = Vector3(0.28,0.12,1.19)
+rotation = Vector3(-0.36,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat8")
+
+[node name="Tile-1_9" type="MeshInstance3D" parent="."]
+position = Vector3(1.15,2.68,-0.49)
+scale = Vector3(0.28,0.12,1.19)
+rotation = Vector3(-0.36,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat8")
+
+[node name="Tile-1_10" type="MeshInstance3D" parent="."]
+position = Vector3(1.48,2.68,-0.49)
+scale = Vector3(0.28,0.12,1.19)
+rotation = Vector3(-0.36,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat8")
+
+[node name="Tile-1_11" type="MeshInstance3D" parent="."]
+position = Vector3(1.81,2.68,-0.49)
+scale = Vector3(0.28,0.12,1.19)
+rotation = Vector3(-0.36,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat8")
+
+[node name="Eave-1" type="MeshInstance3D" parent="."]
+position = Vector3(0,2.43,-1.01)
+scale = Vector3(4.14,0.16,0.17)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat7")
+
+[node name="RaisedEave-1_-1" type="MeshInstance3D" parent="."]
+position = Vector3(-2.03,2.53,-0.98)
+scale = Vector3(0.32,0.15,0.24)
+rotation = Vector3(0,0,-0.25)
+mesh = SubResource("box")
+material_override = SubResource("mat8")
+
+[node name="RaisedEave-1_1" type="MeshInstance3D" parent="."]
+position = Vector3(2.03,2.53,-0.98)
+scale = Vector3(0.32,0.15,0.24)
+rotation = Vector3(0,0,0.25)
+mesh = SubResource("box")
+material_override = SubResource("mat8")
+
+[node name="RoofPlane1" type="MeshInstance3D" parent="."]
+position = Vector3(0,2.63,0.46)
+scale = Vector3(3.95,0.16,1.19)
+rotation = Vector3(0.36,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat7")
+
+[node name="Tile1_0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.82,2.68,0.49)
+scale = Vector3(0.28,0.12,1.19)
+rotation = Vector3(0.36,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat8")
+
+[node name="Tile1_1" type="MeshInstance3D" parent="."]
+position = Vector3(-1.49,2.68,0.49)
+scale = Vector3(0.28,0.12,1.19)
+rotation = Vector3(0.36,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat8")
+
+[node name="Tile1_2" type="MeshInstance3D" parent="."]
+position = Vector3(-1.16,2.68,0.49)
+scale = Vector3(0.28,0.12,1.19)
+rotation = Vector3(0.36,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat8")
+
+[node name="Tile1_3" type="MeshInstance3D" parent="."]
+position = Vector3(-0.83,2.68,0.49)
+scale = Vector3(0.28,0.12,1.19)
+rotation = Vector3(0.36,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat8")
+
+[node name="Tile1_4" type="MeshInstance3D" parent="."]
+position = Vector3(-0.5,2.68,0.49)
+scale = Vector3(0.28,0.12,1.19)
+rotation = Vector3(0.36,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat8")
+
+[node name="Tile1_5" type="MeshInstance3D" parent="."]
+position = Vector3(-0.17,2.68,0.49)
+scale = Vector3(0.28,0.12,1.19)
+rotation = Vector3(0.36,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat8")
+
+[node name="Tile1_6" type="MeshInstance3D" parent="."]
+position = Vector3(0.16,2.68,0.49)
+scale = Vector3(0.28,0.12,1.19)
+rotation = Vector3(0.36,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat8")
+
+[node name="Tile1_7" type="MeshInstance3D" parent="."]
+position = Vector3(0.49,2.68,0.49)
+scale = Vector3(0.28,0.12,1.19)
+rotation = Vector3(0.36,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat8")
+
+[node name="Tile1_8" type="MeshInstance3D" parent="."]
+position = Vector3(0.82,2.68,0.49)
+scale = Vector3(0.28,0.12,1.19)
+rotation = Vector3(0.36,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat8")
+
+[node name="Tile1_9" type="MeshInstance3D" parent="."]
+position = Vector3(1.15,2.68,0.49)
+scale = Vector3(0.28,0.12,1.19)
+rotation = Vector3(0.36,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat8")
+
+[node name="Tile1_10" type="MeshInstance3D" parent="."]
+position = Vector3(1.48,2.68,0.49)
+scale = Vector3(0.28,0.12,1.19)
+rotation = Vector3(0.36,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat8")
+
+[node name="Tile1_11" type="MeshInstance3D" parent="."]
+position = Vector3(1.81,2.68,0.49)
+scale = Vector3(0.28,0.12,1.19)
+rotation = Vector3(0.36,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat8")
+
+[node name="Eave1" type="MeshInstance3D" parent="."]
+position = Vector3(0,2.43,1.01)
+scale = Vector3(4.14,0.16,0.17)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat7")
+
+[node name="RaisedEave1_-1" type="MeshInstance3D" parent="."]
+position = Vector3(-2.03,2.53,0.98)
+scale = Vector3(0.32,0.15,0.24)
+rotation = Vector3(0,0,-0.25)
+mesh = SubResource("box")
+material_override = SubResource("mat8")
+
+[node name="RaisedEave1_1" type="MeshInstance3D" parent="."]
+position = Vector3(2.03,2.53,0.98)
+scale = Vector3(0.32,0.15,0.24)
+rotation = Vector3(0,0,0.25)
+mesh = SubResource("box")
+material_override = SubResource("mat8")
+
+[node name="Ridge" type="MeshInstance3D" parent="."]
+position = Vector3(0,2.91,0)
+scale = Vector3(3.75,0.17,0.2)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat7")
+
+[node name="Cord-1" type="MeshInstance3D" parent="."]
+position = Vector3(-1.4,2.25,1.0)
+scale = Vector3(0.025,0.18,0.025)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat3")
+
+[node name="Lantern-1" type="MeshInstance3D" parent="."]
+position = Vector3(-1.4,2.01,1.0)
+scale = Vector3(0.27,0.32,0.27)
+rotation = Vector3(0,0,0)
+mesh = SubResource("sphere")
+material_override = SubResource("mat9")
+
+[node name="Cap-1_1.86" type="MeshInstance3D" parent="."]
+position = Vector3(-1.4,1.86,1.0)
+scale = Vector3(0.17,0.055,0.17)
+rotation = Vector3(0,0,0)
+mesh = SubResource("cylinder")
+material_override = SubResource("mat6")
+
+[node name="Cap-1_2.16" type="MeshInstance3D" parent="."]
+position = Vector3(-1.4,2.16,1.0)
+scale = Vector3(0.17,0.055,0.17)
+rotation = Vector3(0,0,0)
+mesh = SubResource("cylinder")
+material_override = SubResource("mat6")
+
+[node name="Tassel-1" type="MeshInstance3D" parent="."]
+position = Vector3(-1.4,1.74,1.0)
+scale = Vector3(0.045,0.2,0.045)
+rotation = Vector3(0,0,0)
+mesh = SubResource("cylinder")
+material_override = SubResource("mat6")
+
+[node name="LanternRib-1_0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.274,2.01,1.0)
+scale = Vector3(0.017,0.26,0.017)
+rotation = Vector3(0,0,0)
+mesh = SubResource("cylinder")
+material_override = SubResource("mat10")
+
+[node name="LanternRib-1_1" type="MeshInstance3D" parent="."]
+position = Vector3(-1.36106,2.01,1.11983)
+scale = Vector3(0.017,0.26,0.017)
+rotation = Vector3(0,0,0)
+mesh = SubResource("cylinder")
+material_override = SubResource("mat10")
+
+[node name="LanternRib-1_2" type="MeshInstance3D" parent="."]
+position = Vector3(-1.50194,2.01,1.07406)
+scale = Vector3(0.017,0.26,0.017)
+rotation = Vector3(0,0,0)
+mesh = SubResource("cylinder")
+material_override = SubResource("mat10")
+
+[node name="LanternRib-1_3" type="MeshInstance3D" parent="."]
+position = Vector3(-1.50194,2.01,0.92594)
+scale = Vector3(0.017,0.26,0.017)
+rotation = Vector3(0,0,0)
+mesh = SubResource("cylinder")
+material_override = SubResource("mat10")
+
+[node name="LanternRib-1_4" type="MeshInstance3D" parent="."]
+position = Vector3(-1.36106,2.01,0.88017)
+scale = Vector3(0.017,0.26,0.017)
+rotation = Vector3(0,0,0)
+mesh = SubResource("cylinder")
+material_override = SubResource("mat10")
+
+[node name="Cord1" type="MeshInstance3D" parent="."]
+position = Vector3(1.4,2.25,1.0)
+scale = Vector3(0.025,0.18,0.025)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("mat3")
+
+[node name="Lantern1" type="MeshInstance3D" parent="."]
+position = Vector3(1.4,2.01,1.0)
+scale = Vector3(0.27,0.32,0.27)
+rotation = Vector3(0,0,0)
+mesh = SubResource("sphere")
+material_override = SubResource("mat9")
+
+[node name="Cap1_1.86" type="MeshInstance3D" parent="."]
+position = Vector3(1.4,1.86,1.0)
+scale = Vector3(0.17,0.055,0.17)
+rotation = Vector3(0,0,0)
+mesh = SubResource("cylinder")
+material_override = SubResource("mat6")
+
+[node name="Cap1_2.16" type="MeshInstance3D" parent="."]
+position = Vector3(1.4,2.16,1.0)
+scale = Vector3(0.17,0.055,0.17)
+rotation = Vector3(0,0,0)
+mesh = SubResource("cylinder")
+material_override = SubResource("mat6")
+
+[node name="Tassel1" type="MeshInstance3D" parent="."]
+position = Vector3(1.4,1.74,1.0)
+scale = Vector3(0.045,0.2,0.045)
+rotation = Vector3(0,0,0)
+mesh = SubResource("cylinder")
+material_override = SubResource("mat6")
+
+[node name="LanternRib1_0" type="MeshInstance3D" parent="."]
+position = Vector3(1.526,2.01,1.0)
+scale = Vector3(0.017,0.26,0.017)
+rotation = Vector3(0,0,0)
+mesh = SubResource("cylinder")
+material_override = SubResource("mat10")
+
+[node name="LanternRib1_1" type="MeshInstance3D" parent="."]
+position = Vector3(1.43894,2.01,1.11983)
+scale = Vector3(0.017,0.26,0.017)
+rotation = Vector3(0,0,0)
+mesh = SubResource("cylinder")
+material_override = SubResource("mat10")
+
+[node name="LanternRib1_2" type="MeshInstance3D" parent="."]
+position = Vector3(1.29806,2.01,1.07406)
+scale = Vector3(0.017,0.26,0.017)
+rotation = Vector3(0,0,0)
+mesh = SubResource("cylinder")
+material_override = SubResource("mat10")
+
+[node name="LanternRib1_3" type="MeshInstance3D" parent="."]
+position = Vector3(1.29806,2.01,0.92594)
+scale = Vector3(0.017,0.26,0.017)
+rotation = Vector3(0,0,0)
+mesh = SubResource("cylinder")
+material_override = SubResource("mat10")
+
+[node name="LanternRib1_4" type="MeshInstance3D" parent="."]
+position = Vector3(1.43894,2.01,0.88017)
+scale = Vector3(0.017,0.26,0.017)
+rotation = Vector3(0,0,0)
+mesh = SubResource("cylinder")
+material_override = SubResource("mat10")

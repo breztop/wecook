@@ -204,7 +204,7 @@ func render_slot(state: State, focus_mask: int, smooth := false) -> void:
 			color = MINT if slot.item != State.Item.EMPTY else BLUE
 		State.Kind.BAO_MIX, State.Kind.BAO_PROOF, State.Kind.BAO_ROLL, State.Kind.BAO_FORM:
 			progress = state.bao_progress(slot)
-			text = state.bao_hint(slot)
+			text = tr(state.bao_hint(slot)) if slot.item != State.Item.EMPTY or selection.visible else " "
 			color = GOLD if progress > 0.0 and progress < 1.0 else MINT
 		State.Kind.RINSE:
 			if State.RINSE_MAP.has(slot.item):

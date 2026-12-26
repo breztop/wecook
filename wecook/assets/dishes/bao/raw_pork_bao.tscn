@@ -20,7 +20,7 @@ scale = Vector3(0.88,0.88,0.88)
 rotation = Vector3(0,0,0)
 
 [node name="Mark1" type="MeshInstance3D" parent="."]
-position = Vector3(0,0.1012,0)
+position = Vector3(0,0.1364,0)
 scale = Vector3(0.01056,0.00704,0.01496)
 rotation = Vector3(0,0,0)
 mesh = SubResource("m2")

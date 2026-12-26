@@ -24,7 +24,7 @@ class Scene:
  def node(self,name,parent='.'):self.nodes.append(f'[node name="{name}" type="Node3D" parent="{parent}"]')
  def save(self,p):p.write_text('[gd_scene format=3]\n\n'+'\n\n'.join(self.ext+self.sub+self.nodes)+'\n')
 
-cream=(.96,.90,.77);warm=(.86,.80,.67);wood=(.51,.28,.13)
+cream=(.86,.78,.63);warm=(.68,.61,.48);wood=(.51,.28,.13)
 # Uncooked dough states preserve the original dough geometry and distinct shapes.
 s=Scene('KneadedDough');s.add('assets/ingredients/dough/F_DOUGH_DOUGH_RAW.glb','Dough',scale=(.85,.80,.85));s.save(P/'bao_kneaded.tscn')
 s=Scene('ProofedDough');s.ball('Puffed',(0,.057,0),(.19,.115,.18),cream);s.save(P/'bao_proofed.tscn')
@@ -59,7 +59,7 @@ def unit(s,name,parent='.',size=1,at=(0,0,0),raw=False):
   s.cyl('FlatBase'+str(s.i),(x,y+.015*f,z),(.156*f,.022*f,.128*f),warm if raw else cream,parent)
  else:
   s.add('assets/dishes/bao/'+('flower_roll_unit.glb' if name=='scallion_roll' else 'bao_pleated_unit.glb'),'Dough'+str(s.i),at,(f,f,f),parent=parent)
-  top=y+(.08 if name=='scallion_roll' else .115)*f
+  top=y+(.105 if name=='scallion_roll' else .155)*f
   c={'pork_bao':(.64,.22,.16),'green_bao':(.28,.55,.16),'beef_carrot_bao':(.89,.42,.095),'shrimp_bao':(.95,.54,.41),'scallion_roll':(.24,.55,.19)}[name]
   n={'pork_bao':1,'green_bao':3,'beef_carrot_bao':2,'shrimp_bao':4,'scallion_roll':5}[name]
   for j in range(n):

@@ -22,6 +22,10 @@ func guidance(state: State, actor_id: int) -> String:
 			return "Plate rack empty? Hold Use at the wash sink with empty hands."
 		if state.orders:
 			mask = state.orders[0].recipe.components
+		if mask == State.Recipe.MANTOU:
+			return "Knead flour, proof in a free rack, shape, steam, then plate."
+		if mask in [State.Recipe.PORK_BAO, State.Recipe.GREEN_BAO, State.Recipe.BEEF_CARROT_BAO, State.Recipe.SHRIMP_BAO, State.Recipe.SCALLION_ROLL]:
+			return "Knead and proof dough, roll a wrapper, prepare filling, form, steam and plate."
 		if mask == State.Recipe.STEAMED_CRAB:
 			return "Catch and rinse the crab, chop it, steam it, then plate and serve."
 		if mask == State.Recipe.STEAMED_LOBSTER:

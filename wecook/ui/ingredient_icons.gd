@@ -4,6 +4,10 @@ const State := preload("res://kitchen/rules/kitchen_state.gd")
 const Item := State.Item
 const Recipe := State.Recipe
 const RAW := {
+	Item.PORK: preload("res://assets/ui/icons/ingredients/pork.svg"),
+	Item.BOK_CHOY: preload("res://assets/ui/icons/ingredients/bok_choy.svg"),
+	Item.SPRING_ONION: preload("res://assets/ui/icons/ingredients/spring_onion.svg"),
+
 	Item.DIRTY_FISH: preload("res://assets/ui/icons/ingredients/fish.svg"),
 	Item.DIRTY_SHRIMP: preload("res://assets/ui/icons/ingredients/shrimp.svg"),
 	Item.SCALLOP_RAW: preload("res://assets/ui/icons/ingredients/scallop.svg"),
@@ -39,25 +43,28 @@ const RAW := {
 	Item.WRAP: preload("res://assets/ui/icons/ingredients/wrap.svg"),
 }
 const PARTS := {
+	Recipe.PORK_BAO: Item.PORK,
+	Recipe.GREEN_BAO: Item.BOK_CHOY,
+	Recipe.SCALLION_ROLL: Item.SPRING_ONION,
 	Recipe.STEAMED_LOBSTER: Item.LOBSTER_RAW,
 	Recipe.CLAM_SOUP: Item.CLAM_RAW,
 	Recipe.GARLIC_SCALLOPS: Item.SCALLOP_RAW,
 	Recipe.GRILLED_SQUID: Item.SQUID_RAW,
 
 	Recipe.STEAMED_CRAB: Item.CRAB,
-	536870912: Item.BEEF,
-	1342177280: Item.CARROT,
+	536870912 | Recipe.BEEF_CARROT_BAO: Item.BEEF,
+	1342177280 | Recipe.BEEF_CARROT_BAO: Item.CARROT,
 	8388608: Item.CHICKEN,
 	167772160: Item.CHOCOLATE,
 	14680064: Item.DOUGH,
 	520093696: Item.EGG,
 	2147483648: Item.FISH,
-	6425673728: Item.FLOUR,
+	6425673728 | Recipe.MANTOU | Recipe.PORK_BAO | Recipe.GREEN_BAO | Recipe.BEEF_CARROT_BAO | Recipe.SHRIMP_BAO | Recipe.SCALLION_ROLL: Item.FLOUR,
 	469762048: Item.HONEY,
 	4194304: Item.SAUSAGE,
-	4294967296: Item.SHRIMP,
+	4294967296 | Recipe.SHRIMP_BAO: Item.SHRIMP,
 	262144: Item.CHICKEN, 524288: Item.BUN, 1048576 | 14680064: Item.CHEESE,
-	Recipe.PEPPER: Item.PEPPER, Recipe.MUSHROOM | Recipe.SAUTEED_MUSHROOM: Item.MUSHROOM,
+	Recipe.PEPPER: Item.PEPPER, Recipe.MUSHROOM | Recipe.SAUTEED_MUSHROOM | Recipe.GREEN_BAO: Item.MUSHROOM,
 	Recipe.FISH | Recipe.SEARED_FISH: Item.FISH, Recipe.SHRIMP | Recipe.SEARED_SHRIMP: Item.SHRIMP,
 	Recipe.CUCUMBER: Item.CUCUMBER, Recipe.RICE: Item.RICE, Recipe.NORI: Item.NORI,
 	Recipe.PASTA: Item.PASTA, Recipe.SAUCE | Recipe.TOMATO | 14680064: Item.TOMATO,

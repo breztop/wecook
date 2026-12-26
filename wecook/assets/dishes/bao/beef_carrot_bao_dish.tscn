@@ -63,14 +63,14 @@ scale = Vector3(0.54,0.54,0.54)
 rotation = Vector3(0,0,0)
 
 [node name="Mark2" type="MeshInstance3D" parent="."]
-position = Vector3(-0.05624,0.0951,-0.028)
+position = Vector3(-0.05624,0.1167,-0.028)
 scale = Vector3(0.00594,0.0027,0.00864)
 rotation = Vector3(0,0.6,0)
 mesh = SubResource("m3")
 material_override = SubResource("c3")
 
 [node name="Mark3" type="MeshInstance3D" parent="."]
-position = Vector3(-0.04976,0.0951,-0.028)
+position = Vector3(-0.04976,0.1167,-0.028)
 scale = Vector3(0.00594,0.0027,0.00864)
 rotation = Vector3(0,0.6,0)
 mesh = SubResource("m4")
@@ -82,14 +82,14 @@ scale = Vector3(0.54,0.54,0.54)
 rotation = Vector3(0,0,0)
 
 [node name="Mark5" type="MeshInstance3D" parent="."]
-position = Vector3(0.04976,0.0951,-0.028)
+position = Vector3(0.04976,0.1167,-0.028)
 scale = Vector3(0.00594,0.0027,0.00864)
 rotation = Vector3(0,0.6,0)
 mesh = SubResource("m6")
 material_override = SubResource("c6")
 
 [node name="Mark6" type="MeshInstance3D" parent="."]
-position = Vector3(0.05624,0.0951,-0.028)
+position = Vector3(0.05624,0.1167,-0.028)
 scale = Vector3(0.00594,0.0027,0.00864)
 rotation = Vector3(0,0.6,0)
 mesh = SubResource("m7")
@@ -101,14 +101,14 @@ scale = Vector3(0.54,0.54,0.54)
 rotation = Vector3(0,0,0)
 
 [node name="Mark8" type="MeshInstance3D" parent="."]
-position = Vector3(-0.00324,0.0951,0.055)
+position = Vector3(-0.00324,0.1167,0.055)
 scale = Vector3(0.00594,0.0027,0.00864)
 rotation = Vector3(0,0.6,0)
 mesh = SubResource("m9")
 material_override = SubResource("c9")
 
 [node name="Mark9" type="MeshInstance3D" parent="."]
-position = Vector3(0.00324,0.0951,0.055)
+position = Vector3(0.00324,0.1167,0.055)
 scale = Vector3(0.00594,0.0027,0.00864)
 rotation = Vector3(0,0.6,0)
 mesh = SubResource("m10")
