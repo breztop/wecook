@@ -1,7 +1,6 @@
 extends "res://levels/shared/shift_motion.gd"
 
 # Two independently clocked bridges; no portal, no extra network state.
-const BRIDGE_OPEN := 0.6
 const WARNING_SECONDS := 3.0
 const LANDING_INSET := 0.62
 var bridge_signals: Array[Dictionary] = []
@@ -13,7 +12,7 @@ func _dress() -> void:
 	# The mechanism scaffold remains visible when the deck retracts.
 	for index in bridges.size():
 		var deck: Piece = bridges[index]
-		var span := float(deck.get("tiles").x) * 1.18
+		var span := deck.extent.x * 2.0
 		var center := deck.position
 		for side in [-1, 1]:
 			var lip := center + Vector3(side * span * 0.5, 0, 0)
@@ -57,7 +56,7 @@ func seek(seconds: float) -> void:
 	for beacon in bridge_signals:
 		var deck: Piece = beacon.deck
 		var phase := fposmod(seconds + deck.delay, deck.period)
-		var open_until := deck.period * BRIDGE_OPEN
+		var open_until: float = deck.get("open_seconds")
 		var remaining := open_until-phase if phase < open_until else deck.period-phase
 		var warning := phase < open_until and remaining <= WARNING_SECONDS
 		var is_open := phase < open_until
