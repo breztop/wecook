@@ -1,0 +1,235 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/equipment/containers/K_PLATE.glb" id="e1"]
+
+[ext_resource type="PackedScene" path="res://assets/dishes/bao/bao_pleated_unit.glb" id="e2"]
+
+[ext_resource type="PackedScene" path="res://assets/dishes/bao/bao_pleated_unit.glb" id="e7"]
+
+[ext_resource type="PackedScene" path="res://assets/dishes/bao/bao_pleated_unit.glb" id="e12"]
+
+[sub_resource type="SphereMesh" id="m3"]
+radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="c3"]
+albedo_color = Color(0.95,0.54,0.41,1)
+roughness = 0.78
+
+[sub_resource type="SphereMesh" id="m4"]
+radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="c4"]
+albedo_color = Color(0.95,0.54,0.41,1)
+roughness = 0.78
+
+[sub_resource type="SphereMesh" id="m5"]
+radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="c5"]
+albedo_color = Color(0.95,0.54,0.41,1)
+roughness = 0.78
+
+[sub_resource type="SphereMesh" id="m6"]
+radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="c6"]
+albedo_color = Color(0.95,0.54,0.41,1)
+roughness = 0.78
+
+[sub_resource type="SphereMesh" id="m8"]
+radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="c8"]
+albedo_color = Color(0.95,0.54,0.41,1)
+roughness = 0.78
+
+[sub_resource type="SphereMesh" id="m9"]
+radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="c9"]
+albedo_color = Color(0.95,0.54,0.41,1)
+roughness = 0.78
+
+[sub_resource type="SphereMesh" id="m10"]
+radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="c10"]
+albedo_color = Color(0.95,0.54,0.41,1)
+roughness = 0.78
+
+[sub_resource type="SphereMesh" id="m11"]
+radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="c11"]
+albedo_color = Color(0.95,0.54,0.41,1)
+roughness = 0.78
+
+[sub_resource type="SphereMesh" id="m13"]
+radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="c13"]
+albedo_color = Color(0.95,0.54,0.41,1)
+roughness = 0.78
+
+[sub_resource type="SphereMesh" id="m14"]
+radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="c14"]
+albedo_color = Color(0.95,0.54,0.41,1)
+roughness = 0.78
+
+[sub_resource type="SphereMesh" id="m15"]
+radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="c15"]
+albedo_color = Color(0.95,0.54,0.41,1)
+roughness = 0.78
+
+[sub_resource type="SphereMesh" id="m16"]
+radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="c16"]
+albedo_color = Color(0.95,0.54,0.41,1)
+roughness = 0.78
+
+[node name="ShrimpBaoDish" type="Node3D"]
+
+[node name="Porcelain" parent="." instance=ExtResource("e1")]
+position = Vector3(0,0,0)
+scale = Vector3(1,1,1)
+rotation = Vector3(0,0,0)
+
+[node name="Dough1" parent="." instance=ExtResource("e2")]
+position = Vector3(-0.053,0.033,-0.028)
+scale = Vector3(0.54,0.54,0.54)
+rotation = Vector3(0,0,0)
+
+[node name="Mark2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.06272,0.0951,-0.028)
+scale = Vector3(0.00648,0.00432,0.00918)
+rotation = Vector3(0,0,0)
+mesh = SubResource("m3")
+material_override = SubResource("c3")
+
+[node name="Mark3" type="MeshInstance3D" parent="."]
+position = Vector3(-0.05624,0.0951,-0.028)
+scale = Vector3(0.00648,0.00432,0.00918)
+rotation = Vector3(0,0,0)
+mesh = SubResource("m4")
+material_override = SubResource("c4")
+
+[node name="Mark4" type="MeshInstance3D" parent="."]
+position = Vector3(-0.04976,0.0951,-0.028)
+scale = Vector3(0.00648,0.00432,0.00918)
+rotation = Vector3(0,0,0)
+mesh = SubResource("m5")
+material_override = SubResource("c5")
+
+[node name="Mark5" type="MeshInstance3D" parent="."]
+position = Vector3(-0.04328,0.0951,-0.028)
+scale = Vector3(0.00648,0.00432,0.00918)
+rotation = Vector3(0,0,0)
+mesh = SubResource("m6")
+material_override = SubResource("c6")
+
+[node name="Dough6" parent="." instance=ExtResource("e7")]
+position = Vector3(0.053,0.033,-0.028)
+scale = Vector3(0.54,0.54,0.54)
+rotation = Vector3(0,0,0)
+
+[node name="Mark7" type="MeshInstance3D" parent="."]
+position = Vector3(0.04328,0.0951,-0.028)
+scale = Vector3(0.00648,0.00432,0.00918)
+rotation = Vector3(0,0,0)
+mesh = SubResource("m8")
+material_override = SubResource("c8")
+
+[node name="Mark8" type="MeshInstance3D" parent="."]
+position = Vector3(0.04976,0.0951,-0.028)
+scale = Vector3(0.00648,0.00432,0.00918)
+rotation = Vector3(0,0,0)
+mesh = SubResource("m9")
+material_override = SubResource("c9")
+
+[node name="Mark9" type="MeshInstance3D" parent="."]
+position = Vector3(0.05624,0.0951,-0.028)
+scale = Vector3(0.00648,0.00432,0.00918)
+rotation = Vector3(0,0,0)
+mesh = SubResource("m10")
+material_override = SubResource("c10")
+
+[node name="Mark10" type="MeshInstance3D" parent="."]
+position = Vector3(0.06272,0.0951,-0.028)
+scale = Vector3(0.00648,0.00432,0.00918)
+rotation = Vector3(0,0,0)
+mesh = SubResource("m11")
+material_override = SubResource("c11")
+
+[node name="Dough11" parent="." instance=ExtResource("e12")]
+position = Vector3(0,0.033,0.055)
+scale = Vector3(0.54,0.54,0.54)
+rotation = Vector3(0,0,0)
+
+[node name="Mark12" type="MeshInstance3D" parent="."]
+position = Vector3(-0.00972,0.0951,0.055)
+scale = Vector3(0.00648,0.00432,0.00918)
+rotation = Vector3(0,0,0)
+mesh = SubResource("m13")
+material_override = SubResource("c13")
+
+[node name="Mark13" type="MeshInstance3D" parent="."]
+position = Vector3(-0.00324,0.0951,0.055)
+scale = Vector3(0.00648,0.00432,0.00918)
+rotation = Vector3(0,0,0)
+mesh = SubResource("m14")
+material_override = SubResource("c14")
+
+[node name="Mark14" type="MeshInstance3D" parent="."]
+position = Vector3(0.00324,0.0951,0.055)
+scale = Vector3(0.00648,0.00432,0.00918)
+rotation = Vector3(0,0,0)
+mesh = SubResource("m15")
+material_override = SubResource("c15")
+
+[node name="Mark15" type="MeshInstance3D" parent="."]
+position = Vector3(0.00972,0.0951,0.055)
+scale = Vector3(0.00648,0.00432,0.00918)
+rotation = Vector3(0,0,0)
+mesh = SubResource("m16")
+material_override = SubResource("c16")

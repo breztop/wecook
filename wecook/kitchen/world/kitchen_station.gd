@@ -38,6 +38,10 @@ var capture_machine: Node3D
 var rinse_dirty_anchor: Vector3
 var rinse_clean_anchor: Vector3
 const APPLIANCES := {
+	State.Kind.BAO_MIX: preload("res://assets/equipment/appliances/K_STAND_MIXER.glb"),
+	State.Kind.BAO_PROOF: preload("res://assets/equipment/bao/proof_slot_visual.tscn"),
+	State.Kind.BAO_ROLL: preload("res://assets/equipment/bao/roll_visual.tscn"),
+	State.Kind.BAO_FORM: preload("res://assets/equipment/bao/form_visual.tscn"),
 	State.Kind.SOUP: preload("res://assets/equipment/seafood/soup_kettle_visual.tscn"),
 	State.Kind.SEAFOOD_GRILL: preload("res://assets/equipment/seafood/seafood_grill_visual.tscn"),
 	State.Kind.CATCH: preload("res://assets/equipment/seafood/seafood_capture_visual.tscn"),
@@ -89,7 +93,7 @@ func _ready() -> void:
 			rinse_dirty_anchor = to_local(machine.get_node("DirtyInputAnchor").global_position)
 			rinse_clean_anchor = to_local(machine.get_node("CleanOutputAnchor").global_position)
 			item_view.position = rinse_dirty_anchor
-		elif kind in [State.Kind.SOUP, State.Kind.SEAFOOD_GRILL] and machine.has_node("FoodAnchor"):
+		elif (kind in State.BAO_KINDS or kind in [State.Kind.SOUP, State.Kind.SEAFOOD_GRILL]) and machine.has_node("FoodAnchor"):
 			item_view.position = to_local(machine.get_node("FoodAnchor").global_position)
 		status.position.y = item_view.position.y + 0.46
 	_preview = get_viewport().has_meta("kitchen_preview")
@@ -198,6 +202,10 @@ func render_slot(state: State, focus_mask: int, smooth := false) -> void:
 		State.Kind.CATCH:
 			text = tr("Catch seafood") if slot.item != State.Item.EMPTY else tr("Waiting for seafood")
 			color = MINT if slot.item != State.Item.EMPTY else BLUE
+		State.Kind.BAO_MIX, State.Kind.BAO_PROOF, State.Kind.BAO_ROLL, State.Kind.BAO_FORM:
+			progress = state.bao_progress(slot)
+			text = state.bao_hint(slot)
+			color = GOLD if progress > 0.0 and progress < 1.0 else MINT
 		State.Kind.RINSE:
 			if State.RINSE_MAP.has(slot.item):
 				progress = slot.timer / State.RINSE_TIME
@@ -268,7 +276,7 @@ func render_slot(state: State, focus_mask: int, smooth := false) -> void:
 					if left <= 4:
 						text = tr("BURNS IN %ds") % ceili(left)
 						color = PINK
-			elif slot.item in [State.Item.BURNT, State.Item.BURNT_TRAY]:
+			elif slot.item in [State.Item.BURNT, State.Item.BURNT_TRAY, State.Item.BAO_BURNT]:
 				text = tr("BURNT")
 				color = PINK
 	var interpolate := smooth and meter.visible and progress > 0 and absf(progress - _progress) < 0.25

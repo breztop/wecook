@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/dishes/bao/bao_pleated_unit.glb" id="e1"]
+
+[sub_resource type="SphereMesh" id="m2"]
+radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="c2"]
+albedo_color = Color(0.64,0.22,0.16,1)
+roughness = 0.78
+
+[node name="RawPorkBao" type="Node3D"]
+
+[node name="Dough0" parent="." instance=ExtResource("e1")]
+position = Vector3(0,0,0)
+scale = Vector3(0.88,0.88,0.88)
+rotation = Vector3(0,0,0)
+
+[node name="Mark1" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.1012,0)
+scale = Vector3(0.01056,0.00704,0.01496)
+rotation = Vector3(0,0,0)
+mesh = SubResource("m2")
+material_override = SubResource("c2")

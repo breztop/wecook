@@ -4,7 +4,7 @@ const Rules := preload("res://kitchen/rules/kitchen_level.gd")
 const Recipe := preload("res://kitchen/rules/kitchen_recipe.gd")
 
 enum Phase { READY, RUNNING, FINISHED }
-enum Kind { CRATE, PREP, STOVE, HATCH, COUNTER, TRASH, PLATES, SINK, RANGE, PAN, FRYER, DRAIN, RETURNS, MIXER, OVEN, GRIDDLE, STEAM, PIZZA_TRAY, CATCH, RINSE, SOUP, SEAFOOD_GRILL }
+enum Kind { CRATE, PREP, STOVE, HATCH, COUNTER, TRASH, PLATES, SINK, RANGE, PAN, FRYER, DRAIN, RETURNS, MIXER, OVEN, GRIDDLE, STEAM, PIZZA_TRAY, CATCH, RINSE, SOUP, SEAFOOD_GRILL, BAO_MIX, BAO_PROOF, BAO_ROLL, BAO_FORM }
 enum Item {
 	EMPTY, PEPPER, MUSHROOM, CUT_PEPPER, CUT_MUSHROOM,
 	ROAST_PEPPER, ROAST_MUSHROOM, BURNT, PLATE, PLATED_PEPPER, PLATED_MUSHROOM, PLATED_DUO,
@@ -171,13 +171,45 @@ enum Item {
 	GRILLED_SQUID_DISH,
 	DIRTY_FISH,
 	DIRTY_SHRIMP,
+	PORK,
+	CUT_PORK,
+	BOK_CHOY,
+	CUT_BOK_CHOY,
+	SPRING_ONION,
+	CUT_SPRING_ONION,
+	BAO_KNEADED,
+	BAO_PROOFED,
+	BAO_WRAPPER,
+	GREEN_FILL_UNMIXED,
+	GREEN_FILL,
+	BEEF_FILL_UNMIXED,
+	BEEF_FILL,
+	RAW_MANTOU,
+	HOT_MANTOU,
+	MANTOU_DISH,
+	RAW_PORK_BAO,
+	HOT_PORK_BAO,
+	PORK_BAO_DISH,
+	RAW_GREEN_BAO,
+	HOT_GREEN_BAO,
+	GREEN_BAO_DISH,
+	RAW_BEEF_CARROT_BAO,
+	HOT_BEEF_CARROT_BAO,
+	BEEF_CARROT_BAO_DISH,
+	RAW_SHRIMP_BAO,
+	HOT_SHRIMP_BAO,
+	SHRIMP_BAO_DISH,
+	RAW_SCALLION_ROLL,
+	HOT_SCALLION_ROLL,
+	SCALLION_ROLL_DISH,
+	BAO_BURNT,
 }
 
-const RAW := [Item.BUN, Item.CHEESE, Item.DOUGH, Item.SAUSAGE, Item.FLOUR, Item.EGG, Item.HONEY, Item.CARROT, Item.CHOCOLATE, Item.PEPPER, Item.MUSHROOM, Item.FISH, Item.SHRIMP, Item.CUCUMBER, Item.RICE, Item.NORI, Item.TOMATO, Item.LETTUCE, Item.POTATO, Item.CHICKEN, Item.BEEF, Item.PASTA, Item.WRAP, Item.CRAB, Item.LOBSTER_RAW, Item.CLAM_RAW, Item.DIRTY_LOBSTER, Item.DIRTY_CRAB, Item.DIRTY_CLAM, Item.SQUID_RAW, Item.SCALLOP_RAW, Item.DIRTY_FISH, Item.DIRTY_SHRIMP]
-const CHOPPED := [Item.CUT_CHEESE, Item.CUT_DOUGH, Item.CUT_SAUSAGE, Item.CUT_HONEY, Item.CUT_CARROT, Item.CUT_CHOCOLATE, Item.CUT_PEPPER, Item.CUT_MUSHROOM, Item.CUT_FISH, Item.CUT_SHRIMP, Item.CUT_CUCUMBER, Item.CUT_TOMATO, Item.CUT_LETTUCE, Item.CUT_POTATO, Item.CUT_CHICKEN, Item.CUT_BEEF, Item.CUT_CRAB, Item.CUT_SQUID]
+const RAW := [Item.BUN, Item.CHEESE, Item.DOUGH, Item.SAUSAGE, Item.FLOUR, Item.EGG, Item.HONEY, Item.CARROT, Item.CHOCOLATE, Item.PEPPER, Item.MUSHROOM, Item.FISH, Item.SHRIMP, Item.CUCUMBER, Item.RICE, Item.NORI, Item.TOMATO, Item.LETTUCE, Item.POTATO, Item.CHICKEN, Item.BEEF, Item.PASTA, Item.WRAP, Item.CRAB, Item.LOBSTER_RAW, Item.CLAM_RAW, Item.DIRTY_LOBSTER, Item.DIRTY_CRAB, Item.DIRTY_CLAM, Item.SQUID_RAW, Item.SCALLOP_RAW, Item.DIRTY_FISH, Item.DIRTY_SHRIMP, Item.PORK, Item.BOK_CHOY, Item.SPRING_ONION, Item.BAO_KNEADED, Item.BAO_PROOFED, Item.BAO_WRAPPER, Item.GREEN_FILL, Item.BEEF_FILL, Item.RAW_MANTOU, Item.RAW_PORK_BAO, Item.RAW_GREEN_BAO, Item.RAW_BEEF_CARROT_BAO, Item.RAW_SHRIMP_BAO, Item.RAW_SCALLION_ROLL]
+const CHOPPED := [Item.CUT_CHEESE, Item.CUT_DOUGH, Item.CUT_SAUSAGE, Item.CUT_HONEY, Item.CUT_CARROT, Item.CUT_CHOCOLATE, Item.CUT_PEPPER, Item.CUT_MUSHROOM, Item.CUT_FISH, Item.CUT_SHRIMP, Item.CUT_CUCUMBER, Item.CUT_TOMATO, Item.CUT_LETTUCE, Item.CUT_POTATO, Item.CUT_CHICKEN, Item.CUT_BEEF, Item.CUT_CRAB, Item.CUT_SQUID, Item.CUT_PORK, Item.CUT_BOK_CHOY, Item.CUT_SPRING_ONION]
 const POTS := [Item.POT, Item.POT_RAW, Item.POT_READY, Item.POT_BURNT, Item.PASTA_RAW, Item.PASTA_READY, Item.PASTA_BURNT]
-const BURNT := [Item.BURNT, Item.PAN_BURNT, Item.POT_BURNT, Item.PASTA_BURNT]
-const CHOPPABLE := [Item.CHEESE, Item.DOUGH, Item.SAUSAGE, Item.HONEY, Item.CARROT, Item.CHOCOLATE, Item.PEPPER, Item.MUSHROOM, Item.FISH, Item.SHRIMP, Item.CUCUMBER, Item.TOMATO, Item.LETTUCE, Item.POTATO, Item.CHICKEN, Item.BEEF, Item.CRAB, Item.SQUID_RAW]
+const BURNT := [Item.BURNT, Item.PAN_BURNT, Item.POT_BURNT, Item.PASTA_BURNT, Item.BAO_BURNT]
+const CHOPPABLE := [Item.CHEESE, Item.DOUGH, Item.SAUSAGE, Item.HONEY, Item.CARROT, Item.CHOCOLATE, Item.PEPPER, Item.MUSHROOM, Item.FISH, Item.SHRIMP, Item.CUCUMBER, Item.TOMATO, Item.LETTUCE, Item.POTATO, Item.CHICKEN, Item.BEEF, Item.CRAB, Item.SQUID_RAW, Item.PORK, Item.BOK_CHOY, Item.SPRING_ONION]
 # Distinct live dirty stock; only rinse accepts it as processing input.
 const RINSE_MAP := {Item.DIRTY_LOBSTER: Item.LOBSTER_RAW, Item.DIRTY_CRAB: Item.CRAB, Item.DIRTY_CLAM: Item.CLAM_RAW, Item.DIRTY_FISH: Item.FISH, Item.DIRTY_SHRIMP: Item.SHRIMP}
 const RINSE_TIME := 2.8
@@ -205,6 +237,13 @@ const DISHES := [Item.ROAST_PEPPER, Item.ROAST_MUSHROOM]
 # Plate masks are recipe IDs, never enum offsets. A partial roll can be
 # set down, exchanged between cooks, and completed in any order.
 const PLATE_MASK := {
+	Item.MANTOU_DISH: Recipe.MANTOU,
+	Item.PORK_BAO_DISH: Recipe.PORK_BAO,
+	Item.GREEN_BAO_DISH: Recipe.GREEN_BAO,
+	Item.BEEF_CARROT_BAO_DISH: Recipe.BEEF_CARROT_BAO,
+	Item.SHRIMP_BAO_DISH: Recipe.SHRIMP_BAO,
+	Item.SCALLION_ROLL_DISH: Recipe.SCALLION_ROLL,
+
 	Item.STEAMED_LOBSTER_DISH: Recipe.STEAMED_LOBSTER,
 	Item.CLAM_SOUP_DISH: Recipe.CLAM_SOUP,
 	Item.GARLIC_SCALLOPS_DISH: Recipe.GARLIC_SCALLOPS,
@@ -289,6 +328,13 @@ const PLATE_MASK := {
 }
 const PLATE_ITEMS := PLATE_MASK
 const PLATE_PARTS := {
+	Item.HOT_MANTOU: Recipe.MANTOU,
+	Item.HOT_PORK_BAO: Recipe.PORK_BAO,
+	Item.HOT_GREEN_BAO: Recipe.GREEN_BAO,
+	Item.HOT_BEEF_CARROT_BAO: Recipe.BEEF_CARROT_BAO,
+	Item.HOT_SHRIMP_BAO: Recipe.SHRIMP_BAO,
+	Item.HOT_SCALLION_ROLL: Recipe.SCALLION_ROLL,
+
 	Item.HOT_STEAMED_LOBSTER: Recipe.STEAMED_LOBSTER,
 	Item.HOT_CLAM_SOUP: Recipe.CLAM_SOUP,
 	Item.HOT_GARLIC_SCALLOPS: Recipe.GARLIC_SCALLOPS,
@@ -484,6 +530,38 @@ const ITEM_NAMES := [
 	"Grilled squid rings",
 	"Dirty live fish",
 	"Dirty live shrimp",
+	"Pork",
+	"Cut Pork",
+	"Bok Choy",
+	"Cut Bok Choy",
+	"Spring Onion",
+	"Cut Spring Onion",
+	"Bao Kneaded",
+	"Bao Proofed",
+	"Bao Wrapper",
+	"Green Fill Unmixed",
+	"Green Fill",
+	"Beef Fill Unmixed",
+	"Beef Fill",
+	"Raw Mantou",
+	"Hot Mantou",
+	"Mantou Dish",
+	"Raw Pork Bao",
+	"Hot Pork Bao",
+	"Pork Bao Dish",
+	"Raw Green Bao",
+	"Hot Green Bao",
+	"Green Bao Dish",
+	"Raw Beef Carrot Bao",
+	"Hot Beef Carrot Bao",
+	"Beef Carrot Bao Dish",
+	"Raw Shrimp Bao",
+	"Hot Shrimp Bao",
+	"Shrimp Bao Dish",
+	"Raw Scallion Roll",
+	"Hot Scallion Roll",
+	"Scallion Roll Dish",
+	"Bao Burnt",
 ]
 
 
@@ -569,6 +647,13 @@ const MIX := {
 	Item.BASE_2080: Item.RAW_SHRIMP_DUMPLINGS,
 }
 const COOKED := {
+	Item.RAW_MANTOU: Item.HOT_MANTOU,
+	Item.RAW_PORK_BAO: Item.HOT_PORK_BAO,
+	Item.RAW_GREEN_BAO: Item.HOT_GREEN_BAO,
+	Item.RAW_BEEF_CARROT_BAO: Item.HOT_BEEF_CARROT_BAO,
+	Item.RAW_SHRIMP_BAO: Item.HOT_SHRIMP_BAO,
+	Item.RAW_SCALLION_ROLL: Item.HOT_SCALLION_ROLL,
+
 	Item.LOBSTER_RAW: Item.HOT_STEAMED_LOBSTER,
 	Item.CLAM_RAW: Item.HOT_CLAM_SOUP,
 	Item.SCALLOP_RAW: Item.HOT_GARLIC_SCALLOPS,
@@ -588,6 +673,13 @@ const COOKED := {
 	Item.RAW_SHRIMP_DUMPLINGS: Item.HOT_SHRIMP_DUMPLINGS,
 }
 const APPLIANCE := {
+	Item.RAW_MANTOU: Kind.STEAM,
+	Item.RAW_PORK_BAO: Kind.STEAM,
+	Item.RAW_GREEN_BAO: Kind.STEAM,
+	Item.RAW_BEEF_CARROT_BAO: Kind.STEAM,
+	Item.RAW_SHRIMP_BAO: Kind.STEAM,
+	Item.RAW_SCALLION_ROLL: Kind.STEAM,
+
 	Item.LOBSTER_RAW: Kind.STEAM,
 	Item.CLAM_RAW: Kind.SOUP,
 	Item.SCALLOP_RAW: Kind.SEAFOOD_GRILL,
@@ -607,6 +699,139 @@ const APPLIANCE := {
 	Item.RAW_SHRIMP_DUMPLINGS: Kind.STEAM,
 }
 const FORMULAS := {7: 2097152, 15: 4194304, 23: 8388608, 96: 16777216, 352: 33554432, 224: 67108864, 480: 134217728, 736: 268435456, 1056: 536870912, 544: 1073741824, 2080: 4294967296}
+
+
+# Dedicated bakery production chain. All values remain in the existing slot
+# state and authoritative timer; older MIXER, PREP, STEAM and recipes remain.
+const BAO_KINDS := [Kind.BAO_MIX, Kind.BAO_PROOF, Kind.BAO_ROLL, Kind.BAO_FORM]
+const BAO_RAW := [Item.RAW_MANTOU, Item.RAW_PORK_BAO, Item.RAW_GREEN_BAO, Item.RAW_BEEF_CARROT_BAO, Item.RAW_SHRIMP_BAO, Item.RAW_SCALLION_ROLL]
+const BAO_HOT := [Item.HOT_MANTOU, Item.HOT_PORK_BAO, Item.HOT_GREEN_BAO, Item.HOT_BEEF_CARROT_BAO, Item.HOT_SHRIMP_BAO, Item.HOT_SCALLION_ROLL]
+const BAO_FILL := {
+	Item.CUT_PORK: Item.RAW_PORK_BAO,
+	Item.GREEN_FILL: Item.RAW_GREEN_BAO,
+	Item.BEEF_FILL: Item.RAW_BEEF_CARROT_BAO,
+	Item.CUT_SHRIMP: Item.RAW_SHRIMP_BAO,
+	Item.CUT_SPRING_ONION: Item.RAW_SCALLION_ROLL,
+}
+const BAO_MIX_OUTPUT := {
+	Item.FLOUR: Item.BAO_KNEADED,
+	Item.GREEN_FILL_UNMIXED: Item.GREEN_FILL,
+	Item.BEEF_FILL_UNMIXED: Item.BEEF_FILL,
+}
+const BAO_MIX_FIRST := [Item.CUT_BOK_CHOY, Item.CUT_MUSHROOM, Item.CUT_BEEF, Item.CUT_CARROT]
+const BAO_PROOF_TIME := 6.0
+const BAO_ROLL_TIME := 2.0
+const BAO_FORM_TIME := 2.0
+
+static func bao_pair(a: Item, b: Item) -> Item:
+	if (a == Item.CUT_BOK_CHOY and b == Item.CUT_MUSHROOM) or (b == Item.CUT_BOK_CHOY and a == Item.CUT_MUSHROOM):
+		return Item.GREEN_FILL_UNMIXED
+	if (a == Item.CUT_BEEF and b == Item.CUT_CARROT) or (b == Item.CUT_BEEF and a == Item.CUT_CARROT):
+		return Item.BEEF_FILL_UNMIXED
+	return Item.EMPTY
+
+func bao_can_use(slot: Slot, held: Item) -> bool:
+	match slot.kind:
+		Kind.BAO_MIX:
+			if slot.item == Item.EMPTY:
+				return held == Item.FLOUR or held in BAO_MIX_FIRST
+			if held == Item.EMPTY:
+				return true # empty-hand hold: start/continue; take only when ready
+			return bao_pair(slot.item, held) != Item.EMPTY
+		Kind.BAO_PROOF:
+			return (slot.item == Item.EMPTY and held == Item.BAO_KNEADED) or (held == Item.EMPTY and slot.item == Item.BAO_PROOFED)
+		Kind.BAO_ROLL:
+			return (slot.item == Item.EMPTY and held == Item.BAO_PROOFED) or (held == Item.EMPTY and slot.item != Item.EMPTY)
+		Kind.BAO_FORM:
+			if slot.item == Item.EMPTY:
+				return held in [Item.BAO_PROOFED, Item.BAO_WRAPPER]
+			if slot.item == Item.BAO_WRAPPER and held in BAO_FILL:
+				return true
+			return held == Item.EMPTY
+	return false
+
+func _bao_can_take(slot: Slot) -> bool:
+	match slot.kind:
+		Kind.BAO_MIX:
+			return slot.item in BAO_MIX_OUTPUT.values() or slot.item in BAO_MIX_FIRST
+		Kind.BAO_PROOF:
+			return slot.item == Item.BAO_PROOFED
+		Kind.BAO_ROLL:
+			return slot.item == Item.BAO_WRAPPER
+		Kind.BAO_FORM:
+			return slot.item == Item.BAO_WRAPPER or (slot.item in BAO_RAW and slot.timer >= BAO_FORM_TIME)
+	return false
+
+func _use_bao(actor: int, slot: Slot, held: Item) -> void:
+	if not bao_can_use(slot, held):
+		return
+	if held == Item.EMPTY:
+		if not _bao_can_take(slot):
+			return
+		hands[actor] = slot.item
+		slot.item = Item.EMPTY
+	elif slot.item == Item.EMPTY:
+		slot.item = held
+		hands[actor] = Item.EMPTY
+	elif slot.kind == Kind.BAO_MIX:
+		slot.item = bao_pair(slot.item, held)
+		hands[actor] = Item.EMPTY
+	elif slot.kind == Kind.BAO_FORM:
+		slot.item = BAO_FILL[held]
+		hands[actor] = Item.EMPTY
+	slot.timer = 0.0
+
+func bao_progress(slot: Slot) -> float:
+	if slot.kind == Kind.BAO_MIX and slot.item in BAO_MIX_OUTPUT:
+		return clampf(slot.timer / rules.mix_time, 0.0, 1.0)
+	if slot.kind == Kind.BAO_PROOF and slot.item == Item.BAO_KNEADED:
+		return clampf(slot.timer / BAO_PROOF_TIME, 0.0, 1.0)
+	if slot.kind == Kind.BAO_ROLL and slot.item == Item.BAO_PROOFED:
+		return clampf(slot.timer / BAO_ROLL_TIME, 0.0, 1.0)
+	if slot.kind == Kind.BAO_FORM and (slot.item == Item.BAO_PROOFED or slot.item in BAO_RAW):
+		return clampf(slot.timer / BAO_FORM_TIME, 0.0, 1.0)
+	return 0.0
+
+func bao_hint(slot: Slot) -> String:
+	if slot.item == Item.EMPTY:
+		match slot.kind:
+			Kind.BAO_MIX: return "Add flour or filling ingredients"
+			Kind.BAO_PROOF: return "Add kneaded dough"
+			Kind.BAO_ROLL: return "Add risen dough"
+			Kind.BAO_FORM: return "Add risen dough or wrapper"
+	if _bao_can_take(slot):
+		return "Add filling / pick up" if slot.kind == Kind.BAO_FORM and slot.item == Item.BAO_WRAPPER else "Ready to pick up"
+	if slot.kind == Kind.BAO_PROOF:
+		return "Proofing"
+	if slot.kind == Kind.BAO_MIX:
+		return "Hold to mix" if BAO_MIX_OUTPUT.has(slot.item) else "Add matching filling"
+	return "Hold to form" if slot.kind == Kind.BAO_FORM else "Hold to roll"
+
+func _advance_bao(slot: Slot, step: float) -> void:
+	match slot.kind:
+		Kind.BAO_MIX:
+			if slot.working and BAO_MIX_OUTPUT.has(slot.item):
+				slot.timer += step
+				if slot.timer >= rules.mix_time:
+					slot.item = BAO_MIX_OUTPUT[slot.item]
+					slot.timer = 0.0
+		Kind.BAO_PROOF:
+			if slot.item == Item.BAO_KNEADED:
+				slot.timer += step
+				if slot.timer >= BAO_PROOF_TIME:
+					slot.item = Item.BAO_PROOFED
+					slot.timer = 0.0
+		Kind.BAO_ROLL:
+			if slot.working and slot.item == Item.BAO_PROOFED:
+				slot.timer += step
+				if slot.timer >= BAO_ROLL_TIME:
+					slot.item = Item.BAO_WRAPPER
+					slot.timer = 0.0
+		Kind.BAO_FORM:
+			if slot.working and (slot.item == Item.BAO_PROOFED or slot.item in BAO_RAW):
+				slot.timer = minf(BAO_FORM_TIME, slot.timer + step)
+				if slot.timer >= BAO_FORM_TIME and slot.item == Item.BAO_PROOFED:
+					slot.item = Item.RAW_MANTOU
 
 class Slot:
 	var kind: Kind
@@ -818,6 +1043,9 @@ func interact(actor_id: int, station_id: StringName) -> void:
 		return
 	var slot := slots[station_id]
 	var held := held_item(actor_id)
+	if slot.kind in BAO_KINDS:
+		_use_bao(actor_id, slot, held)
+		return
 	if slot.kind == Kind.CATCH:
 		if held == Item.EMPTY and slot.item == slot.stock and RINSE_MAP.has(slot.item):
 			hands[actor_id] = slot.item
@@ -869,7 +1097,7 @@ func interact(actor_id: int, station_id: StringName) -> void:
 				hands[actor_id] = Item.POT if held in POTS else Item.SKILLET
 				pot_times[actor_id] = 0
 				food_discarded += 1
-			elif held in [Item.BURNT, Item.NORI_RICE] or held in HOT or held in RAW or held in CHOPPED:
+			elif held in [Item.BURNT, Item.BAO_BURNT, Item.NORI_RICE] or held in BAO_HOT or held in HOT or held in RAW or held in CHOPPED:
 				food_discarded += 1
 				hands[actor_id] = Item.EMPTY
 				_announce(actor_id, "Food discarded")
@@ -1011,7 +1239,7 @@ func special_use(slot: Slot, held: Item) -> bool:
 	if slot.kind == Kind.OVEN and slot.item in [Item.TRAY_0, Item.BURNT_TRAY]:
 		return not held
 	if slot.kind in [Kind.OVEN, Kind.STEAM, Kind.GRIDDLE, Kind.SOUP, Kind.SEAFOOD_GRILL]:
-		return (not slot.item and APPLIANCE.get(held) == slot.kind) or (held == Item.PLATE and slot.item in COOKED.values()) or (not held and slot.item == Item.BURNT)
+		return (not slot.item and APPLIANCE.get(held) == slot.kind) or (held == Item.PLATE and slot.item in COOKED.values()) or (not held and slot.item in [Item.BURNT, Item.BAO_BURNT])
 	return slot.kind == Kind.TRASH and ((on_tray(held) and held != Item.TRAY_0) or held in CONTENTS or held in MIX.values()) and held != Item.BOWL
 
 
@@ -1135,6 +1363,8 @@ func accepts(id: StringName, item: Item) -> bool:
 func can_use(actor: int, id: StringName) -> bool:
 	var slot := slots[id]
 	var held := held_item(actor)
+	if slot.kind in BAO_KINDS:
+		return bao_can_use(slot, held)
 	if slot.kind == Kind.CATCH:
 		return held == Item.EMPTY and slot.item == slot.stock and RINSE_MAP.has(slot.item)
 	if slot.kind == Kind.RINSE:
@@ -1178,6 +1408,8 @@ func action_hint(actor_id: int, station_id: StringName) -> String:
 	if slot == null:
 		return ""
 	var held := held_item(actor_id)
+	if slot.kind in BAO_KINDS:
+		return bao_hint(slot)
 	if slot.kind == Kind.CATCH:
 		return "Catch seafood" if slot.item != Item.EMPTY else "Waiting for seafood"
 	if slot.kind == Kind.RINSE:
@@ -1345,6 +1577,9 @@ func _use_plate_rack(actor_id: int, slot: Slot, held: Item) -> void:
 
 
 func _advance_station(slot: Slot, step: float) -> void:
+	if slot.kind in BAO_KINDS:
+		_advance_bao(slot,step)
+		return
 	match slot.kind:
 		Kind.CATCH:
 			slot.timer += step
@@ -1367,7 +1602,7 @@ func _advance_station(slot: Slot, step: float) -> void:
 			if slot.item in COOKED or slot.item in COOKED.values():
 				slot.timer += step
 				if slot.timer >= heat_time(slot) + rules.burn_grace:
-					slot.item = Item.BURNT_TRAY if on_tray(slot.item) or (slot.item in COOKED.values() and on_tray(COOKED.find_key(slot.item))) else Item.BURNT
+					slot.item = Item.BAO_BURNT if slot.item in BAO_RAW or slot.item in BAO_HOT else Item.BURNT_TRAY if on_tray(slot.item) or (slot.item in COOKED.values() and on_tray(COOKED.find_key(slot.item))) else Item.BURNT
 					food_burned += 1
 				elif slot.timer >= heat_time(slot) and slot.item in COOKED:
 					slot.item = COOKED[slot.item]

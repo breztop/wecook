@@ -1,0 +1,95 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/dishes/bao/flower_roll_unit.glb" id="e1"]
+
+[sub_resource type="SphereMesh" id="m2"]
+radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="c2"]
+albedo_color = Color(0.24,0.55,0.19,1)
+roughness = 0.78
+
+[sub_resource type="SphereMesh" id="m3"]
+radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="c3"]
+albedo_color = Color(0.24,0.55,0.19,1)
+roughness = 0.78
+
+[sub_resource type="SphereMesh" id="m4"]
+radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="c4"]
+albedo_color = Color(0.24,0.55,0.19,1)
+roughness = 0.78
+
+[sub_resource type="SphereMesh" id="m5"]
+radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="c5"]
+albedo_color = Color(0.24,0.55,0.19,1)
+roughness = 0.78
+
+[sub_resource type="SphereMesh" id="m6"]
+radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="c6"]
+albedo_color = Color(0.24,0.55,0.19,1)
+roughness = 0.78
+
+[node name="RawScallionRoll" type="Node3D"]
+
+[node name="Dough0" parent="." instance=ExtResource("e1")]
+position = Vector3(0,0,0)
+scale = Vector3(0.88,0.88,0.88)
+rotation = Vector3(0,0,0)
+
+[node name="Mark1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.02112,0.0704,0)
+scale = Vector3(0.01056,0.00704,0.01496)
+rotation = Vector3(0,0,0)
+mesh = SubResource("m2")
+material_override = SubResource("c2")
+
+[node name="Mark2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.01056,0.0704,0)
+scale = Vector3(0.01056,0.00704,0.01496)
+rotation = Vector3(0,0,0)
+mesh = SubResource("m3")
+material_override = SubResource("c3")
+
+[node name="Mark3" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.0704,0)
+scale = Vector3(0.01056,0.00704,0.01496)
+rotation = Vector3(0,0,0)
+mesh = SubResource("m4")
+material_override = SubResource("c4")
+
+[node name="Mark4" type="MeshInstance3D" parent="."]
+position = Vector3(0.01056,0.0704,0)
+scale = Vector3(0.01056,0.00704,0.01496)
+rotation = Vector3(0,0,0)
+mesh = SubResource("m5")
+material_override = SubResource("c5")
+
+[node name="Mark5" type="MeshInstance3D" parent="."]
+position = Vector3(0.02112,0.0704,0)
+scale = Vector3(0.01056,0.00704,0.01496)
+rotation = Vector3(0,0,0)
+mesh = SubResource("m6")
+material_override = SubResource("c6")

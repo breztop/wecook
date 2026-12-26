@@ -1,0 +1,136 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/equipment/containers/K_BOWL.glb" id="e1"]
+
+[ext_resource type="PackedScene" path="res://assets/ingredients/chunk/F_CHUNK_BEEF_CUT.glb" id="e9"]
+
+[sub_resource type="SphereMesh" id="m2"]
+radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="c2"]
+albedo_color = Color(0.57,0.29,0.15,1)
+roughness = 0.78
+
+[sub_resource type="SphereMesh" id="m3"]
+radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="c3"]
+albedo_color = Color(0.57,0.29,0.15,1)
+roughness = 0.78
+
+[sub_resource type="SphereMesh" id="m4"]
+radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="c4"]
+albedo_color = Color(0.57,0.29,0.15,1)
+roughness = 0.78
+
+[sub_resource type="SphereMesh" id="m5"]
+radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="c5"]
+albedo_color = Color(0.57,0.29,0.15,1)
+roughness = 0.78
+
+[sub_resource type="SphereMesh" id="m6"]
+radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="c6"]
+albedo_color = Color(0.57,0.29,0.15,1)
+roughness = 0.78
+
+[sub_resource type="SphereMesh" id="m7"]
+radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="c7"]
+albedo_color = Color(0.57,0.29,0.15,1)
+roughness = 0.78
+
+[sub_resource type="SphereMesh" id="m8"]
+radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="c8"]
+albedo_color = Color(0.57,0.29,0.15,1)
+roughness = 0.78
+
+[node name="BeefFilling" type="Node3D"]
+
+[node name="Bowl" parent="." instance=ExtResource("e1")]
+position = Vector3(0,0,0)
+scale = Vector3(0.65,0.65,0.65)
+rotation = Vector3(0,0,0)
+
+[node name="Mixed0" type="MeshInstance3D" parent="."]
+position = Vector3(0.034,0.047,0)
+scale = Vector3(0.051,0.033,0.049)
+rotation = Vector3(0,0,0)
+mesh = SubResource("m2")
+material_override = SubResource("c2")
+
+[node name="Mixed1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.025048,0.052,0.021638)
+scale = Vector3(0.051,0.033,0.049)
+rotation = Vector3(0,0,0)
+mesh = SubResource("m3")
+material_override = SubResource("c3")
+
+[node name="Mixed2" type="MeshInstance3D" parent="."]
+position = Vector3(0.0029072,0.057,-0.031883)
+scale = Vector3(0.051,0.033,0.049)
+rotation = Vector3(0,0,0)
+mesh = SubResource("m4")
+material_override = SubResource("c4")
+
+[node name="Mixed3" type="MeshInstance3D" parent="."]
+position = Vector3(0.020765,0.047,0.025339)
+scale = Vector3(0.051,0.033,0.049)
+rotation = Vector3(0,0,0)
+mesh = SubResource("m5")
+material_override = SubResource("c5")
+
+[node name="Mixed4" type="MeshInstance3D" parent="."]
+position = Vector3(-0.033503,0.052,-0.0054524)
+scale = Vector3(0.051,0.033,0.049)
+rotation = Vector3(0,0,0)
+mesh = SubResource("m6")
+material_override = SubResource("c6")
+
+[node name="Mixed5" type="MeshInstance3D" parent="."]
+position = Vector3(0.028599,0.057,-0.017305)
+scale = Vector3(0.051,0.033,0.049)
+rotation = Vector3(0,0,0)
+mesh = SubResource("m7")
+material_override = SubResource("c7")
+
+[node name="Mixed6" type="MeshInstance3D" parent="."]
+position = Vector3(-0.0086366,0.047,0.03095)
+scale = Vector3(0.051,0.033,0.049)
+rotation = Vector3(0,0,0)
+mesh = SubResource("m8")
+material_override = SubResource("c8")
+
+[node name="Garnish" parent="." instance=ExtResource("e9")]
+position = Vector3(0.024,0.064,0.006)
+scale = Vector3(0.32,0.32,0.32)
+rotation = Vector3(0,0,0)

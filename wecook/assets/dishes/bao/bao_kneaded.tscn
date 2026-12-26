@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/ingredients/dough/F_DOUGH_DOUGH_RAW.glb" id="e1"]
+
+[node name="KneadedDough" type="Node3D"]
+
+[node name="Dough" parent="." instance=ExtResource("e1")]
+position = Vector3(0,0,0)
+scale = Vector3(0.85,0.8,0.85)
+rotation = Vector3(0,0,0)

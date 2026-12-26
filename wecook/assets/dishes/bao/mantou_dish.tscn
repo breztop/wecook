@@ -1,0 +1,112 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/equipment/containers/K_PLATE.glb" id="e1"]
+
+[sub_resource type="SphereMesh" id="m2"]
+radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="c2"]
+albedo_color = Color(0.96,0.9,0.77,1)
+roughness = 0.78
+
+[sub_resource type="CylinderMesh" id="m3"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 32
+
+[sub_resource type="StandardMaterial3D" id="c3"]
+albedo_color = Color(0.96,0.9,0.77,1)
+roughness = 0.78
+
+[sub_resource type="SphereMesh" id="m4"]
+radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="c4"]
+albedo_color = Color(0.96,0.9,0.77,1)
+roughness = 0.78
+
+[sub_resource type="CylinderMesh" id="m5"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 32
+
+[sub_resource type="StandardMaterial3D" id="c5"]
+albedo_color = Color(0.96,0.9,0.77,1)
+roughness = 0.78
+
+[sub_resource type="SphereMesh" id="m6"]
+radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="c6"]
+albedo_color = Color(0.96,0.9,0.77,1)
+roughness = 0.78
+
+[sub_resource type="CylinderMesh" id="m7"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 32
+
+[sub_resource type="StandardMaterial3D" id="c7"]
+albedo_color = Color(0.96,0.9,0.77,1)
+roughness = 0.78
+
+[node name="MantouDish" type="Node3D"]
+
+[node name="Porcelain" parent="." instance=ExtResource("e1")]
+position = Vector3(0,0,0)
+scale = Vector3(1,1,1)
+rotation = Vector3(0,0,0)
+
+[node name="Mantou1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.053,0.06324,-0.028)
+scale = Vector3(0.11124,0.06048,0.0891)
+rotation = Vector3(0,0,0)
+mesh = SubResource("m2")
+material_override = SubResource("c2")
+
+[node name="FlatBase2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.053,0.0411,-0.028)
+scale = Vector3(0.08424,0.01188,0.06912)
+rotation = Vector3(0,0,0)
+mesh = SubResource("m3")
+material_override = SubResource("c3")
+
+[node name="Mantou3" type="MeshInstance3D" parent="."]
+position = Vector3(0.053,0.06324,-0.028)
+scale = Vector3(0.11124,0.06048,0.0891)
+rotation = Vector3(0,0,0)
+mesh = SubResource("m4")
+material_override = SubResource("c4")
+
+[node name="FlatBase4" type="MeshInstance3D" parent="."]
+position = Vector3(0.053,0.0411,-0.028)
+scale = Vector3(0.08424,0.01188,0.06912)
+rotation = Vector3(0,0,0)
+mesh = SubResource("m5")
+material_override = SubResource("c5")
+
+[node name="Mantou5" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.06324,0.055)
+scale = Vector3(0.11124,0.06048,0.0891)
+rotation = Vector3(0,0,0)
+mesh = SubResource("m6")
+material_override = SubResource("c6")
+
+[node name="FlatBase6" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.0411,0.055)
+scale = Vector3(0.08424,0.01188,0.06912)
+rotation = Vector3(0,0,0)
+mesh = SubResource("m7")
+material_override = SubResource("c7")

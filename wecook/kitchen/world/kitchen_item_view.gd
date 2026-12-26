@@ -6,6 +6,39 @@ const PLATE := preload("res://assets/equipment/containers/K_PLATE.glb")
 const DIRTY := preload("res://assets/equipment/containers/K_PLATE_DIRTY.glb")
 const SKILLET := preload("res://assets/equipment/utensils/K_PAN.glb")
 const FOOD_PATHS := {
+	Item.PORK: "res://assets/ingredients/chunk/F_CHUNK_PORK_RAW.glb",
+	Item.CUT_PORK: "res://assets/ingredients/chunk/F_CHUNK_PORK_CUT.glb",
+	Item.BOK_CHOY: "res://assets/ingredients/leaf/F_LEAF_BOK_CHOY_RAW.glb",
+	Item.CUT_BOK_CHOY: "res://assets/ingredients/leaf/F_LEAF_BOK_CHOY_CUT.glb",
+	Item.SPRING_ONION: "res://assets/ingredients/leaf/F_LEAF_SPRING_ONION_RAW.glb",
+	Item.CUT_SPRING_ONION: "res://assets/ingredients/leaf/F_LEAF_SPRING_ONION_CUT.glb",
+	Item.BAO_KNEADED: "res://assets/dishes/bao/bao_kneaded.tscn",
+	Item.BAO_PROOFED: "res://assets/dishes/bao/bao_proofed.tscn",
+	Item.BAO_WRAPPER: "res://assets/dishes/bao/bao_wrapper.tscn",
+	Item.GREEN_FILL_UNMIXED: "res://assets/dishes/bao/green_fill_unmixed.tscn",
+	Item.GREEN_FILL: "res://assets/dishes/bao/green_fill.tscn",
+	Item.BEEF_FILL_UNMIXED: "res://assets/dishes/bao/beef_fill_unmixed.tscn",
+	Item.BEEF_FILL: "res://assets/dishes/bao/beef_fill.tscn",
+	Item.RAW_MANTOU: "res://assets/dishes/bao/raw_mantou.tscn",
+	Item.HOT_MANTOU: "res://assets/dishes/bao/hot_mantou.tscn",
+	Item.MANTOU_DISH: "res://assets/dishes/bao/mantou_dish.tscn",
+	Item.RAW_PORK_BAO: "res://assets/dishes/bao/raw_pork_bao.tscn",
+	Item.HOT_PORK_BAO: "res://assets/dishes/bao/hot_pork_bao.tscn",
+	Item.PORK_BAO_DISH: "res://assets/dishes/bao/pork_bao_dish.tscn",
+	Item.RAW_GREEN_BAO: "res://assets/dishes/bao/raw_green_bao.tscn",
+	Item.HOT_GREEN_BAO: "res://assets/dishes/bao/hot_green_bao.tscn",
+	Item.GREEN_BAO_DISH: "res://assets/dishes/bao/green_bao_dish.tscn",
+	Item.RAW_BEEF_CARROT_BAO: "res://assets/dishes/bao/raw_beef_carrot_bao.tscn",
+	Item.HOT_BEEF_CARROT_BAO: "res://assets/dishes/bao/hot_beef_carrot_bao.tscn",
+	Item.BEEF_CARROT_BAO_DISH: "res://assets/dishes/bao/beef_carrot_bao_dish.tscn",
+	Item.RAW_SHRIMP_BAO: "res://assets/dishes/bao/raw_shrimp_bao.tscn",
+	Item.HOT_SHRIMP_BAO: "res://assets/dishes/bao/hot_shrimp_bao.tscn",
+	Item.SHRIMP_BAO_DISH: "res://assets/dishes/bao/shrimp_bao_dish.tscn",
+	Item.RAW_SCALLION_ROLL: "res://assets/dishes/bao/raw_scallion_roll.tscn",
+	Item.HOT_SCALLION_ROLL: "res://assets/dishes/bao/hot_scallion_roll.tscn",
+	Item.SCALLION_ROLL_DISH: "res://assets/dishes/bao/scallion_roll_dish.tscn",
+	Item.BAO_BURNT: "res://assets/dishes/bao/bao_burnt.tscn",
+
 	Item.DIRTY_FISH: "res://assets/ingredients/live/fish_live_visual.tscn",
 	Item.DIRTY_SHRIMP: "res://assets/ingredients/live/prawn_live_visual.tscn",
 	Item.SQUID_RAW: "res://assets/ingredients/sweep/F_SWEEP_SQUID_RAW.glb",
@@ -287,6 +320,23 @@ static func visual_plan(stocks: Array[int], rules: State.Rules, preview: bool) -
 				all[Item.PASTA_READY] = true
 		if Item.DOUGH in all or Item.CUT_DOUGH in all:
 			all[-1] = true
+	# Bakery-only paths scoped by active menus; never preload a dormant chapter.
+	var bakery_mask := 0
+	for recipe in rules.recipes:
+		bakery_mask |= recipe.components
+	var bakery_recipes := [State.Recipe.MANTOU, State.Recipe.PORK_BAO, State.Recipe.GREEN_BAO, State.Recipe.BEEF_CARROT_BAO, State.Recipe.SHRIMP_BAO, State.Recipe.SCALLION_ROLL]
+	for i in bakery_recipes.size():
+		if bakery_mask & int(bakery_recipes[i]):
+			for id in [Item.BAO_KNEADED, Item.BAO_PROOFED, Item.BAO_BURNT, State.BAO_RAW[i], State.BAO_HOT[i], State.PLATE_MASK.find_key(bakery_recipes[i])]:
+				all[id] = true
+			if i > 0:
+				all[Item.BAO_WRAPPER] = true
+			if i == 2:
+				all[Item.GREEN_FILL_UNMIXED] = true
+				all[Item.GREEN_FILL] = true
+			elif i == 3:
+				all[Item.BEEF_FILL_UNMIXED] = true
+				all[Item.BEEF_FILL] = true
 	var wanted := {}
 	for id in all:
 		if id in FOOD_PATHS:

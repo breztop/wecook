@@ -1,0 +1,116 @@
+[gd_scene format=3]
+
+[sub_resource type="BoxMesh" id="m1"]
+
+
+[sub_resource type="StandardMaterial3D" id="c1"]
+albedo_color = Color(0.7,0.4,0.19,1)
+roughness = 0.78
+
+[sub_resource type="CylinderMesh" id="m2"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 32
+
+[sub_resource type="StandardMaterial3D" id="c2"]
+albedo_color = Color(0.88,0.74,0.47,1)
+roughness = 0.78
+
+[sub_resource type="CylinderMesh" id="m3"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 32
+
+[sub_resource type="StandardMaterial3D" id="c3"]
+albedo_color = Color(0.57,0.35,0.18,1)
+roughness = 0.78
+
+[sub_resource type="BoxMesh" id="m4"]
+
+
+[sub_resource type="StandardMaterial3D" id="c4"]
+albedo_color = Color(0.34,0.24,0.16,1)
+roughness = 0.78
+
+[sub_resource type="SphereMesh" id="m5"]
+radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="c5"]
+albedo_color = Color(0.65,0.18,0.13,1)
+roughness = 0.78
+
+[sub_resource type="BoxMesh" id="m6"]
+
+
+[sub_resource type="StandardMaterial3D" id="c6"]
+albedo_color = Color(0.34,0.24,0.16,1)
+roughness = 0.78
+
+[sub_resource type="SphereMesh" id="m7"]
+radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="c7"]
+albedo_color = Color(0.65,0.18,0.13,1)
+roughness = 0.78
+
+[node name="FormTable" type="Node3D"]
+
+[node name="Base" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.035,0)
+scale = Vector3(0.91,0.07,0.75)
+rotation = Vector3(0,0,0)
+mesh = SubResource("m1")
+material_override = SubResource("c1")
+
+[node name="CircularMold" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.085,0.02)
+scale = Vector3(0.61,0.038,0.61)
+rotation = Vector3(0,0,0)
+mesh = SubResource("m2")
+material_override = SubResource("c2")
+
+[node name="MoldInset" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.106,0.02)
+scale = Vector3(0.48,0.025,0.48)
+rotation = Vector3(0,0,0)
+mesh = SubResource("m3")
+material_override = SubResource("c3")
+
+[node name="Lever3" type="MeshInstance3D" parent="."]
+position = Vector3(-0.34,0.13,0.02)
+scale = Vector3(0.14,0.08,0.1)
+rotation = Vector3(0,0,0)
+mesh = SubResource("m4")
+material_override = SubResource("c4")
+
+[node name="Grip4" type="MeshInstance3D" parent="."]
+position = Vector3(-0.41,0.16,0.02)
+scale = Vector3(0.1,0.075,0.075)
+rotation = Vector3(0,0,0)
+mesh = SubResource("m5")
+material_override = SubResource("c5")
+
+[node name="Lever5" type="MeshInstance3D" parent="."]
+position = Vector3(0.34,0.13,0.02)
+scale = Vector3(0.14,0.08,0.1)
+rotation = Vector3(0,0,0)
+mesh = SubResource("m6")
+material_override = SubResource("c6")
+
+[node name="Grip6" type="MeshInstance3D" parent="."]
+position = Vector3(0.41,0.16,0.02)
+scale = Vector3(0.1,0.075,0.075)
+rotation = Vector3(0,0,0)
+mesh = SubResource("m7")
+material_override = SubResource("c7")
+
+[node name="FoodAnchor" type="Marker3D" parent="."]
+position = Vector3(0,0.13,0.02)
