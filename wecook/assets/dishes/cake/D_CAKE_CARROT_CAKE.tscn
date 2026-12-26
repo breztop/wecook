@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/simple_burger_plate.glb" id="vessel"]
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/d_cake_carrot_cake_content.glb" id="part0"]
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/reusable_cake_71c104eba.glb" id="part1"]
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/reusable_cake_fde3c9027.glb" id="part2"]
+
+[node name="D_CAKE_CARROT_CAKE" type="Node3D"]
+
+[node name="D_CAKE_CARROT_CAKE_container" parent="." instance=ExtResource("vessel")]
+
+[node name="ReusableFoodContent" type="Node3D" parent="."]
+
+[node name="Part0" parent="ReusableFoodContent" instance=ExtResource("part0")]
+
+[node name="Part1" parent="ReusableFoodContent" instance=ExtResource("part1")]
+
+[node name="Part2" parent="ReusableFoodContent" instance=ExtResource("part2")]

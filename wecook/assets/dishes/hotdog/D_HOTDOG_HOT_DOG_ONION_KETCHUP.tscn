@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/simple_burger_plate.glb" id="vessel"]
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/d_hotdog_hot_dog_onion_ketchup_content.glb" id="part0"]
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/reusable_hotdog_ba65cbce6.glb" id="part1"]
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/reusable_hotdog_3fc188714.glb" id="part2"]
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/reusable_hotdog_50400588d.glb" id="part3"]
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/reusable_hotdog_d72fdc57d.glb" id="part4"]
+
+[node name="D_HOTDOG_HOT_DOG_ONION_KETCHUP" type="Node3D"]
+
+[node name="D_HOTDOG_HOT_DOG_ONION_KETCHUP_container" parent="." instance=ExtResource("vessel")]
+
+[node name="ReusableFoodContent" type="Node3D" parent="."]
+
+[node name="Part0" parent="ReusableFoodContent" instance=ExtResource("part0")]
+
+[node name="Part1" parent="ReusableFoodContent" instance=ExtResource("part1")]
+
+[node name="Part2" parent="ReusableFoodContent" instance=ExtResource("part2")]
+
+[node name="Part3" parent="ReusableFoodContent" instance=ExtResource("part3")]
+
+[node name="Part4" parent="ReusableFoodContent" instance=ExtResource("part4")]

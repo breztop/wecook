@@ -55,32 +55,32 @@ const FOOD := {
 	Item.PIZZA_DISH: preload("res://assets/dishes/pizza/D_PIZZA_MARGHERITA_PIZZA.glb"),
 	Item.HOT_PIZZA: preload("res://assets/dishes/pizza/D_PIZZA_MARGHERITA_PIZZA.glb"),
 	Item.RAW_PIZZA: preload("res://assets/ingredients/dough/F_DOUGH_DOUGH_CUT.glb"),
-	Item.SALAMI_PIZZA_DISH: preload("res://assets/dishes/pizza/D_PIZZA_PEPPERONI_PIZZA.glb"),
-	Item.HOT_SALAMI_PIZZA: preload("res://assets/dishes/pizza/D_PIZZA_PEPPERONI_PIZZA.glb"),
+	Item.SALAMI_PIZZA_DISH: preload("res://assets/dishes/pizza/D_PIZZA_PEPPERONI_PIZZA.tscn"),
+	Item.HOT_SALAMI_PIZZA: preload("res://assets/dishes/pizza/D_PIZZA_PEPPERONI_PIZZA.tscn"),
 	Item.RAW_SALAMI_PIZZA: preload("res://assets/ingredients/dough/F_DOUGH_DOUGH_CUT.glb"),
-	Item.CHICKEN_PIZZA_DISH: preload("res://assets/dishes/pizza/D_PIZZA_CHICKEN_PIZZA.glb"),
-	Item.HOT_CHICKEN_PIZZA: preload("res://assets/dishes/pizza/D_PIZZA_CHICKEN_PIZZA.glb"),
+	Item.CHICKEN_PIZZA_DISH: preload("res://assets/dishes/pizza/D_PIZZA_CHICKEN_PIZZA.tscn"),
+	Item.HOT_CHICKEN_PIZZA: preload("res://assets/dishes/pizza/D_PIZZA_CHICKEN_PIZZA.tscn"),
 	Item.RAW_CHICKEN_PIZZA: preload("res://assets/ingredients/dough/F_DOUGH_DOUGH_CUT.glb"),
-	Item.PANCAKE_DISH: preload("res://assets/dishes/pancake/D_PANCAKE_PANCAKE.glb"),
-	Item.HOT_PANCAKE: preload("res://assets/dishes/pancake/D_PANCAKE_PANCAKE.glb"),
+	Item.PANCAKE_DISH: preload("res://assets/dishes/pancake/D_PANCAKE_PANCAKE.tscn"),
+	Item.HOT_PANCAKE: preload("res://assets/dishes/pancake/D_PANCAKE_PANCAKE.tscn"),
 	Item.RAW_PANCAKE: preload("res://assets/ingredients/dough/F_DOUGH_DOUGH_CUT.glb"),
-	Item.COCOA_PANCAKE_DISH: preload("res://assets/dishes/pancake/D_PANCAKE_CHOCOLATE_PANCAKE.glb"),
-	Item.HOT_COCOA_PANCAKE: preload("res://assets/dishes/pancake/D_PANCAKE_CHOCOLATE_PANCAKE.glb"),
+	Item.COCOA_PANCAKE_DISH: preload("res://assets/dishes/pancake/D_PANCAKE_CHOCOLATE_PANCAKE.tscn"),
+	Item.HOT_COCOA_PANCAKE: preload("res://assets/dishes/pancake/D_PANCAKE_CHOCOLATE_PANCAKE.tscn"),
 	Item.RAW_COCOA_PANCAKE: preload("res://assets/ingredients/dough/F_DOUGH_DOUGH_CUT.glb"),
-	Item.HONEY_CAKE_DISH: preload("res://assets/dishes/cake/D_CAKE_HONEY_CAKE.glb"),
-	Item.HOT_HONEY_CAKE: preload("res://assets/dishes/cake/D_CAKE_HONEY_CAKE.glb"),
+	Item.HONEY_CAKE_DISH: preload("res://assets/dishes/cake/D_CAKE_HONEY_CAKE.tscn"),
+	Item.HOT_HONEY_CAKE: preload("res://assets/dishes/cake/D_CAKE_HONEY_CAKE.tscn"),
 	Item.RAW_HONEY_CAKE: preload("res://assets/ingredients/dough/F_DOUGH_DOUGH_CUT.glb"),
-	Item.COCOA_CAKE_DISH: preload("res://assets/dishes/cake/D_CAKE_CHOCOLATE_CAKE.glb"),
-	Item.HOT_COCOA_CAKE: preload("res://assets/dishes/cake/D_CAKE_CHOCOLATE_CAKE.glb"),
+	Item.COCOA_CAKE_DISH: preload("res://assets/dishes/cake/D_CAKE_CHOCOLATE_CAKE.tscn"),
+	Item.HOT_COCOA_CAKE: preload("res://assets/dishes/cake/D_CAKE_CHOCOLATE_CAKE.tscn"),
 	Item.RAW_COCOA_CAKE: preload("res://assets/ingredients/dough/F_DOUGH_DOUGH_CUT.glb"),
-	Item.CARROT_CAKE_DISH: preload("res://assets/dishes/cake/D_CAKE_CARROT_CAKE.glb"),
-	Item.HOT_CARROT_CAKE: preload("res://assets/dishes/cake/D_CAKE_CARROT_CAKE.glb"),
+	Item.CARROT_CAKE_DISH: preload("res://assets/dishes/cake/D_CAKE_CARROT_CAKE.tscn"),
+	Item.HOT_CARROT_CAKE: preload("res://assets/dishes/cake/D_CAKE_CARROT_CAKE.tscn"),
 	Item.RAW_CARROT_CAKE: preload("res://assets/ingredients/dough/F_DOUGH_DOUGH_CUT.glb"),
-	Item.BEEF_DUMPLINGS_DISH: preload("res://assets/dishes/steam/D_STEAM_BEEF_DUMPLINGS.glb"),
-	Item.HOT_BEEF_DUMPLINGS: preload("res://assets/dishes/steam/D_STEAM_BEEF_DUMPLINGS.glb"),
+	Item.BEEF_DUMPLINGS_DISH: preload("res://assets/dishes/steam/D_STEAM_BEEF_DUMPLINGS.tscn"),
+	Item.HOT_BEEF_DUMPLINGS: preload("res://assets/dishes/steam/D_STEAM_BEEF_DUMPLINGS.tscn"),
 	Item.RAW_BEEF_DUMPLINGS: preload("res://assets/ingredients/dough/F_DOUGH_DOUGH_CUT.glb"),
-	Item.CARROT_DUMPLINGS_DISH: preload("res://assets/dishes/steam/D_STEAM_CARROT_DUMPLINGS.glb"),
-	Item.HOT_CARROT_DUMPLINGS: preload("res://assets/dishes/steam/D_STEAM_CARROT_DUMPLINGS.glb"),
+	Item.CARROT_DUMPLINGS_DISH: preload("res://assets/dishes/steam/D_STEAM_CARROT_DUMPLINGS.tscn"),
+	Item.HOT_CARROT_DUMPLINGS: preload("res://assets/dishes/steam/D_STEAM_CARROT_DUMPLINGS.tscn"),
 	Item.RAW_CARROT_DUMPLINGS: preload("res://assets/ingredients/sweep/F_SWEEP_CARROT_CUT.glb"),
 	Item.STEAMED_FISH_DISH: preload("res://assets/dishes/steam/D_STEAM_STEAMED_FISH.glb"),
 	Item.HOT_STEAMED_FISH: preload("res://assets/dishes/steam/D_STEAM_STEAMED_FISH.glb"),
@@ -103,8 +103,8 @@ const FOOD := {
 	Item.CUT_BEEF: preload("res://assets/ingredients/chunk/F_CHUNK_BEEF_CUT.glb"),
 	Item.PASTA_READY: preload("res://assets/ingredients/dough/F_DOUGH_PASTA_COOK.glb"),
 	Item.HOT_TOMATO: preload("res://assets/ingredients/bulb/F_BULB_TOMATO_COOK.glb"),
-	Item.HOT_BEEF: preload("res://assets/ingredients/chunk/F_CHUNK_BEEF_COOK.glb"),
-	Item.HOT_FISH: preload("res://assets/ingredients/sweep/F_SWEEP_FISH_COOK.glb"),
+	Item.HOT_BEEF: preload("res://assets/ingredients/chunk/F_CHUNK_BEEF_COOK.tscn"),
+	Item.HOT_FISH: preload("res://assets/ingredients/sweep/F_SWEEP_FISH_COOK.tscn"),
 	Item.HOT_SHRIMP: preload("res://assets/ingredients/sweep/F_SWEEP_SHRIMP_COOK.tscn"),
 	Item.HOT_MUSHROOM: preload("res://assets/ingredients/compound/F_COMPOUND_MUSHROOM_COOK.tscn"),
 	Item.HOT_CHICKEN: preload("res://assets/ingredients/chunk/F_CHUNK_CHICKEN_COOK.glb"),
@@ -249,10 +249,18 @@ func show_item(item: State.Item, count := 1) -> void:
 	elif (item in State.PLATE_ITEMS and item in FOOD) or item in State.COOKED.values():
 		var serving := _place(FOOD[item], 2.55, Vector3.ZERO)
 		if item >= Item.BUN:
-			for mesh in serving.find_children("*_content", "MeshInstance3D", true, false):
-				var box: AABB = global_transform.affine_inverse() * mesh.global_transform * mesh.get_aabb()
+			var reusable_content := serving.find_child("ReusableFoodContent", true, false) as Node3D
+			if reusable_content != null:
+				# Scale the complete native food assembly as one piece, just as
+				# the previous baked content mesh; retain original relative poses.
+				var box := global_transform.affine_inverse() * reusable_content.global_transform * model_bounds(reusable_content)
 				var ratio := 0.57 / maxf(box.size.x, box.size.z)
-				mesh.scale *= Vector3(ratio, 1, ratio)
+				reusable_content.scale *= Vector3(ratio, 1, ratio)
+			else:
+				for mesh in serving.find_children("*_content", "MeshInstance3D", true, false):
+					var box: AABB = global_transform.affine_inverse() * mesh.global_transform * mesh.get_aabb()
+					var ratio := 0.57 / maxf(box.size.x, box.size.z)
+					mesh.scale *= Vector3(ratio, 1, ratio)
 			if item in State.COOKED.values():
 				var dish := serving.find_child("Porcelain", true, false)
 				if dish:

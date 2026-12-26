@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/simple_burger_plate.glb" id="vessel"]
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/d_cake_honey_cake_content.glb" id="food"]
+
+[node name="D_CAKE_HONEY_CAKE" type="Node3D"]
+
+[node name="D_CAKE_HONEY_CAKE_container" parent="." instance=ExtResource("vessel")]
+
+[node name="D_CAKE_HONEY_CAKE_contents" parent="." instance=ExtResource("food")]

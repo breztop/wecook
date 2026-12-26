@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/shared_glass_drink_cup.glb" id="vessel"]
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/d_v_chocolate_milkshake_with_orange_ice_cream_content.glb" id="part0"]
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/reusable_variants_226b7afc7.glb" id="part1"]
+
+[node name="D_V_CHOCOLATE_MILKSHAKE_WITH_ORANGE_ICE_CREAM" type="Node3D"]
+
+[node name="D_V_CHOCOLATE_MILKSHAKE_WITH_ORANGE_ICE_CREAM_container" parent="." instance=ExtResource("vessel")]
+
+[node name="ReusableFoodContent" type="Node3D" parent="."]
+
+[node name="Part0" parent="ReusableFoodContent" instance=ExtResource("part0")]
+
+[node name="Part1" parent="ReusableFoodContent" instance=ExtResource("part1")]

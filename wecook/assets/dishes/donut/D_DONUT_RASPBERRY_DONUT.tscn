@@ -1,0 +1,16 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://assets/dishes/donut/D_DONUT_CHOCOLATE_DONUT.glb" id="base"]
+[ext_resource type="Material" path="res://assets/shared/food_state_materials/d_donut_raspberry_donut_m0_0.tres" id="m0_0"]
+[ext_resource type="Material" path="res://assets/shared/food_state_materials/d_donut_raspberry_donut_m1_0.tres" id="m1_0"]
+[ext_resource type="Material" path="res://assets/shared/food_state_materials/d_donut_raspberry_donut_m1_1.tres" id="m1_1"]
+[ext_resource type="Material" path="res://assets/shared/food_state_materials/d_donut_raspberry_donut_m1_2.tres" id="m1_2"]
+
+[node name="D_DONUT_RASPBERRY_DONUT" instance=ExtResource("base")]
+
+[node name="D_DONUT_CHOCOLATE_DONUT_container" parent="D_DONUT_CHOCOLATE_DONUT" index="0"]
+surface_material_override/0 = ExtResource("m0_0")
+
+[node name="D_DONUT_CHOCOLATE_DONUT_content" parent="D_DONUT_CHOCOLATE_DONUT" index="1"]
+surface_material_override/0 = ExtResource("m1_0")
+surface_material_override/1 = ExtResource("m1_1")
+surface_material_override/2 = ExtResource("m1_2")

@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/simple_burger_plate.glb" id="vessel"]
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/reusable_hotdog_3fc188714.glb" id="part0"]
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/reusable_hotdog_50400588d.glb" id="part1"]
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/reusable_hotdog_60f5d73b3.glb" id="part2"]
+
+[node name="D_HOTDOG_BASIC_HOT_DOG" type="Node3D"]
+
+[node name="D_HOTDOG_BASIC_HOT_DOG_container" parent="." instance=ExtResource("vessel")]
+
+[node name="ReusableFoodContent" type="Node3D" parent="."]
+
+[node name="Part0" parent="ReusableFoodContent" instance=ExtResource("part0")]
+
+[node name="Part1" parent="ReusableFoodContent" instance=ExtResource("part1")]
+
+[node name="Part2" parent="ReusableFoodContent" instance=ExtResource("part2")]

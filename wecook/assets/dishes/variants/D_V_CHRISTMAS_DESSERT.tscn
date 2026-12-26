@@ -1,0 +1,16 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://assets/dishes/dessert/D_DESSERT_CHRISTMAS_DESSERT.glb" id="base"]
+[ext_resource type="Material" path="res://assets/shared/food_state_materials/d_v_christmas_dessert_m0_0.tres" id="m0_0"]
+[ext_resource type="Material" path="res://assets/shared/food_state_materials/d_v_christmas_dessert_m1_0.tres" id="m1_0"]
+[ext_resource type="Material" path="res://assets/shared/food_state_materials/d_v_christmas_dessert_m1_1.tres" id="m1_1"]
+[ext_resource type="Material" path="res://assets/shared/food_state_materials/d_v_christmas_dessert_m1_2.tres" id="m1_2"]
+
+[node name="D_V_CHRISTMAS_DESSERT" instance=ExtResource("base")]
+
+[node name="D_DESSERT_CHRISTMAS_DESSERT_container" parent="D_DESSERT_CHRISTMAS_DESSERT" index="0"]
+surface_material_override/0 = ExtResource("m0_0")
+
+[node name="D_DESSERT_CHRISTMAS_DESSERT_content" parent="D_DESSERT_CHRISTMAS_DESSERT" index="1"]
+surface_material_override/0 = ExtResource("m1_0")
+surface_material_override/1 = ExtResource("m1_1")
+surface_material_override/2 = ExtResource("m1_2")

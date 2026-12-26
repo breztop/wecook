@@ -1,0 +1,14 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://assets/dishes/oc1/D_OC1_TURKEY_DINNER.glb" id="base"]
+[ext_resource type="Material" path="res://assets/shared/food_state_materials/d_v_roast_turkey_m0_0.tres" id="m0_0"]
+[ext_resource type="Material" path="res://assets/shared/food_state_materials/d_v_roast_turkey_m1_0.tres" id="m1_0"]
+[ext_resource type="Material" path="res://assets/shared/food_state_materials/d_v_roast_turkey_m1_1.tres" id="m1_1"]
+
+[node name="D_V_ROAST_TURKEY" instance=ExtResource("base")]
+
+[node name="D_OC1_TURKEY_DINNER_container" parent="D_OC1_TURKEY_DINNER" index="0"]
+surface_material_override/0 = ExtResource("m0_0")
+
+[node name="D_OC1_TURKEY_DINNER_content" parent="D_OC1_TURKEY_DINNER" index="1"]
+surface_material_override/0 = ExtResource("m1_0")
+surface_material_override/1 = ExtResource("m1_1")

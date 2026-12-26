@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "M_Food_Brown2"
+cull_mode = 2
+albedo_color = Color(0.35293832, 0.21176636, 0.094090044, 1)
+roughness = 0.5

@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/shared_wood_serving_tray.glb" id="vessel"]
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/reusable_combo_9ae18e6ee.glb" id="part0"]
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/reusable_combo_7f006a508.glb" id="part1"]
+
+[node name="D_COMBO_CHICKEN_BURGER_ONION" type="Node3D"]
+
+[node name="D_COMBO_CHICKEN_BURGER_ONION_container" parent="." instance=ExtResource("vessel")]
+
+[node name="ReusableFoodContent" type="Node3D" parent="."]
+
+[node name="Part0" parent="ReusableFoodContent" instance=ExtResource("part0")]
+
+[node name="Part1" parent="ReusableFoodContent" instance=ExtResource("part1")]

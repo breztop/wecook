@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/simple_burger_plate.glb" id="vessel"]
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/d_v_turkey_with_carrot_content.glb" id="food"]
+
+[node name="D_V_TURKEY_WITH_CARROT" type="Node3D"]
+
+[node name="D_V_TURKEY_WITH_CARROT_container" parent="." instance=ExtResource("vessel")]
+
+[node name="D_V_TURKEY_WITH_CARROT_contents" parent="." instance=ExtResource("food")]

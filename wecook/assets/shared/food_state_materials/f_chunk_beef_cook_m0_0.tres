@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "Grilled"
+cull_mode = 2
+albedo_color = Color(0.59999996, 0.26274508, 0.13725491, 1)
+roughness = 0.68

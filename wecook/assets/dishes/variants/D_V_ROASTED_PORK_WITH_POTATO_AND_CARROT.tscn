@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/simple_burger_plate.glb" id="vessel"]
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/d_v_roasted_pork_with_potato_and_carrot_content.glb" id="part0"]
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/reusable_roast_732a0f19f.glb" id="part1"]
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/reusable_roast_ee769436e.glb" id="part2"]
+
+[node name="D_V_ROASTED_PORK_WITH_POTATO_AND_CARROT" type="Node3D"]
+
+[node name="D_V_ROASTED_PORK_WITH_POTATO_AND_CARROT_container" parent="." instance=ExtResource("vessel")]
+
+[node name="ReusableFoodContent" type="Node3D" parent="."]
+
+[node name="Part0" parent="ReusableFoodContent" instance=ExtResource("part0")]
+
+[node name="Part1" parent="ReusableFoodContent" instance=ExtResource("part1")]
+
+[node name="Part2" parent="ReusableFoodContent" instance=ExtResource("part2")]

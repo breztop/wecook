@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/shared_glass_drink_cup.glb" id="vessel"]
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/d_milkshake_watermelon_smoothie_content.glb" id="food"]
+
+[node name="D_MILKSHAKE_WATERMELON_SMOOTHIE" type="Node3D"]
+
+[node name="D_MILKSHAKE_WATERMELON_SMOOTHIE_container" parent="." instance=ExtResource("vessel")]
+
+[node name="D_MILKSHAKE_WATERMELON_SMOOTHIE_contents" parent="." instance=ExtResource("food")]

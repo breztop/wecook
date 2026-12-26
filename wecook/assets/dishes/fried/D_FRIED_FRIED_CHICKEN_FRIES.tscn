@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/simple_burger_plate.glb" id="vessel"]
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/d_fried_fried_chicken_fries_content.glb" id="food"]
+
+[node name="D_FRIED_FRIED_CHICKEN_FRIES" type="Node3D"]
+
+[node name="D_FRIED_FRIED_CHICKEN_FRIES_container" parent="." instance=ExtResource("vessel")]
+
+[node name="D_FRIED_FRIED_CHICKEN_FRIES_contents" parent="." instance=ExtResource("food")]

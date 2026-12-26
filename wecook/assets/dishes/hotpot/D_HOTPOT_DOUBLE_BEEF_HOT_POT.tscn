@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/shared_cream_soup_bowl.glb" id="vessel"]
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/d_hotpot_double_beef_hot_pot_content.glb" id="food"]
+
+[node name="D_HOTPOT_DOUBLE_BEEF_HOT_POT" type="Node3D"]
+
+[node name="D_HOTPOT_DOUBLE_BEEF_HOT_POT_container" parent="." instance=ExtResource("vessel")]
+
+[node name="D_HOTPOT_DOUBLE_BEEF_HOT_POT_contents" parent="." instance=ExtResource("food")]

@@ -1,0 +1,14 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://assets/ingredients/bottle/F_BOTTLE_CHERRY_SODA_BURN.glb" id="base"]
+[ext_resource type="Material" path="res://assets/shared/food_state_materials/f_bottle_green_soda_burn_m0_0.tres" id="m0_0"]
+[ext_resource type="Material" path="res://assets/shared/food_state_materials/f_bottle_green_soda_burn_m0_1.tres" id="m0_1"]
+[ext_resource type="Material" path="res://assets/shared/food_state_materials/f_bottle_green_soda_burn_m0_2.tres" id="m0_2"]
+[ext_resource type="Material" path="res://assets/shared/food_state_materials/f_bottle_green_soda_burn_m0_3.tres" id="m0_3"]
+
+[node name="F_BOTTLE_GREEN_SODA_BURN" instance=ExtResource("base")]
+
+[node name="F_BOTTLE_CHERRY_SODA_BURN" parent="." index="0"]
+surface_material_override/0 = ExtResource("m0_0")
+surface_material_override/1 = ExtResource("m0_1")
+surface_material_override/2 = ExtResource("m0_2")
+surface_material_override/3 = ExtResource("m0_3")

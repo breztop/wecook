@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "M_Food_Green1"
+cull_mode = 2
+albedo_color = Color(0.30589148, 0.60784477, 0.1646926, 1)
+roughness = 0.4

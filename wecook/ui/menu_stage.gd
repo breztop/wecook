@@ -107,7 +107,7 @@ func _counter() -> void:
 		block(Vector3(x, 0.065, 3.34), Vector3(0.025, 0.56, 0.01), CREAM)
 	prop(preload("res://assets/dishes/burger/D_BURGER_COMPLETE_BURGER.tscn"), Vector3(0.39, 0.35, 1.96), 4.75, 0.34)
 	prop(preload("res://assets/dishes/fried/D_FRIED_FRIES.tscn"), Vector3(1.74, 0.33, 1.67), 3.43, -0.4)
-	prop(preload("res://assets/dishes/pizza/D_PIZZA_PEPPERONI_PIZZA.glb"), Vector3(-1.36, 0.33, 2.48), 4.8)
+	prop(preload("res://assets/dishes/pizza/D_PIZZA_PEPPERONI_PIZZA.tscn"), Vector3(-1.36, 0.33, 2.48), 4.8)
 	prop(preload("res://assets/ingredients/bottle/F_BOTTLE_KETCHUP_RAW.glb"), Vector3(2.45, 0.33, 1.32), 3.92)
 	prop(preload("res://assets/ingredients/bottle/F_BOTTLE_MUSTARD_RAW.glb"), Vector3(2.23, 0.33, 1.99), 3.12)
 	prop(preload("res://assets/furniture/props/P_PLANT.glb"), Vector3(-2.57, 0.33, 1.52), 1.64)

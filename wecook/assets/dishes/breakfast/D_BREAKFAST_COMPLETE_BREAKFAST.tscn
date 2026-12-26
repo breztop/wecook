@@ -1,0 +1,18 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://assets/dishes/breakfast/D_BREAKFAST_BACON_EGG_SAUSAGE_BREAKFAST.glb" id="base"]
+[ext_resource type="Material" path="res://assets/shared/food_state_materials/d_breakfast_complete_breakfast_m0_0.tres" id="m0_0"]
+[ext_resource type="Material" path="res://assets/shared/food_state_materials/d_breakfast_complete_breakfast_m1_0.tres" id="m1_0"]
+[ext_resource type="Material" path="res://assets/shared/food_state_materials/d_breakfast_complete_breakfast_m1_1.tres" id="m1_1"]
+[ext_resource type="Material" path="res://assets/shared/food_state_materials/d_breakfast_complete_breakfast_m1_2.tres" id="m1_2"]
+[ext_resource type="Material" path="res://assets/shared/food_state_materials/d_breakfast_complete_breakfast_m1_3.tres" id="m1_3"]
+
+[node name="D_BREAKFAST_COMPLETE_BREAKFAST" instance=ExtResource("base")]
+
+[node name="D_BREAKFAST_BACON_EGG_SAUSAGE_BREAKFAST_container" parent="D_BREAKFAST_BACON_EGG_SAUSAGE_BREAKFAST" index="0"]
+surface_material_override/0 = ExtResource("m0_0")
+
+[node name="D_BREAKFAST_BACON_EGG_SAUSAGE_BREAKFAST_content" parent="D_BREAKFAST_BACON_EGG_SAUSAGE_BREAKFAST" index="1"]
+surface_material_override/0 = ExtResource("m1_0")
+surface_material_override/1 = ExtResource("m1_1")
+surface_material_override/2 = ExtResource("m1_2")
+surface_material_override/3 = ExtResource("m1_3")

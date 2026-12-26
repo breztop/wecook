@@ -1,0 +1,10 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://assets/ingredients/sweep/F_SWEEP_FISH_CUT.glb" id="base"]
+[ext_resource type="Material" path="res://assets/shared/food_state_materials/f_sweep_fish_cook_m0_0.tres" id="m0_0"]
+[ext_resource type="Material" path="res://assets/shared/food_state_materials/f_sweep_fish_cook_m0_1.tres" id="m0_1"]
+
+[node name="F_SWEEP_FISH_COOK" instance=ExtResource("base")]
+
+[node name="F_SWEEP_FISH_CUT_content" parent="." index="0"]
+surface_material_override/0 = ExtResource("m0_0")
+surface_material_override/1 = ExtResource("m0_1")

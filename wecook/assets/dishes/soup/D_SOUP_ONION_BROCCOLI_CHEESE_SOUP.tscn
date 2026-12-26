@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/shared_cream_soup_bowl.glb" id="vessel"]
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/d_soup_onion_broccoli_cheese_soup_content.glb" id="part0"]
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/reusable_soup_cf0758fb0.glb" id="part1"]
+
+[node name="D_SOUP_ONION_BROCCOLI_CHEESE_SOUP" type="Node3D"]
+
+[node name="D_SOUP_ONION_BROCCOLI_CHEESE_SOUP_container" parent="." instance=ExtResource("vessel")]
+
+[node name="ReusableFoodContent" type="Node3D" parent="."]
+
+[node name="Part0" parent="ReusableFoodContent" instance=ExtResource("part0")]
+
+[node name="Part1" parent="ReusableFoodContent" instance=ExtResource("part1")]

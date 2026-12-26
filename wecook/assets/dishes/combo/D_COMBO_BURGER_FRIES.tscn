@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/shared_wood_serving_tray.glb" id="vessel"]
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/reusable_combo_32e0a5ba1.glb" id="part0"]
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/reusable_combo_f476270a6.glb" id="part1"]
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/reusable_combo_310985139.glb" id="part2"]
+
+[node name="D_COMBO_BURGER_FRIES" type="Node3D"]
+
+[node name="D_COMBO_BURGER_FRIES_container" parent="." instance=ExtResource("vessel")]
+
+[node name="ReusableFoodContent" type="Node3D" parent="."]
+
+[node name="Part0" parent="ReusableFoodContent" instance=ExtResource("part0")]
+
+[node name="Part1" parent="ReusableFoodContent" instance=ExtResource("part1")]
+
+[node name="Part2" parent="ReusableFoodContent" instance=ExtResource("part2")]

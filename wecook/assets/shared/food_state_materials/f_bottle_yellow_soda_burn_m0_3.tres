@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "M_Food_CharDeep"
+cull_mode = 2
+albedo_color = Color(0.070598334, 0.062730744, 0.050928626, 1)
+roughness = 0.78

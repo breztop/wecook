@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/simple_burger_plate.glb" id="vessel"]
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/d_burger_double_patty_pineapple_burger_content.glb" id="food"]
+
+[node name="D_BURGER_DOUBLE_PATTY_PINEAPPLE_BURGER" type="Node3D"]
+
+[node name="D_BURGER_DOUBLE_PATTY_PINEAPPLE_BURGER_container" parent="." instance=ExtResource("vessel")]
+
+[node name="D_BURGER_DOUBLE_PATTY_PINEAPPLE_BURGER_contents" parent="." instance=ExtResource("food")]

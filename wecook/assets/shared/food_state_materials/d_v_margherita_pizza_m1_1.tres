@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "M_Food_Sauce_Red"
+cull_mode = 2
+albedo_color = Color(0.6901935, 0.14116742, 0.094090044, 1)
+roughness = 0.18

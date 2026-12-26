@@ -1,0 +1,14 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://assets/dishes/seafood/DA_SEAFOOD_CLEAR_STOCK.glb" id="base"]
+[ext_resource type="Material" path="res://assets/shared/food_state_materials/da_seafood_red_stock_m0_0.tres" id="m0_0"]
+[ext_resource type="Material" path="res://assets/shared/food_state_materials/da_seafood_red_stock_m0_1.tres" id="m0_1"]
+[ext_resource type="Material" path="res://assets/shared/food_state_materials/da_seafood_red_stock_m0_2.tres" id="m0_2"]
+[ext_resource type="Material" path="res://assets/shared/food_state_materials/da_seafood_red_stock_m0_3.tres" id="m0_3"]
+
+[node name="DA_SEAFOOD_RED_STOCK" instance=ExtResource("base")]
+
+[node name="DA_SEAFOOD_CLEAR_STOCK" parent="." index="0"]
+surface_material_override/0 = ExtResource("m0_0")
+surface_material_override/1 = ExtResource("m0_1")
+surface_material_override/2 = ExtResource("m0_2")
+surface_material_override/3 = ExtResource("m0_3")
