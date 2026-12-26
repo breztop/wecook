@@ -4,14 +4,16 @@ from pathlib import Path
 import random
 import struct
 import wave
+import subprocess
+from tempfile import TemporaryDirectory
 
 OUT = Path(__file__).resolve().parents[1] / "wecook/assets/audio"
 RATE = 44100
 rng = random.Random(2026)
 
 
-def write(name, duration, sample):
-    with wave.open(str(OUT / (name + ".wav")), "wb") as wav:
+def write(name, duration, sample, output=None):
+    with wave.open(str(output if output is not None else OUT / (name + ".wav")), "wb") as wav:
         wav.setparams((1, 2, RATE, 0, "NONE", "NONE"))
         frames = bytearray()
         for i in range(int(RATE * duration)):
@@ -65,7 +67,12 @@ def ambience(name):
             if t >= start:
                 crowd += .22 * math.sin(math.tau * freq * (t - start)) * math.exp(-18 * (t - start))
         return crowd
-    write(name, 8, sample)
+    with TemporaryDirectory() as temp:
+        pcm = Path(temp) / (name + ".wav")
+        write(name, 8, sample, pcm)
+        subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i",
+                        str(pcm), "-c:a", "libvorbis", "-q:a", "6",
+                        str(OUT / (name + ".ogg"))], check=True)
 
 
 if __name__ == "__main__":

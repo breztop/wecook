@@ -18,7 +18,7 @@ const CLIPS := {
 	&"knife": preload("res://assets/audio/knife.wav"),
 	&"oven": preload("res://assets/audio/oven.wav"),
 
-	&"wind": preload("res://assets/audio/wind.wav"),
+	&"wind": preload("res://assets/audio/wind.ogg"),
 	&"boil": preload("res://assets/audio/boil.wav"),
 	&"merge": preload("res://assets/audio/merge.wav"),
 	&"laugh": preload("res://assets/audio/laugh.wav"),
@@ -37,9 +37,9 @@ const CLIPS := {
 	&"combo": preload("res://assets/audio/combo.wav"),
 	&"dash": preload("res://assets/audio/dash.wav"),
 	&"expired": preload("res://assets/audio/expired.wav"),
-	&"harbor": preload("res://assets/audio/harbor.wav"),
+	&"harbor": preload("res://assets/audio/harbor.ogg"),
 	&"hit": preload("res://assets/audio/hit.wav"),
-	&"market": preload("res://assets/audio/market.wav"),
+	&"market": preload("res://assets/audio/market.ogg"),
 	&"pause": preload("res://assets/audio/pause.wav"),
 	&"pickup": preload("res://assets/audio/pickup.wav"),
 	&"place": preload("res://assets/audio/place.wav"),
@@ -135,9 +135,9 @@ func begin(level: int) -> void:
 		zone = &"wind"
 	elif theme == &"river":
 		zone = &"harbor"
-	var clip := CLIPS[zone].duplicate() as AudioStreamWAV
-	clip.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	clip.loop_end = roundi(clip.get_length() * clip.mix_rate)
+	var clip := CLIPS[zone].duplicate() as AudioStreamOggVorbis
+	clip.loop = true
+	clip.loop_offset = 0.0
 	background.stream = clip
 	background.stream_paused = false
 	background.play()
