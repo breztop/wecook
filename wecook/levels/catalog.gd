@@ -40,7 +40,7 @@ const NAMES := [
 	"Morning Bun Shop",
 	"Fresh Pork Bun Shop",
 	"Green Market Lane",
-	"Ember Court",
+	"City Gate Breakfast",
 	"Rush Hour",
 	"Pass the Basket",
 	"Red Wall Kitchen",

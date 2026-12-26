@@ -1,43 +1,36 @@
 [gd_resource type="Resource" format=3]
-
 [ext_resource type="Script" path="res://kitchen/rules/kitchen_level.gd" id="rules"]
 [ext_resource type="Script" path="res://kitchen/rules/kitchen_recipe.gd" id="recipe"]
-
+[ext_resource type="Resource" path="res://levels/bao_shop/difficulty.tres" id="duo"]
 [sub_resource type="Resource" id="dish0"]
 script = ExtResource("recipe")
-title = "Steamed fish"
-ingredients = "Fish"
-components = 2147483648
-points = 115
-
+title = "Green bao"
+ingredients = "Flour + bok choy + mushroom → chop, mix, fill, steam"
+components = 1099511627776
+points = 160
 [sub_resource type="Resource" id="dish1"]
 script = ExtResource("recipe")
-title = "Beef dumplings"
-ingredients = "Flour + beef"
-components = 536870912
-points = 155
-
+title = "Beef carrot bao"
+ingredients = "Flour + beef + carrot → chop, mix, fill, steam"
+components = 2199023255552
+points = 170
 [sub_resource type="Resource" id="dish2"]
 script = ExtResource("recipe")
-title = "Carrot dumplings"
-ingredients = "Flour + carrot"
-components = 1073741824
-points = 155
-
-[sub_resource type="Resource" id="dish3"]
-script = ExtResource("recipe")
-title = "Shrimp dumplings"
-ingredients = "Flour + shrimp"
-components = 4294967296
-points = 155
-
+title = "Shrimp bao"
+ingredients = "Flour + shrimp → chop, fill, steam"
+components = 4398046511104
+points = 150
 [resource]
 script = ExtResource("rules")
+duo = ExtResource("duo")
+duration = 270.0
+ticket_lifetime = 120.0
 plate_stock = 4
-duration = 318.0
-ticket_lifetime = 135.0
-burn_grace = 32.0
-minimum_deliveries = 4
-star_scores = Vector3i(370, 545, 740)
-recipes = Array[ExtResource("recipe")]([SubResource("dish0"), SubResource("dish1"), SubResource("dish2"), SubResource("dish3")])
-order_schedule = Array[Vector2i]([Vector2i(0, 0), Vector2i(23, 1), Vector2i(46, 2), Vector2i(69, 3), Vector2i(92, 0), Vector2i(115, 1), Vector2i(138, 2), Vector2i(161, 3), Vector2i(184, 0), Vector2i(207, 1), Vector2i(230, 2), Vector2i(253, 3)])
+auto_plates = true
+minimum_deliveries = 3
+mix_time = 4.0
+steam_time = 8.0
+burn_grace = 24.0
+star_scores = Vector3i(1020, 1475, 1935)
+recipes = Array[ExtResource("recipe")]([SubResource("dish0"), SubResource("dish1"), SubResource("dish2")])
+order_schedule = Array[Vector2i]([Vector2i(0, 0), Vector2i(24, 1), Vector2i(48, 2), Vector2i(72, 0), Vector2i(96, 1), Vector2i(120, 2), Vector2i(145, 0), Vector2i(169, 1), Vector2i(193, 2), Vector2i(218, 0), Vector2i(240, 1)])

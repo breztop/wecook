@@ -2156,3 +2156,12 @@ msgstr "青蔬巷口"
 
 msgid "Flour + bok choy + mushroom → chop, mix, fill, steam"
 msgstr "青菜香菇切碎拌馅、包制蒸熟"
+
+msgid "City Gate Breakfast"
+msgstr "城门早市"
+
+msgid "Flour + beef + carrot → chop, mix, fill, steam"
+msgstr "牛肉胡萝卜切碎拌馅、包制蒸熟"
+
+msgid "Flour + shrimp → chop, fill, steam"
+msgstr "虾仁切碎包馅、蒸制"
