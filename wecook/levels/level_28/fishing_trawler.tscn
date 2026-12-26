@@ -1,0 +1,297 @@
+[gd_scene format=3]
+
+
+[sub_resource type="StandardMaterial3D" id="mat0"]
+albedo_color = Color(0.145098,0.290196,0.349020,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh0"]
+material = SubResource("mat0")
+top_radius = 0.86
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="mat1"]
+albedo_color = Color(0.980392,0.956863,0.843137,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh1"]
+material = SubResource("mat1")
+top_radius = 0.95
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="mat2"]
+albedo_color = Color(0.803922,0.658824,0.462745,1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="mesh2"]
+material = SubResource("mat2")
+size = Vector3(1,1,1)
+
+[sub_resource type="StandardMaterial3D" id="mat3"]
+albedo_color = Color(0.901961,0.850980,0.721569,1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="mesh3"]
+material = SubResource("mat3")
+size = Vector3(1,1,1)
+
+[sub_resource type="StandardMaterial3D" id="mat4"]
+albedo_color = Color(0.772549,0.333333,0.250980,1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="mesh4"]
+material = SubResource("mat4")
+size = Vector3(1,1,1)
+
+[sub_resource type="StandardMaterial3D" id="mat5"]
+albedo_color = Color(0.192157,0.368627,0.407843,1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="mesh5"]
+material = SubResource("mat5")
+size = Vector3(1,1,1)
+
+[sub_resource type="StandardMaterial3D" id="mat6"]
+albedo_color = Color(0.368627,0.317647,0.266667,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh6"]
+material = SubResource("mat6")
+top_radius = 1
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 9
+
+[sub_resource type="StandardMaterial3D" id="mat7"]
+albedo_color = Color(0.447059,0.325490,0.227451,1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="mesh7"]
+material = SubResource("mat7")
+size = Vector3(1,1,1)
+
+[sub_resource type="StandardMaterial3D" id="mat8"]
+albedo_color = Color(0.541176,0.411765,0.270588,1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="mesh8"]
+material = SubResource("mat8")
+size = Vector3(1,1,1)
+
+[sub_resource type="StandardMaterial3D" id="mat9"]
+albedo_color = Color(0.882353,0.835294,0.717647,1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="mesh9"]
+material = SubResource("mat9")
+size = Vector3(1,1,1)
+
+[sub_resource type="StandardMaterial3D" id="mat10"]
+albedo_color = Color(0.674510,0.509804,0.349020,1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="mesh10"]
+material = SubResource("mat10")
+size = Vector3(1,1,1)
+
+[sub_resource type="StandardMaterial3D" id="mat11"]
+albedo_color = Color(0.850980,0.682353,0.392157,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh11"]
+material = SubResource("mat11")
+top_radius = 0.91
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 9
+
+[node name="FishingTrawler" type="Node3D"]
+
+[node name="FishingTrawler_1" type="Node3D" parent="."]
+position = Vector3(0, -0.5, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="TrawlerHull_2" type="MeshInstance3D" parent="FishingTrawler_1"]
+position = Vector3(0, 0.05, -2.02)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.51, 0.72, 0.625)
+mesh = SubResource("mesh0")
+
+[node name="TrawlerGunwale_3" type="MeshInstance3D" parent="FishingTrawler_1"]
+position = Vector3(0, 0.4, -2.02)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.5202, 0.12, 0.6375)
+mesh = SubResource("mesh1")
+
+[node name="TrawlerHull_4" type="MeshInstance3D" parent="FishingTrawler_1"]
+position = Vector3(0, 0.05, -1.1)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.86, 0.72, 0.875)
+mesh = SubResource("mesh0")
+
+[node name="TrawlerGunwale_5" type="MeshInstance3D" parent="FishingTrawler_1"]
+position = Vector3(0, 0.4, -1.1)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.8772, 0.12, 0.8925000000000001)
+mesh = SubResource("mesh1")
+
+[node name="TrawlerHull_6" type="MeshInstance3D" parent="FishingTrawler_1"]
+position = Vector3(0, 0.05, 0.45)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.97, 0.72, 1.185)
+mesh = SubResource("mesh0")
+
+[node name="TrawlerGunwale_7" type="MeshInstance3D" parent="FishingTrawler_1"]
+position = Vector3(0, 0.4, 0.45)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.9894, 0.12, 1.2087)
+mesh = SubResource("mesh1")
+
+[node name="TrawlerHull_8" type="MeshInstance3D" parent="FishingTrawler_1"]
+position = Vector3(0, 0.05, 1.82)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.825, 0.72, 0.45)
+mesh = SubResource("mesh0")
+
+[node name="TrawlerGunwale_9" type="MeshInstance3D" parent="FishingTrawler_1"]
+position = Vector3(0, 0.4, 1.82)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.8414999999999999, 0.12, 0.459)
+mesh = SubResource("mesh1")
+
+[node name="TrawlerDeck_10" type="MeshInstance3D" parent="FishingTrawler_1"]
+position = Vector3(0, 0.5, 0.2)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.55, 0.13, 3.51)
+mesh = SubResource("mesh2")
+
+[node name="Wheelhouse_11" type="MeshInstance3D" parent="FishingTrawler_1"]
+position = Vector3(0, 1.02, 1.03)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.29, 0.92, 1.31)
+mesh = SubResource("mesh3")
+
+[node name="WheelhouseRoof_12" type="MeshInstance3D" parent="FishingTrawler_1"]
+position = Vector3(0, 1.51, 1.03)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.46, 0.14, 1.46)
+mesh = SubResource("mesh4")
+
+[node name="CabinWindows_13" type="MeshInstance3D" parent="FishingTrawler_1"]
+position = Vector3(-0.652, 1.1, 1.03)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.025, 0.35, 0.86)
+mesh = SubResource("mesh5")
+
+[node name="BowWindows_14" type="MeshInstance3D" parent="FishingTrawler_1"]
+position = Vector3(-0.33, 1.1, 0.366)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.52, 0.35, 0.025)
+mesh = SubResource("mesh5")
+
+[node name="CabinWindows_15" type="MeshInstance3D" parent="FishingTrawler_1"]
+position = Vector3(0.652, 1.1, 1.03)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.025, 0.35, 0.86)
+mesh = SubResource("mesh5")
+
+[node name="BowWindows_16" type="MeshInstance3D" parent="FishingTrawler_1"]
+position = Vector3(0.33, 1.1, 0.366)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.52, 0.35, 0.025)
+mesh = SubResource("mesh5")
+
+[node name="Funnel_17" type="MeshInstance3D" parent="FishingTrawler_1"]
+position = Vector3(0.44, 1.77, 1.37)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.16, 0.46, 0.16)
+mesh = SubResource("mesh6")
+
+[node name="RigMast_18" type="MeshInstance3D" parent="FishingTrawler_1"]
+position = Vector3(0.0, 1.5499999999999998, -0.48)
+rotation = Vector3(-1.5707963267948966, 0.0, 0)
+scale = Vector3(0.1, 0.1, 1.9999999999999998)
+mesh = SubResource("mesh7")
+
+[node name="NetBoom_19" type="MeshInstance3D" parent="FishingTrawler_1"]
+position = Vector3(-0.7, 1.925, -0.865)
+rotation = Vector3(0.2893243353598432, -2.0514394663700832, 0)
+scale = Vector3(0.09, 0.09, 1.6473615268058193)
+mesh = SubResource("mesh8")
+
+[node name="BoomCable_20" type="MeshInstance3D" parent="FishingTrawler_1"]
+position = Vector3(-0.7, 2.105, -0.855)
+rotation = Vector3(0.4815571906776587, -2.0626055027835952, 0)
+scale = Vector3(0.024, 0.024, 1.7920379460268132)
+mesh = SubResource("mesh9")
+
+[node name="FishCrate_21" type="MeshInstance3D" parent="FishingTrawler_1"]
+position = Vector3(-0.44, 0.74, -1.37)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.64, 0.39, 0.4)
+mesh = SubResource("mesh10")
+
+[node name="FishCrate_22" type="MeshInstance3D" parent="FishingTrawler_1"]
+position = Vector3(0.41, 0.74, -1.37)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.64, 0.39, 0.4)
+mesh = SubResource("mesh10")
+
+[node name="FishCrate_23" type="MeshInstance3D" parent="FishingTrawler_1"]
+position = Vector3(-0.44, 0.74, -0.9100000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.64, 0.39, 0.4)
+mesh = SubResource("mesh10")
+
+[node name="FishCrate_24" type="MeshInstance3D" parent="FishingTrawler_1"]
+position = Vector3(0.41, 0.74, -0.9100000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.64, 0.39, 0.4)
+mesh = SubResource("mesh10")
+
+[node name="FishCrate_25" type="MeshInstance3D" parent="FishingTrawler_1"]
+position = Vector3(-0.44, 0.74, -0.45000000000000007)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.64, 0.39, 0.4)
+mesh = SubResource("mesh10")
+
+[node name="MooringFloat_26" type="MeshInstance3D" parent="FishingTrawler_1"]
+position = Vector3(-0.88, 0.4, -1.5)
+rotation = Vector3(1.5707963267948966, 0, 0)
+scale = Vector3(0.12, 0.22, 0.12)
+mesh = SubResource("mesh11")
+
+[node name="MooringFloat_27" type="MeshInstance3D" parent="FishingTrawler_1"]
+position = Vector3(-0.88, 0.4, -0.93)
+rotation = Vector3(1.5707963267948966, 0, 0)
+scale = Vector3(0.12, 0.22, 0.12)
+mesh = SubResource("mesh11")
+
+[node name="MooringFloat_28" type="MeshInstance3D" parent="FishingTrawler_1"]
+position = Vector3(-0.88, 0.4, -0.3600000000000001)
+rotation = Vector3(1.5707963267948966, 0, 0)
+scale = Vector3(0.12, 0.22, 0.12)
+mesh = SubResource("mesh11")
+
+[node name="MooringFloat_29" type="MeshInstance3D" parent="FishingTrawler_1"]
+position = Vector3(-0.88, 0.4, 0.20999999999999996)
+rotation = Vector3(1.5707963267948966, 0, 0)
+scale = Vector3(0.12, 0.22, 0.12)
+mesh = SubResource("mesh11")
+
+[node name="MooringFloat_30" type="MeshInstance3D" parent="FishingTrawler_1"]
+position = Vector3(-0.88, 0.4, 0.7799999999999998)
+rotation = Vector3(1.5707963267948966, 0, 0)
+scale = Vector3(0.12, 0.22, 0.12)
+mesh = SubResource("mesh11")
+
+[node name="MooringFloat_31" type="MeshInstance3D" parent="FishingTrawler_1"]
+position = Vector3(-0.88, 0.4, 1.3499999999999996)
+rotation = Vector3(1.5707963267948966, 0, 0)
+scale = Vector3(0.12, 0.22, 0.12)
+mesh = SubResource("mesh11")

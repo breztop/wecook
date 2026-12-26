@@ -2,28 +2,102 @@
 
 [ext_resource type="Script" path="res://kitchen/rules/kitchen_level.gd" id="rules"]
 [ext_resource type="Script" path="res://kitchen/rules/kitchen_recipe.gd" id="recipe"]
+[ext_resource type="Resource" path="res://levels/shared/seafood_difficulty.tres" id="duo"]
 
 [sub_resource type="Resource" id="dish0"]
 script = ExtResource("recipe")
-title = "Pancake"
-ingredients = "Flour + egg"
-components = 16777216
-points = 130
+title = "Steamed crab"
+ingredients = "Crab"
+components = 8589934592
+points = 120
 
 [sub_resource type="Resource" id="dish1"]
 script = ExtResource("recipe")
-title = "Cocoa pancake"
-ingredients = "Flour + egg + chocolate"
-components = 33554432
-points = 170
+title = "Steamed lobster"
+ingredients = "Lobster"
+components = 17179869184
+points = 145
+
+[sub_resource type="Resource" id="dish2"]
+script = ExtResource("recipe")
+title = "Fish sashimi"
+ingredients = "Sliced fish"
+components = 4
+points = 100
+
+[sub_resource type="Resource" id="dish3"]
+script = ExtResource("recipe")
+title = "Shrimp sashimi"
+ingredients = "Sliced shrimp"
+components = 8
+points = 100
+
+[sub_resource type="Resource" id="dish4"]
+script = ExtResource("recipe")
+title = "Fish sushi"
+ingredients = "Fish + rice + nori"
+components = 100
+points = 140
+
+[sub_resource type="Resource" id="dish5"]
+script = ExtResource("recipe")
+title = "Fish & cucumber sushi"
+ingredients = "Fish + cucumber + rice + nori"
+components = 116
+points = 165
+
+[sub_resource type="Resource" id="dish6"]
+script = ExtResource("recipe")
+title = "Shrimp sushi"
+ingredients = "Shrimp + rice"
+components = 40
+points = 135
+
+[sub_resource type="Resource" id="dish7"]
+script = ExtResource("recipe")
+title = "Clam soup"
+ingredients = "Clam"
+components = 34359738368
+points = 125
+
+[sub_resource type="Resource" id="dish8"]
+script = ExtResource("recipe")
+title = "Garlic scallops"
+ingredients = "Scallop"
+components = 68719476736
+points = 125
+
+[sub_resource type="Resource" id="dish9"]
+script = ExtResource("recipe")
+title = "Grilled squid rings"
+ingredients = "Squid"
+components = 137438953472
+points = 125
+
+[sub_resource type="Resource" id="dish10"]
+script = ExtResource("recipe")
+title = "Fries"
+ingredients = "Potato"
+components = 2048
+points = 110
+
+[sub_resource type="Resource" id="dish11"]
+script = ExtResource("recipe")
+title = "Seafood pasta"
+ingredients = "Pasta + fish + shrimp"
+components = 49280
+points = 195
 
 [resource]
 script = ExtResource("rules")
-plate_stock = 4
-duration = 318.0
+duo = ExtResource("duo")
+duration = 600.0
+allow_falls = true
+plate_stock = 6
+auto_plates = false
 ticket_lifetime = 135.0
 burn_grace = 32.0
-minimum_deliveries = 4
-star_scores = Vector3i(380, 555, 760)
-recipes = Array[ExtResource("recipe")]([SubResource("dish0"), SubResource("dish1")])
-order_schedule = Array[Vector2i]([Vector2i(0, 0), Vector2i(23, 1), Vector2i(46, 0), Vector2i(69, 1), Vector2i(92, 0), Vector2i(115, 1), Vector2i(138, 0), Vector2i(161, 1), Vector2i(184, 0), Vector2i(207, 1), Vector2i(230, 0), Vector2i(253, 1)])
+minimum_deliveries = 8
+star_scores = Vector3i(2890, 4175, 5465)
+recipes = Array[ExtResource("recipe")]([SubResource("dish0"), SubResource("dish1"), SubResource("dish2"), SubResource("dish3"), SubResource("dish4"), SubResource("dish5"), SubResource("dish6"), SubResource("dish7"), SubResource("dish8"), SubResource("dish9"), SubResource("dish10"), SubResource("dish11")])
+order_schedule = Array[Vector2i]([Vector2i(0, 2), Vector2i(10, 3), Vector2i(30, 4), Vector2i(52, 0), Vector2i(74, 1), Vector2i(96, 6), Vector2i(118, 5), Vector2i(140, 2), Vector2i(161, 0), Vector2i(180, 0), Vector2i(192, 1), Vector2i(208, 7), Vector2i(225, 8), Vector2i(241, 9), Vector2i(258, 7), Vector2i(274, 1), Vector2i(290, 8), Vector2i(308, 9), Vector2i(330, 11), Vector2i(342, 10), Vector2i(359, 5), Vector2i(375, 9), Vector2i(391, 1), Vector2i(407, 11), Vector2i(423, 10), Vector2i(440, 6), Vector2i(465, 11), Vector2i(477, 0), Vector2i(493, 7), Vector2i(510, 8), Vector2i(526, 6), Vector2i(543, 9), Vector2i(559, 1), Vector2i(576, 10)])

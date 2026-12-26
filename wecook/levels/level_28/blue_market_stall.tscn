@@ -1,0 +1,210 @@
+[gd_scene format=3]
+
+
+[sub_resource type="StandardMaterial3D" id="mat0"]
+albedo_color = Color(0.470588,0.376471,0.294118,1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="mesh0"]
+material = SubResource("mat0")
+size = Vector3(1,1,1)
+
+[sub_resource type="StandardMaterial3D" id="mat1"]
+albedo_color = Color(0.729412,0.529412,0.364706,1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="mesh1"]
+material = SubResource("mat1")
+size = Vector3(1,1,1)
+
+[sub_resource type="StandardMaterial3D" id="mat2"]
+albedo_color = Color(0.878431,0.713725,0.513725,1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="mesh2"]
+material = SubResource("mat2")
+size = Vector3(1,1,1)
+
+[sub_resource type="StandardMaterial3D" id="mat3"]
+albedo_color = Color(0.223529,0.482353,0.537255,1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="mesh3"]
+material = SubResource("mat3")
+size = Vector3(1,1,1)
+
+[sub_resource type="StandardMaterial3D" id="mat4"]
+albedo_color = Color(1.000000,0.941176,0.807843,1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="mesh4"]
+material = SubResource("mat4")
+size = Vector3(1,1,1)
+
+[sub_resource type="StandardMaterial3D" id="mat5"]
+albedo_color = Color(0.666667,0.501961,0.341176,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh5"]
+material = SubResource("mat5")
+top_radius = 0.95
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 10
+
+[node name="blue_market_stall" type="Node3D"]
+
+[node name="HarbourStall_1" type="Node3D" parent="."]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="StallTimber_2" type="MeshInstance3D" parent="HarbourStall_1"]
+position = Vector3(-1.06, 0.83, -0.62)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.11, 1.65, 0.11)
+mesh = SubResource("mesh0")
+
+[node name="StallTimber_3" type="MeshInstance3D" parent="HarbourStall_1"]
+position = Vector3(-1.06, 0.83, 0.55)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.11, 1.65, 0.11)
+mesh = SubResource("mesh0")
+
+[node name="StallTimber_4" type="MeshInstance3D" parent="HarbourStall_1"]
+position = Vector3(1.06, 0.83, -0.62)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.11, 1.65, 0.11)
+mesh = SubResource("mesh0")
+
+[node name="StallTimber_5" type="MeshInstance3D" parent="HarbourStall_1"]
+position = Vector3(1.06, 0.83, 0.55)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.11, 1.65, 0.11)
+mesh = SubResource("mesh0")
+
+[node name="Counter_6" type="MeshInstance3D" parent="HarbourStall_1"]
+position = Vector3(0, 0.61, 0.18)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.12, 0.22, 0.8)
+mesh = SubResource("mesh1")
+
+[node name="BenchPanel_7" type="MeshInstance3D" parent="HarbourStall_1"]
+position = Vector3(0, 0.3, 0.3)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.99, 0.48, 0.54)
+mesh = SubResource("mesh2")
+
+[node name="StripedAwning_8" type="MeshInstance3D" parent="HarbourStall_1"]
+position = Vector3(-0.99, 1.58, 0.0)
+rotation = Vector3(-0.15, 0, 0)
+scale = Vector3(0.283, 0.07, 1.5)
+mesh = SubResource("mesh3")
+
+[node name="Valance_9" type="MeshInstance3D" parent="HarbourStall_1"]
+position = Vector3(-0.99, 1.44, 0.75)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.28, 0.17, 0.07)
+mesh = SubResource("mesh3")
+
+[node name="StripedAwning_10" type="MeshInstance3D" parent="HarbourStall_1"]
+position = Vector3(-0.708, 1.58, 0.0)
+rotation = Vector3(-0.15, 0, 0)
+scale = Vector3(0.283, 0.07, 1.5)
+mesh = SubResource("mesh4")
+
+[node name="Valance_11" type="MeshInstance3D" parent="HarbourStall_1"]
+position = Vector3(-0.708, 1.44, 0.75)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.28, 0.17, 0.07)
+mesh = SubResource("mesh4")
+
+[node name="StripedAwning_12" type="MeshInstance3D" parent="HarbourStall_1"]
+position = Vector3(-0.42600000000000005, 1.58, 0.0)
+rotation = Vector3(-0.15, 0, 0)
+scale = Vector3(0.283, 0.07, 1.5)
+mesh = SubResource("mesh3")
+
+[node name="Valance_13" type="MeshInstance3D" parent="HarbourStall_1"]
+position = Vector3(-0.42600000000000005, 1.44, 0.75)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.28, 0.17, 0.07)
+mesh = SubResource("mesh3")
+
+[node name="StripedAwning_14" type="MeshInstance3D" parent="HarbourStall_1"]
+position = Vector3(-0.14400000000000013, 1.58, 0.0)
+rotation = Vector3(-0.15, 0, 0)
+scale = Vector3(0.283, 0.07, 1.5)
+mesh = SubResource("mesh4")
+
+[node name="Valance_15" type="MeshInstance3D" parent="HarbourStall_1"]
+position = Vector3(-0.14400000000000013, 1.44, 0.75)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.28, 0.17, 0.07)
+mesh = SubResource("mesh4")
+
+[node name="StripedAwning_16" type="MeshInstance3D" parent="HarbourStall_1"]
+position = Vector3(0.1379999999999999, 1.58, 0.0)
+rotation = Vector3(-0.15, 0, 0)
+scale = Vector3(0.283, 0.07, 1.5)
+mesh = SubResource("mesh3")
+
+[node name="Valance_17" type="MeshInstance3D" parent="HarbourStall_1"]
+position = Vector3(0.1379999999999999, 1.44, 0.75)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.28, 0.17, 0.07)
+mesh = SubResource("mesh3")
+
+[node name="StripedAwning_18" type="MeshInstance3D" parent="HarbourStall_1"]
+position = Vector3(0.41999999999999993, 1.58, 0.0)
+rotation = Vector3(-0.15, 0, 0)
+scale = Vector3(0.283, 0.07, 1.5)
+mesh = SubResource("mesh4")
+
+[node name="Valance_19" type="MeshInstance3D" parent="HarbourStall_1"]
+position = Vector3(0.41999999999999993, 1.44, 0.75)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.28, 0.17, 0.07)
+mesh = SubResource("mesh4")
+
+[node name="StripedAwning_20" type="MeshInstance3D" parent="HarbourStall_1"]
+position = Vector3(0.7019999999999997, 1.58, 0.0)
+rotation = Vector3(-0.15, 0, 0)
+scale = Vector3(0.283, 0.07, 1.5)
+mesh = SubResource("mesh3")
+
+[node name="Valance_21" type="MeshInstance3D" parent="HarbourStall_1"]
+position = Vector3(0.7019999999999997, 1.44, 0.75)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.28, 0.17, 0.07)
+mesh = SubResource("mesh3")
+
+[node name="StripedAwning_22" type="MeshInstance3D" parent="HarbourStall_1"]
+position = Vector3(0.9839999999999998, 1.58, 0.0)
+rotation = Vector3(-0.15, 0, 0)
+scale = Vector3(0.283, 0.07, 1.5)
+mesh = SubResource("mesh4")
+
+[node name="Valance_23" type="MeshInstance3D" parent="HarbourStall_1"]
+position = Vector3(0.9839999999999998, 1.44, 0.75)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.28, 0.17, 0.07)
+mesh = SubResource("mesh4")
+
+[node name="FreshBasket_24" type="MeshInstance3D" parent="HarbourStall_1"]
+position = Vector3(-0.65, 0.85, 0.26)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.24, 0.26, 0.23)
+mesh = SubResource("mesh5")
+
+[node name="FreshBasket_25" type="MeshInstance3D" parent="HarbourStall_1"]
+position = Vector3(0.0, 0.85, 0.26)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.24, 0.26, 0.23)
+mesh = SubResource("mesh5")
+
+[node name="FreshBasket_26" type="MeshInstance3D" parent="HarbourStall_1"]
+position = Vector3(0.65, 0.85, 0.26)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.24, 0.26, 0.23)
+mesh = SubResource("mesh5")

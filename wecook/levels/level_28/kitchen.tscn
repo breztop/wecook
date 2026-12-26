@@ -1,288 +1,711 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://kitchen/world/kitchen.gd" id="session"]
-[ext_resource type="Script" path="res://levels/shared/shift_motion.gd" id="controller"]
-[ext_resource type="Script" path="res://levels/shared/chapter_deck.gd" id="deck"]
-[ext_resource type="Script" path="res://kitchen/world/stage_device.gd" id="device"]
-[ext_resource type="Script" path="res://kitchen/world/stage_scenery.gd" id="scenery"]
-[ext_resource type="Script" path="res://kitchen/world/motion_piece.gd" id="motion"]
+
+
+[ext_resource type="Script" path="res://levels/level_28/finale_kitchen.gd" id="session"]
+
 [ext_resource type="Resource" path="res://levels/level_28/level_28.tres" id="rules"]
+
+[ext_resource type="Script" path="res://levels/level_28/finale_motion.gd" id="motion"]
+
+[ext_resource type="Script" path="res://levels/shared/chapter_deck.gd" id="deck"]
+
+[ext_resource type="Script" path="res://levels/level_28/beach_deck.gd" id="beach"]
+
+[ext_resource type="PackedScene" path="res://levels/level_28/finale_harbor.tscn" id="scenery"]
+
+[ext_resource type="PackedScene" path="res://levels/level_28/left_beach_scenery.tscn" id="left_art"]
+
+[ext_resource type="PackedScene" path="res://levels/level_28/right_pool_scenery.tscn" id="right_art"]
+
+[ext_resource type="PackedScene" path="res://levels/level_28/tide_warning.tscn" id="warning"]
+
 [ext_resource type="PackedScene" path="res://actors/cook.tscn" id="cook"]
-[ext_resource type="PackedScene" path="res://kitchen/components/bin.tscn" id="bin"]
-[ext_resource type="PackedScene" path="res://kitchen/components/board.tscn" id="board"]
+
+[ext_resource type="PackedScene" path="res://levels/level_27/beach_pickup.tscn" id="beach_pickup"]
+
+[ext_resource type="PackedScene" path="res://kitchen/components/seafood_catch_pool.tscn" id="seafood_catch_pool"]
+
 [ext_resource type="PackedScene" path="res://kitchen/components/counter.tscn" id="counter"]
+
+[ext_resource type="PackedScene" path="res://kitchen/components/stock/rice.tscn" id="stock_rice"]
+
+[ext_resource type="PackedScene" path="res://kitchen/components/stock/nori.tscn" id="stock_nori"]
+
+[ext_resource type="PackedScene" path="res://kitchen/components/stock/cucumber.tscn" id="stock_cucumber"]
+
+[ext_resource type="PackedScene" path="res://kitchen/components/stock/squid.tscn" id="stock_squid"]
+
+[ext_resource type="PackedScene" path="res://kitchen/components/stock/scallop.tscn" id="stock_scallop"]
+
+[ext_resource type="PackedScene" path="res://kitchen/components/stock/potato.tscn" id="stock_potato"]
+
+[ext_resource type="PackedScene" path="res://kitchen/components/stock/pasta.tscn" id="stock_pasta"]
+
+[ext_resource type="PackedScene" path="res://kitchen/components/seafood_floor_rinse.tscn" id="seafood_floor_rinse"]
+
+[ext_resource type="PackedScene" path="res://kitchen/components/board.tscn" id="board"]
+
+[ext_resource type="PackedScene" path="res://kitchen/components/range.tscn" id="range"]
+
+[ext_resource type="PackedScene" path="res://kitchen/components/seafood_floor_steam.tscn" id="seafood_floor_steam"]
+
+[ext_resource type="PackedScene" path="res://kitchen/components/seafood_floor_grill.tscn" id="seafood_floor_grill"]
+
+[ext_resource type="PackedScene" path="res://kitchen/components/fryer.tscn" id="fryer"]
+
+[ext_resource type="PackedScene" path="res://kitchen/components/seafood_floor_soup.tscn" id="seafood_floor_soup"]
+
+[ext_resource type="PackedScene" path="res://kitchen/components/pan.tscn" id="pan"]
+
 [ext_resource type="PackedScene" path="res://kitchen/components/pass.tscn" id="pass"]
-[ext_resource type="PackedScene" path="res://kitchen/components/plates.tscn" id="plates"]
+
 [ext_resource type="PackedScene" path="res://kitchen/components/returns.tscn" id="returns"]
+
 [ext_resource type="PackedScene" path="res://kitchen/components/sink.tscn" id="sink"]
-[ext_resource type="PackedScene" path="res://kitchen/components/stock/chocolate.tscn" id="stock_chocolate"]
-[ext_resource type="PackedScene" path="res://kitchen/components/stock/egg.tscn" id="stock_egg"]
-[ext_resource type="PackedScene" path="res://kitchen/components/stock/flour.tscn" id="stock_flour"]
+
+[ext_resource type="PackedScene" path="res://levels/level_28/service_sink_b.tscn" id="sink_b"]
+
+[ext_resource type="PackedScene" path="res://kitchen/components/plates.tscn" id="plates"]
+
+[ext_resource type="PackedScene" path="res://kitchen/components/bin.tscn" id="bin"]
 
 [sub_resource type="Environment" id="world"]
-background_mode = 1
-background_color = Color(0.14497, 0.39929, 0.84337, 1)
-ambient_light_source = 2
-ambient_light_color = Color(0.88, 0.91, 1, 1)
-ambient_light_energy = 0.43
 
-[node name="Kitchen28" type="Node3D"]
+background_mode = 1
+
+background_color = Color(0.33,0.67,0.85,1)
+
+ambient_light_source = 2
+
+ambient_light_color = Color(0.93,0.95,1,1)
+
+ambient_light_energy = 0.39
+
+[node name="SeafoodFinale28" type="Node3D"]
+
 script = ExtResource("session")
+
 level_rules = ExtResource("rules")
-bounds = Vector2(8.26, 4.72)
+
+bounds = Vector2(19.47,12.98)
 
 [node name="World" type="Node3D" parent="."]
 
-
 [node name="Environment" type="WorldEnvironment" parent="World"]
+
 environment = SubResource("world")
 
 [node name="Lighting" type="Node3D" parent="World"]
 
-
 [node name="Sun" type="DirectionalLight3D" parent="World/Lighting"]
-rotation = Vector3(-1.09, -0.56, 0)
-light_color = Color(1, 0.89, 0.79, 1)
-light_energy = 0.55
+
+rotation = Vector3(-1.06,-0.65,0)
+
+light_energy = 0.54
+
 shadow_enabled = true
-shadow_blur = 1.35
-shadow_opacity = 0.68
+
 directional_shadow_mode = 0
-directional_shadow_max_distance = 40.0
+
+directional_shadow_max_distance = 85.0
 
 [node name="Fill" type="DirectionalLight3D" parent="World/Lighting"]
+
 rotation = Vector3(-0.48,2.41,0)
-light_energy = 0.16
+
+light_energy = 0.17
 
 [node name="Camera" type="Camera3D" parent="World"]
-position = Vector3(0, 17.8055, 11.5329)
-rotation = Vector3(-1.01, 0, 0)
-fov = 32.5
+
+position = Vector3(-7.08,45,26.6)
+
+rotation = Vector3(-1.015,0,0)
+
+projection = 1
+
+size = 33.0
+
 current = true
 
 [node name="Spawn" type="Marker3D" parent="World"]
-position = Vector3(-5.31, 0.025, -2.95)
+
+position = Vector3(-2.95,0.025,-7.08)
 
 [node name="Spawn2" type="Marker3D" parent="World"]
-position = Vector3(1.77, 0.025, 2.95)
+
+position = Vector3(2.95,0.025,7.08)
 
 [node name="Stations" type="Node3D" parent="World"]
 
+[node name="BeachFishA" parent="World/Stations" instance=ExtResource("beach_pickup") groups=["finale_left_fixture"]]
+
+position = Vector3(-17.7,0,-9.44)
+
+station_id = &"beachfisha"
+
+crate_item = 251
+
+[node name="BeachFishB" parent="World/Stations" instance=ExtResource("beach_pickup") groups=["finale_left_fixture"]]
+
+position = Vector3(-15.34,0,-8.26)
+
+station_id = &"beachfishb"
+
+crate_item = 251
+
+[node name="BeachFishC" parent="World/Stations" instance=ExtResource("beach_pickup") groups=["finale_left_fixture"]]
+
+position = Vector3(-11.8,0,-9.44)
+
+station_id = &"beachfishc"
+
+crate_item = 251
+
+[node name="BeachShrimpA" parent="World/Stations" instance=ExtResource("beach_pickup") groups=["finale_left_fixture"]]
+
+position = Vector3(-17.7,0,-5.9)
+
+station_id = &"beachshrimpa"
+
+crate_item = 252
+
+[node name="BeachShrimpB" parent="World/Stations" instance=ExtResource("beach_pickup") groups=["finale_left_fixture"]]
+
+position = Vector3(-15.34,0,-4.72)
+
+station_id = &"beachshrimpb"
+
+crate_item = 252
+
+[node name="BeachShrimpC" parent="World/Stations" instance=ExtResource("beach_pickup") groups=["finale_left_fixture"]]
+
+position = Vector3(-11.8,0,-5.9)
+
+station_id = &"beachshrimpc"
+
+crate_item = 252
+
+[node name="BeachCrabA" parent="World/Stations" instance=ExtResource("beach_pickup") groups=["finale_left_fixture"]]
+
+position = Vector3(-17.7,0,4.72)
+
+station_id = &"beachcraba"
+
+crate_item = 237
+
+[node name="BeachCrabB" parent="World/Stations" instance=ExtResource("beach_pickup") groups=["finale_left_fixture"]]
+
+position = Vector3(-13.57,0,5.9)
+
+station_id = &"beachcrabb"
+
+crate_item = 237
+
+[node name="BeachLobsterA" parent="World/Stations" instance=ExtResource("beach_pickup") groups=["finale_left_fixture"]]
+
+position = Vector3(-17.7,0,9.44)
+
+station_id = &"beachlobstera"
+
+crate_item = 236
+
+[node name="BeachLobsterB" parent="World/Stations" instance=ExtResource("beach_pickup") groups=["finale_left_fixture"]]
+
+position = Vector3(-11.8,0,9.44)
+
+station_id = &"beachlobsterb"
+
+crate_item = 236
+
+[node name="BeachClamA" parent="World/Stations" instance=ExtResource("beach_pickup") groups=["finale_left_fixture"]]
+
+position = Vector3(-15.34,0,10.62)
+
+station_id = &"beachclama"
+
+crate_item = 238
+
+[node name="BeachClamB" parent="World/Stations" instance=ExtResource("beach_pickup") groups=["finale_left_fixture"]]
+
+position = Vector3(-11.8,0,4.72)
+
+station_id = &"beachclamb"
+
+crate_item = 238
+
+[node name="CatchFish" parent="World/Stations" instance=ExtResource("seafood_catch_pool") groups=["finale_right_fixture"]]
+
+position = Vector3(10.62,0,-9.44)
+
+station_id = &"catchfish"
+
+crate_item = 251
+
+[node name="CatchShrimp" parent="World/Stations" instance=ExtResource("seafood_catch_pool") groups=["finale_right_fixture"]]
+
+position = Vector3(14.16,0,-9.44)
+
+station_id = &"catchshrimp"
+
+crate_item = 252
+
+[node name="CatchClam" parent="World/Stations" instance=ExtResource("seafood_catch_pool") groups=["finale_right_fixture"]]
+
+position = Vector3(17.7,0,-9.44)
+
+station_id = &"catchclam"
+
+crate_item = 238
+
+[node name="CatchCrab" parent="World/Stations" instance=ExtResource("seafood_catch_pool") groups=["finale_right_fixture"]]
+
+position = Vector3(10.62,0,9.44)
+
+station_id = &"catchcrab"
+
+crate_item = 237
+
+[node name="CatchLobster" parent="World/Stations" instance=ExtResource("seafood_catch_pool") groups=["finale_right_fixture"]]
+
+position = Vector3(14.16,0,9.44)
+
+station_id = &"catchlobster"
+
+crate_item = 236
+
+[node name="PoolTransfer1" parent="World/Stations" instance=ExtResource("counter") groups=["finale_right_fixture"]]
+
+position = Vector3(17.7,0,-4.72)
+
+station_id = &"pooltransfer1"
+
+[node name="PoolTransfer2" parent="World/Stations" instance=ExtResource("counter") groups=["finale_right_fixture"]]
+
+position = Vector3(17.7,0,4.72)
+
+station_id = &"pooltransfer2"
+
+[node name="PoolTransfer3" parent="World/Stations" instance=ExtResource("counter") groups=["finale_right_fixture"]]
+
+position = Vector3(14.16,0,-4.72)
+
+station_id = &"pooltransfer3"
+
+[node name="PoolTransfer4" parent="World/Stations" instance=ExtResource("counter") groups=["finale_right_fixture"]]
+
+position = Vector3(14.16,0,4.72)
+
+station_id = &"pooltransfer4"
+
+[node name="Rice" parent="World/Stations" instance=ExtResource("stock_rice")]
+
+position = Vector3(-5.9,0,-12.39)
+
+station_id = &"rice"
+
+[node name="Nori" parent="World/Stations" instance=ExtResource("stock_nori")]
+
+position = Vector3(-4.72,0,-12.39)
+
+station_id = &"nori"
+
+[node name="Cucumber" parent="World/Stations" instance=ExtResource("stock_cucumber")]
+
+position = Vector3(-3.54,0,-12.39)
+
+station_id = &"cucumber"
+
+[node name="Squid" parent="World/Stations" instance=ExtResource("stock_squid")]
+
+position = Vector3(-2.36,0,-12.39)
+
+station_id = &"squid"
+
+[node name="Scallop" parent="World/Stations" instance=ExtResource("stock_scallop")]
+
+position = Vector3(2.36,0,-12.39)
+
+station_id = &"scallop"
+
+[node name="Potato" parent="World/Stations" instance=ExtResource("stock_potato")]
+
+position = Vector3(3.54,0,-12.39)
+
+station_id = &"potato"
+
+[node name="Pasta" parent="World/Stations" instance=ExtResource("stock_pasta")]
+
+position = Vector3(4.72,0,-12.39)
+
+station_id = &"pasta"
+
+[node name="Rinse1" parent="World/Stations" instance=ExtResource("seafood_floor_rinse")]
+
+position = Vector3(-5.9,0,-9.44)
+
+station_id = &"rinse1"
+
+[node name="Rinse2" parent="World/Stations" instance=ExtResource("seafood_floor_rinse")]
+
+position = Vector3(5.9,0,-9.44)
+
+station_id = &"rinse2"
+
+[node name="Cut1" parent="World/Stations" instance=ExtResource("board")]
+
+position = Vector3(-2.36,0,-10.03)
+
+station_id = &"cut1"
+
+[node name="Cut2" parent="World/Stations" instance=ExtResource("board")]
+
+position = Vector3(-1.18,0,-10.03)
+
+station_id = &"cut2"
+
+[node name="RiceCook1" parent="World/Stations" instance=ExtResource("range")]
+
+position = Vector3(2.36,0,-10.03)
+
+station_id = &"ricecook1"
+
+[node name="RiceCook2" parent="World/Stations" instance=ExtResource("range")]
+
+position = Vector3(3.54,0,-10.03)
+
+station_id = &"ricecook2"
+
+[node name="PrepTransfer1" parent="World/Stations" instance=ExtResource("counter")]
+
+position = Vector3(-5.9,0,-4.13)
+
+station_id = &"preptransfer1"
+
+[node name="PrepTransfer2" parent="World/Stations" instance=ExtResource("counter")]
+
+position = Vector3(5.9,0,-4.13)
+
+station_id = &"preptransfer2"
+
+[node name="PrepAssembly1" parent="World/Stations" instance=ExtResource("counter")]
+
+position = Vector3(-3.54,0,-4.13)
+
+station_id = &"prepassembly1"
+
+[node name="PrepAssembly2" parent="World/Stations" instance=ExtResource("counter")]
+
+position = Vector3(3.54,0,-4.13)
+
+station_id = &"prepassembly2"
+
+[node name="Steam1" parent="World/Stations" instance=ExtResource("seafood_floor_steam")]
+
+position = Vector3(-5.9,0,3.54)
+
+station_id = &"steam1"
+
+[node name="Steam2" parent="World/Stations" instance=ExtResource("seafood_floor_steam")]
+
+position = Vector3(-4.72,0,3.54)
+
+station_id = &"steam2"
+
+[node name="Grill1" parent="World/Stations" instance=ExtResource("seafood_floor_grill")]
+
+position = Vector3(3.54,0,3.54)
+
+station_id = &"grill1"
+
+[node name="Grill2" parent="World/Stations" instance=ExtResource("seafood_floor_grill")]
+
+position = Vector3(4.72,0,3.54)
+
+station_id = &"grill2"
+
+[node name="Fryer1" parent="World/Stations" instance=ExtResource("fryer")]
+
+position = Vector3(5.9,0,5.31)
+
+station_id = &"fryer1"
+
+[node name="Fryer2" parent="World/Stations" instance=ExtResource("fryer")]
+
+position = Vector3(5.9,0,8.85)
+
+station_id = &"fryer2"
+
+[node name="Soup1" parent="World/Stations" instance=ExtResource("seafood_floor_soup")]
+
+position = Vector3(2.36,0,10.03)
+
+station_id = &"soup1"
+
+[node name="Soup2" parent="World/Stations" instance=ExtResource("seafood_floor_soup")]
+
+position = Vector3(3.54,0,10.03)
+
+station_id = &"soup2"
+
+[node name="Pot1" parent="World/Stations" instance=ExtResource("range")]
+
+position = Vector3(4.72,0,10.03)
+
+station_id = &"pot1"
+
+[node name="Pan1" parent="World/Stations" instance=ExtResource("pan")]
+
+position = Vector3(5.9,0,10.03)
+
+station_id = &"pan1"
+
+[node name="Pan2" parent="World/Stations" instance=ExtResource("pan")]
+
+position = Vector3(4.72,0,11.21)
+
+station_id = &"pan2"
+
+[node name="Serve1" parent="World/Stations" instance=ExtResource("pass")]
+
+position = Vector3(-5.9,0,12.39)
+
+station_id = &"serve1"
+
+[node name="Serve2" parent="World/Stations" instance=ExtResource("pass")]
+
+position = Vector3(-4.72,0,12.39)
+
+station_id = &"serve2"
+
 [node name="Returns" parent="World/Stations" instance=ExtResource("returns")]
-position = Vector3(6.49, 0, -4.13)
+
+position = Vector3(-3.54,0,12.39)
+
 station_id = &"returns"
 
-[node name="Hatch" parent="World/Stations" instance=ExtResource("pass")]
-position = Vector3(5.31, 0, -1.77)
-rotation = Vector3(0, 3.14159265, 0)
-station_id = &"hatch"
-pass_style = 1
-station_label = "Serve"
+[node name="Wash1" parent="World/Stations" instance=ExtResource("sink")]
 
-[node name="Work" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-7.67, 0, -2.95)
-station_id = &"work"
+position = Vector3(-2.36,0,12.39)
 
-[node name="Hatch2" parent="World/Stations" instance=ExtResource("pass")]
-position = Vector3(7.67, 0, -2.95)
-rotation = Vector3(0, -1.5707963, 0)
-station_id = &"hatch_2"
-pass_style = 1
-station_label = "Serve"
+station_id = &"wash1"
 
-[node name="Work2" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-7.67, 0, -1.77)
-station_id = &"work_2"
+[node name="Wash2" parent="World/Stations" instance=ExtResource("sink_b")]
 
-[node name="Sink" parent="World/Stations" instance=ExtResource("sink")]
-position = Vector3(-6.49, 0, -1.77)
-station_id = &"sink"
+position = Vector3(0,0,12.39)
 
-[node name="Flour" parent="World/Stations" instance=ExtResource("stock_flour")]
-position = Vector3(-4.13, 0, -1.77)
-station_id = &"flour"
+station_id = &"wash2"
 
-[node name="Egg" parent="World/Stations" instance=ExtResource("stock_egg")]
-position = Vector3(-2.95, 0, -1.77)
-station_id = &"egg"
+[node name="Plates1" parent="World/Stations" instance=ExtResource("plates")]
 
-[node name="Work3" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-1.77, 0, -1.77)
-station_id = &"work_3"
+position = Vector3(-5.9,0,9.44)
 
-[node name="Work4" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(2.95, 0, -1.77)
-station_id = &"work_4"
+station_id = &"plates1"
 
-[node name="Prep" parent="World/Stations" instance=ExtResource("board")]
-position = Vector3(4.13, 0, -1.77)
-station_id = &"prep"
+[node name="Plates2" parent="World/Stations" instance=ExtResource("plates")]
 
-[node name="Work5" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(7.67, 0, -4.13)
-station_id = &"work_5"
+position = Vector3(-4.72,0,9.44)
 
-[node name="Prep2" parent="World/Stations" instance=ExtResource("board")]
-position = Vector3(6.49, 0, -1.77)
-station_id = &"prep_2"
+station_id = &"plates2"
 
-[node name="Work6" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(7.67, 0, -1.77)
-station_id = &"work_6"
+[node name="TransferA" parent="World/Stations" instance=ExtResource("counter")]
 
-[node name="Griddle" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-6.49, 0, 1.77)
-station_id = &"griddle"
-kind = 15
-station_label = "Griddle"
+position = Vector3(-5.9,0,5.31)
 
-[node name="Griddle2" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(5.31, 0, 1.77)
-station_id = &"griddle_2"
-kind = 15
-station_label = "Griddle"
+station_id = &"transfera"
 
-[node name="Work7" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-6.49, 0, 2.95)
-station_id = &"work_7"
+[node name="TransferB" parent="World/Stations" instance=ExtResource("counter")]
 
-[node name="Work8" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(5.31, 0, 2.95)
-station_id = &"work_8"
+position = Vector3(-3.54,0,8.85)
 
-[node name="Work9" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-6.49, 0, 4.13)
-station_id = &"work_9"
+station_id = &"transferb"
 
-[node name="Work10" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-5.31, 0, 4.13)
-station_id = &"work_10"
+[node name="TransferC" parent="World/Stations" instance=ExtResource("counter")]
 
-[node name="Mixer" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-4.13, 0, 4.13)
-station_id = &"mixer"
-kind = 13
-station_label = "Mixer"
+position = Vector3(0,0,9.44)
 
-[node name="Work11" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-2.95, 0, 4.13)
-station_id = &"work_11"
+station_id = &"transferc"
 
-[node name="Plates" parent="World/Stations" instance=ExtResource("plates")]
-position = Vector3(-1.77, 0, 4.13)
-station_id = &"plates"
+[node name="Trash" parent="World/Stations" instance=ExtResource("bin")]
 
-[node name="Chocolate" parent="World/Stations" instance=ExtResource("stock_chocolate")]
-position = Vector3(-0.59, 0, 4.13)
-station_id = &"chocolate"
+position = Vector3(5.9,0,12.39)
 
-[node name="Mixer2" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(0.59, 0, 4.13)
-station_id = &"mixer_2"
-kind = 13
-station_label = "Mixer"
-
-[node name="Work12" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(1.77, 0, 4.13)
-station_id = &"work_12"
-
-[node name="Waste" parent="World/Stations" instance=ExtResource("bin")]
-position = Vector3(2.95, 0, 4.13)
-station_id = &"waste"
-
-[node name="Work13" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(4.13, 0, 4.13)
-station_id = &"work_13"
-
-[node name="Work14" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(5.31, 0, 4.13)
-station_id = &"work_14"
+station_id = &"trash"
 
 [node name="Motion" type="Node3D" parent="World"]
-script = ExtResource("controller")
-portals = PackedVector3Array(-6.49, 0, -4.13, 0.59, 0, -0.59, 4.13, 0, -4.13, -0.59, 0, 0.59)
 
-[node name="Scenery" type="Node3D" parent="World/Motion"]
-position = Vector3(0, 0, 0)
-script = ExtResource("scenery")
-mode = 4
-theme = 4
-spread = 10.2
-change_at = 0.0
+script = ExtResource("motion")
 
-[node name="Platform0" type="Node3D" parent="World/Motion"]
-position = Vector3(-4.72, 0, -2.95)
+water_gaps = true
+
+[node name="FinaleHarbour" parent="World/Motion" instance=ExtResource("scenery")]
+
+[node name="LeftScenery" parent="World/Motion" instance=ExtResource("left_art")]
+
+[node name="RightScenery" parent="World/Motion" instance=ExtResource("right_art")]
+
+[node name="WarningLights" parent="World/Motion" instance=ExtResource("warning")]
+
+[node name="BeachNorth" type="Node3D" parent="World/Motion" groups=["finale_left_deck"]]
+
+position = Vector3(-14.16,0,-7.08)
+
+script = ExtResource("beach")
+
+tiles = Vector2i(9,8)
+
+paving = "beach"
+
+style = 0
+
+[node name="BeachSouth" type="Node3D" parent="World/Motion" groups=["finale_left_deck"]]
+
+position = Vector3(-14.16,0,7.08)
+
+script = ExtResource("beach")
+
+tiles = Vector2i(9,8)
+
+paving = "beach"
+
+style = 0
+
+[node name="PrepCourt" type="Node3D" parent="World/Motion"]
+
+position = Vector3(0,0,-7.08)
+
 script = ExtResource("deck")
-paving = "stone"
-tiles = Vector2i(6, 3)
-style = 4
-travel = Vector3(0, 0, 0)
-period = 12
-riders = Array[StringName]([&"work", &"work_2", &"sink", &"flour", &"egg", &"work_3"])
-rise = 1.0
 
-[node name="Platform1" type="Node3D" parent="World/Motion"]
-position = Vector3(4.72, 0, -2.95)
+tiles = Vector2i(11,10)
+
+paving = "sushi"
+
+style = 0
+
+[node name="CookServeCourt" type="Node3D" parent="World/Motion"]
+
+position = Vector3(0,0,7.08)
+
 script = ExtResource("deck")
-paving = "stone"
-tiles = Vector2i(6, 3)
-style = 4
-travel = Vector3(0, 0, 0)
-period = 12
-riders = Array[StringName]([&"work_4", &"prep", &"work_5", &"returns", &"prep_2", &"hatch", &"hatch_2", &"work_6"])
-rise = 1.0
 
-[node name="Floor0" type="Node3D" parent="World/Motion"]
-position = Vector3(0, 0, 1.77)
+tiles = Vector2i(11,10)
+
+paving = "bistro"
+
+style = 0
+
+[node name="PoolNorth" type="Node3D" parent="World/Motion" groups=["finale_right_deck"]]
+
+position = Vector3(14.16,0,-7.08)
+
 script = ExtResource("deck")
-paving = "stone"
-tiles = Vector2i(2, 5)
-style = 4
 
-[node name="Floor1" type="Node3D" parent="World/Motion"]
-position = Vector3(-4.13, 0, 2.95)
+tiles = Vector2i(9,8)
+
+paving = "oak"
+
+style = 0
+
+[node name="PoolSouth" type="Node3D" parent="World/Motion" groups=["finale_right_deck"]]
+
+position = Vector3(14.16,0,7.08)
+
 script = ExtResource("deck")
-paving = "stone"
-tiles = Vector2i(5, 3)
-style = 4
 
-[node name="Floor2" type="Node3D" parent="World/Motion"]
-position = Vector3(3.54, 0, 2.95)
+tiles = Vector2i(9,8)
+
+paving = "oak"
+
+style = 0
+
+[node name="LeftNorthWalk" type="Node3D" parent="World/Motion" groups=["finale_left_deck"]]
+
+position = Vector3(-7.67,0,-7.08)
+
 script = ExtResource("deck")
-paving = "stone"
-tiles = Vector2i(4, 3)
-style = 4
 
-[node name="Portal0" type="Node3D" parent="World/Motion"]
-position = Vector3(-6.49, 0, -4.13)
-script = ExtResource("device")
-mode = 2
-device = 3
-accent = Color(0.23,0.96,1.0,1)
+tiles = Vector2i(2,2)
 
-[node name="Portal1" type="Node3D" parent="World/Motion"]
-position = Vector3(0.59, 0, -0.59)
-script = ExtResource("device")
-mode = 2
-device = 3
-accent = Color(0.23,0.96,1.0,1)
+paving = "oak"
 
-[node name="Portal2" type="Node3D" parent="World/Motion"]
-position = Vector3(4.13, 0, -4.13)
-script = ExtResource("device")
-mode = 2
-device = 3
-accent = Color(0.94,0.34,0.83,1)
+style = 0
 
-[node name="Portal3" type="Node3D" parent="World/Motion"]
-position = Vector3(-0.59, 0, 0.59)
-script = ExtResource("device")
-mode = 2
-device = 3
-accent = Color(0.94,0.34,0.83,1)
+[node name="LeftSouthWalk" type="Node3D" parent="World/Motion" groups=["finale_left_deck"]]
+
+position = Vector3(-7.67,0,7.08)
+
+script = ExtResource("deck")
+
+tiles = Vector2i(2,2)
+
+paving = "oak"
+
+style = 0
+
+[node name="LeftSpine" type="Node3D" parent="World/Motion" groups=["finale_left_deck"]]
+
+position = Vector3(-14.16,0,0)
+
+script = ExtResource("deck")
+
+tiles = Vector2i(2,4)
+
+paving = "oak"
+
+style = 0
+
+[node name="CentralSpine" type="Node3D" parent="World/Motion"]
+
+position = Vector3(0,0,0)
+
+script = ExtResource("deck")
+
+tiles = Vector2i(2,2)
+
+paving = "oak"
+
+style = 0
+
+[node name="RightNorthWalk" type="Node3D" parent="World/Motion" groups=["finale_right_deck"]]
+
+position = Vector3(7.67,0,-7.08)
+
+script = ExtResource("deck")
+
+tiles = Vector2i(2,2)
+
+paving = "oak"
+
+style = 0
+
+[node name="RightSouthWalk" type="Node3D" parent="World/Motion" groups=["finale_right_deck"]]
+
+position = Vector3(7.67,0,7.08)
+
+script = ExtResource("deck")
+
+tiles = Vector2i(2,2)
+
+paving = "oak"
+
+style = 0
+
+[node name="RightSpine" type="Node3D" parent="World/Motion" groups=["finale_right_deck"]]
+
+position = Vector3(14.16,0,0)
+
+script = ExtResource("deck")
+
+tiles = Vector2i(2,4)
+
+paving = "oak"
+
+style = 0
 
 [node name="Cook" parent="World" instance=ExtResource("cook")]
+
 cook_number = 1
 
 [node name="Cook2" parent="World" instance=ExtResource("cook")]
+
 cook_number = 2

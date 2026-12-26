@@ -1,0 +1,1841 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/map/LS_HOUSE_B.glb" id="e1"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_HOUSE_A.glb" id="e2"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_DL_BCH_PALM.glb" id="e3"]
+[ext_resource type="PackedScene" path="res://levels/level_28/blue_market_stall.tscn" id="e4"]
+[ext_resource type="PackedScene" path="res://levels/level_28/red_market_stall.tscn" id="e5"]
+[ext_resource type="PackedScene" path="res://levels/level_28/gold_market_stall.tscn" id="e6"]
+[ext_resource type="PackedScene" path="res://levels/level_28/fishing_trawler.tscn" id="e7"]
+[ext_resource type="PackedScene" path="res://levels/level_14/visuals/boat.tscn" id="e8"]
+[ext_resource type="PackedScene" path="res://levels/level_14/visuals/buoy.tscn" id="e9"]
+[ext_resource type="PackedScene" path="res://levels/level_14/visuals/fish_school.tscn" id="e10"]
+[ext_resource type="Script" path="res://levels/shared/coastal_water.gd" id="e11"]
+
+[sub_resource type="StandardMaterial3D" id="mat0"]
+albedo_color = Color(0.470588,0.325490,0.223529,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh0"]
+material = SubResource("mat0")
+top_radius = 0.87
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 10
+
+[sub_resource type="StandardMaterial3D" id="mat1"]
+albedo_color = Color(0.658824,0.647059,0.549020,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh1"]
+material = SubResource("mat1")
+top_radius = 1
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 10
+
+[sub_resource type="StandardMaterial3D" id="mat2"]
+albedo_color = Color(0.482353,0.317647,0.223529,1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="mesh2"]
+material = SubResource("mat2")
+size = Vector3(1,1,1)
+
+[sub_resource type="StandardMaterial3D" id="mat3"]
+albedo_color = Color(0.435294,0.521569,0.505882,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh3"]
+material = SubResource("mat3")
+top_radius = 0.92
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 9
+
+[sub_resource type="StandardMaterial3D" id="mat4"]
+albedo_color = Color(0.662745,0.674510,0.564706,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh4"]
+material = SubResource("mat4")
+top_radius = 0.92
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 9
+
+[sub_resource type="StandardMaterial3D" id="mat5"]
+albedo_color = Color(0.827451,0.776471,0.631373,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh5"]
+material = SubResource("mat5")
+top_radius = 0.92
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 9
+
+[sub_resource type="StandardMaterial3D" id="mat6"]
+albedo_color = Color(0.874510,0.839216,0.709804,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh6"]
+material = SubResource("mat6")
+top_radius = 0.92
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 9
+
+[sub_resource type="StandardMaterial3D" id="mat7"]
+albedo_color = Color(0.639216,0.701961,0.635294,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh7"]
+material = SubResource("mat7")
+top_radius = 0.72
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="StandardMaterial3D" id="mat8"]
+albedo_color = Color(0.756863,0.784314,0.694118,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh8"]
+material = SubResource("mat8")
+top_radius = 0.72
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="StandardMaterial3D" id="mat9"]
+albedo_color = Color(0.537255,0.588235,0.556863,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh9"]
+material = SubResource("mat9")
+top_radius = 0.72
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="StandardMaterial3D" id="mat10"]
+albedo_color = Color(0.843137,0.815686,0.705882,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh10"]
+material = SubResource("mat10")
+top_radius = 0.83
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="mat11"]
+albedo_color = Color(0.941176,0.886275,0.733333,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh11"]
+material = SubResource("mat11")
+top_radius = 0.83
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="mat12"]
+albedo_color = Color(0.709804,0.309804,0.239216,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh12"]
+material = SubResource("mat12")
+top_radius = 0.83
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="mat13"]
+albedo_color = Color(0.301961,0.388235,0.443137,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh13"]
+material = SubResource("mat13")
+top_radius = 0.83
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="mat14"]
+albedo_color = Color(0.847059,0.725490,0.364706,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh14"]
+material = SubResource("mat14")
+top_radius = 0.83
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="mat15"]
+albedo_color = Color(0.729412,0.294118,0.235294,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh15"]
+material = SubResource("mat15")
+top_radius = 0.83
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 12
+
+[node name="OceanMarket" type="Node3D"]
+script = ExtResource("e11")
+mode = 4
+coast_rects = Array[Rect2]([Rect2(-6.489999999999999, -12.98, 12.979999999999999, 11.799999999999999), Rect2(-6.489999999999999, 1.1800000000000006, 12.979999999999999, 11.799999999999999), Rect2(-1.18, -1.18, 2.36, 2.36), Rect2(-25, -20, 50, 5), Rect2(-25, -10, 4.5, 8), Rect2(21, -10, 4.5, 8), Rect2(22, 9, 4, 5)])
+
+[node name="DockPiling_1" type="MeshInstance3D" parent="."]
+position = Vector3(-6.209999999999999, -0.37, -12.829999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_2" type="MeshInstance3D" parent="."]
+position = Vector3(-6.209999999999999, -0.03699999999999998, -12.829999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_3" type="MeshInstance3D" parent="."]
+position = Vector3(-4.435714285714285, -0.37, -12.829999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_4" type="MeshInstance3D" parent="."]
+position = Vector3(-4.435714285714285, -0.03699999999999998, -12.829999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_5" type="MeshInstance3D" parent="."]
+position = Vector3(-2.661428571428571, -0.37, -12.829999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_6" type="MeshInstance3D" parent="."]
+position = Vector3(-2.661428571428571, -0.03699999999999998, -12.829999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_7" type="MeshInstance3D" parent="."]
+position = Vector3(-0.8871428571428579, -0.37, -12.829999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_8" type="MeshInstance3D" parent="."]
+position = Vector3(-0.8871428571428579, -0.03699999999999998, -12.829999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_9" type="MeshInstance3D" parent="."]
+position = Vector3(0.887142857142857, -0.37, -12.829999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_10" type="MeshInstance3D" parent="."]
+position = Vector3(0.887142857142857, -0.03699999999999998, -12.829999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_11" type="MeshInstance3D" parent="."]
+position = Vector3(2.661428571428571, -0.37, -12.829999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_12" type="MeshInstance3D" parent="."]
+position = Vector3(2.661428571428571, -0.03699999999999998, -12.829999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_13" type="MeshInstance3D" parent="."]
+position = Vector3(4.435714285714283, -0.37, -12.829999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_14" type="MeshInstance3D" parent="."]
+position = Vector3(4.435714285714283, -0.03699999999999998, -12.829999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_15" type="MeshInstance3D" parent="."]
+position = Vector3(6.209999999999999, -0.37, -12.829999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_16" type="MeshInstance3D" parent="."]
+position = Vector3(6.209999999999999, -0.03699999999999998, -12.829999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_17" type="MeshInstance3D" parent="."]
+position = Vector3(-6.339999999999999, -0.37, -12.700000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_18" type="MeshInstance3D" parent="."]
+position = Vector3(-6.339999999999999, -0.03699999999999998, -12.700000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_19" type="MeshInstance3D" parent="."]
+position = Vector3(-6.339999999999999, -0.37, -10.826666666666668)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_20" type="MeshInstance3D" parent="."]
+position = Vector3(-6.339999999999999, -0.03699999999999998, -10.826666666666668)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_21" type="MeshInstance3D" parent="."]
+position = Vector3(-6.339999999999999, -0.37, -8.953333333333335)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_22" type="MeshInstance3D" parent="."]
+position = Vector3(-6.339999999999999, -0.03699999999999998, -8.953333333333335)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_23" type="MeshInstance3D" parent="."]
+position = Vector3(-6.339999999999999, -0.37, -7.080000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_24" type="MeshInstance3D" parent="."]
+position = Vector3(-6.339999999999999, -0.03699999999999998, -7.080000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_25" type="MeshInstance3D" parent="."]
+position = Vector3(-6.339999999999999, -0.37, -5.206666666666669)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_26" type="MeshInstance3D" parent="."]
+position = Vector3(-6.339999999999999, -0.03699999999999998, -5.206666666666669)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_27" type="MeshInstance3D" parent="."]
+position = Vector3(-6.339999999999999, -0.37, -3.3333333333333357)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_28" type="MeshInstance3D" parent="."]
+position = Vector3(-6.339999999999999, -0.03699999999999998, -3.3333333333333357)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_29" type="MeshInstance3D" parent="."]
+position = Vector3(-6.339999999999999, -0.37, -1.4600000000000009)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_30" type="MeshInstance3D" parent="."]
+position = Vector3(-6.339999999999999, -0.03699999999999998, -1.4600000000000009)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockFascia_31" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.27, -12.899999999999999)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(12.979999999999999, 0.28, 0.14)
+mesh = SubResource("mesh2")
+
+[node name="DockFascia_32" type="MeshInstance3D" parent="."]
+position = Vector3(-6.409999999999999, -0.27, -7.08)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.14, 0.28, 11.799999999999999)
+mesh = SubResource("mesh2")
+
+[node name="DockPiling_33" type="MeshInstance3D" parent="."]
+position = Vector3(-6.209999999999999, -0.37, -1.330000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_34" type="MeshInstance3D" parent="."]
+position = Vector3(-6.209999999999999, -0.03699999999999998, -1.330000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_35" type="MeshInstance3D" parent="."]
+position = Vector3(-4.435714285714285, -0.37, -1.330000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_36" type="MeshInstance3D" parent="."]
+position = Vector3(-4.435714285714285, -0.03699999999999998, -1.330000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_37" type="MeshInstance3D" parent="."]
+position = Vector3(-2.661428571428571, -0.37, -1.330000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_38" type="MeshInstance3D" parent="."]
+position = Vector3(-2.661428571428571, -0.03699999999999998, -1.330000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_39" type="MeshInstance3D" parent="."]
+position = Vector3(-0.8871428571428579, -0.37, -1.330000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_40" type="MeshInstance3D" parent="."]
+position = Vector3(-0.8871428571428579, -0.03699999999999998, -1.330000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_41" type="MeshInstance3D" parent="."]
+position = Vector3(0.887142857142857, -0.37, -1.330000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_42" type="MeshInstance3D" parent="."]
+position = Vector3(0.887142857142857, -0.03699999999999998, -1.330000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_43" type="MeshInstance3D" parent="."]
+position = Vector3(2.661428571428571, -0.37, -1.330000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_44" type="MeshInstance3D" parent="."]
+position = Vector3(2.661428571428571, -0.03699999999999998, -1.330000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_45" type="MeshInstance3D" parent="."]
+position = Vector3(4.435714285714283, -0.37, -1.330000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_46" type="MeshInstance3D" parent="."]
+position = Vector3(4.435714285714283, -0.03699999999999998, -1.330000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_47" type="MeshInstance3D" parent="."]
+position = Vector3(6.209999999999999, -0.37, -1.330000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_48" type="MeshInstance3D" parent="."]
+position = Vector3(6.209999999999999, -0.03699999999999998, -1.330000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_49" type="MeshInstance3D" parent="."]
+position = Vector3(6.339999999999999, -0.37, -12.700000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_50" type="MeshInstance3D" parent="."]
+position = Vector3(6.339999999999999, -0.03699999999999998, -12.700000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_51" type="MeshInstance3D" parent="."]
+position = Vector3(6.339999999999999, -0.37, -10.826666666666668)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_52" type="MeshInstance3D" parent="."]
+position = Vector3(6.339999999999999, -0.03699999999999998, -10.826666666666668)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_53" type="MeshInstance3D" parent="."]
+position = Vector3(6.339999999999999, -0.37, -8.953333333333335)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_54" type="MeshInstance3D" parent="."]
+position = Vector3(6.339999999999999, -0.03699999999999998, -8.953333333333335)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_55" type="MeshInstance3D" parent="."]
+position = Vector3(6.339999999999999, -0.37, -7.080000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_56" type="MeshInstance3D" parent="."]
+position = Vector3(6.339999999999999, -0.03699999999999998, -7.080000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_57" type="MeshInstance3D" parent="."]
+position = Vector3(6.339999999999999, -0.37, -5.206666666666669)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_58" type="MeshInstance3D" parent="."]
+position = Vector3(6.339999999999999, -0.03699999999999998, -5.206666666666669)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_59" type="MeshInstance3D" parent="."]
+position = Vector3(6.339999999999999, -0.37, -3.3333333333333357)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_60" type="MeshInstance3D" parent="."]
+position = Vector3(6.339999999999999, -0.03699999999999998, -3.3333333333333357)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_61" type="MeshInstance3D" parent="."]
+position = Vector3(6.339999999999999, -0.37, -1.4600000000000009)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_62" type="MeshInstance3D" parent="."]
+position = Vector3(6.339999999999999, -0.03699999999999998, -1.4600000000000009)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockFascia_63" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.27, -1.2600000000000007)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(12.979999999999999, 0.28, 0.14)
+mesh = SubResource("mesh2")
+
+[node name="DockFascia_64" type="MeshInstance3D" parent="."]
+position = Vector3(6.409999999999999, -0.27, -7.08)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.14, 0.28, 11.799999999999999)
+mesh = SubResource("mesh2")
+
+[node name="DockPiling_65" type="MeshInstance3D" parent="."]
+position = Vector3(-6.209999999999999, -0.37, 1.330000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_66" type="MeshInstance3D" parent="."]
+position = Vector3(-6.209999999999999, -0.03699999999999998, 1.330000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_67" type="MeshInstance3D" parent="."]
+position = Vector3(-4.435714285714285, -0.37, 1.330000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_68" type="MeshInstance3D" parent="."]
+position = Vector3(-4.435714285714285, -0.03699999999999998, 1.330000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_69" type="MeshInstance3D" parent="."]
+position = Vector3(-2.661428571428571, -0.37, 1.330000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_70" type="MeshInstance3D" parent="."]
+position = Vector3(-2.661428571428571, -0.03699999999999998, 1.330000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_71" type="MeshInstance3D" parent="."]
+position = Vector3(-0.8871428571428579, -0.37, 1.330000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_72" type="MeshInstance3D" parent="."]
+position = Vector3(-0.8871428571428579, -0.03699999999999998, 1.330000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_73" type="MeshInstance3D" parent="."]
+position = Vector3(0.887142857142857, -0.37, 1.330000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_74" type="MeshInstance3D" parent="."]
+position = Vector3(0.887142857142857, -0.03699999999999998, 1.330000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_75" type="MeshInstance3D" parent="."]
+position = Vector3(2.661428571428571, -0.37, 1.330000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_76" type="MeshInstance3D" parent="."]
+position = Vector3(2.661428571428571, -0.03699999999999998, 1.330000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_77" type="MeshInstance3D" parent="."]
+position = Vector3(4.435714285714283, -0.37, 1.330000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_78" type="MeshInstance3D" parent="."]
+position = Vector3(4.435714285714283, -0.03699999999999998, 1.330000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_79" type="MeshInstance3D" parent="."]
+position = Vector3(6.209999999999999, -0.37, 1.330000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_80" type="MeshInstance3D" parent="."]
+position = Vector3(6.209999999999999, -0.03699999999999998, 1.330000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_81" type="MeshInstance3D" parent="."]
+position = Vector3(-6.339999999999999, -0.37, 1.4600000000000006)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_82" type="MeshInstance3D" parent="."]
+position = Vector3(-6.339999999999999, -0.03699999999999998, 1.4600000000000006)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_83" type="MeshInstance3D" parent="."]
+position = Vector3(-6.339999999999999, -0.37, 3.333333333333334)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_84" type="MeshInstance3D" parent="."]
+position = Vector3(-6.339999999999999, -0.03699999999999998, 3.333333333333334)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_85" type="MeshInstance3D" parent="."]
+position = Vector3(-6.339999999999999, -0.37, 5.206666666666667)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_86" type="MeshInstance3D" parent="."]
+position = Vector3(-6.339999999999999, -0.03699999999999998, 5.206666666666667)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_87" type="MeshInstance3D" parent="."]
+position = Vector3(-6.339999999999999, -0.37, 7.080000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_88" type="MeshInstance3D" parent="."]
+position = Vector3(-6.339999999999999, -0.03699999999999998, 7.080000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_89" type="MeshInstance3D" parent="."]
+position = Vector3(-6.339999999999999, -0.37, 8.953333333333333)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_90" type="MeshInstance3D" parent="."]
+position = Vector3(-6.339999999999999, -0.03699999999999998, 8.953333333333333)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_91" type="MeshInstance3D" parent="."]
+position = Vector3(-6.339999999999999, -0.37, 10.826666666666666)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_92" type="MeshInstance3D" parent="."]
+position = Vector3(-6.339999999999999, -0.03699999999999998, 10.826666666666666)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_93" type="MeshInstance3D" parent="."]
+position = Vector3(-6.339999999999999, -0.37, 12.700000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_94" type="MeshInstance3D" parent="."]
+position = Vector3(-6.339999999999999, -0.03699999999999998, 12.700000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockFascia_95" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.27, 1.2600000000000007)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(12.979999999999999, 0.28, 0.14)
+mesh = SubResource("mesh2")
+
+[node name="DockFascia_96" type="MeshInstance3D" parent="."]
+position = Vector3(-6.409999999999999, -0.27, 7.08)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.14, 0.28, 11.799999999999999)
+mesh = SubResource("mesh2")
+
+[node name="DockPiling_97" type="MeshInstance3D" parent="."]
+position = Vector3(-6.209999999999999, -0.37, 12.829999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_98" type="MeshInstance3D" parent="."]
+position = Vector3(-6.209999999999999, -0.03699999999999998, 12.829999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_99" type="MeshInstance3D" parent="."]
+position = Vector3(-4.435714285714285, -0.37, 12.829999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_100" type="MeshInstance3D" parent="."]
+position = Vector3(-4.435714285714285, -0.03699999999999998, 12.829999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_101" type="MeshInstance3D" parent="."]
+position = Vector3(-2.661428571428571, -0.37, 12.829999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_102" type="MeshInstance3D" parent="."]
+position = Vector3(-2.661428571428571, -0.03699999999999998, 12.829999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_103" type="MeshInstance3D" parent="."]
+position = Vector3(-0.8871428571428579, -0.37, 12.829999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_104" type="MeshInstance3D" parent="."]
+position = Vector3(-0.8871428571428579, -0.03699999999999998, 12.829999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_105" type="MeshInstance3D" parent="."]
+position = Vector3(0.887142857142857, -0.37, 12.829999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_106" type="MeshInstance3D" parent="."]
+position = Vector3(0.887142857142857, -0.03699999999999998, 12.829999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_107" type="MeshInstance3D" parent="."]
+position = Vector3(2.661428571428571, -0.37, 12.829999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_108" type="MeshInstance3D" parent="."]
+position = Vector3(2.661428571428571, -0.03699999999999998, 12.829999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_109" type="MeshInstance3D" parent="."]
+position = Vector3(4.435714285714283, -0.37, 12.829999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_110" type="MeshInstance3D" parent="."]
+position = Vector3(4.435714285714283, -0.03699999999999998, 12.829999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_111" type="MeshInstance3D" parent="."]
+position = Vector3(6.209999999999999, -0.37, 12.829999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_112" type="MeshInstance3D" parent="."]
+position = Vector3(6.209999999999999, -0.03699999999999998, 12.829999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_113" type="MeshInstance3D" parent="."]
+position = Vector3(6.339999999999999, -0.37, 1.4600000000000006)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_114" type="MeshInstance3D" parent="."]
+position = Vector3(6.339999999999999, -0.03699999999999998, 1.4600000000000006)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_115" type="MeshInstance3D" parent="."]
+position = Vector3(6.339999999999999, -0.37, 3.333333333333334)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_116" type="MeshInstance3D" parent="."]
+position = Vector3(6.339999999999999, -0.03699999999999998, 3.333333333333334)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_117" type="MeshInstance3D" parent="."]
+position = Vector3(6.339999999999999, -0.37, 5.206666666666667)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_118" type="MeshInstance3D" parent="."]
+position = Vector3(6.339999999999999, -0.03699999999999998, 5.206666666666667)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_119" type="MeshInstance3D" parent="."]
+position = Vector3(6.339999999999999, -0.37, 7.080000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_120" type="MeshInstance3D" parent="."]
+position = Vector3(6.339999999999999, -0.03699999999999998, 7.080000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_121" type="MeshInstance3D" parent="."]
+position = Vector3(6.339999999999999, -0.37, 8.953333333333333)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_122" type="MeshInstance3D" parent="."]
+position = Vector3(6.339999999999999, -0.03699999999999998, 8.953333333333333)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_123" type="MeshInstance3D" parent="."]
+position = Vector3(6.339999999999999, -0.37, 10.826666666666666)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_124" type="MeshInstance3D" parent="."]
+position = Vector3(6.339999999999999, -0.03699999999999998, 10.826666666666666)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockPiling_125" type="MeshInstance3D" parent="."]
+position = Vector3(6.339999999999999, -0.37, 12.700000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.13, 0.9, 0.13)
+mesh = SubResource("mesh0")
+
+[node name="IronCollar_126" type="MeshInstance3D" parent="."]
+position = Vector3(6.339999999999999, -0.03699999999999998, 12.700000000000001)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.145, 0.055, 0.145)
+mesh = SubResource("mesh1")
+
+[node name="DockFascia_127" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.27, 12.899999999999999)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(12.979999999999999, 0.28, 0.14)
+mesh = SubResource("mesh2")
+
+[node name="DockFascia_128" type="MeshInstance3D" parent="."]
+position = Vector3(6.409999999999999, -0.27, 7.08)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.14, 0.28, 11.799999999999999)
+mesh = SubResource("mesh2")
+
+[node name="CoastalLimestone_129" type="MeshInstance3D" parent="."]
+position = Vector3(-21, -1.08, -16)
+rotation = Vector3(0, 0.99, 0)
+scale = Vector3(3.6750000000000003, 1.0, 3.1500000000000004)
+mesh = SubResource("mesh3")
+
+[node name="CoastalLimestone_130" type="MeshInstance3D" parent="."]
+position = Vector3(-21, -0.58, -16)
+rotation = Vector3(0, 0.99, 0)
+scale = Vector3(3.5, 0.55, 3.0)
+mesh = SubResource("mesh4")
+
+[node name="CoastalLimestone_131" type="MeshInstance3D" parent="."]
+position = Vector3(-21, -0.25, -16)
+rotation = Vector3(0, 0.99, 0)
+scale = Vector3(3.29, 0.24, 2.82)
+mesh = SubResource("mesh5")
+
+[node name="CoastalLimestone_132" type="MeshInstance3D" parent="."]
+position = Vector3(-21, -0.09, -16)
+rotation = Vector3(0, 0.99, 0)
+scale = Vector3(3.22, 0.16, 2.7600000000000002)
+mesh = SubResource("mesh6")
+
+[node name="ShoreBoulder_133" type="MeshInstance3D" parent="."]
+position = Vector3(-17.938615218293375, -0.45, -15.71677198384009)
+rotation = Vector3(0, 0.11, 0)
+scale = Vector3(0.4021424794476511, 0.5235294396849537, 0.5772631752071188)
+mesh = SubResource("mesh7")
+
+[node name="ShoreBoulder_134" type="MeshInstance3D" parent="."]
+position = Vector3(-19.76212566485928, -0.45, -13.637544615741504)
+rotation = Vector3(0, 1.1571975511965977, 0)
+scale = Vector3(0.4019947265618827, 0.6150641471303202, 0.3569706093922116)
+mesh = SubResource("mesh8")
+
+[node name="ShoreBoulder_135" type="MeshInstance3D" parent="."]
+position = Vector3(-22.823510446565905, -0.45, -13.920772631901414)
+rotation = Vector3(0, 2.204395102393195, 0)
+scale = Vector3(0.40845607377639664, 0.5403272385584029, 0.35585210567889386)
+mesh = SubResource("mesh7")
+
+[node name="ShoreBoulder_136" type="MeshInstance3D" parent="."]
+position = Vector3(-24.061384781706625, -0.45, -16.28322801615991)
+rotation = Vector3(0, 3.251592653589793, 0)
+scale = Vector3(0.3619183409086219, 0.3781078666224702, 0.5428933603101532)
+mesh = SubResource("mesh8")
+
+[node name="ShoreBoulder_137" type="MeshInstance3D" parent="."]
+position = Vector3(-22.23787433514072, -0.45, -18.362455384258496)
+rotation = Vector3(0, 4.298790204786391, 0)
+scale = Vector3(0.4513022513785041, 0.5345853168106076, 0.41884799293747044)
+mesh = SubResource("mesh7")
+
+[node name="ShoreBoulder_138" type="MeshInstance3D" parent="."]
+position = Vector3(-19.17648955343409, -0.45, -18.079227368098582)
+rotation = Vector3(0, 5.345987755982989, 0)
+scale = Vector3(0.4565590840541369, 0.540824438419357, 0.34724822854204873)
+mesh = SubResource("mesh9")
+
+[node name="CoastalLimestone_139" type="MeshInstance3D" parent="."]
+position = Vector3(-15, -1.08, -16.6)
+rotation = Vector3(0, 1.7999999999999998, 0)
+scale = Vector3(4.2, 1.0, 3.1500000000000004)
+mesh = SubResource("mesh3")
+
+[node name="CoastalLimestone_140" type="MeshInstance3D" parent="."]
+position = Vector3(-15, -0.58, -16.6)
+rotation = Vector3(0, 1.7999999999999998, 0)
+scale = Vector3(4.0, 0.55, 3.0)
+mesh = SubResource("mesh4")
+
+[node name="CoastalLimestone_141" type="MeshInstance3D" parent="."]
+position = Vector3(-15, -0.25, -16.6)
+rotation = Vector3(0, 1.7999999999999998, 0)
+scale = Vector3(3.76, 0.24, 2.82)
+mesh = SubResource("mesh5")
+
+[node name="CoastalLimestone_142" type="MeshInstance3D" parent="."]
+position = Vector3(-15, -0.09, -16.6)
+rotation = Vector3(0, 1.7999999999999998, 0)
+scale = Vector3(3.68, 0.16, 2.7600000000000002)
+mesh = SubResource("mesh6")
+
+[node name="ShoreBoulder_143" type="MeshInstance3D" parent="."]
+position = Vector3(-11.501274535192428, -0.45, -16.31677198384009)
+rotation = Vector3(0, 0.11, 0)
+scale = Vector3(0.5245227125671206, 0.5627387886782778, 0.5299527769087933)
+mesh = SubResource("mesh9")
+
+[node name="ShoreBoulder_144" type="MeshInstance3D" parent="."]
+position = Vector3(-13.585286474124892, -0.45, -14.237544615741506)
+rotation = Vector3(0, 1.1571975511965977, 0)
+scale = Vector3(0.3501534108220238, 0.5470750195778566, 0.5714837083999436)
+mesh = SubResource("mesh7")
+
+[node name="ShoreBoulder_145" type="MeshInstance3D" parent="."]
+position = Vector3(-17.084011938932463, -0.45, -14.520772631901416)
+rotation = Vector3(0, 2.204395102393195, 0)
+scale = Vector3(0.43469398069728993, 0.40250720700892667, 0.42345691861228696)
+mesh = SubResource("mesh9")
+
+[node name="ShoreBoulder_146" type="MeshInstance3D" parent="."]
+position = Vector3(-18.498725464807574, -0.45, -16.88322801615991)
+rotation = Vector3(0, 3.251592653589793, 0)
+scale = Vector3(0.30787690597601863, 0.4489331361432798, 0.58501173238605)
+mesh = SubResource("mesh7")
+
+[node name="ShoreBoulder_147" type="MeshInstance3D" parent="."]
+position = Vector3(-16.414713525875108, -0.45, -18.962455384258497)
+rotation = Vector3(0, 4.298790204786391, 0)
+scale = Vector3(0.39123509210598617, 0.41194300799250777, 0.48761206919394995)
+mesh = SubResource("mesh8")
+
+[node name="ShoreBoulder_148" type="MeshInstance3D" parent="."]
+position = Vector3(-12.915988061067534, -0.45, -18.679227368098584)
+rotation = Vector3(0, 5.345987755982989, 0)
+scale = Vector3(0.370603578826488, 0.4824852558876911, 0.48830515112992284)
+mesh = SubResource("mesh7")
+
+[node name="CoastalLimestone_149" type="MeshInstance3D" parent="."]
+position = Vector3(-8, -1.08, -16.2)
+rotation = Vector3(0, 2.79, 0)
+scale = Vector3(4.7250000000000005, 1.0, 3.1500000000000004)
+mesh = SubResource("mesh3")
+
+[node name="CoastalLimestone_150" type="MeshInstance3D" parent="."]
+position = Vector3(-8, -0.58, -16.2)
+rotation = Vector3(0, 2.79, 0)
+scale = Vector3(4.5, 0.55, 3.0)
+mesh = SubResource("mesh4")
+
+[node name="CoastalLimestone_151" type="MeshInstance3D" parent="."]
+position = Vector3(-8, -0.25, -16.2)
+rotation = Vector3(0, 2.79, 0)
+scale = Vector3(4.2299999999999995, 0.24, 2.82)
+mesh = SubResource("mesh5")
+
+[node name="CoastalLimestone_152" type="MeshInstance3D" parent="."]
+position = Vector3(-8, -0.09, -16.2)
+rotation = Vector3(0, 2.79, 0)
+scale = Vector3(4.140000000000001, 0.16, 2.7600000000000002)
+mesh = SubResource("mesh6")
+
+[node name="ShoreBoulder_153" type="MeshInstance3D" parent="."]
+position = Vector3(-4.0639338520914805, -0.45, -15.91677198384009)
+rotation = Vector3(0, 0.11, 0)
+scale = Vector3(0.2833151267974534, 0.38484364693487305, 0.4178512084652227)
+mesh = SubResource("mesh8")
+
+[node name="ShoreBoulder_154" type="MeshInstance3D" parent="."]
+position = Vector3(-6.408447283390505, -0.45, -13.837544615741503)
+rotation = Vector3(0, 1.1571975511965977, 0)
+scale = Vector3(0.29168241729920025, 0.6445829210047238, 0.4605636437948101)
+mesh = SubResource("mesh8")
+
+[node name="ShoreBoulder_155" type="MeshInstance3D" parent="."]
+position = Vector3(-10.344513431299022, -0.45, -14.120772631901414)
+rotation = Vector3(0, 2.204395102393195, 0)
+scale = Vector3(0.48454997105665315, 0.3956943784976863, 0.5221965596820018)
+mesh = SubResource("mesh8")
+
+[node name="ShoreBoulder_156" type="MeshInstance3D" parent="."]
+position = Vector3(-11.93606614790852, -0.45, -16.48322801615991)
+rotation = Vector3(0, 3.251592653589793, 0)
+scale = Vector3(0.2963666707044557, 0.42166245599132135, 0.5197121332163012)
+mesh = SubResource("mesh8")
+
+[node name="ShoreBoulder_157" type="MeshInstance3D" parent="."]
+position = Vector3(-9.591552716609495, -0.45, -18.562455384258495)
+rotation = Vector3(0, 4.298790204786391, 0)
+scale = Vector3(0.3913939224580737, 0.6588665443946068, 0.32793341677967053)
+mesh = SubResource("mesh9")
+
+[node name="ShoreBoulder_158" type="MeshInstance3D" parent="."]
+position = Vector3(-5.655486568700974, -0.45, -18.27922736809858)
+rotation = Vector3(0, 5.345987755982989, 0)
+scale = Vector3(0.4879669346194455, 0.6251774038740486, 0.4024599713053501)
+mesh = SubResource("mesh9")
+
+[node name="CoastalLimestone_159" type="MeshInstance3D" parent="."]
+position = Vector3(0, -1.08, -17)
+rotation = Vector3(0, 3.5999999999999996, 0)
+scale = Vector3(4.7250000000000005, 1.0, 3.1500000000000004)
+mesh = SubResource("mesh3")
+
+[node name="CoastalLimestone_160" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.58, -17)
+rotation = Vector3(0, 3.5999999999999996, 0)
+scale = Vector3(4.5, 0.55, 3.0)
+mesh = SubResource("mesh4")
+
+[node name="CoastalLimestone_161" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.25, -17)
+rotation = Vector3(0, 3.5999999999999996, 0)
+scale = Vector3(4.2299999999999995, 0.24, 2.82)
+mesh = SubResource("mesh5")
+
+[node name="CoastalLimestone_162" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.09, -17)
+rotation = Vector3(0, 3.5999999999999996, 0)
+scale = Vector3(4.140000000000001, 0.16, 2.7600000000000002)
+mesh = SubResource("mesh6")
+
+[node name="ShoreBoulder_163" type="MeshInstance3D" parent="."]
+position = Vector3(3.93606614790852, -0.45, -16.71677198384009)
+rotation = Vector3(0, 0.11, 0)
+scale = Vector3(0.40382381153450664, 0.6221390501590931, 0.30955394412269477)
+mesh = SubResource("mesh7")
+
+[node name="ShoreBoulder_164" type="MeshInstance3D" parent="."]
+position = Vector3(1.5915527166094956, -0.45, -14.637544615741504)
+rotation = Vector3(0, 1.1571975511965977, 0)
+scale = Vector3(0.4594306581443818, 0.5475003421004028, 0.36190016521894713)
+mesh = SubResource("mesh7")
+
+[node name="ShoreBoulder_165" type="MeshInstance3D" parent="."]
+position = Vector3(-2.344513431299023, -0.45, -14.920772631901414)
+rotation = Vector3(0, 2.204395102393195, 0)
+scale = Vector3(0.35482206827053664, 0.5804038370895109, 0.5456623078032553)
+mesh = SubResource("mesh8")
+
+[node name="ShoreBoulder_166" type="MeshInstance3D" parent="."]
+position = Vector3(-3.93606614790852, -0.45, -17.28322801615991)
+rotation = Vector3(0, 3.251592653589793, 0)
+scale = Vector3(0.5219690511293129, 0.39026096275736216, 0.49237982377853223)
+mesh = SubResource("mesh8")
+
+[node name="ShoreBoulder_167" type="MeshInstance3D" parent="."]
+position = Vector3(-1.591552716609496, -0.45, -19.362455384258496)
+rotation = Vector3(0, 4.298790204786391, 0)
+scale = Vector3(0.47092249582990886, 0.613468632610257, 0.31595289895657996)
+mesh = SubResource("mesh8")
+
+[node name="ShoreBoulder_168" type="MeshInstance3D" parent="."]
+position = Vector3(2.3445134312990255, -0.45, -19.079227368098582)
+rotation = Vector3(0, 5.345987755982989, 0)
+scale = Vector3(0.3645674393376188, 0.4276433432797738, 0.39751725676240013)
+mesh = SubResource("mesh8")
+
+[node name="CoastalLimestone_169" type="MeshInstance3D" parent="."]
+position = Vector3(8, -1.08, -16.2)
+rotation = Vector3(0, 4.59, 0)
+scale = Vector3(4.7250000000000005, 1.0, 3.1500000000000004)
+mesh = SubResource("mesh3")
+
+[node name="CoastalLimestone_170" type="MeshInstance3D" parent="."]
+position = Vector3(8, -0.58, -16.2)
+rotation = Vector3(0, 4.59, 0)
+scale = Vector3(4.5, 0.55, 3.0)
+mesh = SubResource("mesh4")
+
+[node name="CoastalLimestone_171" type="MeshInstance3D" parent="."]
+position = Vector3(8, -0.25, -16.2)
+rotation = Vector3(0, 4.59, 0)
+scale = Vector3(4.2299999999999995, 0.24, 2.82)
+mesh = SubResource("mesh5")
+
+[node name="CoastalLimestone_172" type="MeshInstance3D" parent="."]
+position = Vector3(8, -0.09, -16.2)
+rotation = Vector3(0, 4.59, 0)
+scale = Vector3(4.140000000000001, 0.16, 2.7600000000000002)
+mesh = SubResource("mesh6")
+
+[node name="ShoreBoulder_173" type="MeshInstance3D" parent="."]
+position = Vector3(11.93606614790852, -0.45, -15.91677198384009)
+rotation = Vector3(0, 0.11, 0)
+scale = Vector3(0.345749795931521, 0.5056847867459784, 0.3485812542872418)
+mesh = SubResource("mesh9")
+
+[node name="ShoreBoulder_174" type="MeshInstance3D" parent="."]
+position = Vector3(9.591552716609495, -0.45, -13.837544615741503)
+rotation = Vector3(0, 1.1571975511965977, 0)
+scale = Vector3(0.5048017268562968, 0.4293096756724328, 0.5601801292539658)
+mesh = SubResource("mesh8")
+
+[node name="ShoreBoulder_175" type="MeshInstance3D" parent="."]
+position = Vector3(5.655486568700978, -0.45, -14.120772631901414)
+rotation = Vector3(0, 2.204395102393195, 0)
+scale = Vector3(0.5413243308304077, 0.576756294039942, 0.46443453250119165)
+mesh = SubResource("mesh8")
+
+[node name="ShoreBoulder_176" type="MeshInstance3D" parent="."]
+position = Vector3(4.0639338520914805, -0.45, -16.48322801615991)
+rotation = Vector3(0, 3.251592653589793, 0)
+scale = Vector3(0.37245180911002596, 0.5547991680478196, 0.4160309337006165)
+mesh = SubResource("mesh7")
+
+[node name="ShoreBoulder_177" type="MeshInstance3D" parent="."]
+position = Vector3(6.408447283390504, -0.45, -18.562455384258495)
+rotation = Vector3(0, 4.298790204786391, 0)
+scale = Vector3(0.3890513612199741, 0.6549920156028638, 0.5557719963354458)
+mesh = SubResource("mesh9")
+
+[node name="ShoreBoulder_178" type="MeshInstance3D" parent="."]
+position = Vector3(10.344513431299026, -0.45, -18.27922736809858)
+rotation = Vector3(0, 5.345987755982989, 0)
+scale = Vector3(0.4255118686684563, 0.3601035529979085, 0.5027915928094008)
+mesh = SubResource("mesh9")
+
+[node name="CoastalLimestone_179" type="MeshInstance3D" parent="."]
+position = Vector3(15, -1.08, -16.6)
+rotation = Vector3(0, 5.58, 0)
+scale = Vector3(4.2, 1.0, 3.1500000000000004)
+mesh = SubResource("mesh3")
+
+[node name="CoastalLimestone_180" type="MeshInstance3D" parent="."]
+position = Vector3(15, -0.58, -16.6)
+rotation = Vector3(0, 5.58, 0)
+scale = Vector3(4.0, 0.55, 3.0)
+mesh = SubResource("mesh4")
+
+[node name="CoastalLimestone_181" type="MeshInstance3D" parent="."]
+position = Vector3(15, -0.25, -16.6)
+rotation = Vector3(0, 5.58, 0)
+scale = Vector3(3.76, 0.24, 2.82)
+mesh = SubResource("mesh5")
+
+[node name="CoastalLimestone_182" type="MeshInstance3D" parent="."]
+position = Vector3(15, -0.09, -16.6)
+rotation = Vector3(0, 5.58, 0)
+scale = Vector3(3.68, 0.16, 2.7600000000000002)
+mesh = SubResource("mesh6")
+
+[node name="ShoreBoulder_183" type="MeshInstance3D" parent="."]
+position = Vector3(18.498725464807574, -0.45, -16.31677198384009)
+rotation = Vector3(0, 0.11, 0)
+scale = Vector3(0.5305577227869721, 0.4036383359148936, 0.5911886769863466)
+mesh = SubResource("mesh9")
+
+[node name="ShoreBoulder_184" type="MeshInstance3D" parent="."]
+position = Vector3(16.414713525875108, -0.45, -14.237544615741506)
+rotation = Vector3(0, 1.1571975511965977, 0)
+scale = Vector3(0.5209622807464231, 0.4460619670026458, 0.5012512259686895)
+mesh = SubResource("mesh9")
+
+[node name="ShoreBoulder_185" type="MeshInstance3D" parent="."]
+position = Vector3(12.915988061067535, -0.45, -14.520772631901416)
+rotation = Vector3(0, 2.204395102393195, 0)
+scale = Vector3(0.41717384294055937, 0.4000729936540841, 0.588345876173566)
+mesh = SubResource("mesh8")
+
+[node name="ShoreBoulder_186" type="MeshInstance3D" parent="."]
+position = Vector3(11.501274535192426, -0.45, -16.88322801615991)
+rotation = Vector3(0, 3.251592653589793, 0)
+scale = Vector3(0.3263566985990147, 0.38805487647187864, 0.4417655880848069)
+mesh = SubResource("mesh8")
+
+[node name="ShoreBoulder_187" type="MeshInstance3D" parent="."]
+position = Vector3(13.585286474124892, -0.45, -18.962455384258497)
+rotation = Vector3(0, 4.298790204786391, 0)
+scale = Vector3(0.2851065862128931, 0.6192325461376569, 0.5854995524662046)
+mesh = SubResource("mesh8")
+
+[node name="ShoreBoulder_188" type="MeshInstance3D" parent="."]
+position = Vector3(17.084011938932466, -0.45, -18.679227368098584)
+rotation = Vector3(0, 5.345987755982989, 0)
+scale = Vector3(0.32328930591585686, 0.4159107642828097, 0.3236340239487614)
+mesh = SubResource("mesh8")
+
+[node name="CoastalLimestone_189" type="MeshInstance3D" parent="."]
+position = Vector3(21, -1.08, -16)
+rotation = Vector3(0, 6.569999999999999, 0)
+scale = Vector3(3.6750000000000003, 1.0, 3.1500000000000004)
+mesh = SubResource("mesh3")
+
+[node name="CoastalLimestone_190" type="MeshInstance3D" parent="."]
+position = Vector3(21, -0.58, -16)
+rotation = Vector3(0, 6.569999999999999, 0)
+scale = Vector3(3.5, 0.55, 3.0)
+mesh = SubResource("mesh4")
+
+[node name="CoastalLimestone_191" type="MeshInstance3D" parent="."]
+position = Vector3(21, -0.25, -16)
+rotation = Vector3(0, 6.569999999999999, 0)
+scale = Vector3(3.29, 0.24, 2.82)
+mesh = SubResource("mesh5")
+
+[node name="CoastalLimestone_192" type="MeshInstance3D" parent="."]
+position = Vector3(21, -0.09, -16)
+rotation = Vector3(0, 6.569999999999999, 0)
+scale = Vector3(3.22, 0.16, 2.7600000000000002)
+mesh = SubResource("mesh6")
+
+[node name="ShoreBoulder_193" type="MeshInstance3D" parent="."]
+position = Vector3(24.061384781706625, -0.45, -15.71677198384009)
+rotation = Vector3(0, 0.11, 0)
+scale = Vector3(0.3555501778647068, 0.5056635375236678, 0.4692443449418306)
+mesh = SubResource("mesh7")
+
+[node name="ShoreBoulder_194" type="MeshInstance3D" parent="."]
+position = Vector3(22.23787433514072, -0.45, -13.637544615741504)
+rotation = Vector3(0, 1.1571975511965977, 0)
+scale = Vector3(0.36036879076375716, 0.3728266330886071, 0.4212794747603668)
+mesh = SubResource("mesh8")
+
+[node name="ShoreBoulder_195" type="MeshInstance3D" parent="."]
+position = Vector3(19.176489553434095, -0.45, -13.920772631901414)
+rotation = Vector3(0, 2.204395102393195, 0)
+scale = Vector3(0.33460268603071036, 0.38422230435051963, 0.37653072642891655)
+mesh = SubResource("mesh9")
+
+[node name="ShoreBoulder_196" type="MeshInstance3D" parent="."]
+position = Vector3(17.938615218293375, -0.45, -16.28322801615991)
+rotation = Vector3(0, 3.251592653589793, 0)
+scale = Vector3(0.39221463847972826, 0.5228805733541487, 0.44946562249897537)
+mesh = SubResource("mesh7")
+
+[node name="ShoreBoulder_197" type="MeshInstance3D" parent="."]
+position = Vector3(19.76212566485928, -0.45, -18.362455384258496)
+rotation = Vector3(0, 4.298790204786391, 0)
+scale = Vector3(0.32869125843763647, 0.36735466041085746, 0.3795211081997477)
+mesh = SubResource("mesh8")
+
+[node name="ShoreBoulder_198" type="MeshInstance3D" parent="."]
+position = Vector3(22.82351044656591, -0.45, -18.079227368098582)
+rotation = Vector3(0, 5.345987755982989, 0)
+scale = Vector3(0.3346702180250662, 0.6212655180748738, 0.5566970253530408)
+mesh = SubResource("mesh7")
+
+[node name="CoastalLimestone_199" type="MeshInstance3D" parent="."]
+position = Vector3(-22, -1.08, -6.0)
+rotation = Vector3(0, 7.199999999999999, 0)
+scale = Vector3(2.3625000000000003, 1.0, 3.9899999999999998)
+mesh = SubResource("mesh3")
+
+[node name="CoastalLimestone_200" type="MeshInstance3D" parent="."]
+position = Vector3(-22, -0.58, -6.0)
+rotation = Vector3(0, 7.199999999999999, 0)
+scale = Vector3(2.25, 0.55, 3.8)
+mesh = SubResource("mesh4")
+
+[node name="CoastalLimestone_201" type="MeshInstance3D" parent="."]
+position = Vector3(-22, -0.25, -6.0)
+rotation = Vector3(0, 7.199999999999999, 0)
+scale = Vector3(2.1149999999999998, 0.24, 3.5719999999999996)
+mesh = SubResource("mesh5")
+
+[node name="CoastalLimestone_202" type="MeshInstance3D" parent="."]
+position = Vector3(-22, -0.09, -6.0)
+rotation = Vector3(0, 7.199999999999999, 0)
+scale = Vector3(2.0700000000000003, 0.16, 3.496)
+mesh = SubResource("mesh6")
+
+[node name="ShoreBoulder_203" type="MeshInstance3D" parent="."]
+position = Vector3(-20.03196692604574, -0.45, -5.641244512864112)
+rotation = Vector3(0, 0.11, 0)
+scale = Vector3(0.35330260058018537, 0.5179910442870769, 0.512439103118103)
+mesh = SubResource("mesh7")
+
+[node name="ShoreBoulder_204" type="MeshInstance3D" parent="."]
+position = Vector3(-21.20422364169525, -0.45, -3.007556513272573)
+rotation = Vector3(0, 1.1571975511965977, 0)
+scale = Vector3(0.37965124054690785, 0.5151653945028674, 0.41241668840841206)
+mesh = SubResource("mesh8")
+
+[node name="ShoreBoulder_205" type="MeshInstance3D" parent="."]
+position = Vector3(-23.17225671564951, -0.45, -3.3663120004084592)
+rotation = Vector3(0, 2.204395102393195, 0)
+scale = Vector3(0.485648272687254, 0.6450103454870726, 0.4149973375988172)
+mesh = SubResource("mesh9")
+
+[node name="ShoreBoulder_206" type="MeshInstance3D" parent="."]
+position = Vector3(-23.96803307395426, -0.45, -6.358755487135887)
+rotation = Vector3(0, 3.251592653589793, 0)
+scale = Vector3(0.5333433082466228, 0.36686081260921793, 0.37239019536117257)
+mesh = SubResource("mesh8")
+
+[node name="ShoreBoulder_207" type="MeshInstance3D" parent="."]
+position = Vector3(-22.79577635830475, -0.45, -8.992443486727428)
+rotation = Vector3(0, 4.298790204786391, 0)
+scale = Vector3(0.4319745790515107, 0.394869742989206, 0.48638040378047104)
+mesh = SubResource("mesh9")
+
+[node name="ShoreBoulder_208" type="MeshInstance3D" parent="."]
+position = Vector3(-20.827743284350486, -0.45, -8.633687999591539)
+rotation = Vector3(0, 5.345987755982989, 0)
+scale = Vector3(0.3424363448541761, 0.4595355168261409, 0.35190518043677227)
+mesh = SubResource("mesh9")
+
+[node name="CoastalLimestone_209" type="MeshInstance3D" parent="."]
+position = Vector3(22, -1.08, -6.0)
+rotation = Vector3(0, 7.29, 0)
+scale = Vector3(2.3625000000000003, 1.0, 3.9899999999999998)
+mesh = SubResource("mesh3")
+
+[node name="CoastalLimestone_210" type="MeshInstance3D" parent="."]
+position = Vector3(22, -0.58, -6.0)
+rotation = Vector3(0, 7.29, 0)
+scale = Vector3(2.25, 0.55, 3.8)
+mesh = SubResource("mesh4")
+
+[node name="CoastalLimestone_211" type="MeshInstance3D" parent="."]
+position = Vector3(22, -0.25, -6.0)
+rotation = Vector3(0, 7.29, 0)
+scale = Vector3(2.1149999999999998, 0.24, 3.5719999999999996)
+mesh = SubResource("mesh5")
+
+[node name="CoastalLimestone_212" type="MeshInstance3D" parent="."]
+position = Vector3(22, -0.09, -6.0)
+rotation = Vector3(0, 7.29, 0)
+scale = Vector3(2.0700000000000003, 0.16, 3.496)
+mesh = SubResource("mesh6")
+
+[node name="ShoreBoulder_213" type="MeshInstance3D" parent="."]
+position = Vector3(23.96803307395426, -0.45, -5.641244512864112)
+rotation = Vector3(0, 0.11, 0)
+scale = Vector3(0.4166039117179669, 0.4905182610810341, 0.4673912477453006)
+mesh = SubResource("mesh7")
+
+[node name="ShoreBoulder_214" type="MeshInstance3D" parent="."]
+position = Vector3(22.79577635830475, -0.45, -3.007556513272573)
+rotation = Vector3(0, 1.1571975511965977, 0)
+scale = Vector3(0.4093093807646685, 0.35537901639503766, 0.34465508412645235)
+mesh = SubResource("mesh8")
+
+[node name="ShoreBoulder_215" type="MeshInstance3D" parent="."]
+position = Vector3(20.82774328435049, -0.45, -3.3663120004084592)
+rotation = Vector3(0, 2.204395102393195, 0)
+scale = Vector3(0.4859914593212702, 0.5378889722410158, 0.5717618181939804)
+mesh = SubResource("mesh7")
+
+[node name="ShoreBoulder_216" type="MeshInstance3D" parent="."]
+position = Vector3(20.03196692604574, -0.45, -6.358755487135887)
+rotation = Vector3(0, 3.251592653589793, 0)
+scale = Vector3(0.4745467889802928, 0.4186937105988674, 0.5047645527099925)
+mesh = SubResource("mesh8")
+
+[node name="ShoreBoulder_217" type="MeshInstance3D" parent="."]
+position = Vector3(21.20422364169525, -0.45, -8.992443486727428)
+rotation = Vector3(0, 4.298790204786391, 0)
+scale = Vector3(0.300340475493382, 0.5093179715619055, 0.3893723909748078)
+mesh = SubResource("mesh8")
+
+[node name="ShoreBoulder_218" type="MeshInstance3D" parent="."]
+position = Vector3(23.172256715649514, -0.45, -8.633687999591539)
+rotation = Vector3(0, 5.345987755982989, 0)
+scale = Vector3(0.43094502307089, 0.40571360400586853, 0.5575289073108656)
+mesh = SubResource("mesh8")
+
+[node name="CoastalLimestone_219" type="MeshInstance3D" parent="."]
+position = Vector3(24, -1.08, 11)
+rotation = Vector3(0, 7.38, 0)
+scale = Vector3(2.1, 1.0, 2.625)
+mesh = SubResource("mesh3")
+
+[node name="CoastalLimestone_220" type="MeshInstance3D" parent="."]
+position = Vector3(24, -0.58, 11)
+rotation = Vector3(0, 7.38, 0)
+scale = Vector3(2.0, 0.55, 2.5)
+mesh = SubResource("mesh4")
+
+[node name="CoastalLimestone_221" type="MeshInstance3D" parent="."]
+position = Vector3(24, -0.25, 11)
+rotation = Vector3(0, 7.38, 0)
+scale = Vector3(1.88, 0.24, 2.3499999999999996)
+mesh = SubResource("mesh5")
+
+[node name="CoastalLimestone_222" type="MeshInstance3D" parent="."]
+position = Vector3(24, -0.09, 11)
+rotation = Vector3(0, 7.38, 0)
+scale = Vector3(1.84, 0.16, 2.3000000000000003)
+mesh = SubResource("mesh6")
+
+[node name="ShoreBoulder_223" type="MeshInstance3D" parent="."]
+position = Vector3(25.749362732403785, -0.45, 11.236023346799925)
+rotation = Vector3(0, 0.11, 0)
+scale = Vector3(0.3190745492110905, 0.5018681709085515, 0.4515300444337611)
+mesh = SubResource("mesh9")
+
+[node name="ShoreBoulder_224" type="MeshInstance3D" parent="."]
+position = Vector3(24.707356762937554, -0.45, 12.968712820215412)
+rotation = Vector3(0, 1.1571975511965977, 0)
+scale = Vector3(0.4933452221385055, 0.560813870137919, 0.34697615004268517)
+mesh = SubResource("mesh9")
+
+[node name="ShoreBoulder_225" type="MeshInstance3D" parent="."]
+position = Vector3(22.95799403053377, -0.45, 12.732689473415487)
+rotation = Vector3(0, 2.204395102393195, 0)
+scale = Vector3(0.3970404343107463, 0.530654321985231, 0.3298426245103418)
+mesh = SubResource("mesh7")
+
+[node name="ShoreBoulder_226" type="MeshInstance3D" parent="."]
+position = Vector3(22.250637267596215, -0.45, 10.763976653200075)
+rotation = Vector3(0, 3.251592653589793, 0)
+scale = Vector3(0.4313046507334708, 0.39186897135172305, 0.4445268074095028)
+mesh = SubResource("mesh8")
+
+[node name="ShoreBoulder_227" type="MeshInstance3D" parent="."]
+position = Vector3(23.292643237062446, -0.45, 9.031287179784588)
+rotation = Vector3(0, 4.298790204786391, 0)
+scale = Vector3(0.3679236164581446, 0.4583022035608144, 0.4473653914492044)
+mesh = SubResource("mesh7")
+
+[node name="ShoreBoulder_228" type="MeshInstance3D" parent="."]
+position = Vector3(25.042005969466235, -0.45, 9.267310526584513)
+rotation = Vector3(0, 5.345987755982989, 0)
+scale = Vector3(0.5417843720245281, 0.6096060185919394, 0.37262388547630415)
+mesh = SubResource("mesh8")
+
+[node name="HarborHouse_229" parent="." instance=ExtResource("e1")]
+position = Vector3(-18, 0.12, -16)
+rotation = Vector3(0, 0.1, 0)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="HarborHouse_230" parent="." instance=ExtResource("e2")]
+position = Vector3(-11, 0.12, -16.3)
+rotation = Vector3(0, -0.1, 0)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="HarborHouse_231" parent="." instance=ExtResource("e1")]
+position = Vector3(-3.7, 0.12, -16.8)
+rotation = Vector3(0, 0.1, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="HarborHouse_232" parent="." instance=ExtResource("e2")]
+position = Vector3(3.5, 0.12, -16.4)
+rotation = Vector3(0, -0.12, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="HarborHouse_233" parent="." instance=ExtResource("e1")]
+position = Vector3(11, 0.12, -16.4)
+rotation = Vector3(0, 0.1, 0)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="HarborHouse_234" parent="." instance=ExtResource("e2")]
+position = Vector3(18, 0.12, -16.3)
+rotation = Vector3(0, -0.2, 0)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="Palm_235" parent="." instance=ExtResource("e3")]
+position = Vector3(-22, 0.15, -11)
+rotation = Vector3(0, -3.74, 0)
+scale = Vector3(1.1, 1.1, 1.1)
+
+[node name="Palm_236" parent="." instance=ExtResource("e3")]
+position = Vector3(-22, 0.15, -17)
+rotation = Vector3(0, -3.74, 0)
+scale = Vector3(1.3, 1.3, 1.3)
+
+[node name="Palm_237" parent="." instance=ExtResource("e3")]
+position = Vector3(-15, 0.15, -18)
+rotation = Vector3(0, -2.5500000000000003, 0)
+scale = Vector3(1.1, 1.1, 1.1)
+
+[node name="Palm_238" parent="." instance=ExtResource("e3")]
+position = Vector3(-6, 0.15, -18)
+rotation = Vector3(0, -1.02, 0)
+scale = Vector3(1.12, 1.12, 1.12)
+
+[node name="Palm_239" parent="." instance=ExtResource("e3")]
+position = Vector3(0, 0.15, -18)
+rotation = Vector3(0, 0.0, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="Palm_240" parent="." instance=ExtResource("e3")]
+position = Vector3(7, 0.15, -18)
+rotation = Vector3(0, 1.1900000000000002, 0)
+scale = Vector3(1.1, 1.1, 1.1)
+
+[node name="Palm_241" parent="." instance=ExtResource("e3")]
+position = Vector3(15, 0.15, -18)
+rotation = Vector3(0, 2.5500000000000003, 0)
+scale = Vector3(1.2, 1.2, 1.2)
+
+[node name="Palm_242" parent="." instance=ExtResource("e3")]
+position = Vector3(22, 0.15, -11)
+rotation = Vector3(0, 3.74, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="Market_243" parent="." instance=ExtResource("e4")]
+position = Vector3(-18.5, 0.2, -14.2)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Market_244" parent="." instance=ExtResource("e5")]
+position = Vector3(-15, 0.2, -14.2)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Market_245" parent="." instance=ExtResource("e6")]
+position = Vector3(-11.5, 0.2, -14.2)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Market_246" parent="." instance=ExtResource("e4")]
+position = Vector3(-8, 0.2, -14.2)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Market_247" parent="." instance=ExtResource("e5")]
+position = Vector3(-4.5, 0.2, -14.2)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Market_248" parent="." instance=ExtResource("e6")]
+position = Vector3(-1, 0.2, -14.2)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Market_249" parent="." instance=ExtResource("e4")]
+position = Vector3(2.5, 0.2, -14.2)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Market_250" parent="." instance=ExtResource("e5")]
+position = Vector3(6, 0.2, -14.2)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Market_251" parent="." instance=ExtResource("e6")]
+position = Vector3(9.5, 0.2, -14.2)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Market_252" parent="." instance=ExtResource("e4")]
+position = Vector3(13, 0.2, -14.2)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Market_253" parent="." instance=ExtResource("e5")]
+position = Vector3(16.5, 0.2, -14.2)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Market_254" parent="." instance=ExtResource("e6")]
+position = Vector3(20, 0.2, -14.2)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Trawler_255" parent="." instance=ExtResource("e7")]
+position = Vector3(-22, 0, 3)
+rotation = Vector3(0, 0.2, 0)
+scale = Vector3(1.3, 1.3, 1.3)
+
+[node name="Trawler_256" parent="." instance=ExtResource("e7")]
+position = Vector3(22, 0, 3.8)
+rotation = Vector3(0, 3.0, 0)
+scale = Vector3(1.2, 1.2, 1.2)
+
+[node name="Trawler_257" parent="." instance=ExtResource("e7")]
+position = Vector3(-3.4, 0, 16.1)
+rotation = Vector3(0, -1.45, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="Trawler_258" parent="." instance=ExtResource("e7")]
+position = Vector3(11.5, 0, 16.0)
+rotation = Vector3(0, -1.6, 0)
+scale = Vector3(1.12, 1.12, 1.12)
+
+[node name="Rowboat_259" parent="." instance=ExtResource("e8")]
+position = Vector3(-5.5, -0.68, -0.8)
+rotation = Vector3(0, 0.3, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="Rowboat_260" parent="." instance=ExtResource("e8")]
+position = Vector3(5.5, -0.68, 1.4)
+rotation = Vector3(0, 0.1, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="Rowboat_261" parent="." instance=ExtResource("e8")]
+position = Vector3(-21, -0.68, 11.3)
+rotation = Vector3(0, 0.9, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="Rowboat_262" parent="." instance=ExtResource("e8")]
+position = Vector3(21, -0.68, 12.3)
+rotation = Vector3(0, -0.6, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="Rowboat_263" parent="." instance=ExtResource("e8")]
+position = Vector3(-7, -0.68, 15.9)
+rotation = Vector3(0, 0.8, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="Rowboat_264" parent="." instance=ExtResource("e8")]
+position = Vector3(7, -0.68, 15.6)
+rotation = Vector3(0, -0.5, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="Buoy_265" parent="." instance=ExtResource("e9")]
+position = Vector3(-7.5, -0.69, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="Buoy_266" parent="." instance=ExtResource("e9")]
+position = Vector3(7.5, -0.69, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="Buoy_267" parent="." instance=ExtResource("e9")]
+position = Vector3(-20, -0.69, 4.3)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="Buoy_268" parent="." instance=ExtResource("e9")]
+position = Vector3(20, -0.69, 4.3)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="Buoy_269" parent="." instance=ExtResource("e9")]
+position = Vector3(-7.4, -0.69, 15.4)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="Buoy_270" parent="." instance=ExtResource("e9")]
+position = Vector3(1.2, -0.69, 16.2)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="Buoy_271" parent="." instance=ExtResource("e9")]
+position = Vector3(20, -0.69, 10.5)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="Buoy_272" parent="." instance=ExtResource("e9")]
+position = Vector3(-20, -0.69, 10.1)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="Fish_273" parent="." instance=ExtResource("e10")]
+position = Vector3(-7, -0.72, 1.1)
+rotation = Vector3(0, 0.47, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="Fish_274" parent="." instance=ExtResource("e10")]
+position = Vector3(7, -0.72, -1.1)
+rotation = Vector3(0, -0.7, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="Fish_275" parent="." instance=ExtResource("e10")]
+position = Vector3(0, -0.72, 15)
+rotation = Vector3(0, 0.8, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="Fish_276" parent="." instance=ExtResource("e10")]
+position = Vector3(20, -0.72, 10)
+rotation = Vector3(0, -0.3, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="Lighthouse_277" type="MeshInstance3D" parent="."]
+position = Vector3(24, 0.2, 11)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.92, 0.4, 0.92)
+mesh = SubResource("mesh10")
+
+[node name="Lighthouse_278" type="MeshInstance3D" parent="."]
+position = Vector3(24, 1.0, 11)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.72, 1.2, 0.72)
+mesh = SubResource("mesh11")
+
+[node name="Lighthouse_279" type="MeshInstance3D" parent="."]
+position = Vector3(24, 2.1, 11)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.61, 1.0, 0.61)
+mesh = SubResource("mesh12")
+
+[node name="Lighthouse_280" type="MeshInstance3D" parent="."]
+position = Vector3(24, 3.1, 11)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.52, 1, 0.52)
+mesh = SubResource("mesh11")
+
+[node name="Lighthouse_281" type="MeshInstance3D" parent="."]
+position = Vector3(24, 3.87, 11)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.7, 0.3, 0.7)
+mesh = SubResource("mesh13")
+
+[node name="Lighthouse_282" type="MeshInstance3D" parent="."]
+position = Vector3(24, 4.18, 11)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.53, 0.32, 0.53)
+mesh = SubResource("mesh14")
+
+[node name="Lighthouse_283" type="MeshInstance3D" parent="."]
+position = Vector3(24, 4.55, 11)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.78, 0.4, 0.78)
+mesh = SubResource("mesh15")
