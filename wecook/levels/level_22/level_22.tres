@@ -1,36 +1,54 @@
 [gd_resource type="Resource" format=3]
 
 [ext_resource type="Script" path="res://kitchen/rules/kitchen_level.gd" id="rules"]
+
 [ext_resource type="Script" path="res://kitchen/rules/kitchen_recipe.gd" id="recipe"]
 
+[ext_resource type="Resource" path="res://levels/shared/seafood_difficulty.tres" id="duo"]
 [sub_resource type="Resource" id="dish0"]
 script = ExtResource("recipe")
-title = "Fries"
-ingredients = "Potato"
-components = 2048
-points = 110
+title = "Fish sashimi"
+ingredients = "Sliced fish"
+components = 4
+points = 100
 
 [sub_resource type="Resource" id="dish1"]
 script = ExtResource("recipe")
-title = "Nuggets"
-ingredients = "Chicken"
-components = 4096
-points = 110
+title = "Shrimp sashimi"
+ingredients = "Sliced shrimp"
+components = 8
+points = 100
 
 [sub_resource type="Resource" id="dish2"]
 script = ExtResource("recipe")
-title = "Chicken & fries"
-ingredients = "Chicken + potato"
-components = 6144
+title = "Fish sushi"
+ingredients = "Fish + rice + nori"
+components = 100
+points = 140
+
+[sub_resource type="Resource" id="dish3"]
+script = ExtResource("recipe")
+title = "Fish & cucumber sushi"
+ingredients = "Fish + cucumber + rice + nori"
+components = 116
 points = 165
+
+[sub_resource type="Resource" id="dish4"]
+script = ExtResource("recipe")
+title = "Shrimp sushi"
+ingredients = "Shrimp + rice"
+components = 40
+points = 135
 
 [resource]
 script = ExtResource("rules")
-plate_stock = 4
-duration = 298.0
-ticket_lifetime = 100.0
-burn_grace = 32.0
-minimum_deliveries = 5
-star_scores = Vector3i(455, 670, 910)
-recipes = Array[ExtResource("recipe")]([SubResource("dish0"), SubResource("dish1"), SubResource("dish2")])
-order_schedule = Array[Vector2i]([Vector2i(0, 0), Vector2i(16, 1), Vector2i(32, 2), Vector2i(48, 0), Vector2i(64, 1), Vector2i(80, 2), Vector2i(96, 0), Vector2i(112, 1), Vector2i(128, 2), Vector2i(144, 0), Vector2i(160, 1), Vector2i(176, 2), Vector2i(192, 0), Vector2i(208, 1), Vector2i(224, 2), Vector2i(240, 0)])
+duo = ExtResource("duo")
+plate_stock = 3
+auto_plates = true
+duration = 180.0
+ticket_lifetime = 80.0
+burn_grace = 22.0
+minimum_deliveries = 3
+star_scores = Vector3i(400, 850, 1250)
+recipes = Array[ExtResource("recipe")]([SubResource("dish0"), SubResource("dish1"), SubResource("dish2"), SubResource("dish3"), SubResource("dish4")])
+order_schedule = Array[Vector2i]([Vector2i(0,0),Vector2i(9,1),Vector2i(25,2),Vector2i(44,3),Vector2i(64,4),Vector2i(82,0),Vector2i(101,3),Vector2i(120,4),Vector2i(139,2),Vector2i(151,1)])

@@ -22,7 +22,7 @@ const NAMES := [
 	"Crossing Lights",
 	"Driftwood",
 	"Morning Harbor",
-	"Drawbridge Rapids",
+	"Harbor Sushi Market",
 	"Sushi Switchyard",
 	"The Rolling Pit",
 	"Three Carriers",
