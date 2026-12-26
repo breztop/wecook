@@ -1,0 +1,43 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://kitchen/rules/kitchen_level.gd" id="rules"]
+[ext_resource type="Script" path="res://kitchen/rules/kitchen_recipe.gd" id="recipe"]
+
+[sub_resource type="Resource" id="dish0"]
+script = ExtResource("recipe")
+title = "Fish sushi"
+ingredients = "Fish + rice + nori"
+components = 100
+points = 140
+
+[sub_resource type="Resource" id="dish1"]
+script = ExtResource("recipe")
+title = "Cucumber sushi"
+ingredients = "Cucumber + rice + nori"
+components = 112
+points = 140
+
+[sub_resource type="Resource" id="dish2"]
+script = ExtResource("recipe")
+title = "Deluxe roll"
+ingredients = "Rice + fish + cucumber + nori"
+components = 116
+points = 185
+
+[sub_resource type="Resource" id="dish3"]
+script = ExtResource("recipe")
+title = "Burger"
+ingredients = "Bun + beef"
+components = 532480
+points = 170
+
+[resource]
+script = ExtResource("rules")
+plate_stock = 4
+duration = 364.0
+ticket_lifetime = 135.0
+burn_grace = 32.0
+minimum_deliveries = 4
+star_scores = Vector3i(460, 675, 920)
+recipes = Array[ExtResource("recipe")]([SubResource("dish0"), SubResource("dish1"), SubResource("dish2"), SubResource("dish3")])
+order_schedule = Array[Vector2i]([Vector2i(0, 0), Vector2i(23, 1), Vector2i(46, 2), Vector2i(69, 3), Vector2i(92, 0), Vector2i(115, 1), Vector2i(138, 2), Vector2i(161, 3), Vector2i(184, 0), Vector2i(207, 1), Vector2i(230, 2), Vector2i(253, 3), Vector2i(276, 0), Vector2i(299, 1)])
