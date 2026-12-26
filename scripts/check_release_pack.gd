@@ -27,7 +27,7 @@ func _run():
 	game._show_map(true)
 	await process_frame
 	assert(game.page is Game.MapPage)
-	for level in [1,14,16,21,22,23,44]:
+	for level in [1,13,14,15,16,21,22,23,37,38,39,40,41,42,43,44]:
 		game._unload_kitchen()
 		game._select_level(level-1)
 		game._start_shift(true)

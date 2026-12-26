@@ -2,7 +2,7 @@ config_version=5
 
 [application]
 config/name="wecook"
-config/version="0.4.4"
+config/version="0.4.5"
 config/save_mode="test"
 config/icon="res://assets/ui/icons/toque.svg"
 run/main_scene="res://game/boot.tscn"

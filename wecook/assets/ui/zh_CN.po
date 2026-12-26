@@ -2186,3 +2186,6 @@ msgstr "灯笼花卷街"
 
 msgid "Flour + scallion → chop, roll, shape, steam"
 msgstr "葱切碎、擀皮卷花、整形蒸熟"
+
+msgid "Steam Banquet"
+msgstr "百味蒸笼宴"

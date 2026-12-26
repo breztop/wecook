@@ -42,7 +42,7 @@ const NAMES := [
 	"Green Market Lane",
 	"City Gate Breakfast",
 	"Lantern Roll Street",
-	"Pass the Basket",
+	"Steam Banquet",
 	"Red Wall Kitchen",
 	"The Last Conveyor",
 ]
