@@ -71,7 +71,7 @@ fov = 40.2
 current = true
 
 [node name="Spawn" type="Marker3D" parent="World"]
-position = Vector3(-9.44, 0.025, 0)
+position = Vector3(-9.794, 0.025, 0)
 
 [node name="Spawn2" type="Marker3D" parent="World"]
 position = Vector3(6.49, 0.025, 0)
@@ -87,7 +87,7 @@ position = Vector3(7.67, 0, -3.54)
 station_id = &"work_2"
 
 [node name="Cheese" parent="World/Stations" instance=ExtResource("stock_cheese")]
-position = Vector3(-11.8, 0, -1.18)
+position = Vector3(-12.154, 0, -1.18)
 station_id = &"cheese"
 
 [node name="Pan" parent="World/Stations" instance=ExtResource("pan")]
@@ -103,7 +103,7 @@ position = Vector3(11.21, 0, -2.36)
 station_id = &"returns"
 
 [node name="Lettuce" parent="World/Stations" instance=ExtResource("stock_lettuce")]
-position = Vector3(-11.8, 0, 0)
+position = Vector3(-12.154, 0, 0)
 station_id = &"lettuce"
 
 [node name="Hatch" parent="World/Stations" instance=ExtResource("pass")]
@@ -127,7 +127,7 @@ station_label = "Serve"
 rotation = Vector3(0, -1.5707963, 0)
 
 [node name="Bun" parent="World/Stations" instance=ExtResource("stock_bun")]
-position = Vector3(-11.8, 0, 1.18)
+position = Vector3(-12.154, 0, 1.18)
 station_id = &"bun"
 
 [node name="Plates" parent="World/Stations" instance=ExtResource("plates")]
@@ -152,11 +152,11 @@ position = Vector3(-4.13, 0, -2.36)
 station_id = &"work_8"
 
 [node name="Work9" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-8.26, 0, -1.18)
+position = Vector3(-8.614, 0, -1.18)
 station_id = &"work_9"
 
 [node name="Beef" parent="World/Stations" instance=ExtResource("stock_beef")]
-position = Vector3(-11.8, 0, -2.36)
+position = Vector3(-12.154, 0, -2.36)
 station_id = &"beef"
 
 [node name="Work11" parent="World/Stations" instance=ExtResource("counter")]
@@ -181,11 +181,11 @@ theme = 4
 spread = 14.92
 
 [node name="Platform0" type="Node3D" parent="World/Motion"]
-position = Vector3(-6.195, 0, 0)
+position = Vector3(-6.372, 0, 0)
 script = ExtResource("bridge")
 paving = "stone"
 tiles = Vector2i(3, 1)
-span_x = 2.95
+span_x = 3.304
 style = 6
 step_bridge = true
 period = 10
@@ -205,7 +205,7 @@ retract = true
 delay = 5
 
 [node name="Floor0" type="Node3D" parent="World/Motion"]
-position = Vector3(-10.03, 0, 0)
+position = Vector3(-10.384, 0, 0)
 script = ExtResource("deck")
 island_visual = ExtResource("island_0")
 paving = "stone"

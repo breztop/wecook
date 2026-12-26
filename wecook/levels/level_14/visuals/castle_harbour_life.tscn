@@ -26,7 +26,7 @@
 [node name="@Node3D@2" type="Node3D" unique_id=1181346875]
 
 [node name="Float_001" type="Node3D" parent="." unique_id=346547118 instance=ExtResource("1_t3o33")]
-transform = Transform3D(0.9427547, 0, -0.3334871, 0, 1, 0, 0.3334871, 0, 0.9427547, -6.195, -0.64, 4.75)
+transform = Transform3D(0.9427547, 0, -0.3334871, 0, 1, 0, 0.3334871, 0, 0.9427547, -6.372, -0.64, 4.75)
 script = ExtResource("2_mkoi8")
 
 [node name="Float_002" type="Node3D" parent="." unique_id=25527651 instance=ExtResource("1_t3o33")]
@@ -35,7 +35,7 @@ script = ExtResource("2_mkoi8")
 phase = 2.1
 
 [node name="Float_003" type="Node3D" parent="." unique_id=270185768 instance=ExtResource("3_j7mjm")]
-transform = Transform3D(0.9358968, 0, 0.35227424, 0, 1, 0, -0.35227424, 0, 0.9358968, -6.205, -0.71, -3)
+transform = Transform3D(0.9358968, 0, 0.35227424, 0, 1, 0, -0.35227424, 0, 0.9358968, -6.382, -0.71, -3)
 script = ExtResource("4_0sq1w")
 drift_distance = 0.16
 phase = 0.6
@@ -47,7 +47,7 @@ drift_distance = 0.16
 phase = 1.7
 
 [node name="Float_005" type="Node3D" parent="." unique_id=848354898 instance=ExtResource("3_j7mjm")]
-transform = Transform3D(0.010796174, 0, 0.9999417, 0, 1, 0, -0.9999417, 0, 0.010796174, -5.355, -0.71, 2.25)
+transform = Transform3D(0.010796174, 0, 0.9999417, 0, 1, 0, -0.9999417, 0, 0.010796174, -5.532, -0.71, 2.25)
 script = ExtResource("4_0sq1w")
 drift_distance = 0.16
 phase = 2.6
@@ -224,7 +224,7 @@ script = ExtResource("15_gib8q")
 phase = 2.9579998970031736
 
 [node name="FishSchool01" type="Node3D" parent="." unique_id=1823852518 instance=ExtResource("17_66vb3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.225, -0.64, 2.52)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.402, -0.64, 2.52)
 script = ExtResource("18_xp4r4")
 
 [node name="FishSchool02" type="Node3D" parent="." unique_id=1799162624 instance=ExtResource("19_m12to")]
