@@ -1,8 +1,12 @@
 # wecook
 
-五个区域、十关厨房。支持同屏双人和[公网、局域网双人](docs/network/README.md)，组队后驾驶餐车探索海岛。
+一张世界地图，44关厨房。支持同屏双人和[公网、局域网双人](docs/network/README.md)，组队后驾驶餐车探索海岛。
 
 目前处于测试模式，重启游戏后战役进度、星级和成绩清零，设置保留。切到发布模式后才开始兼容旧存档。详见[进度策略](docs/level_integration.md#世界地图与进度)。
+
+## 版本更新
+
+[0.3.2 海鲜章节更新与实测说明](docs/releases/0.3.2.md)（联机协议23，旧版协议22不能混联）。
 
 ## 启动
 
@@ -30,7 +34,7 @@ python3 scripts/sync_netlink.py
 使用 Godot 4.8、rsync 和对应的 Android 模板，配置 Android SDK、JDK 和调试签名。
 将 Godot WebRTC native 的完整 webrtc_native 目录放在 wecook/addons 下，或设置 WEBRTC_NATIVE 指向该目录。
 本机默认从 ../netlink/addons/webrtc_native 同步。保留扩展描述文件、Linux 调试库、Android arm64 库及第三方许可。
-执行 `bash scripts/export_android.sh`，生成 dist/wecook-0.2.2.apk 和同名 .sha256 文件。升级版本需同步工程设置与导出预设。
+执行 `bash scripts/export_android.sh`，生成 dist/wecook-0.3.2.apk 和同名 .sha256 文件。升级版本需同步工程设置与导出预设。
 
 ### 同时打包和发布 Android 与 Windows
 
