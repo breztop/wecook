@@ -20,6 +20,30 @@ def row(role, w):
             f"{skip:>5} {rtt:>5} {jitter:>6} {action:>6} {w['SlowActions']:4}")
 
 
+def network_summary(report):
+    for event in report.get("Events") or []:
+        if event.get("Kind") != "snapshot":
+            continue
+        result = event.get("Result", "")
+        if result == "input_stats":
+            yield (f"开局等待 {event['Frame']} ms，开局前拒收 {event['Before']} 包，"
+                   f"局内拒收 {event['Seq']} 包，拒收最大帧差（开局前/局内）"
+                   f"{event['Hand']:+d}/{event['Revision']:+d}")
+        elif result == "correction_stats":
+            yield (f"位置校正采样 {event['Seq']} 次，≥100 mm 共 {event['Frame']} 次，"
+                   f"最大 {event['Revision']} mm")
+
+
+def route_label(report):
+    mode = report["Performance"]["Route"]
+    if mode not in ("webrtc_unknown", "turn_only"):
+        return mode
+    selected = next((e["Result"][6:] for e in report.get("Events") or []
+                     if e.get("Kind") == "snapshot" and e.get("Result", "").startswith("route_")), "unknown")
+    label = {"direct": "直连", "turn": "TURN 中继", "mixed": "直连和中继均出现"}
+    return "WebRTC " + label.get(selected, "路径未知") + ("（强制中继测试）" if mode == "turn_only" else "")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reports", nargs="+", type=Path)
@@ -39,7 +63,9 @@ def main():
         windows = {}
         for role, report in reports.items():
             perf = report["Performance"]
-            print(f"{role} {perf['Route']} FPS上限 {perf['FpsCap'] or '不限'}")
+            print(f"{role} {route_label(report)} FPS上限 {perf['FpsCap'] or '不限'}")
+            for line in network_summary(report):
+                print("  ", line)
             for window in perf["Windows"]:
                 windows.setdefault(window["StartMs"], {})[role] = window
         print("时间    角色    FPS 最大帧间隔@时刻 >100 最大快照间隔@时刻 >450 跳号% 均RTT 峰值抖动 均交互 慢交互")

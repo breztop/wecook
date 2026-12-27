@@ -47,15 +47,25 @@ func snapshot(skipped: int, paused: bool) -> void:
 		performance.snapshot(Time.get_ticks_msec() - _start_ms, skipped, paused)
 
 
-# A single best-effort POST. Switching pages does not destroy this node.
-func finish(server: String, state: State) -> void:
+func _take_report(state: State) -> Dictionary:
 	if _report.is_empty():
-		return
-	var id: String = _report.match
+		return {}
+	for summary in performance.network_summary(_report.role):
+		record("snapshot", 2, summary)
 	_report.merge({"score": state.score, "served": state.served, "duration": roundi(state.elapsed * 1000)})
-	var body := JSON.stringify(_report)
+	var report := _report
 	_report = {}
 	performance = null
+	return report
+
+
+# A single best-effort POST. Switching pages does not destroy this node.
+func finish(server: String, state: State) -> void:
+	var report := _take_report(state)
+	if report.is_empty():
+		return
+	var id: String = report.match
+	var body := JSON.stringify(report)
 	var http := HTTPRequest.new()
 	http.timeout = 8
 	http.max_redirects = 0

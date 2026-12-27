@@ -87,10 +87,10 @@ func check(ok: bool, label: String) -> void:
 		failures += 1
 
 func _check_buffer(controls) -> void:
-	# Seed a tap explicitly because this test runs between physics frames.
-	controls.buffer[1] = 0.1
-	check(not controls.consume_use(1, false, 1.0 / 60), "early tap buffered")
-	check(controls.consume_use(1, true, 1.0 / 60), "accepted in range")
+	# The next network tick can fall after the tap has already ended.
+	check(not controls.consume_buffered_use(1, true, false, 1.0 / 60, 0.0), "early tap buffered")
+	check(controls.consume_buffered_use(1, false, true, 1.0 / 60, 0.0), "accepted in range")
+	check(not controls.consume_buffered_use(1, false, true, 1.0 / 60, 0.0), "no repeat on second tick")
 	check(not controls.buffer.has(1), "tap consumed once")
 	controls.buffer[1] = 0.2
 	check(not controls.consume_use(1, true, 1.0 / 60, 0.1), "hold tap during dash")

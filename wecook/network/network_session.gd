@@ -21,11 +21,20 @@ signal disconnected(message: String)
 const Kitchen := preload("res://kitchen/world/kitchen.gd")
 const Player := preload("res://network/player_sync.gd")
 const Replica := preload("res://network/kitchen_sync.gd")
+const InputTracker := preload("res://network/input_tracker.gd")
+const RoomLog := preload("res://network/room_log.gd")
 const VERSION := 27
 enum Message { HELLO = 101, LOAD, READY, START, UPDATE, BARRIER, USE, REJECT, ACTION, MAP, DRIVE, GATE, SIDES }
 enum Action { DASH, THROW, PICK, LAUGH }
 
 var match_log := preload("res://network/match_log.gd").new()
+var room_log := RoomLog.new()
+var _inputs: InputTracker
+var _ready_since := -1
+var _initial_input := -1
+var _input_wait := 0
+var _last_reconciles := 0
+var _close_reason := "leave"
 var online := false
 var relay_test := false
 var active := false
@@ -41,6 +50,9 @@ var players: Array[Player] = []
 var _sequence := 0
 var _deadline := 0
 var _held := false
+var _use_pressed := false
+var _dash_pressed := false
+var _throw_released := false
 var _last_update := 0
 var _status_refresh := 0
 var _link := ""
@@ -56,12 +68,19 @@ var _error_until := 0
 
 
 func _ready() -> void:
+	process_physics_priority = net.process_physics_priority - 1
 	add_child(match_log)
 	var config := NLConfig.new()
 	config.reconnect_attempts = 0
 	config.collect_metrics = true
 	net.configure(config)
 	net.use_axis_input(8)
+	var session: NLSession = net.session
+	_inputs = InputTracker.new(session.input_sync.schema, config.input_redundancy,
+		session.rollback.rb.max_ticks + NLRollbackLayer.AXIS_HOLD_TICKS)
+	_inputs.delay_ticks = config.input_delay_ticks
+	session.input_sync = _inputs
+	session.rollback.input_source = _inputs.input_at
 	var commands: NLCommand = net.command()
 	commands.define(Message.MAP, "map", _map_peer, {"host_only": true})
 	commands.define(Message.DRIVE, "drive", _drive_peer, {"host_only": true, "reliable": false})
@@ -89,6 +108,7 @@ func open_room(host: bool, url: String, code: String, password: String, selected
 	if active:
 		return
 	online = true
+	room_log.begin(host, true, VERSION)
 	active = true
 	hosting = host
 	level = selected
@@ -105,8 +125,13 @@ func _room_state(state: int, reason: String) -> void:
 	if not online or not active:
 		return
 	if state == net.CoopState.ENDED:
-		fail(reason if reason else "Room closed.")
+		fail(reason if reason else "Room closed.", "room_closed")
+	elif state == net.CoopState.WAITING:
+		room_log.event("waiting")
+	elif state == net.CoopState.SYNCING:
+		room_log.event("syncing")
 	elif state == net.CoopState.PLAYING:
+		room_log.event("connected")
 		_deadline = Time.get_ticks_msec() + 12000
 		_connected(hosting)
 
@@ -115,6 +140,7 @@ func open(host: bool, address: String, port: int, selected: int) -> void:
 	if active:
 		return
 	online = false
+	room_log.begin(host, false, VERSION)
 	hosting = host
 	level = selected
 	active = true
@@ -126,7 +152,7 @@ func open(host: bool, address: String, port: int, selected: int) -> void:
 
 func _process(_delta: float) -> void:
 	if active and _deadline > 0 and Time.get_ticks_msec() > _deadline:
-		fail("Connection timed out. Check the address, port or room capacity.")
+		fail("Connection timed out. Check the address, port or room capacity.", "timeout")
 
 
 func _connected(is_host: bool) -> void:
@@ -175,6 +201,10 @@ func _map_peer(sender: int, bytes: PackedByteArray) -> void:
 
 
 func _enter_map() -> void:
+	_ready_since = -1
+	_input_wait = 0
+	_update_route()
+	room_log.event("map", {"map": map_id})
 	_deadline = 0
 	_round_live = false
 	on_map = true
@@ -189,6 +219,8 @@ func _enter_map() -> void:
 
 
 func drive(p: Vector3, yaw: float, selected: int, speed: Vector3, relocation: int) -> void:
+	if _closing:
+		return
 	map_tick += 1
 	var state := PackedFloat32Array([map_id,map_tick,p.x,p.z,yaw,selected,speed.x,speed.z,Time.get_ticks_msec() - map_start,relocation])
 	net.command().send(Message.DRIVE,state.to_byte_array(),guest)
@@ -227,7 +259,8 @@ func select_kitchen(index: int) -> void:
 
 func _rejected(sender: int, data: PackedByteArray) -> void:
 	if sender == 1 and not hosting:
-		fail("Room is full." if data == PackedByteArray([1]) else "Incompatible wecook version.")
+		var full := data == PackedByteArray([1])
+		fail("Room is full." if full else "Incompatible wecook version.", "full" if full else "version")
 
 
 func _load_level(sender: int, data: PackedByteArray) -> void:
@@ -247,6 +280,8 @@ func _load_level(sender: int, data: PackedByteArray) -> void:
 
 
 func attach(kitchen: Kitchen) -> void:
+	room_log.event("loading", {"level": level + 1})
+	_inputs.clear_stats()
 	swapped = false
 	world = kitchen
 	world.networked = true
@@ -267,10 +302,28 @@ func attach(kitchen: Kitchen) -> void:
 
 
 func _ready_peer(sender: int, data: PackedByteArray) -> void:
-	if active and hosting and sender == guest and not synced and world != null and data == PackedInt32Array([map_id,level]).to_byte_array():
-		synced = true
-		_deadline = 0
-		ready_to_start.emit()
+	if not active or _closing or not hosting or sender != guest or synced or world == null:
+		return
+	if _ready_since >= 0 or data != PackedInt32Array([map_id, level]).to_byte_array():
+		return
+	# READY is reliable. It can arrive while the host still rejects all
+	# movement because loading left the two clocks too far apart.
+	_ready_since = Time.get_ticks_msec()
+	_initial_input = _inputs.latest_tick_for(guest)
+	room_log.event("waiting_input")
+
+
+func _check_input_ready(tick: int) -> void:
+	var waited := Time.get_ticks_msec() - _ready_since
+	if not _inputs.ready_for_round(guest, tick, _initial_input, waited):
+		return
+	_input_wait = waited
+	_ready_since = -1
+	synced = true
+	_deadline = 0
+	room_log.event("ready", {"waitMs": _input_wait, "skew": _inputs.latest_tick_for(guest) - tick,
+		"rejected": _inputs.rejected, "maxSkew": _inputs.max_skew})
+	ready_to_start.emit()
 
 
 func swap_sides() -> void:
@@ -308,9 +361,19 @@ func _start_peer(sender: int, data: PackedByteArray) -> void:
 
 
 func _reset_round(id: String) -> void:
+	var was_live := _round_live
 	_round_live = true
 	_deadline = 0
 	match_log.begin(id, "host" if hosting else "guest", "online" if online else "lan", level, VERSION, relay_test)
+	_update_route()
+	room_log.event("start", {"level": level + 1, "match": id})
+	if hosting and not was_live and match_log.performance:
+		match_log.performance.input_wait = _input_wait
+		match_log.performance.start_rejected = _inputs.rejected
+		match_log.performance.start_skew = _inputs.max_skew
+	_input_wait = 0
+	_inputs.clear_stats()
+	_last_reconciles = players[1].sync.reconciles
 	_sequence = 0
 	_use_sequence = 0
 	_last_update = Time.get_ticks_msec()
@@ -325,6 +388,7 @@ func _reset_round(id: String) -> void:
 
 
 func release_controls() -> void:
+	_clear_edges()
 	if world == null or epoch == 0:
 		return
 	world.controls.buffer.clear()
@@ -343,9 +407,44 @@ func set_paused(value: bool) -> void:
 	paused_changed.emit(value)
 
 
-func _tick(tick: int) -> void:
-	if not active or world == null or epoch == 0 or world.shift_paused or world.state.phase != Kitchen.State.Phase.RUNNING:
+func _clear_edges() -> void:
+	_use_pressed = false
+	_dash_pressed = false
+	_throw_released = false
+
+
+# Clock correction may produce zero or two network ticks per physics frame.
+# Sample the buttons before NetLink advances and consume each edge only once.
+func _physics_process(_delta: float) -> void:
+	if _closing or not _round_live or world == null or world.shift_paused or world.state.phase != Kitchen.State.Phase.RUNNING:
 		return
+	if not world.controls.use_held(1):
+		_wait_until_release = false
+	if world.controls.use_pressed(1) and not _wait_until_release:
+		_use_pressed = true
+	if world.controls.dash_pressed(1):
+		_dash_pressed = true
+	if world.controls.released_throw(1):
+		_throw_released = true
+
+
+func _tick(tick: int) -> void:
+	if not active or _closing:
+		return
+	if hosting and _ready_since >= 0:
+		_check_input_ready(tick)
+		return
+	if world == null or epoch == 0 or world.shift_paused or world.state.phase != Kitchen.State.Phase.RUNNING:
+		return
+	if match_log.performance:
+		if hosting:
+			match_log.performance.rejected = _inputs.rejected
+			match_log.performance.max_skew = _inputs.max_skew
+		else:
+			var sync := players[1].sync
+			if sync.reconciles != _last_reconciles:
+				_last_reconciles = sync.reconciles
+				match_log.performance.correction(sync.prediction_error())
 	var actor := 1 if hosting else 2
 	var axis := world.controls.movement(1, false)
 	var throw_aim := world.throw_axis(actor, axis, 1)
@@ -353,9 +452,9 @@ func _tick(tick: int) -> void:
 	throw_aim = Vector2(roundi(throw_aim.x * 100), roundi(throw_aim.y * 100)) / 100.0
 	world.flight.aim_axes[actor] = throw_aim
 	world.flight.aiming[actor] = world.controls.throwing(1)
-	if world.controls.dash_pressed(1):
+	if _dash_pressed:
 		_request(Action.DASH, axis, 0)
-	elif world.controls.released_throw(1):
+	elif _throw_released:
 		_request(Action.THROW, throw_aim, world.state.held_item(actor))
 		world._mouse_throw_axis.erase(actor)
 	if not hosting:
@@ -365,17 +464,16 @@ func _tick(tick: int) -> void:
 		if previous != world.focused.get(2):
 			world.refresh_world()
 	var held := world.controls.use_held(1)
-	if not held:
-		_wait_until_release = false
 	# A release and a new press can both arrive between simulation ticks.
 	# Close the previous hold before sampling the new station and revision.
-	if _held and world.controls.use_pressed(1):
+	if _held and _use_pressed:
 		_send_use(actor, false)
 		_held = false
 	var pressed := _held and held
-	if not _held and not _wait_until_release and (held or world.controls.use_pressed(1) or world.controls.buffer.has(1)):
+	if not _held and not _wait_until_release and (_use_pressed or world.controls.buffer.has(1)):
 		var available := world.flight.nearby(actor) != 0 or world.target_for(world.cooks[actor]) != &""
-		pressed = world.controls.consume_use(1, available, 1.0 / Engine.physics_ticks_per_second, world.cooks[actor].dash_left)
+		pressed = world.controls.consume_buffered_use(1, _use_pressed, available, 1.0 / Engine.physics_ticks_per_second, world.cooks[actor].dash_left)
+	_clear_edges()
 	if pressed != _held:
 		var ground := world.flight.nearby(actor) if pressed else 0
 		if ground:
@@ -459,6 +557,7 @@ func _on_action(sender: int, data: PackedByteArray) -> StringName:
 
 
 func _reset_inputs() -> void:
+	_clear_edges()
 	_held = false
 	_press_request = 0
 	_wait_until_release = world != null and world.controls.use_held(1)
@@ -527,6 +626,7 @@ func _publish(reliable: bool) -> void:
 
 
 func finish_round() -> void:
+	room_log.event("result", {"level": level + 1})
 	if hosting:
 		_publish(true)
 
@@ -559,7 +659,17 @@ func sample_performance(paused: bool) -> void:
 	if not match_log.frame(paused) or not active or net.session == null:
 		return
 	var info := _link_info()
+	_update_route()
 	match_log.performance.link(info.rtt_ms, info.jitter_ms, not hosting)
+
+
+func _update_route() -> void:
+	if not online or not active:
+		return
+	var route := RoomLog.selected_route(multiplayer.multiplayer_peer, guest if hosting else 1)
+	room_log.route(route)
+	if match_log.performance:
+		match_log.performance.observe_route(route)
 
 
 func status() -> String:
@@ -586,28 +696,39 @@ func _link_info() -> Dictionary:
 func _connection_failed(_reason: String) -> void:
 	if online:
 		var reason := _reason.trim_prefix("信令错误: ")
+		var category := "connection_failed"
+		match reason:
+			"主机已离开", "队友已离开": category = "peer_left"
+			"信令连接断开": category = "signal_closed"
+			"信令握手超时", "WebRTC 数据通道连接超时": category = "timeout"
+			"Room code taken": category = "code_taken"
+			"Check room, password and version": category = "join_rejected"
+			"Room full or expired": category = "full_or_expired"
 		if reason.to_utf8_buffer().size() != reason.length():
-			reason = "Partner disconnected." if synced else "Could not connect. Check the server and room."
-		fail(reason)
+			reason = "Partner disconnected." if guest else "Could not connect. Check the server and room."
+			if guest and category == "connection_failed":
+				category = "disconnected"
+		fail(reason, category)
 	elif synced:
-		fail("The host disconnected.")
+		fail("The host disconnected.", "peer_left")
 	else:
 		fail("Connection failed. Check the host address, port and game version.")
 
 
 func _timed_out(peer: int) -> void:
 	if active and peer == (guest if hosting else 1):
-		fail("Connection timed out. Check the address, port or room capacity.")
+		fail("Connection timed out. Check the address, port or room capacity.", "peer_timeout")
 
 
 func _lost(peer: int) -> void:
 	if active and peer == (guest if hosting else 1):
-		fail("The other player disconnected.")
+		fail("The other player disconnected.", "peer_left")
 
 
-func fail(reason: String) -> void:
+func fail(reason: String, category := "connection_failed") -> void:
 	if active and not _closing:
 		_closing = true
+		_close_reason = category
 		_disconnect.call_deferred(reason)
 
 
@@ -620,6 +741,13 @@ func _disconnect(reason: String) -> void:
 func close() -> void:
 	if not active:
 		return
+	if _ready_since >= 0:
+		room_log.event("input_aborted", {"waitMs": Time.get_ticks_msec() - _ready_since,
+			"rejected": _inputs.rejected, "maxSkew": _inputs.max_skew}, false)
+	room_log.end(_close_reason)
+	_close_reason = "leave"
+	_ready_since = -1
+	_input_wait = 0
 	active = false
 	_round_live = false
 	on_map = false

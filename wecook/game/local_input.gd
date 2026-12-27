@@ -6,7 +6,11 @@ var buffer := {}
 
 # Keep a tap during a dash and for up to six physics frames afterwards.
 func consume_use(actor: int, available: bool, delta: float, dash_left := 0.0) -> bool:
-	if use_pressed(actor):
+	return consume_buffered_use(actor, use_pressed(actor), available, delta, dash_left)
+
+
+func consume_buffered_use(actor: int, pressed: bool, available: bool, delta: float, dash_left: float) -> bool:
+	if pressed:
 		buffer[actor] = 0.1 + dash_left
 	if not buffer.has(actor):
 		return false

@@ -78,7 +78,9 @@ def main():
             for process, log in peers:
                 code = process.wait(timeout=410 if args.lead else 86 if args.cook else 67)
                 output = log.read_text()
-                print(log.stem, output[:1500], output[1500:][-1500:])
+                # Room lifecycle events can push a failure into the middle of
+                # the log. Keep each event intact for diagnostics.
+                print(log.stem, output)
                 if args.report:
                     uploaded.append({line.split()[1] for line in output.splitlines()
                                      if line.startswith("REPORT ") and line.endswith(" true")})

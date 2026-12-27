@@ -11,6 +11,41 @@ var _next_sample := 0
 var _sent := {}
 var _received := 0
 var _skipped := 0
+var input_wait := 0
+var start_rejected := 0
+var start_skew := 0
+var rejected := 0
+var max_skew := 0
+var _corrections := 0
+var _large_corrections := 0
+var _max_mm := 0
+var _route := "unknown"
+
+
+func correction(distance: float) -> void:
+	_corrections += 1
+	_large_corrections += int(distance >= 0.1)
+	_max_mm = maxi(_max_mm, roundi(distance * 1000.0))
+
+
+func observe_route(route: String) -> void:
+	if route in ["direct", "turn"]:
+		_route = route if _route == "unknown" or _route == route else "mixed"
+
+
+# The relay strictly validates the JSON schema. Tag summaries as snapshot
+# events at settlement so that they survive the rolling event buffer.
+func network_summary(role: String) -> Array:
+	var events := []
+	if role == "host":
+		events.append({"result": "input_stats", "seq": rejected, "revision": max_skew,
+			"frame": input_wait, "before": start_rejected, "hand": start_skew})
+	elif role == "guest":
+		events.append({"result": "correction_stats", "seq": _corrections,
+			"frame": _large_corrections, "revision": _max_mm})
+	if data.route in ["webrtc_unknown", "turn_only"]:
+		events.append({"result": "route_" + _route})
+	return events
 
 
 func _init(route: String) -> void:

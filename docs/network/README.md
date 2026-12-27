@@ -9,6 +9,10 @@ PIN 留空时房间公开，填写 1～12 位数字时仅能凭房间号和 PIN 
 客机可输入房间号后点击 Join game，或点击 Public rooms 刷新并选择公开房间。连接后双方自动进入房主的世界地图。
 等待中的房间十分钟过期。任意一方离开即结束双人会话。
 
+客户端在 Godot 日志中用 `WECOOK_ROOM` 标记建房、加入、连接、进入地图、加载、开局、结算和关闭。每条记录包含角色、上一步、连接方式和本端从发起连接开始的毫秒数，关闭时附带原因分类。开局的 match 对应结算报告。房间号、PIN、地址和 ICE 凭据不写入这些记录。中途退出可查客户端日志，不生成虚假的结算报告。
+
+启用房间日志的 bregame_relay 会在服务日志中输出 `wecook_room`。用 `journalctl --user -u bregame-relay -g wecook_room` 查看 create、join、reject、close。成功建房后用随机 session 关联同一房间，paired 只表示双方信令配对。拒绝事件仅记录请求类型、协议和服务端原因，不关联有效房间。此项需部署更新后的服务端。
+
 Settings → Advanced 接受 IPv4 地址及可选端口，默认 HTTPS 入口为 https://8.163.2.89 。
 客户端通过 /relay/v1/rooms 获取公开房间，通过 WSS 的 /relay/v1/ws 与 bregame_relay 交换信令。
 NetLink 使用 WebRTC 直连，必要时使用服务端提供的临时 TURN 凭据。游戏状态仍由房主计算。
@@ -40,6 +44,8 @@ NetLink 使用 WebRTC 直连，必要时使用服务端提供的临时 TURN 凭�
 
 ## 同步方式
 
+协议 27 沿用 READY 和 START。房主收到 READY 后等待客机一份更新且通过 NetLink 校验的移动输入，静止时零方向也有效。优先在帧差不超过 8 时开局。等待满 1 秒后允许持续高延迟连接使用 NetLink 的 32 帧接收范围，仍沿用原加载超时。选边关卡在确认输入后进入选边，直接重开沿用当前连接。
+
 局域网使用 ENet。应用层握手检查游戏协议版本和空位。房主确定关卡，双方按相同的工位 ID 顺序、菜谱顺序加载。改变工位、菜谱索引或网络字段时应同步更新 `NetworkSession.VERSION`。
 
 - `PlayerSync` 将平面坐标映射到 3D 的 XZ 平面，使用 NetLink 的移动预测与插值。移动重演不触发厨房操作。
@@ -67,7 +73,15 @@ NetLink 使用 WebRTC 直连，必要时使用服务端提供的临时 TURN 凭�
 | Skipped、LossSamples、LossSumBp、MaxLossBp | 客机已应用快照的序号缺口，可能包含乱序或被更新快照覆盖。整局跳号率用 Skipped / (Skipped + Snapshots)。每秒采样的比例按万分之一计，无法据此确定实际链路丢包率 |
 | RttSamples、RttSum、MaxRtt、MaxJitter | 每秒读取可用的连接统计，样本为零表示无数据，WebRTC 房主可能没有 RTT。平均 RTT 用总和除以样本数 |
 | Actions、ActionMs、MaxAction、SlowActions | 用 Request 匹配本端 send 和 action，记录耗时总和、最大值和超过 220 毫秒的次数 |
-| Route、FpsCap | local、lan、turn_only（强制中继测试）、webrtc_unknown（普通公网未暴露选中路径）。帧率上限取开局设置 |
+| Route、FpsCap | 兼容旧版上报的连接模式为 local、lan、turn_only（强制中继测试）、webrtc_unknown（普通公网）。实际路径见下表。帧率上限取开局设置 |
+
+为兼容旧版服务端的字段校验，结算时追加下列 `Kind=snapshot` 摘要，共用最近 256 条事件的上限。分析脚本自动解读，新旧报告均可读取。
+
+| Result | 含义 |
+| --- | --- |
+| input_stats | 房主统计客机上行。Frame 是等待有效输入的毫秒数，Before 和 Seq 分别是开局前和局内拒收包数，Hand 和 Revision 分别是两个阶段拒收时绝对值最大的有符号帧差（客机减房主）。拒收包含格式错误，不包含未到达的包 |
+| correction_stats | 客机在收到新移动确认后采样重演前后位置差。Seq 是采样数，Frame 是至少 0.1 个世界单位的次数，Revision 是最大差值乘 1000 取整 |
+| route_direct、route_turn、route_mixed、route_unknown | 开局及有性能采样时读取实际选中的 ICE 候选对。任一端为 relay 则记中继，两个已知类型都非 relay 则记直连。两种路径均观测到记 mixed，缺少可用样本记 unknown |
 
 在仓库根目录运行下列命令，替换日期和编号。默认显示整局和异常窗口，加 `--all` 列出所有窗口。也可在本地直接把 JSON 文件传给脚本。
 
@@ -85,6 +99,8 @@ godot --headless --path wecook --script res://tests/match_performance_test.gd
 - 客机的 `snapshot` 记录实际收到的 P2 手持物变化。切菜等持续工作还要核对按下和松开的间隔。
 
 客机超过 220 毫秒未收到交互回执时显示等待提示。运行中超过 800 毫秒未收到有效快照时，网络状态显示等待房主。恢复时记录超过 450 毫秒的快照间隔，事件为 `Kind=snapshot` 和 `Result=gap`，此时 `Revision` 表示间隔毫秒数。用同端 `send` 与 `action` 的 `Ms` 差计算交互请求耗时。
+
+官方 WebRTC 插件可直接联机，实际路径显示为 `unknown`。0.4.10 已发布的测试包使用了本机扩展，详见[可选路径统计与移除方法](webrtc_route.md)。
 
 ## 验证
 

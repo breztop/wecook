@@ -4,6 +4,18 @@ var host: bool
 var reports: Array[String] = []
 
 
+# Exercise the same collection and settlement as a normal game, entirely
+# in memory. Only the explicit --report path below may send a report.
+class LocalMatchLog extends "res://network/match_log.gd":
+	func finish(_server: String, state: State) -> void:
+		var report := _take_report(state)
+		if report.role == "guest":
+			var summary: Dictionary = report.events[-2 if report.mode == "online" else -1]
+			assert(summary.result == "correction_stats" and summary.seq > 0)
+		if report.mode == "online":
+			assert(report.events[-1].result.begins_with("route_"))
+
+
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	var full := "--lead" in args
@@ -16,6 +28,10 @@ func _run() -> void:
 			_check(ok and not reports.has(id), "match upload")
 			reports.append(id)
 		)
+	else:
+		game.lan.match_log.free()
+		game.lan.match_log = LocalMatchLog.new()
+		game.lan.match_log.enabled = true
 	game.lan.relay_test = "--relay" in args
 	game.record_path = "user://test_lan1.cfg"
 	game.level_02_record_path = "user://test_lan2.cfg"
@@ -54,7 +70,9 @@ func _run() -> void:
 			_check(game.page.selected == selected and game.kitchen == null, "host world map")
 			if not selected:
 				game.page.route.target = game.page.Layout.pad(0)
-				await create_timer(1.6).timeout
+				# Keep driving long enough for a retransmitted gate event to
+				# reach the guest before parking changes its selection.
+				await create_timer(2.5).timeout
 				game.page.park(0)
 				await create_timer(0.4).timeout
 			game.page.get_node("Briefing/CoOp").pressed.emit()
@@ -88,7 +106,7 @@ func _run() -> void:
 			_check(game.page.guest and game.page.get_node("Briefing/CoOp").disabled, "guest observes")
 			if not selected:
 				# Wait for both gate delivery and buffered car playback.
-				var deadline := Time.get_ticks_msec() + 1550
+				var deadline := Time.get_ticks_msec() + 2400
 				while game.page is Game.MapPage and (game.page.selected != -1 or game.page.progress.gates != 1) and Time.get_ticks_msec() < deadline:
 					await process_frame
 				_check(game.page.progress.gates == 1 and game.campaign.gates == 0, "host switch only")
@@ -135,11 +153,14 @@ func _run() -> void:
 			_check(game._level_index == 1 and game.kitchen.networked, "second kitchen in same room")
 			if not host:
 				game._laugh(2)
-			await create_timer(0.7).timeout
 			var cue := Game.Kitchen.Cue.COUNT + Game.Kitchen.Cue.LAUGH
+			var cue_deadline := Time.get_ticks_msec() + 2500
+			while game.kitchen.cues[cue] == 0 and Time.get_ticks_msec() < cue_deadline:
+				await process_frame
+			await create_timer(0.2).timeout
 			_check(game.kitchen.cues[cue] == 1, "guest emote once")
 			if host:
-				await create_timer(0.25).timeout
+				await create_timer(0.65).timeout
 				game._room_settings()
 				game._return_to_map()
 			else:
@@ -268,13 +289,19 @@ func _quick_test(args: PackedStringArray, level: int, selected: int) -> void:
 			_check(game.exit_prompt.visible and game.lan.active, "confirm before disconnect")
 			game.exit_prompt.hide()
 			game.page.get_node("Dialog/Primary").pressed.emit()
+			# Closing the overlay rebuilds the virtual stick. Its initial
+			# resize clears simulated Input actions.
+			await process_frame
 			var action := "move_forward" if level else "move_right"
 			Input.action_press(action)
 			var approach_end := Time.get_ticks_msec() + 2000
-			while world.focused.get(2) != &"plates" and Time.get_ticks_msec() < approach_end:
+			# Walk inside reach, not just to the predicted outer edge.
+			var plates := world.stations[&"plates"]
+			while plates.horizontal_offset(world.cooks[2].global_position).length() > 0.5 and Time.get_ticks_msec() < approach_end:
 				await process_frame
 			Input.action_release(action)
 			await create_timer(0.3).timeout
+			_check(world.focused.get(2) == &"plates", "guest reaches plates after reconciliation")
 			print("P2 ", world.cooks[2].position, " target ", world.focused)
 			for expected in [State.Item.PLATE, State.Item.EMPTY, State.Item.PLATE]:
 				_press_station(true)
@@ -320,7 +347,8 @@ func _quick_test(args: PackedStringArray, level: int, selected: int) -> void:
 		await create_timer(0.18).timeout
 		_check(state.elapsed == frozen, "pause")
 		if host:
-			await create_timer(0.4).timeout
+			# Allow reliable pause to arrive even after an ENet retransmit.
+			await create_timer(1.2).timeout
 			game._resume()
 			await create_timer(0.35).timeout
 			game._restart()
