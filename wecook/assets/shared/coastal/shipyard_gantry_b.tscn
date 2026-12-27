@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/shared/coastal/shipyard_gantry_a.tscn" id="base"]
+
+[sub_resource type="StandardMaterial3D" id="mat38"]
+albedo_color = Color(0.827451,0.596078,0.270588,1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="mesh45"]
+material = SubResource("mat38")
+size = Vector3(1,1,1)
+
+[node name="ShipyardGantry" instance=ExtResource("base")]
+
+[node name="GantryUpright_01" parent="." index="1"]
+mesh = SubResource("mesh45")
+
+[node name="GantryUpright_03" parent="." index="3"]
+mesh = SubResource("mesh45")
+
+[node name="GantryUpperBrace_04" parent="." index="4"]
+mesh = SubResource("mesh45")
+
+[node name="GantryUpright_07" parent="." index="7"]
+mesh = SubResource("mesh45")
+
+[node name="GantryUpright_09" parent="." index="9"]
+mesh = SubResource("mesh45")
+
+[node name="GantryUpperBrace_10" parent="." index="10"]
+mesh = SubResource("mesh45")
+
+[node name="OverheadGirder_12" parent="." index="12"]
+mesh = SubResource("mesh45")
+
+[node name="OverheadGirder_13" parent="." index="13"]
+mesh = SubResource("mesh45")

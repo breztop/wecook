@@ -1,0 +1,179 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="mat31"]
+albedo_color = Color(0.450980,0.498039,0.458824,1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="mesh38"]
+material = SubResource("mat31")
+size = Vector3(1,1,1)
+
+[sub_resource type="StandardMaterial3D" id="mat32"]
+albedo_color = Color(0.803922,0.623529,0.270588,1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="mesh39"]
+material = SubResource("mat32")
+size = Vector3(1,1,1)
+
+[sub_resource type="StandardMaterial3D" id="mat33"]
+albedo_color = Color(0.486275,0.474510,0.356863,1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="mesh40"]
+material = SubResource("mat33")
+size = Vector3(1,1,1)
+
+[sub_resource type="StandardMaterial3D" id="mat34"]
+albedo_color = Color(0.949020,0.823529,0.537255,1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="mesh41"]
+material = SubResource("mat34")
+size = Vector3(1,1,1)
+
+[sub_resource type="StandardMaterial3D" id="mat35"]
+albedo_color = Color(0.325490,0.400000,0.392157,1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="mesh42"]
+material = SubResource("mat35")
+size = Vector3(1,1,1)
+
+[sub_resource type="StandardMaterial3D" id="mat36"]
+albedo_color = Color(0.278431,0.321569,0.305882,1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="mesh43"]
+material = SubResource("mat36")
+size = Vector3(1,1,1)
+
+[sub_resource type="StandardMaterial3D" id="mat37"]
+albedo_color = Color(0.666667,0.513725,0.352941,1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="mesh44"]
+material = SubResource("mat37")
+size = Vector3(1,1,1)
+
+[node name="ShipyardGantry" type="Node3D"]
+
+[node name="GantryFoot_00" type="MeshInstance3D" parent="."]
+position = Vector3(-1.27, 0.14, -0.66)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.64, 0.28, 0.58)
+mesh = SubResource("mesh38")
+
+[node name="GantryUpright_01" type="MeshInstance3D" parent="."]
+position = Vector3(-1.1400000000000001, 1.915, -0.66)
+rotation = Vector3(-1.4928763304038577, 1.5707963267948966, 0)
+scale = Vector3(0.22, 0.22, 3.340134727821619)
+mesh = SubResource("mesh39")
+
+[node name="GantryFoot_02" type="MeshInstance3D" parent="."]
+position = Vector3(-1.27, 0.14, 0.66)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.64, 0.28, 0.58)
+mesh = SubResource("mesh38")
+
+[node name="GantryUpright_03" type="MeshInstance3D" parent="."]
+position = Vector3(-1.1400000000000001, 1.915, 0.66)
+rotation = Vector3(-1.4928763304038577, 1.5707963267948966, 0)
+scale = Vector3(0.22, 0.22, 3.340134727821619)
+mesh = SubResource("mesh39")
+
+[node name="GantryUpperBrace_04" type="MeshInstance3D" parent="."]
+position = Vector3(-1.01, 3.48, 0.0)
+rotation = Vector3(-0.0, 0.0, 0)
+scale = Vector3(0.19, 0.19, 1.32)
+mesh = SubResource("mesh39")
+
+[node name="GantryDiagonal_05" type="MeshInstance3D" parent="."]
+position = Vector3(-1.1400000000000001, 1.91, 0.0)
+rotation = Vector3(-1.165999219122349, 0.19448011621510564, 0)
+scale = Vector3(0.1, 0.1, 3.4160796243647487)
+mesh = SubResource("mesh40")
+
+[node name="GantryFoot_06" type="MeshInstance3D" parent="."]
+position = Vector3(1.27, 0.14, -0.66)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.64, 0.28, 0.58)
+mesh = SubResource("mesh38")
+
+[node name="GantryUpright_07" type="MeshInstance3D" parent="."]
+position = Vector3(1.1400000000000001, 1.915, -0.66)
+rotation = Vector3(-1.4928763304038577, -1.5707963267948966, 0)
+scale = Vector3(0.22, 0.22, 3.340134727821619)
+mesh = SubResource("mesh39")
+
+[node name="GantryFoot_08" type="MeshInstance3D" parent="."]
+position = Vector3(1.27, 0.14, 0.66)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.64, 0.28, 0.58)
+mesh = SubResource("mesh38")
+
+[node name="GantryUpright_09" type="MeshInstance3D" parent="."]
+position = Vector3(1.1400000000000001, 1.915, 0.66)
+rotation = Vector3(-1.4928763304038577, -1.5707963267948966, 0)
+scale = Vector3(0.22, 0.22, 3.340134727821619)
+mesh = SubResource("mesh39")
+
+[node name="GantryUpperBrace_10" type="MeshInstance3D" parent="."]
+position = Vector3(1.01, 3.48, 0.0)
+rotation = Vector3(-0.0, 0.0, 0)
+scale = Vector3(0.19, 0.19, 1.32)
+mesh = SubResource("mesh39")
+
+[node name="GantryDiagonal_11" type="MeshInstance3D" parent="."]
+position = Vector3(1.1400000000000001, 1.91, 0.0)
+rotation = Vector3(-1.165999219122349, -0.19448011621510564, 0)
+scale = Vector3(0.1, 0.1, 3.4160796243647487)
+mesh = SubResource("mesh40")
+
+[node name="OverheadGirder_12" type="MeshInstance3D" parent="."]
+position = Vector3(0.0, 3.6, -0.66)
+rotation = Vector3(-0.0, 1.5707963267948966, 0)
+scale = Vector3(0.26, 0.26, 2.54)
+mesh = SubResource("mesh39")
+
+[node name="OverheadGirder_13" type="MeshInstance3D" parent="."]
+position = Vector3(0.0, 3.6, 0.66)
+rotation = Vector3(-0.0, 1.5707963267948966, 0)
+scale = Vector3(0.26, 0.26, 2.54)
+mesh = SubResource("mesh39")
+
+[node name="GantryTruss_14" type="MeshInstance3D" parent="."]
+position = Vector3(-0.64, 3.585, -0.66)
+rotation = Vector3(-0.6083250086185726, 1.5707963267948966, 0)
+scale = Vector3(0.09, 0.09, 0.6824221567329125)
+mesh = SubResource("mesh41")
+
+[node name="GantryTruss_15" type="MeshInstance3D" parent="."]
+position = Vector3(0.0, 3.585, -0.66)
+rotation = Vector3(-0.6083250086185726, 1.5707963267948966, 0)
+scale = Vector3(0.09, 0.09, 0.6824221567329125)
+mesh = SubResource("mesh41")
+
+[node name="GantryTruss_16" type="MeshInstance3D" parent="."]
+position = Vector3(0.64, 3.585, -0.66)
+rotation = Vector3(-0.6083250086185726, 1.5707963267948966, 0)
+scale = Vector3(0.09, 0.09, 0.6824221567329125)
+mesh = SubResource("mesh41")
+
+[node name="HoistMotor_17" type="MeshInstance3D" parent="."]
+position = Vector3(0, 3.41, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.55, 0.4, 0.55)
+mesh = SubResource("mesh42")
+
+[node name="CraneCable_18" type="MeshInstance3D" parent="."]
+position = Vector3(0.0, 2.035, 0.0)
+rotation = Vector3(1.5707963267948966, 0.0, 0)
+scale = Vector3(0.035, 0.035, 2.33)
+mesh = SubResource("mesh43")
+
+[node name="LiftingCrate_19" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.62, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.71, 0.56, 0.65)
+mesh = SubResource("mesh44")

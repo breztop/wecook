@@ -37,6 +37,10 @@
 
 第14关使用 `levels/level_14/visuals/venice/venice_city.tscn` 组合现行建筑组件；旧 `castle_harbour_architecture.tscn` 及其九个独占网格已退出当前工程，保留共享小船网格。
 
+## 海港通用建筑组件
+
+`assets/shared/coastal/`：`dock_piling.tscn` 组合木桩与铁箍，24–26、28关共224次复用（含28关后半场）。鱼市铺位、船坞仓库、渔船与起重架分别由一个基础TSCN及少量继承的颜色变体构成，具体摆放、旋转与潮汐动画仍在关卡场景中。新关可直接实例化，不复制节点、材质或模型。
+
 ## 模型维护
 
 - 复杂模型使用GLB，重复部件、装饰和菜品组合优先TSCN；材质与液体/蒸汽Shader共用。修改模型必须保留动作枢轴、独立碰撞和物品挂点。

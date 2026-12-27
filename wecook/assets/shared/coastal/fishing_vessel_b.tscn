@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/shared/coastal/fishing_vessel_a.tscn" id="base"]
+
+[sub_resource type="StandardMaterial3D" id="mat12"]
+albedo_color = Color(0.796078,0.384314,0.298039,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh16"]
+material = SubResource("mat12")
+top_radius = 0.76
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="mesh17"]
+material = SubResource("mat12")
+top_radius = 0.7
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh18"]
+material = SubResource("mat12")
+top_radius = 0.91
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="BoxMesh" id="mesh19"]
+material = SubResource("mat12")
+size = Vector3(1,1,1)
+
+[node name="KitchenFishingVessel" instance=ExtResource("base")]
+
+[node name="LowerHull_00" parent="." index="0"]
+mesh = SubResource("mesh16")
+
+[node name="LowerHull_02" parent="." index="2"]
+mesh = SubResource("mesh16")
+
+[node name="LowerHull_04" parent="." index="4"]
+mesh = SubResource("mesh16")
+
+[node name="LowerHull_06" parent="." index="6"]
+mesh = SubResource("mesh16")
+
+[node name="LowerHull_08" parent="." index="8"]
+mesh = SubResource("mesh16")
+
+[node name="PointedBow_10" parent="." index="10"]
+mesh = SubResource("mesh17")
+
+[node name="BowPaintedCap_12" parent="." index="12"]
+mesh = SubResource("mesh18")
+
+[node name="Gunwale_25" parent="." index="25"]
+mesh = SubResource("mesh19")
+
+[node name="Gunwale_33" parent="." index="33"]
+mesh = SubResource("mesh19")
+
+[node name="CabinCap_42" parent="." index="42"]
+mesh = SubResource("mesh19")

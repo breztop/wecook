@@ -1,0 +1,433 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="mat0"]
+albedo_color = Color(0.145098,0.364706,0.447059,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh0"]
+material = SubResource("mat0")
+top_radius = 0.76
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 10
+
+[sub_resource type="StandardMaterial3D" id="mat1"]
+albedo_color = Color(0.909804,0.890196,0.792157,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh1"]
+material = SubResource("mat1")
+top_radius = 0.95
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="mesh2"]
+material = SubResource("mat0")
+top_radius = 0.7
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh3"]
+material = SubResource("mat1")
+top_radius = 0.92
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="mesh4"]
+material = SubResource("mat0")
+top_radius = 0.91
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[sub_resource type="StandardMaterial3D" id="mat2"]
+albedo_color = Color(0.737255,0.639216,0.427451,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh5"]
+material = SubResource("mat2")
+top_radius = 0.87
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 10
+
+[sub_resource type="StandardMaterial3D" id="mat3"]
+albedo_color = Color(0.913725,0.886275,0.780392,1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="mesh6"]
+material = SubResource("mat3")
+size = Vector3(1,1,1)
+
+[sub_resource type="StandardMaterial3D" id="mat4"]
+albedo_color = Color(0.850980,0.831373,0.721569,1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="mesh7"]
+material = SubResource("mat4")
+size = Vector3(1,1,1)
+
+[sub_resource type="StandardMaterial3D" id="mat5"]
+albedo_color = Color(0.713725,0.560784,0.396078,1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="mesh8"]
+material = SubResource("mat5")
+size = Vector3(1,1,1)
+
+[sub_resource type="BoxMesh" id="mesh9"]
+material = SubResource("mat0")
+size = Vector3(1,1,1)
+
+[sub_resource type="StandardMaterial3D" id="mat6"]
+albedo_color = Color(0.294118,0.305882,0.282353,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh10"]
+material = SubResource("mat6")
+top_radius = 0.97
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 9
+
+[sub_resource type="StandardMaterial3D" id="mat7"]
+albedo_color = Color(0.901961,0.854902,0.764706,1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="mesh11"]
+material = SubResource("mat7")
+size = Vector3(1,1,1)
+
+[sub_resource type="StandardMaterial3D" id="mat8"]
+albedo_color = Color(0.192157,0.345098,0.400000,1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="mesh12"]
+material = SubResource("mat8")
+size = Vector3(1,1,1)
+
+[sub_resource type="StandardMaterial3D" id="mat9"]
+albedo_color = Color(0.886275,0.835294,0.717647,1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="mesh13"]
+material = SubResource("mat9")
+size = Vector3(1,1,1)
+
+[sub_resource type="StandardMaterial3D" id="mat10"]
+albedo_color = Color(0.462745,0.396078,0.325490,1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="mesh14"]
+material = SubResource("mat10")
+size = Vector3(1,1,1)
+
+[sub_resource type="StandardMaterial3D" id="mat11"]
+albedo_color = Color(0.839216,0.662745,0.294118,1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="mesh15"]
+material = SubResource("mat11")
+top_radius = 0.85
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 10
+
+[node name="KitchenFishingVessel" type="Node3D"]
+
+[node name="LowerHull_00" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.02, -3.7)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.443, 0.7, 1.175)
+mesh = SubResource("mesh0")
+
+[node name="IvoryWaterline_01" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.34, -3.7)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.4718600000000002, 0.16, 1.1985000000000001)
+mesh = SubResource("mesh1")
+
+[node name="LowerHull_02" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.02, -2.4)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.4419999999999997, 0.7, 1.66)
+mesh = SubResource("mesh0")
+
+[node name="IvoryWaterline_03" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.34, -2.4)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.49084, 0.16, 1.6932)
+mesh = SubResource("mesh1")
+
+[node name="LowerHull_04" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.02, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.775, 0.7, 2.4)
+mesh = SubResource("mesh0")
+
+[node name="IvoryWaterline_05" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.34, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.8305, 0.16, 2.448)
+mesh = SubResource("mesh1")
+
+[node name="LowerHull_06" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.02, 2.75)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.6085, 0.7, 1.4)
+mesh = SubResource("mesh0")
+
+[node name="IvoryWaterline_07" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.34, 2.75)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.6606699999999996, 0.16, 1.428)
+mesh = SubResource("mesh1")
+
+[node name="LowerHull_08" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.02, 4.05)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.9979999999999998, 0.7, 0.75)
+mesh = SubResource("mesh0")
+
+[node name="IvoryWaterline_09" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.34, 4.05)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.03796, 0.16, 0.765)
+mesh = SubResource("mesh1")
+
+[node name="PointedBow_10" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.1, 5.05)
+rotation = Vector3(0, 3.141592653589793, 0)
+scale = Vector3(2.1645, 0.74, 2.15)
+mesh = SubResource("mesh2")
+
+[node name="BowWhiteStripe_11" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.39, 5.05)
+rotation = Vector3(0, 3.141592653589793, 0)
+scale = Vector3(2.2754999999999996, 0.16, 2.18)
+mesh = SubResource("mesh3")
+
+[node name="BowPaintedCap_12" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.49, 5.05)
+rotation = Vector3(0, 3.141592653589793, 0)
+scale = Vector3(2.1645, 0.1, 2.12)
+mesh = SubResource("mesh4")
+
+[node name="AnchorWindlass_13" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.65, 6.08)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.34, 0.3, 0.34)
+mesh = SubResource("mesh5")
+
+[node name="BowGuard_14" type="MeshInstance3D" parent="."]
+position = Vector3(-1.2349999999999999, 0.59, 5.59)
+rotation = Vector3(-0.0, 0.5245742877113148, 0)
+scale = Vector3(0.1, 0.1, 2.0565261972559457)
+mesh = SubResource("mesh6")
+
+[node name="BowGuard_15" type="MeshInstance3D" parent="."]
+position = Vector3(-0.36, 0.59, 6.655)
+rotation = Vector3(-0.0, 1.1183214372328303, 0)
+scale = Vector3(0.1, 0.1, 0.8005623023850171)
+mesh = SubResource("mesh6")
+
+[node name="GunwaleBollard_16" type="MeshInstance3D" parent="."]
+position = Vector3(-2.655, 0.54, -2.8)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.14, 0.2, 0.14)
+mesh = SubResource("mesh7")
+
+[node name="GunwaleBollard_17" type="MeshInstance3D" parent="."]
+position = Vector3(-2.655, 0.54, 0.6)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.14, 0.2, 0.14)
+mesh = SubResource("mesh7")
+
+[node name="GunwaleBollard_18" type="MeshInstance3D" parent="."]
+position = Vector3(-2.655, 0.54, 3.4)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.14, 0.2, 0.14)
+mesh = SubResource("mesh7")
+
+[node name="BowGuard_19" type="MeshInstance3D" parent="."]
+position = Vector3(1.2349999999999999, 0.59, 5.59)
+rotation = Vector3(-0.0, -0.5245742877113148, 0)
+scale = Vector3(0.1, 0.1, 2.0565261972559457)
+mesh = SubResource("mesh6")
+
+[node name="BowGuard_20" type="MeshInstance3D" parent="."]
+position = Vector3(0.36, 0.59, 6.655)
+rotation = Vector3(-0.0, -1.1183214372328303, 0)
+scale = Vector3(0.1, 0.1, 0.8005623023850171)
+mesh = SubResource("mesh6")
+
+[node name="GunwaleBollard_21" type="MeshInstance3D" parent="."]
+position = Vector3(2.655, 0.54, -2.8)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.14, 0.2, 0.14)
+mesh = SubResource("mesh7")
+
+[node name="GunwaleBollard_22" type="MeshInstance3D" parent="."]
+position = Vector3(2.655, 0.54, 0.6)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.14, 0.2, 0.14)
+mesh = SubResource("mesh7")
+
+[node name="GunwaleBollard_23" type="MeshInstance3D" parent="."]
+position = Vector3(2.655, 0.54, 3.4)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.14, 0.2, 0.14)
+mesh = SubResource("mesh7")
+
+[node name="HullDeckBase_24" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.42, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(5.38, 0.18, 8.5)
+mesh = SubResource("mesh8")
+
+[node name="Gunwale_25" type="MeshInstance3D" parent="."]
+position = Vector3(-2.675, 0.38, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.17, 0.19, 8.4)
+mesh = SubResource("mesh9")
+
+[node name="RubberFender_26" type="MeshInstance3D" parent="."]
+position = Vector3(-2.8049999999999997, 0.08, -3.05)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.15, 0.31, 0.15)
+mesh = SubResource("mesh10")
+
+[node name="RubberFender_27" type="MeshInstance3D" parent="."]
+position = Vector3(-2.8049999999999997, 0.08, -2.1399999999999997)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.15, 0.31, 0.15)
+mesh = SubResource("mesh10")
+
+[node name="RubberFender_28" type="MeshInstance3D" parent="."]
+position = Vector3(-2.8049999999999997, 0.08, -1.2299999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.15, 0.31, 0.15)
+mesh = SubResource("mesh10")
+
+[node name="RubberFender_29" type="MeshInstance3D" parent="."]
+position = Vector3(-2.8049999999999997, 0.08, -0.31999999999999984)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.15, 0.31, 0.15)
+mesh = SubResource("mesh10")
+
+[node name="RubberFender_30" type="MeshInstance3D" parent="."]
+position = Vector3(-2.8049999999999997, 0.08, 0.5900000000000003)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.15, 0.31, 0.15)
+mesh = SubResource("mesh10")
+
+[node name="RubberFender_31" type="MeshInstance3D" parent="."]
+position = Vector3(-2.8049999999999997, 0.08, 1.5)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.15, 0.31, 0.15)
+mesh = SubResource("mesh10")
+
+[node name="RubberFender_32" type="MeshInstance3D" parent="."]
+position = Vector3(-2.8049999999999997, 0.08, 2.41)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.15, 0.31, 0.15)
+mesh = SubResource("mesh10")
+
+[node name="Gunwale_33" type="MeshInstance3D" parent="."]
+position = Vector3(2.675, 0.38, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.17, 0.19, 8.4)
+mesh = SubResource("mesh9")
+
+[node name="RubberFender_34" type="MeshInstance3D" parent="."]
+position = Vector3(2.8049999999999997, 0.08, -3.05)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.15, 0.31, 0.15)
+mesh = SubResource("mesh10")
+
+[node name="RubberFender_35" type="MeshInstance3D" parent="."]
+position = Vector3(2.8049999999999997, 0.08, -2.1399999999999997)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.15, 0.31, 0.15)
+mesh = SubResource("mesh10")
+
+[node name="RubberFender_36" type="MeshInstance3D" parent="."]
+position = Vector3(2.8049999999999997, 0.08, -1.2299999999999998)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.15, 0.31, 0.15)
+mesh = SubResource("mesh10")
+
+[node name="RubberFender_37" type="MeshInstance3D" parent="."]
+position = Vector3(2.8049999999999997, 0.08, -0.31999999999999984)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.15, 0.31, 0.15)
+mesh = SubResource("mesh10")
+
+[node name="RubberFender_38" type="MeshInstance3D" parent="."]
+position = Vector3(2.8049999999999997, 0.08, 0.5900000000000003)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.15, 0.31, 0.15)
+mesh = SubResource("mesh10")
+
+[node name="RubberFender_39" type="MeshInstance3D" parent="."]
+position = Vector3(2.8049999999999997, 0.08, 1.5)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.15, 0.31, 0.15)
+mesh = SubResource("mesh10")
+
+[node name="RubberFender_40" type="MeshInstance3D" parent="."]
+position = Vector3(2.8049999999999997, 0.08, 2.41)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.15, 0.31, 0.15)
+mesh = SubResource("mesh10")
+
+[node name="FrontWheelhouse_41" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.95, -4.7)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.17, 1.06, 1.2)
+mesh = SubResource("mesh11")
+
+[node name="CabinCap_42" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.52, -4.7)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.37, 0.15, 1.4)
+mesh = SubResource("mesh9")
+
+[node name="BridgeWindows_43" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.15, -4.08)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.93, 0.48, 0.035)
+mesh = SubResource("mesh12")
+
+[node name="BridgeWindowBar_44" type="MeshInstance3D" parent="."]
+position = Vector3(-0.57, 1.15, -4.055)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.052, 0.51, 0.055)
+mesh = SubResource("mesh13")
+
+[node name="BridgeWindowBar_45" type="MeshInstance3D" parent="."]
+position = Vector3(0.57, 1.15, -4.055)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.052, 0.51, 0.055)
+mesh = SubResource("mesh13")
+
+[node name="FishingMast_46" type="MeshInstance3D" parent="."]
+position = Vector3(0.0, 2.245, -4.7)
+rotation = Vector3(-1.5707963267948966, 0.0, 0)
+scale = Vector3(0.095, 0.095, 1.51)
+mesh = SubResource("mesh14")
+
+[node name="AntennaCrossbar_47" type="MeshInstance3D" parent="."]
+position = Vector3(0.0, 2.74, -4.7)
+rotation = Vector3(-0.0, 1.5707963267948966, 0)
+scale = Vector3(0.045, 0.045, 1.24)
+mesh = SubResource("mesh14")
+
+[node name="BowBeacon_48" type="MeshInstance3D" parent="."]
+position = Vector3(0, 3.03, -4.7)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.105, 0.14, 0.105)
+mesh = SubResource("mesh15")

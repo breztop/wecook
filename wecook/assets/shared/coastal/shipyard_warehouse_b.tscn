@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/shared/coastal/shipyard_warehouse_a.tscn" id="base"]
+
+[sub_resource type="StandardMaterial3D" id="mat28"]
+albedo_color = Color(0.768627,0.607843,0.411765,1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="mesh35"]
+material = SubResource("mat28")
+size = Vector3(1,1,1)
+
+[node name="ShipyardWarehouse" instance=ExtResource("base")]
+
+[node name="PaintedShed_00" parent="." index="0"]
+mesh = SubResource("mesh35")

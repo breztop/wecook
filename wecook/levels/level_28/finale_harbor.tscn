@@ -12,27 +12,7 @@
 [ext_resource type="PackedScene" path="res://levels/level_14/visuals/fish_school.tscn" id="e10"]
 [ext_resource type="Script" path="res://levels/shared/coastal_water.gd" id="e11"]
 
-[sub_resource type="StandardMaterial3D" id="mat0"]
-albedo_color = Color(0.470588,0.325490,0.223529,1)
-roughness = 0.88
-
-[sub_resource type="CylinderMesh" id="mesh0"]
-material = SubResource("mat0")
-top_radius = 0.87
-bottom_radius = 1.0
-height = 1.0
-radial_segments = 10
-
-[sub_resource type="StandardMaterial3D" id="mat1"]
-albedo_color = Color(0.658824,0.647059,0.549020,1)
-roughness = 0.88
-
-[sub_resource type="CylinderMesh" id="mesh1"]
-material = SubResource("mat1")
-top_radius = 1
-bottom_radius = 1.0
-height = 1.0
-radial_segments = 10
+[ext_resource type="PackedScene" path="res://assets/shared/coastal/dock_piling.tscn" id="coastal_piling"]
 
 [sub_resource type="StandardMaterial3D" id="mat2"]
 albedo_color = Color(0.482353,0.317647,0.223529,1)
@@ -190,185 +170,50 @@ script = ExtResource("e11")
 mode = 4
 coast_rects = Array[Rect2]([Rect2(-6.489999999999999, -12.98, 12.979999999999999, 11.799999999999999), Rect2(-6.489999999999999, 1.1800000000000006, 12.979999999999999, 11.799999999999999), Rect2(-1.18, -1.18, 2.36, 2.36), Rect2(-25, -20, 50, 5), Rect2(-25, -10, 4.5, 8), Rect2(21, -10, 4.5, 8), Rect2(22, 9, 4, 5)])
 
-[node name="DockPiling_1" type="MeshInstance3D" parent="."]
-position = Vector3(-6.209999999999999, -0.37, -12.829999999999998)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
+[node name="DockPiling_1" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(-6.209999999999999, 0, -12.829999999999998)
 
-[node name="IronCollar_2" type="MeshInstance3D" parent="."]
-position = Vector3(-6.209999999999999, -0.03699999999999998, -12.829999999999998)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
+[node name="DockPiling_3" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(-4.435714285714285, 0, -12.829999999999998)
 
-[node name="DockPiling_3" type="MeshInstance3D" parent="."]
-position = Vector3(-4.435714285714285, -0.37, -12.829999999999998)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
+[node name="DockPiling_5" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(-2.661428571428571, 0, -12.829999999999998)
 
-[node name="IronCollar_4" type="MeshInstance3D" parent="."]
-position = Vector3(-4.435714285714285, -0.03699999999999998, -12.829999999999998)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
+[node name="DockPiling_7" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(-0.8871428571428579, 0, -12.829999999999998)
 
-[node name="DockPiling_5" type="MeshInstance3D" parent="."]
-position = Vector3(-2.661428571428571, -0.37, -12.829999999999998)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
+[node name="DockPiling_9" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(0.887142857142857, 0, -12.829999999999998)
 
-[node name="IronCollar_6" type="MeshInstance3D" parent="."]
-position = Vector3(-2.661428571428571, -0.03699999999999998, -12.829999999999998)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
+[node name="DockPiling_11" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(2.661428571428571, 0, -12.829999999999998)
 
-[node name="DockPiling_7" type="MeshInstance3D" parent="."]
-position = Vector3(-0.8871428571428579, -0.37, -12.829999999999998)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
+[node name="DockPiling_13" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(4.435714285714283, 0, -12.829999999999998)
 
-[node name="IronCollar_8" type="MeshInstance3D" parent="."]
-position = Vector3(-0.8871428571428579, -0.03699999999999998, -12.829999999999998)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
+[node name="DockPiling_15" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(6.209999999999999, 0, -12.829999999999998)
 
-[node name="DockPiling_9" type="MeshInstance3D" parent="."]
-position = Vector3(0.887142857142857, -0.37, -12.829999999999998)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
+[node name="DockPiling_17" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(-6.339999999999999, 0, -12.700000000000001)
 
-[node name="IronCollar_10" type="MeshInstance3D" parent="."]
-position = Vector3(0.887142857142857, -0.03699999999999998, -12.829999999999998)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
+[node name="DockPiling_19" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(-6.339999999999999, 0, -10.826666666666668)
 
-[node name="DockPiling_11" type="MeshInstance3D" parent="."]
-position = Vector3(2.661428571428571, -0.37, -12.829999999999998)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
+[node name="DockPiling_21" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(-6.339999999999999, 0, -8.953333333333335)
 
-[node name="IronCollar_12" type="MeshInstance3D" parent="."]
-position = Vector3(2.661428571428571, -0.03699999999999998, -12.829999999999998)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
+[node name="DockPiling_23" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(-6.339999999999999, 0, -7.080000000000001)
 
-[node name="DockPiling_13" type="MeshInstance3D" parent="."]
-position = Vector3(4.435714285714283, -0.37, -12.829999999999998)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
+[node name="DockPiling_25" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(-6.339999999999999, 0, -5.206666666666669)
 
-[node name="IronCollar_14" type="MeshInstance3D" parent="."]
-position = Vector3(4.435714285714283, -0.03699999999999998, -12.829999999999998)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
+[node name="DockPiling_27" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(-6.339999999999999, 0, -3.3333333333333357)
 
-[node name="DockPiling_15" type="MeshInstance3D" parent="."]
-position = Vector3(6.209999999999999, -0.37, -12.829999999999998)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
-
-[node name="IronCollar_16" type="MeshInstance3D" parent="."]
-position = Vector3(6.209999999999999, -0.03699999999999998, -12.829999999999998)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
-
-[node name="DockPiling_17" type="MeshInstance3D" parent="."]
-position = Vector3(-6.339999999999999, -0.37, -12.700000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
-
-[node name="IronCollar_18" type="MeshInstance3D" parent="."]
-position = Vector3(-6.339999999999999, -0.03699999999999998, -12.700000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
-
-[node name="DockPiling_19" type="MeshInstance3D" parent="."]
-position = Vector3(-6.339999999999999, -0.37, -10.826666666666668)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
-
-[node name="IronCollar_20" type="MeshInstance3D" parent="."]
-position = Vector3(-6.339999999999999, -0.03699999999999998, -10.826666666666668)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
-
-[node name="DockPiling_21" type="MeshInstance3D" parent="."]
-position = Vector3(-6.339999999999999, -0.37, -8.953333333333335)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
-
-[node name="IronCollar_22" type="MeshInstance3D" parent="."]
-position = Vector3(-6.339999999999999, -0.03699999999999998, -8.953333333333335)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
-
-[node name="DockPiling_23" type="MeshInstance3D" parent="."]
-position = Vector3(-6.339999999999999, -0.37, -7.080000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
-
-[node name="IronCollar_24" type="MeshInstance3D" parent="."]
-position = Vector3(-6.339999999999999, -0.03699999999999998, -7.080000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
-
-[node name="DockPiling_25" type="MeshInstance3D" parent="."]
-position = Vector3(-6.339999999999999, -0.37, -5.206666666666669)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
-
-[node name="IronCollar_26" type="MeshInstance3D" parent="."]
-position = Vector3(-6.339999999999999, -0.03699999999999998, -5.206666666666669)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
-
-[node name="DockPiling_27" type="MeshInstance3D" parent="."]
-position = Vector3(-6.339999999999999, -0.37, -3.3333333333333357)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
-
-[node name="IronCollar_28" type="MeshInstance3D" parent="."]
-position = Vector3(-6.339999999999999, -0.03699999999999998, -3.3333333333333357)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
-
-[node name="DockPiling_29" type="MeshInstance3D" parent="."]
-position = Vector3(-6.339999999999999, -0.37, -1.4600000000000009)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
-
-[node name="IronCollar_30" type="MeshInstance3D" parent="."]
-position = Vector3(-6.339999999999999, -0.03699999999999998, -1.4600000000000009)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
+[node name="DockPiling_29" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(-6.339999999999999, 0, -1.4600000000000009)
 
 [node name="DockFascia_31" type="MeshInstance3D" parent="."]
 position = Vector3(0, -0.27, -12.899999999999999)
@@ -382,185 +227,50 @@ rotation = Vector3(0, 0, 0)
 scale = Vector3(0.14, 0.28, 11.799999999999999)
 mesh = SubResource("mesh2")
 
-[node name="DockPiling_33" type="MeshInstance3D" parent="."]
-position = Vector3(-6.209999999999999, -0.37, -1.330000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
+[node name="DockPiling_33" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(-6.209999999999999, 0, -1.330000000000001)
 
-[node name="IronCollar_34" type="MeshInstance3D" parent="."]
-position = Vector3(-6.209999999999999, -0.03699999999999998, -1.330000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
+[node name="DockPiling_35" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(-4.435714285714285, 0, -1.330000000000001)
 
-[node name="DockPiling_35" type="MeshInstance3D" parent="."]
-position = Vector3(-4.435714285714285, -0.37, -1.330000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
+[node name="DockPiling_37" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(-2.661428571428571, 0, -1.330000000000001)
 
-[node name="IronCollar_36" type="MeshInstance3D" parent="."]
-position = Vector3(-4.435714285714285, -0.03699999999999998, -1.330000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
+[node name="DockPiling_39" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(-0.8871428571428579, 0, -1.330000000000001)
 
-[node name="DockPiling_37" type="MeshInstance3D" parent="."]
-position = Vector3(-2.661428571428571, -0.37, -1.330000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
+[node name="DockPiling_41" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(0.887142857142857, 0, -1.330000000000001)
 
-[node name="IronCollar_38" type="MeshInstance3D" parent="."]
-position = Vector3(-2.661428571428571, -0.03699999999999998, -1.330000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
+[node name="DockPiling_43" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(2.661428571428571, 0, -1.330000000000001)
 
-[node name="DockPiling_39" type="MeshInstance3D" parent="."]
-position = Vector3(-0.8871428571428579, -0.37, -1.330000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
+[node name="DockPiling_45" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(4.435714285714283, 0, -1.330000000000001)
 
-[node name="IronCollar_40" type="MeshInstance3D" parent="."]
-position = Vector3(-0.8871428571428579, -0.03699999999999998, -1.330000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
+[node name="DockPiling_47" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(6.209999999999999, 0, -1.330000000000001)
 
-[node name="DockPiling_41" type="MeshInstance3D" parent="."]
-position = Vector3(0.887142857142857, -0.37, -1.330000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
+[node name="DockPiling_49" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(6.339999999999999, 0, -12.700000000000001)
 
-[node name="IronCollar_42" type="MeshInstance3D" parent="."]
-position = Vector3(0.887142857142857, -0.03699999999999998, -1.330000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
+[node name="DockPiling_51" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(6.339999999999999, 0, -10.826666666666668)
 
-[node name="DockPiling_43" type="MeshInstance3D" parent="."]
-position = Vector3(2.661428571428571, -0.37, -1.330000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
+[node name="DockPiling_53" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(6.339999999999999, 0, -8.953333333333335)
 
-[node name="IronCollar_44" type="MeshInstance3D" parent="."]
-position = Vector3(2.661428571428571, -0.03699999999999998, -1.330000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
+[node name="DockPiling_55" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(6.339999999999999, 0, -7.080000000000001)
 
-[node name="DockPiling_45" type="MeshInstance3D" parent="."]
-position = Vector3(4.435714285714283, -0.37, -1.330000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
+[node name="DockPiling_57" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(6.339999999999999, 0, -5.206666666666669)
 
-[node name="IronCollar_46" type="MeshInstance3D" parent="."]
-position = Vector3(4.435714285714283, -0.03699999999999998, -1.330000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
+[node name="DockPiling_59" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(6.339999999999999, 0, -3.3333333333333357)
 
-[node name="DockPiling_47" type="MeshInstance3D" parent="."]
-position = Vector3(6.209999999999999, -0.37, -1.330000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
-
-[node name="IronCollar_48" type="MeshInstance3D" parent="."]
-position = Vector3(6.209999999999999, -0.03699999999999998, -1.330000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
-
-[node name="DockPiling_49" type="MeshInstance3D" parent="."]
-position = Vector3(6.339999999999999, -0.37, -12.700000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
-
-[node name="IronCollar_50" type="MeshInstance3D" parent="."]
-position = Vector3(6.339999999999999, -0.03699999999999998, -12.700000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
-
-[node name="DockPiling_51" type="MeshInstance3D" parent="."]
-position = Vector3(6.339999999999999, -0.37, -10.826666666666668)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
-
-[node name="IronCollar_52" type="MeshInstance3D" parent="."]
-position = Vector3(6.339999999999999, -0.03699999999999998, -10.826666666666668)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
-
-[node name="DockPiling_53" type="MeshInstance3D" parent="."]
-position = Vector3(6.339999999999999, -0.37, -8.953333333333335)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
-
-[node name="IronCollar_54" type="MeshInstance3D" parent="."]
-position = Vector3(6.339999999999999, -0.03699999999999998, -8.953333333333335)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
-
-[node name="DockPiling_55" type="MeshInstance3D" parent="."]
-position = Vector3(6.339999999999999, -0.37, -7.080000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
-
-[node name="IronCollar_56" type="MeshInstance3D" parent="."]
-position = Vector3(6.339999999999999, -0.03699999999999998, -7.080000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
-
-[node name="DockPiling_57" type="MeshInstance3D" parent="."]
-position = Vector3(6.339999999999999, -0.37, -5.206666666666669)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
-
-[node name="IronCollar_58" type="MeshInstance3D" parent="."]
-position = Vector3(6.339999999999999, -0.03699999999999998, -5.206666666666669)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
-
-[node name="DockPiling_59" type="MeshInstance3D" parent="."]
-position = Vector3(6.339999999999999, -0.37, -3.3333333333333357)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
-
-[node name="IronCollar_60" type="MeshInstance3D" parent="."]
-position = Vector3(6.339999999999999, -0.03699999999999998, -3.3333333333333357)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
-
-[node name="DockPiling_61" type="MeshInstance3D" parent="."]
-position = Vector3(6.339999999999999, -0.37, -1.4600000000000009)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
-
-[node name="IronCollar_62" type="MeshInstance3D" parent="."]
-position = Vector3(6.339999999999999, -0.03699999999999998, -1.4600000000000009)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
+[node name="DockPiling_61" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(6.339999999999999, 0, -1.4600000000000009)
 
 [node name="DockFascia_63" type="MeshInstance3D" parent="."]
 position = Vector3(0, -0.27, -1.2600000000000007)
@@ -574,185 +284,50 @@ rotation = Vector3(0, 0, 0)
 scale = Vector3(0.14, 0.28, 11.799999999999999)
 mesh = SubResource("mesh2")
 
-[node name="DockPiling_65" type="MeshInstance3D" parent="."]
-position = Vector3(-6.209999999999999, -0.37, 1.330000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
+[node name="DockPiling_65" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(-6.209999999999999, 0, 1.330000000000001)
 
-[node name="IronCollar_66" type="MeshInstance3D" parent="."]
-position = Vector3(-6.209999999999999, -0.03699999999999998, 1.330000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
+[node name="DockPiling_67" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(-4.435714285714285, 0, 1.330000000000001)
 
-[node name="DockPiling_67" type="MeshInstance3D" parent="."]
-position = Vector3(-4.435714285714285, -0.37, 1.330000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
+[node name="DockPiling_69" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(-2.661428571428571, 0, 1.330000000000001)
 
-[node name="IronCollar_68" type="MeshInstance3D" parent="."]
-position = Vector3(-4.435714285714285, -0.03699999999999998, 1.330000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
+[node name="DockPiling_71" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(-0.8871428571428579, 0, 1.330000000000001)
 
-[node name="DockPiling_69" type="MeshInstance3D" parent="."]
-position = Vector3(-2.661428571428571, -0.37, 1.330000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
+[node name="DockPiling_73" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(0.887142857142857, 0, 1.330000000000001)
 
-[node name="IronCollar_70" type="MeshInstance3D" parent="."]
-position = Vector3(-2.661428571428571, -0.03699999999999998, 1.330000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
+[node name="DockPiling_75" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(2.661428571428571, 0, 1.330000000000001)
 
-[node name="DockPiling_71" type="MeshInstance3D" parent="."]
-position = Vector3(-0.8871428571428579, -0.37, 1.330000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
+[node name="DockPiling_77" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(4.435714285714283, 0, 1.330000000000001)
 
-[node name="IronCollar_72" type="MeshInstance3D" parent="."]
-position = Vector3(-0.8871428571428579, -0.03699999999999998, 1.330000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
+[node name="DockPiling_79" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(6.209999999999999, 0, 1.330000000000001)
 
-[node name="DockPiling_73" type="MeshInstance3D" parent="."]
-position = Vector3(0.887142857142857, -0.37, 1.330000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
+[node name="DockPiling_81" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(-6.339999999999999, 0, 1.4600000000000006)
 
-[node name="IronCollar_74" type="MeshInstance3D" parent="."]
-position = Vector3(0.887142857142857, -0.03699999999999998, 1.330000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
+[node name="DockPiling_83" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(-6.339999999999999, 0, 3.333333333333334)
 
-[node name="DockPiling_75" type="MeshInstance3D" parent="."]
-position = Vector3(2.661428571428571, -0.37, 1.330000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
+[node name="DockPiling_85" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(-6.339999999999999, 0, 5.206666666666667)
 
-[node name="IronCollar_76" type="MeshInstance3D" parent="."]
-position = Vector3(2.661428571428571, -0.03699999999999998, 1.330000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
+[node name="DockPiling_87" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(-6.339999999999999, 0, 7.080000000000001)
 
-[node name="DockPiling_77" type="MeshInstance3D" parent="."]
-position = Vector3(4.435714285714283, -0.37, 1.330000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
+[node name="DockPiling_89" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(-6.339999999999999, 0, 8.953333333333333)
 
-[node name="IronCollar_78" type="MeshInstance3D" parent="."]
-position = Vector3(4.435714285714283, -0.03699999999999998, 1.330000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
+[node name="DockPiling_91" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(-6.339999999999999, 0, 10.826666666666666)
 
-[node name="DockPiling_79" type="MeshInstance3D" parent="."]
-position = Vector3(6.209999999999999, -0.37, 1.330000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
-
-[node name="IronCollar_80" type="MeshInstance3D" parent="."]
-position = Vector3(6.209999999999999, -0.03699999999999998, 1.330000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
-
-[node name="DockPiling_81" type="MeshInstance3D" parent="."]
-position = Vector3(-6.339999999999999, -0.37, 1.4600000000000006)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
-
-[node name="IronCollar_82" type="MeshInstance3D" parent="."]
-position = Vector3(-6.339999999999999, -0.03699999999999998, 1.4600000000000006)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
-
-[node name="DockPiling_83" type="MeshInstance3D" parent="."]
-position = Vector3(-6.339999999999999, -0.37, 3.333333333333334)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
-
-[node name="IronCollar_84" type="MeshInstance3D" parent="."]
-position = Vector3(-6.339999999999999, -0.03699999999999998, 3.333333333333334)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
-
-[node name="DockPiling_85" type="MeshInstance3D" parent="."]
-position = Vector3(-6.339999999999999, -0.37, 5.206666666666667)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
-
-[node name="IronCollar_86" type="MeshInstance3D" parent="."]
-position = Vector3(-6.339999999999999, -0.03699999999999998, 5.206666666666667)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
-
-[node name="DockPiling_87" type="MeshInstance3D" parent="."]
-position = Vector3(-6.339999999999999, -0.37, 7.080000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
-
-[node name="IronCollar_88" type="MeshInstance3D" parent="."]
-position = Vector3(-6.339999999999999, -0.03699999999999998, 7.080000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
-
-[node name="DockPiling_89" type="MeshInstance3D" parent="."]
-position = Vector3(-6.339999999999999, -0.37, 8.953333333333333)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
-
-[node name="IronCollar_90" type="MeshInstance3D" parent="."]
-position = Vector3(-6.339999999999999, -0.03699999999999998, 8.953333333333333)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
-
-[node name="DockPiling_91" type="MeshInstance3D" parent="."]
-position = Vector3(-6.339999999999999, -0.37, 10.826666666666666)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
-
-[node name="IronCollar_92" type="MeshInstance3D" parent="."]
-position = Vector3(-6.339999999999999, -0.03699999999999998, 10.826666666666666)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
-
-[node name="DockPiling_93" type="MeshInstance3D" parent="."]
-position = Vector3(-6.339999999999999, -0.37, 12.700000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
-
-[node name="IronCollar_94" type="MeshInstance3D" parent="."]
-position = Vector3(-6.339999999999999, -0.03699999999999998, 12.700000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
+[node name="DockPiling_93" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(-6.339999999999999, 0, 12.700000000000001)
 
 [node name="DockFascia_95" type="MeshInstance3D" parent="."]
 position = Vector3(0, -0.27, 1.2600000000000007)
@@ -766,185 +341,50 @@ rotation = Vector3(0, 0, 0)
 scale = Vector3(0.14, 0.28, 11.799999999999999)
 mesh = SubResource("mesh2")
 
-[node name="DockPiling_97" type="MeshInstance3D" parent="."]
-position = Vector3(-6.209999999999999, -0.37, 12.829999999999998)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
+[node name="DockPiling_97" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(-6.209999999999999, 0, 12.829999999999998)
 
-[node name="IronCollar_98" type="MeshInstance3D" parent="."]
-position = Vector3(-6.209999999999999, -0.03699999999999998, 12.829999999999998)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
+[node name="DockPiling_99" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(-4.435714285714285, 0, 12.829999999999998)
 
-[node name="DockPiling_99" type="MeshInstance3D" parent="."]
-position = Vector3(-4.435714285714285, -0.37, 12.829999999999998)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
+[node name="DockPiling_101" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(-2.661428571428571, 0, 12.829999999999998)
 
-[node name="IronCollar_100" type="MeshInstance3D" parent="."]
-position = Vector3(-4.435714285714285, -0.03699999999999998, 12.829999999999998)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
+[node name="DockPiling_103" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(-0.8871428571428579, 0, 12.829999999999998)
 
-[node name="DockPiling_101" type="MeshInstance3D" parent="."]
-position = Vector3(-2.661428571428571, -0.37, 12.829999999999998)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
+[node name="DockPiling_105" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(0.887142857142857, 0, 12.829999999999998)
 
-[node name="IronCollar_102" type="MeshInstance3D" parent="."]
-position = Vector3(-2.661428571428571, -0.03699999999999998, 12.829999999999998)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
+[node name="DockPiling_107" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(2.661428571428571, 0, 12.829999999999998)
 
-[node name="DockPiling_103" type="MeshInstance3D" parent="."]
-position = Vector3(-0.8871428571428579, -0.37, 12.829999999999998)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
+[node name="DockPiling_109" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(4.435714285714283, 0, 12.829999999999998)
 
-[node name="IronCollar_104" type="MeshInstance3D" parent="."]
-position = Vector3(-0.8871428571428579, -0.03699999999999998, 12.829999999999998)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
+[node name="DockPiling_111" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(6.209999999999999, 0, 12.829999999999998)
 
-[node name="DockPiling_105" type="MeshInstance3D" parent="."]
-position = Vector3(0.887142857142857, -0.37, 12.829999999999998)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
+[node name="DockPiling_113" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(6.339999999999999, 0, 1.4600000000000006)
 
-[node name="IronCollar_106" type="MeshInstance3D" parent="."]
-position = Vector3(0.887142857142857, -0.03699999999999998, 12.829999999999998)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
+[node name="DockPiling_115" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(6.339999999999999, 0, 3.333333333333334)
 
-[node name="DockPiling_107" type="MeshInstance3D" parent="."]
-position = Vector3(2.661428571428571, -0.37, 12.829999999999998)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
+[node name="DockPiling_117" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(6.339999999999999, 0, 5.206666666666667)
 
-[node name="IronCollar_108" type="MeshInstance3D" parent="."]
-position = Vector3(2.661428571428571, -0.03699999999999998, 12.829999999999998)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
+[node name="DockPiling_119" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(6.339999999999999, 0, 7.080000000000001)
 
-[node name="DockPiling_109" type="MeshInstance3D" parent="."]
-position = Vector3(4.435714285714283, -0.37, 12.829999999999998)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
+[node name="DockPiling_121" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(6.339999999999999, 0, 8.953333333333333)
 
-[node name="IronCollar_110" type="MeshInstance3D" parent="."]
-position = Vector3(4.435714285714283, -0.03699999999999998, 12.829999999999998)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
+[node name="DockPiling_123" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(6.339999999999999, 0, 10.826666666666666)
 
-[node name="DockPiling_111" type="MeshInstance3D" parent="."]
-position = Vector3(6.209999999999999, -0.37, 12.829999999999998)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
-
-[node name="IronCollar_112" type="MeshInstance3D" parent="."]
-position = Vector3(6.209999999999999, -0.03699999999999998, 12.829999999999998)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
-
-[node name="DockPiling_113" type="MeshInstance3D" parent="."]
-position = Vector3(6.339999999999999, -0.37, 1.4600000000000006)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
-
-[node name="IronCollar_114" type="MeshInstance3D" parent="."]
-position = Vector3(6.339999999999999, -0.03699999999999998, 1.4600000000000006)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
-
-[node name="DockPiling_115" type="MeshInstance3D" parent="."]
-position = Vector3(6.339999999999999, -0.37, 3.333333333333334)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
-
-[node name="IronCollar_116" type="MeshInstance3D" parent="."]
-position = Vector3(6.339999999999999, -0.03699999999999998, 3.333333333333334)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
-
-[node name="DockPiling_117" type="MeshInstance3D" parent="."]
-position = Vector3(6.339999999999999, -0.37, 5.206666666666667)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
-
-[node name="IronCollar_118" type="MeshInstance3D" parent="."]
-position = Vector3(6.339999999999999, -0.03699999999999998, 5.206666666666667)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
-
-[node name="DockPiling_119" type="MeshInstance3D" parent="."]
-position = Vector3(6.339999999999999, -0.37, 7.080000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
-
-[node name="IronCollar_120" type="MeshInstance3D" parent="."]
-position = Vector3(6.339999999999999, -0.03699999999999998, 7.080000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
-
-[node name="DockPiling_121" type="MeshInstance3D" parent="."]
-position = Vector3(6.339999999999999, -0.37, 8.953333333333333)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
-
-[node name="IronCollar_122" type="MeshInstance3D" parent="."]
-position = Vector3(6.339999999999999, -0.03699999999999998, 8.953333333333333)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
-
-[node name="DockPiling_123" type="MeshInstance3D" parent="."]
-position = Vector3(6.339999999999999, -0.37, 10.826666666666666)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
-
-[node name="IronCollar_124" type="MeshInstance3D" parent="."]
-position = Vector3(6.339999999999999, -0.03699999999999998, 10.826666666666666)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
-
-[node name="DockPiling_125" type="MeshInstance3D" parent="."]
-position = Vector3(6.339999999999999, -0.37, 12.700000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.13, 0.9, 0.13)
-mesh = SubResource("mesh0")
-
-[node name="IronCollar_126" type="MeshInstance3D" parent="."]
-position = Vector3(6.339999999999999, -0.03699999999999998, 12.700000000000001)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.145, 0.055, 0.145)
-mesh = SubResource("mesh1")
+[node name="DockPiling_125" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(6.339999999999999, 0, 12.700000000000001)
 
 [node name="DockFascia_127" type="MeshInstance3D" parent="."]
 position = Vector3(0, -0.27, 12.899999999999999)
