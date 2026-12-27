@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="305463"]
+albedo_color = Color(0.025371, 0.086901, 0.12474, 1)
+roughness = 0.79
+
+[sub_resource type="BoxMesh" id="unit"]
+
+[sub_resource type="StandardMaterial3D" id="ffc685"]
+albedo_color = Color(1, 0.57316, 0.23883, 1)
+roughness = 0.79
+
+[node name="Decoration" type="Node3D"]
+
+[node name="Mooring_0" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.37, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.19, 0.72, 0.19)
+mesh = SubResource("unit")
+material_override = SubResource("305463")
+
+[node name="Cap_1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.01, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.24, 0.086, 0.24)
+mesh = SubResource("unit")
+material_override = SubResource("ffc685")

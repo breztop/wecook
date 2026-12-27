@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://assets/shared/architecture/checkerboard_floor.gd" id="floor"]
+
+[node name="CheckerboardFloor" type="Node3D"]
+script = ExtResource("floor")

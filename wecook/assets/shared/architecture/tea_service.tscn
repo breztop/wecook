@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/equipment/containers/K_BOWL.glb" id="K_BOWL"]
+
+[ext_resource type="PackedScene" path="res://assets/equipment/containers/K_CUP.glb" id="K_CUP"]
+
+[node name="Decoration" type="Node3D"]
+
+[node name="Bowl_0" parent="." instance=ExtResource("K_BOWL")]
+position = Vector3(0, 0.458, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.55, 1.55, 1.55)
+
+[node name="Cup_1" parent="." instance=ExtResource("K_CUP")]
+position = Vector3(0.15, 0.459, -0.42)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="Cup_2" parent="." instance=ExtResource("K_CUP")]
+position = Vector3(0.15, 0.459, 0.42)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.15, 1.15, 1.15)

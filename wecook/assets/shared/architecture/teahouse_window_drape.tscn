@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="662f42"]
+albedo_color = Color(0.13321, 0.024223, 0.051122, 1)
+roughness = 0.79
+
+[sub_resource type="BoxMesh" id="unit"]
+
+[sub_resource type="StandardMaterial3D" id="da3948"]
+albedo_color = Color(0.7083, 0.037029, 0.061907, 1)
+roughness = 0.79
+
+[sub_resource type="StandardMaterial3D" id="81424d"]
+albedo_color = Color(0.22331, 0.051122, 0.071761, 1)
+roughness = 0.79
+
+[sub_resource type="StandardMaterial3D" id="e6a04e"]
+albedo_color = Color(0.79692, 0.35865, 0.073828, 1)
+roughness = 0.79
+
+[sub_resource type="StandardMaterial3D" id="fff0be"]
+albedo_color = Color(1, 0.87514, 0.52344, 1)
+roughness = 0.79
+
+[node name="Decoration" type="Node3D"]
+
+[node name="Window_0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.43, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.1014, 1.83, 0.15)
+mesh = SubResource("unit")
+material_override = SubResource("81424d")
+
+[node name="Frame_1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.7305, 1.41, 0.1)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.055, 1.86, 0.065)
+mesh = SubResource("unit")
+material_override = SubResource("662f42")
+
+[node name="Frame_2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.41, 0.1)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.055, 1.86, 0.065)
+mesh = SubResource("unit")
+material_override = SubResource("662f42")
+
+[node name="Frame_3" type="MeshInstance3D" parent="."]
+position = Vector3(0.7305, 1.41, 0.1)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.055, 1.86, 0.065)
+mesh = SubResource("unit")
+material_override = SubResource("662f42")
+
+[node name="Sill_4" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.08, 0.14)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.1914, 0.09, 0.11)
+mesh = SubResource("unit")
+material_override = SubResource("e6a04e")
+
+[node name="Drape_5" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.08, 0.23)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.0514, 0.56, 0.09)
+mesh = SubResource("unit")
+material_override = SubResource("da3948")
+
+[node name="Trim_6" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.88, 0.29)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2.0514, 0.04, 0.04)
+mesh = SubResource("unit")
+material_override = SubResource("fff0be")
