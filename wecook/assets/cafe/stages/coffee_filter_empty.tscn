@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/stages/parts/espresso_portafilter.glb" id="1"]
+
+[node name="EmptyEspressoPortafilter" type="Node3D"]
+
+[node name="Part1" instance=ExtResource("1") parent="."]
+position = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 0, 0)

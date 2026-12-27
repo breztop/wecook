@@ -1,0 +1,23 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://assets/cafe/parts/lemon_wheel.glb" id="base"]
+[sub_resource type="StandardMaterial3D" id="m0"]
+albedo_color = Color(0.9,0.32,0.035,1)
+roughness = 0.42
+cull_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="m1"]
+albedo_color = Color(0.94,0.75,0.47,1)
+roughness = 0.42
+cull_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="m2"]
+albedo_color = Color(0.98,0.47,0.08,1)
+roughness = 0.42
+cull_mode = 2
+
+[node name="OrangeWheel" instance=ExtResource("base")]
+
+[node name="Lemon aromatic rind" parent="." index="0"]
+surface_material_override/0 = SubResource("m0")
+surface_material_override/1 = SubResource("m1")
+surface_material_override/2 = SubResource("m2")

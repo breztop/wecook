@@ -1,0 +1,97 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/equipment/containers/K_PLATE.glb" id="1"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/hot_drinks/parts/roasted_coffee_bean.glb" id="2"]
+
+[node name="CoffeeBeans" type="Node3D"]
+
+[node name="Part1" instance=ExtResource("1") parent="."]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.45, 0.45, 0.45)
+
+[node name="Bean2" instance=ExtResource("2") parent="."]
+position = Vector3(0, 0.012, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bean3" instance=ExtResource("2") parent="."]
+position = Vector3(-0.00768325, 0.018, 0.00705211)
+rotation = Vector3(0, 0.87, 0.13)
+scale = Vector3(1, 1, 1)
+
+[node name="Bean4" instance=ExtResource("2") parent="."]
+position = Vector3(0.00126112, 0.012, -0.0146949)
+rotation = Vector3(0, 1.74, 0.26)
+scale = Vector3(1, 1, 1)
+
+[node name="Bean5" instance=ExtResource("2") parent="."]
+position = Vector3(0.011032, 0.018, 0.0143035)
+rotation = Vector3(0, 2.61, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bean6" instance=ExtResource("2") parent="."]
+position = Vector3(-0.0205531, 0.012, -0.00355394)
+rotation = Vector3(0, 3.48, 0.13)
+scale = Vector3(1, 1, 1)
+
+[node name="Bean7" instance=ExtResource("2") parent="."]
+position = Vector3(0.0196159, 0.018, -0.0126111)
+rotation = Vector3(0, 4.35, 0.26)
+scale = Vector3(1, 1, 1)
+
+[node name="Bean8" instance=ExtResource("2") parent="."]
+position = Vector3(-0.00648911, 0.012, 0.0247079)
+rotation = Vector3(0, 5.22, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bean9" instance=ExtResource("2") parent="."]
+position = Vector3(-0.0128825, 0.018, -0.0244007)
+rotation = Vector3(0, 6.09, 0.13)
+scale = Vector3(1, 1, 1)
+
+[node name="Bean10" instance=ExtResource("2") parent="."]
+position = Vector3(0.027785, 0.012, 0.00990506)
+rotation = Vector3(0, 6.96, 0.26)
+scale = Vector3(1, 1, 1)
+
+[node name="Bean11" instance=ExtResource("2") parent="."]
+position = Vector3(-0.0288155, 0.018, 0.0121881)
+rotation = Vector3(0, 7.83, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bean12" instance=ExtResource("2") parent="."]
+position = Vector3(0.0136899, 0.012, -0.0300039)
+rotation = Vector3(0, 8.7, 0.13)
+scale = Vector3(1, 1, 1)
+
+[node name="Bean13" instance=ExtResource("2") parent="."]
+position = Vector3(0.0107011, 0.018, 0.0328922)
+rotation = Vector3(0, 9.57, 0.26)
+scale = Vector3(1, 1, 1)
+
+[node name="Bean14" instance=ExtResource("2") parent="."]
+position = Vector3(-0.031465, 0.012, -0.017752)
+rotation = Vector3(0, 10.44, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bean15" instance=ExtResource("2") parent="."]
+position = Vector3(0.0366214, 0.018, -0.0085332)
+rotation = Vector3(0, 11.31, 0.13)
+scale = Vector3(1, 1, 1)
+
+[node name="Bean16" instance=ExtResource("2") parent="."]
+position = Vector3(-0.0220101, 0.012, 0.0322221)
+rotation = Vector3(0, 12.18, 0.26)
+scale = Vector3(1, 1, 1)
+
+[node name="Bean17" instance=ExtResource("2") parent="."]
+position = Vector3(-0.00576893, 0.018, -0.0399774)
+rotation = Vector3(0, 13.05, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bean18" instance=ExtResource("2") parent="."]
+position = Vector3(0.0323087, 0.012, 0.0263891)
+rotation = Vector3(0, 13.92, 0.13)
+scale = Vector3(1, 1, 1)

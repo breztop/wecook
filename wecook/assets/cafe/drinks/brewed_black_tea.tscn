@@ -1,0 +1,32 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/parts/premium_empty_cup.tscn" id="1"]
+
+[ext_resource type="Shader" path="res://assets/cafe/materials/premium_liquid.gdshader" id="2"]
+
+[ext_resource type="CylinderMesh" path="res://assets/cafe/parts/premium_liquid_volume.tres" id="3"]
+
+[sub_resource type="ShaderMaterial" id="1"]
+shader = ExtResource("2")
+shader_parameter/lower_color = Color(0.31, 0.1, 0.024, 1)
+shader_parameter/upper_color = Color(0.62, 0.3, 0.065, 1)
+shader_parameter/opacity = 0.62
+shader_parameter/bottom_clear = 0.18
+shader_parameter/layering = 0.1
+shader_parameter/marbling = 0
+shader_parameter/foam = 0
+shader_parameter/carbonation = 0
+
+[node name="BrewedBlackTea" type="Node3D"]
+
+[node name="Part1" instance=ExtResource("1") parent="."]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Liquid2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0945, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+mesh = ExtResource("3")
+material_override = SubResource("1")

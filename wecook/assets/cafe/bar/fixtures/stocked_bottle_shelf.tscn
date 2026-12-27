@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/bar/fixtures/backbar_bottle_shelf.glb" id="1"]
+[ext_resource type="PackedScene" path="res://assets/cafe/bar/parts/bottle_olive.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/cafe/bar/parts/bottle_amber.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/cafe/bar/parts/bottle_aqua.glb" id="4"]
+
+
+
+[node name="StockedBottleShelf" type="Node3D"]
+
+[node name="Shelf_1" parent="." instance=ExtResource("1")]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Bottle_2" parent="." instance=ExtResource("2")]
+position = Vector3(-0.31, 0.1125, 0.16)
+rotation = Vector3(0, 0.0, 0)
+scale = Vector3(0.95, 0.88, 0.95)
+
+[node name="Bottle_3" parent="." instance=ExtResource("3")]
+position = Vector3(-0.155, 0.1125, 0.16)
+rotation = Vector3(0, 0.17, 0)
+scale = Vector3(0.97, 0.96, 0.97)
+
+[node name="Bottle_4" parent="." instance=ExtResource("4")]
+position = Vector3(0, 0.1125, 0.16)
+rotation = Vector3(0, 0.34, 0)
+scale = Vector3(0.99, 1.04, 0.99)
+
+[node name="Bottle_5" parent="." instance=ExtResource("2")]
+position = Vector3(0.155, 0.1125, 0.16)
+rotation = Vector3(0, 0.51, 0)
+scale = Vector3(0.95, 0.88, 0.95)
+
+[node name="Bottle_6" parent="." instance=ExtResource("3")]
+position = Vector3(0.31, 0.1125, 0.16)
+rotation = Vector3(0, 0.68, 0)
+scale = Vector3(0.97, 0.96, 0.97)
+
+[node name="Bottle_7" parent="." instance=ExtResource("3")]
+position = Vector3(-0.31, 0.5625, 0.16)
+rotation = Vector3(0, -0.17, 0)
+scale = Vector3(0.97, 0.96, 0.97)
+
+[node name="Bottle_8" parent="." instance=ExtResource("4")]
+position = Vector3(-0.155, 0.5625, 0.16)
+rotation = Vector3(0, 0.0, 0)
+scale = Vector3(0.99, 1.04, 0.99)
+
+[node name="Bottle_9" parent="." instance=ExtResource("2")]
+position = Vector3(0, 0.5625, 0.16)
+rotation = Vector3(0, 0.17, 0)
+scale = Vector3(0.95, 0.88, 0.95)
+
+[node name="Bottle_10" parent="." instance=ExtResource("3")]
+position = Vector3(0.155, 0.5625, 0.16)
+rotation = Vector3(0, 0.34, 0)
+scale = Vector3(0.97, 0.96, 0.97)
+
+[node name="Bottle_11" parent="." instance=ExtResource("4")]
+position = Vector3(0.31, 0.5625, 0.16)
+rotation = Vector3(0, 0.51, 0)
+scale = Vector3(0.99, 1.04, 0.99)

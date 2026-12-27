@@ -1,0 +1,42 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/decor/parts/slatted_produce_bin.glb" id="1"]
+
+[ext_resource type="PackedScene" path="res://assets/ingredients/bulb/F_BULB_ORANGE_RAW.glb" id="2"]
+
+[node name="orangeBin" type="Node3D"]
+
+[node name="Part1" instance=ExtResource("1") parent="."]
+position = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 0, 0)
+
+[node name="Produce2" instance=ExtResource("2") parent="."]
+position = Vector3(-0.135, 0.044, -0.07)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 0, 0)
+
+[node name="Produce3" instance=ExtResource("2") parent="."]
+position = Vector3(0, 0.044, -0.07)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 0.5, 0)
+
+[node name="Produce4" instance=ExtResource("2") parent="."]
+position = Vector3(0.135, 0.044, -0.07)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 1, 0)
+
+[node name="Produce5" instance=ExtResource("2") parent="."]
+position = Vector3(-0.135, 0.044, 0.07)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 1.5, 0)
+
+[node name="Produce6" instance=ExtResource("2") parent="."]
+position = Vector3(0, 0.044, 0.07)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 2, 0)
+
+[node name="Produce7" instance=ExtResource("2") parent="."]
+position = Vector3(0.135, 0.044, 0.07)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 2.5, 0)

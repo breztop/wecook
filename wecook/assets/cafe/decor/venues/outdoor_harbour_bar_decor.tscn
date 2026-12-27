@@ -1,0 +1,76 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/bar/fixtures/service_counter_tap.tscn" id="1"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/bar/fixtures/stocked_bottle_shelf.tscn" id="2"]
+
+[ext_resource type="PackedScene" path="res://assets/furniture/furnishings/FU_TABLE_ROUND.glb" id="3"]
+
+[ext_resource type="PackedScene" path="res://assets/furniture/furnishings/FU_STOOL.glb" id="4"]
+
+[ext_resource type="PackedScene" path="res://assets/map/LS_DL_BCH_UMBRELLA.glb" id="5"]
+
+[ext_resource type="PackedScene" path="res://assets/furniture/furnishings/FU_PLANT.glb" id="6"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/decor/parts/sign_bar.tscn" id="7"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/bar/drinks/red_wine.tscn" id="8"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/bar/drinks/amber_beer.tscn" id="9"]
+
+[node name="OutdoorBarVenue" type="Node3D"]
+
+[node name="ServiceBar1" instance=ExtResource("1") parent="."]
+position = Vector3(-0.95, 0, -0.55)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 0, 0)
+
+[node name="BarShelf2" instance=ExtResource("2") parent="."]
+position = Vector3(-1.53, 0, -1.27)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 0, 0)
+
+[node name="OutdoorTable3" instance=ExtResource("3") parent="."]
+position = Vector3(0.85, 0, 0.35)
+scale = Vector3(2.05, 2.05, 2.05)
+rotation = Vector3(0, 0, 0)
+
+[node name="Stool4" instance=ExtResource("4") parent="."]
+position = Vector3(1.47, 0, 0.35)
+scale = Vector3(2.4, 2.4, 2.4)
+rotation = Vector3(0, 0, 0)
+
+[node name="Stool5" instance=ExtResource("4") parent="."]
+position = Vector3(0.24, 0, 0.35)
+scale = Vector3(2.4, 2.4, 2.4)
+rotation = Vector3(0, 0, 0)
+
+[node name="Stool6" instance=ExtResource("4") parent="."]
+position = Vector3(0.85, 0, 1.04)
+scale = Vector3(2.4, 2.4, 2.4)
+rotation = Vector3(0, 0, 0)
+
+[node name="OutdoorShade7" instance=ExtResource("5") parent="."]
+position = Vector3(0.85, 0, -0.1)
+scale = Vector3(0.8, 0.8, 0.8)
+rotation = Vector3(0, 0, 0)
+
+[node name="PottedPlant8" instance=ExtResource("6") parent="."]
+position = Vector3(1.8, 0, -0.65)
+scale = Vector3(1.4, 1.4, 1.4)
+rotation = Vector3(0, 0, 0)
+
+[node name="BarSign9" instance=ExtResource("7") parent="."]
+position = Vector3(-1.53, 1.0125, -1.21)
+scale = Vector3(0.68, 0.68, 0.68)
+rotation = Vector3(0, 0, 0)
+
+[node name="Wine10" instance=ExtResource("8") parent="."]
+position = Vector3(0.68, 0.705, 0.35)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 0, 0)
+
+[node name="Beer11" instance=ExtResource("9") parent="."]
+position = Vector3(1.03, 0.705, 0.37)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 0, 0)

@@ -1,0 +1,37 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/parts/premium_empty_cup.tscn" id="1"]
+
+[ext_resource type="Shader" path="res://assets/cafe/materials/premium_liquid.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="1"]
+shader = ExtResource("2")
+shader_parameter/lower_color = Color(0.16, 0.037, 0.008, 1)
+shader_parameter/upper_color = Color(0.43, 0.16, 0.019, 1)
+shader_parameter/opacity = 0.88
+shader_parameter/bottom_clear = 0.14
+shader_parameter/layering = 0.1
+shader_parameter/marbling = 0
+shader_parameter/foam = 0
+shader_parameter/carbonation = 0
+
+[sub_resource type="CylinderMesh" id="2"]
+height = 0.165
+top_radius = 0.048968
+bottom_radius = 0.0414
+radial_segments = 48
+rings = 3
+
+[node name="PartFilledBrewedTea" type="Node3D"]
+
+[node name="ClearCup1" instance=ExtResource("1") parent="."]
+position = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 0, 0)
+
+[node name="Liquid2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0483, 0)
+scale = Vector3(1, 0.44, 1)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("2")
+material_override = SubResource("1")

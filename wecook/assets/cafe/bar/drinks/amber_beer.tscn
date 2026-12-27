@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/bar/parts/beer_mug.glb" id="1"]
+[ext_resource type="Shader" path="res://assets/cafe/materials/premium_liquid.gdshader" id="2"]
+[ext_resource type="PackedScene" path="res://assets/cafe/bar/parts/beer_foam.glb" id="3"]
+
+[sub_resource type="CylinderMesh" id="1"]
+top_radius = 0.0478
+bottom_radius = 0.046
+height = 0.165
+radial_segments = 64
+rings = 4
+
+[sub_resource type="ShaderMaterial" id="2"]
+shader = ExtResource("2")
+shader_parameter/lower_color = Color(0.6, 0.21, 0.022, 1)
+shader_parameter/upper_color = Color(0.92, 0.57, 0.068, 1)
+shader_parameter/opacity = 0.94
+shader_parameter/bottom_clear = 0.02
+shader_parameter/layering = 0.3
+shader_parameter/carbonation = 0.82
+
+[node name="AmberBeer" type="Node3D"]
+
+[node name="Mug_1" parent="." instance=ExtResource("1")]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="AmberLiquid_2" parent="." type="MeshInstance3D"]
+position = Vector3(0, 0.0755, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 0.7575757575757576, 1)
+mesh = SubResource("1")
+material_override = SubResource("2")
+
+[node name="Foam_3" parent="." instance=ExtResource("3")]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)

@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/bar/parts/highball_glass.glb" id="1"]
+[ext_resource type="Shader" path="res://assets/cafe/materials/premium_liquid.gdshader" id="2"]
+[ext_resource type="PackedScene" path="res://assets/cafe/parts/premium_ice_cube.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/cafe/parts/lemon_wheel.glb" id="4"]
+
+[sub_resource type="CylinderMesh" id="1"]
+top_radius = 0.0386
+bottom_radius = 0.0365
+height = 0.165
+radial_segments = 64
+rings = 4
+
+[sub_resource type="ShaderMaterial" id="2"]
+shader = ExtResource("2")
+shader_parameter/lower_color = Color(0.76, 0.13, 0.045, 1)
+shader_parameter/upper_color = Color(0.96, 0.7, 0.1, 1)
+shader_parameter/opacity = 0.8
+shader_parameter/bottom_clear = 0.05
+shader_parameter/layering = 0.3
+shader_parameter/carbonation = 0.45
+
+[sub_resource type="StandardMaterial3D" id="3"]
+albedo_color = Color(0.09, 0.14, 0.12, 1)
+roughness = 0.36
+metallic = 0.1
+
+[sub_resource type="CylinderMesh" id="4"]
+top_radius = 0.0025
+bottom_radius = 0.0025
+height = 0.206
+radial_segments = 12
+rings = 1
+
+[node name="CitrusSunrise" type="Node3D"]
+
+[node name="Highball_1" parent="." instance=ExtResource("1")]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="CitrusLayer_2" parent="." type="MeshInstance3D"]
+position = Vector3(0, 0.0875, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 0.8787878787878787, 1)
+mesh = SubResource("1")
+material_override = SubResource("2")
+
+[node name="Ice_3" parent="." instance=ExtResource("3")]
+position = Vector3(-0.014, 0.164, -0.008)
+rotation = Vector3(0.31, 0.52, 0.36)
+scale = Vector3(0.94, 0.91, 0.94)
+
+[node name="Ice_4" parent="." instance=ExtResource("3")]
+position = Vector3(0.014, 0.166, 0.007)
+rotation = Vector3(-0.22, 0.12, 0.48)
+scale = Vector3(0.91, 0.91, 0.91)
+
+[node name="Ice_5" parent="." instance=ExtResource("3")]
+position = Vector3(-0.004, 0.176, 0.012)
+rotation = Vector3(0.41, 0.6, 0.17)
+scale = Vector3(0.84, 0.84, 0.84)
+
+[node name="CitrusWheel_6" parent="." instance=ExtResource("4")]
+position = Vector3(0.025, 0.182, -0.012)
+rotation = Vector3(0.62, 0, 0.65)
+scale = Vector3(0.7, 0.7, 0.7)
+
+[node name="Stirrer_7" parent="." type="MeshInstance3D"]
+position = Vector3(-0.023, 0.119, -0.01)
+rotation = Vector3(0.04, 0, -0.09)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("4")
+material_override = SubResource("3")

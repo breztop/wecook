@@ -1,0 +1,41 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/hot_drinks/parts/espresso_cup.tscn" id="1"]
+
+[ext_resource type="Shader" path="res://assets/cafe/hot_drinks/materials/coffee_surface.gdshader" id="2"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/hot_drinks/parts/soft_steam.tscn" id="3"]
+
+[sub_resource type="ShaderMaterial" id="1"]
+shader = ExtResource("2")
+shader_parameter/base_color = Color(0.12, 0.03, 0.011, 1)
+shader_parameter/crema_color = Color(0.53, 0.27, 0.075, 1)
+shader_parameter/radius = 0.0275
+shader_parameter/art = 0
+shader_parameter/strength = 0.72
+
+[sub_resource type="CylinderMesh" id="2"]
+top_radius = 0.0275
+bottom_radius = 0.0275
+height = 0.002
+radial_segments = 64
+rings = 1
+
+[node name="espresso" type="Node3D"]
+
+[node name="Part1" instance=ExtResource("1") parent="."]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="LiquidSurface2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.064, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("2")
+material_override = SubResource("1")
+
+[node name="OptionalSteam3" instance=ExtResource("3") parent="."]
+position = Vector3(0, 0.072, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)

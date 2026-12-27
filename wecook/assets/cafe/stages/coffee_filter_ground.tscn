@@ -1,0 +1,29 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/stages/parts/espresso_portafilter.glb" id="1"]
+
+[ext_resource type="Shader" path="res://assets/cafe/stages/parts/coffee_grounds.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="1"]
+shader = ExtResource("2")
+
+[sub_resource type="CylinderMesh" id="2"]
+top_radius = 0.038
+bottom_radius = 0.035
+height = 0.018
+radial_segments = 48
+rings = 1
+
+[node name="CoffeeGroundsInPortafilter" type="Node3D"]
+
+[node name="Part1" instance=ExtResource("1") parent="."]
+position = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 0, 0)
+
+[node name="GroundCoffeePuck2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.03, 0)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("2")
+material_override = SubResource("1")

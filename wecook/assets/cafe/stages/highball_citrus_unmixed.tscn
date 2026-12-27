@@ -1,0 +1,37 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/stages/highball_ice_only.tscn" id="1"]
+
+[ext_resource type="Shader" path="res://assets/cafe/materials/premium_liquid.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="1"]
+shader = ExtResource("2")
+shader_parameter/lower_color = Color(0.76, 0.13, 0.045, 1)
+shader_parameter/upper_color = Color(0.96, 0.7, 0.1, 1)
+shader_parameter/opacity = 0.8
+shader_parameter/bottom_clear = 0.05
+shader_parameter/layering = 0.3
+shader_parameter/marbling = 0
+shader_parameter/foam = 0
+shader_parameter/carbonation = 0.3
+
+[sub_resource type="CylinderMesh" id="2"]
+height = 0.165
+top_radius = 0.037802
+bottom_radius = 0.0365
+radial_segments = 48
+rings = 3
+
+[node name="HighballUnmixedCitrus" type="Node3D"]
+
+[node name="Part1" instance=ExtResource("1") parent="."]
+position = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 0, 0)
+
+[node name="Liquid2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.06615, 0)
+scale = Vector3(1, 0.62, 1)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("2")
+material_override = SubResource("1")

@@ -1,0 +1,94 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/parts/opaque_visual_batch.tscn" id="vb_opaque"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/decor/parts/topping_insert_bin.glb" id="1"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/parts/premium_tapioca_pearl.glb" id="2"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/parts/strawberry_slice.glb" id="3"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/parts/lemon_wheel.glb" id="4"]
+
+[sub_resource type="StandardMaterial3D" id="1"]
+albedo_color = Color(0.47, 0.55, 0.54, 1)
+metallic = 0.68
+roughness = 0.3
+
+[sub_resource type="BoxMesh" id="2"]
+size = Vector3(0.025,0.013,0.18)
+
+[node name="ToppingBar" type="Node3D"]
+
+[node name="StainlessInsert1" instance=ExtResource("1") parent="."]
+position = Vector3(-0.285, 0, 0)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 0, 0)
+
+[node name="ScoopHandle11" type="MeshInstance3D" parent="."]
+position = Vector3(-0.205, 0.124, 0.05)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0.25, 0.18, 0.1)
+mesh = SubResource("2")
+material_override = SubResource("1")
+
+[node name="StainlessInsert12" instance=ExtResource("1") parent="."]
+position = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 0, 0)
+
+[node name="ScoopHandle18" type="MeshInstance3D" parent="."]
+position = Vector3(0.08, 0.124, 0.05)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0.25, 0.18, 0.1)
+mesh = SubResource("2")
+material_override = SubResource("1")
+
+[node name="StainlessInsert19" instance=ExtResource("1") parent="."]
+position = Vector3(0.285, 0, 0)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 0, 0)
+
+[node name="Topping20" instance=ExtResource("4") parent="."]
+position = Vector3(0.223, 0.042, -0.036)
+scale = Vector3(1.15, 1.15, 1.15)
+rotation = Vector3(0, 0, 0)
+
+[node name="Topping21" instance=ExtResource("4") parent="."]
+position = Vector3(0.285, 0.058, -0.036)
+scale = Vector3(1.15, 1.15, 1.15)
+rotation = Vector3(0, 0.86, 0)
+
+[node name="Topping22" instance=ExtResource("4") parent="."]
+position = Vector3(0.347, 0.042, -0.036)
+scale = Vector3(1.15, 1.15, 1.15)
+rotation = Vector3(0, 1.72, 0)
+
+[node name="Topping23" instance=ExtResource("4") parent="."]
+position = Vector3(0.223, 0.058, 0.036)
+scale = Vector3(1.15, 1.15, 1.15)
+rotation = Vector3(0, 2.58, 0)
+
+[node name="Topping24" instance=ExtResource("4") parent="."]
+position = Vector3(0.285, 0.042, 0.036)
+scale = Vector3(1.15, 1.15, 1.15)
+rotation = Vector3(0, 3.44, 0)
+
+[node name="ScoopHandle25" type="MeshInstance3D" parent="."]
+position = Vector3(0.365, 0.124, 0.05)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0.25, 0.18, 0.1)
+mesh = SubResource("2")
+material_override = SubResource("1")
+
+[node name="premium_tapioca_pearlBatch" parent="." instance=ExtResource("vb_opaque")]
+source = ExtResource("2")
+offsets = PackedVector3Array(-0.347, 0.042, -0.036, -0.285, 0.058, -0.036, -0.223, 0.042, -0.036, -0.347, 0.058, 0.036, -0.285, 0.042, 0.036, -0.223, 0.058, 0.036, -0.347, 0.042, 0.108, -0.285, 0.058, 0.108, -0.223, 0.042, 0.108)
+orientations = PackedVector3Array(0, 0, 0, 0, 0.86, 0, 0, 1.72, 0, 0, 2.58, 0, 0, 3.44, 0, 0, 4.3, 0, 0, 5.16, 0, 0, 6.02, 0, 0, 6.88, 0)
+sizes = PackedVector3Array(2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5)
+
+[node name="strawberry_sliceBatch" parent="." instance=ExtResource("vb_opaque")]
+source = ExtResource("3")
+offsets = PackedVector3Array(-0.062, 0.042, -0.036, 0, 0.058, -0.036, 0.062, 0.042, -0.036, -0.062, 0.058, 0.036, 0, 0.042, 0.036)
+orientations = PackedVector3Array(0, 0, 0, 0, 0.86, 0, 0, 1.72, 0, 0, 2.58, 0, 0, 3.44, 0)
+sizes = PackedVector3Array(1.45, 1.45, 1.45, 1.45, 1.45, 1.45, 1.45, 1.45, 1.45, 1.45, 1.45, 1.45, 1.45, 1.45, 1.45)

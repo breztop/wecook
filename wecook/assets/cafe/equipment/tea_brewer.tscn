@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/equipment/tea_brewer_model.glb" id="model"]
+
+[node name="TeaBrewer" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="CupAnchorLeft" type="Marker3D" parent="."]
+position = Vector3(-0.214, 0.269, 0.312)
+
+[node name="CupAnchorRight" type="Marker3D" parent="."]
+position = Vector3(0.214, 0.269, 0.312)

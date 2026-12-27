@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/hot_equipment/citrus_press_model.glb" id="model"]
+
+[node name="CitrusPress" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="IngredientAnchor" type="Marker3D" parent="."]
+position = Vector3(0, 0.77, 0.025)
+
+[node name="JuiceCupAnchor" type="Marker3D" parent="."]
+position = Vector3(0, 0.268, 0.349)
+
+[node name="PulpDrawerAnchor" type="Marker3D" parent="."]
+position = Vector3(-0.305, 0.159, 0)

@@ -1,0 +1,85 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/decor/parts/modern_cafe_counter.glb" id="1"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/decor/parts/orange_fruit_bin.tscn" id="2"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/decor/parts/watermelon_fruit_bin.tscn" id="3"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/decor/parts/berry_fruit_bin.tscn" id="4"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/decor/parts/pineapple_fruit_bin.tscn" id="5"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/hot_equipment/citrus_press.tscn" id="6"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/hot_equipment/display_cooler.tscn" id="7"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/decor/parts/sign_fruit.tscn" id="8"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/decor/parts/sign_soda.tscn" id="9"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/hot_drinks/cold_drinks/fresh_orange_juice.tscn" id="10"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/hot_drinks/cold_drinks/grape_soda.tscn" id="11"]
+
+[node name="FruitAndSodaVenue" type="Node3D"]
+
+[node name="Counter1" instance=ExtResource("1") parent="."]
+position = Vector3(-0.61, 0, 0)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 0, 0)
+
+[node name="Counter2" instance=ExtResource("1") parent="."]
+position = Vector3(0.61, 0, 0)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 0, 0)
+
+[node name="FruitBin3" instance=ExtResource("2") parent="."]
+position = Vector3(-0.87, 0.915, -0.18)
+scale = Vector3(0.86, 0.86, 0.86)
+rotation = Vector3(0, 0, 0)
+
+[node name="FruitBin4" instance=ExtResource("3") parent="."]
+position = Vector3(-0.34, 0.915, -0.18)
+scale = Vector3(0.86, 0.86, 0.86)
+rotation = Vector3(0, 0, 0)
+
+[node name="FruitBin5" instance=ExtResource("4") parent="."]
+position = Vector3(-0.87, 0.915, 0.2)
+scale = Vector3(0.86, 0.86, 0.86)
+rotation = Vector3(0, 0, 0)
+
+[node name="FruitBin6" instance=ExtResource("5") parent="."]
+position = Vector3(-0.34, 0.915, 0.2)
+scale = Vector3(0.86, 0.86, 0.86)
+rotation = Vector3(0, 0, 0)
+
+[node name="JuicePress7" instance=ExtResource("6") parent="."]
+position = Vector3(0.6, 0.915, -0.02)
+scale = Vector3(0.67, 0.67, 0.67)
+rotation = Vector3(0, 0, 0)
+
+[node name="Cooler8" instance=ExtResource("7") parent="."]
+position = Vector3(1.6, 0, -0.35)
+scale = Vector3(0.9, 0.9, 0.9)
+rotation = Vector3(0, 0, 0)
+
+[node name="FruitSign9" instance=ExtResource("8") parent="."]
+position = Vector3(-0.32, 0.915, -0.3)
+scale = Vector3(0.68, 0.68, 0.68)
+rotation = Vector3(0, 0, 0)
+
+[node name="SodaSign10" instance=ExtResource("9") parent="."]
+position = Vector3(1.6, 1.05, -0.3)
+scale = Vector3(0.6, 0.6, 0.6)
+rotation = Vector3(0, 0, 0)
+
+[node name="OrangeJuice11" instance=ExtResource("10") parent="."]
+position = Vector3(0.33, 0.915, 0.3)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 0, 0)
+
+[node name="Soda12" instance=ExtResource("11") parent="."]
+position = Vector3(0.56, 0.915, 0.3)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 0, 0)

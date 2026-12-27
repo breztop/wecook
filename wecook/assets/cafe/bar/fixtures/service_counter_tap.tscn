@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/bar/fixtures/walnut_bar_counter.glb" id="1"]
+[ext_resource type="PackedScene" path="res://assets/cafe/bar/fixtures/double_beer_tap.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/cafe/bar/drinks/amber_beer.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://assets/cafe/bar/drinks/citrus_sunrise.tscn" id="4"]
+
+
+
+[node name="ServiceCounterTap" type="Node3D"]
+
+[node name="Counter_1" parent="." instance=ExtResource("1")]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Tap_2" parent="." instance=ExtResource("2")]
+position = Vector3(-0.3, 0.965, -0.1)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="SampleBeer_3" parent="." instance=ExtResource("3")]
+position = Vector3(0.2, 0.966, 0.1)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="SampleCocktail_4" parent="." instance=ExtResource("4")]
+position = Vector3(0.44, 0.966, 0.07)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)

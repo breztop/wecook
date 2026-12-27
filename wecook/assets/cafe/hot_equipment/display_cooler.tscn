@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/hot_equipment/display_cooler_model.glb" id="model"]
+
+[node name="DisplayCooler" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="ShelfAnchorLow" type="Marker3D" parent="."]
+position = Vector3(0, 0.238, 0.037)
+
+[node name="ShelfAnchorMiddle" type="Marker3D" parent="."]
+position = Vector3(0, 0.54, 0.037)
+
+[node name="ShelfAnchorHigh" type="Marker3D" parent="."]
+position = Vector3(0, 0.846, 0.037)

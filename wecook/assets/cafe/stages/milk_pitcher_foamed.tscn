@@ -1,0 +1,40 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/stages/parts/milk_frothing_pitcher.glb" id="1"]
+
+[ext_resource type="Shader" path="res://assets/cafe/hot_drinks/materials/coffee_surface.gdshader" id="2"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/hot_drinks/parts/soft_steam.tscn" id="3"]
+
+[sub_resource type="ShaderMaterial" id="1"]
+shader = ExtResource("2")
+shader_parameter/base_color = Color(0.88, 0.84, 0.72, 1)
+shader_parameter/crema_color = Color(0.97, 0.92, 0.8, 1)
+shader_parameter/radius = 0.0415
+shader_parameter/art = 0
+shader_parameter/strength = 0.34
+
+[sub_resource type="CylinderMesh" id="2"]
+top_radius = 0.0415
+bottom_radius = 0.0415
+height = 0.003
+radial_segments = 48
+
+[node name="PitcherWithSteamedMilk" type="Node3D"]
+
+[node name="Part1" instance=ExtResource("1") parent="."]
+position = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 0, 0)
+
+[node name="FrothedMilkSurface2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.093, 0)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("2")
+material_override = SubResource("1")
+
+[node name="GentleSteam3" instance=ExtResource("3") parent="."]
+position = Vector3(0, 0.102, 0)
+scale = Vector3(0.7, 0.7, 0.7)
+rotation = Vector3(0, 0, 0)

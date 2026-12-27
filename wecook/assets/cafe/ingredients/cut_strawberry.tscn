@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/parts/premium_topping_dish.tscn" id="1"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/parts/strawberry_slice.glb" id="2"]
+
+[node name="cut_strawberry" type="Node3D"]
+
+[node name="Part1" instance=ExtResource("1") parent="."]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Part2" instance=ExtResource("2") parent="."]
+position = Vector3(0, 0.025, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.2, 1.2, 1.2)

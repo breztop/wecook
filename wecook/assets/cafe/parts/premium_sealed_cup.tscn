@@ -1,0 +1,24 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/parts/premium_empty_cup.tscn" id="1"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/parts/tall_seal.glb" id="2"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/parts/boba_straw.glb" id="3"]
+
+[node name="PremiumSealedCup" type="Node3D"]
+
+[node name="Part1" instance=ExtResource("1") parent="."]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Seal2" instance=ExtResource("2") parent="."]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="HollowStraw3" instance=ExtResource("3") parent="."]
+position = Vector3(0.014, 0.184, 0.003)
+rotation = Vector3(0, 0, -0.105)
+scale = Vector3(1, 1, 1)

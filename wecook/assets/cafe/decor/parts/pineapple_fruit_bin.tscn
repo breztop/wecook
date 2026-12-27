@@ -1,0 +1,27 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/decor/parts/slatted_produce_bin.glb" id="1"]
+
+[ext_resource type="PackedScene" path="res://assets/ingredients/compound/F_COMPOUND_PINEAPPLE_RAW.glb" id="2"]
+
+[node name="pineappleBin" type="Node3D"]
+
+[node name="Part1" instance=ExtResource("1") parent="."]
+position = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 0, 0)
+
+[node name="Produce2" instance=ExtResource("2") parent="."]
+position = Vector3(-0.145, 0.044, 0)
+scale = Vector3(0.84, 0.84, 0.84)
+rotation = Vector3(0, 0, 0)
+
+[node name="Produce3" instance=ExtResource("2") parent="."]
+position = Vector3(0, 0.044, 0)
+scale = Vector3(0.84, 0.84, 0.84)
+rotation = Vector3(0, 0.5, 0)
+
+[node name="Produce4" instance=ExtResource("2") parent="."]
+position = Vector3(0.145, 0.044, 0)
+scale = Vector3(0.84, 0.84, 0.84)
+rotation = Vector3(0, 1, 0)

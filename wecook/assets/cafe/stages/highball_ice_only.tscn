@@ -1,0 +1,32 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/bar/parts/highball_glass.glb" id="1"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/parts/premium_ice_cube.glb" id="2"]
+
+[node name="HighballIce" type="Node3D"]
+
+[node name="Part1" instance=ExtResource("1") parent="."]
+position = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 0, 0)
+
+[node name="Ice2" instance=ExtResource("2") parent="."]
+position = Vector3(-0.009, 0.036, -0.006)
+scale = Vector3(0.9, 0.9, 0.9)
+rotation = Vector3(0, 0, 0)
+
+[node name="Ice3" instance=ExtResource("2") parent="."]
+position = Vector3(0.012, 0.044, 0.008)
+scale = Vector3(0.9, 0.9, 0.9)
+rotation = Vector3(0.26, 0.65, 0.14)
+
+[node name="Ice4" instance=ExtResource("2") parent="."]
+position = Vector3(0.001, 0.061, -0.009)
+scale = Vector3(0.9, 0.9, 0.9)
+rotation = Vector3(0.52, 1.3, 0.28)
+
+[node name="Ice5" instance=ExtResource("2") parent="."]
+position = Vector3(-0.01, 0.08, 0.009)
+scale = Vector3(0.9, 0.9, 0.9)
+rotation = Vector3(0.78, 1.95, 0.42)

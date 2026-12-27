@@ -1,0 +1,129 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/parts/premium_topping_dish.tscn" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="1"]
+albedo_color = Color(0.89, 0.91, 0.66, 1)
+roughness = 0.33
+
+[sub_resource type="BoxMesh" id="2"]
+size = Vector3(0.010,0.012,0.010)
+
+[node name="coconut_jelly" type="Node3D"]
+
+[node name="Part1" instance=ExtResource("1") parent="."]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Jelly2" type="MeshInstance3D" parent="."]
+position = Vector3(0.00512652, 0.025, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("2")
+material_override = SubResource("1")
+
+[node name="Jelly3" type="MeshInstance3D" parent="."]
+position = Vector3(-0.00654761, 0.035, 0.00599771)
+rotation = Vector3(0.12, 1, 0.1)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("2")
+material_override = SubResource("1")
+
+[node name="Jelly4" type="MeshInstance3D" parent="."]
+position = Vector3(0.00100302, 0.045, -0.0114193)
+rotation = Vector3(0.24, 2, 0.2)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("2")
+material_override = SubResource("1")
+
+[node name="Jelly5" type="MeshInstance3D" parent="."]
+position = Vector3(0.00825138, 0.025, 0.0107649)
+rotation = Vector3(0.36, 3, 0.3)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("2")
+material_override = SubResource("1")
+
+[node name="Jelly6" type="MeshInstance3D" parent="."]
+position = Vector3(-0.0151441, 0.035, -0.00268107)
+rotation = Vector3(0.48, 4, 0.4)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("2")
+material_override = SubResource("1")
+
+[node name="Jelly7" type="MeshInstance3D" parent="."]
+position = Vector3(0.0143478, 0.045, -0.00912322)
+rotation = Vector3(0.6, 5, 0.5)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("2")
+material_override = SubResource("1")
+
+[node name="Jelly8" type="MeshInstance3D" parent="."]
+position = Vector3(-0.00480245, 0.025, 0.0178492)
+rotation = Vector3(0.72, 6, 0.6)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("2")
+material_override = SubResource("1")
+
+[node name="Jelly9" type="MeshInstance3D" parent="."]
+position = Vector3(-0.00914675, 0.035, -0.0176226)
+rotation = Vector3(0.84, 7, 0.7)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("2")
+material_override = SubResource("1")
+
+[node name="Jelly10" type="MeshInstance3D" parent="."]
+position = Vector3(0.0198525, 0.045, 0.00725672)
+rotation = Vector3(0.96, 8, 0.8)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("2")
+material_override = SubResource("1")
+
+[node name="Jelly11" type="MeshInstance3D" parent="."]
+position = Vector3(-0.0206582, 0.025, 0.00851942)
+rotation = Vector3(1.08, 9, 0.9)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("2")
+material_override = SubResource("1")
+
+[node name="Jelly12" type="MeshInstance3D" parent="."]
+position = Vector3(0.0099651, 0.035, -0.0212745)
+rotation = Vector3(1.2, 10, 1)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("2")
+material_override = SubResource("1")
+
+[node name="Jelly13" type="MeshInstance3D" parent="."]
+position = Vector3(0.00734869, 0.045, 0.023462)
+rotation = Vector3(1.32, 11, 1.1)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("2")
+material_override = SubResource("1")
+
+[node name="Jelly14" type="MeshInstance3D" parent="."]
+position = Vector3(-0.022172, 0.025, -0.0128622)
+rotation = Vector3(1.44, 12, 1.2)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("2")
+material_override = SubResource("1")
+
+[node name="Jelly15" type="MeshInstance3D" parent="."]
+position = Vector3(0.0260196, 0.035, -0.0057073)
+rotation = Vector3(1.56, 13, 1.3)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("2")
+material_override = SubResource("1")
+
+[node name="Jelly16" type="MeshInstance3D" parent="."]
+position = Vector3(-0.0158893, 0.045, 0.0225762)
+rotation = Vector3(1.68, 14, 1.4)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("2")
+material_override = SubResource("1")
+
+[node name="Jelly17" type="MeshInstance3D" parent="."]
+position = Vector3(-0.0036525, 0.025, -0.0283086)
+rotation = Vector3(1.8, 15, 1.5)
+scale = Vector3(1, 1, 1)
+mesh = SubResource("2")
+material_override = SubResource("1")

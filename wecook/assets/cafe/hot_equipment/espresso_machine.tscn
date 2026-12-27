@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/hot_equipment/espresso_machine_model.glb" id="model"]
+
+[node name="EspressoMachine" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="CupAnchorLeft" type="Marker3D" parent="."]
+position = Vector3(-0.226, 0.25, 0.155)
+
+[node name="CupAnchorRight" type="Marker3D" parent="."]
+position = Vector3(0.226, 0.25, 0.155)
+
+[node name="SteamCupAnchor" type="Marker3D" parent="."]
+position = Vector3(0.4, 0.251, 0.315)

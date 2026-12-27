@@ -1,0 +1,69 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/parts/opaque_visual_batch.tscn" id="vb_opaque"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/parts/premium_sealed_cup.tscn" id="1"]
+
+[ext_resource type="Shader" path="res://assets/cafe/materials/premium_liquid.gdshader" id="2"]
+
+[ext_resource type="CylinderMesh" path="res://assets/cafe/parts/premium_liquid_volume.tres" id="3"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/parts/strawberry_slice.glb" id="4"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/parts/premium_ice_cube.glb" id="5"]
+
+[sub_resource type="ShaderMaterial" id="1"]
+shader = ExtResource("2")
+shader_parameter/lower_color = Color(0.73, 0.22, 0.23, 1)
+shader_parameter/upper_color = Color(0.91, 0.51, 0.39, 1)
+shader_parameter/opacity = 0.64
+shader_parameter/bottom_clear = 0.35
+shader_parameter/layering = 0.6
+shader_parameter/marbling = 0
+shader_parameter/foam = 0
+shader_parameter/carbonation = 0.25
+
+[node name="strawberry_fruit_tea" type="Node3D"]
+
+[node name="Part1" instance=ExtResource("1") parent="."]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Liquid2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0945, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+mesh = ExtResource("3")
+material_override = SubResource("1")
+
+[node name="Ice6" instance=ExtResource("5") parent="."]
+position = Vector3(0.025, 0.108, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.76, 0.76, 0.76)
+
+[node name="Ice7" instance=ExtResource("5") parent="."]
+position = Vector3(-0.0228592, 0.12, 0.0209394)
+rotation = Vector3(0.37, 0.8, 0.22)
+scale = Vector3(0.76, 0.76, 0.76)
+
+[node name="Ice8" instance=ExtResource("5") parent="."]
+position = Vector3(0.00218747, 0.132, -0.0249041)
+rotation = Vector3(0.74, 1.6, 0.44)
+scale = Vector3(0.76, 0.76, 0.76)
+
+[node name="Ice9" instance=ExtResource("5") parent="."]
+position = Vector3(0.0188589, 0.144, 0.0246037)
+rotation = Vector3(1.11, 2.4, 0.66)
+scale = Vector3(0.76, 0.76, 0.76)
+
+[node name="Ice10" instance=ExtResource("5") parent="."]
+position = Vector3(-0.0246172, 0.108, -0.00435817)
+rotation = Vector3(1.48, 3.2, 0.88)
+scale = Vector3(0.76, 0.76, 0.76)
+
+[node name="strawberry_sliceBatch" parent="." instance=ExtResource("vb_opaque")]
+source = ExtResource("4")
+offsets = PackedVector3Array(0.0315261, 0.055, 0.00975217, -0.0231895, 0.093, 0.0234786, -0.0175959, 0.131, -0.0279175)
+orientations = PackedVector3Array(1.5708, 1.2708, 0.2, 1.5708, -0.779204, 0.2, 1.5708, -2.5792, 0.2)
+sizes = PackedVector3Array(0.72, 0.72, 0.72, 0.72, 0.72, 0.72, 0.72, 0.72, 0.72)

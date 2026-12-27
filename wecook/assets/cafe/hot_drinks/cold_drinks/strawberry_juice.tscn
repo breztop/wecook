@@ -1,0 +1,71 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/parts/premium_sealed_cup.tscn" id="1"]
+
+[ext_resource type="Shader" path="res://assets/cafe/materials/premium_liquid.gdshader" id="2"]
+
+[ext_resource type="CylinderMesh" path="res://assets/cafe/parts/premium_liquid_volume.tres" id="3"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/parts/premium_ice_cube.glb" id="4"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/parts/strawberry_slice.glb" id="5"]
+
+[sub_resource type="ShaderMaterial" id="1"]
+shader = ExtResource("2")
+shader_parameter/lower_color = Color(0.62, 0.08, 0.12, 1)
+shader_parameter/upper_color = Color(0.86, 0.27, 0.24, 1)
+shader_parameter/opacity = 0.88
+shader_parameter/bottom_clear = 0.2
+shader_parameter/layering = 0.2
+shader_parameter/marbling = 0
+shader_parameter/foam = 0
+shader_parameter/carbonation = 0
+
+[node name="strawberry_juice" type="Node3D"]
+
+[node name="Part1" instance=ExtResource("1") parent="."]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Liquid2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0945, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+mesh = ExtResource("3")
+material_override = SubResource("1")
+
+[node name="Ice3" instance=ExtResource("4") parent="."]
+position = Vector3(0.027, 0.11, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.76, 0.76, 0.76)
+
+[node name="Ice4" instance=ExtResource("4") parent="."]
+position = Vector3(-0.0228592, 0.123, 0.0209394)
+rotation = Vector3(0.35, 0.8, 0.2)
+scale = Vector3(0.76, 0.76, 0.76)
+
+[node name="Ice5" instance=ExtResource("4") parent="."]
+position = Vector3(0.00236247, 0.136, -0.0268964)
+rotation = Vector3(0.7, 1.6, 0.4)
+scale = Vector3(0.76, 0.76, 0.76)
+
+[node name="Ice6" instance=ExtResource("4") parent="."]
+position = Vector3(0.0188589, 0.149, 0.0246037)
+rotation = Vector3(1.05, 2.4, 0.6)
+scale = Vector3(0.76, 0.76, 0.76)
+
+[node name="Ice7" instance=ExtResource("4") parent="."]
+position = Vector3(-0.0265866, 0.11, -0.00470682)
+rotation = Vector3(1.4, 3.2, 0.8)
+scale = Vector3(0.76, 0.76, 0.76)
+
+[node name="Berry8" instance=ExtResource("5") parent="."]
+position = Vector3(0.0244749, 0.05, 0.020615)
+rotation = Vector3(1.5708, 0.870796, 0.2)
+scale = Vector3(0.72, 0.72, 0.72)
+
+[node name="Berry9" instance=ExtResource("5") parent="."]
+position = Vector3(-0.0271392, 0.112, -0.0169548)
+rotation = Vector3(1.5708, -2.1292, 0.2)
+scale = Vector3(0.72, 0.72, 0.72)

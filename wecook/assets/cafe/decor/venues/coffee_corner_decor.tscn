@@ -1,0 +1,99 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/decor/parts/modern_cafe_counter.glb" id="1"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/hot_equipment/espresso_machine.tscn" id="2"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/bar/fixtures/backbar_bottle_shelf.glb" id="3"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/decor/parts/coffee_bean_bag.glb" id="4"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/hot_drinks/drinks/espresso.tscn" id="5"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/hot_drinks/drinks/classic_cappuccino.tscn" id="6"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/hot_drinks/drinks/cafe_latte.tscn" id="7"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/decor/parts/sign_coffee.tscn" id="8"]
+
+[node name="CoffeeVenue" type="Node3D"]
+
+[node name="CoffeeCounter1" instance=ExtResource("1") parent="."]
+position = Vector3(-0.2, 0, 0.1)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 0, 0)
+
+[node name="EspressoMachine2" instance=ExtResource("2") parent="."]
+position = Vector3(-0.23, 0.915, -0.025)
+scale = Vector3(0.88, 0.88, 0.88)
+rotation = Vector3(0, 0, 0)
+
+[node name="CoffeeShelf3" instance=ExtResource("3") parent="."]
+position = Vector3(1.05, 0, -0.35)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 0, 0)
+
+[node name="CoffeeBag4" instance=ExtResource("4") parent="."]
+position = Vector3(0.82, 0.1125, -0.13)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 0, 0)
+
+[node name="CoffeeBag5" instance=ExtResource("4") parent="."]
+position = Vector3(1.05, 0.1125, -0.13)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 0, 0)
+
+[node name="CoffeeBag6" instance=ExtResource("4") parent="."]
+position = Vector3(1.28, 0.1125, -0.13)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 0, 0)
+
+[node name="CoffeeBag7" instance=ExtResource("4") parent="."]
+position = Vector3(0.82, 0.5625, -0.13)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 0, 0)
+
+[node name="CoffeeBag8" instance=ExtResource("4") parent="."]
+position = Vector3(1.05, 0.5625, -0.13)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 0, 0)
+
+[node name="CoffeeBag9" instance=ExtResource("4") parent="."]
+position = Vector3(1.28, 0.5625, -0.13)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 0, 0)
+
+[node name="CoffeeBag10" instance=ExtResource("4") parent="."]
+position = Vector3(0.82, 1.0125, -0.13)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 0, 0)
+
+[node name="CoffeeBag11" instance=ExtResource("4") parent="."]
+position = Vector3(1.05, 1.0125, -0.13)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 0, 0)
+
+[node name="CoffeeBag12" instance=ExtResource("4") parent="."]
+position = Vector3(1.28, 1.0125, -0.13)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 0, 0)
+
+[node name="ReadyCoffee13" instance=ExtResource("5") parent="."]
+position = Vector3(-0.52, 0.915, 0.34)
+scale = Vector3(0.76, 0.76, 0.76)
+rotation = Vector3(0, 0, 0)
+
+[node name="ReadyCoffee14" instance=ExtResource("6") parent="."]
+position = Vector3(-0.27, 0.915, 0.34)
+scale = Vector3(0.76, 0.76, 0.76)
+rotation = Vector3(0, 0, 0)
+
+[node name="ReadyCoffee15" instance=ExtResource("7") parent="."]
+position = Vector3(-0.02, 0.915, 0.34)
+scale = Vector3(0.76, 0.76, 0.76)
+rotation = Vector3(0, 0, 0)
+
+[node name="CoffeeSign16" instance=ExtResource("8") parent="."]
+position = Vector3(1.05, 1.0125, -0.385)
+scale = Vector3(0.69, 0.69, 0.69)
+rotation = Vector3(0, 0, 0)

@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/equipment/cup_sealer_model.glb" id="model"]
+
+[node name="CupSealer" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="CupAnchor" type="Marker3D" parent="."]
+position = Vector3(0, 0.258, 0.213)
+
+[node name="FilmAnchor" type="Marker3D" parent="."]
+position = Vector3(0, 0.538, 0.025)

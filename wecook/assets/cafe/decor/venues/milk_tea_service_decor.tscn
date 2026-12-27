@@ -1,0 +1,64 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/decor/parts/modern_cafe_counter.glb" id="1"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/equipment/tea_brewer.tscn" id="2"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/equipment/cup_sealer.tscn" id="3"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/decor/parts/topping_bar_display.tscn" id="4"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/decor/parts/cup_stack.tscn" id="5"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/decor/parts/sign_tea.tscn" id="6"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/drinks/classic_pearl_milk_tea.tscn" id="7"]
+
+[ext_resource type="PackedScene" path="res://assets/cafe/drinks/layered_matcha_latte.tscn" id="8"]
+
+[node name="MilkTeaVenue" type="Node3D"]
+
+[node name="Counter1" instance=ExtResource("1") parent="."]
+position = Vector3(-0.61, 0, 0)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 0, 0)
+
+[node name="Counter2" instance=ExtResource("1") parent="."]
+position = Vector3(0.61, 0, 0)
+scale = Vector3(1, 1, 1)
+rotation = Vector3(0, 0, 0)
+
+[node name="TeaBrewer3" instance=ExtResource("2") parent="."]
+position = Vector3(-0.73, 0.915, -0.02)
+scale = Vector3(0.62, 0.62, 0.62)
+rotation = Vector3(0, 0, 0)
+
+[node name="Sealer4" instance=ExtResource("3") parent="."]
+position = Vector3(0.52, 0.915, -0.025)
+scale = Vector3(0.56, 0.56, 0.56)
+rotation = Vector3(0, 0, 0)
+
+[node name="Toppings5" instance=ExtResource("4") parent="."]
+position = Vector3(0.03, 0.915, 0.21)
+scale = Vector3(0.54, 0.54, 0.54)
+rotation = Vector3(0, 0, 0)
+
+[node name="CupStack6" instance=ExtResource("5") parent="."]
+position = Vector3(0.85, 0.915, 0.25)
+scale = Vector3(0.8, 0.8, 0.8)
+rotation = Vector3(0, 0, 0)
+
+[node name="ShopSign7" instance=ExtResource("6") parent="."]
+position = Vector3(-0.17, 0.915, -0.3)
+scale = Vector3(0.77, 0.77, 0.77)
+rotation = Vector3(0, 0, 0)
+
+[node name="Part8" instance=ExtResource("7") parent="."]
+position = Vector3(-0.11, 0.915, 0.28)
+scale = Vector3(0.86, 0.86, 0.86)
+rotation = Vector3(0, 0, 0)
+
+[node name="Part9" instance=ExtResource("8") parent="."]
+position = Vector3(-0.32, 0.915, 0.29)
+scale = Vector3(0.86, 0.86, 0.86)
+rotation = Vector3(0, 0, 0)
