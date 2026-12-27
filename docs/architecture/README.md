@@ -16,10 +16,14 @@
 
 单人、同屏和联机成绩分别使用 `solo`、`co_op`、`lan`。练习不存分。房主决定战役进度，双方按确认的结算记录个人成绩。测试档清理和发布档路径见[世界地图与进度](../level_integration.md#世界地图与进度)。
 
+## 规则与美术拆分
+
+`KitchenState` 保持原有访问入口、枚举编号和字段，通过内部catalog、订单状态与food rules划分职责；已有06/28关的订单重写、packet字段与上层调用保持不变。处理具体菜品时，仅查 `kitchen_food_catalog.gd` 的对应Item和状态映射，再根据需要读 `kitchen_food_rules.gd`；美术路径集中于 `food_visual_catalog.gd`，无需读网络或整套UI。共享铺地组件只改变代码组织，不改变网格、碰撞和随机种子。
+
 ## 内容接入评估
 
 - [工程入口](../level_integration.md#工程入口)列出脚本与资源分工。新增关卡先配置规则和布局，再接入地图、UI 与测试。修改同步字段或菜谱顺序时检查[联机协议](../network/README.md#同步方式)。
-- [配方手册](../reference/recipes.md)和[素材包](../assets/README.md#素材查询)记录上游数据。139 条关卡参考只提供主题与配方映射。接入新菜要实现加工状态和配方匹配，再绑定模型及图标。上游 Godot 样例独立于 `wecook/project.godot`。
+- [配方手册](../reference/recipes.md)和[素材包](../assets/README.md#素材查询)记录上游数据。139 条关卡参考只提供主题与配方映射。接入新菜要实现加工状态和配方匹配，再绑定模型及图标。旧上游 Godot 样例已移出当前主仓。
 - [选关包](../assets/map/)含 88 个模型、道具契约与 129 个散布实例。实际地图由六角地形、桥梁和餐车组成，按[地图工程落点](../map_art_plan.md#工程落点)定位脚本。
 
 ## 3D 表现

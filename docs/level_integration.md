@@ -135,7 +135,12 @@ python3 scripts/render_levels.py --both -j 3
 | 文件 | 负责内容 |
 | --- | --- |
 | `levels/level_XX/level_XX.tres` | 各关卡的菜谱、出单时间、分数目标和各工位计时。 |
-| `kitchen/rules/kitchen_state.gd` | 物品流转、菜谱匹配、工位加工、排单、计分和结算。 |
+| `kitchen/rules/kitchen_state.gd` | 对外状态入口：手持物、工位、库存、交互决策和执行。 |
+| `kitchen/rules/kitchen_food_catalog.gd` | 稳定Item/Kind编号、食材状态和加工映射；修改旧编号会影响协议。 |
+| `kitchen/rules/kitchen_food_rules.gd` | 食材组合、器皿、工位内部加工与热加工计时；不操作玩家、网络或库存。 |
+| `kitchen/rules/kitchen_order_state.gd` | 排单、过期、计分状态与结算；保留各关卡重写入口。 |
+| `kitchen/world/food_visual_catalog.gd` | 食物模型路径、尺寸系数与关卡缓存范围；新增美术优先在此配置。 |
+| `levels/shared/flagstone_deck.gd` | 15/16关共用随机铺地网格算法，种子、色板和绿洲边饰各关独立。 |
 | `game/game.tscn` / `game/game.gd` | 项目入口、页面切换、关卡加载与卸载。 |
 | `kitchen/world/kitchen.gd` | 班次模拟、玩家注册、位置校验和 3D 工位更新。 |
 | `ui/kitchen_presenter.gd` / `ui/kitchen_coach.gd` | 把对局状态和提示整理成 UI 显示数据。 |

@@ -5,6 +5,8 @@
 - Project descriptions, reference tables, and model acceptance materials go in `docs/`; original delivery packages go in `backup/`; build outputs go in `build/`.
 - Rules, recipes, and scoring live in `wecook/kitchen/rules/`, 3D interaction in `wecook/kitchen/world/`, and level configuration in `wecook/levels/`. Page transitions are managed by `wecook/game/`, and the UI uses the organized display data in `wecook/ui/`.
 
+- For food changes, locate the Item ID and transition in `kitchen/rules/kitchen_food_catalog.gd`, pure processing in `kitchen_food_rules.gd`, and visual paths in `kitchen/world/food_visual_catalog.gd` (all relative to the Godot root). Order scheduling is in `kitchen_order_state.gd`. Read the relevant symbols rather than every module. Preserve the `KitchenState` public boundary and existing numeric IDs; do not change unrelated network or UI scripts.
+
 ## Asset Maintenance
 - When moving scenes, resources, or scripts, check `project.godot`, external references in scenes and resources, script preloads, and test references at the same time. If a resource already has a `.uid`, move it together with the file.
 - GLB files in `wecook/assets/` use the asset ID as the filename. The reference mapping between levels and assets is in `wecook/assets/scenes/themes/reference.json`. Before committing, confirm that `git check-attr filter -- <GLB path>` shows `lfs`. Godot cache and auto-generated `*.glb.import` files are ignored by Git.
