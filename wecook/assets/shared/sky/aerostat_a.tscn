@@ -1,0 +1,112 @@
+[gd_scene format=3]
+
+[sub_resource type="BoxMesh" id="unit"]
+
+[sub_resource type="SphereMesh" id="orb"]
+radial_segments = 16
+rings = 8
+
+[sub_resource type="StandardMaterial3D" id="ffedc5"]
+albedo_color = Color(1, 0.85125, 0.56681, 1)
+roughness = 0.74
+
+[sub_resource type="StandardMaterial3D" id="e9484a"]
+albedo_color = Color(0.81996, 0.061907, 0.065754, 1)
+roughness = 0.74
+
+[sub_resource type="StandardMaterial3D" id="ac622e"]
+albedo_color = Color(0.42051, 0.12199, 0.023104, 1)
+roughness = 0.79
+
+[sub_resource type="StandardMaterial3D" id="573d3a"]
+albedo_color = Color(0.093876, 0.042987, 0.038473, 1)
+roughness = 0.79
+
+[node name="Aerostat" type="Node3D"]
+
+[node name="Panel0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.13, 0.71)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("ffedc5")
+
+[node name="Panel1" type="MeshInstance3D" parent="."]
+position = Vector3(0.41733, 0.13, 0.5744)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("e9484a")
+
+[node name="Panel2" type="MeshInstance3D" parent="."]
+position = Vector3(0.67525, 0.13, 0.2194)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("ffedc5")
+
+[node name="Panel3" type="MeshInstance3D" parent="."]
+position = Vector3(0.67525, 0.13, -0.2194)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("e9484a")
+
+[node name="Panel4" type="MeshInstance3D" parent="."]
+position = Vector3(0.41733, 0.13, -0.5744)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("ffedc5")
+
+[node name="Panel5" type="MeshInstance3D" parent="."]
+position = Vector3(8.695e-17, 0.13, -0.71)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("e9484a")
+
+[node name="Panel6" type="MeshInstance3D" parent="."]
+position = Vector3(-0.41733, 0.13, -0.5744)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("ffedc5")
+
+[node name="Panel7" type="MeshInstance3D" parent="."]
+position = Vector3(-0.67525, 0.13, -0.2194)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("e9484a")
+
+[node name="Panel8" type="MeshInstance3D" parent="."]
+position = Vector3(-0.67525, 0.13, 0.2194)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("ffedc5")
+
+[node name="Panel9" type="MeshInstance3D" parent="."]
+position = Vector3(-0.41733, 0.13, 0.5744)
+scale = Vector3(1.51, 1.75, 1.51)
+mesh = SubResource("orb")
+material_override = SubResource("e9484a")
+
+[node name="Canopy" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.03, 0)
+scale = Vector3(2.66, 1.87, 2.66)
+mesh = SubResource("orb")
+material_override = SubResource("e9484a")
+
+[node name="Basket" type="MeshInstance3D" parent="."]
+position = Vector3(0, -2.65, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.04, 0.65, 0.9)
+mesh = SubResource("unit")
+material_override = SubResource("ac622e")
+
+[node name="Line-1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.42, -1.87, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.06, 1.14, 0.06)
+mesh = SubResource("unit")
+material_override = SubResource("573d3a")
+
+[node name="Line1" type="MeshInstance3D" parent="."]
+position = Vector3(0.42, -1.87, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.06, 1.14, 0.06)
+mesh = SubResource("unit")
+material_override = SubResource("573d3a")

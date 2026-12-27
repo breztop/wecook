@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://assets/shared/coastal/reef_stone.gd" id="stone"]
+
+[node name="ReefStone" type="MeshInstance3D"]
+script = ExtResource("stone")

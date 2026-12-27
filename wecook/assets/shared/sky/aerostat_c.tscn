@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/shared/sky/aerostat_a.tscn" id="base"]
+
+[sub_resource type="StandardMaterial3D" id="e45138"]
+albedo_color = Color(0.78175, 0.080219, 0.035614, 1)
+roughness = 0.74
+
+[node name="Aerostat" instance=ExtResource("base")]
+
+[node name="Panel1" parent="." index="1"]
+material_override = SubResource("e45138")
+
+[node name="Panel3" parent="." index="3"]
+material_override = SubResource("e45138")
+
+[node name="Panel5" parent="." index="5"]
+material_override = SubResource("e45138")
+
+[node name="Panel7" parent="." index="7"]
+material_override = SubResource("e45138")
+
+[node name="Panel9" parent="." index="9"]
+material_override = SubResource("e45138")
+
+[node name="Canopy" parent="." index="10"]
+material_override = SubResource("e45138")

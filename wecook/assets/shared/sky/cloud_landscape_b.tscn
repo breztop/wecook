@@ -1,0 +1,139 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/shared/sky/cloud_landscape_a.tscn" id="base"]
+
+[sub_resource type="StandardMaterial3D" id="736d91"]
+albedo_color = Color(0.69, 0.83, 0.98, 1)
+roughness = 0.74
+
+[sub_resource type="StandardMaterial3D" id="9693b3"]
+albedo_color = Color(0.84, 0.93, 1, 1)
+roughness = 0.74
+
+[node name="Landscape" instance=ExtResource("base")]
+
+[node name="Cloud0" parent="." index="0"]
+material_override = SubResource("736d91")
+
+[node name="Tuft0" parent="." index="1"]
+material_override = SubResource("9693b3")
+
+[node name="Cloud1" parent="." index="2"]
+material_override = SubResource("736d91")
+
+[node name="Tuft1" parent="." index="3"]
+material_override = SubResource("9693b3")
+
+[node name="Cloud2" parent="." index="4"]
+material_override = SubResource("736d91")
+
+[node name="Tuft2" parent="." index="5"]
+material_override = SubResource("9693b3")
+
+[node name="Cloud3" parent="." index="6"]
+material_override = SubResource("736d91")
+
+[node name="Tuft3" parent="." index="7"]
+material_override = SubResource("9693b3")
+
+[node name="Cloud4" parent="." index="8"]
+material_override = SubResource("736d91")
+
+[node name="Tuft4" parent="." index="9"]
+material_override = SubResource("9693b3")
+
+[node name="Cloud5" parent="." index="10"]
+material_override = SubResource("736d91")
+
+[node name="Tuft5" parent="." index="11"]
+material_override = SubResource("9693b3")
+
+[node name="Cloud6" parent="." index="12"]
+material_override = SubResource("736d91")
+
+[node name="Tuft6" parent="." index="13"]
+material_override = SubResource("9693b3")
+
+[node name="Cloud7" parent="." index="14"]
+material_override = SubResource("736d91")
+
+[node name="Tuft7" parent="." index="15"]
+material_override = SubResource("9693b3")
+
+[node name="Cloud8" parent="." index="16"]
+material_override = SubResource("736d91")
+
+[node name="Tuft8" parent="." index="17"]
+material_override = SubResource("9693b3")
+
+[node name="Cloud9" parent="." index="18"]
+material_override = SubResource("736d91")
+
+[node name="Tuft9" parent="." index="19"]
+material_override = SubResource("9693b3")
+
+[node name="Cloud10" parent="." index="20"]
+material_override = SubResource("736d91")
+
+[node name="Tuft10" parent="." index="21"]
+material_override = SubResource("9693b3")
+
+[node name="Cloud11" parent="." index="22"]
+material_override = SubResource("736d91")
+
+[node name="Tuft11" parent="." index="23"]
+material_override = SubResource("9693b3")
+
+[node name="Cloud12" parent="." index="24"]
+material_override = SubResource("736d91")
+
+[node name="Tuft12" parent="." index="25"]
+material_override = SubResource("9693b3")
+
+[node name="Cloud13" parent="." index="26"]
+material_override = SubResource("736d91")
+
+[node name="Tuft13" parent="." index="27"]
+material_override = SubResource("9693b3")
+
+[node name="Cloud14" parent="." index="28"]
+material_override = SubResource("736d91")
+
+[node name="Tuft14" parent="." index="29"]
+material_override = SubResource("9693b3")
+
+[node name="Cloud15" parent="." index="30"]
+material_override = SubResource("736d91")
+
+[node name="Tuft15" parent="." index="31"]
+material_override = SubResource("9693b3")
+
+[node name="Cloud16" parent="." index="32"]
+material_override = SubResource("736d91")
+
+[node name="Tuft16" parent="." index="33"]
+material_override = SubResource("9693b3")
+
+[node name="Cloud17" parent="." index="34"]
+material_override = SubResource("736d91")
+
+[node name="Tuft17" parent="." index="35"]
+material_override = SubResource("9693b3")
+
+[node name="Cloud18" parent="." index="36"]
+material_override = SubResource("736d91")
+
+[node name="Tuft18" parent="." index="37"]
+material_override = SubResource("9693b3")
+
+[node name="Cloud19" parent="." index="38"]
+material_override = SubResource("736d91")
+
+[node name="Tuft19" parent="." index="39"]
+material_override = SubResource("9693b3")
+
+[node name="Cloud20" parent="." index="40"]
+material_override = SubResource("736d91")
+
+[node name="Tuft20" parent="." index="41"]
+material_override = SubResource("9693b3")
