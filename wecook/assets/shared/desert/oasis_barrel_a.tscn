@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/scene_meshes/shared_boat_gbgto_5a9232a3.res" id="mesh_shared_0"]
+
+[node name="oasis_barrel" type="Node3D"]
+
+[node name="LS_PROP_BARREL" type="Node3D" parent="."]
+
+
+[node name="LS_PROP_BARREL_body" type="MeshInstance3D" parent="LS_PROP_BARREL"]
+mesh = ExtResource("mesh_shared_0")

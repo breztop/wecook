@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/shared/desert/oasis_palm_a.tscn" id="base"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7r8x0"]
+resource_name = "M_Map_wood"
+cull_mode = 2
+albedo_color = Color(0.42020765, 0.26297578, 0.109019615, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mtdxn"]
+resource_name = "M_Map_pine"
+cull_mode = 2
+albedo_color = Color(0.14006922, 0.35647827, 0.14535947, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_17kup"]
+resource_name = "M_Map_pine_dark"
+cull_mode = 2
+albedo_color = Color(0.1065744, 0.28050748, 0.1132949, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_d3ld7"]
+resource_name = "M_Map_wood_light"
+cull_mode = 2
+albedo_color = Color(0.60899657, 0.4529027, 0.2116263, 1)
+roughness = 0.85
+
+[node name="oasis_palm" instance=ExtResource("base")]
+
+[node name="LS_DL_BCH_PALM_body" parent="LS_DL_BCH_PALM" index="0"]
+surface_material_override/0 = SubResource("StandardMaterial3D_7r8x0")
+surface_material_override/1 = SubResource("StandardMaterial3D_mtdxn")
+surface_material_override/2 = SubResource("StandardMaterial3D_17kup")
+surface_material_override/3 = SubResource("StandardMaterial3D_d3ld7")

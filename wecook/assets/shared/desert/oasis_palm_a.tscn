@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/scene_meshes/oasis_market_decor_2rjgw_f2a26931.res" id="mesh_shared_1"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3snp8"]
+resource_name = "M_Map_wood"
+cull_mode = 2
+albedo_color = Color(0.38625148, 0.2615917, 0.107450984, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0kdrw"]
+resource_name = "M_Map_pine"
+cull_mode = 2
+albedo_color = Color(0.1287505, 0.3546021, 0.14326797, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sho6d"]
+resource_name = "M_Map_pine_dark"
+cull_mode = 2
+albedo_color = Color(0.09796233, 0.27903113, 0.11166476, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_k6uwb"]
+resource_name = "M_Map_wood_light"
+cull_mode = 2
+albedo_color = Color(0.5597847, 0.45051903, 0.20858133, 1)
+roughness = 0.85
+
+[node name="oasis_palm" type="Node3D"]
+
+[node name="LS_DL_BCH_PALM" type="Node3D" parent="."]
+
+
+[node name="LS_DL_BCH_PALM_body" type="MeshInstance3D" parent="LS_DL_BCH_PALM"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0319, 0)
+mesh = ExtResource("mesh_shared_1")
+surface_material_override/0 = SubResource("StandardMaterial3D_3snp8")
+surface_material_override/1 = SubResource("StandardMaterial3D_0kdrw")
+surface_material_override/2 = SubResource("StandardMaterial3D_sho6d")
+surface_material_override/3 = SubResource("StandardMaterial3D_k6uwb")

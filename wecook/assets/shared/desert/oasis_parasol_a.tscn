@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/scene_meshes/oasis_market_decor_0p6f6_442a9b43.res" id="mesh_shared_44"]
+
+[node name="oasis_parasol" type="Node3D"]
+
+[node name="LS_DL_BCH_UMBRELLA" type="Node3D" parent="."]
+
+
+[node name="LS_DL_BCH_UMBRELLA_body" type="MeshInstance3D" parent="LS_DL_BCH_UMBRELLA"]
+mesh = ExtResource("mesh_shared_44")

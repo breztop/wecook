@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/scene_meshes/oasis_market_decor_dbgcw_6075890b.res" id="mesh_shared_17"]
+
+[node name="oasis_crate" type="Node3D"]
+
+[node name="LS_PROP_CRATE" type="Node3D" parent="."]
+
+
+[node name="LS_PROP_CRATE_body" type="MeshInstance3D" parent="LS_PROP_CRATE"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
+mesh = ExtResource("mesh_shared_17")

@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/shared/desert/oasis_cactus_a.tscn" id="base"]
+
+[node name="oasis_cactus" instance=ExtResource("base")]
+
+[node name="Part02" parent="." index="2"]
+transform = Transform3D(-4.1782877e-07, 0.04927798, 0.23000006, 0, 0.14167456, -0.07999981, -0.15, -1.3726505e-07, -6.40671e-07, -0.11499977, 0.4, 0)
+
+[node name="Part05" parent="." index="5"]
+transform = Transform3D(4.2259674e-07, -0.04927798, -0.23000006, 0, 0.14167456, -0.07999981, 0.15, 1.3883141e-07, 6.479818e-07, 0.114999294, 0.54999995, 0)
