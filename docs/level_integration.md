@@ -183,9 +183,11 @@ godot --headless --path wecook --quit-after 5
 
 ```sh
 godot --headless --path wecook --script res://tests/kitchen_rules_test.gd
-godot --headless --fixed-fps 60 --path wecook --script res://tests/level_01_flow.gd
-godot --headless --fixed-fps 60 --path wecook --script res://tests/level_02_flow.gd
-godot --headless --fixed-fps 60 --path wecook --script res://tests/campaign_flow.gd
+godot --headless --fixed-fps 60 --path wecook --script res://tests/campaign_flow.gd # 44关入口，不代替完整通关
+# 按实际修改选用对应关卡：
+for level in 21_seafood 22_seafood 23_seafood 43_steam; do
+  godot --headless --fixed-fps 60 --path wecook --script "res://tests/level_${level}_flow.gd"
+done
 ```
 
 ### 操作与地图
@@ -193,6 +195,8 @@ godot --headless --fixed-fps 60 --path wecook --script res://tests/campaign_flow
 ```sh
 godot --headless --fixed-fps 60 --path wecook --script res://tests/action_flow.gd
 godot --headless --fixed-fps 60 --path wecook --script res://tests/motion_flow.gd
+godot --headless --fixed-fps 60 --path wecook --script res://tests/level_15_flow.gd -- --critical
+godot --headless --fixed-fps 60 --path wecook --script res://tests/level_16_flow.gd
 godot --headless --fixed-fps 60 --path wecook --script res://tests/overhaul_flow.gd
 godot --headless --fixed-fps 60 --path wecook --script res://tests/mobile_flow.gd -- --touch
 godot --headless --fixed-fps 60 --path wecook --script res://tests/world_map_flow.gd
@@ -209,9 +213,10 @@ python3 scripts/test_lan.py --weak
 ### 模型与视野
 
 ```sh
-godot --headless --fixed-fps 60 --path wecook --script res://tests/model_flow.gd
+python3 scripts/check_models.py
+python3 scripts/build_bao_levels.py
 ```
 
-在有图形显示的环境中，先用 `mkdir -p build` 创建输出目录，再用 `godot --path wecook --fixed-fps 60 --script res://tests/model_flow.gd -- --capture` 保存主页、大厅、选关和前三关双人和跟随画面到 `build/`。
+渲染当前关卡使用 `python3 scripts/render_levels.py --level 1 --hud`，选关全景使用 `--world`。已删除不再适用于现行布局的旧素材演示、旧海鲜原型及旧模型综合测试；正式关卡21–23、43和当前HUD测试承担对应验证。
 
 用 `godot --path wecook --resolution 1600x720 --script res://tests/room_views.gd -- --touch --capture` 可在 20:9、16:9 和 4:3 下检查前三关的全景、跟随和视野切换，并在 `build/` 保存画面。

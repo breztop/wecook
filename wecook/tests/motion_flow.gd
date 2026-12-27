@@ -396,7 +396,7 @@ func _frames(count:int) -> void:
 func _check(ok:bool,message:String) -> void:
 	if not ok:
 		failures+=1
-		push_error(room.name+" "+message+" "+str(room.cooks[1].position))
+		push_error(str(room.name)+" "+message+" "+str(room.cooks[1].position) if is_instance_valid(room) else message)
 
 
 func _pizza_handoff() -> void:
@@ -465,12 +465,14 @@ func _pizza_islands() -> void:
 	var a := motion.portals[0]
 	var c := motion.portals[1]
 	_check(is_equal_approx(motion.height(a),1.8) and motion.height(a) > motion.height(Vector3(0,0,-3)) and motion.height(Vector3(0,0,-3)) > motion.height(c), "terraced kitchen")
-	for second in [7.99,8.0,9.99,10.0,19.99,20.0]:
+	var interval: float = motion.get_script().get_script_constant_map()["PORTAL_INTERVAL"]
+	_check(is_equal_approx(interval,9.2), "current 9.2s portal interval")
+	for second in [interval-.01,interval,interval*2-.01,interval*2]:
 		motion.seek(second)
 		cook.position = a
 		motion.carry(cook,a+Vector3.LEFT,0)
-		_check(cook.position.is_equal_approx(c) == (second < 10 or second >= 20), "portal cycle")
-	motion.seek(10)
+		_check(cook.position.is_equal_approx(c) == (second < interval or second >= interval*2), "portal cycle")
+	motion.seek(interval)
 	cook.position = c
 	motion.carry(cook,c,0)
 	_check(cook.position.distance_to(c) < 0.01, "no bounce")

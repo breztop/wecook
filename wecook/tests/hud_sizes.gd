@@ -1,4 +1,4 @@
-extends "res://tests/model_flow.gd"
+extends "res://tests/ui_test_base.gd"
 
 
 func _run() -> void:

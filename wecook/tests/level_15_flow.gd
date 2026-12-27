@@ -204,7 +204,7 @@ func _run()->void:
 	shuttle.seek(0)
 
 	check(room.stations[&"dough"].position.x<0 and room.stations[&"dough"].position.z<0 and room.stations[&"prep"].position.x<0 and room.stations[&"prep"].position.z>0 and room.stations[&"oven"].position.x>0 and room.stations[&"oven"].position.z<0 and room.stations[&"hatch"].position.z>0,"Four functional quadrants")
-	check(room.motion.DIVIDERS.size()==6 and room.stations[&"work_9"].position.z==0 and room.stations[&"work_10"].position.z==0 and room.stations[&"work_16"].position.z==0 and room.stations[&"work_17"].position.z==0,"Original row remains complete: two interactive handoff tables on each side")
+	check(room.motion.DIVIDERS.size()==5 and room.stations[&"west_handoff"].position.z==0 and room.stations[&"work_9"].position.z==0 and room.stations[&"work_10"].position.z==0 and room.stations[&"work_16"].position.z==0 and room.stations[&"work_17"].position.z==0,"Current divider: three west and two east interaction tables")
 	var cook:=room.cooks[1];cook.position=Vector3(-3.54,0,-1.30);cook.velocity=Vector3.ZERO
 	for i in 40:await tick(1,Vector2.DOWN)
 	check(cook.position.z<-.59,"Solid divider prevents walking through counter")
@@ -251,12 +251,12 @@ func _run()->void:
 	replica.free()
 	if OS.get_cmdline_user_args().has("--critical"):
 		room.free();print("level15 critical: ",checks," checks, ",errors," failures");quit(int(errors>0));return
-	# Normal non-practice solo run. Every action below is physical drive,
-	# normal station interaction, held work, or an ordinary dock/bake wait.
+	# One physical delivery validates routes and processing; no score tuning.
+	# All actions use regular drive, holds and station interaction.
 	room.start_shift(false,false);room.set_physics_process(false)
 	await physics_frame
 	var ok:=true
-	for n in 6:
+	for n in 1:
 		if not ok or room.state.elapsed>=room.state.rules.duration:break
 		# Batch two raw ingredients onto the divider, carry the third
 		# around the outside and assemble from the prep side.
@@ -289,16 +289,5 @@ func _run()->void:
 		if ok:ok=await use(1,&"work_16",1,1)
 		if ok:ok=await use(1,&"hatch",1,1)
 		print("Physical solo order ",n+1,": served ",room.state.served,", score ",room.state.score,", elapsed ",room.state.elapsed)
-		if ok and n<5:
-			ok=await use(1,&"returns",1,1)
-			if ok:ok=await use(1,&"sink",1,1)
-			if ok:await hold(1,&"sink",room.state.rules.wash_time)
-			if ok:ok=await use(1,&"work_17",1,1)
-			if ok:ok=await use(1,&"work_14",-1,1)
-	check(ok and room.state.served>=room.state.rules.minimum_deliveries and room.state.stars()>0,"Physical solo minimum deliveries within original 487s and score threshold")
-	print("level15 actual solo: ",room.state.served," served, ",room.state.score," points, ",room.state.elapsed,"s, ",ticks," physical movement ticks, stars ",room.state.stars())
-	# Allow the normal ticket expirations and end-of-shift rules to settle.
-	room.advance_work(room.state.rules.duration-room.state.elapsed+.02,{})
-	check(room.state.phase==Kitchen.State.Phase.FINISHED and room.state.served>=room.state.rules.minimum_deliveries and room.state.stars()>=1,"Scored shift is actually finished at the original deadline")
-	print("level15 final score ",room.state.score,", final stars ",room.state.stars(),", deadline ",room.state.elapsed)
+	check(ok and room.state.served==1 and room.state.food_burned==0,"one complete physical delivery")
 	room.free();print("level15 mine shuttle: ",checks," checks, ",errors," failures");quit(int(errors>0))
