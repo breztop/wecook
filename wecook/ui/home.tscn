@@ -94,9 +94,9 @@ stretch_mode = 5
 
 [node name="Briefing" type="Control" parent="."]
 offset_left = 117.0
-offset_top = 342.0
+offset_top = 300.0
 offset_right = 499.0
-offset_bottom = 530.0
+offset_bottom = 610.0
 mouse_filter = 2
 
 [node name="Multiplayer" type="Button" parent="Briefing"]
@@ -138,10 +138,20 @@ texture = ExtResource("lan")
 expand_mode = 1
 stretch_mode = 5
 
+[node name="Cookbook" type="Button" parent="Briefing"]
+offset_left = 10.0
+offset_top = 184.0
+offset_right = 372.0
+offset_bottom = 240.0
+focus_mode = 0
+theme_type_variation = &"Paper"
+theme_override_font_sizes/font_size = 28
+text = "Cookbook"
+
 [node name="Error" type="Panel" parent="."]
-offset_left = 72.0
+offset_left = 590.0
 offset_top = 541.0
-offset_right = 547.0
+offset_right = 1065.0
 offset_bottom = 634.0
 mouse_filter = 2
 theme_type_variation = &"Ticket"
@@ -162,17 +172,17 @@ autowrap_mode = 2
 
 [node name="Settings" type="Button" parent="Briefing"]
 offset_left = 10.0
-offset_top = 192.0
+offset_top = 254.0
 offset_right = 188.0
-offset_bottom = 252.0
+offset_bottom = 310.0
 theme_type_variation = &"Paper"
 text = "Settings"
 
 [node name="About" type="Button" parent="Briefing"]
 offset_left = 198.0
-offset_top = 192.0
+offset_top = 254.0
 offset_right = 372.0
-offset_bottom = 252.0
+offset_bottom = 310.0
 theme_type_variation = &"Paper"
 text = "About"
 

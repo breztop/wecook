@@ -1,0 +1,90 @@
+[gd_scene load_steps=13 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Wood"]
+albedo_color = Color(0.38,0.23,0.12,1)
+roughness = 0.75
+[sub_resource type="StandardMaterial3D" id="Stone"]
+albedo_color = Color(0.85,0.76,0.61,1)
+roughness = 0.91
+[sub_resource type="StandardMaterial3D" id="Sky"]
+albedo_color = Color(0.48,0.68,0.76,1)
+emission_enabled = true
+emission = Color(0.36,0.57,0.69,1)
+emission_energy_multiplier = 0.36
+roughness = 0.5
+[sub_resource type="BoxMesh" id="StonePanel"]
+size = Vector3(1.68,2.45,0.1)
+material = SubResource("Stone")
+[sub_resource type="CylinderMesh" id="StoneArc"]
+top_radius = 0.84
+bottom_radius = 0.84
+height = 0.10
+radial_segments = 20
+rings = 1
+material = SubResource("Stone")
+[sub_resource type="BoxMesh" id="FramePanel"]
+size = Vector3(1.46,2.31,0.1)
+material = SubResource("Wood")
+[sub_resource type="CylinderMesh" id="FrameArc"]
+top_radius = 0.73
+bottom_radius = 0.73
+height = 0.10
+radial_segments = 20
+rings = 1
+material = SubResource("Wood")
+[sub_resource type="BoxMesh" id="Pane"]
+size = Vector3(1.22,2.17,0.04)
+material = SubResource("Sky")
+[sub_resource type="CylinderMesh" id="PaneArc"]
+top_radius = 0.61
+bottom_radius = 0.61
+height = 0.04
+radial_segments = 20
+rings = 1
+material = SubResource("Sky")
+[sub_resource type="BoxMesh" id="Vertical"]
+size = Vector3(0.055,2.80,0.07)
+material = SubResource("Wood")
+[sub_resource type="BoxMesh" id="Horizontal"]
+size = Vector3(1.30,0.055,0.07)
+material = SubResource("Wood")
+[sub_resource type="BoxMesh" id="Sill"]
+size = Vector3(1.76,0.13,0.28)
+material = SubResource("Stone")
+
+[node name="LibraryArchWindow" type="Node3D"]
+[node name="StonePanel" type="MeshInstance3D" parent="."]
+mesh = SubResource("StonePanel")
+[node name="StoneArc" type="MeshInstance3D" parent="."]
+position = Vector3(0,1.18,0)
+rotation_degrees = Vector3(90,0,0)
+mesh = SubResource("StoneArc")
+[node name="WoodPanel" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.02,0.065)
+mesh = SubResource("FramePanel")
+[node name="WoodArc" type="MeshInstance3D" parent="."]
+position = Vector3(0,1.18,0.065)
+rotation_degrees = Vector3(90,0,0)
+mesh = SubResource("FrameArc")
+[node name="GlassPanel" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.055,0.133)
+mesh = SubResource("Pane")
+[node name="GlassArc" type="MeshInstance3D" parent="."]
+position = Vector3(0,1.16,0.133)
+rotation_degrees = Vector3(90,0,0)
+mesh = SubResource("PaneArc")
+[node name="Mullion" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.36,0.177)
+mesh = SubResource("Vertical")
+[node name="CrossbarA" type="MeshInstance3D" parent="."]
+position = Vector3(0,-0.42,0.177)
+mesh = SubResource("Horizontal")
+[node name="CrossbarB" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.36,0.177)
+mesh = SubResource("Horizontal")
+[node name="CrossbarC" type="MeshInstance3D" parent="."]
+position = Vector3(0,1.14,0.177)
+mesh = SubResource("Horizontal")
+[node name="Sill" type="MeshInstance3D" parent="."]
+position = Vector3(0,-1.25,0.12)
+mesh = SubResource("Sill")

@@ -218,11 +218,20 @@ func _show_home() -> void:
 	home.get_node("Briefing/Settings").pressed.connect(_options.bind(false))
 	home.get_node("Briefing/About").pressed.connect(_options.bind(true))
 	home.play_requested.connect(_show_map.bind(false))
+	home.get_node("Briefing/Cookbook").pressed.connect(_open_cookbook)
 	home.get_node("Test").visible = OS.is_debug_build()
 	home.get_node("Test").pressed.connect(_show_map.bind(true))
 	_select_level(_level_index)
 	if _prepared_map == null:
 		_preload_map()
+
+
+func _open_cookbook() -> void:
+	if not page is Home or lan.active or kitchen != null:
+		return
+	var book: Control = load("res://cookbook/cookbook.tscn").instantiate()
+	_set_page(book)
+	book.back.connect(_show_home)
 
 
 func _preload_map() -> void:
@@ -757,7 +766,8 @@ func _set_page(next: Control) -> void:
 		touch.visible = page == null
 	if page != null:
 		interface.add_child(page)
-		preload("res://ui/screen_layout.gd").fit_page(page)
+		if not page.has_meta("independent_layout"):
+			preload("res://ui/screen_layout.gd").fit_page(page)
 		for button in page.find_children("*", "BaseButton", true, false):
 			if not button.button_down.is_connected(audio.play):
 				button.button_down.connect(audio.play.bind(&"button"))

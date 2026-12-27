@@ -1,0 +1,56 @@
+[gd_scene load_steps=8 format=3]
+[sub_resource type="StandardMaterial3D" id="Paper"]
+albedo_color = Color(0.79,0.66,0.43,1)
+roughness = 0.8
+[sub_resource type="StandardMaterial3D" id="Leather"]
+albedo_color = Color(0.35,0.20,0.10,1)
+roughness = 0.6
+[sub_resource type="StandardMaterial3D" id="Ceramic"]
+albedo_color = Color(0.18,0.37,0.31,1)
+roughness = 0.37
+[sub_resource type="BoxMesh" id="BookPages"]
+size = Vector3(0.87,0.14,0.61)
+material = SubResource("Paper")
+[sub_resource type="BoxMesh" id="Cover"]
+size = Vector3(0.94,0.035,0.68)
+material = SubResource("Leather")
+[sub_resource type="CylinderMesh" id="Vase"]
+top_radius = 0.19
+bottom_radius = 0.26
+height = 0.68
+radial_segments = 16
+material = SubResource("Ceramic")
+[sub_resource type="CylinderMesh" id="Rim"]
+top_radius = 0.22
+bottom_radius = 0.18
+height = 0.07
+radial_segments = 16
+material = SubResource("Ceramic")
+[node name="LibraryShelfDisplay" type="Node3D"]
+[node name="Stack" type="Node3D" parent="."]
+position = Vector3(-0.39,0.15,0)
+[node name="Pages" type="MeshInstance3D" parent="Stack"]
+mesh = SubResource("BookPages")
+[node name="Lower" type="MeshInstance3D" parent="Stack"]
+position = Vector3(0,-0.095,0)
+mesh = SubResource("Cover")
+[node name="Upper" type="MeshInstance3D" parent="Stack"]
+position = Vector3(0,0.095,0)
+mesh = SubResource("Cover")
+[node name="Stack2" type="Node3D" parent="."]
+position = Vector3(-0.4,0.39,0)
+rotation_degrees = Vector3(0,8,0)
+[node name="Pages" type="MeshInstance3D" parent="Stack2"]
+mesh = SubResource("BookPages")
+[node name="Lower" type="MeshInstance3D" parent="Stack2"]
+position = Vector3(0,-0.095,0)
+mesh = SubResource("Cover")
+[node name="Upper" type="MeshInstance3D" parent="Stack2"]
+position = Vector3(0,0.095,0)
+mesh = SubResource("Cover")
+[node name="Vase" type="MeshInstance3D" parent="."]
+position = Vector3(0.51,0.34,0)
+mesh = SubResource("Vase")
+[node name="Rim" type="MeshInstance3D" parent="."]
+position = Vector3(0.51,0.69,0)
+mesh = SubResource("Rim")

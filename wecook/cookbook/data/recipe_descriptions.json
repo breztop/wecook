@@ -1,0 +1,186 @@
+{
+  "FISH_PLATE": {
+    "zh_CN": "选用适合生食的鱼，去刺切薄片，冷藏后摆盘。",
+    "en": "Use fish suitable for raw consumption; remove bones, slice thinly and serve chilled."
+  },
+  "SHRIMP_PLATE": {
+    "zh_CN": "选用适合生食的虾，去壳去虾线，整齐摆盘。",
+    "en": "Use shrimp suitable for raw consumption; peel, devein and arrange on a plate."
+  },
+  "FISH_ROLL": {
+    "zh_CN": "熟寿司饭铺海苔，放入鱼肉，卷紧后切段。",
+    "en": "Spread cooked sushi rice on nori, add fish, roll and slice."
+  },
+  "CUCUMBER_ROLL": {
+    "zh_CN": "将黄瓜切条，寿司饭铺海苔，卷紧后切段。",
+    "en": "Cut cucumber into strips, spread sushi rice on nori, roll and slice."
+  },
+  "DELUXE_ROLL_DISH": {
+    "zh_CN": "熟寿司饭铺海苔，放鱼肉和黄瓜条，卷起切段。",
+    "en": "Layer sushi rice, nori, fish and cucumber; roll and slice."
+  },
+  "SHRIMP_SUSHI_DISH": {
+    "zh_CN": "将熟虾放到捏好的醋饭上，轻轻整形。",
+    "en": "Shape vinegared rice and top with cooked shrimp."
+  },
+  "STEAMED_CRAB_DISH": {
+    "zh_CN": "洗净螃蟹，按需要切块，蒸至熟透后装盘。",
+    "en": "Clean the crab, cut if needed, steam thoroughly and plate."
+  },
+  "STEAMED_LOBSTER_DISH": {
+    "zh_CN": "清洗龙虾，整只或切半蒸熟，装盘后调味。",
+    "en": "Clean lobster, steam whole or halved until cooked and season."
+  },
+  "CLAM_SOUP_DISH": {
+    "zh_CN": "蛤蜊吐沙并清洗，加清水或高汤煮至开口，调味。",
+    "en": "Purge and rinse clams, simmer in water or stock until opened, then season."
+  },
+  "GARLIC_SCALLOPS_DISH": {
+    "zh_CN": "清理扇贝，加入蒜蓉，烧烤至熟后上桌。",
+    "en": "Clean scallops, add garlic and grill until cooked through."
+  },
+  "GRILLED_SQUID_DISH": {
+    "zh_CN": "鱿鱼清洗去内脏，切圈后烧烤至熟。",
+    "en": "Clean squid, slice into rings and grill until cooked."
+  },
+  "STEAMED_FISH_DISH": {
+    "zh_CN": "将鱼洗净切配，加葱姜蒸熟，淋上调味汁。",
+    "en": "Clean and prepare fish, steam with ginger and scallions, finish with sauce."
+  },
+  "SALAD_DISH": {
+    "zh_CN": "洗净生菜，沥干后切配，拌沙拉酱。",
+    "en": "Wash and dry lettuce, chop and dress."
+  },
+  "TOMATO_SALAD_DISH": {
+    "zh_CN": "洗净番茄和生菜，切块混合，拌入调味汁。",
+    "en": "Wash tomato and lettuce, chop, toss and dress."
+  },
+  "GARDEN_SALAD_DISH": {
+    "zh_CN": "生菜、番茄、黄瓜洗净切配，混合后拌酱。",
+    "en": "Wash and cut lettuce, tomato and cucumber; toss with dressing."
+  },
+  "FRIES_DISH": {
+    "zh_CN": "土豆切条，洗去表面淀粉并擦干，炸至金黄。",
+    "en": "Cut potatoes into sticks, rinse excess starch, pat dry and fry until golden."
+  },
+  "NUGGETS_DISH": {
+    "zh_CN": "鸡肉切块并裹粉，炸至熟透，沥油。",
+    "en": "Cut chicken, coat, fry until cooked through and drain."
+  },
+  "COMBO_DISH": {
+    "zh_CN": "分别准备炸薯条和炸鸡块，沥油后拼盘。",
+    "en": "Fry potatoes and chicken separately, drain and serve together."
+  },
+  "TOMATO_PASTA_DISH": {
+    "zh_CN": "煮熟意面，番茄切碎炒成酱，拌匀装盘。",
+    "en": "Boil pasta, simmer chopped tomatoes into sauce and toss."
+  },
+  "BEEF_PASTA_DISH": {
+    "zh_CN": "煮意面，同时煎炒牛肉，拌入调味汁装盘。",
+    "en": "Boil pasta, pan-cook beef and toss with sauce."
+  },
+  "MUSHROOM_PASTA_DISH": {
+    "zh_CN": "煮意面，蘑菇切片煎香，与面条混合。",
+    "en": "Boil pasta, sauté sliced mushrooms and toss together."
+  },
+  "SEAFOOD_PASTA_DISH": {
+    "zh_CN": "煮意面，将鱼和虾分别煎熟，混合后调味。",
+    "en": "Boil pasta, pan-cook fish and shrimp, combine and season."
+  },
+  "BEEF_WRAP_DISH": {
+    "zh_CN": "煮饭并煎熟牛肉，用饼皮包米饭和牛肉。",
+    "en": "Cook rice and beef; fold them into a tortilla."
+  },
+  "MUSHROOM_WRAP_DISH": {
+    "zh_CN": "煮饭、切配并煎香蘑菇，用饼皮卷起。",
+    "en": "Cook rice, sauté mushrooms and roll into a tortilla."
+  },
+  "CHICKEN_WRAP_DISH": {
+    "zh_CN": "鸡肉切块煎熟，配米饭用饼皮卷起。",
+    "en": "Cook sliced chicken and rice; fold into a tortilla."
+  },
+  "BURGER_DISH": {
+    "zh_CN": "煎熟牛肉饼，放在切开的汉堡胚中。",
+    "en": "Cook a beef patty and assemble in a split bun."
+  },
+  "CHEESEBURGER_DISH": {
+    "zh_CN": "煎熟牛肉饼，放芝士融化，与汉堡面包组合。",
+    "en": "Cook a patty, melt cheese over it and assemble in a bun."
+  },
+  "GREEN_BURGER_DISH": {
+    "zh_CN": "将熟肉饼、芝士和洗净的生菜夹入面包。",
+    "en": "Layer cooked patty, cheese and washed lettuce in a bun."
+  },
+  "GARDEN_BURGER_DISH": {
+    "zh_CN": "将熟肉饼和切配蔬菜夹入面包，按口味调味。",
+    "en": "Add cooked patty and prepared vegetables to a bun; season."
+  },
+  "PIZZA_DISH": {
+    "zh_CN": "擀开面团，铺番茄酱和芝士，烤至饼底熟透。",
+    "en": "Roll dough, add tomato sauce and cheese, and bake through."
+  },
+  "SALAMI_PIZZA_DISH": {
+    "zh_CN": "饼底铺酱、芝士和香肠片，放烤箱烤熟。",
+    "en": "Top dough with sauce, cheese and sliced sausage; bake."
+  },
+  "CHICKEN_PIZZA_DISH": {
+    "zh_CN": "饼底铺番茄酱、芝士和熟鸡肉，烤到金黄。",
+    "en": "Top dough with tomato sauce, cheese and cooked chicken; bake."
+  },
+  "PANCAKE_DISH": {
+    "zh_CN": "面粉与鸡蛋等调成面糊，在平底锅两面煎熟。",
+    "en": "Mix flour, eggs and liquid into batter; cook both sides on a pan."
+  },
+  "COCOA_PANCAKE_DISH": {
+    "zh_CN": "面糊加入可可或巧克力，小火两面煎熟。",
+    "en": "Mix cocoa or chocolate into batter; griddle both sides."
+  },
+  "HONEY_CAKE_DISH": {
+    "zh_CN": "面粉、鸡蛋与蜂蜜调成面糊，倒模烘烤。",
+    "en": "Mix flour, eggs and honey, pour into a tin and bake."
+  },
+  "COCOA_CAKE_DISH": {
+    "zh_CN": "将巧克力加入蛋糕面糊，倒入模具烘烤。",
+    "en": "Add chocolate to cake batter, pour into a tin and bake."
+  },
+  "CARROT_CAKE_DISH": {
+    "zh_CN": "胡萝卜擦丝，与面糊混合后倒模烘烤。",
+    "en": "Grate carrot, mix into batter and bake in a tin."
+  },
+  "BEEF_DUMPLINGS_DISH": {
+    "zh_CN": "擀面皮，包入调好的牛肉馅，蒸至熟透。",
+    "en": "Roll dough wrappers, fill with seasoned beef and steam thoroughly."
+  },
+  "CARROT_DUMPLINGS_DISH": {
+    "zh_CN": "胡萝卜切碎调馅，包入面皮，入蒸笼蒸熟。",
+    "en": "Chop and season carrots, wrap in dough and steam."
+  },
+  "SHRIMP_DUMPLINGS_DISH": {
+    "zh_CN": "去壳虾肉剁碎调味，包入面皮后蒸熟。",
+    "en": "Peel and chop shrimp, season, wrap and steam."
+  },
+  "MANTOU_DISH": {
+    "zh_CN": "和面揉匀，发酵后整形，醒发并蒸熟。",
+    "en": "Knead dough, let rise, shape, proof and steam."
+  },
+  "PORK_BAO_DISH": {
+    "zh_CN": "发酵面团擀皮，包入调味猪肉馅，醒发后蒸熟。",
+    "en": "Roll risen dough, fill with seasoned pork, proof and steam."
+  },
+  "GREEN_BAO_DISH": {
+    "zh_CN": "青菜和香菇切碎拌馅，包进发面皮，蒸熟。",
+    "en": "Chop greens and mushrooms, season, wrap in risen dough and steam."
+  },
+  "BEEF_CARROT_BAO_DISH": {
+    "zh_CN": "牛肉和胡萝卜切碎拌馅，包入发面皮蒸熟。",
+    "en": "Mix chopped beef and carrot filling, wrap in risen dough and steam."
+  },
+  "SHRIMP_BAO_DISH": {
+    "zh_CN": "虾去壳去虾线，剁馅调味，包入发面皮蒸熟。",
+    "en": "Peel and devein shrimp, mince, season, wrap and steam."
+  },
+  "SCALLION_ROLL_DISH": {
+    "zh_CN": "擀开发酵面团，撒葱花卷起，切段整形后蒸熟。",
+    "en": "Roll risen dough, scatter scallions, roll, shape and steam."
+  }
+}
