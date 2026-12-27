@@ -54,6 +54,8 @@ godot --headless --path wecook --script res://tests/kitchen_rules_test.gd
 python3 scripts/test_lan.py
 ```
 
+包子关卡 38–42 的布局、食谱及订单集中在 `scripts/bao_level_config.json`，通过 `python3 scripts/build_bao_levels.py` 核对现有 TSCN/TRES；只有显式传入 `--write` 才会重建（可以指定关卡编号）。测试公共流程放在 `wecook/tests/bao_flow_base.gd` 和 `seafood_flow_base.gd`，原有各关测试入口不变。
+
 导出工具按场景和脚本依赖确定运行资源范围，可用 `python3 scripts/export_resources.py` 检查；`--full-assets` 为完整素材回退。优先按关联功能跑短测试，不逐次长跑评分。
 
 [文档入口](docs/README.md) · [项目架构](docs/architecture/README.md) · [关卡接入](docs/level_integration.md) · [联机](docs/network/README.md) · [数据清单](docs/data/README.md) · [候选设计](docs/design/README.md) · [协作约定](AGENTS.md)
