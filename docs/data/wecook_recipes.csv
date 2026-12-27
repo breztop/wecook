@@ -1,0 +1,47 @@
+﻿title,ingredients_display,component_mask,level_recipe_index_points
+Fish sashimi,Sliced fish,4,1:0:100;19:0:100;22:0:100;24:0:100;28:2:100;36:2:100
+Shrimp sashimi,Sliced shrimp,8,1:1:100;3:1:100;19:1:100;22:1:100;25:2:100;26:1:100;28:3:100;36:3:100
+Fish sushi,Fish + rice + nori,100,2:0:140;4:0:140;6:3:140;19:2:140;22:2:140;28:4:140;36:4:140
+Cucumber sushi,Cucumber + rice + nori,112,3:0:140;4:1:140;6:4:140;19:3:140;36:5:140
+Tomato pasta,Pasta + sauce,384,5:0:145;28:12:145;29:0:145;30:0:145;36:8:145
+Green salad,Lettuce,512,6:0:100;20:0:100
+Tomato salad,Lettuce + tomato,1536,6:1:125;20:1:125;36:0:125
+Garden salad,Lettuce + tomato + cucumber,1552,6:2:150;36:1:150
+Fries,Potato,2048,7:0:110;17:0:110;20:2:110;28:10:110
+Nuggets,Chicken,4096,7:1:110;17:1:110;20:3:110;36:6:110
+Chicken & fries,Chicken + potato,6144,7:2:165;17:2:165;20:4:165;36:7:165
+Beef pasta,Pasta + beef,8320,8:0:145;9:1:145;29:1:145;30:1:145
+Seafood pasta,Pasta + fish + shrimp,49280,8:1:195;28:11:195;30:3:195;36:9:195
+Mushroom pasta,Pasta + mushroom,65664,9:0:145;28:13:145;29:2:145;30:2:145
+Beef burrito,Rice + beef + wrap,139296,10:0:165;11:0:165;18:0:165;36:13:165
+Mushroom burrito,Rice + mushroom + wrap,196640,10:1:165;36:14:165
+Chicken wrap,Rice + wrap + chicken,393248,11:1:185;18:1:185
+Burger,Bun + beef,532480,12:0:170;14:0:170;16:0:170;34:0:170
+Cheeseburger,Bun + beef + cheese,1581056,12:1:185;14:1:185;16:1:185;34:1:185;35:0:185;36:10:185
+Green burger,Bun + beef + cheese + lettuce,1581568,12:2:200;14:2:200;16:3:200;34:2:200;35:1:200;36:12:200
+Garden burger,Bun + beef + tomato + lettuce,534016,12:3:200;16:2:200;34:3:200;36:11:200
+Pizza,Dough + tomato + cheese,2097152,13:0:185;15:0:185;34:4:185;36:15:185
+Salami pizza,Dough + tomato + cheese + sausage,4194304,13:1:200;15:1:200;34:5:200;36:16:200
+Chicken pizza,Dough + tomato + cheese + chicken,8388608,13:2:205;34:6:230
+Steamed crab,Crab,8589934592,21:0:120;24:2:120;27:0:120;28:0:120
+Steamed lobster,Lobster,17179869184,21:1:145;23:0:145;25:0:145;26:0:145;27:1:145;28:1:145
+Fish & cucumber sushi,Fish + cucumber + rice + nori,116,22:3:165;28:5:165
+Shrimp sushi,Shrimp + rice,40,22:4:135;28:6:135
+Clam soup,Clam,34359738368,23:1:125;25:1:125;27:2:125;28:7:125
+Garlic scallops,Scallop,68719476736,23:2:125;28:8:125
+Grilled squid rings,Squid,137438953472,23:3:125;25:3:125;28:9:125
+Steamed fish,Fish,2147483648,24:1:125;43:0:115;44:0:115
+Honey cake,Flour + egg + honey,67108864,31:0:175;32:2:175;33:2:175
+Cocoa cake,Flour + egg + honey + chocolate,134217728,31:1:210;32:3:210;33:3:210;36:19:210
+Carrot cake,Flour + egg + honey + carrot,268435456,31:2:210;32:4:210;36:20:210
+Pancake,Flour + egg,16777216,32:0:130;33:0:130;36:21:130
+Cocoa pancake,Flour + egg + chocolate,33554432,32:1:170;33:1:170;36:22:170
+Beef dumplings,Flour + beef,536870912,36:17:155;43:1:155;44:1:155
+Carrot dumplings,Flour + carrot,1073741824,36:18:155;43:2:155;44:2:155
+Steamed mantou,Flour → knead → proof → shape → steam,274877906944,37:0:105;38:0:105;42:0:105
+Pork bao,"Flour + pork → proof, roll, fill, steam",549755813888,38:1:135;39:0:135;41:1:135;42:1:135
+Green bao,"Flour + bok choy + mushroom → chop, mix, fill, steam",1099511627776,39:1:160;40:0:160;42:2:160
+Beef carrot bao,"Flour + beef + carrot → chop, mix, fill, steam",2199023255552,40:1:170;41:2:170;42:3:170
+Shrimp bao,"Flour + shrimp → chop, fill, steam",4398046511104,40:2:150;42:4:150
+Scallion roll,"Flour + scallion → chop, roll, shape, steam",8796093022208,41:0:150;42:5:150
+Shrimp dumplings,Flour + shrimp,4294967296,43:3:155;44:3:155

@@ -1,0 +1,145 @@
+﻿版本分组,菜类,图鉴编号,变体,英文名,食材与加工,备注,本体序号,首次出现,本体菜名,本体英文名,建议ID,本体原料与加工
+OC2本体,沙拉,1,生菜沙拉,Lettuce Salad,生菜（切）,—,6,1-6,生菜沙拉,salad,salad_lettuce,切生菜
+OC2本体,沙拉,2,生菜番茄沙拉,Lettuce and Tomato Salad,生菜（切）+ 番茄（切）,—,7,1-6,生菜番茄沙拉,salad + tomato,salad_tomato,生菜、番茄分别切好
+OC2本体,沙拉,3,生菜番茄黄瓜沙拉,"Lettuce, Tomato and Cucumber Salad",生菜 + 番茄 + 黄瓜（均切）,—,8,1-6,生菜番茄黄瓜沙拉,salad + tomato + cucumber,salad_cucumber,生菜、番茄、黄瓜分别切好
+OC2本体,沙拉,4,生菜玉米洋葱沙拉,"Lettuce, Corn and Onion Salad",生菜 + 玉米 + 洋葱（均切）,图鉴收录，关卡未逐一核实,,,,,,
+OC2本体,沙拉,5,生菜黄瓜洋葱沙拉,"Lettuce, Cucumber and Onion Salad",生菜 + 黄瓜 + 洋葱（均切）,图鉴收录,,,,,,
+OC2本体,沙拉,6,生菜番茄洋葱沙拉,"Lettuce, Tomato and Onion Salad",生菜 + 番茄 + 洋葱（均切）,图鉴收录,,,,,,
+OC2本体,沙拉,7,番茄玉米洋葱沙拉,"Tomato, Corn and Onion Salad",番茄 + 玉米 + 洋葱（均切）,图鉴收录,,,,,,
+OC2本体,沙拉,8,番茄黄瓜洋葱沙拉,"Tomato, Cucumber and Onion Salad",番茄 + 黄瓜 + 洋葱（均切）,图鉴收录,,,,,,
+OC2本体,沙拉,9,生菜番茄黄瓜洋葱沙拉,"Lettuce, Tomato, Cucumber and Onion Salad",生菜 + 番茄 + 黄瓜 + 洋葱（均切）,图鉴收录,,,,,,
+OC2本体,刺身,10,鱼肉刺身,Fish Sashimi,鱼肉（切）,成就名 Raw fish,1,1-1,鱼刺身（生鱼片）,Raw fish,sashimi_fish,生鱼切片，保持生食状态
+OC2本体,刺身,11,虾肉刺身,Shrimp Sashimi,虾肉（切）,成就名 Raw shrimp,2,1-1,虾刺身（生虾刺身）,Raw shrimp,sashimi_prawn,生虾切好，不加热
+OC2本体,寿司,12,鱼肉寿司,Fish Sushi,海苔 + 米饭（煮）+ 鱼肉（切）,—,3,1-2,鱼寿司（鱼肉寿司）,fish sushi,sushi_fish,生米煮熟，生鱼切片，加海苔
+OC2本体,寿司,13,黄瓜寿司,Cucumber Sushi,海苔 + 米饭（煮）+ 黄瓜（切）,—,4,1-3,黄瓜寿司,cucumber sushi,sushi_cucumber,生米煮熟，黄瓜切好，加海苔
+OC2本体,寿司,14,黄瓜鱼肉什锦寿司,Fish and Cucumber Sushi,海苔 + 米饭（煮）+ 黄瓜（切）+ 鱼肉（切）,—,24,4-5,鱼黄瓜寿司（黄瓜鱼肉什锦寿司）,cucumber + fish sushi,sushi_fish_cucumber,生米煮熟，生鱼和黄瓜分别切好，加海苔
+OC2本体,寿司,15,虾肉寿司,Prawn Sushi,海苔 + 米饭（煮）+ 虾肉（切）,图鉴收录,,,,,,
+OC2本体,意面,19,番茄意面,Tomato Pasta,意面（煮）+ 番茄（切、煎）,—,5,1-5,番茄意面,Tomato pasta,pasta_tomato,煮熟意面，番茄切好后炒熟
+OC2本体,意面,20,牛肉意面,Beef Pasta,意面（煮）+ 牛肉（切、煎）,—,13,2-2,牛肉意面,Beef pasta,pasta_beef,煮熟意面，牛肉切好后煎熟
+OC2本体,意面,21,蘑菇意面,Mushroom Pasta,意面（煮）+ 蘑菇（切、煎）,—,14,2-3,蘑菇意面,Mushroom pasta,pasta_mushroom,煮熟意面，蘑菇切好后炒熟
+OC2本体,意面,22,鱼肉虾肉意面,Fish and Prawn Pasta,意面（煮）+ 鱼肉 + 虾肉（切、煎）,—,12,2-2,鱼虾意面（鱼肉意面）,Fish pasta,pasta_seafood,煮熟意面，鱼和虾分别切好、煎熟
+OC2本体,蒸菜,23,清蒸鱼,Steamed Fish,鱼肉（切）→ 蒸,—,33,K1,清蒸鱼,Steamed fish,steamed_fish,鱼切好后直接入蒸笼蒸熟
+OC2本体,蒸菜,24,牛肉蒸饺,Beef Dumplings,面粉 + 牛肉（切、搅）→ 蒸,—,31,6-6,蒸牛肉饺（牛肉蒸饺）,Beef raviolis,dumpling_beef,牛肉切好，与面粉搅拌成饺料，入蒸笼蒸熟
+OC2本体,蒸菜,25,胡萝卜蒸饺,Carrot Dumplings,面粉 + 胡萝卜（切、搅）→ 蒸,—,32,6-6,蒸胡萝卜饺（胡萝卜蒸饺）,Carrot raviolis,dumpling_carrot,胡萝卜切好，与面粉搅拌成饺料，入蒸笼蒸熟
+OC2本体,蒸菜,26,虾肉蒸饺,Shrimp Dumplings,面粉 + 虾肉（切、搅）→ 蒸,—,34,K2,蒸虾饺（虾肉蒸饺）,Shrimp raviolis,dumpling_prawn,虾切好，与面粉搅拌成饺料，入蒸笼蒸熟
+OC2本体,汉堡,27,基础汉堡,Basic Burger,汉堡面包 + 牛肉饼（切、煎）,—,18,2-6,牛肉汉堡（汉堡）,Burger,burger_beef,牛肉切好煎成肉饼，夹入面包胚
+OC2本体,汉堡,28,芝士汉堡,Cheeseburger,汉堡面包 + 牛肉饼（煎）+ 奶酪（切）,—,19,2-6,芝士牛肉汉堡（芝士汉堡）,Cheeseburger,burger_cheese,牛肉切好煎成肉饼，与切好的芝士夹入面包胚
+OC2本体,汉堡,29,芝士生菜汉堡,Cheeseburger with Lettuce,汉堡面包 + 牛肉饼（煎）+ 奶酪 + 生菜（切）,—,21,3-2,生菜芝士牛肉汉堡（芝士汉堡加生菜）,Cheeseburger (+ salad),burger_lettuce_cheese,牛肉切好煎成肉饼，与切好的生菜、芝士夹入面包胚
+OC2本体,汉堡,30,全套汉堡,Complete Burger,汉堡面包 + 牛肉饼（煎）+ 番茄 + 生菜（切）,—,23,3-4,生菜番茄牛肉汉堡（汉堡加番茄生菜）,Burger (+ tomato + salad),burger_lettuce_tomato,牛肉切好煎成肉饼，与切好的生菜、番茄夹入面包胚
+OC2本体,汉堡,31,双层菠萝肉饼汉堡,Double Patty with Pineapple Burger,双肉饼（煎）+ 菠萝（切）+ 面包,图鉴收录,,,,,,
+OC2本体,卷饼,32,牛肉卷饼,Beef Burrito,薄饼 + 米饭（煮）+ 牛肉（切、煎）,—,15,2-4,牛肉卷饼,Beef burrito,burrito_beef,生米煮熟，牛肉切好煎熟，加玉米饼皮
+OC2本体,卷饼,33,鸡肉卷饼,Chicken Burrito,薄饼 + 米饭（煮）+ 鸡肉（切、煎）,—,17,2-5,鸡肉卷饼,Chicken burrito,burrito_chicken,生米煮熟，鸡肉切好煎熟，加玉米饼皮
+OC2本体,卷饼,34,蘑菇卷饼,Mushroom Burrito,薄饼 + 米饭（煮）+ 蘑菇（切、煎）,—,16,2-4,蘑菇卷饼,Mushroom burrito,burrito_mushroom,生米煮熟，蘑菇切好炒熟，加玉米饼皮
+OC2本体,炸物,35,薯条,Fries,土豆（切、炸）,—,9,2-1,薯条,Fries,fries,土豆切条后炸熟
+OC2本体,炸物,36,炸鱼,Fried Fish,鱼肉（切、炸）,—,,,,,,
+OC2本体,炸物,37,炸鸡,Fried Chicken,鸡肉（切、炸）,—,10,2-1,炸鸡块,Nuggets,fried_chicken,鸡肉切块后炸熟
+OC2本体,炸物,38,炸鸡薯条,Fried Chicken with Fries,鸡肉（切、炸）+ 土豆（切、炸）,—,11,2-1,炸鸡块配薯条（炸鸡薯条）,Nuggets & fries,fried_chicken_fries,鸡肉切块，土豆切条，分别炸熟
+OC2本体,炸物,39,炸鱼薯条,Fish and Chips,鱼肉（切、炸）+ 土豆（切、炸）,—,,,,,,
+OC2本体,炸物,40,洋葱圈,Onion Rings,洋葱（切、炸）,OC1 / 图鉴收录,,,,,,
+OC2本体,披萨,41,基础披萨,Margherita Pizza,面团 + 番茄酱 + 奶酪（均切，烤）,—,20,3-1,芝士披萨（披萨）,Pizza,pizza_cheese,面团在砧板上做成饼底，铺上切好的番茄、芝士，整份入烤箱
+OC2本体,披萨,42,辣肠披萨,Pepperoni Pizza,面团 + 番茄酱 + 奶酪 + 辣肠（均切，烤）,—,22,3-3,辣香肠披萨（辣肠披萨）,Pizza (+ pepperoni),pizza_pepperoni,面团在砧板上做成饼底，铺上切好的番茄、芝士、辣香肠，整份入烤箱
+OC2本体,披萨,43,鸡肉披萨,Chicken Pizza,面团 + 番茄酱 + 奶酪 + 鸡肉（均切，烤）,—,30,6-4,鸡肉披萨,Pizza (+ chicken),pizza_chicken,面团在砧板上做成饼底，铺上切好的番茄、芝士、生鸡肉，整份入烤箱
+OC2本体,披萨,44,蘑菇披萨,Mushroom Pizza,面团 + 番茄酱 + 奶酪 + 蘑菇（均切，烤）,—,,,,,,
+OC2本体,披萨,45,橄榄披萨,Olive Pizza,面团 + 番茄酱 + 奶酪 + 橄榄（均切，烤）,Campfire Cook Off 加入,,,,,,
+OC2本体,煎饼,87,薄煎饼,Pancake,面粉 + 鸡蛋（搅）→ 煎,—,25,5-4,原味煎饼（薄煎饼）,Pancake,pancake_plain,面粉、鸡蛋搅成面糊，煎熟
+OC2本体,煎饼,88,巧克力薄煎饼,Chocolate Pancake,面粉 + 鸡蛋 + 巧克力（切、搅）→ 煎,—,26,5-4,巧克力煎饼（巧克力薄煎饼）,Chocolate pancake,pancake_chocolate,巧克力切好，与面粉、鸡蛋搅成面糊，煎熟
+OC2本体,煎饼,89,蜂蜜薄煎饼,Honey Pancake,面粉 + 鸡蛋 + 蜂蜜（搅）→ 煎,图鉴收录,,,,,,
+OC2本体,煎饼,90,草莓薄煎饼,Strawberry Pancake,面粉 + 鸡蛋 + 草莓（切、搅）→ 煎,Surf 'n' Turf 加入,,,,,,
+OC2本体,煎饼,91,蓝莓薄煎饼,Blueberry Pancake,面粉 + 鸡蛋 + 蓝莓（切、搅）→ 煎,Campfire Cook Off 加入,,,,,,
+OC2本体,蛋糕,92,蜂蜜蛋糕,Honey Cake,面粉 + 鸡蛋 + 蜂蜜（切、搅）→ 烤,—,29,6-1,蜂蜜蛋糕,Honey cake,cake_honey,蜂蜜块切好，与面粉、鸡蛋搅成面糊，入烤箱烤熟
+OC2本体,蛋糕,93,胡萝卜蛋糕,Carrot Cake,面粉 + 鸡蛋 + 蜂蜜 + 胡萝卜（切、搅）→ 烤,—,27,6-1,胡萝卜蛋糕,Carrot cake,cake_carrot,蜂蜜块、胡萝卜分别切好，与面粉、鸡蛋搅成面糊，入烤箱烤熟
+OC2本体,蛋糕,94,巧克力蛋糕,Chocolate Cake,面粉 + 鸡蛋 + 蜂蜜 + 巧克力（切、搅）→ 烤,—,28,6-1,巧克力蛋糕,Chocolate cake,cake_chocolate,蜂蜜块、巧克力分别切好，与面粉、鸡蛋搅成面糊，入烤箱烤熟
+OC2本体,蛋糕,95,樱桃蛋糕,Cherry Cake,面粉 + 鸡蛋 + 蜂蜜 + 樱桃（切、搅）→ 烤,图鉴收录,,,,,,
+OC2 DLC,烤串,46,菠萝蘑菇番茄串,"Pineapple, Mushroom and Tomato Kebab",菠萝 + 蘑菇 + 番茄（切、串、烤）,—,,,,,,
+OC2 DLC,烤串,47,菠萝蘑菇牛肉串,"Pineapple, Mushroom and Beef Kebab",菠萝 + 蘑菇 + 牛肉（切、串、烤）,—,,,,,,
+OC2 DLC,烤串,48,番茄鸡肉牛肉串,"Tomato, Chicken and Beef Kebab",番茄 + 鸡肉 + 牛肉（切、串、烤）,—,,,,,,
+OC2 DLC,烤串,49,番茄鸡肉串,Tomato and Chicken Kebab,番茄 + 鸡肉（切、串、烤）,—,,,,,,
+OC2 DLC,烤串,50,牛肉蘑菇番茄串,"Beef, Mushroom and Tomato Kebab",牛肉 + 蘑菇 + 番茄（切、串、烤）,规则：任选三种配料,,,,,,
+OC2 DLC,火锅,51,基础火锅,Basic Hot Pot,面条 + 小白菜（切、煮）,—,,,,,,
+OC2 DLC,火锅,52,牛肉火锅,Beef Hot Pot,面条 + 小白菜 + 牛肉（切、煮）,—,,,,,,
+OC2 DLC,火锅,53,虾肉火锅,Shrimp Hot Pot,面条 + 小白菜 + 虾（切、煮）,—,,,,,,
+OC2 DLC,火锅,54,什锦火锅,Mixed Hot Pot,面条 + 小白菜 + 牛肉 + 虾（切、煮）,—,,,,,,
+OC2 DLC,烤肉大餐,55,烤鸡配土豆胡萝卜,Roasted Chicken with Potato and Carrot,鸡肉 + 土豆（切）+ 胡萝卜（切）→ 烤,—,,,,,,
+OC2 DLC,烤肉大餐,56,烤牛肉配土豆胡萝卜,Roasted Pork with Potato and Carrot,牛肉 + 土豆（切）+ 胡萝卜（切）→ 烤,—,,,,,,
+OC2 DLC,烤肉大餐,57,烤鸡加西兰花,"Roasted Chicken with Potato, Carrot and Broccoli",鸡肉 + 土豆 + 胡萝卜 + 西兰花（切）→ 烤,—,,,,,,
+OC2 DLC,烤肉大餐,58,烤牛肉加西兰花,"Roasted Pork with Potato, Carrot and Broccoli",牛肉 + 土豆 + 胡萝卜 + 西兰花（切）→ 烤,—,,,,,,
+OC2 DLC,英式早餐,59,培根鸡蛋早餐,Bacon and Egg Breakfast,培根（切、煎）+ 鸡蛋（煎）,—,,,,,,
+OC2 DLC,英式早餐,60,豆子香肠早餐,Beans and Sausage Breakfast,香肠（切、煎）+ 豆子（煎）,—,,,,,,
+OC2 DLC,英式早餐,61,培根鸡蛋香肠早餐,"Bacon, Egg and Sausage Breakfast",培根 + 香肠（切、煎）+ 鸡蛋 + 豆子（煎）,—,,,,,,
+OC2 DLC,英式早餐,62,豆子鸡蛋香肠早餐,"Beans, Egg and Sausage Breakfast",香肠（切、煎）+ 豆子 + 鸡蛋（煎）,—,,,,,,
+OC2 DLC,英式早餐,63,全套早餐,Complete Breakfast,培根 + 香肠（切、煎）+ 豆子 + 鸡蛋（煎）,—,,,,,,
+OC2 DLC,套餐拼盘,64,汉堡薯条,Burger with Fries,汉堡（牛肉饼）+ 薯条,—,,,,,,
+OC2 DLC,套餐拼盘,65,汉堡洋葱,Burger with Onion,汉堡（牛肉饼）+ 洋葱圈,—,,,,,,
+OC2 DLC,套餐拼盘,66,芝士汉堡薯条,Burger with Cheese and Fries,芝士汉堡 + 薯条,—,,,,,,
+OC2 DLC,套餐拼盘,67,芝士汉堡洋葱,Burger with Cheese and Onion,芝士汉堡 + 洋葱圈,—,,,,,,
+OC2 DLC,套餐拼盘,68,汉堡红汽水,Burger with Red Soda,汉堡（牛肉饼）+ 红汽水,—,,,,,,
+OC2 DLC,套餐拼盘,69,汉堡洋葱红汽水,Burger with Onion and Red Soda,汉堡 + 洋葱圈 + 红汽水,—,,,,,,
+OC2 DLC,套餐拼盘,70,芝士汉堡黄汽水,Burger with Cheese and Yellow Soda,芝士汉堡 + 黄汽水,—,,,,,,
+OC2 DLC,套餐拼盘,71,汉堡薯条绿汽水,Burger with Fries and Green Soda,汉堡 + 薯条 + 绿汽水,—,,,,,,
+OC2 DLC,套餐拼盘,72,鸡肉汉堡洋葱,Chicken Burger with Onion,鸡肉汉堡 + 洋葱圈,—,,,,,,
+OC2 DLC,套餐拼盘,73,鸡肉汉堡芝士,Chicken Burger with Cheese,鸡肉汉堡 + 芝士,—,,,,,,
+OC2 DLC,套餐拼盘,74,鸡肉汉堡洋葱薯条,Chicken Burger with Onion and Fries,鸡肉汉堡 + 洋葱圈 + 薯条,—,,,,,,
+OC2 DLC,套餐拼盘,75,鸡肉汉堡芝士薯条,Chicken Burger with Cheese and Fries,鸡肉汉堡 + 芝士 + 薯条,—,,,,,,
+OC2 DLC,套餐拼盘,76,鸡肉汉堡黄汽水,Chicken Burger with Yellow Soda,鸡肉汉堡 + 黄汽水,—,,,,,,
+OC2 DLC,套餐拼盘,77,鸡肉汉堡薯条绿汽水,Chicken Burger with Fries and Green Soda,鸡肉汉堡 + 薯条 + 绿汽水,—,,,,,,
+OC2 DLC,套餐拼盘,78,鸡肉汉堡洋葱红汽水,Chicken Burger with Onion and Red Soda,鸡肉汉堡 + 洋葱圈 + 红汽水,—,,,,,,
+OC2 DLC,套餐拼盘,79,鸡肉汉堡芝士绿汽水,Chicken Burger with Cheese and Green Soda,鸡肉汉堡 + 芝士 + 绿汽水,—,,,,,,
+OC2 DLC,热狗,80,基础热狗,Basic Hot Dog,热狗面包（切）+ 香肠（煮）,—,,,,,,
+OC2 DLC,热狗,81,番茄酱热狗,Hot Dog with Ketchup,热狗面包 + 香肠 + 番茄酱,—,,,,,,
+OC2 DLC,热狗,82,芥末热狗,Hot Dog with Mustard,热狗面包 + 香肠 + 芥末,—,,,,,,
+OC2 DLC,热狗,83,双酱热狗,Hot Dog with Ketchup and Mustard,热狗面包 + 香肠 + 番茄酱 + 芥末,—,,,,,,
+OC2 DLC,热狗,84,洋葱热狗,Hot Dog with Onion,热狗面包 + 香肠 + 洋葱（切、煎）,—,,,,,,
+OC2 DLC,热狗,85,洋葱番茄酱热狗,Hot Dog with Onion and Ketchup,热狗面包 + 香肠 + 洋葱 + 番茄酱,—,,,,,,
+OC2 DLC,热狗,86,洋葱芥末热狗,Hot Dog with Onion and Mustard,热狗面包 + 香肠 + 洋葱 + 芥末,—,,,,,,
+OC2 DLC,水果拼盘,96,橙桃拼盘,Orange and Peach Platter,橙子（切）+ 桃子（切）,—,,,,,,
+OC2 DLC,水果拼盘,97,橙葡拼盘,Orange and Grape Platter,橙子（切）+ 葡萄（切）,—,,,,,,
+OC2 DLC,水果拼盘,98,桃葡拼盘,Peach and Grape Platter,桃子（切）+ 葡萄（切）,—,,,,,,
+OC2 DLC,水果拼盘,99,三色水果拼盘,Fruit Platter,橙子 + 桃子 + 葡萄（均切）,—,,,,,,
+OC2 DLC,烤棉花糖饼干,100,基础斯慕,Basic S'more,全麦饼干 + 棉花糖（切、烤）,—,,,,,,
+OC2 DLC,烤棉花糖饼干,101,巧克力斯慕,Chocolate S'more,全麦饼干 + 棉花糖（烤）+ 巧克力（切）,—,,,,,,
+OC2 DLC,烤棉花糖饼干,102,香蕉斯慕,Banana S'more,全麦饼干 + 棉花糖（烤）+ 香蕉（切）,—,,,,,,
+OC2 DLC,烤棉花糖饼干,103,草莓斯慕,Strawberry S'more,全麦饼干 + 棉花糖（烤）+ 草莓（切）,—,,,,,,
+OC2 DLC,烤棉花糖饼干,104,水果斯慕,Fruit S'more,全麦饼干 + 棉花糖（烤）+ 混合水果（切）,—,,,,,,
+OC2 DLC,甜甜圈,105,树莓甜甜圈,Raspberry Donut,面粉 + 鸡蛋 + 树莓（切、搅、炸）,—,,,,,,
+OC2 DLC,甜甜圈,106,蜂蜜甜甜圈,Honey Donut,面粉 + 鸡蛋 + 蜂蜜（切、搅、炸）,—,,,,,,
+OC2 DLC,甜甜圈,107,巧克力甜甜圈,Chocolate Donut,面粉 + 鸡蛋 + 巧克力（切、搅、炸）,—,,,,,,
+OC2 DLC,奶昔,108,草莓奶昔,Strawberry Smoothie,草莓 ×3（切、搅、倒杯）,—,,,,,,
+OC2 DLC,奶昔,109,香蕉奶昔,Banana Smoothie,香蕉 ×3（切、搅、倒杯）,—,,,,,,
+OC2 DLC,奶昔,110,西瓜奶昔,Watermelon Smoothie,西瓜 ×3（切、搅、倒杯）,—,,,,,,
+OC2 DLC,奶昔,111,香蕉菠萝奶昔,Pineapple and Banana Smoothie,香蕉 ×2 + 菠萝 ×2（切、搅、倒杯）,—,,,,,,
+OC2 DLC,奶昔,112,热带水果奶昔,Tropical Smoothie,草莓 + 香蕉 + 西瓜 + 菠萝 各 1（切、搅、倒杯）,—,,,,,,
+OC2 DLC,热巧克力,113,基础热巧克力,Hot Chocolate,牛奶 + 巧克力（切、煮）,—,,,,,,
+OC2 DLC,热巧克力,114,奶油热巧克力,Hot Chocolate with Whipped Cream,牛奶 + 巧克力 + 奶油（切、煮）,—,,,,,,
+OC2 DLC,热巧克力,115,棉花糖热巧克力,Hot Chocolate with Marshmallow,牛奶 + 巧克力 + 棉花糖（切、煮）,—,,,,,,
+OC2 DLC,热巧克力,116,全料热巧克力,Hot Chocolate with Cream and Marshmallow,牛奶 + 巧克力 + 奶油 + 棉花糖（切、煮）,—,,,,,,
+OC2 DLC,冰淇淋苏打,117,巧克力橙味苏打,Chocolate Milkshake with Orange Ice Cream,冰 + 牛奶 + 巧克力（切、搅）+ 橙味汽水,—,,,,,,
+OC2 DLC,冰淇淋苏打,118,巧克力樱桃苏打,Chocolate Milkshake with Cherry Ice Cream,冰 + 牛奶 + 巧克力（切、搅）+ 樱桃汽水,—,,,,,,
+OC2 DLC,冰淇淋苏打,119,香草橙味苏打,Vanilla Milkshake with Orange Ice Cream,冰 + 牛奶 + 香草（切、搅）+ 橙味汽水,—,,,,,,
+OC2 DLC,冰淇淋苏打,120,香草樱桃苏打,Vanilla Milkshake with Cherry Ice Cream,冰 + 牛奶 + 香草（切、搅）+ 樱桃汽水,—,,,,,,
+OC2 DLC,圣诞甜点,121,果干圣诞甜点,Christmas Dessert,面粉 + 鸡蛋 + 果干（切、搅、烤）,—,,,,,,
+OC2 DLC,圣诞甜点,122,香橙果干甜点,Christmas Dessert with Orange,面粉 + 鸡蛋 + 果干 + 橙子（切、搅、烤）,—,,,,,,
+OC2 DLC,月饼,123,巧克力月饼,Chocolate Mooncake,面粉 + 鸡蛋 + 巧克力（切、搅、烤）,—,,,,,,
+OC2 DLC,月饼,124,草莓月饼,Strawberry Mooncake,面粉 + 鸡蛋 + 草莓（切、搅、烤）,—,,,,,,
+OC2 DLC,月饼,125,西瓜月饼,Watermelon Mooncake,面粉 + 鸡蛋 + 西瓜（切、搅、烤）,—,,,,,,
+OC2 DLC,夏日沙拉,126,洋葱玉米沙拉,Onion and Corn Salad,洋葱 + 玉米（切）,—,,,,,,
+OC2 DLC,夏日沙拉,127,洋葱黄瓜沙拉,Onion and Cucumber Salad,洋葱 + 黄瓜（切）,—,,,,,,
+OC2 DLC,夏日沙拉,128,洋葱生菜沙拉,Onion and Lettuce Salad,洋葱 + 生菜（切）,—,,,,,,
+OC2 DLC,夏日沙拉,129,洋葱番茄沙拉,Onion and Tomato Salad,洋葱 + 番茄（切）,—,,,,,,
+OC2 DLC,夏日沙拉,130,全料夏日沙拉,Summer Salad,洋葱 + 玉米 + 黄瓜 + 生菜 + 番茄（均切）,—,,,,,,
+OC2 DLC,水果派,131,苹果派,Apple Pie,面粉 + 鸡蛋 + 苹果（切、搅、烤）,—,,,,,,
+OC2 DLC,水果派,132,黑莓派,Blackberry Pie,面粉 + 鸡蛋 + 黑莓（切、搅、烤）,—,,,,,,
+OC2 DLC,水果派,133,樱桃派,Cherry Pie,面粉 + 鸡蛋 + 樱桃（切、搅、烤）,—,,,,,,
+OC2 DLC,水果派,134,双果派,Mixed Fruit Pie,面粉 + 鸡蛋 + 两种水果（切、搅、烤）,PSN 指南：可加一种或两种水果,,,,,,
+OC1 / AYCE,汤,16,洋葱土豆胡萝卜汤,"Onion, Potato and Carrot Soup",洋葱 + 土豆 + 胡萝卜（均切，煮）,—,,,,,,
+OC1 / AYCE,汤,17,洋葱土豆韭葱汤,"Onion, Potato and Leek Soup",洋葱 + 土豆 + 韭葱（均切，煮）,—,,,,,,
+OC1 / AYCE,汤,18,洋葱西兰花奶酪汤,"Onion, Broccoli and Cheese Soup",洋葱 + 西兰花 + 奶酪（均切，煮）,—,,,,,,
+OC1 / AYCE,炖菜,135,土豆炖牛肉,Beef Stew,土豆（切）+ 牛肉（切、煮）,—,,,,,,
+OC1 / AYCE,炖菜,136,土豆胡萝卜炖菜,Potato and Carrot Stew,土豆 + 胡萝卜（切、煮）,—,,,,,,
+OC1 / AYCE,炖菜,137,土豆洋葱炖菜,Potato and Onion Stew,土豆 + 洋葱（切、煮）,—,,,,,,
+OC1 / AYCE,炖菜,138,什锦炖菜,Mixed Stew,土豆 + 牛肉 + 胡萝卜 + 洋葱（切、煮）,—,,,,,,
+OC1 / AYCE,火鸡大餐,139,烤火鸡,Roast Turkey,火鸡/鸡肉（喷火烤）,—,,,,,,
+OC1 / AYCE,火鸡大餐,140,火鸡配胡萝卜,Turkey with Carrot,火鸡 + 胡萝卜（切、喷火烤）,—,,,,,,
+OC1 / AYCE,火鸡大餐,141,火鸡配土豆,Turkey with Potato,火鸡 + 土豆（切、喷火烤）,—,,,,,,
+OC1 / AYCE,火鸡大餐,142,火鸡全餐,Turkey Dinner,火鸡 + 胡萝卜 + 土豆（切、喷火烤）,—,,,,,,
+OC1 / AYCE,咖喱,143,咖喱,Curry,待核对,Wiki 未给配料明细，留空待游戏内核对,,,,,,
+OC1 / AYCE,茶,144,热茶,Tea,热水 + 茶叶（煮、倒杯）,按 OC1 食材表推断,,,,,,

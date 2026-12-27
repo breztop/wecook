@@ -12,7 +12,7 @@
 | `network` | 建房与握手、角色预测、可靠交互请求和厨房状态复制 |
 | `ui` | Presenter 生成显示数据，HUD 复用四张卡片和两块玩家面板 |
 
-本地模式从物理帧读取输入。联网模式由 NetLink 的逻辑帧推进，关闭本地重复模拟。角色移动和交互分别经过 `drive_actor` 和 `try_interact`。所有持续操作都经过 `advance_work`，检查锁定工位是否仍在距离内。离开工位需重新按键。
+本地模式从物理帧读取输入。联网模式由 NetLink 的逻辑帧推进，关闭本地重复模拟。角色移动与交互分别经过 `drive_actor` 和 `try_interact_result`，统一使用 `KitchenState.resolve_hand_plan` 的HandAction和FoodOp判定，同一结果用于可用性、提示和实际执行；拒绝、合法hold与实际变更分开。所有持续操作都经过 `advance_work`，检查锁定工位是否仍在距离内。离开工位需重新按键。
 
 单人、同屏和联机成绩分别使用 `solo`、`co_op`、`lan`。练习不存分。房主决定战役进度，双方按确认的结算记录个人成绩。测试档清理和发布档路径见[世界地图与进度](../level_integration.md#世界地图与进度)。
 
