@@ -58,6 +58,7 @@ func _ready() -> void:
 		cactus(Vector3(side*10.1,-.22,1.65),2.0,side*.33)
 		cactus(Vector3(side*7.25,-.60,5.06),1.40,side*.18)
 		cactus(Vector3(side*3.2,-.68,-5.90),1.45,-side*.6)
+	bank.batch_details(6.0)
 
 func mine_mouth(side:int)->void:
 	var opening_z:=side*6.35

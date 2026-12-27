@@ -20,6 +20,7 @@ var total:=0.0
 var tracks:=Art.new()
 var gates:Array[Node3D]=[]
 var lamps:Array[Dictionary]=[]
+var _signal_state := Vector3i(-2, 0, 0)
 
 func _ready()->void:
 	var rng:=RandomNumberGenerator.new();rng.seed=SCHEDULE_SEED
@@ -132,6 +133,10 @@ func bind(stations:Dictionary)->void:
 			var light:=tracks.lamp(at+Vector3.UP*.38,"ff281e",1.65)
 			light.light_energy=0.0
 			lamps.append({"lamp":bulb,"light":light,"dock":end})
+	# Gates are separate scripted children. The car moves as one piece,
+	# while the rails need shorter batches for camera culling.
+	art.batch_details(0.0)
+	tracks.batch_details(6.0)
 
 static func warning_active(status:Dictionary)->bool:
 	return bool(status.stopped) and float(status.remaining)<=WARNING_SECONDS
@@ -150,6 +155,10 @@ func seek(seconds:float)->void:
 	for gate in gates:gate.visible=not bool(status.stopped)
 	var warning:=warning_active(status)
 	var lit:=warning_lit(status)
+	var signal_state := Vector3i(int(status.dock) if status.stopped else -1, int(warning), int(lit))
+	if signal_state == _signal_state:
+		return
+	_signal_state = signal_state
 	for entry in lamps:
 		var dock_open:=bool(status.stopped) and int(status.dock)==int(entry.dock)
 		var mat:StandardMaterial3D=entry.lamp.material_override

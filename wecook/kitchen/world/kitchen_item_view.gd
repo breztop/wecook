@@ -117,6 +117,7 @@ const PORTION_SCALE := VisualCatalog.PORTION_SCALE
 @export var carried := false
 
 var models: Dictionary[State.Item, PackedScene] = {}
+var portion_scenes: Dictionary[int, PackedScene] = {}
 
 # Optional shared storage for single portions moving between conveyor cells.
 var portion_bins: Dictionary[State.Item, Node3D] = {}
@@ -170,6 +171,7 @@ func show_item(item: State.Item, count := 1) -> void:
 			var portion := new()
 			add_child(portion)
 			portion.models = models
+			portion.portion_scenes = portion_scenes
 			portion.show_item(item)
 		return
 	if models.get(item) != null:
@@ -232,7 +234,8 @@ func show_item(item: State.Item, count := 1) -> void:
 			_place(food_scene(Item.ROAST_PEPPER if item == Item.PLATED_PEPPER else Item.ROAST_MUSHROOM),
 					4.15 if item == Item.PLATED_PEPPER else 3.25, Vector3.UP * 0.052)
 	else:
-		var portion := _place(food_scene(item), PORTION_SCALE.get(item, 3.25), Vector3.ZERO)
+		var scene := portion_scenes[item] if portion_scenes.has(item) else food_scene(item)
+		var portion := _place(scene, PORTION_SCALE.get(item, 3.25), Vector3.ZERO)
 		if item == Item.PASTA:
 			portion.scale.z *= 1.65
 		elif item == Item.WRAP:

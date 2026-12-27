@@ -34,6 +34,7 @@ func _ready()->void:
 				art.box(Vector3(x,.16,z),Vector3(.13,.32,.13),"b38d59")
 		art.box(Vector3(side*1.65,.015,0),Vector3(.16,.03,1.05),"f2c16e")
 		art.box(Vector3(0,.015,side*1.65),Vector3(1.05,.03,.16),"f2c16e")
+	art.batch_details(0.0)
 	deck_sign=Label3D.new();deck_sign.font=FONT;deck_sign.font_size=72;deck_sign.outline_size=10;deck_sign.pixel_size=.006;deck_sign.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 	deck_sign.position=Vector3(0,.34,0);art.add_child(deck_sign)
 
@@ -239,6 +240,7 @@ func _switch_detail(at:Vector3,tangent:Vector3)->void:
 
 func _batch_railway()->void:
 	var groups:Dictionary={}
+	var trim_shadows := preload("res://kitchen/world/static_mesh_batch.gd").enabled()
 	for child in track.get_children():
 		if not child is MeshInstance3D:continue
 		var material:Material=child.material_override
@@ -255,6 +257,9 @@ func _batch_railway()->void:
 		for i in batch.instance_count:batch.set_instance_transform(i,groups[material][i])
 		var instance:=MultiMeshInstance3D.new()
 		instance.multimesh=batch
+		# Clips and bolt heads sit on the sleepers. Keep the rail and sleeper shadows.
+		if trim_shadows and material in [track.paint("685443"), track.paint("c0a27c")]:
+			instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		track.add_child(instance)
 
 func seek(seconds:float)->void:

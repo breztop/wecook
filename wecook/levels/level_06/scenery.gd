@@ -61,6 +61,8 @@ func build(stations: Dictionary) -> void:
 			outgoing.append(next.position - station.position if station != next else station.position - prev.position)
 			_conveyor(station, fixed_parts, outgoing.back())
 	_basket()
+	# Only the ropes travel as a single unit. Landing planks move separately.
+	lashings.batch_details(3.0)
 	_market()
 	_wreck(fixed_parts)
 	_batch_landing(fixed_parts)

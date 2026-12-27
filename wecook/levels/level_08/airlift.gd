@@ -56,9 +56,12 @@ func _burner(burner: Device) -> void:
 	art.box(Vector3.UP * 0.36, Vector3(1.14, 0.72, 1.14), "63332b")
 	for y in [0.14, 0.68]:
 		art.box(Vector3.UP * y, Vector3(1.17, 0.09, 1.17), "d48d42")
+	var coils := Art.new()
+	burner.add_child(coils)
 	for side in [-1, 1]:
 		for turn in 5:
-			art.ring(Vector3(side * 0.235, 0.98 + 0.072 * turn, 0), 0.18, 0.041, "c97933")
+			coils.ring(Vector3(side * 0.235, 0.98 + 0.072 * turn, 0), 0.18, 0.041, "c97933")
+	coils.batch_details(0.0)
 
 
 func _terrace() -> void:
@@ -89,3 +92,4 @@ func _terrace() -> void:
 			terrace.orb(guest, Vector3(0.74, 0.82, 0.74), "42936a" if side == 1 else "dc5633")
 			terrace.orb(guest + Vector3.UP * 0.59, Vector3.ONE * 0.63, "ffc392")
 			terrace.orb(guest + Vector3.UP * 0.78, Vector3(0.67, 0.42, 0.68), "5e3727")
+	terrace.batch_details(4.0)

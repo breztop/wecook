@@ -26,6 +26,7 @@ func _ready() -> void:
 	river.position.y = WATER_Y
 	art.add_child(river)
 	_banks()
+	art.batch_details(2.0)
 	_lashings(upper)
 	_lashings(lower)
 	for station in $"../Stations".get_children():
@@ -76,6 +77,7 @@ func _lashings(deck: Deck) -> void:
 		var band := Vector3(i * Deck.PITCH / 3, -0.16, 1.28 * sin(3.7 * i + deck.position.z))
 		for dz in [-0.055, 0.055]:
 			trim.ring(band + Vector3.BACK * dz, 0.209, 0.045, "f9d28a").rotation.x = PI / 2
+	trim.batch_details(2.0)
 
 
 func _banks() -> void:

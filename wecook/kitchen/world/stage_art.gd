@@ -7,6 +7,34 @@ var materials := {}
 var cube := BoxMesh.new()
 
 
+# Opt in only after all rigid pieces have been placed. The spheres and rings
+# made below use fixed subdivisions and vary in size by scale or radii.
+func batch_details(cell_size: float) -> void:
+	const Batch := preload("res://kitchen/world/static_mesh_batch.gd")
+	if not Batch.enabled():
+		return
+	var shapes := {}
+	for piece in get_children():
+		if not piece is MeshInstance3D:
+			continue
+		var mesh: Mesh = piece.mesh
+		var key: Array
+		if mesh is SphereMesh:
+			key = [mesh.radius, mesh.height, mesh.radial_segments, mesh.rings, mesh.is_hemisphere]
+		elif mesh is TorusMesh:
+			key = [mesh.inner_radius, mesh.outer_radius, mesh.rings, mesh.ring_segments]
+			# Rope loops and small metal fittings keep their full visible mesh.
+			if mesh.outer_radius <= 0.30:
+				piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		else:
+			continue
+		if shapes.has(key):
+			piece.mesh = shapes[key]
+		else:
+			shapes[key] = mesh
+	Batch.batch_region(self, cell_size, 3)
+
+
 func paint(color: String, glow := false) -> StandardMaterial3D:
 	var key := color + str(glow)
 	if not materials.has(key):

@@ -12,6 +12,8 @@ func _ready() -> void:
 	_flag(large, -1, $Port.extent.x)
 	_flag(small, 1, $Starboard.extent.x)
 	_ballast(small)
+	large.batch_details(3.0)
+	small.batch_details(3.0)
 	_nozzle()
 	for station in $"../Stations".get_children():
 		var worktop := station.get_node_or_null("Visual/Honey") as MeshInstance3D

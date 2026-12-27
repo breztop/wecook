@@ -23,6 +23,7 @@ var flight := preload("res://kitchen/world/food_flight.gd").new()
 var state: State
 var controls := Controls.new()
 var stations: Dictionary[StringName, Station] = {}
+var portion_scenes: Dictionary[int, PackedScene] = {}
 var focused: Dictionary[int, StringName] = {}
 var _hold_targets: Dictionary[int, StringName] = {}
 var _mouse_throw_axis: Dictionary[int, Vector2] = {}
@@ -151,8 +152,13 @@ func _ready() -> void:
 		station.item_view.models = item_models
 	if motion:
 		motion.bind(stations)
+	portion_scenes = preload("res://kitchen/world/kitchen_scenery.gd").prepare(self, stations)
+	if not portion_scenes.is_empty():
+		for station in stations.values():
+			station.item_view.portion_scenes = portion_scenes
 	for cook in cooks.values():
 		cook.hand_view.models = item_models
+		cook.hand_view.portion_scenes = portion_scenes
 	_reset_cooks()
 	refresh_world()
 

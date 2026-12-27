@@ -332,6 +332,7 @@ func render() -> void:
 			var node := Node3D.new()
 			add_child(node)
 			var item := ItemView.new()
+			item.portion_scenes = world.portion_scenes
 			node.add_child(item)
 			item.show_item(parcel.item)
 			node.add_child(Shadow.new(0.57, 0.51))

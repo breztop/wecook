@@ -31,6 +31,7 @@ func _dress()->void:
 		var span:=Vector2(deck.get("tiles"))*1.18
 		for side in [-1,1]:
 			trim.box(deck.position+Vector3(0,-.12,side*span.y*.5),Vector3(span.x,.12,.09),"a66e48")
+	trim.batch_details(6.0)
 
 func reset(duo:bool)->void:
 	super.reset(duo)
