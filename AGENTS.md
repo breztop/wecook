@@ -9,7 +9,7 @@
 
 ## Asset Maintenance
 - When moving scenes, resources, or scripts, check `project.godot`, external references in scenes and resources, script preloads, and test references at the same time. If a resource already has a `.uid`, move it together with the file.
-- GLB files in `wecook/assets/` use the asset ID as the filename. The reference mapping between levels and assets is in `wecook/assets/scenes/themes/reference.json`. Before committing, confirm that `git check-attr filter -- <GLB path>` shows `lfs`. Godot cache and auto-generated `*.glb.import` files are ignored by Git.
+- GLB files in `wecook/assets/` use the asset ID as the filename. The current level rules are in `wecook/levels/`. Historical reference theme and dish mappings are in `docs/data/reference_theme_assets.csv`, `reference_base_levels.csv` and `reference_dlc_levels.csv`; they are not runtime configuration. The actual map-model inventory is `docs/data/wecook_map_models.csv`. Before committing, confirm that `git check-attr filter -- <GLB path>` shows `lfs`. Godot cache and auto-generated `*.glb.import` files are ignored by Git.
 - When updating models, record the source and replacement in [Asset Materials](docs/assets/README.md). Source files, metadata, and preview images go outside the project. When integrating characters and workstations, refer to the anchor and collision conventions in the [Level Integration Guide](docs/level_integration.md#模型和联机接入).
 
 ## NetLink Integration Testing

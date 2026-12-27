@@ -1,96 +1,96 @@
-﻿章节,序,关卡,场景,配方,新增,精度,备注
-Surf 'n' Turf,1,1-1,海滩,Smoothies（1 种）,Smoothies,菜品级,奶昔首发：香蕉/草莓/西瓜三选一
-Surf 'n' Turf,2,1-2,海滩,Smoothies（5 种）,—,菜品级,食材箱与砧板每隔约 35 秒沉浮换位
-Surf 'n' Turf,3,1-3,度假村,Burgers,Burgers,菜品级,引入水枪洗盘/灭火
-Surf 'n' Turf,4,1-4,度假村,Smoothies,—,菜品级,—
-Surf 'n' Turf,5,2-1,度假村,Kebabs,Kebabs,菜品级,肉串首发：鸡肉番茄/鸡肉番茄牛肉等
-Surf 'n' Turf,6,2-2,漂流河,Kebabs,—,菜品级,动态关：平台顺流漂移
-Surf 'n' Turf,7,2-3,度假村,Burgers,—,菜品级,引入环形传送带，会周期变向
-Surf 'n' Turf,8,2-4,度假村,Cake,Cake,菜品级,—
-Surf 'n' Turf,9,3-1,马戏团,Kebabs,—,菜品级,—
-Surf 'n' Turf,10,3-2,马戏团,Smoothies + Kebabs,—,菜品级,双配方关
-Surf 'n' Turf,11,3-3,马戏团,Pancakes,Pancakes,菜品级,—
-Surf 'n' Turf,12,3-4,海滩（动态）,Smoothies + Kebabs,—,菜品级,厨房被海浪冲刷三次，布局变化
-Surf 'n' Turf,13,Kevin 1,The Peckening,Dumplings / Fish,—,菜类级,隐藏关，蒸饺类
-Campfire Cook Off,14,1-1,森林地面,Smores,Smores,菜品级,烤棉花糖饼干首发
-Campfire Cook Off,15,1-2,森林地面,Smores（加香蕉/巧克力）,—,菜品级,引入营火，火力随时间衰减
-Campfire Cook Off,16,1-3,树顶,Pizza,Pizza,菜品级,引入背包运输
-Campfire Cook Off,17,1-4,树顶,Pancakes,Pancakes,菜品级,巧克力与蓝莓煎饼
-Campfire Cook Off,18,2-1,营地,Cooked Breakfast,Cooked Breakfast,菜品级,英式早餐首发
-Campfire Cook Off,19,2-2,营地,Cooked Breakfast,—,菜品级,背包机制
-Campfire Cook Off,20,2-3,营地,Smores,—,菜品级,香蕉/草莓/巧克力组合
-Campfire Cook Off,21,2-4,营地,Cooked Breakfast,—,菜品级,—
-Campfire Cook Off,22,3-1,树顶,Pancakes + Cake,Cake,菜品级,—
-Campfire Cook Off,23,3-2,树顶,Pizza,—,菜品级,鸡肉/辣肠/橄榄披萨
-Campfire Cook Off,24,3-3,营地,Smores,—,菜品级,—
-Campfire Cook Off,25,3-4,树顶（动态）,Cooked Breakfast,—,菜品级,厨房漂流两次，布局与厨具变化
-Campfire Cook Off,26,Kevin 1,The Peckening,Dumplings,—,菜类级,隐藏关
-Campfire Cook Off,27,Kevin 2,The Peckening,Dumplings + Fish,—,菜类级,隐藏关
-Campfire Cook Off,28,Kevin 3,The Peckening,Dumplings,—,菜类级,隐藏关
-Night of the Hangry Horde,29,1-1,恐怖庭院,Soup / Roasted / Fruit Pie,Soup、Roasted、Fruit Pie,待核对,DLC 新增三大菜类：汤、烤肉、水果派
-Night of the Hangry Horde,30,1-2,恐怖庭院,Soup / Roasted,—,待核对,敌群关：僵尸面包来袭
-Night of the Hangry Horde,31,1-3,城堡地宫,Fruit Pie / Soup,—,待核对,引入闸刀
-Night of the Hangry Horde,32,Horde 1,地宫,Soup / Roasted,—,待核对,狂潮模式第 1 波
-Night of the Hangry Horde,33,Horde 2,地宫,Roasted / Fruit Pie,—,待核对,狂潮模式
-Night of the Hangry Horde,34,Horde 3,地宫,Soup / Roasted,—,待核对,狂潮模式
-Night of the Hangry Horde,35,2-1,庭院,Roasted,—,待核对,引入蒸汽炉，需加煤
-Night of the Hangry Horde,36,2-2,庭院,Soup,—,待核对,—
-Night of the Hangry Horde,37,2-3,城垛,Fruit Pie,—,待核对,—
-Night of the Hangry Horde,38,Horde 4,地宫,Soup / Roasted,—,待核对,引入解锁门
-Night of the Hangry Horde,39,Horde 5,地宫,Fruit Pie / Soup,—,待核对,狂潮模式
-Night of the Hangry Horde,40,Horde 6,地宫,Roasted,—,待核对,狂潮模式
-Night of the Hangry Horde,41,3-1,地宫,Fruit Pie,—,待核对,—
-Night of the Hangry Horde,42,3-2,地宫,Soup / Roasted,—,待核对,—
-Night of the Hangry Horde,43,3-3,地宫,Fruit Pie / Soup,—,待核对,—
-Night of the Hangry Horde,44,Horde 7,地宫,Roasted / Fruit Pie,—,待核对,狂潮模式
-Night of the Hangry Horde,45,Horde 8,地宫,Soup / Roasted,—,待核对,狂潮模式终局
-Night of the Hangry Horde,46,Kevin 1,The Peckening,Dumplings,—,菜类级,隐藏关
-Night of the Hangry Horde,47,Kevin 2,The Peckening,Dumplings / Fish,—,菜类级,隐藏关
-Night of the Hangry Horde,48,Kevin 3,The Peckening,Dumplings,—,菜类级,隐藏关
-Carnival of Chaos,49,1-1,马戏大帐篷,Meal Deals（汉堡+炸物）,Meal Deals,菜品级,套餐首发；引入大炮
-Carnival of Chaos,50,1-2,马戏大帐篷,Cheese Pizza,Cheese Pizza,菜品级,—
-Carnival of Chaos,51,1-3,马戏大帐篷,Hamburgers + Chicken Patties + Fried Food,—,菜品级,—
-Carnival of Chaos,52,1-4,嘉年华,Hot Dogs + Condiments,Hot Dogs,菜品级,热狗首发；引入酱汁机
-Carnival of Chaos,53,2-1,嘉年华,Donuts（Cherry）,Donuts,菜品级,甜甜圈首发
-Carnival of Chaos,54,2-2,嘉年华,Hamburgers + Fried Food + Drink,—,菜品级,引入饮料机
-Carnival of Chaos,55,2-3,嘉年华,Tacos,Tacos,菜品级,墨西哥塔可
-Carnival of Chaos,56,2-4,嘉年华,Hot Dogs,—,菜品级,—
-Carnival of Chaos,57,3-1,马戏大帐篷,Chocolate/Honey/Cherry Donuts,—,菜品级,—
-Carnival of Chaos,58,3-2,马戏大帐篷,Chicken Patty + Fried Food + Drink,—,菜品级,—
-Carnival of Chaos,59,3-3,马戏大帐篷,Steamed Food（牛/胡萝卜/虾）,—,菜品级,蒸饺类
-Carnival of Chaos,60,3-4,马戏大帐篷,Hot Dogs + Donuts,—,菜品级,综合关
-Carnival of Chaos,61,Kevin 1,The Peckening,Steamed Food,—,菜类级,隐藏关
-Carnival of Chaos,62,Kevin 2,The Peckening,Steamed Food,—,菜类级,隐藏关
-Carnival of Chaos,63,Kevin 3,The Peckening,Steamed Food,—,菜类级,隐藏关
-Kevin's Christmas Cracker,64,1-1,圣诞小屋,Hot Chocolate / Pancakes / Roast Dinners,Hot Chocolate、Roast Dinners,菜类级,节庆菜类首发：热巧克力、烤肉晚宴
-Kevin's Christmas Cracker,65,1-2,圣诞小屋,Hot Chocolate / Pancakes / Roast Dinners,—,菜类级,—
-Kevin's Christmas Cracker,66,1-3,圣诞小屋,Hot Chocolate / Pancakes / Roast Dinners,—,菜类级,—
-Kevin's Christmas Cracker,67,1-4,圣诞小屋,Hot Chocolate / Pancakes / Roast Dinners,—,菜类级,—
-Kevin's Christmas Cracker,68,1-5,圣诞小屋,Hot Chocolate / Pancakes / Roast Dinners,—,菜类级,—
-Chinese New Year,69,1-1,春节厨房,Hot Pot / Fruit Platter / Dumplings,Hot Pot、Fruit Platter,菜类级,节庆菜类首发：火锅、水果拼盘；含蒸饺
-Chinese New Year,70,1-2,春节厨房,Hot Pot / Fruit Platter / Dumplings,—,菜类级,—
-Chinese New Year,71,1-3,春节厨房,Hot Pot / Fruit Platter / Dumplings,—,菜类级,—
-Chinese New Year,72,1-4,春节厨房,Hot Pot / Fruit Platter / Dumplings,—,菜类级,—
-Chinese New Year,73,1-5,春节厨房,Hot Pot / Fruit Platter / Dumplings,—,菜类级,—
-Chinese New Year,74,1-6,春节厨房,Hot Pot / Fruit Platter / Dumplings,—,菜类级,—
-Chinese New Year,75,1-7,春节厨房,Hot Pot / Fruit Platter / Dumplings,—,菜类级,—
-Winter Wonderland,76,1-1,冬日仙境,Hot Chocolate / Pancakes / Roast Dinners / Christmas Puddings / Mince Pies,Christmas Puddings、Mince Pies,菜类级,官方列出 5 大新食谱；含 Horde 关
-Winter Wonderland,77,1-2,冬日仙境,Hot Chocolate / Pancakes / Roast Dinners / Christmas Puddings / Mince Pies,—,菜类级,—
-Winter Wonderland,78,1-3,冬日仙境,Hot Chocolate / Pancakes / Roast Dinners / Christmas Puddings / Mince Pies,—,菜类级,—
-Winter Wonderland,79,1-4,冬日仙境,Hot Chocolate / Pancakes / Roast Dinners / Christmas Puddings / Mince Pies,—,菜类级,—
-Winter Wonderland,80,1-5,冬日仙境,Hot Chocolate / Pancakes / Roast Dinners / Christmas Puddings / Mince Pies,—,菜类级,—
-Spring Festival,81,1-1,春日厨房,Dumplings / Sashimi / Hot Chocolate,—,菜类级,含刺身与蒸饺；具体变体待核对
-Spring Festival,82,1-2,春日厨房,Dumplings / Sashimi / Hot Chocolate,—,菜类级,—
-Spring Festival,83,1-3,春日厨房,Dumplings / Sashimi / Hot Chocolate,—,菜类级,—
-Spring Festival,84,1-4,春日厨房,Dumplings / Sashimi / Hot Chocolate,—,菜类级,—
-Spring Festival,85,1-5,春日厨房,Dumplings / Sashimi / Hot Chocolate,—,菜类级,—
-"Sun's Out, Buns Out",86,1-1,夏日嘉年华,Summer Salad / Ice Cream Floats / Burgers,Summer Salad、Ice Cream Floats,菜类级,引入烟花干扰机制
-"Sun's Out, Buns Out",87,1-2,夏日嘉年华,Summer Salad / Ice Cream Floats / Burgers,—,菜类级,—
-"Sun's Out, Buns Out",88,1-3,夏日嘉年华,Summer Salad / Ice Cream Floats / Burgers,—,菜类级,—
-"Sun's Out, Buns Out",89,1-4,夏日嘉年华,Summer Salad / Ice Cream Floats / Burgers,—,菜类级,—
-"Sun's Out, Buns Out",90,1-5,夏日嘉年华,Summer Salad / Ice Cream Floats / Burgers,—,菜类级,—
-Moon Harvest,91,1-1,中秋厨房,Mooncakes / Sashimi,Mooncakes,菜类级,月饼首发；具体变体待核对
-Moon Harvest,92,1-2,中秋厨房,Mooncakes / Sashimi,—,菜类级,—
-Moon Harvest,93,1-3,中秋厨房,Mooncakes / Sashimi,—,菜类级,—
-Moon Harvest,94,1-4,中秋厨房,Mooncakes / Sashimi,—,菜类级,—
-Moon Harvest,95,1-5,中秋厨房,Mooncakes / Sashimi,—,菜类级,—
+﻿章节,序,关卡,场景,配方,新增,精度,备注,旧参考主题ID,主题匹配,旧参考菜品模型ID
+Surf 'n' Turf,1,1-1,海滩,Smoothies（1 种）,Smoothies,菜品级,奶昔首发：香蕉/草莓/西瓜三选一,S_THE_BEACH_RESORT,exact,D_MILKSHAKE_BANANA_SMOOTHIE
+Surf 'n' Turf,2,1-2,海滩,Smoothies（5 种）,—,菜品级,食材箱与砧板每隔约 35 秒沉浮换位,S_THE_BEACH_RESORT,exact,D_MILKSHAKE_BANANA_SMOOTHIE;D_MILKSHAKE_PINEAPPLE_SMOOTHIE;D_MILKSHAKE_STRAWBERRY_SMOOTHIE;D_MILKSHAKE_WATERMELON_SMOOTHIE;D_V_TROPICAL_SMOOTHIE
+Surf 'n' Turf,3,1-3,度假村,Burgers,Burgers,菜品级,引入水枪洗盘/灭火,S_THE_BEACH_RESORT,reuse,D_BURGER_BASIC_BURGER
+Surf 'n' Turf,4,1-4,度假村,Smoothies,—,菜品级,—,S_THE_BEACH_RESORT,reuse,D_MILKSHAKE_BANANA_SMOOTHIE
+Surf 'n' Turf,5,2-1,度假村,Kebabs,Kebabs,菜品级,肉串首发：鸡肉番茄/鸡肉番茄牛肉等,S_THE_BEACH_RESORT,reuse,D_KEBAB_PINEAPPLE_MUSHROOM_BEEF_KEBAB
+Surf 'n' Turf,6,2-2,漂流河,Kebabs,—,菜品级,动态关：平台顺流漂移,S_RAPIDS_MINES,reuse,D_KEBAB_PINEAPPLE_MUSHROOM_BEEF_KEBAB
+Surf 'n' Turf,7,2-3,度假村,Burgers,—,菜品级,引入环形传送带，会周期变向,S_THE_BEACH_RESORT,reuse,D_BURGER_BASIC_BURGER
+Surf 'n' Turf,8,2-4,度假村,Cake,Cake,菜品级,—,S_THE_BEACH_RESORT,reuse,D_CAKE_CARROT_CAKE
+Surf 'n' Turf,9,3-1,马戏团,Kebabs,—,菜品级,—,S_BIG_TOP_FAIRGROUND,reuse,D_KEBAB_PINEAPPLE_MUSHROOM_BEEF_KEBAB
+Surf 'n' Turf,10,3-2,马戏团,Smoothies + Kebabs,—,菜品级,双配方关,S_BIG_TOP_FAIRGROUND,reuse,D_KEBAB_PINEAPPLE_MUSHROOM_BEEF_KEBAB;D_MILKSHAKE_BANANA_SMOOTHIE
+Surf 'n' Turf,11,3-3,马戏团,Pancakes,Pancakes,菜品级,—,S_BIG_TOP_FAIRGROUND,reuse,D_PANCAKE_PANCAKE
+Surf 'n' Turf,12,3-4,海滩（动态）,Smoothies + Kebabs,—,菜品级,厨房被海浪冲刷三次，布局变化,S_THE_BEACH_RESORT,reuse,D_KEBAB_PINEAPPLE_MUSHROOM_BEEF_KEBAB;D_MILKSHAKE_BANANA_SMOOTHIE
+Surf 'n' Turf,13,Kevin 1,The Peckening,Dumplings / Fish,—,菜类级,隐藏关，蒸饺类,S_FAIRGROUND,reuse,D_STEAM_BEEF_DUMPLINGS;D_SUSHI_FISH_SASHIMI
+Campfire Cook Off,14,1-1,森林地面,Smores,Smores,菜品级,烤棉花糖饼干首发,S_FOREST_FLOOR_TREEHOUSE,exact,D_SMOOTHIE_BASIC_S_MORE
+Campfire Cook Off,15,1-2,森林地面,Smores（加香蕉/巧克力）,—,菜品级,引入营火，火力随时间衰减,S_FOREST_FLOOR_TREEHOUSE,exact,D_SMOOTHIE_BANANA_S_MORE;D_SMOOTHIE_CHOCOLATE_S_MORE
+Campfire Cook Off,16,1-3,树顶,Pizza,Pizza,菜品级,引入背包运输,S_CAMPSITE_TREEHOUSE,reuse,D_PIZZA_MARGHERITA_PIZZA
+Campfire Cook Off,17,1-4,树顶,Pancakes,Pancakes,菜品级,巧克力与蓝莓煎饼,S_CAMPSITE_TREEHOUSE,reuse,D_PANCAKE_PANCAKE
+Campfire Cook Off,18,2-1,营地,Cooked Breakfast,Cooked Breakfast,菜品级,英式早餐首发,S_CAMPSITE_TREEHOUSE,exact,D_BREAKFAST_COMPLETE_BREAKFAST
+Campfire Cook Off,19,2-2,营地,Cooked Breakfast,—,菜品级,背包机制,S_CAMPSITE_TREEHOUSE,exact,D_BREAKFAST_COMPLETE_BREAKFAST
+Campfire Cook Off,20,2-3,营地,Smores,—,菜品级,香蕉/草莓/巧克力组合,S_CAMPSITE_TREEHOUSE,exact,D_SMOOTHIE_BASIC_S_MORE
+Campfire Cook Off,21,2-4,营地,Cooked Breakfast,—,菜品级,—,S_CAMPSITE_TREEHOUSE,exact,D_BREAKFAST_COMPLETE_BREAKFAST
+Campfire Cook Off,22,3-1,树顶,Pancakes + Cake,Cake,菜品级,—,S_CAMPSITE_TREEHOUSE,reuse,D_CAKE_CARROT_CAKE;D_PANCAKE_PANCAKE
+Campfire Cook Off,23,3-2,树顶,Pizza,—,菜品级,鸡肉/辣肠/橄榄披萨,S_CAMPSITE_TREEHOUSE,reuse,D_PIZZA_MARGHERITA_PIZZA
+Campfire Cook Off,24,3-3,营地,Smores,—,菜品级,—,S_CAMPSITE_TREEHOUSE,exact,D_SMOOTHIE_BASIC_S_MORE
+Campfire Cook Off,25,3-4,树顶（动态）,Cooked Breakfast,—,菜品级,厨房漂流两次，布局与厨具变化,S_CAMPSITE_TREEHOUSE,reuse,D_BREAKFAST_COMPLETE_BREAKFAST
+Campfire Cook Off,26,Kevin 1,The Peckening,Dumplings,—,菜类级,隐藏关,S_FAIRGROUND,reuse,D_STEAM_BEEF_DUMPLINGS
+Campfire Cook Off,27,Kevin 2,The Peckening,Dumplings + Fish,—,菜类级,隐藏关,S_FAIRGROUND,reuse,D_STEAM_BEEF_DUMPLINGS;D_SUSHI_FISH_SASHIMI
+Campfire Cook Off,28,Kevin 3,The Peckening,Dumplings,—,菜类级,隐藏关,S_FAIRGROUND,reuse,D_STEAM_BEEF_DUMPLINGS
+Night of the Hangry Horde,29,1-1,恐怖庭院,Soup / Roasted / Fruit Pie,Soup、Roasted、Fruit Pie,待核对,DLC 新增三大菜类：汤、烤肉、水果派,S_COURTYARD_THE_KEEP,reuse,D_PIE_FRUIT_PIE;D_ROAST_ROASTED_CHICKEN_POTATO_CARROT;D_SOUP_ONION_POTATO_CARROT_SOUP
+Night of the Hangry Horde,30,1-2,恐怖庭院,Soup / Roasted,—,待核对,敌群关：僵尸面包来袭,S_COURTYARD_THE_KEEP,reuse,D_ROAST_ROASTED_CHICKEN_POTATO_CARROT;D_SOUP_ONION_POTATO_CARROT_SOUP
+Night of the Hangry Horde,31,1-3,城堡地宫,Fruit Pie / Soup,—,待核对,引入闸刀,S_COURTYARD_THE_KEEP,reuse,D_PIE_FRUIT_PIE;D_SOUP_ONION_POTATO_CARROT_SOUP
+Night of the Hangry Horde,32,Horde 1,地宫,Soup / Roasted,—,待核对,狂潮模式第 1 波,S_COURTYARD_THE_KEEP,exact,D_ROAST_ROASTED_CHICKEN_POTATO_CARROT;D_SOUP_ONION_POTATO_CARROT_SOUP
+Night of the Hangry Horde,33,Horde 2,地宫,Roasted / Fruit Pie,—,待核对,狂潮模式,S_COURTYARD_THE_KEEP,exact,D_PIE_FRUIT_PIE;D_ROAST_ROASTED_CHICKEN_POTATO_CARROT
+Night of the Hangry Horde,34,Horde 3,地宫,Soup / Roasted,—,待核对,狂潮模式,S_COURTYARD_THE_KEEP,exact,D_ROAST_ROASTED_CHICKEN_POTATO_CARROT;D_SOUP_ONION_POTATO_CARROT_SOUP
+Night of the Hangry Horde,35,2-1,庭院,Roasted,—,待核对,引入蒸汽炉，需加煤,S_COURTYARD_THE_KEEP,reuse,D_ROAST_ROASTED_CHICKEN_POTATO_CARROT
+Night of the Hangry Horde,36,2-2,庭院,Soup,—,待核对,—,S_COURTYARD_THE_KEEP,reuse,D_SOUP_ONION_POTATO_CARROT_SOUP
+Night of the Hangry Horde,37,2-3,城垛,Fruit Pie,—,待核对,—,S_BLIZZARD_BATTLEMENTS_KEEP,reuse,D_PIE_FRUIT_PIE
+Night of the Hangry Horde,38,Horde 4,地宫,Soup / Roasted,—,待核对,引入解锁门,S_COURTYARD_THE_KEEP,exact,D_ROAST_ROASTED_CHICKEN_POTATO_CARROT;D_SOUP_ONION_POTATO_CARROT_SOUP
+Night of the Hangry Horde,39,Horde 5,地宫,Fruit Pie / Soup,—,待核对,狂潮模式,S_COURTYARD_THE_KEEP,exact,D_PIE_FRUIT_PIE;D_SOUP_ONION_POTATO_CARROT_SOUP
+Night of the Hangry Horde,40,Horde 6,地宫,Roasted,—,待核对,狂潮模式,S_COURTYARD_THE_KEEP,exact,D_ROAST_ROASTED_CHICKEN_POTATO_CARROT
+Night of the Hangry Horde,41,3-1,地宫,Fruit Pie,—,待核对,—,S_COURTYARD_THE_KEEP,exact,D_PIE_FRUIT_PIE
+Night of the Hangry Horde,42,3-2,地宫,Soup / Roasted,—,待核对,—,S_COURTYARD_THE_KEEP,exact,D_ROAST_ROASTED_CHICKEN_POTATO_CARROT;D_SOUP_ONION_POTATO_CARROT_SOUP
+Night of the Hangry Horde,43,3-3,地宫,Fruit Pie / Soup,—,待核对,—,S_COURTYARD_THE_KEEP,exact,D_PIE_FRUIT_PIE;D_SOUP_ONION_POTATO_CARROT_SOUP
+Night of the Hangry Horde,44,Horde 7,地宫,Roasted / Fruit Pie,—,待核对,狂潮模式,S_COURTYARD_THE_KEEP,exact,D_PIE_FRUIT_PIE;D_ROAST_ROASTED_CHICKEN_POTATO_CARROT
+Night of the Hangry Horde,45,Horde 8,地宫,Soup / Roasted,—,待核对,狂潮模式终局,S_COURTYARD_THE_KEEP,exact,D_ROAST_ROASTED_CHICKEN_POTATO_CARROT;D_SOUP_ONION_POTATO_CARROT_SOUP
+Night of the Hangry Horde,46,Kevin 1,The Peckening,Dumplings,—,菜类级,隐藏关,S_FAIRGROUND,reuse,D_STEAM_BEEF_DUMPLINGS
+Night of the Hangry Horde,47,Kevin 2,The Peckening,Dumplings / Fish,—,菜类级,隐藏关,S_FAIRGROUND,reuse,D_STEAM_BEEF_DUMPLINGS;D_SUSHI_FISH_SASHIMI
+Night of the Hangry Horde,48,Kevin 3,The Peckening,Dumplings,—,菜类级,隐藏关,S_FAIRGROUND,reuse,D_STEAM_BEEF_DUMPLINGS
+Carnival of Chaos,49,1-1,马戏大帐篷,Meal Deals（汉堡+炸物）,Meal Deals,菜品级,套餐首发；引入大炮,S_BIG_TOP_FAIRGROUND,exact,D_COMBO_BURGER_FRIES
+Carnival of Chaos,50,1-2,马戏大帐篷,Cheese Pizza,Cheese Pizza,菜品级,—,S_BIG_TOP_FAIRGROUND,exact,D_PIZZA_MARGHERITA_PIZZA
+Carnival of Chaos,51,1-3,马戏大帐篷,Hamburgers + Chicken Patties + Fried Food,—,菜品级,—,S_BIG_TOP_FAIRGROUND,exact,D_COMBO_CHICKEN_BURGER_ONION_FRIES
+Carnival of Chaos,52,1-4,嘉年华,Hot Dogs + Condiments,Hot Dogs,菜品级,热狗首发；引入酱汁机,S_FAIRGROUND,exact,D_HOTDOG_BASIC_HOT_DOG;D_HOTDOG_HOT_DOG_KETCHUP_MUSTARD
+Carnival of Chaos,53,2-1,嘉年华,Donuts（Cherry）,Donuts,菜品级,甜甜圈首发,S_FAIRGROUND,exact,D_DONUT_HONEY_DONUT;D_DONUT_RASPBERRY_DONUT
+Carnival of Chaos,54,2-2,嘉年华,Hamburgers + Fried Food + Drink,—,菜品级,引入饮料机,S_FAIRGROUND,exact,D_COMBO_BURGER_FRIES_GREEN_SODA
+Carnival of Chaos,55,2-3,嘉年华,Tacos,Tacos,菜品级,墨西哥塔可,S_FAIRGROUND,exact,D_TACO_TACO
+Carnival of Chaos,56,2-4,嘉年华,Hot Dogs,—,菜品级,—,S_FAIRGROUND,exact,D_HOTDOG_BASIC_HOT_DOG
+Carnival of Chaos,57,3-1,马戏大帐篷,Chocolate/Honey/Cherry Donuts,—,菜品级,—,S_BIG_TOP_FAIRGROUND,exact,D_DONUT_RASPBERRY_DONUT;D_PANCAKE_CHOCOLATE_PANCAKE;D_PANCAKE_HONEY_PANCAKE
+Carnival of Chaos,58,3-2,马戏大帐篷,Chicken Patty + Fried Food + Drink,—,菜品级,—,S_BIG_TOP_FAIRGROUND,exact,D_COMBO_CHICKEN_BURGER_FRIES_GREEN_SODA
+Carnival of Chaos,59,3-3,马戏大帐篷,Steamed Food（牛/胡萝卜/虾）,—,菜品级,蒸饺类,S_BIG_TOP_FAIRGROUND,exact,D_STEAM_BEEF_DUMPLINGS;D_STEAM_CARROT_DUMPLINGS;D_STEAM_SHRIMP_DUMPLINGS
+Carnival of Chaos,60,3-4,马戏大帐篷,Hot Dogs + Donuts,—,菜品级,综合关,S_BIG_TOP_FAIRGROUND,exact,D_DONUT_HONEY_DONUT;D_HOTDOG_BASIC_HOT_DOG
+Carnival of Chaos,61,Kevin 1,The Peckening,Steamed Food,—,菜类级,隐藏关,S_FAIRGROUND,reuse,D_STEAM_BEEF_DUMPLINGS
+Carnival of Chaos,62,Kevin 2,The Peckening,Steamed Food,—,菜类级,隐藏关,S_FAIRGROUND,reuse,D_STEAM_BEEF_DUMPLINGS
+Carnival of Chaos,63,Kevin 3,The Peckening,Steamed Food,—,菜类级,隐藏关,S_FAIRGROUND,reuse,D_STEAM_BEEF_DUMPLINGS
+Kevin's Christmas Cracker,64,1-1,圣诞小屋,Hot Chocolate / Pancakes / Roast Dinners,Hot Chocolate、Roast Dinners,菜类级,节庆菜类首发：热巧克力、烤肉晚宴,S_KEVIN_S_CHRISTMAS_CRACKER,exact,D_HOTDRINK_HOT_CHOCOLATE;D_PANCAKE_PANCAKE;D_ROAST_ROASTED_CHICKEN_POTATO_CARROT
+Kevin's Christmas Cracker,65,1-2,圣诞小屋,Hot Chocolate / Pancakes / Roast Dinners,—,菜类级,—,S_KEVIN_S_CHRISTMAS_CRACKER,exact,D_HOTDRINK_HOT_CHOCOLATE;D_PANCAKE_PANCAKE;D_ROAST_ROASTED_CHICKEN_POTATO_CARROT
+Kevin's Christmas Cracker,66,1-3,圣诞小屋,Hot Chocolate / Pancakes / Roast Dinners,—,菜类级,—,S_KEVIN_S_CHRISTMAS_CRACKER,exact,D_HOTDRINK_HOT_CHOCOLATE;D_PANCAKE_PANCAKE;D_ROAST_ROASTED_CHICKEN_POTATO_CARROT
+Kevin's Christmas Cracker,67,1-4,圣诞小屋,Hot Chocolate / Pancakes / Roast Dinners,—,菜类级,—,S_KEVIN_S_CHRISTMAS_CRACKER,exact,D_HOTDRINK_HOT_CHOCOLATE;D_PANCAKE_PANCAKE;D_ROAST_ROASTED_CHICKEN_POTATO_CARROT
+Kevin's Christmas Cracker,68,1-5,圣诞小屋,Hot Chocolate / Pancakes / Roast Dinners,—,菜类级,—,S_KEVIN_S_CHRISTMAS_CRACKER,exact,D_HOTDRINK_HOT_CHOCOLATE;D_PANCAKE_PANCAKE;D_ROAST_ROASTED_CHICKEN_POTATO_CARROT
+Chinese New Year,69,1-1,春节厨房,Hot Pot / Fruit Platter / Dumplings,Hot Pot、Fruit Platter,菜类级,节庆菜类首发：火锅、水果拼盘；含蒸饺,S_SPRING_FESTIVAL,exact,D_FRUIT_FRUIT_PLATTER;D_HOTPOT_MIXED_HOT_POT;D_STEAM_BEEF_DUMPLINGS
+Chinese New Year,70,1-2,春节厨房,Hot Pot / Fruit Platter / Dumplings,—,菜类级,—,S_SPRING_FESTIVAL,exact,D_FRUIT_FRUIT_PLATTER;D_HOTPOT_MIXED_HOT_POT;D_STEAM_BEEF_DUMPLINGS
+Chinese New Year,71,1-3,春节厨房,Hot Pot / Fruit Platter / Dumplings,—,菜类级,—,S_SPRING_FESTIVAL,exact,D_FRUIT_FRUIT_PLATTER;D_HOTPOT_MIXED_HOT_POT;D_STEAM_BEEF_DUMPLINGS
+Chinese New Year,72,1-4,春节厨房,Hot Pot / Fruit Platter / Dumplings,—,菜类级,—,S_SPRING_FESTIVAL,exact,D_FRUIT_FRUIT_PLATTER;D_HOTPOT_MIXED_HOT_POT;D_STEAM_BEEF_DUMPLINGS
+Chinese New Year,73,1-5,春节厨房,Hot Pot / Fruit Platter / Dumplings,—,菜类级,—,S_SPRING_FESTIVAL,exact,D_FRUIT_FRUIT_PLATTER;D_HOTPOT_MIXED_HOT_POT;D_STEAM_BEEF_DUMPLINGS
+Chinese New Year,74,1-6,春节厨房,Hot Pot / Fruit Platter / Dumplings,—,菜类级,—,S_SPRING_FESTIVAL,exact,D_FRUIT_FRUIT_PLATTER;D_HOTPOT_MIXED_HOT_POT;D_STEAM_BEEF_DUMPLINGS
+Chinese New Year,75,1-7,春节厨房,Hot Pot / Fruit Platter / Dumplings,—,菜类级,—,S_SPRING_FESTIVAL,exact,D_FRUIT_FRUIT_PLATTER;D_HOTPOT_MIXED_HOT_POT;D_STEAM_BEEF_DUMPLINGS
+Winter Wonderland,76,1-1,冬日仙境,Hot Chocolate / Pancakes / Roast Dinners / Christmas Puddings / Mince Pies,Christmas Puddings、Mince Pies,菜类级,官方列出 5 大新食谱；含 Horde 关,S_WINTER_WONDERLAND,exact,D_DESSERT_CHRISTMAS_PUDDING;D_HOTDRINK_HOT_CHOCOLATE;D_PANCAKE_PANCAKE;D_PIE_MINCE_PIE;D_ROAST_ROASTED_CHICKEN_POTATO_CARROT
+Winter Wonderland,77,1-2,冬日仙境,Hot Chocolate / Pancakes / Roast Dinners / Christmas Puddings / Mince Pies,—,菜类级,—,S_WINTER_WONDERLAND,exact,D_DESSERT_CHRISTMAS_PUDDING;D_HOTDRINK_HOT_CHOCOLATE;D_PANCAKE_PANCAKE;D_PIE_MINCE_PIE;D_ROAST_ROASTED_CHICKEN_POTATO_CARROT
+Winter Wonderland,78,1-3,冬日仙境,Hot Chocolate / Pancakes / Roast Dinners / Christmas Puddings / Mince Pies,—,菜类级,—,S_WINTER_WONDERLAND,exact,D_DESSERT_CHRISTMAS_PUDDING;D_HOTDRINK_HOT_CHOCOLATE;D_PANCAKE_PANCAKE;D_PIE_MINCE_PIE;D_ROAST_ROASTED_CHICKEN_POTATO_CARROT
+Winter Wonderland,79,1-4,冬日仙境,Hot Chocolate / Pancakes / Roast Dinners / Christmas Puddings / Mince Pies,—,菜类级,—,S_WINTER_WONDERLAND,exact,D_DESSERT_CHRISTMAS_PUDDING;D_HOTDRINK_HOT_CHOCOLATE;D_PANCAKE_PANCAKE;D_PIE_MINCE_PIE;D_ROAST_ROASTED_CHICKEN_POTATO_CARROT
+Winter Wonderland,80,1-5,冬日仙境,Hot Chocolate / Pancakes / Roast Dinners / Christmas Puddings / Mince Pies,—,菜类级,—,S_WINTER_WONDERLAND,exact,D_DESSERT_CHRISTMAS_PUDDING;D_HOTDRINK_HOT_CHOCOLATE;D_PANCAKE_PANCAKE;D_PIE_MINCE_PIE;D_ROAST_ROASTED_CHICKEN_POTATO_CARROT
+Spring Festival,81,1-1,春日厨房,Dumplings / Sashimi / Hot Chocolate,—,菜类级,含刺身与蒸饺；具体变体待核对,S_SPRING_FESTIVAL,reuse,D_HOTDRINK_HOT_CHOCOLATE;D_STEAM_BEEF_DUMPLINGS;D_SUSHI_FISH_SASHIMI
+Spring Festival,82,1-2,春日厨房,Dumplings / Sashimi / Hot Chocolate,—,菜类级,—,S_SPRING_FESTIVAL,reuse,D_HOTDRINK_HOT_CHOCOLATE;D_STEAM_BEEF_DUMPLINGS;D_SUSHI_FISH_SASHIMI
+Spring Festival,83,1-3,春日厨房,Dumplings / Sashimi / Hot Chocolate,—,菜类级,—,S_SPRING_FESTIVAL,reuse,D_HOTDRINK_HOT_CHOCOLATE;D_STEAM_BEEF_DUMPLINGS;D_SUSHI_FISH_SASHIMI
+Spring Festival,84,1-4,春日厨房,Dumplings / Sashimi / Hot Chocolate,—,菜类级,—,S_SPRING_FESTIVAL,reuse,D_HOTDRINK_HOT_CHOCOLATE;D_STEAM_BEEF_DUMPLINGS;D_SUSHI_FISH_SASHIMI
+Spring Festival,85,1-5,春日厨房,Dumplings / Sashimi / Hot Chocolate,—,菜类级,—,S_SPRING_FESTIVAL,reuse,D_HOTDRINK_HOT_CHOCOLATE;D_STEAM_BEEF_DUMPLINGS;D_SUSHI_FISH_SASHIMI
+"Sun's Out, Buns Out",86,1-1,夏日嘉年华,Summer Salad / Ice Cream Floats / Burgers,Summer Salad、Ice Cream Floats,菜类级,引入烟花干扰机制,S_SUN_S_OUT,exact,D_BURGER_BASIC_BURGER;D_FLOAT_CHOCOLATE_MILKSHAKE_ORANGE_ICE_CREAM;D_V_SUMMER_SALAD
+"Sun's Out, Buns Out",87,1-2,夏日嘉年华,Summer Salad / Ice Cream Floats / Burgers,—,菜类级,—,S_SUN_S_OUT,exact,D_BURGER_BASIC_BURGER;D_FLOAT_CHOCOLATE_MILKSHAKE_ORANGE_ICE_CREAM;D_V_SUMMER_SALAD
+"Sun's Out, Buns Out",88,1-3,夏日嘉年华,Summer Salad / Ice Cream Floats / Burgers,—,菜类级,—,S_SUN_S_OUT,exact,D_BURGER_BASIC_BURGER;D_FLOAT_CHOCOLATE_MILKSHAKE_ORANGE_ICE_CREAM;D_V_SUMMER_SALAD
+"Sun's Out, Buns Out",89,1-4,夏日嘉年华,Summer Salad / Ice Cream Floats / Burgers,—,菜类级,—,S_SUN_S_OUT,exact,D_BURGER_BASIC_BURGER;D_FLOAT_CHOCOLATE_MILKSHAKE_ORANGE_ICE_CREAM;D_V_SUMMER_SALAD
+"Sun's Out, Buns Out",90,1-5,夏日嘉年华,Summer Salad / Ice Cream Floats / Burgers,—,菜类级,—,S_SUN_S_OUT,exact,D_BURGER_BASIC_BURGER;D_FLOAT_CHOCOLATE_MILKSHAKE_ORANGE_ICE_CREAM;D_V_SUMMER_SALAD
+Moon Harvest,91,1-1,中秋厨房,Mooncakes / Sashimi,Mooncakes,菜类级,月饼首发；具体变体待核对,S_MOON_HARVEST,exact,D_SUSHI_FISH_SASHIMI;D_V_CHOCOLATE_MOONCAKE
+Moon Harvest,92,1-2,中秋厨房,Mooncakes / Sashimi,—,菜类级,—,S_MOON_HARVEST,exact,D_SUSHI_FISH_SASHIMI;D_V_CHOCOLATE_MOONCAKE
+Moon Harvest,93,1-3,中秋厨房,Mooncakes / Sashimi,—,菜类级,—,S_MOON_HARVEST,exact,D_SUSHI_FISH_SASHIMI;D_V_CHOCOLATE_MOONCAKE
+Moon Harvest,94,1-4,中秋厨房,Mooncakes / Sashimi,—,菜类级,—,S_MOON_HARVEST,exact,D_SUSHI_FISH_SASHIMI;D_V_CHOCOLATE_MOONCAKE
+Moon Harvest,95,1-5,中秋厨房,Mooncakes / Sashimi,—,菜类级,—,S_MOON_HARVEST,exact,D_SUSHI_FISH_SASHIMI;D_V_CHOCOLATE_MOONCAKE
