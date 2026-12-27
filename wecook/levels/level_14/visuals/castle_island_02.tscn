@@ -2,580 +2,328 @@
 
 [ext_resource type="ArrayMesh" path="res://assets/scene_meshes/castle_island_02_0dbng_8bc9ff0b.res" id="mesh_shared_0"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7xxl8"]
-albedo_color = Color(0.23137255, 0.1882353, 0.30980393, 1)
-roughness = 0.74
-
-[sub_resource type="BoxMesh" id="BoxMesh_db7r6"]
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_niu3f"]
-albedo_color = Color(0.3137255, 0.3137255, 0.35686275, 1)
-roughness = 0.74
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3cesx"]
-cull_mode = 2
-vertex_color_use_as_albedo = true
-roughness = 0.92
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_h00xy"]
-albedo_color = Color(0.5411765, 0.5058824, 0.49411765, 1)
-roughness = 0.74
-
-[sub_resource type="SphereMesh" id="SphereMesh_o3br6"]
-radial_segments = 7
-rings = 3
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wdmtm"]
-albedo_color = Color(0.32941177, 0.4862745, 0.40784314, 1)
-roughness = 0.74
-
-[sub_resource type="SphereMesh" id="SphereMesh_kfo7r"]
-radial_segments = 12
-rings = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wvd60"]
-albedo_color = Color(0.34509805, 0.41960785, 0.4392157, 1)
-roughness = 0.74
-
-[sub_resource type="SphereMesh" id="SphereMesh_q6fjp"]
-radial_segments = 5
-rings = 3
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vwco2"]
-albedo_color = Color(0.4392157, 0.47058824, 0.4862745, 1)
-roughness = 0.74
-
-[sub_resource type="SphereMesh" id="SphereMesh_a4vbw"]
-radial_segments = 6
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_fvcq3"]
-radial_segments = 12
-rings = 6
-
-[sub_resource type="SphereMesh" id="SphereMesh_0kjcp"]
-radial_segments = 7
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_vy440"]
-radial_segments = 7
-rings = 3
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_riuil"]
-albedo_color = Color(0.40784314, 0.41960785, 0.45882353, 1)
-roughness = 0.74
-
-[sub_resource type="SphereMesh" id="SphereMesh_ms1h7"]
-radial_segments = 6
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_orilm"]
-radial_segments = 12
-rings = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_57lgo"]
-albedo_color = Color(0.5686275, 0.5294118, 0.49411765, 1)
-roughness = 0.74
-
-[sub_resource type="SphereMesh" id="SphereMesh_m2v40"]
-radial_segments = 7
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_yi80x"]
-radial_segments = 12
-rings = 6
-
-[sub_resource type="SphereMesh" id="SphereMesh_l011u"]
-radial_segments = 5
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_sa1dj"]
-radial_segments = 7
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_3rcal"]
-radial_segments = 6
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_lqawg"]
-radial_segments = 7
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_g2w8f"]
-radial_segments = 7
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_if5n5"]
-radial_segments = 5
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_gr6hq"]
-radial_segments = 12
-rings = 6
-
-[sub_resource type="SphereMesh" id="SphereMesh_1ejla"]
-radial_segments = 6
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_8i3xb"]
-radial_segments = 6
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_mem4a"]
-radial_segments = 5
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_vf0m0"]
-radial_segments = 12
-rings = 6
-
-[sub_resource type="SphereMesh" id="SphereMesh_dkrsi"]
-radial_segments = 5
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_wr206"]
-radial_segments = 6
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_f44im"]
-radial_segments = 5
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_rsock"]
-radial_segments = 5
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_av3wi"]
-radial_segments = 12
-rings = 6
-
-[sub_resource type="SphereMesh" id="SphereMesh_8fu5c"]
-radial_segments = 5
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_4dhyf"]
-radial_segments = 12
-rings = 6
-
-[sub_resource type="SphereMesh" id="SphereMesh_uexdb"]
-radial_segments = 5
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_fccoj"]
-radial_segments = 5
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_v4kks"]
-radial_segments = 5
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_dmyt7"]
-radial_segments = 12
-rings = 6
-
-[sub_resource type="SphereMesh" id="SphereMesh_bt8tf"]
-radial_segments = 7
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_s27c5"]
-radial_segments = 6
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_4kq3f"]
-radial_segments = 6
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_jmqg6"]
-radial_segments = 5
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_5w1iy"]
-radial_segments = 5
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_2u5gr"]
-radial_segments = 6
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_jo4qm"]
-radial_segments = 12
-rings = 6
-
-[sub_resource type="SphereMesh" id="SphereMesh_qxxsb"]
-radial_segments = 5
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_70y3u"]
-radial_segments = 7
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_3hitx"]
-radial_segments = 7
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_ecuqy"]
-radial_segments = 7
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_kq0ss"]
-radial_segments = 7
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_qbqls"]
-radial_segments = 5
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_odevj"]
-radial_segments = 6
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_eo147"]
-radial_segments = 5
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_8lei6"]
-radial_segments = 5
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_3hdkj"]
-radial_segments = 6
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_uvlmt"]
-radial_segments = 7
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_88wps"]
-radial_segments = 7
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_8t8tn"]
-radial_segments = 5
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_qfjho"]
-radial_segments = 12
-rings = 6
-
-[sub_resource type="SphereMesh" id="SphereMesh_xld0x"]
-radial_segments = 7
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_wytps"]
-radial_segments = 7
-rings = 3
-
-[sub_resource type="SphereMesh" id="SphereMesh_ih313"]
-radial_segments = 6
-rings = 3
+[ext_resource type="BoxMesh" path="res://assets/shared/visual_primitives/box_44de5a0cc4.tres" id="box_44de5a0cc4"]
+[ext_resource type="SphereMesh" path="res://assets/shared/visual_primitives/sphere_16b1ef0435.tres" id="sphere_16b1ef0435"]
+[ext_resource type="SphereMesh" path="res://assets/shared/visual_primitives/sphere_9d72f4cb21.tres" id="sphere_9d72f4cb21"]
+[ext_resource type="SphereMesh" path="res://assets/shared/visual_primitives/sphere_a93fbc18e3.tres" id="sphere_a93fbc18e3"]
+[ext_resource type="SphereMesh" path="res://assets/shared/visual_primitives/sphere_df83874fca.tres" id="sphere_df83874fca"]
+[ext_resource type="StandardMaterial3D" path="res://assets/shared/visual_primitives/mat_palette_12079d6ae5.tres" id="mat_palette_12079d6ae5"]
+[ext_resource type="StandardMaterial3D" path="res://assets/shared/visual_primitives/mat_palette_28130b1ad5.tres" id="mat_palette_28130b1ad5"]
+[ext_resource type="StandardMaterial3D" path="res://assets/shared/visual_primitives/mat_palette_425435b834.tres" id="mat_palette_425435b834"]
+[ext_resource type="StandardMaterial3D" path="res://assets/shared/visual_primitives/mat_palette_46c46b4528.tres" id="mat_palette_46c46b4528"]
+[ext_resource type="StandardMaterial3D" path="res://assets/shared/visual_primitives/mat_palette_5e4c62df18.tres" id="mat_palette_5e4c62df18"]
+[ext_resource type="StandardMaterial3D" path="res://assets/shared/visual_primitives/mat_palette_71d0f2c43c.tres" id="mat_palette_71d0f2c43c"]
+[ext_resource type="StandardMaterial3D" path="res://assets/shared/visual_primitives/mat_palette_a10b5605bc.tres" id="mat_palette_a10b5605bc"]
+[ext_resource type="StandardMaterial3D" path="res://assets/shared/visual_primitives/mat_palette_ccffe7ddc7.tres" id="mat_palette_ccffe7ddc7"]
+[ext_resource type="StandardMaterial3D" path="res://assets/shared/visual_primitives/mat_palette_d74880df5d.tres" id="mat_palette_d74880df5d"]
 
 [node name="Island02Visual" type="Node3D" unique_id=1440360056]
 
 [node name="Box_001" type="MeshInstance3D" parent="." unique_id=826503772]
 transform = Transform3D(8.259999, 0, 0, 0, 0.5, 0, 0, 0, 5.8999996, 0, -0.26, 0)
-material_override = SubResource("StandardMaterial3D_7xxl8")
-mesh = SubResource("BoxMesh_db7r6")
+material_override = ExtResource("mat_palette_71d0f2c43c")
+mesh = ExtResource("box_44de5a0cc4")
 
 [node name="Box_002" type="MeshInstance3D" parent="." unique_id=823443567]
 transform = Transform3D(8.259999, 0, 0, 0, 0.035, 0, 0, 0, 5.8999996, 0, -0.015, 0)
-material_override = SubResource("StandardMaterial3D_niu3f")
-mesh = SubResource("BoxMesh_db7r6")
+material_override = ExtResource("mat_palette_ccffe7ddc7")
+mesh = ExtResource("box_44de5a0cc4")
 
 [node name="Array_003" type="MeshInstance3D" parent="." unique_id=1071339109]
-material_override = SubResource("StandardMaterial3D_3cesx")
+material_override = ExtResource("mat_palette_28130b1ad5")
 mesh = ExtResource("mesh_shared_0")
 
 [node name="Sphere_004" type="MeshInstance3D" parent="." unique_id=886121194]
 transform = Transform3D(-0.3197574, -0.026301868, 0.447888, -0.14737703, 0.38960686, -0.014081588, -0.63293576, -0.077431045, -0.2229929, -3.9380693, -0.4160381, -3.081742)
-material_override = SubResource("StandardMaterial3D_h00xy")
-mesh = SubResource("SphereMesh_o3br6")
+material_override = ExtResource("mat_palette_425435b834")
+mesh = ExtResource("sphere_df83874fca")
 
 [node name="Sphere_005" type="MeshInstance3D" parent="." unique_id=1043801234]
 transform = Transform3D(-0.21418363, 0, -0.0586537, 0, 0.065, 0, 0.10828376, 0, -0.11601613, -3.9380693, -0.34303808, -3.0737422)
-material_override = SubResource("StandardMaterial3D_wdmtm")
-mesh = SubResource("SphereMesh_kfo7r")
+material_override = ExtResource("mat_palette_5e4c62df18")
+mesh = ExtResource("sphere_a93fbc18e3")
 
 [node name="Sphere_006" type="MeshInstance3D" parent="." unique_id=1136698718]
 transform = Transform3D(-0.31554252, 0.062166266, 0.55625194, 0.028903164, 0.3538446, -0.13334236, -0.36556265, -0.025683343, -0.49068233, -3.280095, -0.5106714, -2.9534009)
-material_override = SubResource("StandardMaterial3D_wvd60")
-mesh = SubResource("SphereMesh_q6fjp")
+material_override = ExtResource("mat_palette_12079d6ae5")
+mesh = ExtResource("sphere_9d72f4cb21")
 
 [node name="Sphere_007" type="MeshInstance3D" parent="." unique_id=1643945299]
 transform = Transform3D(0.45609075, -0.0021577997, 0.4827816, -0.013284257, 0.35774145, 0.025238255, -0.3973749, -0.014435944, 0.55327344, -2.734662, -0.52537096, -2.93377)
-material_override = SubResource("StandardMaterial3D_vwco2")
-mesh = SubResource("SphereMesh_a4vbw")
+material_override = ExtResource("mat_palette_a10b5605bc")
+mesh = ExtResource("sphere_16b1ef0435")
 
 [node name="Sphere_008" type="MeshInstance3D" parent="." unique_id=2040988698]
 transform = Transform3D(-0.10011572, 0, 0.11814896, 0, 0.065, 0, -0.21812117, 0, -0.054229345, -2.734662, -0.45237094, -2.92577)
-material_override = SubResource("StandardMaterial3D_wdmtm")
-mesh = SubResource("SphereMesh_fvcq3")
+material_override = ExtResource("mat_palette_5e4c62df18")
+mesh = ExtResource("sphere_a93fbc18e3")
 
 [node name="Sphere_009" type="MeshInstance3D" parent="." unique_id=922770100]
 transform = Transform3D(-0.15569068, -0.05619788, -0.48693606, 0.021052547, 0.28938255, -0.10248554, 0.690496, -0.021494297, -0.106667995, -2.1224213, -0.46821803, -2.984368)
-material_override = SubResource("StandardMaterial3D_h00xy")
-mesh = SubResource("SphereMesh_0kjcp")
+material_override = ExtResource("mat_palette_425435b834")
+mesh = ExtResource("sphere_df83874fca")
 
 [node name="Sphere_010" type="MeshInstance3D" parent="." unique_id=2036133400]
 transform = Transform3D(-0.26992157, 0.1238077, -0.46140534, 0.056124404, 0.42019147, 0.14076468, 0.8025236, 0.012255553, -0.16503388, -1.7541637, -0.4554148, -2.9704826)
-material_override = SubResource("StandardMaterial3D_vwco2")
-mesh = SubResource("SphereMesh_vy440")
+material_override = ExtResource("mat_palette_a10b5605bc")
+mesh = ExtResource("sphere_df83874fca")
 
 [node name="Sphere_011" type="MeshInstance3D" parent="." unique_id=2015300908]
 transform = Transform3D(-0.48480263, -0.08106915, -0.05293932, -0.113289505, 0.34651697, -0.014346211, 0.04288733, -0.0010677831, -0.6363278, -1.0806775, -0.4466623, -2.9903295)
-material_override = SubResource("StandardMaterial3D_riuil")
-mesh = SubResource("SphereMesh_ms1h7")
+material_override = ExtResource("mat_palette_46c46b4528")
+mesh = ExtResource("sphere_16b1ef0435")
 
 [node name="Sphere_012" type="MeshInstance3D" parent="." unique_id=1198029041]
 transform = Transform3D(-0.15493406, 0, 0.09928239, 0, 0.065, 0, -0.18329057, 0, -0.08392262, -1.0806775, -0.3736623, -2.9823296)
-material_override = SubResource("StandardMaterial3D_wdmtm")
-mesh = SubResource("SphereMesh_orilm")
+material_override = ExtResource("mat_palette_5e4c62df18")
+mesh = ExtResource("sphere_a93fbc18e3")
 
 [node name="Sphere_013" type="MeshInstance3D" parent="." unique_id=2032118820]
 transform = Transform3D(0.7351163, 0.05711654, 0.39235651, -0.14654863, 0.37403548, -0.013420382, -0.46281144, -0.027715586, 0.6274573, -0.52247524, -0.39602858, -2.9995136)
-material_override = SubResource("StandardMaterial3D_57lgo")
-mesh = SubResource("SphereMesh_m2v40")
+material_override = ExtResource("mat_palette_d74880df5d")
+mesh = ExtResource("sphere_df83874fca")
 
 [node name="Sphere_014" type="MeshInstance3D" parent="." unique_id=649998591]
 transform = Transform3D(0.17718656, 0, 0.08768464, 0, 0.065, 0, -0.16187933, 0, 0.095976055, -0.52247524, -0.32302856, -2.9915137)
-material_override = SubResource("StandardMaterial3D_wdmtm")
-mesh = SubResource("SphereMesh_yi80x")
+material_override = ExtResource("mat_palette_5e4c62df18")
+mesh = ExtResource("sphere_a93fbc18e3")
 
 [node name="Sphere_015" type="MeshInstance3D" parent="." unique_id=128314586]
 transform = Transform3D(-0.6639844, 0.020537425, 0.04430793, 0.05023441, 0.30841956, 0.13662134, -0.031192066, 0.05952624, -0.7231544, -0.065917015, -0.5367319, -2.904434)
-material_override = SubResource("StandardMaterial3D_vwco2")
-mesh = SubResource("SphereMesh_l011u")
+material_override = ExtResource("mat_palette_a10b5605bc")
+mesh = ExtResource("sphere_9d72f4cb21")
 
 [node name="Sphere_016" type="MeshInstance3D" parent="." unique_id=1805310114]
 transform = Transform3D(-0.45141461, 0.024496505, -0.33841377, -0.018285021, 0.38317233, 0.06790709, 0.3929117, 0.045975707, -0.38564196, 0.6599388, -0.4293928, -2.914097)
-material_override = SubResource("StandardMaterial3D_57lgo")
-mesh = SubResource("SphereMesh_sa1dj")
+material_override = ExtResource("mat_palette_d74880df5d")
+mesh = ExtResource("sphere_df83874fca")
 
 [node name="Sphere_017" type="MeshInstance3D" parent="." unique_id=1307217500]
 transform = Transform3D(-0.48537746, -0.040694114, 0.22014104, -0.06879253, 0.3367254, -0.010964144, -0.16916768, -0.020170463, -0.6271721, 1.0847111, -0.48755175, -2.889083)
-material_override = SubResource("StandardMaterial3D_riuil")
-mesh = SubResource("SphereMesh_3rcal")
+material_override = ExtResource("mat_palette_46c46b4528")
+mesh = ExtResource("sphere_16b1ef0435")
 
 [node name="Sphere_018" type="MeshInstance3D" parent="." unique_id=96510874]
 transform = Transform3D(0.6909405, 0.017899672, 0.119720854, -0.03102941, 0.43516746, 0.010319495, -0.11875653, -0.009560606, 0.69385475, 1.5881557, -0.4567663, -3.0385811)
-material_override = SubResource("StandardMaterial3D_riuil")
-mesh = SubResource("SphereMesh_lqawg")
+material_override = ExtResource("mat_palette_46c46b4528")
+mesh = ExtResource("sphere_df83874fca")
 
 [node name="Sphere_019" type="MeshInstance3D" parent="." unique_id=1849869911]
 transform = Transform3D(0.053969573, -0.027876448, 0.59616345, 0.0876168, 0.42130792, 0.034525473, -0.7753916, 0.045666184, 0.045396034, 2.2542048, -0.41238606, -2.9344928)
-material_override = SubResource("StandardMaterial3D_riuil")
-mesh = SubResource("SphereMesh_g2w8f")
+material_override = ExtResource("mat_palette_46c46b4528")
+mesh = ExtResource("sphere_df83874fca")
 
 [node name="Sphere_020" type="MeshInstance3D" parent="." unique_id=758805914]
 transform = Transform3D(-0.41300216, 0.040483274, 0.28519762, 0.097265705, 0.34431264, 0.02710361, -0.3041299, 0.055141326, -0.37862435, 2.8192425, -0.4912837, -3.034794)
-material_override = SubResource("StandardMaterial3D_wvd60")
-mesh = SubResource("SphereMesh_if5n5")
+material_override = ExtResource("mat_palette_12079d6ae5")
+mesh = ExtResource("sphere_9d72f4cb21")
 
 [node name="Sphere_021" type="MeshInstance3D" parent="." unique_id=993783281]
 transform = Transform3D(-0.2347904, 0, 0.026939217, 0, 0.065, 0, -0.04973394, 0, -0.12717813, 2.8192425, -0.4182837, -3.0267942)
-material_override = SubResource("StandardMaterial3D_wdmtm")
-mesh = SubResource("SphereMesh_gr6hq")
+material_override = ExtResource("mat_palette_5e4c62df18")
+mesh = ExtResource("sphere_a93fbc18e3")
 
 [node name="Sphere_022" type="MeshInstance3D" parent="." unique_id=1459483950]
 transform = Transform3D(-0.837674, -0.027694365, 0.0528888, -0.083716355, 0.34236512, -0.1418505, -0.059505068, -0.09180239, -0.5449682, 3.4018917, -0.47772864, -3.0554361)
-material_override = SubResource("StandardMaterial3D_wvd60")
-mesh = SubResource("SphereMesh_1ejla")
+material_override = ExtResource("mat_palette_12079d6ae5")
+mesh = ExtResource("sphere_16b1ef0435")
 
 [node name="Sphere_023" type="MeshInstance3D" parent="." unique_id=939603584]
 transform = Transform3D(-0.5483294, -0.00319129, 0.12321789, -0.031534992, 0.42807516, -0.1889353, -0.094373606, -0.124499515, -0.65278757, 3.835884, -0.45597497, -3.0118296)
-material_override = SubResource("StandardMaterial3D_riuil")
-mesh = SubResource("SphereMesh_8i3xb")
+material_override = ExtResource("mat_palette_46c46b4528")
+mesh = ExtResource("sphere_16b1ef0435")
 
 [node name="Sphere_024" type="MeshInstance3D" parent="." unique_id=1978719152]
 transform = Transform3D(-0.29511422, 0.092780806, -0.44291717, 0.1056018, 0.36054507, 0.0995486, 0.5387718, -0.019847503, -0.2621215, -3.9219265, -0.3922029, 3.0416553)
-material_override = SubResource("StandardMaterial3D_57lgo")
-mesh = SubResource("SphereMesh_mem4a")
+material_override = ExtResource("mat_palette_d74880df5d")
+mesh = ExtResource("sphere_9d72f4cb21")
 
 [node name="Sphere_025" type="MeshInstance3D" parent="." unique_id=465524079]
 transform = Transform3D(-0.15829575, 0, -0.0977141, 0, 0.065, 0, 0.18039526, 0, -0.08574353, -3.9219265, -0.3192029, 3.0496552)
-material_override = SubResource("StandardMaterial3D_wdmtm")
-mesh = SubResource("SphereMesh_vf0m0")
+material_override = ExtResource("mat_palette_5e4c62df18")
+mesh = ExtResource("sphere_a93fbc18e3")
 
 [node name="Sphere_026" type="MeshInstance3D" parent="." unique_id=465212988]
 transform = Transform3D(0.43549722, -0.05352866, 0.44939747, -0.020769907, 0.3722213, 0.12992582, -0.4965005, -0.06252278, 0.38874644, -3.2415419, -0.37595618, 2.9149928)
-material_override = SubResource("StandardMaterial3D_h00xy")
-mesh = SubResource("SphereMesh_dkrsi")
+material_override = ExtResource("mat_palette_425435b834")
+mesh = ExtResource("sphere_9d72f4cb21")
 
 [node name="Sphere_027" type="MeshInstance3D" parent="." unique_id=357924510]
 transform = Transform3D(0.06848414, 0.076489955, -0.5732883, -0.1291285, 0.36640358, 0.10237178, 0.59008706, 0.071302705, 0.0889365, -2.7688751, -0.40978268, 2.8861518)
-material_override = SubResource("StandardMaterial3D_h00xy")
-mesh = SubResource("SphereMesh_wr206")
+material_override = ExtResource("mat_palette_425435b834")
+mesh = ExtResource("sphere_16b1ef0435")
 
 [node name="Sphere_028" type="MeshInstance3D" parent="." unique_id=1018155896]
 transform = Transform3D(0.7504821, -0.001122205, -0.32030702, -0.1164936, 0.31029388, -0.15181552, 0.41977522, 0.08811727, 0.53051996, -2.3070755, -0.4203908, 3.0179615)
-material_override = SubResource("StandardMaterial3D_vwco2")
-mesh = SubResource("SphereMesh_f44im")
+material_override = ExtResource("mat_palette_a10b5605bc")
+mesh = ExtResource("sphere_9d72f4cb21")
 
 [node name="Sphere_029" type="MeshInstance3D" parent="." unique_id=1769108834]
 transform = Transform3D(0.3314636, -0.04524639, 0.5726966, 0.037448857, 0.41527745, 0.061233085, -0.46912828, 0.0011812001, 0.4095281, -1.6454973, -0.4254109, 2.9533203)
-material_override = SubResource("StandardMaterial3D_vwco2")
-mesh = SubResource("SphereMesh_rsock")
+material_override = ExtResource("mat_palette_a10b5605bc")
+mesh = ExtResource("sphere_9d72f4cb21")
 
 [node name="Sphere_030" type="MeshInstance3D" parent="." unique_id=1919586997]
 transform = Transform3D(-0.19676507, 0, 0.074434355, 0, 0.065, 0, -0.13741727, 0, -0.10658107, -1.6454973, -0.3524109, 2.9613202)
-material_override = SubResource("StandardMaterial3D_wdmtm")
-mesh = SubResource("SphereMesh_av3wi")
+material_override = ExtResource("mat_palette_5e4c62df18")
+mesh = ExtResource("sphere_a93fbc18e3")
 
 [node name="Sphere_031" type="MeshInstance3D" parent="." unique_id=456360488]
 transform = Transform3D(0.71385825, -0.0016379494, -0.18585998, -0.029267788, 0.39977333, -0.12820308, 0.18046452, 0.071314536, 0.71440893, -1.0736961, -0.49903995, 2.882693)
-material_override = SubResource("StandardMaterial3D_wvd60")
-mesh = SubResource("SphereMesh_8fu5c")
+material_override = ExtResource("mat_palette_12079d6ae5")
+mesh = ExtResource("sphere_9d72f4cb21")
 
 [node name="Sphere_032" type="MeshInstance3D" parent="." unique_id=835640284]
 transform = Transform3D(-0.23980774, 0, -0.00520253, 0, 0.065, 0, 0.009604671, 0, -0.12989585, -1.0736961, -0.42603993, 2.890693)
-material_override = SubResource("StandardMaterial3D_wdmtm")
-mesh = SubResource("SphereMesh_4dhyf")
+material_override = ExtResource("mat_palette_5e4c62df18")
+mesh = ExtResource("sphere_a93fbc18e3")
 
 [node name="Sphere_033" type="MeshInstance3D" parent="." unique_id=702113807]
 transform = Transform3D(-0.61098343, -0.13392772, 0.32184082, -0.16138084, 0.408204, 0.13321686, -0.5554967, 0.028715389, -0.3926901, -0.6055832, -0.44433784, 3.0209188)
-material_override = SubResource("StandardMaterial3D_57lgo")
-mesh = SubResource("SphereMesh_uexdb")
+material_override = ExtResource("mat_palette_d74880df5d")
+mesh = ExtResource("sphere_9d72f4cb21")
 
 [node name="Sphere_034" type="MeshInstance3D" parent="." unique_id=1965450285]
 transform = Transform3D(-0.28601602, 0.09574991, 0.34759474, 0.075602256, 0.40450692, -0.07945171, -0.542812, 0.005887168, -0.19421896, 0.05720806, -0.45439523, 3.0777194)
-material_override = SubResource("StandardMaterial3D_h00xy")
-mesh = SubResource("SphereMesh_fccoj")
+material_override = ExtResource("mat_palette_425435b834")
+mesh = ExtResource("sphere_9d72f4cb21")
 
 [node name="Sphere_035" type="MeshInstance3D" parent="." unique_id=1531805509]
 transform = Transform3D(-0.2758903, 0.062729806, -0.47011045, -0.05739842, 0.36054105, 0.1326978, 0.50277036, 0.07558328, -0.24281916, 0.44692612, -0.5061387, 3.0725157)
-material_override = SubResource("StandardMaterial3D_riuil")
-mesh = SubResource("SphereMesh_v4kks")
+material_override = ExtResource("mat_palette_46c46b4528")
+mesh = ExtResource("sphere_9d72f4cb21")
 
 [node name="Sphere_036" type="MeshInstance3D" parent="." unique_id=1297175217]
 transform = Transform3D(0.23995623, 0, 0.0024825018, 0, 0.065, 0, -0.0045830803, 0, 0.12997629, 0.44692612, -0.43313867, 3.0805156)
-material_override = SubResource("StandardMaterial3D_wdmtm")
-mesh = SubResource("SphereMesh_dmyt7")
+material_override = ExtResource("mat_palette_5e4c62df18")
+mesh = ExtResource("sphere_a93fbc18e3")
 
 [node name="Sphere_037" type="MeshInstance3D" parent="." unique_id=518130826]
 transform = Transform3D(-0.3041388, -0.04255604, -0.61269534, 0.0034665267, 0.3356217, -0.11794472, 0.44060203, -0.032016154, -0.42200345, 0.99311066, -0.52209026, 2.9132342)
-material_override = SubResource("StandardMaterial3D_riuil")
-mesh = SubResource("SphereMesh_bt8tf")
+material_override = ExtResource("mat_palette_46c46b4528")
+mesh = ExtResource("sphere_df83874fca")
 
 [node name="Sphere_038" type="MeshInstance3D" parent="." unique_id=919434777]
 transform = Transform3D(-0.5373222, 0.0032712328, -0.40992883, 0.041129846, 0.34035653, -0.049768686, 0.38226593, -0.032022484, -0.5708511, 1.6136436, -0.48956835, 2.9173458)
-material_override = SubResource("StandardMaterial3D_vwco2")
-mesh = SubResource("SphereMesh_s27c5")
+material_override = ExtResource("mat_palette_a10b5605bc")
+mesh = ExtResource("sphere_16b1ef0435")
 
 [node name="Sphere_039" type="MeshInstance3D" parent="." unique_id=266228639]
 transform = Transform3D(0.11419793, 0.0064914743, -0.55108774, 0.07308938, 0.4419643, 0.018032666, 0.6808307, -0.048535135, 0.09049985, 2.1163664, -0.48214749, 3.0976136)
-material_override = SubResource("StandardMaterial3D_57lgo")
-mesh = SubResource("SphereMesh_4kq3f")
+material_override = ExtResource("mat_palette_d74880df5d")
+mesh = ExtResource("sphere_16b1ef0435")
 
 [node name="Sphere_040" type="MeshInstance3D" parent="." unique_id=1049209402]
 transform = Transform3D(-0.31103575, -0.087054275, 0.5489781, -0.11555782, 0.39908028, 0.09934779, -0.6527522, -0.029168578, -0.2791752, 2.710126, -0.49140263, 2.9880497)
-material_override = SubResource("StandardMaterial3D_57lgo")
-mesh = SubResource("SphereMesh_jmqg6")
+material_override = ExtResource("mat_palette_d74880df5d")
+mesh = ExtResource("sphere_9d72f4cb21")
 
 [node name="Sphere_041" type="MeshInstance3D" parent="." unique_id=773469383]
 transform = Transform3D(0.49363378, 0.05878389, 0.41936547, -0.026012927, 0.4080014, -0.14064522, -0.34417614, 0.053473793, 0.6121039, 3.4023, -0.38250482, 2.966442)
-material_override = SubResource("StandardMaterial3D_h00xy")
-mesh = SubResource("SphereMesh_5w1iy")
+material_override = ExtResource("mat_palette_425435b834")
+mesh = ExtResource("sphere_9d72f4cb21")
 
 [node name="Sphere_042" type="MeshInstance3D" parent="." unique_id=250350116]
 transform = Transform3D(-0.03056341, 0.09613321, 0.62130314, 0.0038200577, 0.29340497, -0.20377417, -0.7707034, -0.0023580207, -0.02564874, 3.8174438, -0.433706, 2.881154)
-material_override = SubResource("StandardMaterial3D_riuil")
-mesh = SubResource("SphereMesh_2u5gr")
+material_override = ExtResource("mat_palette_46c46b4528")
+mesh = ExtResource("sphere_16b1ef0435")
 
 [node name="Sphere_043" type="MeshInstance3D" parent="." unique_id=2064553890]
 transform = Transform3D(0.17395127, 0, 0.089565136, 0, 0.065, 0, -0.16535102, 0, 0.0942236, 3.8174438, -0.36070597, 2.889154)
-material_override = SubResource("StandardMaterial3D_wdmtm")
-mesh = SubResource("SphereMesh_jo4qm")
+material_override = ExtResource("mat_palette_5e4c62df18")
+mesh = ExtResource("sphere_a93fbc18e3")
 
 [node name="Sphere_044" type="MeshInstance3D" parent="." unique_id=1307428290]
 transform = Transform3D(-0.5180256, 0.020506136, 0.13856821, 0.018588953, 0.2870097, -0.077706516, -0.1410509, -0.037486427, -0.5191485, -4.2291703, -0.4734548, -2.6827874)
-material_override = SubResource("StandardMaterial3D_riuil")
-mesh = SubResource("SphereMesh_qxxsb")
+material_override = ExtResource("mat_palette_46c46b4528")
+mesh = ExtResource("sphere_9d72f4cb21")
 
 [node name="Sphere_045" type="MeshInstance3D" parent="." unique_id=113379380]
 transform = Transform3D(0.74166805, 0.018856829, -0.16663317, 0.0042721773, 0.37852845, 0.11506208, 0.21800354, -0.07157061, 0.5646465, -4.0996404, -0.40440983, -2.1411102)
-material_override = SubResource("StandardMaterial3D_wvd60")
-mesh = SubResource("SphereMesh_70y3u")
+material_override = ExtResource("mat_palette_12079d6ae5")
+mesh = ExtResource("sphere_df83874fca")
 
 [node name="Sphere_046" type="MeshInstance3D" parent="." unique_id=747298508]
 transform = Transform3D(0.58643246, 0.011309491, -0.29301813, 0.10014776, 0.36798492, 0.17137827, 0.33550948, -0.1296092, 0.46100688, -4.080289, -0.45213544, -1.3898506)
-material_override = SubResource("StandardMaterial3D_h00xy")
-mesh = SubResource("SphereMesh_3hitx")
+material_override = ExtResource("mat_palette_425435b834")
+mesh = ExtResource("sphere_df83874fca")
 
 [node name="Sphere_047" type="MeshInstance3D" parent="." unique_id=1014680384]
 transform = Transform3D(-0.17514274, -0.019550228, 0.60371506, 0.061949924, 0.41199988, 0.04010208, -0.7958228, 0.03637423, -0.12974243, -4.278695, -0.4838899, 1.3848255)
-material_override = SubResource("StandardMaterial3D_riuil")
-mesh = SubResource("SphereMesh_ecuqy")
+material_override = ExtResource("mat_palette_46c46b4528")
+mesh = ExtResource("sphere_df83874fca")
 
 [node name="Sphere_048" type="MeshInstance3D" parent="." unique_id=1030717097]
 transform = Transform3D(0.7020713, 0.04960718, 0.033230323, -0.11794973, 0.30869868, 0.05254684, -0.038959112, -0.04063605, 0.43974748, -4.1458044, -0.40497133, 2.1726081)
-material_override = SubResource("StandardMaterial3D_57lgo")
-mesh = SubResource("SphereMesh_kq0ss")
+material_override = ExtResource("mat_palette_d74880df5d")
+mesh = ExtResource("sphere_df83874fca")
 
 [node name="Sphere_049" type="MeshInstance3D" parent="." unique_id=2012618051]
 transform = Transform3D(0.26059645, 0.09746819, -0.5918186, -0.042875286, 0.35557473, 0.17568144, 0.58593434, -0.017330436, 0.2760688, -4.0979733, -0.3709087, 2.743778)
-material_override = SubResource("StandardMaterial3D_57lgo")
-mesh = SubResource("SphereMesh_qbqls")
+material_override = ExtResource("mat_palette_d74880df5d")
+mesh = ExtResource("sphere_9d72f4cb21")
 
 [node name="Sphere_050" type="MeshInstance3D" parent="." unique_id=657698791]
 transform = Transform3D(0.7327919, -0.0051312214, -0.18529399, -0.02602908, 0.4259541, -0.07424626, 0.25453168, 0.05833189, 0.52586526, 4.190901, -0.5279167, -2.5563848)
-material_override = SubResource("StandardMaterial3D_h00xy")
-mesh = SubResource("SphereMesh_odevj")
+material_override = ExtResource("mat_palette_425435b834")
+mesh = ExtResource("sphere_16b1ef0435")
 
 [node name="Sphere_051" type="MeshInstance3D" parent="." unique_id=1889073710]
 transform = Transform3D(0.70949626, 0.0249133, 0.039982155, -0.049942728, 0.38330168, 0.040822793, -0.048176974, -0.030455152, 0.5464932, 4.194769, -0.4539278, -2.1127436)
-material_override = SubResource("StandardMaterial3D_57lgo")
-mesh = SubResource("SphereMesh_eo147")
+material_override = ExtResource("mat_palette_d74880df5d")
+mesh = ExtResource("sphere_9d72f4cb21")
 
 [node name="Sphere_052" type="MeshInstance3D" parent="." unique_id=1693041804]
 transform = Transform3D(0.7562034, 0.10218542, 0.21418339, -0.12949349, 0.38299546, -0.20821609, -0.3006256, 0.0920665, 0.62845224, 4.071579, -0.48441106, -1.3751655)
-material_override = SubResource("StandardMaterial3D_h00xy")
-mesh = SubResource("SphereMesh_8lei6")
+material_override = ExtResource("mat_palette_425435b834")
+mesh = ExtResource("sphere_9d72f4cb21")
 
 [node name="Sphere_053" type="MeshInstance3D" parent="." unique_id=1882573229]
 transform = Transform3D(0.48008558, -0.029974962, 0.0073269513, 0.033661995, 0.4272045, -0.10596024, 0.000104030514, 0.096042424, 0.4736065, 4.1057177, -0.49963322, 1.4427294)
-material_override = SubResource("StandardMaterial3D_riuil")
-mesh = SubResource("SphereMesh_3hdkj")
+material_override = ExtResource("mat_palette_46c46b4528")
+mesh = ExtResource("sphere_16b1ef0435")
 
 [node name="Sphere_054" type="MeshInstance3D" parent="." unique_id=185359617]
 transform = Transform3D(0.28899166, 0.027380873, -0.6103453, -0.009487722, 0.4581104, 0.040270735, 0.6025037, -0.005919332, 0.29338706, 4.1257, -0.46509957, 1.9907253)
-material_override = SubResource("StandardMaterial3D_vwco2")
-mesh = SubResource("SphereMesh_uvlmt")
+material_override = ExtResource("mat_palette_a10b5605bc")
+mesh = ExtResource("sphere_df83874fca")
 
 [node name="Sphere_055" type="MeshInstance3D" parent="." unique_id=1973662637]
 transform = Transform3D(0.51379234, -0.055178244, 0.5061095, -0.009015577, 0.34857255, 0.1526462, -0.5676269, -0.055481415, 0.45568487, 4.208521, -0.47949994, 2.5550838)
-material_override = SubResource("StandardMaterial3D_riuil")
-mesh = SubResource("SphereMesh_88wps")
+material_override = ExtResource("mat_palette_46c46b4528")
+mesh = ExtResource("sphere_df83874fca")
 
 [node name="Sphere_056" type="MeshInstance3D" parent="." unique_id=1357807567]
 transform = Transform3D(0.34472543, -0.113041185, -0.57579345, 0.12106554, 0.37205672, -0.16489479, 0.5958368, -0.010195884, 0.3666335, -4.2512527, -0.47599813, -2.8807895)
-material_override = SubResource("StandardMaterial3D_vwco2")
-mesh = SubResource("SphereMesh_8t8tn")
+material_override = ExtResource("mat_palette_a10b5605bc")
+mesh = ExtResource("sphere_9d72f4cb21")
 
 [node name="Sphere_057" type="MeshInstance3D" parent="." unique_id=459478265]
 transform = Transform3D(0.10039191, 0, 0.11808018, 0, 0.065, 0, -0.21799418, 0, 0.054378953, -4.2512527, -0.40299815, -2.8727896)
-material_override = SubResource("StandardMaterial3D_wdmtm")
-mesh = SubResource("SphereMesh_qfjho")
+material_override = ExtResource("mat_palette_5e4c62df18")
+mesh = ExtResource("sphere_a93fbc18e3")
 
 [node name="Sphere_058" type="MeshInstance3D" parent="." unique_id=654565033]
 transform = Transform3D(0.59910256, 0.089202546, -0.21224603, -0.12601875, 0.4062589, 0.064220265, 0.20598175, -0.010900143, 0.656612, -4.168132, -0.52123356, 2.9503367)
-material_override = SubResource("StandardMaterial3D_riuil")
-mesh = SubResource("SphereMesh_xld0x")
+material_override = ExtResource("mat_palette_46c46b4528")
+mesh = ExtResource("sphere_df83874fca")
 
 [node name="Sphere_059" type="MeshInstance3D" parent="." unique_id=1871290521]
 transform = Transform3D(-0.8031411, 0.08871445, 0.23666058, 0.17837791, 0.2797861, -0.22104539, -0.3462731, -0.061635043, -0.6627759, 4.052681, -0.5048084, -2.9797437)
-material_override = SubResource("StandardMaterial3D_57lgo")
-mesh = SubResource("SphereMesh_wytps")
+material_override = ExtResource("mat_palette_d74880df5d")
+mesh = ExtResource("sphere_df83874fca")
 
 [node name="Sphere_060" type="MeshInstance3D" parent="." unique_id=1687933999]
 transform = Transform3D(0.20161776, 0.10000995, -0.52664244, -0.04845035, 0.44252023, 0.11779917, 0.5138229, 0.0024842802, 0.21775572, 4.2534904, -0.5396925, 2.9764605)
-material_override = SubResource("StandardMaterial3D_h00xy")
-mesh = SubResource("SphereMesh_ih313")
+material_override = ExtResource("mat_palette_425435b834")
+mesh = ExtResource("sphere_16b1ef0435")
 
 [node name="Box_061" type="MeshInstance3D" parent="." unique_id=1208822732]
 transform = Transform3D(8.259999, 0, 0, 0, 0.045, 0, 0, 0, 0.13, 0, 0.006, -2.87)
-material_override = SubResource("StandardMaterial3D_7xxl8")
-mesh = SubResource("BoxMesh_db7r6")
+material_override = ExtResource("mat_palette_71d0f2c43c")
+mesh = ExtResource("box_44de5a0cc4")
 
 [node name="Box_062" type="MeshInstance3D" parent="." unique_id=481156139]
 transform = Transform3D(8.259999, 0, 0, 0, 0.045, 0, 0, 0, 0.13, 0, 0.006, 2.87)
-material_override = SubResource("StandardMaterial3D_7xxl8")
-mesh = SubResource("BoxMesh_db7r6")
+material_override = ExtResource("mat_palette_71d0f2c43c")
+mesh = ExtResource("box_44de5a0cc4")

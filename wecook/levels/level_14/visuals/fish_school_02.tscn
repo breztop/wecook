@@ -4,179 +4,13 @@
 
 [ext_resource type="Script" path="res://levels/level_14/visuals/fish_school.gd" id="1_kvc2p"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_j7jq2"]
-albedo_color = Color(0.29411766, 0.57254905, 0.627451, 1)
-roughness = 0.74
-
-[sub_resource type="SphereMesh" id="SphereMesh_dp0rk"]
-radial_segments = 12
-rings = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ey5o5"]
-albedo_color = Color(0.14117648, 0.25882354, 0.2901961, 1)
-roughness = 0.74
-
-[sub_resource type="SphereMesh" id="SphereMesh_6550s"]
-radial_segments = 12
-rings = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lhloh"]
-albedo_color = Color(0.20784314, 0.43137255, 0.5019608, 1)
-roughness = 0.74
-
-[sub_resource type="SphereMesh" id="SphereMesh_mxlf8"]
-radial_segments = 12
-rings = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7y0lk"]
-cull_mode = 2
-albedo_color = Color(0.40784314, 0.62352943, 0.58431375, 1)
-roughness = 0.74
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gcvcy"]
-albedo_color = Color(0.4862745, 0.68235296, 0.6156863, 1)
-roughness = 0.74
-
-[sub_resource type="SphereMesh" id="SphereMesh_efbn1"]
-radial_segments = 12
-rings = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1wsow"]
-albedo_color = Color(0.14117648, 0.25882354, 0.2901961, 1)
-roughness = 0.74
-
-[sub_resource type="SphereMesh" id="SphereMesh_outks"]
-radial_segments = 12
-rings = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_obpot"]
-albedo_color = Color(0.25882354, 0.54509807, 0.5294118, 1)
-roughness = 0.74
-
-[sub_resource type="SphereMesh" id="SphereMesh_g8qe3"]
-radial_segments = 12
-rings = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_oxogf"]
-cull_mode = 2
-albedo_color = Color(0.40784314, 0.62352943, 0.58431375, 1)
-roughness = 0.74
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3eat7"]
-albedo_color = Color(0.29411766, 0.57254905, 0.627451, 1)
-roughness = 0.74
-
-[sub_resource type="SphereMesh" id="SphereMesh_jw5ut"]
-radial_segments = 12
-rings = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bfyum"]
-albedo_color = Color(0.14117648, 0.25882354, 0.2901961, 1)
-roughness = 0.74
-
-[sub_resource type="SphereMesh" id="SphereMesh_f0pvr"]
-radial_segments = 12
-rings = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2u8t8"]
-albedo_color = Color(0.20784314, 0.43137255, 0.5019608, 1)
-roughness = 0.74
-
-[sub_resource type="SphereMesh" id="SphereMesh_cu7fi"]
-radial_segments = 12
-rings = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pvlve"]
-cull_mode = 2
-albedo_color = Color(0.40784314, 0.62352943, 0.58431375, 1)
-roughness = 0.74
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7kapd"]
-albedo_color = Color(0.4862745, 0.68235296, 0.6156863, 1)
-roughness = 0.74
-
-[sub_resource type="SphereMesh" id="SphereMesh_hypco"]
-radial_segments = 12
-rings = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rib04"]
-albedo_color = Color(0.14117648, 0.25882354, 0.2901961, 1)
-roughness = 0.74
-
-[sub_resource type="SphereMesh" id="SphereMesh_nbt1c"]
-radial_segments = 12
-rings = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_07dxr"]
-albedo_color = Color(0.25882354, 0.54509807, 0.5294118, 1)
-roughness = 0.74
-
-[sub_resource type="SphereMesh" id="SphereMesh_hjuxe"]
-radial_segments = 12
-rings = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p05ly"]
-cull_mode = 2
-albedo_color = Color(0.40784314, 0.62352943, 0.58431375, 1)
-roughness = 0.74
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_n1rie"]
-albedo_color = Color(0.29411766, 0.57254905, 0.627451, 1)
-roughness = 0.74
-
-[sub_resource type="SphereMesh" id="SphereMesh_fm7cn"]
-radial_segments = 12
-rings = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jb4g8"]
-albedo_color = Color(0.14117648, 0.25882354, 0.2901961, 1)
-roughness = 0.74
-
-[sub_resource type="SphereMesh" id="SphereMesh_7ld7d"]
-radial_segments = 12
-rings = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5cj6b"]
-albedo_color = Color(0.20784314, 0.43137255, 0.5019608, 1)
-roughness = 0.74
-
-[sub_resource type="SphereMesh" id="SphereMesh_kipns"]
-radial_segments = 12
-rings = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_v0u01"]
-cull_mode = 2
-albedo_color = Color(0.40784314, 0.62352943, 0.58431375, 1)
-roughness = 0.74
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hx757"]
-albedo_color = Color(0.4862745, 0.68235296, 0.6156863, 1)
-roughness = 0.74
-
-[sub_resource type="SphereMesh" id="SphereMesh_4duh8"]
-radial_segments = 12
-rings = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_g2v8o"]
-albedo_color = Color(0.14117648, 0.25882354, 0.2901961, 1)
-roughness = 0.74
-
-[sub_resource type="SphereMesh" id="SphereMesh_05yiv"]
-radial_segments = 12
-rings = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nhkqc"]
-albedo_color = Color(0.25882354, 0.54509807, 0.5294118, 1)
-roughness = 0.74
-
-[sub_resource type="SphereMesh" id="SphereMesh_l58ep"]
-radial_segments = 12
-rings = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jib5s"]
-cull_mode = 2
-albedo_color = Color(0.40784314, 0.62352943, 0.58431375, 1)
-roughness = 0.74
+[ext_resource type="SphereMesh" path="res://assets/shared/visual_primitives/sphere_a93fbc18e3.tres" id="sphere_a93fbc18e3"]
+[ext_resource type="StandardMaterial3D" path="res://assets/shared/visual_primitives/mat_palette_9e6e125167.tres" id="mat_palette_9e6e125167"]
+[ext_resource type="StandardMaterial3D" path="res://assets/shared/visual_primitives/mat_palette_bae21cd384.tres" id="mat_palette_bae21cd384"]
+[ext_resource type="StandardMaterial3D" path="res://assets/shared/visual_primitives/mat_palette_be1e4f9701.tres" id="mat_palette_be1e4f9701"]
+[ext_resource type="StandardMaterial3D" path="res://assets/shared/visual_primitives/mat_palette_c033ddb47c.tres" id="mat_palette_c033ddb47c"]
+[ext_resource type="StandardMaterial3D" path="res://assets/shared/visual_primitives/mat_palette_eec49bd0c8.tres" id="mat_palette_eec49bd0c8"]
+[ext_resource type="StandardMaterial3D" path="res://assets/shared/visual_primitives/mat_palette_fd34c860c7.tres" id="mat_palette_fd34c860c7"]
 
 [node name="FishSchool" type="Node3D" unique_id=1799162624]
 script = ExtResource("1_kvc2p")
@@ -191,24 +25,24 @@ metadata/formation = {
 
 [node name="_MeshInstance3D_1143" type="MeshInstance3D" parent="Fish_01" unique_id=152998174]
 transform = Transform3D(0.469732, 0, 0, 0, 0.11, 0, 0, 0, 0.18, 0, 0, 0)
-material_override = SubResource("StandardMaterial3D_j7jq2")
-mesh = SubResource("SphereMesh_dp0rk")
+material_override = ExtResource("mat_palette_9e6e125167")
+mesh = ExtResource("sphere_a93fbc18e3")
 
 [node name="_MeshInstance3D_1144" type="MeshInstance3D" parent="Fish_01" unique_id=1113356417]
 transform = Transform3D(0.035, 0, 0, 0, 0.031, 0, 0, 0, 0.035, 0.1409196, 0.021, 0.066)
-material_override = SubResource("StandardMaterial3D_ey5o5")
-mesh = SubResource("SphereMesh_6550s")
+material_override = ExtResource("mat_palette_c033ddb47c")
+mesh = ExtResource("sphere_a93fbc18e3")
 
 [node name="_MeshInstance3D_1145" type="MeshInstance3D" parent="Fish_01" unique_id=1214046049]
 transform = Transform3D(0.2630499, 0, 0, 0, 0.035, 0, 0, 0, 0.052, -0.0234866, 0.045, 0)
-material_override = SubResource("StandardMaterial3D_lhloh")
-mesh = SubResource("SphereMesh_mxlf8")
+material_override = ExtResource("mat_palette_eec49bd0c8")
+mesh = ExtResource("sphere_a93fbc18e3")
 
 [node name="Tail" type="Node3D" parent="Fish_01" unique_id=1013557527]
 transform = Transform3D(0.9721846, 0, 0.23421605, 0, 1, 0, -0.23421605, 0, 0.9721846, -0.20198475, 0, 0)
 
 [node name="_MeshInstance3D_1147" type="MeshInstance3D" parent="Fish_01/Tail" unique_id=813914258]
-material_override = SubResource("StandardMaterial3D_7y0lk")
+material_override = ExtResource("mat_palette_fd34c860c7")
 mesh = ExtResource("mesh_shared_0")
 
 [node name="Fish_02" type="Node3D" parent="." unique_id=889915732]
@@ -221,24 +55,24 @@ metadata/formation = {
 
 [node name="_MeshInstance3D_1149" type="MeshInstance3D" parent="Fish_02" unique_id=1418057492]
 transform = Transform3D(0.4415775, 0, 0, 0, 0.11, 0, 0, 0, 0.18, 0, 0, 0)
-material_override = SubResource("StandardMaterial3D_gcvcy")
-mesh = SubResource("SphereMesh_efbn1")
+material_override = ExtResource("mat_palette_bae21cd384")
+mesh = ExtResource("sphere_a93fbc18e3")
 
 [node name="_MeshInstance3D_1150" type="MeshInstance3D" parent="Fish_02" unique_id=1349265911]
 transform = Transform3D(0.035, 0, 0, 0, 0.031, 0, 0, 0, 0.035, 0.13247325, 0.021, 0.066)
-material_override = SubResource("StandardMaterial3D_1wsow")
-mesh = SubResource("SphereMesh_outks")
+material_override = ExtResource("mat_palette_c033ddb47c")
+mesh = ExtResource("sphere_a93fbc18e3")
 
 [node name="_MeshInstance3D_1151" type="MeshInstance3D" parent="Fish_02" unique_id=2029539871]
 transform = Transform3D(0.2472834, 0, 0, 0, 0.035, 0, 0, 0, 0.052, -0.022078875, 0.045, 0)
-material_override = SubResource("StandardMaterial3D_obpot")
-mesh = SubResource("SphereMesh_g8qe3")
+material_override = ExtResource("mat_palette_be1e4f9701")
+mesh = ExtResource("sphere_a93fbc18e3")
 
 [node name="Tail" type="Node3D" parent="Fish_02" unique_id=1972119890]
 transform = Transform3D(0.9993701, 0, 0.03548884, 0, 1, 0, -0.03548884, 0, 0.9993701, -0.18987833, 0, 0)
 
 [node name="_MeshInstance3D_1153" type="MeshInstance3D" parent="Fish_02/Tail" unique_id=3828935]
-material_override = SubResource("StandardMaterial3D_oxogf")
+material_override = ExtResource("mat_palette_fd34c860c7")
 mesh = ExtResource("mesh_shared_0")
 
 [node name="Fish_03" type="Node3D" parent="." unique_id=1222809769]
@@ -251,24 +85,24 @@ metadata/formation = {
 
 [node name="_MeshInstance3D_1155" type="MeshInstance3D" parent="Fish_03" unique_id=569542959]
 transform = Transform3D(0.41607153, 0, 0, 0, 0.11, 0, 0, 0, 0.18, 0, 0, 0)
-material_override = SubResource("StandardMaterial3D_3eat7")
-mesh = SubResource("SphereMesh_jw5ut")
+material_override = ExtResource("mat_palette_9e6e125167")
+mesh = ExtResource("sphere_a93fbc18e3")
 
 [node name="_MeshInstance3D_1156" type="MeshInstance3D" parent="Fish_03" unique_id=251789664]
 transform = Transform3D(0.035, 0, 0, 0, 0.031, 0, 0, 0, 0.035, 0.12482146, 0.021, 0.066)
-material_override = SubResource("StandardMaterial3D_bfyum")
-mesh = SubResource("SphereMesh_f0pvr")
+material_override = ExtResource("mat_palette_c033ddb47c")
+mesh = ExtResource("sphere_a93fbc18e3")
 
 [node name="_MeshInstance3D_1157" type="MeshInstance3D" parent="Fish_03" unique_id=1375833328]
 transform = Transform3D(0.23300005, 0, 0, 0, 0.035, 0, 0, 0, 0.052, -0.020803576, 0.045, 0)
-material_override = SubResource("StandardMaterial3D_2u8t8")
-mesh = SubResource("SphereMesh_cu7fi")
+material_override = ExtResource("mat_palette_eec49bd0c8")
+mesh = ExtResource("sphere_a93fbc18e3")
 
 [node name="Tail" type="Node3D" parent="Fish_03" unique_id=1430444680]
 transform = Transform3D(0.9839386, 0, -0.17850739, 0, 1, 0, 0.17850739, 0, 0.9839386, -0.17891076, 0, 0)
 
 [node name="_MeshInstance3D_1159" type="MeshInstance3D" parent="Fish_03/Tail" unique_id=1514802536]
-material_override = SubResource("StandardMaterial3D_pvlve")
+material_override = ExtResource("mat_palette_fd34c860c7")
 mesh = ExtResource("mesh_shared_0")
 
 [node name="Fish_04" type="Node3D" parent="." unique_id=486309644]
@@ -281,24 +115,24 @@ metadata/formation = {
 
 [node name="_MeshInstance3D_1161" type="MeshInstance3D" parent="Fish_04" unique_id=644673528]
 transform = Transform3D(0.42890948, 0, 0, 0, 0.11, 0, 0, 0, 0.18, 0, 0, 0)
-material_override = SubResource("StandardMaterial3D_7kapd")
-mesh = SubResource("SphereMesh_hypco")
+material_override = ExtResource("mat_palette_bae21cd384")
+mesh = ExtResource("sphere_a93fbc18e3")
 
 [node name="_MeshInstance3D_1162" type="MeshInstance3D" parent="Fish_04" unique_id=1505497333]
 transform = Transform3D(0.035, 0, 0, 0, 0.031, 0, 0, 0, 0.035, 0.12867284, 0.021, 0.066)
-material_override = SubResource("StandardMaterial3D_rib04")
-mesh = SubResource("SphereMesh_nbt1c")
+material_override = ExtResource("mat_palette_c033ddb47c")
+mesh = ExtResource("sphere_a93fbc18e3")
 
 [node name="_MeshInstance3D_1163" type="MeshInstance3D" parent="Fish_04" unique_id=1853246315]
 transform = Transform3D(0.24018931, 0, 0, 0, 0.035, 0, 0, 0, 0.052, -0.021445474, 0.045, 0)
-material_override = SubResource("StandardMaterial3D_07dxr")
-mesh = SubResource("SphereMesh_hjuxe")
+material_override = ExtResource("mat_palette_be1e4f9701")
+mesh = ExtResource("sphere_a93fbc18e3")
 
 [node name="Tail" type="Node3D" parent="Fish_04" unique_id=1912155837]
 transform = Transform3D(0.9481606, 0, -0.31779152, 0, 1, 0, 0.31779152, 0, 0.9481606, -0.18443108, 0, 0)
 
 [node name="_MeshInstance3D_1165" type="MeshInstance3D" parent="Fish_04/Tail" unique_id=1958184695]
-material_override = SubResource("StandardMaterial3D_p05ly")
+material_override = ExtResource("mat_palette_fd34c860c7")
 mesh = ExtResource("mesh_shared_0")
 
 [node name="Fish_05" type="Node3D" parent="." unique_id=839359131]
@@ -311,24 +145,24 @@ metadata/formation = {
 
 [node name="_MeshInstance3D_1167" type="MeshInstance3D" parent="Fish_05" unique_id=838235935]
 transform = Transform3D(0.52746063, 0, 0, 0, 0.11, 0, 0, 0, 0.18, 0, 0, 0)
-material_override = SubResource("StandardMaterial3D_n1rie")
-mesh = SubResource("SphereMesh_fm7cn")
+material_override = ExtResource("mat_palette_9e6e125167")
+mesh = ExtResource("sphere_a93fbc18e3")
 
 [node name="_MeshInstance3D_1168" type="MeshInstance3D" parent="Fish_05" unique_id=291746178]
 transform = Transform3D(0.035, 0, 0, 0, 0.031, 0, 0, 0, 0.035, 0.15823819, 0.021, 0.066)
-material_override = SubResource("StandardMaterial3D_jb4g8")
-mesh = SubResource("SphereMesh_7ld7d")
+material_override = ExtResource("mat_palette_c033ddb47c")
+mesh = ExtResource("sphere_a93fbc18e3")
 
 [node name="_MeshInstance3D_1169" type="MeshInstance3D" parent="Fish_05" unique_id=1404973497]
 transform = Transform3D(0.29537797, 0, 0, 0, 0.035, 0, 0, 0, 0.052, -0.026373032, 0.045, 0)
-material_override = SubResource("StandardMaterial3D_5cj6b")
-mesh = SubResource("SphereMesh_kipns")
+material_override = ExtResource("mat_palette_eec49bd0c8")
+mesh = ExtResource("sphere_a93fbc18e3")
 
 [node name="Tail" type="Node3D" parent="Fish_05" unique_id=2057657558]
 transform = Transform3D(0.94297945, 0, -0.3328509, 0, 1, 0, 0.3328509, 0, 0.94297945, -0.22680807, 0, 0)
 
 [node name="_MeshInstance3D_1171" type="MeshInstance3D" parent="Fish_05/Tail" unique_id=1985358109]
-material_override = SubResource("StandardMaterial3D_v0u01")
+material_override = ExtResource("mat_palette_fd34c860c7")
 mesh = ExtResource("mesh_shared_0")
 
 [node name="Fish_06" type="Node3D" parent="." unique_id=857816073]
@@ -341,22 +175,22 @@ metadata/formation = {
 
 [node name="_MeshInstance3D_1173" type="MeshInstance3D" parent="Fish_06" unique_id=2006246617]
 transform = Transform3D(0.40500024, 0, 0, 0, 0.11, 0, 0, 0, 0.18, 0, 0, 0)
-material_override = SubResource("StandardMaterial3D_hx757")
-mesh = SubResource("SphereMesh_4duh8")
+material_override = ExtResource("mat_palette_bae21cd384")
+mesh = ExtResource("sphere_a93fbc18e3")
 
 [node name="_MeshInstance3D_1174" type="MeshInstance3D" parent="Fish_06" unique_id=965601137]
 transform = Transform3D(0.035, 0, 0, 0, 0.031, 0, 0, 0, 0.035, 0.121500075, 0.021, 0.066)
-material_override = SubResource("StandardMaterial3D_g2v8o")
-mesh = SubResource("SphereMesh_05yiv")
+material_override = ExtResource("mat_palette_c033ddb47c")
+mesh = ExtResource("sphere_a93fbc18e3")
 
 [node name="_MeshInstance3D_1175" type="MeshInstance3D" parent="Fish_06" unique_id=176361311]
 transform = Transform3D(0.22680013, 0, 0, 0, 0.035, 0, 0, 0, 0.052, -0.020250011, 0.045, 0)
-material_override = SubResource("StandardMaterial3D_nhkqc")
-mesh = SubResource("SphereMesh_l58ep")
+material_override = ExtResource("mat_palette_be1e4f9701")
+mesh = ExtResource("sphere_a93fbc18e3")
 
 [node name="Tail" type="Node3D" parent="Fish_06" unique_id=1151043410]
 transform = Transform3D(0.97569114, 0, -0.21915011, 0, 1, 0, 0.21915011, 0, 0.97569114, -0.17415011, 0, 0)
 
 [node name="_MeshInstance3D_1177" type="MeshInstance3D" parent="Fish_06/Tail" unique_id=946739949]
-material_override = SubResource("StandardMaterial3D_jib5s")
+material_override = ExtResource("mat_palette_fd34c860c7")
 mesh = ExtResource("mesh_shared_0")

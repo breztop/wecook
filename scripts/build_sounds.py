@@ -7,13 +7,14 @@ import wave
 import subprocess
 from tempfile import TemporaryDirectory
 
-OUT = Path(__file__).resolve().parents[1] / "wecook/assets/audio"
+from authoring_paths import stage_root, destination
+OUT = stage_root() / "audio"
 RATE = 44100
 rng = random.Random(2026)
 
 
 def write(name, duration, sample, output=None):
-    with wave.open(str(output if output is not None else OUT / (name + ".wav")), "wb") as wav:
+    with wave.open(str(output if output is not None else destination(OUT / (name + ".wav"))), "wb") as wav:
         wav.setparams((1, 2, RATE, 0, "NONE", "NONE"))
         frames = bytearray()
         for i in range(int(RATE * duration)):
@@ -72,11 +73,11 @@ def ambience(name):
         write(name, 8, sample, pcm)
         subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i",
                         str(pcm), "-c:a", "libvorbis", "-q:a", "6",
-                        str(OUT / (name + ".ogg"))], check=True)
+                        str(destination(OUT / (name + ".ogg")))], check=True)
 
 
 if __name__ == "__main__":
-    OUT.mkdir(exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
     for key, notes in {
         "pickup": [482, 720], "catch": [695, 1040], "clean": [810, 1215],
         "ready": [660, 988, 1320], "alarm": [834, 834], "ticket": [1174, 880],

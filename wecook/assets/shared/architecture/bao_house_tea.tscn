@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/shared/architecture/bao_house_main.tscn" id="facade"]
+
+[sub_resource type="StandardMaterial3D" id="wall"]
+albedo_color = Color(0.73,0.78,0.61,1)
+roughness = 0.82
+
+[node name="BaoHouseTea" instance=ExtResource("facade")]
+
+[node name="Wall" parent="." index="1"]
+material_override = SubResource("wall")
+
+[node name="ShopSign" parent="." index="38"]
+text = "早茶"

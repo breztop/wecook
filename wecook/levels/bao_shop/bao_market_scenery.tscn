@@ -1,12 +1,12 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://levels/bao_shop/bao_house_flour.tscn" id="e0"]
+[ext_resource type="PackedScene" path="res://assets/shared/architecture/bao_house_flour.tscn" id="e0"]
 
-[ext_resource type="PackedScene" path="res://levels/bao_shop/bao_house_main.tscn" id="e1"]
+[ext_resource type="PackedScene" path="res://assets/shared/architecture/bao_house_main.tscn" id="e1"]
 
-[ext_resource type="PackedScene" path="res://levels/bao_shop/bao_house_tea.tscn" id="e2"]
+[ext_resource type="PackedScene" path="res://assets/shared/architecture/bao_house_tea.tscn" id="e2"]
 
-[ext_resource type="PackedScene" path="res://levels/bao_shop/bao_house_main.tscn" id="e3"]
+[ext_resource type="PackedScene" path="res://assets/shared/architecture/bao_house_main.tscn" id="e3"]
 
 [sub_resource type="BoxMesh" id="box"]
 

@@ -43,7 +43,7 @@
 
 潮礁的 `reef_stone.tscn` 用可编辑顶半径和共享材质保留120个随机岩石的原始形状；水藻石和湿卵石分别共用一个网格（61处实例），没有逐帧脚本。10套独立礁石组 `reef_patch_01..10.tscn` 各自以局部坐标编辑并共享三种岩盘、石缘和石材，可作为新关卡岸边模块。
 
-`assets/shared/sky/`：05、06关的云层及飞艇统一由基础场景和继承色变体组成，雾、天气、关卡节点与运动机制仍由原场景控制。
+`assets/shared/sky/`：05、06关的云层及飞艇统一由基础场景和继承色变体组成，雾、天气、关卡节点与运动机制仍由原场景控制；第8关共享同一云层和飞艇。第6关四个陨石预制件复用 `falling_spark.tscn`，各自保留原触发时间和位置。
 
 ## 通用建筑与台面小品
 
@@ -52,6 +52,10 @@
 ## 沙漠绿洲小品
 
 `assets/shared/desert/`：第16关的仙人掌、棕榈树、货箱、木桶及遮阳伞复用基础场景和局部材质/变换变体。原多网格合批和关卡中心收缩逻辑保持独立。
+
+## 包子铺与公共图形资源
+
+37–42关的三个门面共用 `assets/shared/architecture/bao_house_main.tscn`，两种继承变体仅覆盖墙色和店招。14/16关共用 `assets/shared/visual_primitives/` 里的只读原始网格及材质；运动/粒子/灯光独立，不合并需要运行时修改的资源。
 
 ## 模型维护
 
@@ -64,3 +68,5 @@
 `scripts/blender_kit.py` 复用材质、旋转体、圆角块、曲线和刚体分组等建模基础。Blender生成器只向 `build/authoring/assets/` 写候选GLB，可通过环境变量 `WECOOK_ASSET_OUTPUT` 指定独立的临时目录；路径校验拒绝覆盖Godot项目及越界目标。
 
 示例：`blender -b -t 4 --python-exit-code 1 -P scripts/build_sausage.py`。先检查候选文件的模型挂点、实际画面和大小，再明确替换正式GLB。不要把旧生成脚本当作当前资源的无损重建来源；优化后的TSCN组合、材质与Shader不一定由旧脚本生成。已淘汰的 `build_servings.py` 引用已经改为TSCN的旧GLB，其可复用圆角块函数已迁入工具库。
+
+`build_bao_scenes.py` 和 `build_sounds.py` 同样仅生成候选资源；`build_bao_shop.py` 只输出街景候选至 `build/authoring/scenes/`（`WECOOK_SCENE_OUTPUT` 可改），不再覆盖第37关规则/布置。正式TSCN和GLB才是当前资源真源。

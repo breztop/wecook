@@ -1,8 +1,7 @@
 """Generate lightweight reusable WeCook bakery scene components."""
-from pathlib import Path
-P=Path(__file__).resolve().parents[1]/'wecook/assets/dishes/bao'
-E=Path(__file__).resolve().parents[1]/'wecook/assets/equipment/bao'
-P.mkdir(exist_ok=True);E.mkdir(exist_ok=True)
+from authoring_paths import stage_root, destination
+P=stage_root()/'dishes/bao'
+E=stage_root()/'equipment/bao'
 def num(x):return f'{x:.5g}'
 def vec(p):return 'Vector3('+','.join(num(v) for v in p)+')'
 def color(c):return 'Color('+','.join(num(v) for v in (*c,1))+')'
@@ -22,7 +21,7 @@ class Scene:
  def cyl(self,name,pos,size,c,parent='.',rot=(0,0,0)):self.shape(name,'CylinderMesh',pos,size,c,'top_radius = 0.5\nbottom_radius = 0.5\nheight = 1.0\nradial_segments = 32',parent,rot)
  def marker(self,name,pos):self.nodes.append(f'[node name="{name}" type="Marker3D" parent="."]\nposition = {vec(pos)}')
  def node(self,name,parent='.'):self.nodes.append(f'[node name="{name}" type="Node3D" parent="{parent}"]')
- def save(self,p):p.write_text('[gd_scene format=3]\n\n'+'\n\n'.join(self.ext+self.sub+self.nodes)+'\n')
+ def save(self,p):destination(p).write_text('[gd_scene format=3]\n\n'+'\n\n'.join(self.ext+self.sub+self.nodes)+'\n')
 
 cream=(.86,.78,.63);warm=(.68,.61,.48);wood=(.51,.28,.13)
 # Uncooked dough states preserve the original dough geometry and distinct shapes.

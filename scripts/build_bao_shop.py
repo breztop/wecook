@@ -1,8 +1,7 @@
-"""Build original Chinese street facade reusable TSCNs and level layout drafts."""
-from pathlib import Path
+"""Build candidate Chinese street scenery; never overwrite current level layouts."""
 from math import pi,sin,cos
-root=Path(__file__).resolve().parents[1]/'wecook'
-D=root/'levels/bao_shop';D.mkdir(exist_ok=True)
+from authoring_paths import scene_root, destination
+D=scene_root()/'levels/bao_shop'
 def v(p):return 'Vector3('+','.join(str(round(x,5)) for x in p)+')'
 def c(p):return 'Color('+','.join(str(round(x,4)) for x in (*p,1))+')'
 class City:
@@ -24,7 +23,7 @@ class City:
   if not any('Chinese.otf' in x for x in self.ext):self.ext.append('[ext_resource type="FontFile" path="res://assets/ui/fonts/Chinese.otf" id="font"]')
   self.nodes.append(f'[node name="{name}" type="Label3D" parent="{parent}"]\ntext = "{text}"\nfont = ExtResource("font")\nfont_size = 36\npixel_size = 0.010\nmodulate = Color(1,0.81,0.40,1)\noutline_size = 3\nposition = {v(p)}')
  def save(self,path):
-  path.write_text('[gd_scene format=3]\n\n'+'\n\n'.join(self.ext+self.sub+self.nodes)+'\n')
+  destination(path, scene_root()).write_text('[gd_scene format=3]\n\n'+'\n\n'.join(self.ext+self.sub+self.nodes)+'\n')
 
 # Reusable 3.6m wide two-story tiled-ridge Chinese storefront, front faces +Z.
 def facade(name,wall,sign):
@@ -64,8 +63,15 @@ def facade(name,wall,sign):
   for j in range(5):
    a=j*2*pi/5;s.shape('LanternRib'+str(side)+'_'+str(j),(x+.126*cos(a),2.01,1+.126*sin(a)),(.017,.26,.017),(.60,.09,.055),shape='cylinder')
  return s
-for name,wall,sign in [('bao_house_main',(.85,.74,.58),'面点铺'),('bao_house_tea',(.73,.78,.61),'早茶'),('bao_house_flour',(.79,.65,.49),'磨坊')]:
- facade(name.title().replace('_',''),wall,sign).save(D/(name+'.tscn'))
+H=scene_root()/'assets/shared/architecture'
+facade('BaoHouseMain',(.85,.74,.58),'面点铺').save(H/'bao_house_main.tscn')
+for name,rootname,wall,sign in [('bao_house_tea','BaoHouseTea',(.73,.78,.61),'早茶'),('bao_house_flour','BaoHouseFlour',(.79,.65,.49),'磨坊')]:
+ destination(H/(name+'.tscn'),scene_root()).write_text(
+  '[gd_scene format=3]\n\n[ext_resource type="PackedScene" path="res://assets/shared/architecture/bao_house_main.tscn" id="facade"]\n\n'
+  f'[sub_resource type="StandardMaterial3D" id="wall"]\nalbedo_color = {c(wall)}\nroughness = 0.82\n\n'
+  f'[node name="{rootname}" instance=ExtResource("facade")]\n\n'
+  '[node name="Wall" parent="." index="1"]\nmaterial_override = SubResource("wall")\n\n'
+  f'[node name="ShopSign" parent="." index="38"]\ntext = "{sign}"\n')
 s=City('BaoMarketScenery')
 s.shape('StreetGround',(0,-.48,0),(21,.32,16),(.45,.39,.32))
 # Pavers at background and outside playable deck edges, not walkable platform.
@@ -74,7 +80,7 @@ for row in range(3):
   x=(j-7)*1.12+(.56 if row%2 else 0)
   s.shape('Stone'+str(row)+'_'+str(j),(x,-.31,-4.35-row*.64),(1.06,.05,.59),(.57+.025*((j+row)%3),.50,.42))
 for i,(x,z,sc,house) in enumerate([(-5.25,-6.35,1.05,'bao_house_flour'),(-.8,-6.68,1.18,'bao_house_main'),(3.75,-6.35,1.,'bao_house_tea'),(7.8,-5.70,.87,'bao_house_main')]):
- s.add('levels/bao_shop/'+house+'.tscn','Shop'+str(i),(x,-.20,z+.30),(sc,sc,sc))
+ s.add('assets/shared/architecture/'+house+'.tscn','Shop'+str(i),(x,-.20,z+.30),(sc,sc,sc))
 # Crates, plant pots, paper decorations and street stools live outside gameplay.
 for i,x in enumerate([-7.1,-4.9,1.2,5.5,8.3]):
  s.shape('Crate'+str(i),(x,.20,-4.62),(.52,.40,.48),(.50,.29,.13))
@@ -107,104 +113,3 @@ for side in [-1,1]:
   s.shape('FlourSack'+str(side)+'_'+str(j),(x,.10,2.45),(.39,.65,.33),(.75,.65,.47),shape='sphere')
   s.shape('SackTie'+str(side)+'_'+str(j),(x,.40,2.45),(.10,.08,.10),(.43,.26,.14),shape='cylinder')
 s.save(D/'bao_market_scenery.tscn')
-
-# A new independent level 37 scene, not a scaled/redressed previous level.
-# Students can pass around every active table in the two broad central lanes.
-def level37():
- path=root/'levels/level_37'
- ext={
- 'session':('Script','kitchen/world/kitchen.gd'),
- 'motion':('Script','kitchen/world/room_motion.gd'),
- 'deck':('Script','levels/shared/chapter_deck.gd'),
- 'rules':('Resource','levels/level_37/level_37.tres'),
- 'scenery':('PackedScene','levels/bao_shop/bao_market_scenery.tscn'),
- 'cook':('PackedScene','actors/cook.tscn'),
- }
- comps={'flour':'stock/flour','mix':'bao_mix','proof':'bao_proof','form':'bao_form','steam':'seafood_floor_steam','plates':'plates','hatch':'pass','bench':'counter','waste':'bin'}
- for key,val in comps.items():ext[key]=('PackedScene','kitchen/components/'+val+'.tscn')
- t='[gd_scene format=3]\n\n'+''.join(f'[ext_resource type="{typ}" path="res://{p}" id="{id}"]\n' for id,(typ,p) in ext.items())
- t+='''
-[sub_resource type="Environment" id="world"]
-background_mode = 1
-background_color = Color(0.49,0.62,0.68,1)
-ambient_light_source = 2
-ambient_light_color = Color(0.91,0.88,0.79,1)
-ambient_light_energy = 0.37
-[node name="Kitchen37" type="Node3D"]
-script = ExtResource("session")
-level_rules = ExtResource("rules")
-bounds = Vector2(6.49,2.95)
-[node name="World" type="Node3D" parent="."]
-[node name="Environment" type="WorldEnvironment" parent="World"]
-environment = SubResource("world")
-[node name="Lighting" type="Node3D" parent="World"]
-[node name="Sun" type="DirectionalLight3D" parent="World/Lighting"]
-rotation = Vector3(-1.09,-0.55,0)
-light_energy = 0.54
-shadow_enabled = true
-directional_shadow_max_distance = 50.0
-[node name="Fill" type="DirectionalLight3D" parent="World/Lighting"]
-rotation = Vector3(-0.48,2.41,0)
-light_energy = 0.15
-[node name="Camera" type="Camera3D" parent="World"]
-position = Vector3(0,19.0,13.2)
-rotation = Vector3(-0.99,0,0)
-fov = 31.0
-current = true
-[node name="Spawn" type="Marker3D" parent="World"]
-position = Vector3(-3.54,0.025,0)
-[node name="Spawn2" type="Marker3D" parent="World"]
-position = Vector3(3.54,0.025,0)
-[node name="Stations" type="Node3D" parent="World"]
-'''
- positions=[
- ('Flour','flour','flour',-5.9,-2.36),('Knead','mix','mix',-4.72,-2.36),('ProofLeft','proof','proof1',-3.54,-2.36),('ProofRight','proof','proof2',-2.36,-2.36),('Transfer','bench','bench',-1.18,-2.36),('PickupTable','bench','bench_3',0,-2.36),
- ('Waste','waste','waste',-4.72,2.36),('Transfer2','bench','bench_2',-3.54,2.36),('Form','form','form',-2.36,2.36),('SteamOne','steam','steam',-1.18,2.36),('SteamTwo','steam','steam_2',0,2.36),('Plates','plates','plates',1.18,2.36),('Hatch','hatch','hatch',2.36,2.36)]
- for n,asset,id,x,z in positions:
-  t+=f'\n[node name="{n}" parent="World/Stations" instance=ExtResource("{asset}")]\nposition = Vector3({x},0,{z})\nstation_id = &"{id}"\n'
-  if asset=='hatch':t+='pass_style = 0\npass_section = 0\nstation_label = "Serve"\n'
- t+='''
-[node name="Motion" type="Node3D" parent="World"]
-script = ExtResource("motion")
-[node name="BakeryStreet" parent="World/Motion" instance=ExtResource("scenery")]
-[node name="Deck" type="Node3D" parent="World/Motion"]
-script = ExtResource("deck")
-tiles = Vector2i(11,5)
-paving = "city"
-style = 0
-[node name="Cook" parent="World" instance=ExtResource("cook")]
-cook_number = 1
-[node name="Cook2" parent="World" instance=ExtResource("cook")]
-cook_number = 2
-'''
- (path/'kitchen.tscn').write_text(t)
- orders=[0,23,46,69,92,115,138]
- # Default duo tuning may cap 3 stars; authored nominal is 85% of solo theoretical.
- points=105; max_score=sum(points+min(i,4)*15 for i in range(len(orders)))
- z=int(max_score*.85)//5*5
- (path/'level_37.tres').write_text('''[gd_resource type="Resource" format=3]
-[ext_resource type="Script" path="res://kitchen/rules/kitchen_level.gd" id="rules"]
-[ext_resource type="Script" path="res://kitchen/rules/kitchen_recipe.gd" id="recipe"]
-[ext_resource type="Resource" path="res://levels/bao_shop/difficulty.tres" id="duo"]
-[sub_resource type="Resource" id="dish0"]
-script = ExtResource("recipe")
-title = "Steamed mantou"
-ingredients = "Flour → knead → proof → shape → steam"
-components = 274877906944
-points = 105
-[resource]
-script = ExtResource("rules")
-duo = ExtResource("duo")
-duration = 180.0
-ticket_lifetime = 80.0
-plate_stock = 0
-auto_plates = true
-minimum_deliveries = 3
-mix_time = 4.0
-steam_time = 8.0
-burn_grace = 22.0
-star_scores = Vector3i('''+str(z*45//85//5*5)+', '+str(z*65//85//5*5)+', '+str(z)+''')
-recipes = Array[ExtResource("recipe")]([SubResource("dish0")])
-order_schedule = Array[Vector2i](['''+', '.join('Vector2i('+str(x)+', 0)' for x in orders)+'''])
-''')
-level37()

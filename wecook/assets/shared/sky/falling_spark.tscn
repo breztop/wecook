@@ -1,0 +1,110 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kitchen/world/motion_piece.gd" id="motion"]
+
+[sub_resource type="TorusMesh" id="ring"]
+inner_radius = 0.44
+outer_radius = 0.54
+
+[sub_resource type="StandardMaterial3D" id="ff3d26"]
+albedo_color = Color(1, 0.042987, 0.015175, 1)
+roughness = 0.74
+
+[sub_resource type="StandardMaterial3D" id="ee471f"]
+albedo_color = Color(0.85917, 0.060032, 0.0096963, 1)
+roughness = 0.74
+
+[sub_resource type="SphereMesh" id="orb"]
+radial_segments = 16
+rings = 8
+
+[sub_resource type="StandardMaterial3D" id="ffb925"]
+albedo_color = Color(1, 0.49362, 0.014311, 1)
+roughness = 0.74
+
+[sub_resource type="StandardMaterial3D" id="ff9b1a"]
+albedo_color = Color(1, 0.33446, 0.006585, 1)
+roughness = 0.74
+
+[sub_resource type="StandardMaterial3D" id="fb491f"]
+albedo_color = Color(0.96581, 0.063815, 0.0096963, 1)
+roughness = 0.74
+
+[sub_resource type="StandardMaterial3D" id="ffe974"]
+albedo_color = Color(1, 0.81996, 0.17677, 1)
+roughness = 0.74
+
+[node name="FallingSpark" type="Node3D"]
+script = ExtResource("motion")
+mode = 3
+extent = Vector2(0.6136, 0.649)
+travel = Vector3(0, 0, 0)
+period = 14
+belt_speed = 0
+solo_only = false
+riders = Array[StringName]([])
+
+[node name="Warning" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.064,0)
+mesh = SubResource("ring")
+material_override = SubResource("ff3d26")
+
+[node name="Meteor" type="Node3D" parent="."]
+position = Vector3(0,4,0)
+
+[node name="Rock" type="MeshInstance3D" parent="Meteor"]
+position = Vector3(0, 0, 0)
+scale = Vector3(0.56, 0.36, 0.56)
+mesh = SubResource("orb")
+material_override = SubResource("ee471f")
+
+[node name="Trail" type="MeshInstance3D" parent="Meteor"]
+position = Vector3(0, 0.47, 0)
+scale = Vector3(0.35, 0.51, 0.35)
+mesh = SubResource("orb")
+material_override = SubResource("ffb925")
+
+[node name="Blaze" type="Node3D" parent="."]
+visible = false
+
+[node name="Fire0" type="MeshInstance3D" parent="Blaze"]
+position = Vector3(0, 0.31, 0.29)
+scale = Vector3(0.39, 0.32, 0.38)
+mesh = SubResource("orb")
+material_override = SubResource("ff9b1a")
+
+[node name="Fire1" type="MeshInstance3D" parent="Blaze"]
+position = Vector3(0.2637, 0.31, -0.12068)
+scale = Vector3(0.39, 0.44, 0.38)
+mesh = SubResource("orb")
+material_override = SubResource("fb491f")
+
+[node name="Fire2" type="MeshInstance3D" parent="Blaze"]
+position = Vector3(-0.21947, 0.31, -0.18956)
+scale = Vector3(0.39, 0.56, 0.38)
+mesh = SubResource("orb")
+material_override = SubResource("ff9b1a")
+
+[node name="Fire3" type="MeshInstance3D" parent="Blaze"]
+position = Vector3(-0.08103, 0.31, 0.27845)
+scale = Vector3(0.39, 0.32, 0.38)
+mesh = SubResource("orb")
+material_override = SubResource("fb491f")
+
+[node name="Fire4" type="MeshInstance3D" parent="Blaze"]
+position = Vector3(0.28691, 0.31, -0.042195)
+scale = Vector3(0.39, 0.44, 0.38)
+mesh = SubResource("orb")
+material_override = SubResource("ff9b1a")
+
+[node name="Fire5" type="MeshInstance3D" parent="Blaze"]
+position = Vector3(-0.15777, 0.31, -0.24333)
+scale = Vector3(0.39, 0.56, 0.38)
+mesh = SubResource("orb")
+material_override = SubResource("fb491f")
+
+[node name="Core" type="MeshInstance3D" parent="Blaze"]
+position = Vector3(0, 0.32, 0)
+scale = Vector3(0.38, 0.67, 0.38)
+mesh = SubResource("orb")
+material_override = SubResource("ffe974")

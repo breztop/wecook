@@ -26,6 +26,8 @@
 [ext_resource type="PackedScene" path="res://assets/shared/sky/aerostat_c.tscn" id="aerostat_c"]
 [ext_resource type="PackedScene" path="res://assets/shared/sky/cloud_landscape_b.tscn" id="cloud_landscape_b"]
 
+[ext_resource type="PackedScene" path="res://assets/shared/sky/falling_spark.tscn" id="falling_spark"]
+
 [sub_resource type="Environment" id="world"]
 background_mode = 1
 background_color = Color(0.1, 0.4, 0.89, 1)
@@ -35,37 +37,9 @@ ambient_light_energy = 0.43
 
 [sub_resource type="BoxMesh" id="unit"]
 
-[sub_resource type="TorusMesh" id="ring"]
-inner_radius = 0.44
-outer_radius = 0.54
-
-[sub_resource type="StandardMaterial3D" id="ff3d26"]
-albedo_color = Color(1, 0.042987, 0.015175, 1)
-roughness = 0.74
-
-[sub_resource type="StandardMaterial3D" id="ee471f"]
-albedo_color = Color(0.85917, 0.060032, 0.0096963, 1)
-roughness = 0.74
-
 [sub_resource type="SphereMesh" id="orb"]
 radial_segments = 16
 rings = 8
-
-[sub_resource type="StandardMaterial3D" id="ffb925"]
-albedo_color = Color(1, 0.49362, 0.014311, 1)
-roughness = 0.74
-
-[sub_resource type="StandardMaterial3D" id="ff9b1a"]
-albedo_color = Color(1, 0.33446, 0.006585, 1)
-roughness = 0.74
-
-[sub_resource type="StandardMaterial3D" id="fb491f"]
-albedo_color = Color(0.96581, 0.063815, 0.0096963, 1)
-roughness = 0.74
-
-[sub_resource type="StandardMaterial3D" id="ffe974"]
-albedo_color = Color(1, 0.81996, 0.17677, 1)
-roughness = 0.74
 
 [sub_resource type="StandardMaterial3D" id="423962"]
 albedo_color = Color(0.11, 0.43, 0.88, 1)
@@ -430,313 +404,21 @@ period = 8.0
 position = Vector3(0, 0.48, 0)
 shape = SubResource("nozzle")
 
-[node name="Spark0" type="Node3D" parent="World/Motion"]
-script = ExtResource("motion")
+[node name="Spark0" parent="World/Motion" instance=ExtResource("falling_spark")]
 position = Vector3(-2.36, 0, -1.18)
-mode = 3
-extent = Vector2(0.6136, 0.649)
-travel = Vector3(0, 0, 0)
-period = 14
 delay = 0.0
-belt_speed = 0
-solo_only = false
-riders = Array[StringName]([])
 
-[node name="Warning" type="MeshInstance3D" parent="World/Motion/Spark0"]
-position = Vector3(0,0.064,0)
-mesh = SubResource("ring")
-material_override = SubResource("ff3d26")
-
-[node name="Meteor" type="Node3D" parent="World/Motion/Spark0"]
-position = Vector3(0,4,0)
-
-[node name="Rock" type="MeshInstance3D" parent="World/Motion/Spark0/Meteor"]
-position = Vector3(0, 0, 0)
-scale = Vector3(0.56, 0.36, 0.56)
-mesh = SubResource("orb")
-material_override = SubResource("ee471f")
-
-[node name="Trail" type="MeshInstance3D" parent="World/Motion/Spark0/Meteor"]
-position = Vector3(0, 0.47, 0)
-scale = Vector3(0.35, 0.51, 0.35)
-mesh = SubResource("orb")
-material_override = SubResource("ffb925")
-
-[node name="Blaze" type="Node3D" parent="World/Motion/Spark0"]
-visible = false
-
-[node name="Fire0" type="MeshInstance3D" parent="World/Motion/Spark0/Blaze"]
-position = Vector3(0, 0.31, 0.29)
-scale = Vector3(0.39, 0.32, 0.38)
-mesh = SubResource("orb")
-material_override = SubResource("ff9b1a")
-
-[node name="Fire1" type="MeshInstance3D" parent="World/Motion/Spark0/Blaze"]
-position = Vector3(0.2637, 0.31, -0.12068)
-scale = Vector3(0.39, 0.44, 0.38)
-mesh = SubResource("orb")
-material_override = SubResource("fb491f")
-
-[node name="Fire2" type="MeshInstance3D" parent="World/Motion/Spark0/Blaze"]
-position = Vector3(-0.21947, 0.31, -0.18956)
-scale = Vector3(0.39, 0.56, 0.38)
-mesh = SubResource("orb")
-material_override = SubResource("ff9b1a")
-
-[node name="Fire3" type="MeshInstance3D" parent="World/Motion/Spark0/Blaze"]
-position = Vector3(-0.08103, 0.31, 0.27845)
-scale = Vector3(0.39, 0.32, 0.38)
-mesh = SubResource("orb")
-material_override = SubResource("fb491f")
-
-[node name="Fire4" type="MeshInstance3D" parent="World/Motion/Spark0/Blaze"]
-position = Vector3(0.28691, 0.31, -0.042195)
-scale = Vector3(0.39, 0.44, 0.38)
-mesh = SubResource("orb")
-material_override = SubResource("ff9b1a")
-
-[node name="Fire5" type="MeshInstance3D" parent="World/Motion/Spark0/Blaze"]
-position = Vector3(-0.15777, 0.31, -0.24333)
-scale = Vector3(0.39, 0.56, 0.38)
-mesh = SubResource("orb")
-material_override = SubResource("fb491f")
-
-[node name="Core" type="MeshInstance3D" parent="World/Motion/Spark0/Blaze"]
-position = Vector3(0, 0.32, 0)
-scale = Vector3(0.38, 0.67, 0.38)
-mesh = SubResource("orb")
-material_override = SubResource("ffe974")
-
-[node name="Spark1" type="Node3D" parent="World/Motion"]
-script = ExtResource("motion")
+[node name="Spark1" parent="World/Motion" instance=ExtResource("falling_spark")]
 position = Vector3(2.36, 0, 1.18)
-mode = 3
-extent = Vector2(0.6136, 0.649)
-travel = Vector3(0, 0, 0)
-period = 14
 delay = 3.5
-belt_speed = 0
-solo_only = false
-riders = Array[StringName]([])
 
-[node name="Warning" type="MeshInstance3D" parent="World/Motion/Spark1"]
-position = Vector3(0,0.064,0)
-mesh = SubResource("ring")
-material_override = SubResource("ff3d26")
-
-[node name="Meteor" type="Node3D" parent="World/Motion/Spark1"]
-position = Vector3(0,4,0)
-
-[node name="Rock" type="MeshInstance3D" parent="World/Motion/Spark1/Meteor"]
-position = Vector3(0, 0, 0)
-scale = Vector3(0.56, 0.36, 0.56)
-mesh = SubResource("orb")
-material_override = SubResource("ee471f")
-
-[node name="Trail" type="MeshInstance3D" parent="World/Motion/Spark1/Meteor"]
-position = Vector3(0, 0.47, 0)
-scale = Vector3(0.35, 0.51, 0.35)
-mesh = SubResource("orb")
-material_override = SubResource("ffb925")
-
-[node name="Blaze" type="Node3D" parent="World/Motion/Spark1"]
-visible = false
-
-[node name="Fire0" type="MeshInstance3D" parent="World/Motion/Spark1/Blaze"]
-position = Vector3(0, 0.31, 0.29)
-scale = Vector3(0.39, 0.32, 0.38)
-mesh = SubResource("orb")
-material_override = SubResource("ff9b1a")
-
-[node name="Fire1" type="MeshInstance3D" parent="World/Motion/Spark1/Blaze"]
-position = Vector3(0.2637, 0.31, -0.12068)
-scale = Vector3(0.39, 0.44, 0.38)
-mesh = SubResource("orb")
-material_override = SubResource("fb491f")
-
-[node name="Fire2" type="MeshInstance3D" parent="World/Motion/Spark1/Blaze"]
-position = Vector3(-0.21947, 0.31, -0.18956)
-scale = Vector3(0.39, 0.56, 0.38)
-mesh = SubResource("orb")
-material_override = SubResource("ff9b1a")
-
-[node name="Fire3" type="MeshInstance3D" parent="World/Motion/Spark1/Blaze"]
-position = Vector3(-0.08103, 0.31, 0.27845)
-scale = Vector3(0.39, 0.32, 0.38)
-mesh = SubResource("orb")
-material_override = SubResource("fb491f")
-
-[node name="Fire4" type="MeshInstance3D" parent="World/Motion/Spark1/Blaze"]
-position = Vector3(0.28691, 0.31, -0.042195)
-scale = Vector3(0.39, 0.44, 0.38)
-mesh = SubResource("orb")
-material_override = SubResource("ff9b1a")
-
-[node name="Fire5" type="MeshInstance3D" parent="World/Motion/Spark1/Blaze"]
-position = Vector3(-0.15777, 0.31, -0.24333)
-scale = Vector3(0.39, 0.56, 0.38)
-mesh = SubResource("orb")
-material_override = SubResource("fb491f")
-
-[node name="Core" type="MeshInstance3D" parent="World/Motion/Spark1/Blaze"]
-position = Vector3(0, 0.32, 0)
-scale = Vector3(0.38, 0.67, 0.38)
-mesh = SubResource("orb")
-material_override = SubResource("ffe974")
-
-[node name="Spark2" type="Node3D" parent="World/Motion"]
-script = ExtResource("motion")
+[node name="Spark2" parent="World/Motion" instance=ExtResource("falling_spark")]
 position = Vector3(1.18, 0, -1.18)
-mode = 3
-extent = Vector2(0.6136, 0.649)
-travel = Vector3(0, 0, 0)
-period = 14
 delay = 7.0
-belt_speed = 0
-solo_only = false
-riders = Array[StringName]([])
 
-[node name="Warning" type="MeshInstance3D" parent="World/Motion/Spark2"]
-position = Vector3(0,0.064,0)
-mesh = SubResource("ring")
-material_override = SubResource("ff3d26")
-
-[node name="Meteor" type="Node3D" parent="World/Motion/Spark2"]
-position = Vector3(0,4,0)
-
-[node name="Rock" type="MeshInstance3D" parent="World/Motion/Spark2/Meteor"]
-position = Vector3(0, 0, 0)
-scale = Vector3(0.56, 0.36, 0.56)
-mesh = SubResource("orb")
-material_override = SubResource("ee471f")
-
-[node name="Trail" type="MeshInstance3D" parent="World/Motion/Spark2/Meteor"]
-position = Vector3(0, 0.47, 0)
-scale = Vector3(0.35, 0.51, 0.35)
-mesh = SubResource("orb")
-material_override = SubResource("ffb925")
-
-[node name="Blaze" type="Node3D" parent="World/Motion/Spark2"]
-visible = false
-
-[node name="Fire0" type="MeshInstance3D" parent="World/Motion/Spark2/Blaze"]
-position = Vector3(0, 0.31, 0.29)
-scale = Vector3(0.39, 0.32, 0.38)
-mesh = SubResource("orb")
-material_override = SubResource("ff9b1a")
-
-[node name="Fire1" type="MeshInstance3D" parent="World/Motion/Spark2/Blaze"]
-position = Vector3(0.2637, 0.31, -0.12068)
-scale = Vector3(0.39, 0.44, 0.38)
-mesh = SubResource("orb")
-material_override = SubResource("fb491f")
-
-[node name="Fire2" type="MeshInstance3D" parent="World/Motion/Spark2/Blaze"]
-position = Vector3(-0.21947, 0.31, -0.18956)
-scale = Vector3(0.39, 0.56, 0.38)
-mesh = SubResource("orb")
-material_override = SubResource("ff9b1a")
-
-[node name="Fire3" type="MeshInstance3D" parent="World/Motion/Spark2/Blaze"]
-position = Vector3(-0.08103, 0.31, 0.27845)
-scale = Vector3(0.39, 0.32, 0.38)
-mesh = SubResource("orb")
-material_override = SubResource("fb491f")
-
-[node name="Fire4" type="MeshInstance3D" parent="World/Motion/Spark2/Blaze"]
-position = Vector3(0.28691, 0.31, -0.042195)
-scale = Vector3(0.39, 0.44, 0.38)
-mesh = SubResource("orb")
-material_override = SubResource("ff9b1a")
-
-[node name="Fire5" type="MeshInstance3D" parent="World/Motion/Spark2/Blaze"]
-position = Vector3(-0.15777, 0.31, -0.24333)
-scale = Vector3(0.39, 0.56, 0.38)
-mesh = SubResource("orb")
-material_override = SubResource("fb491f")
-
-[node name="Core" type="MeshInstance3D" parent="World/Motion/Spark2/Blaze"]
-position = Vector3(0, 0.32, 0)
-scale = Vector3(0.38, 0.67, 0.38)
-mesh = SubResource("orb")
-material_override = SubResource("ffe974")
-
-[node name="Spark3" type="Node3D" parent="World/Motion"]
-script = ExtResource("motion")
+[node name="Spark3" parent="World/Motion" instance=ExtResource("falling_spark")]
 position = Vector3(-2.36, 0, 2.36)
-mode = 3
-extent = Vector2(0.6136, 0.649)
-travel = Vector3(0, 0, 0)
-period = 14
 delay = 10.5
-belt_speed = 0
-solo_only = false
-riders = Array[StringName]([])
-
-[node name="Warning" type="MeshInstance3D" parent="World/Motion/Spark3"]
-position = Vector3(0,0.064,0)
-mesh = SubResource("ring")
-material_override = SubResource("ff3d26")
-
-[node name="Meteor" type="Node3D" parent="World/Motion/Spark3"]
-position = Vector3(0,4,0)
-
-[node name="Rock" type="MeshInstance3D" parent="World/Motion/Spark3/Meteor"]
-position = Vector3(0, 0, 0)
-scale = Vector3(0.56, 0.36, 0.56)
-mesh = SubResource("orb")
-material_override = SubResource("ee471f")
-
-[node name="Trail" type="MeshInstance3D" parent="World/Motion/Spark3/Meteor"]
-position = Vector3(0, 0.47, 0)
-scale = Vector3(0.35, 0.51, 0.35)
-mesh = SubResource("orb")
-material_override = SubResource("ffb925")
-
-[node name="Blaze" type="Node3D" parent="World/Motion/Spark3"]
-visible = false
-
-[node name="Fire0" type="MeshInstance3D" parent="World/Motion/Spark3/Blaze"]
-position = Vector3(0, 0.31, 0.29)
-scale = Vector3(0.39, 0.32, 0.38)
-mesh = SubResource("orb")
-material_override = SubResource("ff9b1a")
-
-[node name="Fire1" type="MeshInstance3D" parent="World/Motion/Spark3/Blaze"]
-position = Vector3(0.2637, 0.31, -0.12068)
-scale = Vector3(0.39, 0.44, 0.38)
-mesh = SubResource("orb")
-material_override = SubResource("fb491f")
-
-[node name="Fire2" type="MeshInstance3D" parent="World/Motion/Spark3/Blaze"]
-position = Vector3(-0.21947, 0.31, -0.18956)
-scale = Vector3(0.39, 0.56, 0.38)
-mesh = SubResource("orb")
-material_override = SubResource("ff9b1a")
-
-[node name="Fire3" type="MeshInstance3D" parent="World/Motion/Spark3/Blaze"]
-position = Vector3(-0.08103, 0.31, 0.27845)
-scale = Vector3(0.39, 0.32, 0.38)
-mesh = SubResource("orb")
-material_override = SubResource("fb491f")
-
-[node name="Fire4" type="MeshInstance3D" parent="World/Motion/Spark3/Blaze"]
-position = Vector3(0.28691, 0.31, -0.042195)
-scale = Vector3(0.39, 0.44, 0.38)
-mesh = SubResource("orb")
-material_override = SubResource("ff9b1a")
-
-[node name="Fire5" type="MeshInstance3D" parent="World/Motion/Spark3/Blaze"]
-position = Vector3(-0.15777, 0.31, -0.24333)
-scale = Vector3(0.39, 0.56, 0.38)
-mesh = SubResource("orb")
-material_override = SubResource("fb491f")
-
-[node name="Core" type="MeshInstance3D" parent="World/Motion/Spark3/Blaze"]
-position = Vector3(0, 0.32, 0)
-scale = Vector3(0.38, 0.67, 0.38)
-mesh = SubResource("orb")
-material_override = SubResource("ffe974")
 
 [node name="Backdrop" type="Node3D" parent="World"]
 
