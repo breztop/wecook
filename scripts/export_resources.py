@@ -11,24 +11,43 @@ import tempfile
 from contextlib import contextmanager
 TYPES = set(".tscn .tres .gd .gdshader .res .glb .gltf .svg .png .jpg .jpeg .webp .ogg .wav .mp3 .ttf .otf .po .gdextension .scn .material .theme .shader .obj .fbx .translation .atlastex".split())
 TEXT = set(".gd .tscn .tres .gdshader .shader .gdextension .material .theme".split())
-INVENTORY = ("assets/ingredients/", "assets/dishes/")
+# Inventory libraries include reusable candidates not yet wired into the game.
+# Keep their source files; export only actual reachable resources.
+INVENTORY = ("assets/ingredients/", "assets/dishes/", "assets/cafe/",
+             "assets/equipment/", "assets/food/", "assets/scenes/",
+             "assets/furniture/", "assets/modules/")
 LITERAL = re.compile(r'res://([^"\'\s<>]+)')
 def make_closure(project: Path):
     files = {p.relative_to(project).as_posix() for p in project.rglob("*")
              if p.is_file() and not set(p.relative_to(project).parts) & {".godot", ".git", "tests", "drafts", "__pycache__"}
              and p.suffix.lower() in TYPES}
     roots = {p for p in files if not p.startswith(INVENTORY)}
+    # Global GDScript classes can be used without a literal load path.
+    for p in files - roots:
+        if p.endswith(".gd") and re.search(r"(?m)^\s*class_name\s+\w+", (project / p).read_text(encoding="utf-8")):
+            roots.add(p)
     pending = list(roots)
+    if (project / "project.godot").is_file():
+        pending.append("project.godot")
     fallback = False
     while pending:
         p = pending.pop()
-        if Path(p).suffix not in TEXT:
+        if Path(p).suffix not in TEXT and p != "project.godot":
             continue
-        for path in LITERAL.findall((project / p).read_text(encoding="utf-8", errors="replace")):
+        source = (project / p).read_text(encoding="utf-8", errors="replace")
+        # Literal UID loads in code or settings may bypass path-based discovery.
+        if (p.endswith(".gd") or p == "project.godot") and "uid://" in source:
+            fallback = True
+        for path in LITERAL.findall(source):
             if path in files and path not in roots:
                 roots.add(path)
                 pending.append(path)
-            elif path.startswith(INVENTORY) and path not in files or path == "assets/models.json":
+            elif ((path.startswith(INVENTORY) or path in ("assets/", "assets")) and path not in files
+                  or path == "assets/models.json"):
+                fallback = True
+        # A split string such as "res://" + "assets/cafe/" is not a literal URI.
+        for prefix in INVENTORY:
+            if prefix in source.replace("res://" + prefix, ""):
                 fallback = True
     if fallback:
         roots.update(files)
