@@ -6,12 +6,17 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "wecook/assets"
-# The upstream catalog includes these stages. Gameplay now uses WC_PEPPER_BURN.
-RETIRED = {"F_GRAIN_RICE_BURN", "F_DOUGH_PASTA_BURN", "F_SWEEP_SHRIMP_BURN"}
 
 
 def read_json(path):
-    return json.loads(path.read_text(encoding="utf-8"))
+    def unique_pairs(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"Duplicate key in {path}: {key}")
+            result[key] = value
+        return result
+    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_pairs)
 
 
 def check_colors(path, stream):
@@ -30,22 +35,19 @@ def check_colors(path, stream):
 
 
 def main():
-    sources = ROOT / "docs/assets"
-    food = read_json(sources / "food_model_metadata.json")["components"]
-    props = read_json(sources / "map/meta/props.json")
     originals = {"WC_PIZZA", "WC_CHEF_EMBER", "WC_CHEF_TIDE", "WC_MAP_DETAILS", "WC_PEDAL_BIN", "WC_WASH_STATION"} | {
         "WC_PEPPER_" + state for state in ("RAW", "CUT", "COOK", "BURN")
     }
-    kitchen = set(food) - RETIRED
-    expected = kitchen | set(props) | originals
     files = sorted(ASSETS.rglob("*.glb"))
     index = read_json(ASSETS / "models.json")
-    if expected != index.keys():
-        raise SystemExit(f"Unmatched catalog model IDs: {expected ^ index.keys()}")
+    if not isinstance(index, dict) or not index:
+        raise SystemExit("Current model registry must be a nonempty object")
+    if not originals <= index.keys():
+        raise SystemExit(f"Missing original model IDs: {originals - index.keys()}")
     # Internal reusable parts and directly loaded visual assets are not catalog IDs.
     # Every registered model must identify a canonical, present GLB or TSCN.
     for key, resource in index.items():
-        if not resource.startswith("res://assets/"):
+        if not isinstance(resource, str) or not resource.startswith("res://assets/"):
             raise SystemExit(f"Invalid model path: {key}: {resource}")
         path = ROOT / "wecook" / resource.removeprefix("res://")
         if path.stem != key or path.suffix not in {".glb", ".tscn"} or not path.is_file():
@@ -64,7 +66,7 @@ def main():
     )
     if any(not line.endswith(": filter: lfs") for line in attrs.splitlines()):
         raise SystemExit("Some models are missing the Git LFS filter")
-    print(f"{len(kitchen)} kitchen + {len(props)} map + {len(originals)} original models verified")
+    print(f"{len(index)} registered model paths + {len(files)} GLB files verified (current registry only)")
 
 
 if __name__ == "__main__":

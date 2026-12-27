@@ -17,9 +17,9 @@
 | 原创通用 | 8 | original/ |
 | 饮料库 | 36 | cafe/ |
 
-按旧ID可查 [models.json](../../wecook/assets/models.json)；实际运行显示以 [KitchenItemView](../../wecook/kitchen/world/kitchen_item_view.gd) 为准。 [食材、菜品、厨具CSV](../data/README.md)、[历史技术元数据](food_model_metadata.json)、[旧素材示例归档（Git历史）](https://github.com/breztop/wecook/tree/cf023f6a40567fbbcd0a87ed5f4d024c08e96b38/docs/assets/food)、[选关地图资料](map/docs/README.md) 作为查询入口。旧上游数量、尺寸和面数不是当前所有模型的真实值。
+按旧ID可查 [models.json](../../wecook/assets/models.json)；实际运行显示以 [KitchenItemView](../../wecook/kitchen/world/kitchen_item_view.gd) 为准。 [食材、菜品、厨具CSV](../data/README.md)、[旧素材示例归档（Git历史）](https://github.com/breztop/wecook/tree/cf023f6a40567fbbcd0a87ed5f4d024c08e96b38/docs/assets/food)、[选关地图资料](map/docs/README.md) 作为查询入口。旧上游数量、尺寸和面数不是当前所有模型的真实值。
 
-旧素材包中的完整组件记录（558个ID、挂点、尺寸、模型参数、材质、坐标约定）已无损合并为上述紧凑JSON，每个模型一行。模型检查脚本由同一文件获取ID。重复的catalog、旧食谱索引、独立演示工程及299个TRES不再纳入当前主仓。需要原始来源时从Git历史读取；正式工程始终以 `wecook/` 为准。
+旧素材包的组件记录、catalog、旧食谱索引、独立演示工程和299个TRES已从当前仓库删除。模型检查只读取现行 `wecook/assets/models.json` 并验证实际文件；不依赖旧统计。需要原始历史来源时从Git历史读取。
 
 ## 海鲜与饮料
 
