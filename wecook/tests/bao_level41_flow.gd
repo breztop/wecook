@@ -1,33 +1,5 @@
-extends SceneTree
-const Game:=preload("res://game/game.gd")
-const Kitchen:=Game.Kitchen
-const S:=Kitchen.State
-const I:=S.Item
-const Sync:=preload("res://network/kitchen_sync.gd")
-const Pass:=preload("res://kitchen/rules/food_pass.gd")
-const V:=preload("res://kitchen/world/kitchen_item_view.gd")
-var room:Kitchen
-var checks:=0
-var fails:=0
-var moves:=0
-func _initialize():call_deferred("_run")
-func check(ok:bool,label:String)->void:
-	checks+=1
-	if not ok:fails+=1;push_error("BAO41_FAIL "+label)
-func walk(actor:int,target:Vector3)->bool:
-	var cook:=room.cooks[actor]
-	for i in 300:
-		var diff:=target-cook.position;diff.y=0
-		if diff.length()<.10:
-			cook.velocity=Vector3.ZERO
-			return true
-		if room.fallen(actor):break
-		room.drive_actor(actor,Vector2(diff.x,diff.z).normalized()*minf(1.0,diff.length()*6),1.0/60.0)
-		room.advance_work(1.0/60.0,{})
-		moves+=1
-		await physics_frame
-	check(false,"walk %d to %s from %s"%[actor,target,cook.position])
-	return false
+extends "res://tests/bao_flow_base.gd"
+
 func go(actor:int,id:StringName)->bool:
 	var station:=room.stations[id]
 	var zsign:=1.0 if station.position.z<0 else -1.0
@@ -41,25 +13,6 @@ func go(actor:int,id:StringName)->bool:
 	if not await walk(actor,Vector3(at.x,0,lane)):return false
 	if not await walk(actor,at):return false
 	cook.face(Vector3(0,0,-zsign))
-	return true
-func use(actor:int,id:StringName,hold:=0.0)->bool:
-	if not await go(actor,id):return false
-	var ok:=room.state.can_use(actor,id) and room.try_interact(actor,id)
-	check(ok,"use "+id)
-	if hold>0 and ok:
-		room.advance_work(hold+.012,{actor:id})
-		room.refresh_world()
-		await physics_frame
-	return ok
-func prep(actor:int,proof:StringName)->bool:
-	if not await use(actor,&"flour"):return false
-	if not await use(actor,&"mix",room.state.rules.mix_time):return false
-	if not await use(actor,&"mix"):return false
-	check(room.state.held_item(actor)==I.BAO_KNEADED,"kneaded from actual crate")
-	if not await use(actor,proof):return false
-	room.advance_work(S.BAO_PROOF_TIME+.01,{})
-	await physics_frame
-	check(room.state.slots[proof].item==I.BAO_PROOFED,"proof matured in independent slot")
 	return true
 func filled_delivery(actor:int,proof:StringName,steam:StringName,ingredients:Array,board:StringName,fill:int,raw:int,dish:int)->bool:
 	if not await use(actor,proof):return false
