@@ -46,6 +46,8 @@ NetLink 使用 WebRTC 直连，必要时使用服务端提供的临时 TURN 凭�
 
 协议 27 沿用 READY 和 START。房主收到 READY 后等待客机一份更新且通过 NetLink 校验的移动输入，静止时零方向也有效。优先在帧差不超过 8 时开局。等待满 1 秒后允许持续高延迟连接使用 NetLink 的 32 帧接收范围，仍沿用原加载超时。选边关卡在确认输入后进入选边，直接重开沿用当前连接。
 
+客机在发送 READY 前或检测到轮询间隔达到 200 毫秒时，主动重新校时。恢复时立即探测，之后每约 100 毫秒探测一次，最多连续发送 5 次，收到合格回包后恢复正常频率。连续 3 个回包超过旧 RTT 阈值时，取这组的最低 RTT 重新计算阈值，再检查当前回包。通过校验的偏差超过 8 帧时一次校正，并清空跨越跳帧的移动预测。房主用已有包序号区分回拨后的新方向和乱序旧包，仍拒绝超出 32 帧范围的输入。
+
 局域网使用 ENet。应用层握手检查游戏协议版本和空位。房主确定关卡，双方按相同的工位 ID 顺序、菜谱顺序加载。改变工位、菜谱索引或网络字段时应同步更新 `NetworkSession.VERSION`。
 
 - `PlayerSync` 将平面坐标映射到 3D 的 XZ 平面，使用 NetLink 的移动预测与插值。移动重演不触发厨房操作。
@@ -106,6 +108,7 @@ godot --headless --path wecook --script res://tests/match_performance_test.gd
 
 - `python3 scripts/test_lan.py --touch --cook` 额外在第一关测试客机取鱼、切片、装盘、出餐和自动回盘。房主把客机角色定位到工位附近，操作经触屏事件和联机请求完成，路线由单机关卡流程另行验证。
 - `python3 scripts/test_lan.py --touch --weak --rtt 200 --loss 0.10` 可调整模拟往返延迟（毫秒）和单向丢包概率。弱网代理仅适用于局域网模式。
+- `python3 scripts/test_lan.py --touch --stall --weak --rtt 200 --loss 0.10` 在第一次 READY 前让客机停顿 1650 毫秒，随后分两局让客机和房主各停顿 850 毫秒。检查开局输入等待少于 1.5 秒，局内停顿后 1.5 秒内连续 4 份新输入的帧差都不超过 8。日志中的恢复耗时按房主计时估算，包含两端启动停顿测试的时间差。
 - `godot --headless --fixed-fps 60 --path wecook --script res://tests/mobile_flow.gd -- --touch` 覆盖取消投掷、暂停、退出确认及连续重开 20 次。
 - `godot --headless --fixed-fps 60 --path wecook --script res://tests/hud_sizes.gd -- --touch` 检查四张订单、分数、时钟、暂停键的边界。真机还需确认异形屏安全区、多指手感、30/60 FPS 帧时间与连续 30 分钟内存变化。
 

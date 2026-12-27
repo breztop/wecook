@@ -276,6 +276,7 @@ func _load_level(sender: int, data: PackedByteArray) -> void:
 	if not _closing:
 		synced = true
 		_deadline = 0 if world.level_rules.swap_spawns else Time.get_ticks_msec() + 12000
+		net.session.time_sync.request_resync()
 		net.command().send_to_host(Message.READY, data)
 
 

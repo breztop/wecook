@@ -37,6 +37,9 @@ func _run() -> void:
 	game.level_02_record_path = "user://test_lan2.cfg"
 	game.campaign_path = ""
 	root.add_child(game)
+	if "--stall" in args and not host:
+		# Block once before READY, just like synchronous kitchen loading.
+		game.lan.prepared.connect(func(_level: int): OS.delay_msec(1650), CONNECT_ONE_SHOT)
 	if not host:
 		TranslationServer.set_locale("en")
 	game.lan.disconnected.connect(func(message): print("DISCONNECT ", message))
@@ -105,12 +108,18 @@ func _run() -> void:
 				_check(not game.page.has_node("LevelPicker"), "only host can pick")
 			_check(game.page.guest and game.page.get_node("Briefing/CoOp").disabled, "guest observes")
 			if not selected:
-				# Wait for both gate delivery and buffered car playback.
-				var deadline := Time.get_ticks_msec() + 2400
-				while game.page is Game.MapPage and (game.page.selected != -1 or game.page.progress.gates != 1) and Time.get_ticks_msec() < deadline:
+				# A reliable gate retransmission can arrive after the car parks.
+				# Check both events independently before leaving the map.
+				var progress := (game.page as Game.MapPage).progress
+				var left_flag := false
+				var deadline := Time.get_ticks_msec() + 5000
+				while game.lan.on_map and game.page is Game.MapPage and Time.get_ticks_msec() < deadline:
+					left_flag = left_flag or game.page.selected == -1
+					if left_flag and progress.gates == 1:
+						break
 					await process_frame
-				_check(game.page.progress.gates == 1 and game.campaign.gates == 0, "host switch only")
-				_check(game.page.selected == -1, "guest sees car leave flag")
+				_check(progress.gates == 1 and game.campaign.gates == 0, "host switch only")
+				_check(left_flag, "guest sees car leave flag")
 			await game.lan.started
 		print("START ", selected + 1)
 		_check(game._level_index == selected and game.kitchen.networked, "selected level")
@@ -119,6 +128,8 @@ func _run() -> void:
 		_check(world.follow_actor == (1 if host else 2), "follow local cook")
 		_check(world.camera.fov < world._overview_fov, "local zoom")
 		var state := world.state
+		if "--stall" in args:
+			await _check_stall_recovery(level)
 		if full:
 			watchdog.start(state.rules.duration + 15)
 			kitchen = world
@@ -180,6 +191,45 @@ func _run() -> void:
 		_check(reports.size() == rounds.size(), "one report per finished round")
 	print("LAN tests: %d failures" % failures)
 	quit(int(failures != 0))
+
+
+func _check_stall_recovery(level: int) -> void:
+	var session: NLSession = game.lan.net.session
+	if host and not level:
+		var stats := game.lan.match_log.performance
+		print("LOADING skew=", stats.start_skew, " wait=", stats.input_wait)
+		_check(stats.start_skew < -32 and stats.input_wait < 1500, "recover loading skew before start")
+	await create_timer(0.5).timeout
+	var stall_host := level == 1
+	var start := Time.get_ticks_msec()
+	if host == stall_host:
+		OS.delay_msec(850)
+	if not host:
+		# Keep the guest idle until the host has checked fresh input, then
+		# exercise movement, station presses, dash and throw as usual.
+		while Time.get_ticks_msec() - start < 2500:
+			await process_frame
+		return
+	var last := session.input_sync.latest_tick_for(game.lan.guest)
+	var stable := 0
+	var skew := 0
+	while Time.get_ticks_msec() - start < 2350:
+		await physics_frame
+		var latest := session.input_sync.latest_tick_for(game.lan.guest)
+		if latest == last:
+			continue
+		last = latest
+		skew = latest - session.clock.tick
+		if Time.get_ticks_msec() - start >= 850:
+			stable = stable + 1 if absi(skew) <= NLClock.JUMP_TICKS else 0
+			if stable >= 4:
+				break
+	print("RECOVERY stall_host=", stall_host, " elapsed_after_stall=", Time.get_ticks_msec() - start - 850,
+		" skew=", skew, " rejected=", game.lan._inputs.rejected, " max_skew=", game.lan._inputs.max_skew)
+	_check(stable >= 4, "four new inputs in sync after a long frame")
+	# Start the next interaction test on the same schedule as the guest.
+	while Time.get_ticks_msec() - start < 2500:
+		await process_frame
 
 
 # Position P2 on the host to isolate the real guest input and replication
@@ -303,15 +353,23 @@ func _quick_test(args: PackedStringArray, level: int, selected: int) -> void:
 			await create_timer(0.3).timeout
 			_check(world.focused.get(2) == &"plates", "guest reaches plates after reconciliation")
 			print("P2 ", world.cooks[2].position, " target ", world.focused)
+			# After a stall, share the three two-second budgets. Sending the next
+			# press before the previous reply would reuse the old station revision.
+			var exchange_end := Time.get_ticks_msec() + 6000
 			for expected in [State.Item.PLATE, State.Item.EMPTY, State.Item.PLATE]:
+				var sent := Time.get_ticks_msec()
 				_press_station(true)
 				await create_timer(0.08).timeout
 				_press_station(false)
-				var deadline := Time.get_ticks_msec() + 2000
+				var deadline := exchange_end if "--stall" in args else Time.get_ticks_msec() + 2000
 				while state.held_item(2) != expected and Time.get_ticks_msec() < deadline and not world.shift_paused:
 					await process_frame
+				if "--stall" in args:
+					print("PLATE expected=", expected, " elapsed_ms=", Time.get_ticks_msec() - sent)
 				_check(state.held_item(2) == expected, "guest plate exchange expected=%d rev=%d reason=%s" % [
 					expected, game.lan.replica.revisions[&"plates"], game.lan.action_error()])
+				if state.held_item(2) != expected:
+					break
 				await create_timer(0.06).timeout
 		else:
 			Input.action_press("move_left")

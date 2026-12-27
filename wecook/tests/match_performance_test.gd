@@ -24,6 +24,14 @@ func _test_input_gate() -> void:
 	assert(host.rejected == 0 and host.latest_tick_for(2) == 102)
 	host.reset()
 	assert(host.latest_tick_for(2) == -1)
+	source.record_local(130, [1, 0])
+	var old := source.build_packet(130)
+	assert(host.on_packet(old, 2, 104, 5))
+	source.clear_local_history()
+	source.record_local(105, [0, 0])
+	assert(host.on_packet(source.build_packet(105), 2, 105, 6))
+	host.on_packet(old, 2, 106, 5)
+	assert(host.latest_tick_for(2) == 105 and host.ready_for_round(2, 106, 130, 20))
 
 
 func _initialize() -> void:

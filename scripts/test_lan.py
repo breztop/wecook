@@ -24,6 +24,7 @@ def main():
     parser.add_argument("--online", action="store_true")
     parser.add_argument("--relay", action="store_true", help="online with only TURN candidates")
     parser.add_argument("--touch", action="store_true", help="test mobile camera and controls")
+    parser.add_argument("--stall", action="store_true", help="stall loading and both players' physics loops in separate rounds")
     first = parser.add_mutually_exclusive_group()
     first.add_argument("--lead", choices=("host", "guest"), help="play all orders in levels 1 and 2 with this player")
     first.add_argument("--finale", action="store_true", help="check guest interaction in level 10 instead of level 1")
@@ -65,6 +66,8 @@ def main():
                     cmd.append("--report")
                 if args.touch:
                     cmd.append("--touch")
+                if args.stall:
+                    cmd.append("--stall")
                 if args.online or args.relay:
                     cmd.append("--online")
                 if args.relay:
