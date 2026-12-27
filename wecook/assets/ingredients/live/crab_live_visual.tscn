@@ -1,7 +1,23 @@
 [gd_scene format=3]
 [ext_resource type="Script" path="res://assets/ingredients/live/live_seafood_visual.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/ingredients/live/LIVING_CRAB_DIRTY.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/ingredients/live/shell_debris.tscn" id="debris"]
 [node name="CrabLiveVisual" type="Node3D"]
 script = ExtResource("1")
 species = 1
 [node name="Rig" parent="." instance=ExtResource("2")]
+
+[node name="Sediment0" parent="Rig" instance=ExtResource("debris")]
+position = Vector3(-0.024, 0.06100, 0.013)
+scale = Vector3(1.02, 1, 0.95)
+rotation = Vector3(0, 0.0, 0)
+
+[node name="Sediment1" parent="Rig" instance=ExtResource("debris")]
+position = Vector3(0.023, 0.06100, -0.018)
+scale = Vector3(1.02, 1, 0.95)
+rotation = Vector3(0, 1.4, 0)
+
+[node name="Sediment2" parent="Rig" instance=ExtResource("debris")]
+position = Vector3(0, 0.06300, 0.022)
+scale = Vector3(1.02, 1, 0.95)
+rotation = Vector3(0, 2.8, 0)

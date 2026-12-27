@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" path="res://assets/dishes/seafood/parts/da_seafood_platter_content_garnish.glb" id="rest"]
 [ext_resource type="PackedScene" path="res://assets/dishes/seafood/parts/prawn_unit.glb" id="prawn_unit"]
 
-[ext_resource type="PackedScene" path="res://assets/ingredients/sweep/F_SWEEP_CRAB_COOK.glb" id="cooked_crab"]
+[ext_resource type="PackedScene" path="res://assets/ingredients/sweep/F_SWEEP_CRAB_COOK.tscn" id="cooked_crab"]
 
 [node name="DA_SEAFOOD_PLATTER_CONTENT" type="Node3D"]
 

@@ -1,0 +1,165 @@
+[gd_scene load_steps=8 format=3]
+
+[sub_resource type="StandardMaterial3D" id="mud"]
+albedo_color = Color(0.25,0.16,0.085,1)
+roughness = 0.86
+
+[sub_resource type="StandardMaterial3D" id="sand"]
+albedo_color = Color(0.59,0.42,0.24,1)
+roughness = 0.90
+
+[sub_resource type="StandardMaterial3D" id="kelp"]
+albedo_color = Color(0.12,0.28,0.085,1)
+roughness = 0.48
+
+[sub_resource type="StandardMaterial3D" id="kelp_light"]
+albedo_color = Color(0.23,0.38,0.09,1)
+roughness = 0.52
+
+[sub_resource type="SphereMesh" id="blob"]
+radius = 1.0
+height = 2.0
+radial_segments = 12
+rings = 5
+
+[node name="ShellDebris" type="Node3D"]
+
+[node name="MudPatch" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0)
+scale = Vector3(0.018, 0.003, 0.012)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("blob")
+material_override = SubResource("mud")
+
+[node name="Grain0" type="MeshInstance3D" parent="."]
+position = Vector3(0.0, 0.003, 0.0)
+scale = Vector3(0.0024257122150049284, 0.0015, 0.0016)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("blob")
+material_override = SubResource("sand")
+
+[node name="Grain1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.00284, 0.003, 0.00163)
+scale = Vector3(0.0028352078298038252, 0.0015, 0.0016)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("blob")
+material_override = SubResource("sand")
+
+[node name="Grain2" type="MeshInstance3D" parent="."]
+position = Vector3(0.00047, 0.003, -0.00339)
+scale = Vector3(0.0021847308296940892, 0.0015, 0.0016)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("blob")
+material_override = SubResource("sand")
+
+[node name="Grain3" type="MeshInstance3D" parent="."]
+position = Vector3(0.00407, 0.003, 0.0033)
+scale = Vector3(0.0025671071389618792, 0.0015, 0.0016)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("blob")
+material_override = SubResource("sand")
+
+[node name="Grain4" type="MeshInstance3D" parent="."]
+position = Vector3(-0.00758, 0.003, -0.00082)
+scale = Vector3(0.0029054719550673496, 0.0015, 0.0016)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("blob")
+material_override = SubResource("sand")
+
+[node name="Grain5" type="MeshInstance3D" parent="."]
+position = Vector3(0.00724, 0.003, -0.00291)
+scale = Vector3(0.0022808397415359214, 0.0015, 0.0016)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("blob")
+material_override = SubResource("sand")
+
+[node name="Grain6" type="MeshInstance3D" parent="."]
+position = Vector3(-0.00239, 0.003, 0.0057)
+scale = Vector3(0.002600760256364667, 0.0015, 0.0016)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("blob")
+material_override = SubResource("sand")
+
+[node name="Grain7" type="MeshInstance3D" parent="."]
+position = Vector3(-0.00475, 0.003, -0.00563)
+scale = Vector3(0.002592048649093684, 0.0015, 0.0016)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("blob")
+material_override = SubResource("sand")
+
+[node name="Grain8" type="MeshInstance3D" parent="."]
+position = Vector3(0.01025, 0.003, 0.00228)
+scale = Vector3(0.0027872799254479107, 0.0015, 0.0016)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("blob")
+material_override = SubResource("sand")
+
+[node name="Grain9" type="MeshInstance3D" parent="."]
+position = Vector3(-0.01063, 0.003, 0.00281)
+scale = Vector3(0.0015551886511368843, 0.0015, 0.0016)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("blob")
+material_override = SubResource("sand")
+
+[node name="Grain10" type="MeshInstance3D" parent="."]
+position = Vector3(0.00505, 0.003, -0.00692)
+scale = Vector3(0.0017539382835203242, 0.0015, 0.0016)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("blob")
+material_override = SubResource("sand")
+
+[node name="Grain11" type="MeshInstance3D" parent="."]
+position = Vector3(0.00395, 0.003, 0.00759)
+scale = Vector3(0.0029954638072523707, 0.0015, 0.0016)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("blob")
+material_override = SubResource("sand")
+
+[node name="Grain12" type="MeshInstance3D" parent="."]
+position = Vector3(-0.01161, 0.003, -0.00409)
+scale = Vector3(0.0026202030606459637, 0.0015, 0.0016)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("blob")
+material_override = SubResource("sand")
+
+[node name="Grain13" type="MeshInstance3D" parent="."]
+position = Vector3(0.01351, 0.003, -0.00197)
+scale = Vector3(0.0018914970481493493, 0.0015, 0.0016)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("blob")
+material_override = SubResource("sand")
+
+[node name="WetSeaweed0" type="MeshInstance3D" parent="."]
+position = Vector3(0.007, 0.002, -0.005)
+scale = Vector3(0.005, 0.0017, 0.01)
+rotation = Vector3(0, 0.15, 0.1)
+mesh = SubResource("blob")
+material_override = SubResource("kelp_light")
+
+[node name="WetSeaweed1" type="MeshInstance3D" parent="."]
+position = Vector3(0.01, 0.0028, 0.001)
+scale = Vector3(0.005, 0.0017, 0.01)
+rotation = Vector3(0, 0.37, 0.17)
+mesh = SubResource("blob")
+material_override = SubResource("kelp")
+
+[node name="WetSeaweed2" type="MeshInstance3D" parent="."]
+position = Vector3(0.013000000000000001, 0.0036, 0.007)
+scale = Vector3(0.005, 0.0017, 0.01)
+rotation = Vector3(0, 0.59, 0.24000000000000002)
+mesh = SubResource("blob")
+material_override = SubResource("kelp_light")
+
+[node name="WetSeaweed3" type="MeshInstance3D" parent="."]
+position = Vector3(0.016, 0.0044, 0.013000000000000001)
+scale = Vector3(0.005, 0.0017, 0.01)
+rotation = Vector3(0, 0.81, 0.31000000000000005)
+mesh = SubResource("blob")
+material_override = SubResource("kelp")
+
+[node name="WetSeaweed4" type="MeshInstance3D" parent="."]
+position = Vector3(0.019, 0.0052, 0.019)
+scale = Vector3(0.005, 0.0017, 0.01)
+rotation = Vector3(0, 1.03, 0.38)
+mesh = SubResource("blob")
+material_override = SubResource("kelp_light")

@@ -1,5 +1,5 @@
 [gd_scene format=3]
-[ext_resource type="PackedScene" path="res://assets/ingredients/sweep/F_SWEEP_LOBSTER_RAW.glb" id="raw"]
+[ext_resource type="PackedScene" path="res://assets/ingredients/live/LIVING_LOBSTER_DIRTY.glb" id="base"]
 [ext_resource type="Material" path="res://assets/dishes/seafood/parts/lobster_cooked_0.tres" id="m0"]
 [ext_resource type="Material" path="res://assets/dishes/seafood/parts/lobster_cooked_1.tres" id="m1"]
 [ext_resource type="Material" path="res://assets/dishes/seafood/parts/lobster_cooked_2.tres" id="m2"]
@@ -7,12 +7,74 @@
 [ext_resource type="Material" path="res://assets/dishes/seafood/parts/lobster_cooked_4.tres" id="m4"]
 [ext_resource type="Material" path="res://assets/dishes/seafood/parts/lobster_cooked_5.tres" id="m5"]
 
-[node name="F_SWEEP_LOBSTER_COOK" instance=ExtResource("raw")]
+[node name="CookedLobsterVisual" instance=ExtResource("base")]
 
-[node name="F_SWEEP_LOBSTER_RAW" parent="." index="0"]
+[node name="ShellGeometry" parent="AlignedLobster" index="0"]
+surface_material_override/0 = ExtResource("m0")
+surface_material_override/1 = ExtResource("m4")
+surface_material_override/2 = ExtResource("m1")
+surface_material_override/3 = ExtResource("m3")
+surface_material_override/4 = ExtResource("m5")
+surface_material_override/5 = ExtResource("m2")
+
+[node name="LegL0Geometry" parent="AlignedLobster/LegL0" index="0"]
+surface_material_override/0 = ExtResource("m1")
+surface_material_override/1 = ExtResource("m4")
+surface_material_override/2 = ExtResource("m0")
+
+[node name="LegL1Geometry" parent="AlignedLobster/LegL1" index="0"]
+surface_material_override/0 = ExtResource("m1")
+surface_material_override/1 = ExtResource("m4")
+surface_material_override/2 = ExtResource("m0")
+
+[node name="LegL2Geometry" parent="AlignedLobster/LegL2" index="0"]
+surface_material_override/0 = ExtResource("m1")
+surface_material_override/1 = ExtResource("m4")
+surface_material_override/2 = ExtResource("m0")
+
+[node name="LegL3Geometry" parent="AlignedLobster/LegL3" index="0"]
+surface_material_override/0 = ExtResource("m1")
+surface_material_override/1 = ExtResource("m4")
+surface_material_override/2 = ExtResource("m0")
+
+[node name="ClawLGeometry" parent="AlignedLobster/ClawL" index="0"]
+surface_material_override/0 = ExtResource("m1")
+surface_material_override/1 = ExtResource("m4")
+surface_material_override/2 = ExtResource("m0")
+surface_material_override/3 = ExtResource("m3")
+
+[node name="JawLGeometry" parent="AlignedLobster/ClawL/JawL" index="0"]
 surface_material_override/0 = ExtResource("m0")
 surface_material_override/1 = ExtResource("m1")
-surface_material_override/2 = ExtResource("m2")
+surface_material_override/2 = ExtResource("m3")
+
+[node name="LegR0Geometry" parent="AlignedLobster/LegR0" index="0"]
+surface_material_override/0 = ExtResource("m1")
+surface_material_override/1 = ExtResource("m4")
+surface_material_override/2 = ExtResource("m0")
+
+[node name="LegR1Geometry" parent="AlignedLobster/LegR1" index="0"]
+surface_material_override/0 = ExtResource("m1")
+surface_material_override/1 = ExtResource("m4")
+surface_material_override/2 = ExtResource("m0")
+
+[node name="LegR2Geometry" parent="AlignedLobster/LegR2" index="0"]
+surface_material_override/0 = ExtResource("m1")
+surface_material_override/1 = ExtResource("m4")
+surface_material_override/2 = ExtResource("m0")
+
+[node name="LegR3Geometry" parent="AlignedLobster/LegR3" index="0"]
+surface_material_override/0 = ExtResource("m1")
+surface_material_override/1 = ExtResource("m4")
+surface_material_override/2 = ExtResource("m0")
+
+[node name="ClawRGeometry" parent="AlignedLobster/ClawR" index="0"]
+surface_material_override/0 = ExtResource("m1")
+surface_material_override/1 = ExtResource("m4")
+surface_material_override/2 = ExtResource("m0")
 surface_material_override/3 = ExtResource("m3")
-surface_material_override/4 = ExtResource("m4")
-surface_material_override/5 = ExtResource("m5")
+
+[node name="JawRGeometry" parent="AlignedLobster/ClawR/JawR" index="0"]
+surface_material_override/0 = ExtResource("m0")
+surface_material_override/1 = ExtResource("m1")
+surface_material_override/2 = ExtResource("m3")
