@@ -2192,3 +2192,6 @@ msgstr "百味蒸笼宴"
 
 msgid "Exchange plates"
 msgstr "交换餐盘"
+
+msgid "Cookbook"
+msgstr "料理图鉴"

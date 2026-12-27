@@ -1,0 +1,115 @@
+[gd_scene load_steps=13 format=3]
+
+[sub_resource type="StandardMaterial3D" id="paper"]
+albedo_color = Color(0.90,0.79,0.59,1)
+roughness = 0.78
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="cover"]
+albedo_color = Color(0.24,0.35,0.24,1)
+roughness = 0.78
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="spine"]
+albedo_color = Color(0.13,0.19,0.14,1)
+roughness = 0.78
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="gold"]
+albedo_color = Color(0.86,0.64,0.31,1)
+roughness = 0.78
+metallic = 0.24
+
+[sub_resource type="BoxMesh" id="Pages"]
+size = Vector3(1.62,1.62,0.19)
+material = SubResource("paper")
+
+[sub_resource type="BoxMesh" id="Cover"]
+size = Vector3(1.74,1.74,0.065)
+material = SubResource("cover")
+
+[sub_resource type="BoxMesh" id="Spine"]
+size = Vector3(0.12,1.74,0.26)
+material = SubResource("spine")
+
+[sub_resource type="BoxMesh" id="HLine"]
+size = Vector3(1.42,0.026,0.016)
+material = SubResource("gold")
+
+[sub_resource type="BoxMesh" id="VLine"]
+size = Vector3(0.022,1.41,0.017)
+material = SubResource("gold")
+
+[sub_resource type="BoxMesh" id="SpineBand"]
+size = Vector3(0.13,0.052,0.272)
+material = SubResource("gold")
+
+[sub_resource type="BoxMesh" id="Bookmark"]
+size = Vector3(0.09,0.28,0.027)
+material = SubResource("gold")
+
+[node name="LibraryBookVolume" type="Node3D"]
+
+[node name="Pages" type="MeshInstance3D" parent="."]
+position = Vector3(0,0,0)
+mesh = SubResource("Pages")
+
+[node name="BackCover" type="MeshInstance3D" parent="."]
+position = Vector3(0,0,-0.115)
+mesh = SubResource("Cover")
+
+[node name="FrontCover" type="MeshInstance3D" parent="."]
+position = Vector3(0,0,0.115)
+mesh = SubResource("Cover")
+
+[node name="Spine" type="MeshInstance3D" parent="."]
+position = Vector3(-0.8,0,0)
+mesh = SubResource("Spine")
+
+[node name="GoldUpper" type="MeshInstance3D" parent="."]
+position = Vector3(0.025,0.73,0.157)
+mesh = SubResource("HLine")
+
+[node name="GoldLower" type="MeshInstance3D" parent="."]
+position = Vector3(0.025,-0.73,0.157)
+mesh = SubResource("HLine")
+
+[node name="GoldLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-0.685,0,0.157)
+mesh = SubResource("VLine")
+
+[node name="GoldRight" type="MeshInstance3D" parent="."]
+position = Vector3(0.735,0,0.157)
+mesh = SubResource("VLine")
+
+[node name="SpineTop" type="MeshInstance3D" parent="."]
+position = Vector3(-0.8,0.52,0)
+mesh = SubResource("SpineBand")
+
+[node name="SpineBottom" type="MeshInstance3D" parent="."]
+position = Vector3(-0.8,-0.52,0)
+mesh = SubResource("SpineBand")
+
+[node name="Bookmark" type="MeshInstance3D" parent="."]
+position = Vector3(0.48,-0.89,0.04)
+mesh = SubResource("Bookmark")
+
+[node name="Illustration" type="Sprite3D" parent="."]
+position = Vector3(0.025,0.15,0.171)
+pixel_size = 0.0091
+shaded = true
+alpha_cut = 2
+
+[node name="Title" type="Label3D" parent="."]
+position = Vector3(0.035,-0.53,0.178)
+font_size = 48
+pixel_size = 0.0049
+outline_size = 0
+modulate = Color(0.99,0.91,0.71,1)
+
+[node name="Number" type="Label3D" parent="."]
+position = Vector3(0.035,0.61,0.178)
+font_size = 26
+pixel_size = 0.0049
+outline_size = 0
+modulate = Color(0.94,0.78,0.45,1)

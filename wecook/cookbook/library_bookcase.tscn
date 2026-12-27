@@ -1,0 +1,94 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://cookbook/library_bookcase.gd" id="1"]
+[ext_resource type="Shader" path="res://cookbook/library_plaster.gdshader" id="2"]
+[ext_resource type="Shader" path="res://cookbook/library_floor.gdshader" id="3"]
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+background_color = Color(0.62,0.49,0.35,1)
+ambient_light_source = 3
+ambient_light_color = Color(1,0.97,0.91,1)
+ambient_light_energy = 0.27
+[sub_resource type="ShaderMaterial" id="FloorMat"]
+shader = ExtResource("3")
+[sub_resource type="PlaneMesh" id="Floor"]
+size = Vector2(95,34)
+material = SubResource("FloorMat")
+[sub_resource type="ShaderMaterial" id="WallMat"]
+shader = ExtResource("2")
+[sub_resource type="BoxMesh" id="Wall"]
+size = Vector3(95,12,0.20)
+material = SubResource("WallMat")
+
+[sub_resource type="BoxMesh" id="CeilingMesh"]
+size = Vector3(95,0.16,28)
+material = SubResource("WallMat")
+
+[sub_resource type="BoxMesh" id="SideWall"]
+size = Vector3(0.2,12,28)
+material = SubResource("WallMat")
+
+[node name="LibraryBookcase" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1")
+[node name="WorldView" type="SubViewportContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+stretch = true
+mouse_filter = 2
+[node name="Viewport" type="SubViewport" parent="WorldView"]
+own_world_3d = true
+size = Vector2i(1280,720)
+render_target_update_mode = 4
+[node name="Stage" type="Node3D" parent="WorldView/Viewport"]
+[node name="Environment" type="WorldEnvironment" parent="WorldView/Viewport/Stage"]
+environment = SubResource("Env")
+[node name="Floor" type="MeshInstance3D" parent="WorldView/Viewport/Stage"]
+mesh = SubResource("Floor")
+[node name="Wall" type="MeshInstance3D" parent="WorldView/Viewport/Stage"]
+position = Vector3(0,6,-1.35)
+mesh = SubResource("Wall")
+[node name="Ceiling" type="MeshInstance3D" parent="WorldView/Viewport/Stage"]
+cast_shadow = 0
+position = Vector3(0,8.2,10)
+mesh = SubResource("CeilingMesh")
+[node name="FarWall" type="MeshInstance3D" parent="WorldView/Viewport/Stage"]
+cast_shadow = 0
+position = Vector3(0,6,22)
+mesh = SubResource("Wall")
+[node name="LeftWall" type="MeshInstance3D" parent="WorldView/Viewport/Stage"]
+cast_shadow = 0
+position = Vector3(-15.6,6,10)
+mesh = SubResource("SideWall")
+[node name="RightWall" type="MeshInstance3D" parent="WorldView/Viewport/Stage"]
+cast_shadow = 0
+position = Vector3(61.8,6,10)
+mesh = SubResource("SideWall")
+[node name="Camera" type="Camera3D" parent="WorldView/Viewport/Stage"]
+projection = 1
+size = 8.0
+current = true
+[node name="Key" type="DirectionalLight3D" parent="WorldView/Viewport/Stage"]
+rotation_degrees = Vector3(-36,-28,0)
+light_color = Color(1,0.96,0.86,1)
+light_energy = 0.85
+shadow_enabled = true
+[node name="Fill" type="DirectionalLight3D" parent="WorldView/Viewport/Stage"]
+rotation_degrees = Vector3(-18,35,0)
+light_color = Color(0.86,0.92,1,1)
+light_energy = 0.27
+[node name="Shelves" type="Node3D" parent="WorldView/Viewport/Stage"]
+[node name="TouchTargets" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2

@@ -16,6 +16,7 @@
 | 旧版原图、原版食谱 | [历史参考](reference/README.md) |
 | 资源限制、导出优化 | [静态合批](performance/static_batching.md)、[资源缓存](performance/resource_cache.md)、[增量方案](incremental_updates.md) |
 | 已有状态与待办 | [TODO](TODO.md) |
+| 后续功能与开发路线 | [路线图](ROADMAP.md)、[1v1/2v2对抗设计](design/versus_mode.md) |
 
 ## 查询方式
 

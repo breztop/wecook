@@ -1,0 +1,195 @@
+[gd_scene load_steps=24 format=3]
+
+[ext_resource type="PackedScene" path="res://cookbook/library_arch_window.tscn" id="1"]
+[sub_resource type="StandardMaterial3D" id="Oak"]
+albedo_color = Color(0.44,0.29,0.16,1)
+roughness = 0.78
+
+[sub_resource type="StandardMaterial3D" id="Gold"]
+albedo_color = Color(0.62,0.42,0.19,1)
+metallic = 0.45
+roughness = 0.45
+
+[sub_resource type="StandardMaterial3D" id="Lamp"]
+albedo_color = Color(0.99,0.81,0.48,1)
+emission_enabled = true
+emission = Color(0.9,0.6,0.25,1)
+emission_energy_multiplier = 0.4
+roughness = 0.55
+
+[sub_resource type="StandardMaterial3D" id="Rug"]
+albedo_color = Color(0.53,0.28,0.19,1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="Cornice"]
+size = Vector3(15.4,0.17,0.18)
+material = SubResource("Oak")
+
+[sub_resource type="BoxMesh" id="Trim"]
+size = Vector3(15.4,0.04,0.22)
+material = SubResource("Gold")
+
+[sub_resource type="BoxMesh" id="Column"]
+size = Vector3(0.26,8.4,0.2)
+material = SubResource("Oak")
+
+[sub_resource type="BoxMesh" id="Backplate"]
+size = Vector3(0.33,0.62,0.16)
+material = SubResource("Gold")
+
+[sub_resource type="CylinderMesh" id="Shade"]
+top_radius = 0.23
+bottom_radius = 0.15
+height = 0.42
+radial_segments = 16
+material = SubResource("Lamp")
+
+[sub_resource type="BoxMesh" id="Carpet"]
+size = Vector3(15.38,0.025,2.0)
+material = SubResource("Rug")
+
+[sub_resource type="BoxMesh" id="CarpetEdge"]
+size = Vector3(15.38,0.012,0.035)
+material = SubResource("Gold")
+
+[sub_resource type="BoxMesh" id="TableTop"]
+size = Vector3(1.32,0.10,0.86)
+material = SubResource("Oak")
+[sub_resource type="BoxMesh" id="TableLeg"]
+size = Vector3(0.10,0.78,0.10)
+material = SubResource("Oak")
+[sub_resource type="BoxMesh" id="ReadingBook"]
+size = Vector3(0.43,0.085,0.30)
+material = SubResource("Gold")
+[sub_resource type="BoxMesh" id="Seat"]
+size = Vector3(0.48,0.10,0.48)
+material = SubResource("Oak")
+[sub_resource type="BoxMesh" id="SeatBase"]
+size = Vector3(0.36,0.40,0.36)
+material = SubResource("Oak")
+
+[sub_resource type="StandardMaterial3D" id="PanelBorder"]
+albedo_color = Color(0.69,0.59,0.46,1)
+roughness = 0.86
+[sub_resource type="StandardMaterial3D" id="PanelCenter"]
+albedo_color = Color(0.76,0.70,0.59,1)
+roughness = 0.95
+[sub_resource type="BoxMesh" id="UpperPanel"]
+size = Vector3(3.25,0.78,0.10)
+material = SubResource("PanelBorder")
+[sub_resource type="BoxMesh" id="UpperInset"]
+size = Vector3(3.07,0.60,0.055)
+material = SubResource("PanelCenter")
+[sub_resource type="BoxMesh" id="DadoPanel"]
+size = Vector3(15.4,1.0,0.085)
+material = SubResource("Oak")
+[sub_resource type="BoxMesh" id="DadoInset"]
+size = Vector3(2.45,0.69,0.04)
+material = SubResource("PanelBorder")
+
+[node name="LibraryRoomDetail" type="Node3D"]
+[node name="Wainscot" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.52,-1.19)
+mesh = SubResource("DadoPanel")
+[node name="WainscotInset" type="MeshInstance3D" parent="."]
+position = Vector3(6.35,0.52,-1.125)
+mesh = SubResource("DadoInset")
+[node name="Window" parent="." instance=ExtResource("1")]
+position = Vector3(7.70,3.48,-1.09)
+[node name="LeftRelief" type="MeshInstance3D" parent="."]
+position = Vector3(-4.15,5.54,-1.20)
+mesh = SubResource("UpperPanel")
+[node name="LeftInset" type="MeshInstance3D" parent="."]
+position = Vector3(-4.15,5.54,-1.12)
+mesh = SubResource("UpperInset")
+[node name="CenterRelief" type="MeshInstance3D" parent="."]
+position = Vector3(0,5.54,-1.20)
+mesh = SubResource("UpperPanel")
+[node name="CenterInset" type="MeshInstance3D" parent="."]
+position = Vector3(0,5.54,-1.12)
+mesh = SubResource("UpperInset")
+[node name="RightRelief" type="MeshInstance3D" parent="."]
+position = Vector3(4.15,5.54,-1.20)
+mesh = SubResource("UpperPanel")
+[node name="RightInset" type="MeshInstance3D" parent="."]
+position = Vector3(4.15,5.54,-1.12)
+mesh = SubResource("UpperInset")
+[node name="UpperCornice" type="MeshInstance3D" parent="."]
+position = Vector3(0,7.18,-1.15)
+mesh = SubResource("Cornice")
+[node name="UpperTrim" type="MeshInstance3D" parent="."]
+position = Vector3(0,7.04,-1.15)
+mesh = SubResource("Trim")
+[node name="DadoRail" type="MeshInstance3D" parent="."]
+position = Vector3(0,1.05,-1.15)
+mesh = SubResource("Cornice")
+[node name="LowerTrim" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.94,-1.15)
+mesh = SubResource("Trim")
+[node name="LeftPilaster" type="MeshInstance3D" parent="."]
+position = Vector3(-6.6,4.0,-1.14)
+mesh = SubResource("Column")
+[node name="RightPilaster" type="MeshInstance3D" parent="."]
+position = Vector3(6.6,4.0,-1.14)
+mesh = SubResource("Column")
+[node name="LeftLamp" type="Node3D" parent="."]
+position = Vector3(-6.75,4.15,-0.9)
+[node name="Mount" type="MeshInstance3D" parent="LeftLamp"]
+mesh = SubResource("Backplate")
+[node name="Shade" type="MeshInstance3D" parent="LeftLamp"]
+position = Vector3(0,0.18,0.22)
+mesh = SubResource("Shade")
+[node name="Glow" type="OmniLight3D" parent="LeftLamp"]
+position = Vector3(0,0.12,0.45)
+light_color = Color(1,0.72,0.41,1)
+light_energy = 0.8
+omni_range = 2.5
+[node name="RightLamp" type="Node3D" parent="."]
+position = Vector3(6.75,4.15,-0.9)
+[node name="Mount" type="MeshInstance3D" parent="RightLamp"]
+mesh = SubResource("Backplate")
+[node name="Shade" type="MeshInstance3D" parent="RightLamp"]
+position = Vector3(0,0.18,0.22)
+mesh = SubResource("Shade")
+[node name="Glow" type="OmniLight3D" parent="RightLamp"]
+position = Vector3(0,0.12,0.45)
+light_color = Color(1,0.72,0.41,1)
+light_energy = 0.8
+omni_range = 2.5
+[node name="Carpet" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.015,1.65)
+mesh = SubResource("Carpet")
+[node name="Edge" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.034,2.53)
+mesh = SubResource("CarpetEdge")
+
+
+[node name="ReadingTable" type="Node3D" parent="."]
+position = Vector3(7.65,0,1.45)
+[node name="Top" type="MeshInstance3D" parent="ReadingTable"]
+position = Vector3(0,0.83,0)
+mesh = SubResource("TableTop")
+[node name="LegA" type="MeshInstance3D" parent="ReadingTable"]
+position = Vector3(-0.52,0.39,-0.32)
+mesh = SubResource("TableLeg")
+[node name="LegB" type="MeshInstance3D" parent="ReadingTable"]
+position = Vector3(-0.52,0.39,0.32)
+mesh = SubResource("TableLeg")
+[node name="LegC" type="MeshInstance3D" parent="ReadingTable"]
+position = Vector3(0.52,0.39,-0.32)
+mesh = SubResource("TableLeg")
+[node name="LegD" type="MeshInstance3D" parent="ReadingTable"]
+position = Vector3(0.52,0.39,0.32)
+mesh = SubResource("TableLeg")
+[node name="Book" type="MeshInstance3D" parent="ReadingTable"]
+position = Vector3(-0.14,0.92,0.06)
+rotation_degrees = Vector3(0,-12,0)
+mesh = SubResource("ReadingBook")
+[node name="Stool" type="Node3D" parent="ReadingTable"]
+position = Vector3(0,0,0.71)
+[node name="Seat" type="MeshInstance3D" parent="ReadingTable/Stool"]
+position = Vector3(0,0.45,0)
+mesh = SubResource("Seat")
+[node name="Base" type="MeshInstance3D" parent="ReadingTable/Stool"]
+position = Vector3(0,0.20,0)
+mesh = SubResource("SeatBase")
