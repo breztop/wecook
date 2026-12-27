@@ -31,6 +31,12 @@
 
 第1关 `levels/level_01/art/` 的市场和港口分层独立，通用工位、食材和盘子复用现有GLB与TSCN。任何关卡小船、浮标等装饰应封装可复用场景，避免把装饰与游戏规则硬编码在一起。
 
+## 通用桌面装饰
+
+`assets/shared/table_decor/`：`occupied_counter.tscn` 是有碰撞、禁止放置食物的带装饰桌面基座（无ItemAnchor）；`cargo_crate_prop.tscn` 和 `fishing_basket_prop.tscn` 是独立纯视觉小品，可以放到任何合适场景。对应 `*_counter.tscn` 组合基座和装饰、共享四种材质；第21、22、27关使用。装饰物不得注册为可用工位。
+
+第14关使用 `levels/level_14/visuals/venice/venice_city.tscn` 组合现行建筑组件；旧 `castle_harbour_architecture.tscn` 及其九个独占网格已退出当前工程，保留共享小船网格。
+
 ## 模型维护
 
 - 复杂模型使用GLB，重复部件、装饰和菜品组合优先TSCN；材质与液体/蒸汽Shader共用。修改模型必须保留动作枢轴、独立碰撞和物品挂点。

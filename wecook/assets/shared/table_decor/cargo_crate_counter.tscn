@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/shared/table_decor/occupied_counter.tscn" id="counter"]
+[ext_resource type="PackedScene" path="res://assets/shared/table_decor/cargo_crate_prop.tscn" id="cargo"]
+
+[node name="HarborCargoCrate" instance=ExtResource("counter")]
+
+[node name="Cargo" parent="." instance=ExtResource("cargo")]
+position = Vector3(0,0.86,0)
+scale = Vector3(0.84,0.65,0.84)

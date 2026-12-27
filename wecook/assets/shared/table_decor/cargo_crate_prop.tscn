@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/shared/table_decor/cargo_wood.tres" id="wood"]
+[ext_resource type="Material" path="res://assets/shared/table_decor/cargo_trim.tres" id="trim"]
+[ext_resource type="Material" path="res://assets/shared/table_decor/cargo_dark.tres" id="dark"]
+[ext_resource type="Material" path="res://assets/shared/table_decor/cargo_teal.tres" id="teal"]
+
+[sub_resource type="BoxMesh" id="crate"]
+size = Vector3(1.03,0.66,1.03)
+material = ExtResource("wood")
+[sub_resource type="BoxMesh" id="lid"]
+size = Vector3(1.08,0.12,1.08)
+material = ExtResource("trim")
+[sub_resource type="BoxMesh" id="slat"]
+size = Vector3(0.11,0.68,0.055)
+material = ExtResource("trim")
+[sub_resource type="BoxMesh" id="metal"]
+size = Vector3(0.13,0.065,0.16)
+material = ExtResource("dark")
+[sub_resource type="BoxMesh" id="band"]
+size = Vector3(0.08,0.07,1.08)
+material = ExtResource("teal")
+
+[node name="Cargo" type="Node3D"]
+[node name="Body" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.35,0)
+mesh = SubResource("crate")
+[node name="Lid" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.74,0)
+mesh = SubResource("lid")
+[node name="Brace00" type="MeshInstance3D" parent="."]
+position = Vector3(-0.42,0.36,-0.52)
+mesh = SubResource("slat")
+[node name="Brace01" type="MeshInstance3D" parent="."]
+position = Vector3(-0.42,0.36,0.52)
+mesh = SubResource("slat")
+[node name="Band0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.42,0.83,0)
+mesh = SubResource("band")
+[node name="Handle0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.42,0.60,0.56)
+mesh = SubResource("metal")
+[node name="Brace10" type="MeshInstance3D" parent="."]
+position = Vector3(0.42,0.36,-0.52)
+mesh = SubResource("slat")
+[node name="Brace11" type="MeshInstance3D" parent="."]
+position = Vector3(0.42,0.36,0.52)
+mesh = SubResource("slat")
+[node name="Band1" type="MeshInstance3D" parent="."]
+position = Vector3(0.42,0.83,0)
+mesh = SubResource("band")
+[node name="Handle1" type="MeshInstance3D" parent="."]
+position = Vector3(0.42,0.60,0.56)
+mesh = SubResource("metal")

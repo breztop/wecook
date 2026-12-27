@@ -33,8 +33,8 @@
 
 
 [ext_resource type="PackedScene" path="res://kitchen/components/seafood_floor_steam.tscn" id="seafood_steam"]
-[ext_resource type="PackedScene" path="res://levels/seafood_preview/visuals/harbor_cargo_crate.tscn" id="rope_deco"]
-[ext_resource type="PackedScene" path="res://levels/seafood_preview/visuals/harbor_fishing_basket.tscn" id="towel_deco"]
+[ext_resource type="PackedScene" path="res://assets/shared/table_decor/cargo_crate_counter.tscn" id="rope_deco"]
+[ext_resource type="PackedScene" path="res://assets/shared/table_decor/fishing_basket_counter.tscn" id="towel_deco"]
 [sub_resource type="Environment" id="world"]
 background_mode = 1
 background_color = Color(0.32,0.67,0.86,1)
