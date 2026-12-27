@@ -1,0 +1,12 @@
+[gd_resource type="CylinderMesh" format=3]
+
+[sub_resource type="StandardMaterial3D" id="mat0"]
+albedo_color = Color(0.313725,0.431373,0.447059,1)
+roughness = 0.88
+
+[resource]
+material = SubResource("mat0")
+top_radius = 0.94
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 10

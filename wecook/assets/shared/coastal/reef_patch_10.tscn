@@ -1,0 +1,138 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/shared/coastal/reef_stone.tscn" id="reef_stone"]
+[ext_resource type="Material" path="res://assets/shared/coastal/reef_fern.tres" id="reef_fern"]
+[ext_resource type="Material" path="res://assets/shared/coastal/reef_slate.tres" id="reef_slate"]
+[ext_resource type="Material" path="res://assets/shared/coastal/reef_moss.tres" id="reef_moss"]
+[ext_resource type="CylinderMesh" path="res://assets/shared/coastal/reef_algae_mesh.tres" id="reef_algae_mesh"]
+[ext_resource type="CylinderMesh" path="res://assets/shared/coastal/reef_ledge_deep.tres" id="mesh0"]
+[ext_resource type="CylinderMesh" path="res://assets/shared/coastal/reef_ledge_mid.tres" id="mesh1"]
+[ext_resource type="CylinderMesh" path="res://assets/shared/coastal/reef_ledge_light.tres" id="mesh2"]
+
+[node name="ReefPatch" type="Node3D"]
+
+[node name="TidalLedge_260" type="MeshInstance3D" parent="."]
+position = Vector3(0, -1.05, 0)
+rotation = Vector3(0, 0.08, 0)
+scale = Vector3(2.28, 0.84, 3.0)
+mesh = ExtResource("mesh0")
+
+[node name="TidalLedge_261" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.59, 0)
+rotation = Vector3(0, -0.13, 0)
+scale = Vector3(2.071, 0.52, 2.725)
+mesh = ExtResource("mesh1")
+
+[node name="TidalLedge_262" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.24, 0)
+rotation = Vector3(0, 0.1, 0)
+scale = Vector3(1.9189999999999998, 0.23, 2.525)
+mesh = ExtResource("mesh2")
+
+[node name="JaggedRocks_263" parent="." instance=ExtResource("reef_stone")]
+position = Vector3(1.9, -0.43, 0)
+rotation = Vector3(0, 0.0, 0)
+scale = Vector3(0.4674323351904573, 0.6464241038090717, 0.6804676992105267)
+top_radius = 0.5881275766874607
+stone_material = ExtResource("reef_moss")
+
+[node name="JaggedRocks_264" parent="." instance=ExtResource("reef_stone")]
+position = Vector3(1.645448267190433, -0.43, 1.25)
+rotation = Vector3(0, 0.5235987755982988, 0)
+scale = Vector3(0.496968154151779, 0.32814360594722347, 0.563806805937043)
+top_radius = 0.6559133793099862
+stone_material = ExtResource("reef_fern")
+
+[node name="AlgaeStone_265" type="MeshInstance3D" parent="."]
+position = Vector3(1.645448267190433, -0.13, 1.25)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = ExtResource("reef_algae_mesh")
+
+[node name="JaggedRocks_266" parent="." instance=ExtResource("reef_stone")]
+position = Vector3(0.9500000000000011, -0.43, 2.165063509461096)
+rotation = Vector3(0, 1.0471975511965976, 0)
+scale = Vector3(0.6945575986161685, 0.5076184627724514, 0.6140646333740312)
+top_radius = 0.8267177917623912
+stone_material = ExtResource("reef_slate")
+
+[node name="JaggedRocks_267" parent="." instance=ExtResource("reef_stone")]
+position = Vector3(0, -0.43, 2.5)
+rotation = Vector3(0, 1.5707963267948966, 0)
+scale = Vector3(0.44879501713741077, 0.6696776667421356, 0.5292993847034766)
+top_radius = 0.5783205108673686
+stone_material = ExtResource("reef_moss")
+
+[node name="JaggedRocks_268" parent="." instance=ExtResource("reef_stone")]
+position = Vector3(-0.9499999999999993, -0.43, 2.165063509461097)
+rotation = Vector3(0, 2.0943951023931953, 0)
+scale = Vector3(0.6298548470877178, 0.6162075454042246, 0.44986276650223034)
+top_radius = 0.6041316810959915
+stone_material = ExtResource("reef_moss")
+
+[node name="AlgaeStone_269" type="MeshInstance3D" parent="."]
+position = Vector3(-0.9499999999999993, -0.13, 2.165063509461097)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = ExtResource("reef_algae_mesh")
+
+[node name="JaggedRocks_270" parent="." instance=ExtResource("reef_stone")]
+position = Vector3(-1.645448267190433, -0.43, 1.25)
+rotation = Vector3(0, 2.6179938779914944, 0)
+scale = Vector3(0.4122325624505832, 0.5341063089518867, 0.3716103059882778)
+top_radius = 0.5748946716395468
+stone_material = ExtResource("reef_slate")
+
+[node name="JaggedRocks_271" parent="." instance=ExtResource("reef_stone")]
+position = Vector3(-1.9, -0.43, 0)
+rotation = Vector3(0, 3.141592653589793, 0)
+scale = Vector3(0.6055854087735418, 0.6157152147550786, 0.5733712161953928)
+top_radius = 0.7932159249108404
+stone_material = ExtResource("reef_moss")
+
+[node name="JaggedRocks_272" parent="." instance=ExtResource("reef_stone")]
+position = Vector3(-1.645448267190433, -0.43, -1.249999999999999)
+rotation = Vector3(0, 3.665191429188092, 0)
+scale = Vector3(0.6038654344515303, 0.5526551898689696, 0.34468596339386576)
+top_radius = 0.6766729995543018
+stone_material = ExtResource("reef_moss")
+
+[node name="AlgaeStone_273" type="MeshInstance3D" parent="."]
+position = Vector3(-1.645448267190433, -0.13, -1.249999999999999)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = ExtResource("reef_algae_mesh")
+
+[node name="JaggedRocks_274" parent="." instance=ExtResource("reef_stone")]
+position = Vector3(-0.9500000000000011, -0.43, -2.165063509461096)
+rotation = Vector3(0, 4.1887902047863905, 0)
+scale = Vector3(0.5891929495926393, 0.399189814027504, 0.5262930676682052)
+top_radius = 0.7587417629788488
+stone_material = ExtResource("reef_fern")
+
+[node name="JaggedRocks_275" parent="." instance=ExtResource("reef_stone")]
+position = Vector3(0, -0.43, -2.5)
+rotation = Vector3(0, 4.71238898038469, 0)
+scale = Vector3(0.6120060814874819, 0.36530352584875236, 0.6157653091881847)
+top_radius = 0.7194270700662397
+stone_material = ExtResource("reef_fern")
+
+[node name="JaggedRocks_276" parent="." instance=ExtResource("reef_stone")]
+position = Vector3(0.9500000000000011, -0.43, -2.165063509461096)
+rotation = Vector3(0, 5.235987755982989, 0)
+scale = Vector3(0.5800863182681071, 0.5581255130682535, 0.645714226556193)
+top_radius = 0.6493737304291067
+stone_material = ExtResource("reef_slate")
+
+[node name="AlgaeStone_277" type="MeshInstance3D" parent="."]
+position = Vector3(0.9500000000000011, -0.13, -2.165063509461096)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.37, 0.1, 0.29)
+mesh = ExtResource("reef_algae_mesh")
+
+[node name="JaggedRocks_278" parent="." instance=ExtResource("reef_stone")]
+position = Vector3(1.645448267190433, -0.43, -1.250000000000001)
+rotation = Vector3(0, 5.759586531581287, 0)
+scale = Vector3(0.5897890699417524, 0.4887079943213602, 0.4166498953663267)
+top_radius = 0.6133408554465487
+stone_material = ExtResource("reef_fern")
