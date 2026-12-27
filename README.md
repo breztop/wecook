@@ -2,7 +2,7 @@
 
 原创协作厨房游戏：44关同一世界地图，支持单人练习、同屏双人、局域网和公网双人。房主权威，NetLink负责连接和移动同步。
 
-当前源码 **0.4.10 / 联机兼容协议 27 / Godot 4.8**。测试模式重启清除战役进度，保留设置。饮料美术库已入仓，尚未接入食谱和关卡。
+当前源码 **0.4.11 / 联机兼容协议 27 / Godot 4.8**。测试模式重启清除战役进度，保留设置。饮料美术库已入仓，尚未接入食谱和关卡。
 
 ## 启动
 
@@ -24,9 +24,9 @@ python3 scripts/sync_netlink.py
 
 ## 版本更新
 
-[0.4.10 联机开局与房间日志](docs/releases/0.4.10.md)。从 0.3.2 升级时请双方一起更新。
+[0.4.11 料理图书馆与关卡优化](docs/releases/0.4.11.md)。建议联机双方一起更新。
 
-[0.4.9 交互架构](docs/releases/0.4.9.md) · [0.4.8 投掷与桌面](docs/releases/0.4.8.md) · [0.4.6 海鲜章节](docs/releases/0.4.6.md)。美术增量见[素材索引](docs/assets/README.md)。
+[0.4.10 联机开局与房间日志](docs/releases/0.4.10.md) · [0.4.9 交互架构](docs/releases/0.4.9.md) · [0.4.8 投掷与桌面](docs/releases/0.4.8.md) · [0.4.6 海鲜章节](docs/releases/0.4.6.md)。美术增量见[素材索引](docs/assets/README.md)。
 
 ## Android
 
@@ -37,7 +37,7 @@ bash scripts/export_android.sh
 ./dist/upload.sh --build-only
 ```
 
-第一条生成 `dist/wecook-0.4.10.apk` 和对应的 SHA-256 校验文件，第二条生成 Android 与 Windows 双端包。升级版本时同步工程设置与导出预设。实际发布请在明确授权后使用 `dist/upload.sh`。
+第一条生成 `dist/wecook-0.4.11.apk` 和对应的 SHA-256 校验文件，第二条生成 Android 与 Windows 双端包。升级版本时同步工程设置与导出预设。实际发布请在明确授权后使用 `dist/upload.sh`。
 
 ## 渲染关卡
 
