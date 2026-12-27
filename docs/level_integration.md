@@ -119,7 +119,7 @@ python3 scripts/render_levels.py --world --resolution 3840x2160
 python3 scripts/render_levels.py --both -j 3
 ```
 
-- `--world` 只生成一张无界面的世界地图全景。`scripts/map_overview.png` 链接到 `build/levels/world/overview.png`。全景同时展示 44 个旗帜，追加 `--level 11` 可把餐车停到第 11 关。
+- `--world` 只生成一张无界面的世界地图全景。输出位于 `build/levels/world/overview.png`，不纳入版本控制。全景同时展示 44 个旗帜，追加 `--level 11` 可把餐车停到第 11 关。
 - `--both` 一次生成世界地图全景、厨房和选关两套截图及拼图。默认并发 4 个 Godot 进程，`-j 3` 改为 3 个，显存有限时用 `-j 1`。每次只导入一次素材，输出按关卡编号排序。
 - 默认输出到 `build/levels/level_01.png` 等文件。`--level` 从 1 开始，只更新指定关卡。
 - `--hud` 保留开局界面，写入 `build/levels/hud/`。`--map` 导出餐车停在各关旗帜旁的选关页，写入 `build/levels/map/`。两者互斥。地图使用内存中的全三星示例进度，不写入战役存档。
