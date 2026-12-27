@@ -2,12 +2,16 @@
 import math
 import runpy
 from pathlib import Path
+import sys
 
 import bpy
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from authoring_paths import stage_root, destination
 from mathutils import Matrix
 
 ASSETS = Path(__file__).resolve().parents[1] / "wecook/assets"
-OUT = ASSETS / "original/WC_MAP_DETAILS.glb"
+OUT = stage_root() / "original/WC_MAP_DETAILS.glb"
 bpy.ops.wm.read_factory_settings(use_empty=True)
 materials = {}
 parts = []
@@ -122,5 +126,5 @@ assemble("Meadow")
 
 runpy.run_path(str(Path(__file__).with_name("map_landmarks.py")))
 
-bpy.ops.export_scene.gltf(filepath=str(OUT), export_format="GLB", export_yup=True,
+bpy.ops.export_scene.gltf(filepath=str(destination(OUT)), export_format="GLB", export_yup=True,
                           export_cameras=False, export_lights=False, export_animations=False)

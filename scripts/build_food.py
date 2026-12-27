@@ -1,4 +1,4 @@
-"""Run blender -b -t 4 -P scripts/build_food.py to rebuild food assets. Append -- burgers for burger ingredients only."""
+"""Run blender -b -t 4 -P scripts/build_food.py to create staged candidate food meshes. Append -- burgers for burger ingredients only."""
 from math import cos, sin, tau
 from pathlib import Path
 import sys
@@ -7,28 +7,14 @@ import bpy
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import build_originals as kit
+import blender_kit as kit
+from authoring_paths import stage_root
+from blender_kit import strand
 
-ROOT = Path(__file__).resolve().parents[1] / "wecook/assets"
+ROOT = stage_root()
 kit.PALETTE.update(Porcelain="fffbeb", Rim="138c95", Pasta="ffd45b", Wheat="ffad2e",
                    Sauce="ec351b", Cherry="ff482c", Basil="53b535", Vein="b6de50",
                    Nori="154237", Olive="296448", Lustre="529770", Edge="0c2e2b")
-
-
-def strand(tone, points, radius, closed=False):
-    curve = bpy.data.curves.new(tone, "CURVE")
-    curve.dimensions = "3D"
-    curve.bevel_depth = radius
-    curve.bevel_resolution = 1
-    curve.use_fill_caps = True
-    line = curve.splines.new("POLY")
-    line.points.add(len(points) - 1)
-    for pt, pos in zip(line.points, points):
-        pt.co = (*pos, 1)
-    line.use_cyclic_u = closed
-    curve.materials.append(kit.material(tone))
-    obj = bpy.data.objects.new(tone, curve)
-    bpy.context.collection.objects.link(obj)
 
 
 def bake(name):

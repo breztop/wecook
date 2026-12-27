@@ -67,7 +67,7 @@ printf '%s\n' "$PWD/$archive"
 | --- | --- | --- |
 | 镜头与首区布局 | [镜头与灯光](../wecook/ui/route_map.gd)、[首区摆位](../wecook/ui/map_layout.gd) | 先调整 `DISTRICTS[0]`。共用镜头改动同时复查其余四区。 |
 | 地形与街道 | [六角地形](../wecook/ui/map_terrain.gd)、[道路](../wecook/ui/map_roads.gd) | 行车与可见地面共用高度表，保留桥头开闭边界。 |
-| 建筑与配件 | [已有道具清单](assets/map/meta/props.json)、[Blender 地标](../scripts/map_landmarks.py)、[组合件生成](../scripts/build_map_details.py) | 按[模型维护](assets/README.md#模型维护)导出，检查 GLB 的 LFS 属性并记录来源和替换项。 |
+| 建筑与配件 | [已有道具清单](assets/map/meta/props.json)、[Blender 地标](../scripts/map_landmarks.py)、[组合件生成](../scripts/build_map_details.py) | 按[Blender离线制作](assets/README.md#blender-离线制作)导出，检查 GLB 的 LFS 属性并记录来源和替换项。 |
 | 光影与动态 | [顶点色与树冠](../wecook/assets/shaders/map_paint.gdshader)、[接触阴影](../wecook/assets/shaders/map_contact.gdshader)、[合批](../wecook/ui/map_details.gd) | 避免烘焙遮蔽与实时阴影叠加过暗，保留同类静态物件合批。 |
 
 ## 首区验收与推广

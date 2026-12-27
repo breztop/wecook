@@ -3,12 +3,16 @@
    All geometry is in food-local coordinates; Y-up conversion is done by glTF.
 """
 from pathlib import Path
+import sys
 from math import sin, cos, pi, sqrt
 import random
 import bpy
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from authoring_paths import stage_root, destination
 from mathutils import Vector
 
-OUT = Path(__file__).resolve().parents[1] / "wecook/assets/ingredients/sweep"
+OUT = stage_root() / "ingredients/sweep"
 def mat(name, color, roughness):
     m = bpy.data.materials.new(name)
     def lin(c):
@@ -136,7 +140,7 @@ def export(state):
     bpy.context.scene.cursor.location=(0,0,0)
     bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
     ob.name="F_SWEEP_SAUSAGE_"+state
-    bpy.ops.export_scene.gltf(filepath=str(OUT/(ob.name+".glb")),export_format="GLB",
+    bpy.ops.export_scene.gltf(filepath=str(destination(OUT/(ob.name+".glb"))),export_format="GLB",
                               export_yup=True,export_animations=False,export_cameras=False)
     reset()
 

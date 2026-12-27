@@ -7,7 +7,11 @@ import bpy
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build_food import ROOT, kit, strand
+import blender_kit as kit
+from blender_kit import strand, block
+from authoring_paths import stage_root
+
+ROOT = stage_root()
 
 kit.PALETTE.update(Enamel="8bafba", Inner="87929c", Lip="ede9dc", Iron="394451",
                    Gasket="52616a", Grip="aa4330", Stud="e6ba71", Cap="c2d3d6")
@@ -62,8 +66,6 @@ def pot():
 
 
 def board():
-    from build_servings import block
-
     kit.PALETTE.update(Maple="e8c89b", Beech="e0b382", EndGrain="ab7e52",
                        JuiceGroove="be9064", Knife="d2e1e8", Tang="423b39")
     block("EndGrain", 0,0,.011,.25,.187,.011)

@@ -3,9 +3,12 @@ from math import cos, sin, pi
 from pathlib import Path
 import sys
 import bpy
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from authoring_paths import stage_root, destination
 from mathutils import Vector
 
-OUT = Path(__file__).resolve().parents[1] / "wecook/assets/original"
+OUT = stage_root() / "original"
 bpy.ops.wm.read_factory_settings(use_empty=True)
 # Vertex colours batch the enamel parts. Rubber has a separate matte finish.
 paint = bpy.data.materials.new("Enamel")
@@ -120,7 +123,7 @@ def bake(name, pivot=(0,0,0)):
 
 
 def save(name):
-    bpy.ops.export_scene.gltf(filepath=str(OUT / (name + ".glb")), export_format="GLB",
+    bpy.ops.export_scene.gltf(filepath=str(destination(OUT / (name + ".glb"))), export_format="GLB",
                               export_yup=True, export_animations=False, export_cameras=False)
     bpy.ops.object.select_all(action='SELECT')
     bpy.ops.object.delete(use_global=False)

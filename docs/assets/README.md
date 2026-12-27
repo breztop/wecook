@@ -36,3 +36,9 @@
 - 复杂模型使用GLB，重复部件、装饰和菜品组合优先TSCN；材质与液体/蒸汽Shader共用。修改模型必须保留动作枢轴、独立碰撞和物品挂点。
 - 先检查现有资源，避免重复LFS；只提交最终运行文件和必要UID，不上传截图、Blender历史及缓存。
 - [关卡模型和联机接入](../level_integration.md#模型和联机接入)；[模型验收记录](model_updates.md)；[HUD](hud/README.md)。
+
+## Blender 离线制作
+
+`scripts/blender_kit.py` 复用材质、旋转体、圆角块、曲线和刚体分组等建模基础。Blender生成器只向 `build/authoring/assets/` 写候选GLB，可通过环境变量 `WECOOK_ASSET_OUTPUT` 指定独立的临时目录；路径校验拒绝覆盖Godot项目及越界目标。
+
+示例：`blender -b -t 4 --python-exit-code 1 -P scripts/build_sausage.py`。先检查候选文件的模型挂点、实际画面和大小，再明确替换正式GLB。不要把旧生成脚本当作当前资源的无损重建来源；优化后的TSCN组合、材质与Shader不一定由旧脚本生成。已淘汰的 `build_servings.py` 引用已经改为TSCN的旧GLB，其可复用圆角块函数已迁入工具库。

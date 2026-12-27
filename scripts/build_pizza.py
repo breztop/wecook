@@ -6,10 +6,11 @@ import bpy
 
 sys.path.insert(0, str(Path(__file__).parent))
 sys.dont_write_bytecode = True
-import build_originals as kit
+import blender_kit as kit
+from authoring_paths import stage_root
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-kit.OUT = Path(__file__).resolve().parents[1] / "wecook/assets/dishes/pizza"
+kit.OUT = stage_root() / "dishes/pizza"
 kit.PALETTE.update(Dough="ffdf9c", Flour="fff6d6", Semolina="e9ac58", Tin="394354",
                    Lip="99adbc", Sauce="da311b", Pulp="ff6333", Mozza="fff0a4",
                    Salami="ae241b", Speck="ffb185", Chicken="ffa875", Roast="aa4823",

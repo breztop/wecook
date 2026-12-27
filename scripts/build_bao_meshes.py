@@ -1,7 +1,9 @@
-"""Build two original reusable steamed-dough meshes. Run in Blender background."""
+"""Build two candidate steamed-dough meshes in the guarded staging directory."""
 import bpy, math, sys
 from pathlib import Path
-out=Path(sys.argv[-1]);out.mkdir(parents=True,exist_ok=True)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from authoring_paths import stage_root, destination
+out=stage_root() / "dishes/bao"
 
 def material(name,color):
  m=bpy.data.materials.new(name);m.diffuse_color=(*color,1);m.use_nodes=True
@@ -19,7 +21,7 @@ def export(path,objects):
  bpy.ops.object.select_all(action="DESELECT")
  for obj in objects:obj.select_set(True)
  bpy.context.view_layer.objects.active=objects[0]
- bpy.ops.export_scene.gltf(filepath=str(out/path),export_format='GLB',use_selection=True,export_apply=True)
+ bpy.ops.export_scene.gltf(filepath=str(destination(out/path)),export_format='GLB',use_selection=True,export_apply=True)
  for obj in objects:bpy.data.objects.remove(obj,do_unlink=True)
 
 dough=material('Steamed snow dough',(.62,.55,.43))
