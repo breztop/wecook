@@ -170,7 +170,7 @@ func build(about: bool) -> void:
 			toggle.custom_minimum_size = Vector2(164, 48)
 			row.add_child(toggle)
 		_button("Advanced", _toggle).theme_type_variation = &"Paper"
-		_button("Save and return", _save).theme_type_variation = &"Berry"
+		_button("Save and return", _save)
 
 		advanced = _page(panel, "Advanced")
 		_button("Test features", func(): _show_page(tests)).name = "TestFeatures"
@@ -178,12 +178,12 @@ func build(about: bool) -> void:
 		field.text = server
 		field.custom_minimum_size.y = 52
 		box.add_child(field)
-		_button("Test connection", _test)
-		_button("Restore default", func(): field.text = DEFAULT)
+		_button("Test connection", _test).theme_type_variation = &"Paper"
+		_button("Restore default", func(): field.text = DEFAULT).theme_type_variation = &"Paper"
 		box.add_child(feedback)
 		feedback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_button("Back", _toggle).theme_type_variation = &"Paper"
-		_button("Save and return", _save).theme_type_variation = &"Berry"
+		_button("Save and return", _save)
 
 		tests = _page(panel, "Test features")
 		var unlock := CheckButton.new()
@@ -198,7 +198,7 @@ func build(about: bool) -> void:
 		_label("In multiplayer, the host chooses.")
 		_label("Test runs do not affect campaign progress.")
 		_button("Back", func(): _show_page(advanced)).theme_type_variation = &"Paper"
-		_button("Save and return", _save).theme_type_variation = &"Berry"
+		_button("Save and return", _save)
 		_show_page(general)
 		add_child(http)
 		http.timeout = 6

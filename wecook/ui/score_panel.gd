@@ -8,7 +8,7 @@ func setup(level: String, records, stars: int, best: int) -> void:
 	theme = preload("res://assets/ui/moon_dock_theme.tres")
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var backdrop := ColorRect.new()
-	backdrop.color = Color(0.031, 0.059, 0.106, 0.5)
+	backdrop.color = Color(0.10, 0.16, 0.17, 0.42)
 	backdrop.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(backdrop)
 	var dialog := Panel.new()
@@ -21,8 +21,10 @@ func setup(level: String, records, stars: int, best: int) -> void:
 	box.size = Vector2(476, 404)
 	box.add_theme_constant_override("separation", 12)
 	dialog.add_child(box)
-	_label(box, tr("Scores") + " · " + tr(level), 26)
-	live = _label(box, "", 38)
+	_label(box, tr("Scores") + " · " + tr(level), 28).theme_type_variation = &"Display"
+	live = _label(box, "", 44)
+	live.theme_type_variation = &"Display"
+	live.add_theme_color_override("font_color", Color("#197b70"))
 	state_text = _label(box, "", 21)
 	for mode in [[tr("Solo"),false,false],[tr("Local"),true,false],[tr("Network duo"),true,true]]:
 		var value: int = records.score(mode[1],mode[2]) if records else 0

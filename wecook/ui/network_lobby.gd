@@ -107,6 +107,7 @@ func _setup_online() -> void:
 	for action in ["Copy code", "Paste code"]:
 		var button := Button.new()
 		button.text = action
+		button.theme_type_variation = &"Quiet"
 		button.custom_minimum_size = Vector2(171, 52)
 		tools.add_child(button)
 		if action == "Copy code":
@@ -140,6 +141,7 @@ func _setup_online() -> void:
 	add_child(directory)
 	var refresh := Button.new()
 	refresh.text = "Public rooms   ·   Refresh"
+	refresh.theme_type_variation = &"Paper"
 	refresh.position = Vector2(20, 18)
 	refresh.size = Vector2(310, 56)
 	refresh.pressed.connect(_refresh_rooms)
@@ -173,7 +175,7 @@ func show_members(members: Dictionary) -> void:
 
 func _update_titles() -> void:
 	mode.visible = not busy
-	mode.theme_type_variation = &"Berry" if mode_id == Modes.DEFAULT else &"Paper"
+	mode.theme_type_variation = &""
 	switch_mode.text = (selection.lan_title if mode_id == Modes.DEFAULT else "LAN") if online else "Online"
 	$Heading.text = "Online" if online else "LAN"
 

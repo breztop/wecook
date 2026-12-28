@@ -119,20 +119,23 @@ func _flat(color: Color, radius:=10, margin:=8) -> StyleBoxFlat:
 	s.content_margin_top=margin;s.content_margin_bottom=margin
 	return s
 func _theme() -> Theme:
-	var t:=Theme.new()
+	var t:=preload("res://assets/ui/moon_dock_theme.tres").duplicate() as Theme
 	var font:=FontVariation.new()
 	font.base_font=BOOK_FACE;font.fallbacks=[BODY_FONT,CJK_FONT]
 	t.default_font=font
+	t.set_font("font","Button",font)
+	t.set_font("font","Paper",font)
+	t.set_font("font","LineEdit",font)
 	t.default_font_size=24
 	for typ in ["Label","Button","LineEdit"]:
 		t.set_color("font_color",typ,INK);t.set_color("font_hover_color",typ,GREEN)
 		t.set_color("font_pressed_color",typ,GREEN);t.set_color("font_focus_color",typ,INK)
 		t.set_color("font_disabled_color",typ,Color("#a69374"))
-	t.set_stylebox("normal","Button",_flat(Color(0,0,0,0)))
-	t.set_stylebox("hover","Button",_flat(Color(0.70,0.55,0.29,.12)))
-	t.set_stylebox("pressed","Button",_flat(Color(0.28,0.44,0.31,.16)))
+	t.set_stylebox("normal","Button",t.get_stylebox("normal","BookButton"))
+	t.set_stylebox("hover","Button",t.get_stylebox("hover","BookButton"))
+	t.set_stylebox("pressed","Button",t.get_stylebox("pressed","BookButton"))
 	t.set_stylebox("disabled","Button",_flat(Color(0,0,0,0)))
-	t.set_stylebox("focus","Button",_flat(Color(0.70,0.55,0.29,.10)))
+	t.set_stylebox("focus","Button",t.get_stylebox("focus","BookButton"))
 	t.set_stylebox("normal","LineEdit",_flat(Color("#f5e8c9"),14,10))
 	t.set_stylebox("focus","LineEdit",_flat(Color("#fff4d9"),14,10))
 	t.set_color("font_placeholder_color","LineEdit",MUTED)

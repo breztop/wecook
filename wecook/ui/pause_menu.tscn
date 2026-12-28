@@ -22,7 +22,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 0
-color = Color(0.031373, 0.058824, 0.10588, 0.50196)
+color = Color(0.10, 0.16, 0.17, 0.42)
 
 [node name="Dialog" type="Panel" parent="."]
 offset_left = 840.0
@@ -58,6 +58,7 @@ focus_mode = 0
 theme_override_font_sizes/font_size = 19
 
 [node name="Mute" type="Button" parent="Dialog"]
+theme_type_variation = &"Paper"
 offset_left = 20.0
 offset_top = 118.0
 offset_right = 206.0
@@ -95,6 +96,7 @@ theme_override_font_sizes/font_size = 19
 text = "Resume"
 
 [node name="Secondary" type="Button" parent="Dialog"]
+theme_type_variation = &"Paper"
 offset_left = 218.0
 offset_top = 238.0
 offset_right = 404.0
@@ -104,6 +106,7 @@ theme_override_font_sizes/font_size = 19
 text = "Restart shift"
 
 [node name="Map" type="Button" parent="Dialog"]
+theme_type_variation = &"Paper"
 offset_left = 20.0
 offset_top = 304.0
 offset_right = 206.0
@@ -123,6 +126,7 @@ text = "Leave game"
 theme_type_variation = &"Berry"
 
 [node name="Room" type="Button" parent="Dialog"]
+theme_type_variation = &"Paper"
 offset_left = 218.0
 offset_top = 238.0
 offset_right = 404.0
@@ -131,6 +135,7 @@ theme_override_font_sizes/font_size = 19
 text = "Room settings"
 
 [node name="Personal" type="Button" parent="Dialog"]
+theme_type_variation = &"Paper"
 offset_left = 20.0
 offset_top = 72.0
 offset_right = 206.0

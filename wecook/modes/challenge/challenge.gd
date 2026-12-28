@@ -177,10 +177,24 @@ func _label(content: String, rect: Rect2, font_size: int, color := Color.WHITE) 
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
 	label.add_theme_color_override("font_outline_color", Color("382337"))
-	label.add_theme_constant_override("outline_size", 5)
+	label.add_theme_constant_override("outline_size", 4)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_overlay_group.add_child(label)
 	return label
+
+# Modal surface shares the game HUD material; the underlying kitchen remains visible.
+func _modal_surface(rect: Rect2) -> void:
+	var shade := ColorRect.new()
+	shade.color = Color(0.10, 0.16, 0.17, 0.35)
+	shade.size = Vector2(1280, 720)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_overlay_group.add_child(shade)
+	var panel := Panel.new()
+	panel.theme_type_variation = &"Chip"
+	panel.position = rect.position
+	panel.size = rect.size
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_overlay_group.add_child(panel)
 
 func _button(content: String, rect: Rect2, callback: Callable, icon: Texture2D = null) -> Button:
 	var button := Button.new()
@@ -203,11 +217,11 @@ func _loc(zh: String, en: String) -> String:
 func _show_selection() -> void:
 	_clear_overlay()
 	_label(_loc("厨艺挑战", "COOKING CHALLENGES"), Rect2(380, 22, 520, 60), 38)
-	_button(_loc("返回", "Back"), Rect2(25, 28, 136, 53), _back)
+	_button(_loc("返回", "Back"), Rect2(25, 28, 136, 53), _back).theme_type_variation = &"Paper"
 	for i in specs.size():
 		var spec: Spec = specs[i]
 		var choice := _button(spec.title(), Rect2(156 + 326 * i, 441, 316, 94), configure.bind(spec.id), spec.icon)
-		choice.modulate = Color.WHITE if spec == current else Color(0.82, 0.91, 0.95)
+		choice.theme_type_variation = &"" if spec == current else &"Paper"
 	var brief := _label(current.brief(), Rect2(80, 544, 1120, 48), 24)
 	brief.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_label("%d × %s    •    %ds" % [current.recipe_indices.size(), _loc("订单", "orders"), int(current.duration)], Rect2(425, 592, 430, 35), 22)
@@ -292,10 +306,11 @@ func _pause() -> void:
 		touch.hide()
 	hud.hide()
 	_clear_overlay()
+	_modal_surface(Rect2(408, 194, 464, 374))
 	_label(_loc("挑战暂停", "Paused"), Rect2(350, 225, 580, 64), 38)
 	_button(_loc("继续", "Resume"), Rect2(495, 325, 290, 61), _resume)
-	_button(_loc("重新挑战", "Retry"), Rect2(495, 399, 290, 61), start.bind(current.id, local_duo))
-	_button(_loc("选择挑战", "Challenges"), Rect2(495, 473, 290, 61), configure.bind(current.id))
+	_button(_loc("重新挑战", "Retry"), Rect2(495, 399, 290, 61), start.bind(current.id, local_duo)).theme_type_variation = &"Paper"
+	_button(_loc("选择挑战", "Challenges"), Rect2(495, 473, 290, 61), configure.bind(current.id)).theme_type_variation = &"Paper"
 
 func _resume() -> void:
 	if not _running:
@@ -330,6 +345,7 @@ func _complete(success: bool, reason: String) -> void:
 		"served": kitchen.state.served, "target": current.recipe_indices.size(),
 		"elapsed": kitchen.state.elapsed, "players": kitchen.actor_ids.size()}
 	_clear_overlay()
+	_modal_surface(Rect2(294, 200, 692, 350))
 	_label(_loc("挑战成功！", "Challenge cleared!") if success else _loc("再试一次", "Try again"),
 		Rect2(300, 230, 680, 70), 46, Color("ffcf68") if success else Color.WHITE)
 	_label("%d / %d   •   %.1fs" % [result.served, result.target, result.elapsed], Rect2(440, 310, 400, 44), 30)
@@ -337,7 +353,7 @@ func _complete(success: bool, reason: String) -> void:
 		var hints := {"waste": _loc("有食物被浪费", "Food was wasted"), "expired": _loc("订单超时", "Order expired"), "timeout": _loc("营业时间结束", "Time ran out")}
 		_label(hints.get(reason, ""), Rect2(400, 365, 480, 38), 22)
 	_button(_loc("再挑战", "Retry"), Rect2(350, 455, 275, 66), start.bind(current.id, local_duo))
-	_button(_loc("返回列表", "Challenges"), Rect2(655, 455, 275, 66), configure.bind(current.id))
+	_button(_loc("返回列表", "Challenges"), Rect2(655, 455, 275, 66), configure.bind(current.id)).theme_type_variation = &"Paper"
 	finished.emit(result.duplicate(true))
 
 func _back() -> void:

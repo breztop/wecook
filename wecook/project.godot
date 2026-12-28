@@ -24,6 +24,10 @@ window/stretch/aspect="expand"
 [editor_plugins]
 enabled=PackedStringArray("res://addons/netlink/plugin.cfg")
 
+[gui]
+
+theme/custom="res://assets/ui/moon_dock_theme.tres"
+
 [internationalization]
 locale/translations=PackedStringArray("res://assets/ui/zh_CN.po")
 locale/fallback="en"

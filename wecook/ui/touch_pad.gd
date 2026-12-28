@@ -2,9 +2,9 @@ extends Control
 
 const CENTER := Vector2(152, 510)
 const KEYS := {&"use_station": Vector2(1160, 550), &"dash": Vector2(1034, 572), &"throw_food": Vector2(1120, 428)}
-const INK := Color("382337a8")
-const CREAM := Color("fff3cf")
-const MINT := Color("51d9ca")
+const INK := Color("273c40ad")
+const CREAM := Color("fff7e8")
+const MINT := Color("76e4cc")
 var movement_only := false
 var buttons := KEYS.duplicate()
 var fingers := {}
@@ -132,8 +132,8 @@ func _reset_controls() -> void:
 	stick.deadzone_ratio = [0.13, 0.09, 0.06][sensitivity]
 	stick.clampzone_ratio = [0.80, 0.66, 0.54][sensitivity]
 	var base := _circle(INK, 88)
-	base.set_border_width_all(4)
-	base.border_color = CREAM
+	base.set_border_width_all(2)
+	base.border_color = Color(CREAM, 0.78)
 	for state in ["normal", "pressed"]:
 		stick.add_theme_stylebox_override(state + "_joystick", base)
 		stick.add_theme_stylebox_override(state + "_tip", _circle(MINT, 35))
@@ -152,9 +152,10 @@ func _draw() -> void:
 		var ready := available if action == &"use_station" else (can_throw if action == &"throw_food" else cooldown <= 0)
 		var flash: float = pulse.get(action, 0.0)
 		var radius := (58.0 if action == &"use_station" else 48.0) * ((0.92 if down else 1.0) + 0.07 * sin(flash * PI))
-		draw_circle(pos, radius + 5, INK)
-		draw_circle(pos, radius, MINT if down or flash > 0 else Color(CREAM, 0.92 if ready else 0.53))
-		draw_arc(pos, radius - 3, 0, TAU, 60, Color.WHITE if ready else INK, 2, true)
+		draw_circle(pos + Vector2(0, 3), radius + 2, Color(INK, 0.5))
+		draw_circle(pos, radius + 2, INK)
+		draw_circle(pos, radius, MINT if down or flash > 0 else Color(CREAM, 0.94 if ready else 0.62))
+		draw_arc(pos, radius - 3, 0, TAU, 60, Color(CREAM, 0.85) if ready else Color(INK, 0.4), 1.5, true)
 		var c := pos + Vector2.UP * 14
 		if action == &"dash":
 			for x in [-8, 4]:
@@ -167,7 +168,7 @@ func _draw() -> void:
 		else:
 			draw_circle(c, 11, INK, false, 3, true)
 			draw_circle(c, 5, INK)
-		draw_string(get_theme_default_font(), pos + Vector2(-54, 22), names[action], HORIZONTAL_ALIGNMENT_CENTER, 108, 21, Color("382337"))
+		draw_string(get_theme_default_font(), pos + Vector2(-54, 22), names[action], HORIZONTAL_ALIGNMENT_CENTER, 108, 21, Color("273c40"))
 	if danger != Vector2.ZERO:
 		var c := danger.clamp(Vector2(74, 145), size-Vector2(74,128))
 		if c.y > 350:

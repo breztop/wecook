@@ -35,14 +35,14 @@ offset_bottom = 126.0
 mouse_filter = 2
 theme_type_variation = &"Display"
 theme_override_colors/font_color = Color(1.0, 0.9922, 0.949, 1.0)
-theme_override_font_sizes/font_size = 64
+theme_override_font_sizes/font_size = 54
 text = "LAN co-op"
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_constants/outline_size = 14
+theme_override_constants/outline_size = 6
 theme_override_colors/font_outline_color = Color(0.2235, 0.1412, 0.2196, 1.0)
-theme_override_constants/shadow_offset_y = 5
-theme_override_constants/shadow_outline_size = 14
+theme_override_constants/shadow_offset_y = 3
+theme_override_constants/shadow_outline_size = 6
 theme_override_colors/font_shadow_color = Color(0.2235, 0.1412, 0.2196, 1.0)
 
 [node name="Card" type="Panel" parent="."]

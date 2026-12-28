@@ -45,6 +45,7 @@ text = "Back"
 icon = ExtResource("back")
 
 [node name="Overview" type="Button" parent="."]
+theme_type_variation = &"Paper"
 offset_left = 165
 offset_top = 23
 offset_right = 317
@@ -55,6 +56,7 @@ theme_override_font_sizes/font_size = 24
 
 
 [node name="Reset" type="Button" parent="."]
+theme_type_variation = &"Paper"
 offset_left = 332
 offset_top = 23
 offset_right = 482
@@ -167,6 +169,7 @@ theme_override_font_sizes/font_size = 22
 
 
 [node name="Practice" type="Button" parent="Briefing"]
+theme_type_variation = &"Paper"
 offset_left = 218
 offset_top = 405
 offset_right = 408

@@ -85,7 +85,9 @@ func display(ticket) -> void:
 	$Alert.visible = ticket.urgent
 	$Patience.visible = ticket.timed
 	$Patience.size.x = 91 if ticket.urgent else 123
-	$Patience.modulate = Color(1, 0.48, 0.34) if ticket.urgent else Color.WHITE
+	var fill := get_theme_stylebox("fill", "ProgressBar").duplicate() as StyleBoxFlat
+	fill.bg_color = Color("#d95e4a") if ticket.urgent else Color("#289e81")
+	$Patience.add_theme_stylebox_override("fill", fill)
 
 
 func _show_ingredients(components: int) -> void:

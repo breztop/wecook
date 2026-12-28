@@ -195,7 +195,7 @@ offset_left = 10.0
 offset_top = 322.0
 offset_right = 188.0
 offset_bottom = 378.0
-theme_type_variation = &"Paper"
+theme_type_variation = &"Quiet"
 text = "Settings"
 
 [node name="About" type="Button" parent="Briefing"]
@@ -203,7 +203,7 @@ offset_left = 198.0
 offset_top = 322.0
 offset_right = 372.0
 offset_bottom = 378.0
-theme_type_variation = &"Paper"
+theme_type_variation = &"Quiet"
 text = "About"
 
 [node name="Test" type="Button" parent="."]
@@ -212,6 +212,6 @@ offset_top = 635
 offset_right = 1254
 offset_bottom = 690
 focus_mode = 0
-theme_type_variation = &"Paper"
+theme_type_variation = &"Quiet"
 theme_override_font_sizes/font_size = 20
 text = "Solo test"

@@ -22,7 +22,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 0
-color = Color(0.031373, 0.058824, 0.10588, 0.50196)
+color = Color(0.10, 0.16, 0.17, 0.42)
 
 [node name="Dialog" type="Panel" parent="."]
 offset_left = 315.0

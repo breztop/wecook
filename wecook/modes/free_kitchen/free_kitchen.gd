@@ -275,13 +275,13 @@ func _build_ui() -> void:
 	title.add_theme_font_size_override("font_size", 32)
 	title.add_theme_color_override("font_color", IVORY)
 	title.add_theme_color_override("font_outline_color", INK)
-	title.add_theme_constant_override("outline_size", 9)
+	title.add_theme_constant_override("outline_size", 4)
 	top.add_child(title)
 	var caption := Label.new()
 	caption.text = _t("不限时", "No timer")
 	caption.add_theme_color_override("font_color", IVORY)
 	caption.add_theme_color_override("font_outline_color", INK)
-	caption.add_theme_constant_override("outline_size", 7)
+	caption.add_theme_constant_override("outline_size", 4)
 	top.add_child(caption)
 	var flex := Control.new()
 	flex.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -302,7 +302,7 @@ func _build_ui() -> void:
 	_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_stats.add_theme_color_override("font_color", IVORY)
 	_stats.add_theme_color_override("font_outline_color", INK)
-	_stats.add_theme_constant_override("outline_size", 8)
+	_stats.add_theme_constant_override("outline_size", 4)
 	overlay.add_child(_stats)
 	_stats.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	_stats.offset_left = 24; _stats.offset_right = 355
@@ -311,12 +311,12 @@ func _build_ui() -> void:
 	_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_notice.add_theme_color_override("font_color", IVORY)
 	_notice.add_theme_color_override("font_outline_color", INK)
-	_notice.add_theme_constant_override("outline_size", 8)
+	_notice.add_theme_constant_override("outline_size", 4)
 	overlay.add_child(_notice)
 	_notice.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	_notice.offset_top = -64; _notice.offset_bottom = -26
 	_recipe_panel = PanelContainer.new()
-	_recipe_panel.add_theme_stylebox_override("panel", _box(Color("#392438ed")))
+	_recipe_panel.add_theme_stylebox_override("panel", _box(Color("#273c40ed")))
 	overlay.add_child(_recipe_panel)
 	_recipe_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	_recipe_panel.offset_left = -426; _recipe_panel.offset_right = -24
@@ -401,9 +401,9 @@ func _t(chinese: String, english: String) -> String:
 func _box(color: Color) -> StyleBoxFlat:
 	var b := StyleBoxFlat.new()
 	b.bg_color = color
-	b.set_corner_radius_all(13)
-	b.set_border_width_all(2)
-	b.border_color = GOLD
+	b.set_corner_radius_all(15)
+	b.set_border_width_all(1)
+	b.border_color = Color("#516761")
 	b.content_margin_left = 14; b.content_margin_right = 14
 	b.content_margin_top = 7; b.content_margin_bottom = 7
 	return b

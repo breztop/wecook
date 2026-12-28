@@ -95,6 +95,7 @@ func _build_ui() -> void:
 	_play = _button(_t("开始做菜", "Cook"), func():
 		if Presets.cooking_error(draft).is_empty():
 			play_requested.emit(draft.duplicate(true)))
+	_style(_play, &"Button")
 	top.add_child(_play)
 	top.add_child(_button(_t("返回", "Back"), func(): back_requested.emit()))
 	_status = _label("", 19)
@@ -131,10 +132,12 @@ func _build_ui() -> void:
 	_fill_palette(0)
 	bottom.add_child(_palette)
 	_add_button = _button(_t("添加", "Add"), func(): adding = true; selected = -1; _refresh())
+	_style(_add_button, &"Button")
 	bottom.add_child(_add_button)
 	_rotate = _button(_t("旋转", "Rotate"), rotate_selected)
 	bottom.add_child(_rotate)
 	_remove = _button(_t("删除", "Delete"), delete_selected)
+	_style(_remove, &"Berry")
 	bottom.add_child(_remove)
 	_undo_button = _button(_t("撤销", "Undo"), undo)
 	bottom.add_child(_undo_button)
@@ -218,7 +221,7 @@ func redo() -> void:
 
 func _build_storage() -> void:
 	_storage = PanelContainer.new()
-	_storage.add_theme_stylebox_override("panel", _box(Color("#392438f5")))
+	_storage.add_theme_stylebox_override("panel", _box(Color("#273c40f5")))
 	add_child(_storage)
 	_storage.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT)
 	_storage.offset_left = -425; _storage.offset_right = -20
@@ -234,6 +237,9 @@ func _build_storage() -> void:
 	box.add_child(_name)
 	_private_sync = CheckButton.new()
 	_private_sync.text = _t("未来私有同步（可关闭）", "Future private sync (optional)")
+	_private_sync.add_theme_color_override("font_color", IVORY)
+	_private_sync.add_theme_color_override("font_hover_color", IVORY)
+	_private_sync.add_theme_color_override("font_pressed_color", IVORY)
 	_private_sync.button_pressed = true
 	_private_sync.tooltip_text = _t("本版仅本机保存，不会上传", "This version saves locally only; nothing is uploaded")
 	box.add_child(_private_sync)
@@ -453,7 +459,7 @@ func _label(value: String, size_px: int) -> Label:
 	label.add_theme_font_size_override("font_size", size_px)
 	label.add_theme_color_override("font_color", IVORY)
 	label.add_theme_color_override("font_outline_color", INK)
-	label.add_theme_constant_override("outline_size", 7)
+	label.add_theme_constant_override("outline_size", 4)
 	label.mouse_filter = MOUSE_FILTER_IGNORE
 	return label
 
@@ -461,21 +467,21 @@ func _label(value: String, size_px: int) -> Label:
 func _box(color: Color) -> StyleBoxFlat:
 	var b := StyleBoxFlat.new()
 	b.bg_color = color
-	b.set_corner_radius_all(12)
-	b.set_border_width_all(2)
-	b.border_color = GOLD
+	b.set_corner_radius_all(15)
+	b.set_border_width_all(1)
+	b.border_color = Color("#516761")
 	b.content_margin_left = 12; b.content_margin_right = 12
 	b.content_margin_top = 7; b.content_margin_bottom = 7
 	return b
 
 
-func _style(button: BaseButton) -> void:
-	button.theme_type_variation = &"Paper"
+func _style(button: BaseButton, variant := &"Paper") -> void:
+	button.theme_type_variation = variant if variant != &"Button" else &""
 	var shared := preload("res://assets/ui/moon_dock_theme.tres")
 	for state_name in [&"normal", &"hover", &"pressed", &"focus", &"disabled"]:
-		button.add_theme_stylebox_override(state_name, shared.get_stylebox(state_name, &"Paper"))
+		button.add_theme_stylebox_override(state_name, shared.get_stylebox(state_name, variant))
 	for state_name in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_disabled_color"]:
-		button.add_theme_color_override(state_name, shared.get_color(state_name, &"Paper"))
+		button.add_theme_color_override(state_name, shared.get_color(state_name, variant))
 
 
 func _button(title: String, action: Callable) -> Button:

@@ -14,9 +14,9 @@ theme = ExtResource("theme")
 script = ExtResource("page")
 
 [node name="Plate" type="TextureRect" parent="."]
-offset_left = 1.0
-offset_top = 3.0
-offset_right = 64.0
+offset_left = 5.0
+offset_top = 5.0
+offset_right = 61.0
 offset_bottom = 53.0
 mouse_filter = 2
 texture = ExtResource("plate")
@@ -24,9 +24,9 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="IngredientArt" type="TextureRect" parent="."]
-offset_left = 2.0
-offset_top = 2.0
-offset_right = 63.0
+offset_left = 5.0
+offset_top = 5.0
+offset_right = 61.0
 offset_bottom = 50.0
 mouse_filter = 2
 texture = ExtResource("plate")
@@ -62,7 +62,7 @@ offset_right = 195.0
 offset_bottom = 53.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.2235, 0.1412, 0.2196, 1.0)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 14
 text = ""
 horizontal_alignment = 0
 vertical_alignment = 1
