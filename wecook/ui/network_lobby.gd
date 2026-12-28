@@ -2,6 +2,7 @@ extends Control
 
 const Session := preload("res://network/network_session.gd")
 const Catalog := preload("res://levels/catalog.gd")
+const Prompt := preload("res://ui/game_prompt.gd")
 
 signal requested(host: bool, address: String, port: int)
 signal cancelled
@@ -31,12 +32,15 @@ func _ready() -> void:
 
 
 func _help() -> void:
-	var dialog: AcceptDialog = $Instructions
-	dialog.title = $Heading.text
-	dialog.dialog_text = tr("Choose 2–4 players before hosting. Corner Grill supports four. Co-op and duels require two.") + "\n\n" + (
+	var dialog := Prompt.new()
+	var message := tr("Choose 2–4 players before hosting. Corner Grill supports four. Co-op and duels require two.") + "\n\n" + (
 		tr("Leave PIN blank for a public room.") if online else tr("Enter the host IP and UDP port.")
 	)
-	dialog.popup_centered(Vector2i(460, 235))
+	add_child(dialog)
+	dialog.configure(tr($Heading.text), message, tr("Back"))
+	dialog.confirmed.connect(dialog.queue_free)
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.open()
 
 
 func _open(as_host: bool) -> void:
@@ -139,16 +143,27 @@ func _setup_online() -> void:
 	directory.size = Vector2(350, 356)
 	directory.theme_type_variation = &"DialogPanel"
 	add_child(directory)
+	var heading := Label.new()
+	heading.text = tr("Public rooms")
+	heading.theme_type_variation = &"Display"
+	heading.add_theme_font_size_override("font_size", 26)
+	heading.position = Vector2(20, 18)
+	heading.size = Vector2(212, 52)
+	heading.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	directory.add_child(heading)
 	var refresh := Button.new()
-	refresh.text = "Public rooms   ·   Refresh"
-	refresh.theme_type_variation = &"Paper"
-	refresh.position = Vector2(20, 18)
-	refresh.size = Vector2(310, 56)
+	refresh.text = tr("Refresh")
+	refresh.theme_type_variation = &"Quiet"
+	refresh.add_theme_font_size_override("font_size", 19)
+	refresh.position = Vector2(232, 18)
+	refresh.size = Vector2(98, 52)
 	refresh.pressed.connect(_refresh_rooms)
 	directory.add_child(refresh)
 	var scroll := ScrollContainer.new()
-	scroll.position = Vector2(18, 86)
-	scroll.size = Vector2(314, 248)
+	scroll.position = Vector2(18, 80)
+	scroll.size = Vector2(314, 256)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	rows.add_theme_constant_override("separation", 9)
 	directory.add_child(scroll)
 	rows.size_flags_horizontal = SIZE_EXPAND_FILL
 	scroll.add_child(rows)
@@ -217,7 +232,9 @@ func _refresh_rooms(background := false) -> void:
 			rows.remove_child(child)
 			child.queue_free()
 		var loading := Label.new()
-		loading.text = "Loading rooms…"
+		loading.text = tr("Loading rooms…")
+		loading.custom_minimum_size.y = 64
+		loading.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		loading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		rows.add_child(loading)
 	var game := "wecook"
@@ -232,7 +249,9 @@ func _rooms_received(_result, response, _headers, body: PackedByteArray) -> void
 	var data = JSON.parse_string(body.get_string_from_utf8()) if response == 200 else null
 	if not data is Array or data.is_empty():
 		var label := Label.new()
-		label.text = "No rooms yet" if data is Array else "Server unavailable"
+		label.text = tr("No rooms yet" if data is Array else "Server unavailable")
+		label.custom_minimum_size.y = 64
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		rows.add_child(label)
 		return
@@ -241,11 +260,23 @@ func _rooms_received(_result, response, _headers, body: PackedByteArray) -> void
 			continue
 		var item := Button.new()
 		item.theme_type_variation = &"Paper"
-		item.add_theme_font_size_override("font_size", 18)
-		item.custom_minimum_size.y = 56
-		item.text = entry.room
-		if entry.get("players") in [2,3,4]:
-			item.text += "    " + tr("%d players") % int(entry.players)
+		item.add_theme_font_size_override("font_size", 22)
+		item.custom_minimum_size.y = 70
+		item.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		item.text = str(entry.room)
+		item.icon = preload("res://assets/ui/icons/duo.svg")
+		item.add_theme_constant_override("icon_max_width", 30)
+		var count := Label.new()
+		count.text = tr("%d players") % int(entry.players) if entry.get("players") in [2,3,4] else "›"
+		count.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
+		count.offset_left = -138
+		count.offset_right = -16
+		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		count.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		count.add_theme_font_size_override("font_size", 17)
+		count.add_theme_color_override("font_color", Color("#00797a"))
+		count.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		item.add_child(count)
 		item.pressed.connect(_select_room.bind(entry.room))
 		rows.add_child(item)
 

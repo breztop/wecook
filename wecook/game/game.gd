@@ -10,6 +10,7 @@ const Presenter := preload("res://ui/kitchen_presenter.gd")
 const Home := preload("res://ui/home.gd")
 const HUD := preload("res://ui/kitchen_hud.gd")
 const PauseMenu := preload("res://ui/pause_menu.gd")
+const Prompt := preload("res://ui/game_prompt.gd")
 const PracticeResult := preload("res://ui/practice_result.gd")
 const ShiftResult := preload("res://ui/shift_result.gd")
 
@@ -35,7 +36,7 @@ var zoom_local := 3.0
 var score_panel: Control
 var sensitivity := 1
 var vibration := true
-var exit_prompt: ConfirmationDialog
+var exit_prompt: Prompt
 var _hud_time := 0.0
 var server := Preferences.DEFAULT
 var audio := preload("res://game/sound_stage.gd").new()
@@ -114,10 +115,7 @@ func _apply_options(prefs: Preferences) -> void:
 
 func _confirm_leave() -> void:
 	if not is_instance_valid(exit_prompt):
-		exit_prompt = ConfirmationDialog.new()
-		exit_prompt.theme = preload("res://assets/ui/moon_dock_theme.tres")
-		exit_prompt.ok_button_text = tr("Exit")
-		exit_prompt.cancel_button_text = tr("Back")
+		exit_prompt = Prompt.new()
 		add_child(exit_prompt)
 		exit_prompt.confirmed.connect(_leave_confirmed)
 		exit_prompt.canceled.connect(func():
@@ -128,8 +126,10 @@ func _confirm_leave() -> void:
 		touch._reset_controls()
 	if page is MapPage:
 		page.set_physics_process(false)
-	exit_prompt.dialog_text = tr(lan.mode.leave_prompt()) if lan.active else tr("Leave this game?")
-	exit_prompt.popup_centered(Vector2i(440, 180))
+	var message := lan.mode.leave_prompt() if lan.active else "Leave this game?"
+	var action := "Forfeit" if message == "Forfeit this duel?" else "Leave game"
+	exit_prompt.configure(tr(action), tr(message), tr("Forfeit" if action == "Forfeit" else "Exit"), tr("Back"), true)
+	exit_prompt.open()
 
 
 func _leave_confirmed() -> void:
@@ -140,6 +140,8 @@ func _leave_confirmed() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	if is_instance_valid(exit_prompt) and exit_prompt.visible:
+		return
 	if _flying or (page and page.has_meta("restaurant")) or is_instance_valid(local_activity):
 		return
 	if lan.active and lan.mode.handles_page(page):
@@ -825,13 +827,12 @@ func _return_to_map() -> void:
 
 
 func _confirm_map() -> void:
-	var prompt := ConfirmationDialog.new()
-	prompt.dialog_text = tr("Discard this round and return to the world map?")
-	prompt.ok_button_text = tr("World map")
+	var prompt := Prompt.new()
+	prompt.configure(tr("World map"), tr("Discard this round and return to the world map?"), tr("World map"), tr("Back"), true)
 	prompt.confirmed.connect(_return_to_map)
 	prompt.canceled.connect(prompt.queue_free)
 	page.add_child(prompt)
-	prompt.popup_centered(Vector2i(510, 180))
+	prompt.open()
 
 
 func _pause() -> void:

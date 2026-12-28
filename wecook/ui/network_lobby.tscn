@@ -86,9 +86,6 @@ offset_bottom = 133.0
 theme_type_variation = &"Paper"
 text = "?"
 
-[node name="Instructions" type="AcceptDialog" parent="."]
-dialog_autowrap = true
-
 [node name="AddressLabel" type="Label" parent="Card"]
 offset_left = 32.0
 offset_top = 169.0

@@ -47,12 +47,42 @@ func _button(text: String, x: int, callback: Callable, paper := true) -> Button:
 	button.position = Vector2(x, 392)
 	button.size = Vector2(190, 56)
 	button.add_theme_font_size_override("font_size", 20)
-	if paper:
+	if text == "Exit":
+		button.theme_type_variation = &"Berry"
+	elif paper:
 		button.theme_type_variation = &"Paper"
 	button.focus_mode = FOCUS_NONE
 	dialog.add_child(button)
 	button.pressed.connect(callback)
 	return button
+
+
+func _seat(text: String, x: int, y: int, tint: Color) -> Label:
+	var panel := Panel.new()
+	panel.theme_type_variation = &"MutedChip"
+	panel.position = Vector2(x, y)
+	panel.size = Vector2(238, 78)
+	dialog.add_child(panel)
+	var title := Label.new()
+	title.text = text
+	title.theme_type_variation = &"Display"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_color_override("font_color", tint)
+	title.add_theme_font_size_override("font_size", 24)
+	title.position = Vector2(0, 3)
+	title.size = Vector2(238, 35)
+	panel.add_child(title)
+	var badge := Label.new()
+	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	badge.position = Vector2(0, 38)
+	badge.size = Vector2(238, 34)
+	badge.add_theme_font_size_override("font_size", 21)
+	panel.add_child(badge)
+	return badge
+
+
+var mine_badge: Label
+var rival_badge: Label
 
 
 func setup(session: Duel, results: bool) -> void:
@@ -67,11 +97,15 @@ func setup(session: Duel, results: bool) -> void:
 	else:
 		_label("1v1 Duel", 0, 32, 660, 44)
 		_label(tr("Sashimi Street") + "     ·     %02d:%02d" % [Match.DURATION / 60, Match.DURATION % 60], 0, 108, 660, 28, TEAL)
-		_label("Same orders, separate kitchens.", 0, 183, 660, 24)
-		_label("Keep your streak going to earn extra points.", 0, 231, 660, 22)
+		mine_badge = _seat("You", 42, 172, TEAL)
+		rival_badge = _seat("Rival", 380, 172, CORAL)
+		_label("VS", 282, 188, 96, 34, Color("#a65d2d"))
+		_label("Same orders, separate kitchens.", 0, 270, 660, 24)
+		_label("Keep your streak going to earn extra points.", 0, 312, 660, 19)
 	ready_button = _button("Play again" if results else "Ready", 30 if results else 127, _ready_up, false)
 	_button("Exit", 440 if results else 343, leave.emit)
 	status = _label("", 0, 334, 660, 19, TEAL)
+	status.visible = results
 	duel.seats_changed.connect(_update_seats)
 	_update_seats()
 
@@ -88,6 +122,11 @@ func _update_seats() -> void:
 	var mine := tr("Ready") if ready_button.disabled else tr("Waiting")
 	var other := tr("Ready") if duel.seats & (3 - side) else tr("Waiting")
 	status.text = "%s  ·  %s             %s  ·  %s" % [tr("You"), mine, tr("Rival"), other]
+	if is_instance_valid(mine_badge):
+		mine_badge.text = mine
+		mine_badge.modulate = TEAL if ready_button.disabled else Color.WHITE
+		rival_badge.text = other
+		rival_badge.modulate = TEAL if duel.seats & (3 - side) else Color.WHITE
 
 
 func _scores(result: Match) -> void:

@@ -174,13 +174,12 @@ func _apply_preset() -> void:
 	if draft == Presets.default_layout(preset):
 		preset_requested.emit(next)
 		return
-	var confirm := ConfirmationDialog.new()
-	confirm.title = _t("应用模板", "Apply preset")
-	confirm.dialog_text = _t("将替换当前布局，请先保存需要保留的布局。", "This replaces the current layout. Save it first if you want to keep it.")
+	var confirm := preload("res://ui/game_prompt.gd").new()
+	confirm.configure(_t("应用模板", "Apply preset"), _t("将替换当前布局，请先保存需要保留的布局。", "This replaces the current layout. Save it first if you want to keep it."), _t("应用", "Apply"), _t("取消", "Cancel"), true)
 	add_child(confirm)
 	confirm.confirmed.connect(func(): confirm.queue_free(); preset_requested.emit(next))
 	confirm.canceled.connect(confirm.queue_free)
-	confirm.popup_centered()
+	confirm.open()
 
 
 func _snapshot() -> Dictionary:
@@ -291,13 +290,12 @@ func _confirm_delete() -> void:
 	if _saved.selected < 0:
 		return
 	var name := _saved.get_item_text(_saved.selected)
-	var dialog := ConfirmationDialog.new()
-	dialog.title = _t("删除存档", "Delete saved layout")
-	dialog.dialog_text = name
+	var dialog := preload("res://ui/game_prompt.gd").new()
+	dialog.configure(_t("删除存档", "Delete saved layout"), name, _t("删除", "Delete"), _t("取消", "Cancel"), true)
 	add_child(dialog)
 	dialog.confirmed.connect(func(): Layout.delete_named(name); _refresh_saved(); dialog.queue_free())
 	dialog.canceled.connect(dialog.queue_free)
-	dialog.popup_centered()
+	dialog.open()
 
 
 func select_cell(cell: Vector2i) -> bool:

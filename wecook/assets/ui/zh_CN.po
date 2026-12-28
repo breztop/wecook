@@ -2342,3 +2342,9 @@ msgstr "厨艺挑战"
 
 msgid "Free kitchen"
 msgstr "自由厨房"
+
+msgid "Public rooms"
+msgstr "公开房间"
+
+msgid "Refresh"
+msgstr "刷新"

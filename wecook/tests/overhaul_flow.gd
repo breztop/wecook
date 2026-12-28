@@ -100,7 +100,7 @@ func _run() -> void:
 	check(mute.button_pressed == game.audio.muted, "pause mute")
 	game.page.get_node("Dialog/Map").pressed.emit()
 	for child in game.page.get_children():
-		if child is ConfirmationDialog:
+		if child is Game.Prompt:
 			child.confirmed.emit()
 	check(game.page is Game.MapPage and game.kitchen == null, "return to map")
 	print("overhaul checks: %d failures" % failures)

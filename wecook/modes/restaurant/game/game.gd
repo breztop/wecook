@@ -117,11 +117,12 @@ func launch(count, options):
 func leave_restaurant():
 	if playing and owner() and rules.s.mode == "career" and rules.s.phase == "prep":
 		if not save_prep():
-			var alert := AcceptDialog.new()
+			var alert := preload("res://ui/game_prompt.gd").new()
 			ui.add_child(alert)
-			alert.dialog_text = "请先放下家具并检查存储空间，再返回地图。"
-			alert.popup_centered()
+			alert.configure(tr("World map"), tr("请先放下家具并检查存储空间，再返回地图。"), tr("Back"))
 			alert.confirmed.connect(alert.queue_free)
+			alert.canceled.connect(alert.queue_free)
+			alert.open()
 			return
 	if party and not party.hosting:
 		party.mode.game._confirm_leave()
