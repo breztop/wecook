@@ -1,12 +1,17 @@
 extends Node
 
 const MUSIC := {
-	&"bistro": preload("res://assets/audio/bistro.ogg"),
-	&"sky": preload("res://assets/audio/sky.ogg"),
-	&"river": preload("res://assets/audio/river.ogg"),
-	&"mine": preload("res://assets/audio/mine.ogg"),
-	&"castle": preload("res://assets/audio/castle.ogg"),
-	&"city": preload("res://assets/audio/city.ogg"),
+	&"bistro": "res://assets/audio/bistro.ogg",
+	&"sky": "res://assets/audio/sky.ogg",
+	&"river": "res://assets/audio/river.ogg",
+	&"mine": "res://assets/audio/mine.ogg",
+	&"castle": "res://assets/audio/castle.ogg",
+	&"city": "res://assets/audio/city.ogg",
+}
+const AMBIENCE := {
+	&"wind": "res://assets/audio/wind.ogg",
+	&"harbor": "res://assets/audio/harbor.ogg",
+	&"market": "res://assets/audio/market.ogg",
 }
 const CLIPS := {
 	&"mixer": preload("res://assets/audio/mixer.wav"),
@@ -18,7 +23,6 @@ const CLIPS := {
 	&"knife": preload("res://assets/audio/knife.wav"),
 	&"oven": preload("res://assets/audio/oven.wav"),
 
-	&"wind": preload("res://assets/audio/wind.ogg"),
 	&"boil": preload("res://assets/audio/boil.wav"),
 	&"merge": preload("res://assets/audio/merge.wav"),
 	&"laugh": preload("res://assets/audio/laugh.wav"),
@@ -37,9 +41,7 @@ const CLIPS := {
 	&"combo": preload("res://assets/audio/combo.wav"),
 	&"dash": preload("res://assets/audio/dash.wav"),
 	&"expired": preload("res://assets/audio/expired.wav"),
-	&"harbor": preload("res://assets/audio/harbor.ogg"),
 	&"hit": preload("res://assets/audio/hit.wav"),
-	&"market": preload("res://assets/audio/market.ogg"),
 	&"pause": preload("res://assets/audio/pause.wav"),
 	&"pickup": preload("res://assets/audio/pickup.wav"),
 	&"place": preload("res://assets/audio/place.wav"),
@@ -125,7 +127,7 @@ func begin(level: int) -> void:
 		10, 11, 24, 27: theme = &"mine"
 		13, 14, 15, 16, 28, 29, 30, 36: theme = &"castle"
 		19, 23, 38, 41: theme = &"city"
-	var song := MUSIC[theme] as AudioStreamOggVorbis
+	var song := load(MUSIC[theme]) as AudioStreamOggVorbis
 	song.loop = true
 	music.stream = song
 	music.stream_paused = false
@@ -135,7 +137,7 @@ func begin(level: int) -> void:
 		zone = &"wind"
 	elif theme == &"river":
 		zone = &"harbor"
-	var clip := CLIPS[zone].duplicate() as AudioStreamOggVorbis
+	var clip := load(AMBIENCE[zone]) as AudioStreamOggVorbis
 	clip.loop = true
 	clip.loop_offset = 0.0
 	background.stream = clip
@@ -148,6 +150,8 @@ func end() -> void:
 	active = false
 	music.stop()
 	background.stop()
+	music.stream = null
+	background.stream = null
 	for voice in pool:
 		if voice.bus != UI:
 			voice.stop()

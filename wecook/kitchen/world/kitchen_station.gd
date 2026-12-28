@@ -38,19 +38,19 @@ var capture_machine: Node3D
 var rinse_dirty_anchor: Vector3
 var rinse_clean_anchor: Vector3
 const APPLIANCES := {
-	State.Kind.BAO_MIX: preload("res://assets/equipment/appliances/K_STAND_MIXER.glb"),
-	State.Kind.BAO_PROOF: preload("res://assets/equipment/bao/proof_slot_visual.tscn"),
-	State.Kind.BAO_ROLL: preload("res://assets/equipment/bao/roll_visual.tscn"),
-	State.Kind.BAO_FORM: preload("res://assets/equipment/bao/form_visual.tscn"),
-	State.Kind.BAO_CRIMP: preload("res://assets/equipment/bao/crimp_visual.tscn"),
-	State.Kind.SOUP: preload("res://assets/equipment/seafood/soup_kettle_visual.tscn"),
-	State.Kind.SEAFOOD_GRILL: preload("res://assets/equipment/seafood/seafood_grill_visual.tscn"),
-	State.Kind.CATCH: preload("res://assets/equipment/seafood/seafood_capture_visual.tscn"),
-	State.Kind.RINSE: preload("res://assets/equipment/seafood/wash/seafood_rinse_visual.tscn"),
-	State.Kind.MIXER: preload("res://assets/equipment/appliances/K_STAND_MIXER.glb"),
-	State.Kind.OVEN: preload("res://assets/equipment/appliances/K_OVEN.glb"),
-	State.Kind.GRIDDLE: preload("res://assets/equipment/utensils/K_MULTIPAN.glb"),
-	State.Kind.STEAM: preload("res://assets/equipment/containers/K_BAMBOO_BASKET.glb"),
+	State.Kind.BAO_MIX: "res://assets/equipment/appliances/K_STAND_MIXER.glb",
+	State.Kind.BAO_PROOF: "res://assets/equipment/bao/proof_slot_visual.tscn",
+	State.Kind.BAO_ROLL: "res://assets/equipment/bao/roll_visual.tscn",
+	State.Kind.BAO_FORM: "res://assets/equipment/bao/form_visual.tscn",
+	State.Kind.BAO_CRIMP: "res://assets/equipment/bao/crimp_visual.tscn",
+	State.Kind.SOUP: "res://assets/equipment/seafood/soup_kettle_visual.tscn",
+	State.Kind.SEAFOOD_GRILL: "res://assets/equipment/seafood/seafood_grill_visual.tscn",
+	State.Kind.CATCH: "res://assets/equipment/seafood/seafood_capture_visual.tscn",
+	State.Kind.RINSE: "res://assets/equipment/seafood/wash/seafood_rinse_visual.tscn",
+	State.Kind.MIXER: "res://assets/equipment/appliances/K_STAND_MIXER.glb",
+	State.Kind.OVEN: "res://assets/equipment/appliances/K_OVEN.glb",
+	State.Kind.GRIDDLE: "res://assets/equipment/utensils/K_MULTIPAN.glb",
+	State.Kind.STEAM: "res://assets/equipment/containers/K_BAMBOO_BASKET.glb",
 }
 
 
@@ -79,7 +79,7 @@ func _ready() -> void:
 		status.position.y = 1.98
 		title.position.y = 2.21
 	elif kind in APPLIANCES:
-		var machine: Node3D = APPLIANCES[kind].instantiate()
+		var machine: Node3D = load(APPLIANCES[kind]).instantiate()
 		if kind == State.Kind.BAO_CRIMP:
 			crimp_machine = machine
 		$Visual.add_child(machine)

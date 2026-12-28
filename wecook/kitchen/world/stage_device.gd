@@ -96,15 +96,17 @@ func _ready() -> void:
 			art.box(Vector3(0,0.33,0),Vector3(1.18,0.68,1.18),"8d583b")
 			art.ring(Vector3.UP*0.69,0.48,0.04,"eeb14b")
 		9:
+			var stool: PackedScene = load("res://assets/furniture/furnishings/FU_STOOL.glb")
+			var table: PackedScene = load("res://assets/furniture/furnishings/FU_TABLE_ROUND.glb")
 			for i in length:
 				var x := (i-(length-1)*0.5)*2.1
-				art.prop(preload("res://assets/furniture/furnishings/FU_TABLE_ROUND.glb"),Vector3(x,0.4,0),1.35)
+				art.prop(table,Vector3(x,0.4,0),1.35)
 				for side in [-1,1]:
-					art.prop(preload("res://assets/furniture/furnishings/FU_STOOL.glb"),Vector3(x,0.28,side*0.86),0.72)
+					art.prop(stool,Vector3(x,0.28,side*0.86),0.72)
 					art.orb(Vector3(x,0.88,side*0.86),Vector3(0.56,0.72,0.55),"34446e")
 					art.orb(Vector3(x,1.34,side*0.86),Vector3.ONE*0.47,"ffc291")
 		10:
-			art.prop(preload("res://assets/map/LS_SP_CRYSTAL.glb"),Vector3.ZERO,1.3)
+			art.prop(load("res://assets/map/LS_SP_CRYSTAL.glb"),Vector3.ZERO,1.3)
 			art.lamp(Vector3.UP*0.3,tint)
 
 
