@@ -460,8 +460,19 @@ func draw(s: Dictionary, dt: float):
 					% ceili(g.left)
 				)
 			"wait":
-				c.label.text = Menu.ITEMS[g.dish][0] + "  %d" % ceili(g.left)
+				c.label.text = tr(Menu.ITEMS[g.dish][0]) + "  %d" % ceili(g.left)
 			"queue":
-				c.label.text = "排队 %d" % ceili(g.left)
+				# Show one countdown per party, rather than overlapping identical
+				# labels above every member in the waiting line.
+				var en := TranslationServer.get_locale().begins_with("en")
+				if i != g.first:
+					c.label.text = ""
+				elif g.size > 1:
+					c.label.text = ("Queue ×%d %ds" if en else "排队 ×%d %ds") % [g.size, ceili(g.left)]
+				else:
+					c.label.text = ("Queue %ds" if en else "排队 %ds") % ceili(g.left)
+			"ready":
+				c.label.modulate = Color("7cecb0")
+				c.label.text = "Served" if TranslationServer.get_locale().begins_with("en") else "已上菜"
 			_:
 				c.label.text = ""

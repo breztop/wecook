@@ -19,6 +19,7 @@ var page = ""
 const Layout = preload("res://modes/restaurant/building/layout.gd")
 const Day = preload("res://modes/restaurant/rules/day.gd")
 const Economy = preload("res://modes/restaurant/rules/economy.gd")
+const Service = preload("res://modes/restaurant/customers/service.gd")
 var store
 var controls
 var players = 1
@@ -36,6 +37,7 @@ var status: Label
 var stats: Label
 var reputation: Label
 var served_count: Label
+var queue_summary: Label
 var balance: Label
 var toast: Label
 var status_cards: Array[Panel] = []
@@ -78,6 +80,7 @@ func clear(name_page: String, dim := false):
 	_hud_right = null
 	status_cards.clear()
 	status_strip = null
+	queue_summary = null
 	for node in root.get_children():
 		root.remove_child(node)
 		node.queue_free()
@@ -288,6 +291,7 @@ func hud(s: Dictionary, owner: bool, mode: String, actor := -1):
 		progress_bar.show_percentage = false
 		progress_bar.custom_minimum_size.y = 12
 		right.add_child(progress_bar)
+		queue_summary = label(right, "", 15)
 	action(right, "菜谱" if touch_enabled else "菜谱  Tab", "guide")
 	action(right, "暂停" if owner else "退出房间", "pause" if owner else "leave", "", SUN)
 
@@ -335,6 +339,15 @@ func update(s: Dictionary, contexts: Array):
 	var progress = "准备开店"
 	if s.phase == "open":
 		progress_bar.value = s.spawned
+		var waiting: Vector4i = Service.queue_summary(s)
+		if is_instance_valid(queue_summary):
+			var summary := (
+				"Queue %dG/%dP\nOrder %d · Serve %d" if english()
+				else "排队 %d组/%d人\n待点 %d · 待餐 %d"
+			) % [waiting.x, waiting.y, waiting.z, waiting.w]
+			if queue_summary.text != summary:
+				queue_summary.text = summary
+			queue_summary.add_theme_color_override("font_color", Color("b94937") if waiting.y > 0 else INK)
 		progress = (
 			"收尾"
 			if s.spawned >= s.total

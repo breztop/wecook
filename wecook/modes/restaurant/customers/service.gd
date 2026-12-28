@@ -4,6 +4,8 @@ const Menu = preload("res://modes/restaurant/data/menu.gd")
 const Map = preload("res://modes/restaurant/levels/corner.gd")
 const Layout = preload("res://modes/restaurant/building/layout.gd")
 const TYPES = ["散客", "急客", "常客", "美食家", "外带", "预约", "家庭"]
+const QUEUE_PATIENCE := 100.0
+const GROUP_RESERVE_AFTER := 20.0
 var seats = {}
 var groups = []
 var routes = {}
@@ -48,7 +50,7 @@ func arrive(s):
 				"courses": courses,
 				"extras": 0,
 				"table": -1,
-				"left": 100.0,
+				"left": QUEUE_PATIENCE,
 				"pos": Vector2(0, 5),
 				"step": 0,
 				"first": first,
@@ -65,11 +67,50 @@ func party(s, g):
 	return s.guests.slice(g.first, g.first + g.size)
 
 
-func seat(s, g):
-	for group in groups:
-		var free = group.filter(
-			func(idx): return s.stations[idx].guest < 0 and s.stations[idx].item == ""
-		)
+func _free_tables(s, group: Array) -> Array:
+	return group.filter(func(idx): return s.stations[idx].guest < 0 and s.stations[idx].item == "")
+
+
+# Prefer the cluster nearest to freeing enough tables, then minimise excess
+# capacity. Exact ties retain the authored station order. This reservation
+# is transient, derived from the host's existing queue state every tick.
+func reserve_group(s, g) -> int:
+	if g.size <= 1 or g.left > QUEUE_PATIENCE - GROUP_RESERVE_AFTER:
+		return -1
+	var best := -1
+	var most_free := -1
+	var capacity := 5
+	for i in groups.size():
+		var group: Array = groups[i]
+		if group.size() < g.size:
+			continue
+		var free := _free_tables(s, group).size()
+		if free > most_free or (free == most_free and group.size() < capacity):
+			best = i
+			most_free = free
+			capacity = group.size()
+	return best
+
+
+# Counts are display-only and work identically on host and snapshot replicas.
+static func queue_summary(s: Dictionary) -> Vector4i:
+	var counts := Vector4i.ZERO
+	for i in s.guests.size():
+		var g: Dictionary = s.guests[i]
+		match g.state:
+			"queue":
+				counts.x += int(i == g.first)
+				counts.y += 1
+			"order": counts.z += 1
+			"wait": counts.w += 1
+	return counts
+
+
+func seat(s, g, blocked_group := -1):
+	for group_id in groups.size():
+		if group_id == blocked_group:
+			continue
+		var free := _free_tables(s, groups[group_id])
 		if free.size() < g.size:
 			continue
 		for k in g.size:
@@ -160,6 +201,7 @@ func tick(s, dt):
 		arrive(s)
 	var done = 0
 	var queue = 0
+	var protected_group := -1
 	for i in s.guests.size():
 		var g = s.guests[i]
 		if s.rep <= 0:
@@ -170,7 +212,11 @@ func tick(s, dt):
 		if g.state == "queue":
 			g.pos = Vector2(queue % 9 - 4 if queue else 0, 5 + floori(queue / 9.0))
 			if i == g.first:
-				seat(s, g)
+				seat(s, g, protected_group)
+				if g.state == "queue" and protected_group < 0:
+					# Later parties may still use every other cluster. Only one
+					# older blocked group gets priority, without a persistent lock.
+					protected_group = reserve_group(s, g)
 			if g.state == "queue":
 				queue += 1
 				g.left -= dt
