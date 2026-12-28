@@ -1,0 +1,25 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://modes/challenge/challenge.gd" id="script"]
+[ext_resource type="Resource" path="res://modes/challenge/data/last_sashimi.tres" id="last"]
+[ext_resource type="Resource" path="res://modes/challenge/data/single_stove.tres" id="stove"]
+[ext_resource type="Resource" path="res://modes/challenge/data/harbor_service.tres" id="harbor"]
+
+[node name="CookingChallenge" type="Node"]
+script = ExtResource("script")
+specs = Array[Resource]([ExtResource("last"), ExtResource("stove"), ExtResource("harbor")])
+
+[node name="HUDLayer" type="CanvasLayer" parent="."]
+layer = 1
+
+[node name="OverlayLayer" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="Overlay" type="Control" parent="OverlayLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

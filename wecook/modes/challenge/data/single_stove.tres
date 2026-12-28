@@ -1,0 +1,22 @@
+[gd_resource type="Resource" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://modes/challenge/challenge_spec.gd" id="spec"]
+[ext_resource type="PackedScene" path="res://kitchen/components/counter.tscn" id="counter"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/fish_sushi.svg" id="icon"]
+
+[resource]
+script = ExtResource("spec")
+id = &"single_stove"
+title_zh = "只剩一炉"
+title_en = "One stove"
+brief_zh = "两个炉位关闭，只用一口锅煮饭，完成两份鱼寿司。"
+brief_en = "Two ranges closed. Cook rice in the remaining pot and serve two fish sushi."
+icon = ExtResource("icon")
+kitchen_path = "res://levels/level_02/kitchen.tscn"
+base_level = 1
+duration = 145.0
+plate_stock = 2
+auto_plates = true
+recipe_indices = Array[int]([0, 0])
+replacement_counter = ExtResource("counter")
+replace_stations = Array[StringName]([&"stove_2", &"stove_3"])

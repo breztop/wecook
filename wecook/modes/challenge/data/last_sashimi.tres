@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://modes/challenge/challenge_spec.gd" id="spec"]
+[ext_resource type="PackedScene" path="res://levels/level_01/art/pier_counter.tscn" id="counter"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/fish_sashimi.svg" id="icon"]
+
+[resource]
+script = ExtResource("spec")
+id = &"last_sashimi"
+title_zh = "最后三份刺身"
+title_en = "Last three sashimi"
+brief_zh = "只剩一条生鱼、切好的鱼和虾。原料箱已关闭，不能浪费。"
+brief_en = "Only one raw fish, sliced fish and sliced shrimp remain. No restock. Waste nothing."
+icon = ExtResource("icon")
+kitchen_path = "res://levels/level_01/kitchen.tscn"
+base_level = 0
+duration = 100.0
+plate_stock = 2
+auto_plates = true
+recipe_indices = Array[int]([0, 1, 0])
+replacement_counter = ExtResource("counter")
+replace_stations = Array[StringName]([&"fish", &"shrimp"])
+initial_items = Dictionary[StringName, StringName]({&"fish": &"FISH", &"shrimp": &"CUT_SHRIMP", &"work_21": &"CUT_FISH"})
