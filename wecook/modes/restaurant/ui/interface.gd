@@ -177,22 +177,37 @@ func hud(s: Dictionary, owner: bool, mode: String):
 	toast.position.y = 65
 	toast.add_theme_color_override("font_outline_color", INK)
 	toast.add_theme_constant_override("outline_size", 4)
+	var safe := preload("res://ui/screen_layout.gd").safe_rect(root)
+	var upper_left := safe.position + Vector2(12, 60)
+	var upper_right := Vector2(safe.end.x - root.size.x - 12, safe.position.y + 66)
 	if s.phase == "prep":
+		# Keep the equipment controls above the shared following joystick's touch zone.
 		var shop = panel(
-			Vector2(12, -70 if touch_enabled else 0), 174, PAPER, Control.PRESET_CENTER_LEFT
+			upper_left if touch_enabled else Vector2(12, 0),
+			294 if touch_enabled else 174, PAPER,
+			Control.PRESET_TOP_LEFT if touch_enabled else Control.PRESET_CENTER_LEFT
 		)
 		label(shop, "设备商店", 19)
+		var offers = shop
+		if touch_enabled:
+			offers = GridContainer.new()
+			offers.columns = 2
+			offers.add_theme_constant_override("h_separation", 8)
+			offers.add_theme_constant_override("v_separation", 8)
+			shop.add_child(offers)
 		for key in s.offers.slice(0, 2 if touch_enabled and s.mode != "quick" else 4):
 			var title = "净盘 ×2" if key == "plates" else Menu.MACHINES[key][0]
-			action(shop, "%s   $%d" % [tr(title), Economy.price(s, key)], "buy", key, SUN)
+			action(offers, "%s   $%d" % [tr(title), Economy.price(s, key)], "buy", key, SUN)
 		if s.mode != "quick":
 			action(shop, "采购 / 研究", "shop")
-			action(shop, "卖出目标", "sell")
-			action(shop, "升级目标", "upgrade")
+			var manage = row(shop) if touch_enabled else shop
+			action(manage, "卖出目标", "sell")
+			action(manage, "升级目标", "upgrade")
 		if owner:
 			action(shop, "开始营业 ↵", "advance", "", ORANGE)
 	var right = panel(
-		Vector2(-12, -97 if touch_enabled else 0), 164, PAPER, Control.PRESET_CENTER_RIGHT
+		upper_right if touch_enabled else Vector2(-12, 0), 164, PAPER,
+		Control.PRESET_TOP_RIGHT if touch_enabled else Control.PRESET_CENTER_RIGHT
 	)
 	label(right, mode, 17)
 	if not touch_enabled:
@@ -216,8 +231,10 @@ func hud(s: Dictionary, owner: bool, mode: String):
 	if touch_enabled:
 		var touch = preload("res://modes/restaurant/ui/touch.gd").new()
 		controls.touch = touch
-		touch.font = font
 		touch.prep = s.phase == "prep"
+		var preferences := ConfigFile.new()
+		preferences.load(preload("res://ui/preferences.gd").FILE)
+		touch.sensitivity = clampi(preferences.get_value("game", "sensitivity", 1), 0, 2)
 		root.add_child(touch)
 		touch.pressed.connect(func(key): command.emit("touch", key))
 

@@ -6,7 +6,11 @@ const INK := Color("273c40ad")
 const CREAM := Color("fff7e8")
 const MINT := Color("76e4cc")
 var movement_only := false
+# Modes share the same geometry and renderer; only semantics differ.
+var button_layout := KEYS.duplicate()
 var buttons := KEYS.duplicate()
+var movement_actions: Array[StringName] = [&"move_left", &"move_right", &"move_forward", &"move_back"]
+var center := CENTER
 var fingers := {}
 var stick: VirtualJoystick
 const State := preload("res://kitchen/rules/kitchen_state.gd")
@@ -113,16 +117,17 @@ func _reset_controls() -> void:
 	if not is_visible_in_tree():
 		return
 	var safe := preload("res://ui/screen_layout.gd").safe_rect(self)
-	var center := Vector2(safe.position.x+CENTER.x,safe.end.y-210)
-	for action in KEYS:
-		buttons[action] = KEYS[action]+safe.end-Vector2(1280,720)
+	center = Vector2(safe.position.x+CENTER.x,safe.end.y-210)
+	buttons.clear()
+	for action in button_layout:
+		buttons[action] = button_layout[action]+safe.end-Vector2(1280,720)
 	queue_redraw()
 	stick = VirtualJoystick.new()
 	stick.name = "Movement"
-	stick.action_left = &"move_left"
-	stick.action_right = &"move_right"
-	stick.action_up = &"move_forward"
-	stick.action_down = &"move_back"
+	stick.action_left = movement_actions[0]
+	stick.action_right = movement_actions[1]
+	stick.action_up = movement_actions[2]
+	stick.action_down = movement_actions[3]
 	stick.joystick_mode = VirtualJoystick.JOYSTICK_FOLLOWING
 	stick.size = Vector2(360, 288)
 	stick.position = Vector2(center.x - 105, center.y - 182)
@@ -142,14 +147,25 @@ func _reset_controls() -> void:
 	queue_redraw()
 
 
+func _button_title(action: StringName) -> String:
+	match action:
+		&"use_station": return tr(verb)
+		&"dash": return tr("Dash")
+		&"throw_food": return tr("Throw")
+	return ""
+
+
+func _button_ready(action: StringName) -> bool:
+	return available if action == &"use_station" else (can_throw if action == &"throw_food" else cooldown <= 0)
+
+
 func _draw() -> void:
 	if movement_only:
 		return
-	var names := {&"use_station": tr(verb), &"dash": tr("Dash"), &"throw_food": tr("Throw")}
 	for action in buttons:
 		var pos: Vector2 = buttons[action]
 		var down := fingers.values().has(action)
-		var ready := available if action == &"use_station" else (can_throw if action == &"throw_food" else cooldown <= 0)
+		var ready := _button_ready(action)
 		var flash: float = pulse.get(action, 0.0)
 		var radius := (58.0 if action == &"use_station" else 48.0) * ((0.92 if down else 1.0) + 0.07 * sin(flash * PI))
 		draw_circle(pos + Vector2(0, 3), radius + 2, Color(INK, 0.5))
@@ -165,10 +181,16 @@ func _draw() -> void:
 		elif action == &"throw_food":
 			draw_arc(c + Vector2(0, 6), 13, PI, TAU, 20, INK, 3, true)
 			draw_circle(c + Vector2(13, 6), 5, INK)
+		elif action == &"work":
+			draw_line(c + Vector2(-9, 10), c + Vector2(7, -6), INK, 4, true)
+			draw_colored_polygon([c + Vector2(2, -10), c + Vector2(9, -17), c + Vector2(17, -9), c + Vector2(10, -2)], INK)
+		elif action == &"rotate":
+			draw_arc(c, 11, -PI / 2, PI, 28, INK, 3, true)
+			draw_colored_polygon([c + Vector2(-14, -2), c + Vector2(-6, -2), c + Vector2(-10, 6)], INK)
 		else:
 			draw_circle(c, 11, INK, false, 3, true)
 			draw_circle(c, 5, INK)
-		draw_string(get_theme_default_font(), pos + Vector2(-54, 22), names[action], HORIZONTAL_ALIGNMENT_CENTER, 108, 21, Color("273c40"))
+		draw_string(get_theme_default_font(), pos + Vector2(-54, 22), _button_title(action), HORIZONTAL_ALIGNMENT_CENTER, 108, 21, Color("273c40"))
 	if danger != Vector2.ZERO:
 		var c := danger.clamp(Vector2(74, 145), size-Vector2(74,128))
 		if c.y > 350:
@@ -179,13 +201,23 @@ func _draw() -> void:
 		draw_string(get_theme_default_font(), c + Vector2(-10, 10), "!", HORIZONTAL_ALIGNMENT_CENTER, 20, 30)
 
 
+func _press_action(action: StringName) -> void:
+	if action == &"throw_food" and controls:
+		controls.cancel_throw = false
+	Input.action_press(action)
+
+
+func _release_action(action: StringName, cancelled: bool) -> void:
+	if cancelled and action == &"throw_food" and controls:
+		controls.cancel_throw = true
+	Input.action_release(action)
+
+
 func _release(index: int, cancelled: bool) -> void:
 	if not fingers.has(index):
 		return
 	var action: StringName = fingers[index]
-	if cancelled and action == &"throw_food" and controls:
-		controls.cancel_throw = true
-	Input.action_release(action)
+	_release_action(action, cancelled)
 	fingers.erase(index)
 	pulse[action] = 0.6
 	queue_redraw()
@@ -208,10 +240,8 @@ func _input(event: InputEvent) -> void:
 	for key in buttons:
 		if event.position.distance_to(buttons[key]) < (64 if key == &"use_station" else 54):
 			if not fingers.values().has(key):
-				if key == &"throw_food" and controls:
-					controls.cancel_throw = false
 				fingers[event.index] = key
-				Input.action_press(key)
+				_press_action(key)
 				queue_redraw()
 			return
 

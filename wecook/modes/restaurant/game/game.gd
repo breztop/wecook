@@ -656,6 +656,9 @@ func _physics_process(dt):
 		dirty = false
 	room.draw(s, dt if not s.paused else 0.0)
 	ui.update(s, context())
+	if is_instance_valid(controls.touch):
+		var local_chef = room.chefs[0 if owner() else link.local_slot]
+		controls.touch.set_dash_cooldown(local_chef.cooldown / local_chef.COOLDOWN)
 
 
 func _exit_tree():
