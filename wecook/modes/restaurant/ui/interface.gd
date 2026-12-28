@@ -1,17 +1,17 @@
 extends CanvasLayer
 const Language = preload("res://modes/restaurant/ui/language.gd")
 const Menu = preload("res://modes/restaurant/data/menu.gd")
-const INK = Color("193e3c")
-const PAPER = Color("fff4d9")
-const MINT = Color("77ddbc")
-const SUN = Color("ffd06b")
-const ORANGE = Color("fe8a53")
-const TYPE = preload("res://assets/ui/fonts/LilitaOne-Regular.ttf")
+const INK = Color("273c40")
+const PAPER = Color("fff7e6")
+const MINT = Color("76e4cc")
+const SUN = Color("ffd278")
+const ORANGE = Color("f2a354")
+const UI_THEME = preload("res://assets/ui/moon_dock_theme.tres")
 signal command(action: String, arg: String)
 var embedded := false
 var party_size := 0
 var root = Control.new()
-var font = SystemFont.new()
+var font: Font = UI_THEME.default_font
 var page = ""
 const Layout = preload("res://modes/restaurant/building/layout.gd")
 const Day = preload("res://modes/restaurant/rules/day.gd")
@@ -40,8 +40,7 @@ var settings = ConfigFile.new()
 func _ready():
 	add_child(root)
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	font.font_names = ["Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", "WenQuanYi Micro Hei"]
-	font.font_weight = 700
+	root.theme = UI_THEME
 	settings.load("user://restaurant/settings.cfg")
 	Language.install(TranslationServer.get_locale())
 
@@ -50,13 +49,10 @@ func english():
 	return TranslationServer.get_locale().begins_with("en")
 
 
-func style(color: Color, radius := 14, shadow := 0):
-	var b = StyleBoxFlat.new()
-	b.bg_color = color
-	b.set_corner_radius_all(radius)
-	b.shadow_color = Color(0.05, .12, .12, .29)
-	b.shadow_size = shadow
-	b.shadow_offset = Vector2(0, shadow * .5)
+# Use the shared theme's measured borders and shadows; keep original spacing.
+func panel_style(bg: Color) -> StyleBoxFlat:
+	var variation := &"Chip" if bg == INK else &"DialogPanel"
+	var b := UI_THEME.get_stylebox(&"panel", variation).duplicate() as StyleBoxFlat
 	b.content_margin_left = 18
 	b.content_margin_right = 18
 	b.content_margin_top = 10
@@ -75,14 +71,14 @@ func clear(name_page: String, dim := false):
 		var wash = ColorRect.new()
 		root.add_child(wash)
 		wash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		wash.color = Color(.04, .14, .15, .57)
+		wash.color = Color(.10, .16, .17, .58)
 
 
 func panel(pos: Vector2, width: float, bg := PAPER, align := Control.PRESET_TOP_LEFT):
 	var base = PanelContainer.new()
 	root.add_child(base)
 	base.custom_minimum_size.x = width
-	base.add_theme_stylebox_override("panel", style(bg, 18, 6))
+	base.add_theme_stylebox_override("panel", panel_style(bg))
 	base.set_anchors_and_offsets_preset(align)
 	base.grow_horizontal = (
 		Control.GROW_DIRECTION_BOTH
@@ -114,28 +110,26 @@ func label(col, value: String, size := 20, tint := INK, center := true) -> Label
 
 func button(col, value: String, fn: Callable, bg := MINT) -> Button:
 	var b = Button.new()
-	b.text = tr(value)
+	b.text = tr(value).replace("↵", "⏎")
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size.y = 45
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.add_theme_font_override("font", font)
 	b.add_theme_font_size_override("font_size", 18)
-	for state in ["normal", "hover", "pressed"]:
-		var tint = (
-			bg if state == "normal" else bg.lightened(.23) if state == "hover" else bg.darkened(.12)
-		)
-		b.add_theme_stylebox_override(state, style(tint, 11))
-		b.add_theme_color_override(
-			"font_color" if state == "normal" else "font_" + state + "_color", INK
-		)
+	b.theme_type_variation = &"Paper" if bg == MINT else &""
 	b.pressed.connect(fn)
 	col.add_child(b)
 	return b
 
 
 func action(col, value: String, key: String, arg := "", color := MINT):
-	return button(col, value, command.emit.bind(key, arg), color)
+	var control: Button = button(col, value, command.emit.bind(key, arg), color)
+	if key in ["leave", "restart", "sell"] or (key == "campaign" and page == "replace"):
+		control.theme_type_variation = &"Berry"
+	elif key in ["guide", "filter", "copy", "hold", "refresh", "theme", "discount"]:
+		control.theme_type_variation = &"Quiet"
+	return control
 
 
 func row(col):
@@ -152,10 +146,6 @@ func field(col, value: String, hint: String, limit := 64):
 	f.placeholder_text = tr(hint)
 	f.add_theme_font_override("font", font)
 	f.add_theme_font_size_override("font_size", 19)
-	f.add_theme_color_override("font_color", INK)
-	f.add_theme_color_override("caret_color", INK)
-	f.add_theme_color_override("font_placeholder_color", Color("72908b"))
-	f.add_theme_stylebox_override("normal", style(Color.WHITE))
 	col.add_child(f)
 	return f
 
@@ -186,7 +176,7 @@ func hud(s: Dictionary, owner: bool, mode: String):
 	toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	toast.position.y = 65
 	toast.add_theme_color_override("font_outline_color", INK)
-	toast.add_theme_constant_override("outline_size", 9)
+	toast.add_theme_constant_override("outline_size", 4)
 	if s.phase == "prep":
 		var shop = panel(
 			Vector2(12, -70 if touch_enabled else 0), 174, PAPER, Control.PRESET_CENTER_LEFT
@@ -306,16 +296,16 @@ func overlay(s: Dictionary, owner: bool):
 		label(col, "小费 $%d    采购 $%d    净收入 $%d" % [s.tips, s.cost, s.income - s.cost], 16)
 	if owner:
 		if s.paused:
-			action(col, "继续", "pause")
+			action(col, "继续", "pause", "", SUN)
 		elif s.phase == "summary":
 			if s.pending:
 				label(col, "为餐厅选一项长期改变", 18)
 				for key in s.pending:
 					action(col, Day.EVENTS.get(key, Day.REPEAT.get(key, "")), "choose", key)
 			else:
-				action(col, "准备下一天", "advance")
+				action(col, "准备下一天", "advance", "", SUN)
 		elif s.phase == "won" and s.mode == "career":
-			action(col, "继续无限经营", "endless")
+			action(col, "继续无限经营", "endless", "", SUN)
 		action(col, "重新开局", "restart", "", SUN)
 	else:
 		label(col, "等待房主操作", 17)

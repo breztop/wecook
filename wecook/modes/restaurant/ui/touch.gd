@@ -7,6 +7,10 @@ var prep = false
 var font
 var center = Vector2.ZERO
 var buttons = {}
+const INK := Color("273c40ad")
+const CREAM := Color("fff7e8")
+const MINT := Color("76e4cc")
+const GOLD := Color("ffd278")
 var titles = {"use": "拿放", "work": "工作", "dash": "冲刺", "rotate": "旋转"}
 
 
@@ -30,14 +34,20 @@ func arrange():
 
 
 func _draw():
-	draw_circle(center, 79, Color("ba173d38"))
-	draw_circle(center, 76, Color(.05, .19, .18, .74))
-	draw_arc(center, 76, 0, TAU, 64, Color("a2e7cd"), 3, true)
-	draw_circle(center + direction * 43, 31, Color("fff3d8"))
+	draw_circle(center + Vector2(0, 3), 79, Color(INK, .5))
+	draw_circle(center, 79, INK)
+	draw_circle(center, 76, Color(INK, .74))
+	draw_arc(center, 76, 0, TAU, 64, Color(CREAM, .78), 2, true)
+	draw_circle(center + direction * 43, 31, MINT)
 	for key in buttons:
 		var pos = buttons[key]
-		draw_circle(pos, 44, Color("133933"))
-		draw_circle(pos, 40, Color("ffb25b" if key == "use" else "8ce1bf"))
+		draw_circle(pos + Vector2(0, 3), 44, Color(INK, .5))
+		draw_circle(pos, 44, INK)
+		var fill := GOLD if key == "use" else CREAM
+		if key == "work" and work_id >= 0:
+			fill = MINT
+		draw_circle(pos, 40, fill)
+		draw_arc(pos, 37, 0, TAU, 60, Color(CREAM, .85), 1.5, true)
 		draw_string(
 			font,
 			pos + Vector2(-40, 7),
@@ -45,7 +55,7 @@ func _draw():
 			HORIZONTAL_ALIGNMENT_CENTER,
 			80,
 			20,
-			Color("173832")
+			Color("273c40")
 		)
 
 
@@ -61,6 +71,7 @@ func _input(event):
 				queue_redraw()
 			if event.index == work_id:
 				work_id = -1
+				queue_redraw()
 			return
 		if center.distance_to(at) < 95:
 			stick_id = event.index
@@ -68,6 +79,7 @@ func _input(event):
 			if buttons[key].distance_to(at) < 45:
 				if key == "work":
 					work_id = event.index
+					queue_redraw()
 				else:
 					pressed.emit(key)
 				get_viewport().set_input_as_handled()
