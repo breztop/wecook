@@ -270,6 +270,9 @@ func _open_local_activity(id: StringName) -> void:
 	var activity := LocalModes.create(id)
 	if activity == null:
 		return
+	# The staged campaign map is only a home-to-map optimization. A local
+	# activity does not consume it and must not retain its detached world.
+	_discard_prepared_map()
 	_set_page(null)
 	local_activity = activity
 	activity.back_requested.connect(_local_activity_back.bind(activity), CONNECT_DEFERRED)
@@ -284,6 +287,7 @@ func _local_activity_back(activity: Node) -> void:
 func _open_cookbook() -> void:
 	if not page is Home or lan.active or kitchen != null:
 		return
+	_discard_prepared_map()
 	var book: Control = load("res://cookbook/cookbook.tscn").instantiate()
 	_set_page(book)
 	book.back.connect(_show_home)
@@ -730,6 +734,8 @@ func _restart() -> void:
 
 
 func _begin(local_co_op: bool, practice: bool) -> void:
+	# Direct/test entry may bypass the campaign map that would own this.
+	_discard_prepared_map()
 	_set_page(null)
 	if kitchen == null:
 		_create_kitchen()

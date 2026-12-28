@@ -1,6 +1,5 @@
 extends RefCounted
 
-const KIT := preload("res://assets/original/WC_MAP_DETAILS.glb")
 var meshes: Dictionary[StringName,Mesh] = {}
 var instances := {}
 var paint := ShaderMaterial.new()
@@ -16,7 +15,10 @@ func _init() -> void:
 	paint.shader = preload("res://assets/shaders/map_paint.gdshader")
 	leaves.shader = paint.shader
 	leaves.set_shader_parameter("sway", 0.07)
-	var source := KIT.instantiate()
+	# Keep only the extracted meshes owned by this map, not the whole
+	# imported scene alive for the lifetime of the globally loaded script.
+	var kit := load("res://assets/original/WC_MAP_DETAILS.glb") as PackedScene
+	var source := kit.instantiate()
 	for part: MeshInstance3D in source.find_children("*", "MeshInstance3D", true, false):
 		meshes[part.name] = part.mesh
 	source.free()
