@@ -1,150 +1,188 @@
 extends Node3D
-## Static street-facing restaurant art, independent of editable furniture,
-## chef physics, route planning and room state. Small parts share meshes.
-
+## Visual-only cutaway architecture: authored reusable venue exteriors and
+## a common shell, with no physics, gameplay, network or editable furniture.
 const SURFACE := preload("res://assets/restaurant/stage/surface.gdshader")
-const SHOP_A := preload("res://assets/map/LS_CS_SHOP_A.glb")
-const SHOP_B := preload("res://assets/map/LS_CS_SHOP_B.glb")
-const TREE := preload("res://assets/map/LS_CS_BLOSSOM_TREE.glb")
-const BUSH := preload("res://assets/map/LS_PROP_BUSH.glb")
-const FLOWER := preload("res://assets/map/LS_PROP_FLOWER.glb")
-const BENCH := preload("res://assets/map/LS_DL_CMP_BENCH.glb")
-const LAMP := preload("res://assets/map/LS_PROP_LAMP.glb")
-const WINDOW := preload("res://assets/shared/architecture/harbour_window.tscn")
-const Props := preload("res://modes/restaurant/world/kitchen_item_view.gd")
-
+const StaticBatch := preload("res://kitchen/world/static_mesh_batch.gd")
+const VENUES := [
+	preload("res://assets/restaurant/stage/venues/venue_1.tscn"),
+	preload("res://assets/restaurant/stage/venues/venue_2.tscn"),
+	preload("res://assets/restaurant/stage/venues/venue_3.tscn"),
+	preload("res://assets/restaurant/stage/venues/venue_4.tscn"),
+	preload("res://assets/restaurant/stage/venues/venue_5.tscn"),
+	preload("res://assets/restaurant/stage/venues/venue_6.tscn"),
+]
+# Exterior, trim, kitchen floor, dining floor, pavement, garden/road.
+const PALETTES := [
+	["d7baa0","527d77","e7dec8","c0cfca","ad7953","8b674d","b7a798","969081","718177"],
+	["dcc7a5","876445","eee1c8","d3c7aa","b28a55","967047","c0b18a","a79c78","81945f"],
+	["d7d5c3","6f8f9c","e0e6e6","b9cdd0","bcb4a0","a19985","c2bfb0","9caca8","718c87"],
+	["d6b18e","915d4a","e0d9c7","b6b7ae","b38265","96684b","b2a99b","92928b","6c7d79"],
+	["ded4b5","5d9273","e8e4d4","b6cec0","c8aa80","ad916b","c5bba1","aeb29a","729357"],
+	["cabdb7","5b6076","e5e1de","bbc7c6","aa8d78","927460","b9b7b4","9faaa9","697d81"],
+]
 var parts: Dictionary = {}
+var art: Node3D
+var current_layout := -1
 
-
-func _ready() -> void:
-	# Raised cutaway building, surrounding pavement and street. All are
-	# decorative; the owning dining room keeps the original hit shapes.
-	_box(Vector3(0, -.52, 0), Vector3(68, .25, 58), "515f60")
-	_floor(Vector3(0, -.392, 0), Vector2(68, 58), 3, "5f6e6d", "4e605e", "4d5857")
-	_box(Vector3(0, -.29, 0), Vector3(20.4, .35, 15.0), "857b6e")
-	_box(Vector3(0, -.11, 0), Vector3(20.6, .09, 15.2), "c5b8a1")
-	_floor(Vector3(0, -.064, 0), Vector2(20.6, 15.2), 2, "a59b88", "948b7c", "6c665b")
-	_box(Vector3(0, -.106, 0), Vector3(15.84, .20, 11.0), "66564a")
-	_floor(Vector3(0, .0005, -2.7), Vector2(15.6, 5.4), 0, "b9c0ae", "91aaa0", "747f76")
-	_floor(Vector3(0, .0005, 2.7), Vector2(15.6, 5.4), 1, "a17b58", "886349", "654e3c")
-	_box(Vector3(0, .004, 0), Vector3(15.6, .012, .075), "8a6c4d")
-	# Plaster above teal wainscot. Sill and window rhythm make the original
-	# rear wall visually legible without changing its height or collision.
-	_box(Vector3(0, .29, -5.55), Vector3(16, .58, .3), "3d6966")
-	_box(Vector3(0, 1.22, -5.55), Vector3(16, 1.28, .3), "b9b29e")
-	_box(Vector3(0, .61, -5.35), Vector3(16, .10, .16), "81694d")
-	_box(Vector3(0, 1.89, -5.55), Vector3(16, .18, .42), "67533d")
-	for x in [-6.6, -3.3, 0, 3.3, 6.6]:
-		_box(Vector3(x, 1.22, -5.35), Vector3(.12, 1.24, .13), "8e7860")
-		_box(Vector3(x, 1.78, -5.26), Vector3(.23, .11, .20), "a78b66")
-	for x in range(-7, 8):
-		_box(Vector3(float(x), .26, -5.34), Vector3(.045,.45,.035), "335854")
-	_box(Vector3(0, 1.72, -5.30), Vector3(15.65,.085,.16), "7a5f45")
-	for x in [-4.95, -1.65, 1.65, 4.95]:
-		_model(WINDOW, Vector3(x, .29, -5.34), .62)
-	# Cutaway sides expose the playable floor. Low frontage and a clear
-	# central door maintain the original customer-entry silhouette.
-	for side in [-1, 1]:
-		_box(Vector3(side * 7.93, .27, 0), Vector3(.27, .55, 11), "3a6863")
-		_box(Vector3(side * 7.93, .58, 0), Vector3(.38, .13, 11), "73523b")
-		_box(Vector3(side * 4.58, .16, 5.49), Vector3(6.78, .32, .24), "a57c5d")
-		_box(Vector3(side * 4.58, .35, 5.49), Vector3(6.78, .13, .30), "73523b")
-		for z in [-4.4, -1.45, 1.45, 4.4]:
-			_box(Vector3(side * 7.93, .31, z), Vector3(.34, .62, .18), "a8a18b")
-		for x in [2.15, 3.57, 5.0, 6.22, 7.45]:
-			_box(Vector3(side*x, .25, 5.49), Vector3(.18, .50, .32), "b7a18a")
-		_box(Vector3(side * 8.0, .48, -5.55), Vector3(.41, .96, .41), "6c5640")
-		# Squared masonry plinth with a darker water-table band, plus
-		# ornamental skirting kept entirely on the edge of the cutaway.
-		_box(Vector3(side*8.06,-.01,0),Vector3(.20,.12,10.87),"9b8970")
-		for z in range(-5, 6):
-			_box(Vector3(side*8.18,-.22,float(z)),Vector3(.035,.24,.055),"766b60")
-		_box(Vector3(side*10.41,-.15,0),Vector3(.14,.25,14.95),"b1a387")
-		# Existing facade models, still outside the walkable rectangle.
-		Props.model("THEME_CITY_LAMP", self, Vector3(9.05 * side, -.06, 4.95), 2.25)
-		Props.model("THEME_CITY_PLANTER", self, Vector3(2.36 * side, -.06, 6.08), 2.05)
-		Props.model("PLANT_B", self, Vector3(9.12 * side, -.06, -4.1), 2.65)
-		Props.model("THEME_CITY_POSTER", self, Vector3(6.59 * side, .39, -5.25), 1.7, 90)
-		for z in [-1.15, 1.15, 3.35]:
-			Props.model("THEME_CITY_PLANTER", self, Vector3(9.0 * side, -.06, z), 2.28, 90)
-		for x in range(2, 6):
-			Props.model("THEME_CITY_AWNING", self, Vector3(x * side * 1.32, 1.43, -5.92), 1.48)
-		# Street-side garden beds and small neighbouring shops; all beyond
-		# the original restaurant slab. Reuse shared co-op town props.
-		_box(Vector3(side*12.1, -.26, .0), Vector3(2.7, .26, 12.1), "a99d87")
-		_floor(Vector3(side*12.1, -.127, 0), Vector2(2.5, 11.9), 2, "9d9c83", "b1ab93", "767463")
-		for z in [-3.15, 3.0]:
-			_box(Vector3(side*11.95, -.02, z), Vector3(1.9,.30,2.3), "b8a78d")
-			_box(Vector3(side*11.95, .14, z), Vector3(1.72,.04,2.1), "6f855f")
-			_model(BUSH, Vector3(side*12.23, .16, z-.42), .66)
-			for q in [-.55, 0.15, .65]:
-				_model(FLOWER, Vector3(side*11.63,.17,z+q), .68, side*.35)
-		_model(TREE, Vector3(side*13.05, -.12, 1.65), 1.10, side*.3)
-		_model(BENCH, Vector3(side*11.82, -.12, .28), 1.03, -side*PI*.5)
-		_model(LAMP, Vector3(side*10.75, -.12, 6.55), .72)
-		_model(BUSH, Vector3(side*10.96, -.12, 7.35), .62)
-		_model(FLOWER, Vector3(side*10.59, -.12, 7.07), .67)
-		_box(Vector3(side*12.2,-.332,8.72), Vector3(.055,.014,1.1), "8d9589")
-		_model(SHOP_A if side == -1 else SHOP_B, Vector3(side*12.05, -.37, -7.7), 1.28, side*.13)
-	# Warm entry apron; street paving, curb and inset crosswalk run below
-	# the door, with one unobstructed centreline.
-	_box(Vector3(0,-.035,6.12),Vector3(2.25,.10,1.24),"a3684d")
-	_box(Vector3(0,-.073,7.0),Vector3(2.42,.13,.60),"c6b498")
-	_box(Vector3(0,-.20,8.22),Vector3(27,.16,1.12),"b0a790")
-	_floor(Vector3(0,-.118,8.22),Vector2(27,1.12),2,"a79f8c","91897b","69685f")
-	for x in [-1.2,-.6,0,.6,1.2]:
-		_box(Vector3(x,-.38,9.38),Vector3(.24,.012,1.25),"c8c6b5")
-	Props.model("CLOCK", self, Vector3(0,1.34,-5.27), 1.65)
-	Props.model("MENU_BOARD", self, Vector3(-3.27,-.06,6.1), 2.1,20)
+func configure(layout: int, theme: int) -> void:
+	if is_instance_valid(art):
+		remove_child(art)
+		art.queue_free()
+	art = Node3D.new()
+	art.name = "VenueArt"
+	add_child(art)
+	current_layout = clampi(layout,0,5)
+	var p: Array = PALETTES[current_layout]
+	var wood: String = p[1] if theme == 0 else ["527d77","876445","6f8f9c","915d4a","735d4c","746481","b09065","ad727d"][clampi(theme,0,7)]
+	# Dark continuous ground, pavement, raised solid building base.
+	_box(Vector3(0,-.52,0),Vector3(64,.24,54),p[8])
+	_floor(Vector3(0,-.385,0),Vector2(64,54),3,p[8],p[8],"667467")
+	if current_layout in [0,2,3,5]:
+		_floor(Vector3(0,-.371,0),Vector2(30,21),2,p[6],p[7],"8d877a")
+	_box(Vector3(0,-.24,0),Vector3(21.2,.28,15.4),"9e8e78")
+	_floor(Vector3(0,-.095,0),Vector2(21.2,15.4),2,p[6],p[7],"82786b")
+	_box(Vector3(0,-.118,0),Vector3(15.85,.22,11.06),"756254")
+	_floor(Vector3(0,.002,-2.69),Vector2(15.6,5.38),0,Color(p[2]).darkened(.14).to_html(false),Color(p[3]).darkened(.16).to_html(false),"89968f")
+	_floor(Vector3(0,.002,2.71),Vector2(15.6,5.38),1,Color(p[4]).darkened(.09).to_html(false),Color(p[5]).darkened(.10).to_html(false),"6f604d")
+	_box(Vector3(0,.014,0),Vector3(15.62,.026,.10),wood)
+	# Rear wall is a proper repeating architectural bay: plinth, columns,
+	# inset glazed windows, layered cornice. Low cutaway sides expose all cells.
+	_box(Vector3(0,.78,-5.54),Vector3(15.9,1.56,.30),p[0])
+	_box(Vector3(0,.28,-5.34),Vector3(15.9,.56,.10),wood)
+	_box(Vector3(0,.57,-5.28),Vector3(15.9,.11,.15),"e8d5b5")
+	_box(Vector3(0,1.63,-5.53),Vector3(16.2,.17,.46),wood)
+	_box(Vector3(0,1.75,-5.53),Vector3(16.35,.07,.54),"e9d5b4")
+	for x in [-7.5,-4.95,-2.48,0,2.48,4.95,7.5]:
+		_box(Vector3(x,1.02,-5.26),Vector3(.15,1.16,.12),wood)
+		_box(Vector3(x,1.47,-5.19),Vector3(.22,.14,.20),"d0b48b")
+	for x in [-6.2,-3.7,-1.24,1.24,3.7,6.2]:
+		_box(Vector3(x,1.06,-5.33),Vector3(1.32,.77,.055),"658b91")
+		_box(Vector3(x,.65,-5.25),Vector3(1.45,.10,.21),wood)
+		_box(Vector3(x,1.45,-5.25),Vector3(1.45,.10,.16),wood)
+		for d in [-.67,0,.67]:
+			_box(Vector3(x+d,1.06,-5.25),Vector3(.078,.79,.11),wood)
+		_box(Vector3(x,1.06,-5.24),Vector3(1.32,.06,.10),wood)
+	# Side walls use substantial continuous sills; entry posts frame the
+	# open central entrance without occluding customers or movement.
+	for d in [-1,1]:
+		_box(Vector3(d*7.94,.23,0),Vector3(.26,.46,11.08),wood)
+		_box(Vector3(d*7.94,.49,0),Vector3(.38,.10,11.08),"e1c8a0")
+		_box(Vector3(d*4.62,.19,5.54),Vector3(6.61,.38,.24),p[0])
+		_box(Vector3(d*4.62,.40,5.54),Vector3(6.65,.10,.34),wood)
+		for z in [-5.43,-2.72,0,2.72,5.42]:
+			_box(Vector3(d*7.94,.35,z),Vector3(.43,.70,.43),wood)
+			_box(Vector3(d*7.94,.73,z),Vector3(.48,.08,.48),"e2c6a0")
+		_box(Vector3(d*1.30,.54,5.54),Vector3(.30,1.08,.32),wood)
+		_box(Vector3(d*1.30,1.09,5.54),Vector3(.40,.12,.42),"e1c8a0")
+		# A single landscape strip, not duplicated rows of flower boxes.
+		if current_layout in [1,4]:
+			_floor(Vector3(d*11.7,-.369,.35),Vector2(3.4,14.2),3,p[8],p[8],p[8])
+		_box(Vector3(d*10.65,-.09,.35),Vector3(.16,.10,14.2),"d6c1a1")
+	# Broad rear courtyard; entrance with stone steps to the public walkway.
+	if current_layout in [1,4]:
+		_floor(Vector3(0,-.367,-8.3),Vector2(28,4.4),2,p[6],p[7],"a29280")
+	_box(Vector3(0,-.05,6.12),Vector3(2.30,.12,1.16),"b39c7f")
+	_box(Vector3(0,-.16,6.94),Vector3(2.55,.10,.58),"c4b69f")
+	_floor(Vector3(0,-.373,8.4),Vector2(30,1.9),2,p[6],p[7],"968a79")
+	_floor(Vector3(0,-.374,10.6),Vector2(35,2.5),3,"707e7c","616f6e","667570")
+	# Entry mat sits flush with the floor. Low edge trim cannot obstruct.
+	_floor(Vector3(0,.008,4.96),Vector2(2.06,.84),3,wood,wood,wood)
+	# Distinct structural details are part of the architecture, not loose props.
+	match current_layout:
+		0:
+			# Street bistro with a carved cornice and terracotta awning.
+			_awning(-5.0, -5.67, 3.9, "b2634b", "e2c2a1")
+			_awning(5.0, -5.67, 3.9, "b2634b", "e2c2a1")
+			_garden_bed(-10.0, 1.0, 1.4, 3.0, "927c63", "81945c")
+		1:
+			# Country inn: timber half-frame, stone footings and garden plots.
+			for x in [-6.2,-3.7,-1.24,1.24,3.7,6.2]:
+				_box(Vector3(x,.33,-5.19),Vector3(1.45,.20,.08),"9d947d")
+			_garden_bed(-11,2.7,2.1,5.3,"a19579","81965e")
+			_garden_bed(11,-.5,2.1,4.7,"a19579","829764")
+		2:
+			# Harbour courtyard with turquoise stone mosaics and a sunken fountain.
+			_garden_bed(10.2,1.2,2.4,2.4,"91aab0","5d9db5")
+			_box(Vector3(10.2,.24,1.2),Vector3(.35,.65,.35),"bec1b4")
+			_box(Vector3(10.2,.60,1.2),Vector3(.78,.13,.78),"bec1b4")
+		3:
+			# Industrial kitchen: metal lintels and exposed masonry at the rear.
+			for x in range(-7,8):
+				_box(Vector3(x,1.84,-5.47),Vector3(.18,.35,.36),"886955")
+			_box(Vector3(0,1.88,-5.35),Vector3(15.8,.10,.33),"6e8081")
+			_awning(-5,-5.68,3.8,"7d9195","a8b0a7")
+			_awning(5,-5.68,3.8,"7d9195","a8b0a7")
+		4:
+			# Formal garden court. Curated beds, stone curb and pergola.
+			for d in [-1,1]:
+				_garden_bed(d*10.5,-.9,2.4,5.8,"aaa086","80975c")
+				_garden_bed(d*10.5,4.8,2.4,2.0,"aaa086","8ba66c")
+			_awning(0,-5.68,3.8,"7b9a77","d6c8ab")
+		5:
+			# High-street city venue: dark upright pilasters and long marquee.
+			for x in [-7.6,-4.95,0,4.95,7.6]:
+				_box(Vector3(x,1.28,-5.18),Vector3(.18,1.65,.19),"69747f")
+				_box(Vector3(x,2.08,-5.18),Vector3(.27,.13,.29),"d2bda2")
+			_awning(0,-5.68,7.5,"596d83","d1bd95")
+	# Art for each location is an editable TSCN using actual existing models.
+	var exterior := (VENUES[clampi(layout,0,5)] as PackedScene).instantiate()
+	art.add_child(exterior)
+	StaticBatch.batch_region(exterior,6.0,2,true)
 	_flush()
 
-
-func _floor(pos: Vector3, size: Vector2, kind: int, a: String, b: String, grout: String) -> void:
+func _floor(pos: Vector3,size: Vector2,kind: int,a: String,b: String,grout: String) -> void:
 	var mesh := PlaneMesh.new()
 	mesh.size = size
 	var mat := ShaderMaterial.new()
 	mat.shader = SURFACE
-	mat.set_shader_parameter("surface_kind", kind)
-	mat.set_shader_parameter("color_a", Color(a))
-	mat.set_shader_parameter("color_b", Color(b))
-	mat.set_shader_parameter("grout", Color(grout))
+	mat.set_shader_parameter("surface_kind",kind)
+	mat.set_shader_parameter("color_a",Color(a))
+	mat.set_shader_parameter("color_b",Color(b))
+	mat.set_shader_parameter("grout",Color(grout))
 	var node := MeshInstance3D.new()
 	node.mesh = mesh
 	node.material_override = mat
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.position = pos
-	add_child(node)
+	art.add_child(node)
 
-
-func _box(pos: Vector3, size: Vector3, tint: String) -> void:
+func _box(pos: Vector3,size: Vector3,tint: String) -> void:
 	if not parts.has(tint):
 		parts[tint] = []
-	parts[tint].append(Transform3D(Basis.IDENTITY.scaled(size), pos))
-
-
-func _model(scene: PackedScene, pos: Vector3, factor: float, yaw := 0.0) -> void:
-	var node := scene.instantiate() as Node3D
-	node.position = pos
-	node.scale = Vector3.ONE * factor
-	node.rotation.y = yaw
-	add_child(node)
-
+	parts[tint].append(Transform3D(Basis.IDENTITY.scaled(size),pos))
 
 func _flush() -> void:
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3.ONE
+	var unit := BoxMesh.new()
+	unit.size = Vector3.ONE
 	for tint in parts:
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color(tint)
-		mat.roughness = .84
-		var instances := MultiMesh.new()
-		instances.transform_format = MultiMesh.TRANSFORM_3D
-		instances.mesh = mesh
-		instances.instance_count = parts[tint].size()
-		for i in instances.instance_count:
-			instances.set_instance_transform(i, parts[tint][i])
+		var material := StandardMaterial3D.new()
+		material.albedo_color = Color(tint)
+		material.roughness = .83
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = unit
+		mm.instance_count = parts[tint].size()
+		for j in mm.instance_count:
+			mm.set_instance_transform(j,parts[tint][j])
 		var batch := MultiMeshInstance3D.new()
-		batch.multimesh = instances
-		batch.material_override = mat
-		add_child(batch)
+		batch.multimesh = mm
+		batch.material_override = material
+		art.add_child(batch)
 	parts.clear()
+
+func _garden_bed(x: float,z: float,w: float,d: float,edge: String,soil: String) -> void:
+	_box(Vector3(x,-.20,z),Vector3(w,.34,d),edge)
+	_box(Vector3(x,-.015,z),Vector3(w-.18,.035,d-.18),soil)
+
+func _awning(x: float,z: float,width: float,a: String,b: String) -> void:
+	# Shallow striped canopy behind the rear wall. Each strip slopes out.
+	var count := maxi(4,roundi(width/.30))
+	for i in count:
+		var xx := x-width*.5+(i+.5)*width/count
+		var tint: String = a if i % 2 == 0 else b
+		if not parts.has(tint):
+			parts[tint] = []
+		var basis := Basis(Vector3.RIGHT,deg_to_rad(18.0)).scaled(Vector3.ONE)
+		basis = basis * Basis.from_scale(Vector3(width/count+.006,.074,.72))
+		parts[tint].append(Transform3D(basis,Vector3(xx,1.99,z)))
+	_box(Vector3(x,1.85,z+.35),Vector3(width,.12,.1),a)

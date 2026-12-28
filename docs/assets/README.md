@@ -17,7 +17,7 @@
 | 原创通用 | 8 | original/ |
 | 饮料库 | 36 | cafe/ |
 
-按旧ID可查 [models.json](../../wecook/assets/models.json)；实际运行显示以 [KitchenItemView](../../wecook/kitchen/world/kitchen_item_view.gd) 为准。 [食材、菜品、厨具CSV](../data/README.md)、[旧素材示例归档（Git历史）](https://github.com/breztop/wecook/tree/cf023f6a40567fbbcd0a87ed5f4d024c08e96b38/docs/assets/food)、[选关地图资料](map/docs/README.md) 作为查询入口。旧上游数量、尺寸和面数不是当前所有模型的真实值。
+按旧ID可查 [models.json](../../wecook/assets/models.json)；实际运行显示以 [KitchenItemView](../../wecook/kitchen/world/kitchen_item_view.gd) 为准。 [食材、菜品、厨具CSV](../data/README.md)、[旧素材示例归档（Git历史）](https://github.com/breztop/wecook/tree/cf023f6a40567fbbcd0a87ed5f4d024c08e96b38/docs/assets/food)、[装饰资源索引](../data/wecook_map_models.csv) 作为查询入口。旧上游数量、尺寸和面数不是当前所有模型的真实值。
 
 旧素材包的组件记录、catalog、旧食谱索引、独立演示工程和299个TRES已从当前仓库删除。模型检查只读取现行 `wecook/assets/models.json` 并验证实际文件；不依赖旧统计。需要原始历史来源时从Git历史读取。
 
@@ -27,35 +27,14 @@
 
 饮料V4（1f9e4ea）在 `assets/cafe/` 提供21款成品、6台设备、加工状态和4套门店组件，114运行资源合计6.33MB（36GLB、71TSCN、Shader等）。复用杯型、液体、配料；尚未注册正式玩法、食谱、工位或关卡。设备优化保持零件与锚点，部分纯色模型删除未用UV并精确去重。原始编辑源与旧版本保留于独立美术备份，不加入运行工程。
 
-## 第一关海港鱼市
+## 装饰复用
 
-第1关 `levels/level_01/art/` 的市场和港口分层独立，通用工位、食材和盘子复用现有GLB与TSCN。任何关卡小船、浮标等装饰应封装可复用场景，避免把装饰与游戏规则硬编码在一起。
+**唯一装饰索引：[wecook_map_models.csv](../data/wecook_map_models.csv)**（363个实际GLB/TSCN；地图旧ID可按文件名检索）。按中文名称、分类筛选；不要遍历整个模型目录或打开完整大场景。示例：`rg '浮标|共享/海岸|桌面' docs/data/wecook_map_models.csv`。索引字段解释见[data/README.md](../data/README.md#装饰资源索引)，旧选关说明见[历史入口](map/docs/README.md)。
 
-## 通用桌面装饰
-
-`assets/shared/table_decor/`：`occupied_counter.tscn` 是有碰撞、禁止放置食物的带装饰桌面基座（无ItemAnchor）；`cargo_crate_prop.tscn` 和 `fishing_basket_prop.tscn` 是独立纯视觉小品，可以放到任何合适场景。对应 `*_counter.tscn` 组合基座和装饰、共享四种材质；第21、22、27关使用。装饰物不得注册为可用工位。
-
-第14关使用 `levels/level_14/visuals/venice/venice_city.tscn` 组合现行建筑组件；旧 `castle_harbour_architecture.tscn` 及其九个独占网格已退出当前工程，保留共享小船网格。
-
-## 海港通用建筑组件
-
-`assets/shared/coastal/`：`dock_piling.tscn` 组合木桩与铁箍，24–26、28关共224次复用（含28关后半场）。鱼市铺位、船坞仓库、渔船与起重架分别由一个基础TSCN及少量继承的颜色变体构成，具体摆放、旋转与潮汐动画仍在关卡场景中。新关可直接实例化，不复制节点、材质或模型。
-
-潮礁的 `reef_stone.tscn` 用可编辑顶半径和共享材质保留120个随机岩石的原始形状；水藻石和湿卵石分别共用一个网格（61处实例），没有逐帧脚本。10套独立礁石组 `reef_patch_01..10.tscn` 各自以局部坐标编辑并共享三种岩盘、石缘和石材，可作为新关卡岸边模块。
-
-`assets/shared/sky/`：05、06关的云层及飞艇统一由基础场景和继承色变体组成，雾、天气、关卡节点与运动机制仍由原场景控制；第8关共享同一云层和飞艇。第6关四个陨石预制件复用 `falling_spark.tscn`，各自保留原触发时间和位置。
-
-## 通用建筑与台面小品
-
-`assets/shared/architecture/`：01–03关使用可编辑的棋盘地板（尺寸、起点、材质、网格均可配置；原碰撞保持独立），02/03关复用窗框、窗帘、码头系缆柱及茶具三件套。若只需纯视觉摆件，直接实例化对应场景，不添加工位或碰撞。
-
-## 沙漠绿洲小品
-
-`assets/shared/desert/`：第16关的仙人掌、棕榈树、货箱、木桶及遮阳伞复用基础场景和局部材质/变换变体。原多网格合批和关卡中心收缩逻辑保持独立。
-
-## 包子铺与公共图形资源
-
-37–42关的三个门面共用 `assets/shared/architecture/bao_house_main.tscn`，两种继承变体仅覆盖墙色和店招。14/16关共用 `assets/shared/visual_primitives/` 里的只读原始网格及材质；运动/粒子/灯光独立，不合并需要运行时修改的资源。
+- 优先使用共享的建筑、海岸、沙漠、空中、桌面组件；关卡目录里的鱼群、船、浮标、城墙和其他独立视觉TSCN也可实例化，不复制节点或网格。水、粒子、运动父节点及运行时脚本保持独立。14关威尼斯城市组合有既有合批；不可将内部动态景物直接并入静态批次。
+- 桌面阻挡使用 `assets/shared/table_decor/occupied_counter.tscn` 或两个装饰桌变体（有碰撞、`food_blocker`、无ItemAnchor、非工位）。独立 `*_prop.tscn` 为纯视觉摆件，不提供碰撞和放置规则。
+- `assets/shared/visual_primitives/`、海岸材质与网格TRES是共享依赖，不作为独立装饰场景索引；地板和礁石参数化组件可复用，禁止引用已迁出的旧场景。
+- 小馆专用家具和主题外观同样在索引内；布局与舞台仍由其独立场景及映射负责。参见下文“街角小馆”。
 
 ## 发行包
 

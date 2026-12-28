@@ -67,14 +67,6 @@ func mount(root: Node3D, name: String, rotation_y: float, scale_y := 1.0) -> flo
 	return template.height * scale_y
 
 
-# The remaining tabletop appliances are existing restaurant meshes. Put
-# them on a low version of the same cabinet, not on the floor.
-func tabletop_base(root: Node3D, kind: String, rotation_y: float) -> float:
-	if kind not in TABLETOP:
-		return 0.0
-	mount(root, "counter", rotation_y, .64)
-	return .55
-
 # The same cooperative crate trim and stock population, including the original
 # icon and category colour. Restaurant-only supplies also use the common layout.
 func stock(root: Node3D, view, key: String, yaw: float) -> void:
@@ -91,3 +83,114 @@ func stock(root: Node3D, view, key: String, yaw: float) -> void:
 		var scene: PackedScene = load(view.Paths.MODELS[view.Menu.ITEMS[key][1]])
 		trim.market(Item.EMPTY, scene)
 		view._fill_stock(scene)
+
+# All functional furniture is bounded to its own existing 1.2 m grid cell.
+# Use measured full transformed bounds, not one imported mesh's local AABB.
+const TABLE := preload("res://assets/furniture/furnishings/FU_TABLE_ROUND.glb")
+const CHAIR := preload("res://assets/furniture/furnishings/FU_CHAIR.glb")
+const FURNITURE_TONES := ["b47748", "9b6e43", "7b746c", "a05f3e", "629780", "535d79", "b17b45", "b67572"]
+
+func _bounds(node: Node3D) -> AABB:
+	var result := AABB()
+	var found := false
+	# Relative to node; includes nested GLTF transforms.
+	for mesh in node.find_children("*", "MeshInstance3D", true, false):
+		if mesh.mesh == null:
+			continue
+		var aabb: AABB = node.global_transform.affine_inverse() * mesh.global_transform * mesh.get_aabb()
+		result = result.merge(aabb) if found else aabb
+		found = true
+	return result
+
+func _fit(root: Node3D, model: PackedScene, extent: Vector3, at: Vector3, yaw: float) -> Node3D:
+	var holder := Node3D.new()
+	root.add_child(holder)
+	var obj := model.instantiate() as Node3D
+	holder.add_child(obj)
+	var bounds := _bounds(obj)
+	if bounds.size.x <= .001 or bounds.size.y <= .001 or bounds.size.z <= .001:
+		return holder
+	# Uniform horizontal rotation around an exactly centred footprint;
+	# height separately calibrated against the shared avatar.
+	obj.scale = extent / bounds.size
+	obj.position = -Vector3(bounds.get_center().x * obj.scale.x, bounds.position.y * obj.scale.y, bounds.get_center().z * obj.scale.z)
+	holder.position = at
+	holder.rotation.y = yaw
+	return holder
+
+func _detail(root: Node3D, size: Vector3, at: Vector3, color: String) -> void:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(color)
+	mat.roughness = .82
+	var node := MeshInstance3D.new()
+	node.mesh = mesh
+	node.material_override = mat
+	node.position = at
+	root.add_child(node)
+
+func dining_table(root: Node3D, theme_index: int) -> float:
+	_fit(root, TABLE, Vector3(.98,.87,.98), Vector3.ZERO, 0)
+	# A small cloth/placemat is flush with the tabletop; no extra occupied cell.
+	var cloth := MeshInstance3D.new()
+	var disc := CylinderMesh.new()
+	disc.top_radius = .43
+	disc.bottom_radius = .43
+	disc.height = .025
+	disc.radial_segments = 24
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(FURNITURE_TONES[theme_index]).lightened(.28)
+	mat.roughness = .95
+	cloth.mesh = disc
+	cloth.material_override = mat
+	cloth.position.y = .88
+	root.add_child(cloth)
+	return .89
+
+func dining_chair(root: Node3D, at: Vector3, yaw: float, theme_index: int) -> float:
+	var chair := _fit(root, CHAIR, Vector3(.70,.91,.71), at, yaw)
+	# Shared chair has its back at +Z; seat cushion faces the customer.
+	_detail(chair, Vector3(.55,.045,.53), Vector3(0,.46,-.035), FURNITURE_TONES[theme_index])
+	return .91
+
+func partition(root: Node3D, kind: String, rot: int) -> float:
+	# A continuous thin divider rather than floating chunky single-cell blocks.
+	var trim := Node3D.new()
+	root.add_child(trim)
+	trim.rotation.y = rot * PI/2.0
+	_detail(trim, Vector3(1.18,.13,.24), Vector3(0,.065,0), "7d6050")
+	_detail(trim, Vector3(1.16,.48,.19), Vector3(0,.37,0), "d4c6a8")
+	if kind == "window":
+		for x in [-.53,.53]:
+			_detail(trim, Vector3(.10,.66,.20), Vector3(x,.87,0), "936a48")
+		_detail(trim,Vector3(1.16,.09,.23),Vector3(0,1.22,0),"936a48")
+		_detail(trim,Vector3(1.20,.07,.38),Vector3(0,.67,0),"ac7848")
+	else:
+		_detail(trim,Vector3(1.18,.08,.23),Vector3(0,.65,0),"936a48")
+	return .72
+
+func appliance(root: Node3D, kind: String, id: String, yaw: float) -> float:
+	var base := 0.0
+	var size := Vector3(.97,.88,.97)
+	if kind in TABLETOP:
+		base = .62
+		mount(root,"counter",yaw,.72)
+		var support := root.get_node_or_null("CoopVisual") as Node3D
+		if support != null:
+			support.scale.x *= .96
+			support.scale.z *= .96
+		size = Vector3(.98,.31,.88)
+		if kind == "mixer":
+			size = Vector3(.78,.54,.67)
+	elif kind in ["washer","oven","cold","drink","cleaner","portion","combine","grab"]:
+		size = Vector3(1.05,1.08,.99)
+	elif kind in ["starter","sweet","research"]:
+		size = Vector3(1.04,.91,1.04)
+	elif kind == "decor":
+		size = Vector3(.69,.78,.69)
+	# Source GLBs have their working side along +X. Turn it into +Z
+	# (towards the aisle in the default rear worktop row).
+	var scene: PackedScene = load(preload("visuals.gd").MODELS[id])
+	_fit(root,scene,size,Vector3.UP*base,yaw-PI/2.0)
+	return base + size.y + .015

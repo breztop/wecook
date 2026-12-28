@@ -27,7 +27,7 @@ func frame(camera: Camera3D, viewport: Vector2, chefs: Array, home: bool, dt: fl
 	var angle := Vector3(TILT, 0, 0)
 	if not camera.rotation_degrees.is_equal_approx(angle):
 		camera.rotation_degrees = angle
-	var overview := maxf(13.0, 25.4 * viewport.y / maxf(1.0, viewport.x))
+	var overview := maxf(14.4, 27.0 * viewport.y / maxf(1.0, viewport.x))
 	var origin := Vector3(0, HEIGHT, HEIGHT / tan(deg_to_rad(-TILT)))
 	var target := origin
 	var size := overview

@@ -2,7 +2,7 @@
 
 UTF-8 CSV，可用 Excel、LibreOffice、Python 或数据库读取。区分**当前源码**与**历史参考**，避免把素材库存当作已实装菜谱。
 
-## 现行源码（WeCook 0.4.9 / 协议27）
+## 源码清单旧快照（2026-12-27；当时0.4.9 / 协议27）
 
 | 清单 | 内容 | 来源 |
 |---|---|---|
@@ -11,9 +11,17 @@ UTF-8 CSV，可用 Excel、LibreOffice、Python 或数据库读取。区分**当
 | [wecook_levels.csv](wecook_levels.csv) | 44关规则快照；出单时间及下标、基础分数为单人配置，双人按难度资源 | LevelCatalog / KitchenLevel |
 | [wecook_station_kinds.csv](wecook_station_kinds.csv) | 27种实际站点类型 | KitchenState.Kind |
 
-当前数值的唯一真源为 `wecook/kitchen/rules/`、`wecook/levels/`、`wecook/kitchen/world/kitchen_item_view.gd`；本CSV是2026-12-27已提交1f9e4ea的实际Godot资源快照，不应用于反向生成游戏规则。饮料资产尚未接入规则，不在实际46种菜谱内。
+当前数值的唯一真源为 `wecook/kitchen/rules/`、`wecook/levels/`、`wecook/kitchen/world/kitchen_item_view.gd`；上述四张清单为2026-12-27的旧源码快照，当前0.7.3/协议28未重新统计这些数值，不应用于反向生成游戏规则。饮料资产当时未接入规则。
 
-- [地图模型88件](wecook_map_models.csv)：实际GLB字节和三角面及Godot导入AABB，旧设计占格/贴地/接点字段单独标记，不是当前碰撞规则。
+## 装饰资源索引
+
+[wecook_map_models.csv](wecook_map_models.csv)：唯一可检索的装饰/场景组件清单（0.7.3维护工作树，街区重做待审工作树；其他CSV未重测），363个资源（198 GLB、165 TSCN；含原88个选关GLB）。先按分类/名称/路径筛选；不要把整张CSV作为每次AI任务的上下文。食材、厨具、运行时规则仍见上表及源码。
+
+- `Godot资源路径`：真实可加载的 `res://` 路径；不是新ID或新接口。选关资产用文件名匹配 models.json 原ID。
+- `状态`：静态外观、参数化生成、父级/时钟/自运行/材质动态，或带碰撞/机制的组件。静态外观不自动成为工位；父场景仍可移动它。
+- `源文件字节`：单文件实际字节（不含LFS指针/导入缓存，TSCN不累计所引用依赖）。
+- `默认视觉XYZ(m)`、`默认底Y(m)`、`初始三角面实例数`：Godot 4.8 原始场景实例递归合并Mesh AABB和三角面，未入树运行脚本，计入初始根变换及重复网格实例；不是碰撞、占格、动态范围或相机实际提交量。355条已测，8条运行时生成、MultiMesh或机制项留空，不能猜测。朝向只记录确认的结构（例如包子铺招牌在局部+Z），实际布局再检查入口、地板高度及旋转。
+- 维护：新增/替换装饰时更新同一条索引，按实际资源复核字节、默认视觉尺寸、运动依赖，不复制旧文档。小馆后续新增专属外观也追加到本表；正式经营物件与舞台以运行时代码为准。
 
 ## 历史参考（非代码真源）
 

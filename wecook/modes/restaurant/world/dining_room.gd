@@ -22,8 +22,8 @@ const Layout = preload("res://modes/restaurant/building/layout.gd")
 var home = true
 var spills = Node3D.new()
 var last_spills = []
-var facade = Node3D.new()
-var theme = -1
+var stage: Node3D
+var stage_key := Vector2i(-1, -1)
 var previews = []
 var zone = Node3D.new()
 
@@ -85,12 +85,12 @@ func _ready():
 	env.background_color = Color("536365")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("e4edff")
-	env.ambient_light_energy = .34
+	env.ambient_light_energy = .27
 	camera.environment = env
 	var sun = DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-55, -34, 0)
 	sun.light_color = Color("fff0de")
-	sun.light_energy = .65
+	sun.light_energy = .60
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 38
 	add_child(sun)
@@ -102,9 +102,10 @@ func _ready():
 	var fill := DirectionalLight3D.new()
 	fill.rotation_degrees = Vector3(-43, 135, 0)
 	fill.light_color = Color("c2deff")
-	fill.light_energy = .12
+	fill.light_energy = .08
 	add_child(fill)
-	add_child(Stage.instantiate())
+	stage = Stage.instantiate()
+	add_child(stage)
 	# Keep all existing furniture/chef/guest bounds and collisions unchanged.
 	for side in [-1, 1]:
 		barrier(self, Vector3(side * 8.04, 1, 0), Vector3(.48, 3, 12))
@@ -112,7 +113,6 @@ func _ready():
 	barrier(self, Vector3(0, -.2, 0), Vector3(16, .4, 11))
 	add_child(zone)
 	add_child(spills)
-	add_child(facade)
 	for i in 4:
 		var chef = Cook.instantiate()
 		chef.get_node("Avatar/HandAnchor").set_script(View)
@@ -195,29 +195,7 @@ func _build_station(m: Dictionary, s: Dictionary, key: Array) -> Dictionary:
 	root.position = Map.world(m.cell)
 	var kind = m.kind
 	var height = .71
-	var scale_factor = 2.0
-	var base = 0.0
-	if kind == "grill":
-		height = .94
-	elif kind == "table":
-		scale_factor = 1.36
-		height = 1.02
-		if not m.get("detached", false):
-			var seat = Map.world(Map.chair(m) - m.cell)
-			View.model(
-				"THEME_" + Layout.THEMES[s.theme] + "_CHAIR", root, seat, 1.63, 180 + 90 * m.rot
-			)
-			barrier(root, seat + Vector3.UP * .52, Vector3(.95, 1, .95))
-	elif kind == "sink":
-		height = .82
-	elif kind == "washer":
-		height = 1.0
-	elif kind in Menu.sources:
-		height = .53
 	var id = Menu.MACHINES[kind][1]
-	if kind == "chair":
-		id = "THEME_" + Layout.THEMES[s.theme] + "_CHAIR"
-		scale_factor = 1.63
 	if m.level > 1:
 		id += "_MK" + str(m.level)
 	var center = Vector3.ZERO
@@ -225,49 +203,35 @@ func _build_station(m: Dictionary, s: Dictionary, key: Array) -> Dictionary:
 		var offset = Map.world(Map.blocks(m)[1] - m.cell)
 		barrier(root, offset + Vector3.UP * .56, Vector3(1.09, 1.12, 1.09))
 		center = offset * .5
-	if kind in Menu.Book.AUTO:
-		var arrow = caption(root, .98, Color("fff093"))
-		arrow.text = ["↓", "→", "↑", "←"][m.rot]
-		arrow.position.x = .4
-	var shared := StationArt.shared_kind(kind, id)
-	if not shared.is_empty():
-		var anchor := station_art.mount(root, shared, m.rot * PI/2.0)
-		if anchor >= 0:
-			height = anchor
-			if kind == "pass":
-				var second := Node3D.new()
-				root.add_child(second)
-				second.position = center * 2
-				station_art.mount(second, shared, m.rot * PI/2.0)
-				var trim := StationArt.Trim.new()
-				root.add_child(trim)
-				trim.rotation.y = m.rot * PI/2.0
-				trim.service_counter(0, 1)
-		else:
-			shared = ""
-	if shared.is_empty():
-		base = station_art.tabletop_base(root, kind, m.rot * PI/2.0)
-		if kind == "mixer":
-			scale_factor = 1.42
-		var prop = View.model(id, root, Vector3.UP * base + center, scale_factor, 90 * m.rot)
-		if kind in ["cold","cleaner","drink","portion","combine","grab","pass"]:
-			prop.scale.y = minf(prop.scale.y, 1.40)
-		if kind == "mixer":
-			height = 1.02
-		elif kind == "grill":
-			height = .94
-		elif kind == "pass":
-			height = 1.02
-		elif (
-			kind not in ["table", "raw", "bun", "cheese"]
-			and kind not in Menu.sources
-		):
-			for mesh in prop.find_children("*", "MeshInstance3D", true, false):
-				height = clampf(base + mesh.get_aabb().end.y * prop.scale.y, .16, 1.32)
-				break
-		if kind == "table":
-			prop.scale.y = minf(prop.scale.y, 1.18)
-			height = .91
+	if kind == "table":
+		height = station_art.dining_table(root, s.theme)
+		if not m.get("detached", false):
+			var seat = Map.world(Map.chair(m) - m.cell)
+			station_art.dining_chair(root, seat, m.rot * PI/2.0, s.theme)
+			barrier(root, seat + Vector3.UP * .52, Vector3(.95, 1, .95))
+	elif kind == "chair":
+		height = station_art.dining_chair(root, Vector3.ZERO, PI + m.rot * PI/2.0, s.theme)
+	elif kind in ["wall", "window", "door"]:
+		height = station_art.partition(root, kind, m.rot)
+	else:
+		var shared := StationArt.shared_kind(kind, id)
+		if not shared.is_empty():
+			var anchor := station_art.mount(root, shared, m.rot * PI/2.0)
+			if anchor >= 0:
+				height = anchor
+				if kind == "pass":
+					var second := Node3D.new()
+					root.add_child(second)
+					second.position = center * 2
+					station_art.mount(second, shared, m.rot * PI/2.0)
+					var trim := StationArt.Trim.new()
+					root.add_child(trim)
+					trim.rotation.y = m.rot * PI/2.0
+					trim.service_counter(0, 1)
+			else:
+				shared = ""
+		if shared.is_empty():
+			height = station_art.appliance(root, kind, id, m.rot * PI/2.0)
 	root.add_child(Shadow.new(1.65, 1.65, 4))
 	barrier(root, Vector3.UP * .56, Vector3(1.09, 1.12, 1.09))
 	var item = View.new()
@@ -328,15 +292,10 @@ func aim(p: int, s: Dictionary) -> Dictionary:
 
 func draw(s: Dictionary, dt: float):
 	view_camera.frame(camera, get_viewport().get_visible_rect().size, chefs, home, dt)
-	if theme != s.theme:
-		theme = s.theme
-		for node in facade.get_children():
-			node.queue_free()
-		for side in [-1, 1]:
-			var prefix = "THEME_" + Layout.THEMES[theme] + "_"
-			View.model(prefix + "SIGN", facade, Vector3(5.2 * side, 1.04, -5.15), 1.65, 90)
-			View.model(prefix + "PLANTER", facade, Vector3(6.6 * side, -.09, 6.18), 2.7)
-			View.model(prefix + "AWNING", facade, Vector3(1.2 * side, 1.28, -5.86), 1.7)
+	var next_stage := Vector2i(s.layout, s.theme)
+	if stage_key != next_stage:
+		stage_key = next_stage
+		stage.configure(s.layout, s.theme)
 	if last_spills != s.spills:
 		last_spills = s.spills.duplicate()
 		for node in spills.get_children():
