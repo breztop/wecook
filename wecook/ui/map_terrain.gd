@@ -30,6 +30,9 @@ const RIDGES := [
 ]
 # Map transitions reuse the same immutable surface; the gates are separate nodes.
 static var surface: ArrayMesh
+static var district_surfaces: Dictionary[StringName, ArrayMesh] = {}
+static var district_coasts: Dictionary[StringName, ImageTexture] = {}
+var district_id: StringName = &"adventure"
 var heights: Dictionary[Vector2i,int] = {}
 var tones: Dictionary[Vector2i,Color] = {}
 var corners := PackedVector3Array()
@@ -221,6 +224,38 @@ func _relief(kind: int, p: Vector3, d: float) -> int:
 	return -1 if edge < 10 else SEA
 
 
+# Districts keep their original rectangular driving limits. Only the visible
+# coastline and peripheral relief use the shared terrain renderer. Never
+# overwrite the campaign's immutable mesh or coastal distance texture.
+func configure_district(id: StringName, extent: Vector3) -> void:
+	district_id = id
+	heights.clear()
+	tones.clear()
+	districts.clear()
+	distances.clear()
+	# Land beneath every drivable point, plus a serrated shoreline outside it.
+	var span := extent + Vector3(7.0, 0, 7.0)
+	bounds = AABB(Vector3(-span.x, -2.0, -span.z), Vector3(span.x * 2, 4.0, span.z * 2))
+	var n := ceili(maxf(span.x, span.z) * 2 / R)
+	for q in range(-n,n + 1):
+		for r in range(-n,n + 1):
+			var key := Vector2i(q,r)
+			var p := center(key)
+			var edge := Vector2(maxf(absf(p.x) - extent.x, 0.0), maxf(absf(p.z) - extent.z, 0.0)).length()
+			var wave := sin(p.x * .67 + p.z * .24) * .7 + cos(p.z * .59 - p.x * .32) * .7
+			if edge > 4.1 + wave:
+				continue
+			var tier := 0
+			if edge > 2.7 + wave * .52:
+				tier = -1
+			elif edge > 1.5 and p.z < -extent.z and wave > .18:
+				tier = 1
+			heights[key] = tier
+			var green := SOIL[Biome.HILLS] if id == &"restaurant" else COLORS[0].lightened(.13)
+			var variation := sin(p.x * .47 + p.z * .15) * cos(p.z * .42)
+			tones[key] = SAND if tier < 0 else green.lightened(variation * .09)
+
+
 func floor_at(p: Vector3) -> int:
 	return heights.get(cell(p), SEA)
 
@@ -235,10 +270,15 @@ func supports_car(p: Vector3) -> bool:
 # One indexed surface for all cells. The inset creates seams without cracks
 # down to the water. Only exposed sides have vertical rock faces.
 func build() -> MeshInstance3D:
-	if surface == null:
-		surface = _surface()
 	var land := MeshInstance3D.new()
-	land.mesh = surface
+	if district_id == &"adventure":
+		if surface == null:
+			surface = _surface()
+		land.mesh = surface
+	else:
+		if not district_surfaces.has(district_id):
+			district_surfaces[district_id] = _surface()
+		land.mesh = district_surfaces[district_id]
 	return land
 
 
@@ -326,7 +366,8 @@ const COAST_RANGE := 6.0
 func bind_coast(material: ShaderMaterial) -> void:
 	var origin := Vector2(bounds.position.x, bounds.position.z) - Vector2.ONE * (COAST_RANGE + 1)
 	var size := Vector2i((Vector2(bounds.size.x, bounds.size.z) + Vector2.ONE * (COAST_RANGE + 1) * 2).ceil()) * COAST_SCALE
-	if coast_map == null:
+	var texture: ImageTexture = coast_map if district_id == &"adventure" else district_coasts.get(district_id)
+	if texture == null:
 		var pixels := PackedByteArray()
 		pixels.resize(size.x * size.y)
 		var radius := int(COAST_RANGE * COAST_SCALE)
@@ -346,8 +387,12 @@ func bind_coast(material: ShaderMaterial) -> void:
 				break
 		var image := Image.create_from_data(size.x, size.y, false, Image.FORMAT_R8, pixels)
 		image.generate_mipmaps()
-		coast_map = ImageTexture.create_from_image(image)
-	material.set_shader_parameter("coast", coast_map)
+		texture = ImageTexture.create_from_image(image)
+		if district_id == &"adventure":
+			coast_map = texture
+		else:
+			district_coasts[district_id] = texture
+	material.set_shader_parameter("coast", texture)
 	material.set_shader_parameter("coast_origin", origin)
 	material.set_shader_parameter("coast_size", Vector2(size) / COAST_SCALE)
 	material.set_shader_parameter("coast_range", COAST_RANGE)

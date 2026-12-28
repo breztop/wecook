@@ -39,6 +39,10 @@ func build(details) -> MeshInstance3D:
 			_ribbon(details, points.slice(points.size() - cut - 1), PAVING[kind], true)
 		else:
 			_ribbon(details, points, PAVING[kind], false)
+	return _finish()
+
+
+func _finish() -> MeshInstance3D:
 	strips.index()
 	var mat := StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
@@ -48,6 +52,36 @@ func build(details) -> MeshInstance3D:
 	node.name = "Streets"
 	node.mesh = strips.commit()
 	return node
+
+
+# Same asphalt, edging and instanced kerbs as the co-op world. Split at
+# parking plazas and intersections so the road paint never z-fights.
+func build_district(details) -> MeshInstance3D:
+	strips.begin(Mesh.PRIMITIVE_TRIANGLES)
+	strips.set_normal(Vector3.UP)
+	for z in [-9, 0, 9]:
+		var last := -17.0
+		for x in [-10, -5, 0, 5, 10]:
+			var plaza := Vector3(x, 0, z)
+			_district_segment(details, Vector3(last, 0, z), plaza - Vector3.RIGHT * 1.45)
+			details.place(&"Landing" if x % 10 == 0 else &"Junction", plaza)
+			last = x + 1.45
+		_district_segment(details, Vector3(last, 0, z), Vector3(17, 0, z))
+	for x in [-5, 5]:
+		var last := -14.0
+		for z in [-9, 0, 9]:
+			_district_segment(details, Vector3(x, 0, last), Vector3(x, 0, z - 1.45))
+			last = z + 1.45
+		_district_segment(details, Vector3(x, 0, last), Vector3(x, 0, 14))
+	return _finish()
+
+
+func _district_segment(details, a: Vector3, b: Vector3) -> void:
+	var points := PackedVector3Array()
+	var count := maxi(2, roundi(a.distance_to(b)))
+	for i in count + 1:
+		points.append(a.lerp(b, float(i) / count))
+	_ribbon(details, points, ROAD, false)
 
 
 func _street(details, a: Vector3, b: Vector3, approach: bool, _region: int) -> void:
