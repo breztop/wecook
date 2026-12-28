@@ -12,10 +12,15 @@ static func prepare(kitchen: Node3D, stations: Dictionary) -> Dictionary[int, Pa
 	var portions: Dictionary[int, PackedScene] = {}
 	var folder := kitchen.scene_file_path.get_base_dir().get_file()
 	var number := folder.trim_prefix("level_").to_int()
-	if number < 1 or number > 27 or folder != "level_%02d" % number or not Batch.enabled():
+	if number < 1 or number > 44 or folder != "level_%02d" % number or not Batch.enabled():
 		return portions
 
 	var world := kitchen.get_node("World")
+	# Keep L28's tide platforms separate, and only batch rigid decoration.
+	# Later environments keep their existing shadows and food templates.
+	if number >= 28:
+		_late_scenery(world, number)
+		return portions
 	match number:
 		1, 2, 3:
 			for branch in ["Interior", "Street", "Decor", "Foreground", "Skyline", "Props", "FloorTrim"]:
@@ -62,6 +67,26 @@ static func prepare(kitchen: Node3D, stations: Dictionary) -> Dictionary[int, Pa
 			if item in [Item.DIRTY_CRAB, Item.DIRTY_LOBSTER] and not portions.has(item):
 				portions[item] = _shell_scene(View.food_scene(item))
 	return portions
+
+
+static func _late_scenery(world: Node, number: int) -> void:
+	match number:
+		28:
+			# Each tide branch still moves/hides as its original parent.
+			for name in ["FinaleHarbour", "LeftScenery", "RightScenery"]:
+				Batch.batch_region(world.get_node("Motion/" + name), 6.0, 3)
+		29, 30, 36:
+			# Keep river water, clouds, lights and moving floors unchanged.
+			var scenery = world.get_node("Motion/Scenery")
+			Batch.batch_region(scenery.bank, 4.0, 3)
+		31, 34:
+			# The generated clouds are separate children and move every tick.
+			# Only the authored skyline is static.
+			for child in world.get_node("Motion/Scenery").sky.get_children():
+				if child.scene_file_path == "res://levels/shared/skyline.tscn":
+					Batch.batch_region(child, 6.0, 3)
+		37, 38, 39, 40, 41, 42:
+			Batch.batch_region(world.get_node("Motion/BakeryStreet"), 6.0, 3)
 
 
 static func _small_shadows(region: Node) -> void:
