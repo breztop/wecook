@@ -2336,3 +2336,9 @@ msgstr "%d 人房间"
 
 msgid "Choose 2–4 players before hosting. Corner Grill supports four. Co-op and duels require two."
 msgstr "创建房间前选择 2–4 人。街角小馆最多四人，合作世界与对抗赛场需要双人。"
+
+msgid "Challenges"
+msgstr "厨艺挑战"
+
+msgid "Free kitchen"
+msgstr "自由厨房"

@@ -96,7 +96,7 @@ stretch_mode = 5
 offset_left = 117.0
 offset_top = 300.0
 offset_right = 499.0
-offset_bottom = 610.0
+offset_bottom = 678.0
 mouse_filter = 2
 
 [node name="Multiplayer" type="Button" parent="Briefing"]
@@ -148,6 +148,26 @@ theme_type_variation = &"Paper"
 theme_override_font_sizes/font_size = 28
 text = "Cookbook"
 
+[node name="Challenge" type="Button" parent="Briefing"]
+offset_left = 10.0
+offset_top = 254.0
+offset_right = 188.0
+offset_bottom = 310.0
+focus_mode = 0
+theme_type_variation = &"Paper"
+theme_override_font_sizes/font_size = 22
+text = "Challenges"
+
+[node name="FreeKitchen" type="Button" parent="Briefing"]
+offset_left = 198.0
+offset_top = 254.0
+offset_right = 372.0
+offset_bottom = 310.0
+focus_mode = 0
+theme_type_variation = &"Paper"
+theme_override_font_sizes/font_size = 22
+text = "Free kitchen"
+
 [node name="Error" type="Panel" parent="."]
 offset_left = 590.0
 offset_top = 541.0
@@ -172,24 +192,24 @@ autowrap_mode = 2
 
 [node name="Settings" type="Button" parent="Briefing"]
 offset_left = 10.0
-offset_top = 254.0
+offset_top = 322.0
 offset_right = 188.0
-offset_bottom = 310.0
+offset_bottom = 378.0
 theme_type_variation = &"Paper"
 text = "Settings"
 
 [node name="About" type="Button" parent="Briefing"]
 offset_left = 198.0
-offset_top = 254.0
+offset_top = 322.0
 offset_right = 372.0
-offset_bottom = 310.0
+offset_bottom = 378.0
 theme_type_variation = &"Paper"
 text = "About"
 
 [node name="Test" type="Button" parent="."]
-offset_left = 26
+offset_left = 1044
 offset_top = 635
-offset_right = 236
+offset_right = 1254
 offset_bottom = 690
 focus_mode = 0
 theme_type_variation = &"Paper"

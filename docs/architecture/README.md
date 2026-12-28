@@ -7,7 +7,7 @@
 | 层 | 职责 |
 | --- | --- |
 | `game` | 关卡与页面生命周期、键盘输入和各模式本地纪录 |
-| `modes/<id>` | 各联机玩法的入口、状态、专用消息和专用界面 |
+| `modes/<id>` | 联机和本地玩法各自的入口、状态与专用界面（联机模式另有专用消息） |
 | `kitchen/rules` | 订单、工位、食材、盘子、计分与星级的唯一规则实现 |
 | `kitchen/world` | 3D 移动、交互范围、朝向、持续工作和物品表现 |
 | `network` | 建房与握手、角色预测、可靠交互请求和厨房状态复制 |
@@ -26,6 +26,14 @@
 3. 通过 `host_enter()` 定义入口。直接进入厨房时设置 `entry_level`，房主通过 `send()` 通知客机，双方分别调用 `session.prepare_kitchen(entry_level)`。专用消息由 `receive()` 解析，校验阶段、长度和局号。复用标准厨房时沿用默认的同步与开局流程。可参考[合作战役](../../wecook/modes/adventure/mode.gd)和[独立厨房对抗](../../wecook/modes/versus/versus_session.gd)。
 4. 在 `can_switch()` 限定安全的切换时机。专属 HUD、菜单和结算由玩法维护。仅战役玩法启用 `uses_campaign`。玩法自行创建的外部资源在 `exit()` 中释放并调用 `super.exit()`，连接由房间统一关闭。
 5. 在 `wecook/tests/` 下用独立脚本覆盖玩法，再运行 `python3 scripts/test_lan.py --switch-modes` 检查[队伍保留与切换失败](../network/README.md#房间内切换玩法)。
+
+## 独立本地玩法
+
+本地玩法场景放入 `modes/<id>/`，由 [local_mode_catalog.gd](../../wecook/modes/local_mode_catalog.gd) 进行本地入口登记。主页通过 `Game._open_local_activity` 实例化场景；模式自行控制厨房、输入、UI、计时和存档，通过 `back_requested` 返回主页，并接收系统返回及前后台通知。本地模式不包含 `mode.gd`，因此不会出现在房间玩法目录，不新增握手或联机消息。
+
+- [厨艺挑战](../../wecook/modes/challenge/README.md)：复用已有关卡、规则副本与三项独立TRES目标。
+- [自由厨房](../../wecook/modes/free_kitchen/README.md)：网格编辑和JSON布局使用现有厨具、实际烹饪状态；本地存档与战役隔离，私有同步仅保留明确的后续接口。
+- 验证入口：`godot --headless --path wecook --script res://tests/local_modes/entry_flow.gd`。
 
 ## 规则与美术拆分
 

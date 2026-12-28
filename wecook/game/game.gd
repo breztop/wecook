@@ -21,6 +21,8 @@ const PAUSE_SCENE := preload("res://ui/pause_menu.tscn")
 const PRACTICE_RESULT_SCENE := preload("res://ui/practice_result.tscn")
 const SHIFT_RESULT_SCENE := preload("res://ui/shift_result.tscn")
 const Catalog := preload("res://levels/catalog.gd")
+const LocalModes := preload("res://modes/local_mode_catalog.gd")
+var local_activity: Node
 
 @export var level_rules: Kitchen.State.Rules = preload("res://levels/level_01/level_01.tres")
 @export var record_path := "user://release/level_01.cfg"
@@ -138,7 +140,7 @@ func _leave_confirmed() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if _flying or (page and page.has_meta("restaurant")):
+	if _flying or (page and page.has_meta("restaurant")) or is_instance_valid(local_activity):
 		return
 	if lan.active and lan.mode.handles_page(page):
 		if Input.is_action_just_pressed(&"pause_shift"):
@@ -218,6 +220,9 @@ func _clear_game() -> void:
 	_discard_prepared_map()
 	_district = &"adventure"
 	_parking.clear()
+	if is_instance_valid(local_activity):
+		_remove(local_activity)
+	local_activity = null
 	lan.close()
 	_leave_activity()
 
@@ -248,12 +253,30 @@ func _show_home() -> void:
 	home.get_node("Briefing/Settings").pressed.connect(_options.bind(false))
 	home.get_node("Briefing/About").pressed.connect(_options.bind(true))
 	home.play_requested.connect(_show_map.bind(false))
+	home.local_mode_requested.connect(_open_local_activity)
 	home.get_node("Briefing/Cookbook").pressed.connect(_open_cookbook)
 	home.get_node("Test").visible = OS.is_debug_build()
 	home.get_node("Test").pressed.connect(_show_map.bind(true))
 	_select_level(_level_index)
 	if _prepared_map == null:
 		_preload_map()
+
+
+func _open_local_activity(id: StringName) -> void:
+	if not page is Home or lan.active or kitchen != null or is_instance_valid(local_activity):
+		return
+	var activity := LocalModes.create(id)
+	if activity == null:
+		return
+	_set_page(null)
+	local_activity = activity
+	activity.back_requested.connect(_local_activity_back.bind(activity), CONNECT_DEFERRED)
+	add_child(activity)
+
+
+func _local_activity_back(activity: Node) -> void:
+	if activity == local_activity:
+		_show_home()
 
 
 func _open_cookbook() -> void:
@@ -297,6 +320,14 @@ func _options(about: bool) -> void:
 
 func _notification(what: int) -> void:
 	if not is_node_ready():
+		return
+	if is_instance_valid(local_activity):
+		if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+			local_activity.request_back()
+		elif what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
+			local_activity.suspend_for_background()
+		elif what in [NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN]:
+			local_activity.resume_from_background()
 		return
 	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
 		if lan.active:
