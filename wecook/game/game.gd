@@ -23,6 +23,7 @@ const PRACTICE_RESULT_SCENE := preload("res://ui/practice_result.tscn")
 const SHIFT_RESULT_SCENE := preload("res://ui/shift_result.tscn")
 const Catalog := preload("res://levels/catalog.gd")
 const LocalModes := preload("res://modes/local_mode_catalog.gd")
+const DuelRules := preload("res://modes/versus/versus_match.gd")
 var local_activity: Node
 
 @export var level_rules: Kitchen.State.Rules = preload("res://levels/level_01/level_01.tres")
@@ -59,6 +60,7 @@ var testing := false
 var _level_index := 0
 var _level_valid := false
 var _active_rules: Kitchen.State.Rules
+var _local_duel := false
 
 @onready var interface: CanvasLayer = $Interface
 
@@ -190,7 +192,9 @@ func _physics_process(_delta: float) -> void:
 	if Input.is_action_just_pressed(&"restart_shift"):
 		_restart()
 	elif kitchen.state.phase == Kitchen.State.Phase.FINISHED:
-		if Input.is_action_just_pressed(&"start_shift"):
+		if _local_duel and Input.is_action_just_pressed(&"pause_shift"):
+			_return_to_map()
+		elif Input.is_action_just_pressed(&"start_shift"):
 			_start_shift(kitchen.co_op)
 	elif Input.is_action_just_pressed(&"pause_shift"):
 		if kitchen.shift_paused:
@@ -235,6 +239,7 @@ func _leave_activity() -> void:
 
 
 func _unload_kitchen() -> void:
+	_local_duel = false
 	choosing = false
 	_set_page(null)
 	if kitchen != null:
@@ -257,7 +262,7 @@ func _show_home() -> void:
 	home.play_requested.connect(_show_map.bind(false))
 	home.local_mode_requested.connect(_open_local_activity)
 	home.get_node("Briefing/Cookbook").pressed.connect(_open_cookbook)
-	home.get_node("Test").visible = OS.is_debug_build()
+	home.get_node("Test").visible = OS.is_debug_build() and Saves.testing()
 	home.get_node("Test").pressed.connect(_show_map.bind(true))
 	_select_level(_level_index)
 	if _prepared_map == null:
@@ -377,6 +382,9 @@ func _notification(what: int) -> void:
 			else:
 				_resume()
 			return
+		if _local_duel and page is ShiftResult:
+			_return_to_map()
+			return
 		if page is Home:
 			get_tree().quit()
 		elif kitchen and page == null and (not lan.active or lan.hosting):
@@ -461,7 +469,7 @@ func _fly(id: StringName) -> void:
 	if not _flying or _flight != overlay:
 		return
 	_district = id
-	_show_map(false)
+	_show_map(testing)
 	page.set_physics_process(false)
 	await overlay.arrive(page.route)
 	if not _flying or _flight != overlay:
@@ -484,6 +492,9 @@ func _visit(index: int) -> void:
 	if _district == &"arena":
 		if lan.active:
 			lan.switch_mode(&"versus")
+		elif testing and Saves.testing():
+			_local_duel = true
+			_start_shift(false)
 		else:
 			_open_lobby()
 	elif lan.active:
@@ -739,19 +750,25 @@ func _begin(local_co_op: bool, practice: bool) -> void:
 	_set_page(null)
 	if kitchen == null:
 		_create_kitchen()
-	var mode := "practice" if practice else ("duo" if local_co_op else "solo")
-	lan.match_log.begin(Crypto.new().generate_random_bytes(16).hex_encode(), "local", mode, _level_index, Session.VERSION)
+	if not _local_duel:
+		var mode := "practice" if practice else ("duo" if local_co_op else "solo")
+		lan.match_log.begin(Crypto.new().generate_random_bytes(16).hex_encode(), "local", mode, _level_index, Session.VERSION)
+	else:
+		local_co_op = false
+		practice = false
 	kitchen.start_shift(local_co_op, practice)
 	kitchen.set_view(0 if local_co_op else 1, not local_co_op)
 	kitchen.set_zoom(zoom_local)
-	audio.begin(_level_index)
+	audio.begin(0 if _local_duel else _level_index)
 	_refresh_hud()
 
 
 func _create_kitchen() -> void:
-	var scene := load(Catalog.folder(_level_index) + "kitchen.tscn") as PackedScene
+	var scene := load(Catalog.folder(0 if _local_duel else _level_index) + "kitchen.tscn") as PackedScene
 	kitchen = scene.instantiate()
 	kitchen.level_rules = lan.mode.rules_for(_active_rules) if lan.active else _active_rules
+	if _local_duel:
+		kitchen.level_rules = DuelRules.rules_for(_rules_for_level(0))
 	kitchen.zoom_index = zoom
 	add_child(kitchen)
 	kitchen.effects.sound.connect(audio.play)
@@ -834,7 +851,8 @@ func _return_to_map() -> void:
 
 func _confirm_map() -> void:
 	var prompt := Prompt.new()
-	prompt.configure(tr("World map"), tr("Discard this round and return to the world map?"), tr("World map"), tr("Back"), true)
+	var destination := tr("Arena") if _local_duel else tr("World map")
+	prompt.configure(destination, tr("Discard this duel test?") if _local_duel else tr("Discard this round and return to the world map?"), destination, tr("Back"), true)
 	prompt.confirmed.connect(_return_to_map)
 	prompt.canceled.connect(prompt.queue_free)
 	page.add_child(prompt)
@@ -920,7 +938,11 @@ func _show_menu(local_only: bool) -> void:
 	menu.get_node("Dialog/Map").pressed.connect(_confirm_map)
 	menu.get_node("Dialog/Room").pressed.connect(_room_settings)
 	menu.get_node("Dialog/Personal").pressed.connect(_show_menu.bind(true))
-	menu.get_node("Dialog/Leave").pressed.connect(_confirm_leave if lan.active else _show_home)
+	if _local_duel:
+		menu.get_node("Dialog/Map").text = tr("Arena")
+		menu.get_node("Dialog/Leave").pressed.connect(_confirm_map)
+	else:
+		menu.get_node("Dialog/Leave").pressed.connect(_confirm_leave if lan.active else _show_home)
 	_set_page(menu)
 
 
@@ -933,7 +955,7 @@ func _resume() -> void:
 
 
 func _show_scores() -> void:
-	if kitchen == null or (lan.active and not lan.mode.uses_campaign) or kitchen.state.practice or kitchen.state.phase != Kitchen.State.Phase.RUNNING:
+	if kitchen == null or _local_duel or (lan.active and not lan.mode.uses_campaign) or kitchen.state.practice or kitchen.state.phase != Kitchen.State.Phase.RUNNING:
 		return
 	var panel := preload("res://ui/score_panel.gd").new()
 	panel.closed.connect(func():
@@ -949,6 +971,17 @@ func _show_scores() -> void:
 
 
 func _show_result() -> void:
+	if _local_duel:
+		audio.end()
+		_refresh_hud()
+		var solo_result: ShiftResult = SHIFT_RESULT_SCENE.instantiate()
+		solo_result.restart_requested.connect(_restart)
+		solo_result.home_requested.connect(_return_to_map)
+		solo_result.get_node("Dialog/Secondary").text = tr("Arena")
+		_set_page(solo_result)
+		var solo_state := kitchen.state
+		solo_result.display(tr("Duel test complete"), tr("Score: %d  •  Served: %d  •  Missed: %d") % [solo_state.score, solo_state.served, solo_state.missed])
+		return
 	lan.match_log.finish(server, kitchen.state)
 	kitchen.effects.sample()
 	audio.end()
@@ -1039,7 +1072,13 @@ func _refresh_hud() -> void:
 		for i in view.hints.size():
 			if "WASD" in view.hints[i] or "Arrows" in view.hints[i]:
 				view.hints[i] = "Move to a station and tap Use"
-	hud.display(view, _level_index, lan.status() if lan.active else "")
+	if _local_duel:
+		view.stars = ""
+		view.goals = ""
+	hud.display(view, 0 if _local_duel else _level_index, lan.status() if lan.active else "")
+	if _local_duel:
+		hud.top.get_node("LevelBadge/Shift").text = tr("Duel test")
+		hud.bottom.get_node("ScoreBadge/Hit").hide()
 	if lan.active:
 		lan.mode.update_hud(view)
 

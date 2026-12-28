@@ -3,6 +3,7 @@ extends Control
 const Catalog := preload("res://levels/catalog.gd")
 const Layout := preload("res://ui/map_layout.gd")
 const Progress := preload("res://game/campaign_progress.gd")
+const Saves := preload("res://game/save_policy.gd")
 signal start_requested(local_co_op: bool)
 signal practice_requested
 signal level_requested(index: int)
@@ -47,7 +48,7 @@ func _ready() -> void:
 		var icon: Texture2D = [preload("res://assets/ui/icons/star.svg"),
 			preload("res://assets/ui/icons/burger.svg"),
 			preload("res://assets/ui/icons/fish_sashimi.svg")][i]
-		picker.add_icon_item(icon, tr(District.TITLES[i]) + ("  ·  2P" if i != 1 else "  ·  1–4P"))
+		picker.add_icon_item(icon, tr(District.TITLES[i]) + ("  ·  1P" if i == 2 and testing and Saves.testing() and players == 0 else ("  ·  2P" if i != 1 else "  ·  1–4P")))
 		picker.get_popup().set_item_icon_max_width(i,32)
 		picker.set_item_disabled(i, i != 1 and players > 2)
 	picker.select(District.IDS.find(district))
@@ -170,7 +171,16 @@ func select_level(i: int) -> void:
 		else:
 			preview.show_restaurant(i)
 		details.text = "180 s" if arena else tr(["Three days","Twelve days","Practice"][i] if i < 3 else "Twelve days")
-		record.text = "2P" if arena else "1–4P"
+		var solo_duel := arena and testing and Saves.testing() and players == 0 and not guest
+		record.text = ("1P" if solo_duel else "2P") if arena else "1–4P"
+		$Briefing/Solo.visible = solo_duel
+		$Briefing/Solo.text = tr("Play solo")
+		$Briefing/Solo.disabled = not solo_duel
+		$Briefing/Practice.visible = false
+		$Briefing/CoOp.visible = not solo_duel
+		if solo_duel:
+			$Briefing/Solo.position = $Briefing/CoOp.position
+			$Briefing/Solo.size = $Briefing/CoOp.size
 		$Briefing/CoOp.disabled = guest
 		$Briefing/CoOp.text = tr("Waiting for host" if guest else ("Multiplayer" if arena and not players else "Enter kitchen"))
 		return
