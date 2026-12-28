@@ -16,6 +16,10 @@
 - The plugin source is in `deps/netlink/addons/netlink/`. Run `python3 scripts/sync_netlink.py` to sync the current source to `wecook/addons/netlink/`; the generated directory is ignored by Git.
 - Validate plugin changes with NetLink's built-in tests, and run the relevant WeCook flow tests at the same time. When delivering a dependency update, first commit and push the plugin to a remote the team can pull from, then update WeCook's submodule pointer.
 
+## 版本号与发布
+- 升版前先读[版本号规范](docs/releases/README.md)，从 [project.godot](wecook/project.godot) 的 `config/version` 读取当前版本。结合最近的版本说明、提交和未提交改动，按尚未计入版本的最高影响选择增量。
+- 同步 Android 版本码、版本名、导出路径、两处 README 和版本说明。单独评估联机兼容协议。交付时说明升版理由、验证结果及是否已打包或发布。
+
 ## Verification and Delivery
 - After adjusting directories, scenes, or rules, run the rule and level flow tests as described in the README. If asset paths or GLBs change, additionally verify Godot import and homepage startup.
 - For changes to outer directories, update the documentation index and affected relative links accordingly. When delivering, state the verification results and any environment limitations.

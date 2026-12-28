@@ -1,8 +1,8 @@
 # WeCook
 
-原创协作厨房游戏：44关同一世界地图，支持单人练习、同屏双人、局域网和公网双人。房主权威，NetLink负责连接和移动同步。
+原创厨房游戏，包含合作世界的 44 关、街角小馆经营和刺身对抗。支持本地游玩及 2–4 人组队，房主负责推进游戏。
 
-当前源码 **0.4.11 / 联机兼容协议 27 / Godot 4.8**。测试模式重启清除战役进度，保留设置。饮料美术库已入仓，尚未接入食谱和关卡。
+当前源码 **0.6.1 / 联机兼容协议 28 / Godot 4.8**。测试模式重启清除战役进度，保留设置。饮料美术库已入仓，尚未接入食谱和关卡。
 
 ## 启动
 
@@ -17,17 +17,22 @@ python3 scripts/sync_netlink.py
 
 用Godot 4.8打开 [wecook/project.godot](wecook/project.godot)，等待导入后F5。联机两端必须使用相同兼容协议。
 
-- Multiplayer：公网或LAN组队；Local duo：同屏；Solo test：调试任意厨房。
-- 联机 → **1v1 对抗**。双方选择相同模式并建房或加入，准备后在各自的刺身厨房比赛 180 秒。分高者胜，同分平局。个人设置不暂停计时，确认认输判负，意外断线本局无效。对抗成绩不写入战役。
+- 本地游玩或联机组队后，在世界地图右上角切换合作世界、街角小馆和对抗赛场。联机由房主驾驶餐车。
+- 街角小馆支持 1–4 人本地游玩和 2–4 人联机。三至四人房间默认进入小馆，双人地图暂时禁用。详见[经营操作和存档](docs/releases/0.6.0.md#开店)。
+- 双人房间进入对抗赛场后选择刺身对抗，在独立厨房比赛 180 秒。对抗成绩独立于战役。
 - 走近旗帜确认进入，M切换全图，餐车复位返回厨房附近。
 - 联机个人设置不会暂停队友，只有合作模式的房主房间设置可暂停；视野使用独立滑动调节，分数按钮查看目标/记录。
 - 手机横屏：左侧摇杆移动，Use交互与长按，Dash冲刺，Throw拖动瞄准和释放。
 
 ## 版本更新
 
-[0.4.11 料理图书馆与关卡优化](docs/releases/0.4.11.md)。建议联机双方一起更新。
+[0.6.1 版本维护](docs/releases/0.6.1.md) · [版本号规范](docs/releases/README.md)
 
-[0.4.10 联机开局与房间日志](docs/releases/0.4.10.md) · [0.4.9 交互架构](docs/releases/0.4.9.md) · [0.4.8 投掷与桌面](docs/releases/0.4.8.md) · [0.4.6 海鲜章节](docs/releases/0.4.6.md)。美术增量见[素材索引](docs/assets/README.md)。
+[0.6.0 街角小馆与四人房间](docs/releases/0.6.0.md)。协议升级到 28，联机全员请一起更新。
+
+[0.5.0 1v1 刺身对抗与同房切换](docs/releases/0.5.0.md)
+
+[0.4.11 料理图书馆与关卡优化](docs/releases/0.4.11.md) · [0.4.10 联机开局与房间日志](docs/releases/0.4.10.md) · [0.4.9 交互架构](docs/releases/0.4.9.md) · [0.4.8 投掷与桌面](docs/releases/0.4.8.md) · [0.4.6 海鲜章节](docs/releases/0.4.6.md)。美术增量见[素材索引](docs/assets/README.md)。
 
 ## Android
 
@@ -38,7 +43,7 @@ bash scripts/export_android.sh
 ./dist/upload.sh --build-only
 ```
 
-第一条生成 `dist/wecook-0.4.11.apk` 和对应的 SHA-256 校验文件，第二条生成 Android 与 Windows 双端包。升级版本时同步工程设置与导出预设。实际发布请在明确授权后使用 `dist/upload.sh`。
+第一条生成 `dist/wecook-0.6.1.apk` 和对应的 SHA-256 校验文件，第二条生成 Android 与 Windows 双端包。升级版本时同步工程设置与导出预设。实际发布请在明确授权后使用 `dist/upload.sh`。
 
 ## 渲染关卡
 
@@ -57,6 +62,9 @@ godot --headless --path wecook --script res://tests/kitchen_rules_test.gd
 python3 scripts/test_lan.py
 python3 scripts/test_lan.py --versus
 python3 scripts/test_lan.py --switch-modes
+python3 scripts/test_restaurant.py
+godot --headless --path wecook --fixed-fps 60 --script res://tests/world_travel.gd -- --stress
+godot --headless --path wecook --script res://tests/campaign_flow.gd
 ```
 
 包子关卡 38–42 的布局、食谱及订单集中在 `scripts/bao_level_config.json`，通过 `python3 scripts/build_bao_levels.py` 核对现有 TSCN/TRES；只有显式传入 `--write` 才会重建（可以指定关卡编号）。测试公共流程放在 `wecook/tests/bao_flow_base.gd` 和 `seafood_flow_base.gd`，原有各关测试入口不变。
