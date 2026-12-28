@@ -299,31 +299,37 @@ scale = Vector3(0.7,0.7,0.7)
 position = Vector3(11.80000,0.08000,-4.20000)
 rotation = Vector3(0.00000,0.50000,0.00000)
 scale = Vector3(1.70000,1.70000,1.70000)
+phase = 5.320
 
 [node name="Boat1" instance=ExtResource("e6") parent="."]
 position = Vector3(12.80000,0.08000,3.75000)
 rotation = Vector3(0.00000,2.10000,0.00000)
 scale = Vector3(1.70000,1.70000,1.70000)
+phase = 1.437
 
 [node name="Boat2" instance=ExtResource("e6") parent="."]
 position = Vector3(14.10000,0.08000,-1.40000)
 rotation = Vector3(0.00000,-0.90000,0.00000)
 scale = Vector3(1.70000,1.70000,1.70000)
+phase = 3.837
 
 [node name="Buoy0" instance=ExtResource("e7") parent="."]
 position = Vector3(11.30000,0.10000,1.20000)
 rotation = Vector3(0.00000,4.46016,0.00000)
 scale = Vector3(1.30000,1.30000,1.30000)
+phase = 6.237
 
 [node name="Buoy1" instance=ExtResource("e7") parent="."]
 position = Vector3(14.50000,0.10000,4.50000)
 rotation = Vector3(0.00000,5.65453,0.00000)
 scale = Vector3(1.30000,1.30000,1.30000)
+phase = 2.354
 
 [node name="Buoy2" instance=ExtResource("e7") parent="."]
 position = Vector3(13.00000,0.10000,-5.60000)
 rotation = Vector3(0.00000,4.78894,0.00000)
 scale = Vector3(1.30000,1.30000,1.30000)
+phase = 4.754
 
 [node name="Cabana" instance=ExtResource("e8") parent="."]
 position = Vector3(-7.90000,-0.12000,-7.50000)

@@ -2,6 +2,7 @@ extends "res://kitchen/world/room_motion.gd"
 ## The tide follows the existing authoritative round clock; ordinary slots are synchronized.
 const TIDE_PERIOD := 45.0
 var pickups: Array[Node3D] = []
+var decorative_floats: Array[Node3D] = []
 @onready var sand: MeshInstance3D = $"../Sand"
 @onready var water: MeshInstance3D = $"../Water"
 @onready var terrain: Piece = $Terrain
@@ -13,6 +14,10 @@ func bind(stations: Dictionary) -> void:
 	for station in stations.values():
 		if station.has_method("set_submerged"):
 			pickups.append(station)
+	decorative_floats.clear()
+	for child in $"../Scenery".get_children():
+		if child is Node3D and child.has_method("is_water_float"):
+			decorative_floats.append(child)
 	super.bind(stations)
 func support(point: Vector3) -> Piece:
 	if point.x < -9.3 or absf(point.z) > 4.65 or point.x > shoreline_x(point.z,clock):
@@ -28,6 +33,8 @@ func carry(cook: CharacterBody3D,_before: Vector3,delta: float,_can_fall := fals
 	return false
 func seek(seconds: float) -> void:
 	super.seek(seconds)
+	for decoration in decorative_floats:
+		decoration.seek(seconds)
 	for surface in [sand,water]:
 		surface.material_override.set_shader_parameter("tide",tidal_fraction(seconds))
 	for station in pickups:

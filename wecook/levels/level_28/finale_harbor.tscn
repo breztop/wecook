@@ -1152,91 +1152,109 @@ scale = Vector3(1.12, 1.12, 1.12)
 position = Vector3(-5.5, -0.68, -0.8)
 rotation = Vector3(0, 0.3, 0)
 scale = Vector3(0.9, 0.9, 0.9)
+phase = 6.050
 
 [node name="Rowboat_260" parent="." instance=ExtResource("e8")]
 position = Vector3(5.5, -0.68, 1.4)
 rotation = Vector3(0, 0.1, 0)
 scale = Vector3(0.9, 0.9, 0.9)
+phase = 2.167
 
 [node name="Rowboat_261" parent="." instance=ExtResource("e8")]
 position = Vector3(-21, -0.68, 11.3)
 rotation = Vector3(0, 0.9, 0)
 scale = Vector3(0.9, 0.9, 0.9)
+phase = 4.567
 
 [node name="Rowboat_262" parent="." instance=ExtResource("e8")]
 position = Vector3(21, -0.68, 12.3)
 rotation = Vector3(0, -0.6, 0)
 scale = Vector3(0.9, 0.9, 0.9)
+phase = 0.684
 
 [node name="Rowboat_263" parent="." instance=ExtResource("e8")]
 position = Vector3(-7, -0.68, 15.9)
 rotation = Vector3(0, 0.8, 0)
 scale = Vector3(0.9, 0.9, 0.9)
+phase = 3.084
 
 [node name="Rowboat_264" parent="." instance=ExtResource("e8")]
 position = Vector3(7, -0.68, 15.6)
 rotation = Vector3(0, -0.5, 0)
 scale = Vector3(0.9, 0.9, 0.9)
+phase = 5.484
 
 [node name="Buoy_265" parent="." instance=ExtResource("e9")]
 position = Vector3(-7.5, -0.69, 0)
 rotation = Vector3(0, 0, 0)
 scale = Vector3(0.9, 0.9, 0.9)
+phase = 1.601
 
 [node name="Buoy_266" parent="." instance=ExtResource("e9")]
 position = Vector3(7.5, -0.69, 0)
 rotation = Vector3(0, 0, 0)
 scale = Vector3(0.9, 0.9, 0.9)
+phase = 4.001
 
 [node name="Buoy_267" parent="." instance=ExtResource("e9")]
 position = Vector3(-20, -0.69, 4.3)
 rotation = Vector3(0, 0, 0)
 scale = Vector3(0.9, 0.9, 0.9)
+phase = 0.118
 
 [node name="Buoy_268" parent="." instance=ExtResource("e9")]
 position = Vector3(20, -0.69, 4.3)
 rotation = Vector3(0, 0, 0)
 scale = Vector3(0.9, 0.9, 0.9)
+phase = 2.518
 
 [node name="Buoy_269" parent="." instance=ExtResource("e9")]
 position = Vector3(-7.4, -0.69, 15.4)
 rotation = Vector3(0, 0, 0)
 scale = Vector3(0.9, 0.9, 0.9)
+phase = 4.918
 
 [node name="Buoy_270" parent="." instance=ExtResource("e9")]
 position = Vector3(1.2, -0.69, 16.2)
 rotation = Vector3(0, 0, 0)
 scale = Vector3(0.9, 0.9, 0.9)
+phase = 1.035
 
 [node name="Buoy_271" parent="." instance=ExtResource("e9")]
 position = Vector3(20, -0.69, 10.5)
 rotation = Vector3(0, 0, 0)
 scale = Vector3(0.9, 0.9, 0.9)
+phase = 3.435
 
 [node name="Buoy_272" parent="." instance=ExtResource("e9")]
 position = Vector3(-20, -0.69, 10.1)
 rotation = Vector3(0, 0, 0)
 scale = Vector3(0.9, 0.9, 0.9)
+phase = 5.834
 
 [node name="Fish_273" parent="." instance=ExtResource("e10")]
 position = Vector3(-7, -0.72, 1.1)
 rotation = Vector3(0, 0.47, 0)
 scale = Vector3(1.15, 1.15, 1.15)
+phase = 1.951
 
 [node name="Fish_274" parent="." instance=ExtResource("e10")]
 position = Vector3(7, -0.72, -1.1)
 rotation = Vector3(0, -0.7, 0)
 scale = Vector3(1.15, 1.15, 1.15)
+phase = 4.351
 
 [node name="Fish_275" parent="." instance=ExtResource("e10")]
 position = Vector3(0, -0.72, 15)
 rotation = Vector3(0, 0.8, 0)
 scale = Vector3(1.15, 1.15, 1.15)
+phase = 0.468
 
 [node name="Fish_276" parent="." instance=ExtResource("e10")]
 position = Vector3(20, -0.72, 10)
 rotation = Vector3(0, -0.3, 0)
 scale = Vector3(1.15, 1.15, 1.15)
+phase = 2.868
 
 [node name="Lighthouse_277" type="MeshInstance3D" parent="."]
 position = Vector3(24, 0.2, 11)

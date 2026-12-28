@@ -247,6 +247,7 @@ water_gaps = true
 position = Vector3(0,0,-2.95)
 
 script = ExtResource("deck")
+detailed_planks = true
 
 tiles = Vector2i(10,3)
 
@@ -259,6 +260,7 @@ style = 0
 position = Vector3(-5.9,0,1.77)
 
 script = ExtResource("deck")
+detailed_planks = true
 
 tiles = Vector2i(4,5)
 
@@ -271,6 +273,7 @@ style = 0
 position = Vector3(5.9,0,1.18)
 
 script = ExtResource("deck")
+detailed_planks = true
 
 tiles = Vector2i(4,4)
 
@@ -283,6 +286,7 @@ style = 0
 position = Vector3(-5.31,0,5.31)
 
 script = ExtResource("deck")
+detailed_planks = true
 
 tiles = Vector2i(3,1)
 
@@ -295,6 +299,7 @@ style = 0
 position = Vector3(5.31,0,4.13)
 
 script = ExtResource("deck")
+detailed_planks = true
 
 tiles = Vector2i(3,1)
 

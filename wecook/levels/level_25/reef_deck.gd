@@ -20,6 +20,6 @@ func _tiles()->void:
 					mesh.set_color(hue);mesh.set_normal(Vector3.UP);mesh.add_vertex(Vector3(p.x,.025,p.y))
 			x+=len_x
 		z+=len_z
-	var n:=MeshInstance3D.new();n.mesh=mesh.commit();var m:=StandardMaterial3D.new()
-	m.vertex_color_use_as_albedo=true;m.roughness=.95;m.cull_mode=BaseMaterial3D.CULL_DISABLED
+	var n:=MeshInstance3D.new();n.mesh=mesh.commit();var m:=ShaderMaterial.new()
+	m.shader = preload("res://assets/shared/coastal/reef_surface.gdshader")
 	n.material_override=m;art.add_child(n)

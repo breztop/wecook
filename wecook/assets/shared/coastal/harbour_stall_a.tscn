@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://assets/shared/table_decor/fishing_basket_prop.tscn" id="cargo"]
+[ext_resource type="PackedScene" path="res://levels/level_08/visuals/navigation_lamp.tscn" id="lamp"]
+
 [sub_resource type="StandardMaterial3D" id="mat14"]
 albedo_color = Color(0.470588,0.376471,0.294118,1)
 roughness = 0.88
@@ -191,14 +194,34 @@ rotation = Vector3(0, 0, 0)
 scale = Vector3(0.24, 0.26, 0.23)
 mesh = SubResource("mesh19")
 
-[node name="FreshBasket_23" type="MeshInstance3D" parent="."]
-position = Vector3(0.0, 0.85, 0.26)
-rotation = Vector3(0, 0, 0)
-scale = Vector3(0.24, 0.26, 0.23)
-mesh = SubResource("mesh19")
+[node name="FreshBasket_23" parent="." instance=ExtResource("cargo")]
+position = Vector3(0, 0.73, 0.26)
+rotation = Vector3(0, 0.09, 0)
+scale = Vector3(0.36, 0.30, 0.36)
 
 [node name="FreshBasket_24" type="MeshInstance3D" parent="."]
 position = Vector3(0.65, 0.85, 0.26)
 rotation = Vector3(0, 0, 0)
 scale = Vector3(0.24, 0.26, 0.23)
 mesh = SubResource("mesh19")
+
+[node name="BenchCrossbeam" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.28, 0.578)
+scale = Vector3(1.98, 0.075, 0.05)
+mesh = SubResource("mesh14")
+
+[node name="BraceLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-0.53, 0.3, 0.59)
+rotation = Vector3(0, 0, 0.39)
+scale = Vector3(0.065, 0.52, 0.045)
+mesh = SubResource("mesh15")
+
+[node name="BraceRight" type="MeshInstance3D" parent="."]
+position = Vector3(0.53, 0.3, 0.59)
+rotation = Vector3(0, 0, -0.39)
+scale = Vector3(0.065, 0.52, 0.045)
+mesh = SubResource("mesh15")
+
+[node name="MarketLantern" instance=ExtResource("lamp") parent="."]
+position = Vector3(-1.06, 1.11, 0.69)
+scale = Vector3(0.75, 0.75, 0.75)

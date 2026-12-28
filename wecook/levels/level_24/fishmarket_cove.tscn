@@ -1429,43 +1429,52 @@ scale = Vector3(0.6, 0.6, 0.6)
 position = Vector3(-10.1, -0.63, 3.7)
 rotation = Vector3(0, 0.8, 0)
 scale = Vector3(1.1, 1.1, 1.1)
+phase = 3.130
 
 [node name="Rowboat_378" parent="." instance=ExtResource("e5")]
 position = Vector3(10.1, -0.63, 3.9)
 rotation = Vector3(0, -0.75, 0)
 scale = Vector3(1.1, 1.1, 1.1)
+phase = 5.530
 
 [node name="Rowboat_379" parent="." instance=ExtResource("e5")]
 position = Vector3(-1.2, -0.63, 6)
 rotation = Vector3(0, 0.3, 0)
 scale = Vector3(1.1, 1.1, 1.1)
+phase = 1.647
 
 [node name="Buoy_380" parent="." instance=ExtResource("e6")]
 position = Vector3(-9, -0.69, -2)
 rotation = Vector3(0, 0, 0)
 scale = Vector3(0.82, 0.82, 0.82)
+phase = 4.047
 
 [node name="Buoy_381" parent="." instance=ExtResource("e6")]
 position = Vector3(9.9, -0.69, 1.9)
 rotation = Vector3(0, 0, 0)
 scale = Vector3(0.82, 0.82, 0.82)
+phase = 0.164
 
 [node name="Buoy_382" parent="." instance=ExtResource("e6")]
 position = Vector3(-3.25, -0.69, 4.9)
 rotation = Vector3(0, 0, 0)
 scale = Vector3(0.82, 0.82, 0.82)
+phase = 2.564
 
 [node name="Buoy_383" parent="." instance=ExtResource("e6")]
 position = Vector3(2.9, -0.69, 6.4)
 rotation = Vector3(0, 0, 0)
 scale = Vector3(0.82, 0.82, 0.82)
+phase = 4.964
 
 [node name="FishSchool_384" parent="." instance=ExtResource("e7")]
 position = Vector3(0, -0.72, 3.48)
 rotation = Vector3(0, 0.47, 0)
 scale = Vector3(1.14, 1.14, 1.14)
+phase = 1.081
 
 [node name="FishSchool_385" parent="." instance=ExtResource("e7")]
 position = Vector3(-9.3, -0.72, 4.5)
 rotation = Vector3(0, -0.7, 0)
 scale = Vector3(1.02, 1.02, 1.02)
+phase = 3.481

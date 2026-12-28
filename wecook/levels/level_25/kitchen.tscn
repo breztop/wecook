@@ -326,6 +326,7 @@ style = 0
 position = Vector3(-4.13,0,-0.59)
 
 script = ExtResource("deck")
+detailed_planks = true
 
 tiles = Vector2i(1,2)
 
@@ -338,6 +339,7 @@ style = 0
 position = Vector3(4.13,0,0.59)
 
 script = ExtResource("deck")
+detailed_planks = true
 
 tiles = Vector2i(1,2)
 
