@@ -2,6 +2,9 @@ extends Node
 
 const Preferences := preload("res://ui/preferences.gd")
 const Session := preload("res://network/network_session.gd")
+const Duel := Session.VersusSession
+const VersusPanel := preload("res://ui/versus/versus_panel.gd")
+const VersusHUD := preload("res://ui/versus/versus_hud.gd")
 const Lobby := preload("res://ui/network_lobby.gd")
 const Kitchen := preload("res://kitchen/world/kitchen.gd")
 const Controls := preload("res://game/local_input.gd")
@@ -42,6 +45,8 @@ var kitchen: Kitchen
 var page: Control
 var _prepared_map: MapPage
 var hud: HUD
+var versus_hud: VersusHUD
+var versus_lobby := false
 var records: Record
 var _presenter := Presenter.new()
 var record_prefix := "user://release/level_"
@@ -105,11 +110,10 @@ func _confirm_leave() -> void:
 	if not is_instance_valid(exit_prompt):
 		exit_prompt = ConfirmationDialog.new()
 		exit_prompt.theme = preload("res://assets/ui/moon_dock_theme.tres")
-		exit_prompt.dialog_text = tr("Leave this game?")
 		exit_prompt.ok_button_text = tr("Exit")
 		exit_prompt.cancel_button_text = tr("Back")
 		add_child(exit_prompt)
-		exit_prompt.confirmed.connect(_show_home)
+		exit_prompt.confirmed.connect(_leave_confirmed)
 		exit_prompt.canceled.connect(func():
 			if page is MapPage:
 				page.set_physics_process(true)
@@ -118,10 +122,22 @@ func _confirm_leave() -> void:
 		touch._reset_controls()
 	if page is MapPage:
 		page.set_physics_process(false)
+	exit_prompt.dialog_text = tr("Forfeit this duel?") if lan.duel and lan.duel.phase == Duel.Phase.PLAYING else tr("Leave this game?")
 	exit_prompt.popup_centered(Vector2i(440, 180))
 
 
+func _leave_confirmed() -> void:
+	if lan.duel and lan.duel.phase == Duel.Phase.PLAYING:
+		lan.duel.forfeit()
+	else:
+		_show_home()
+
+
 func _physics_process(_delta: float) -> void:
+	if page is VersusPanel:
+		if Input.is_action_just_pressed(&"pause_shift") and page.ready_button:
+			_confirm_leave()
+		return
 	if choosing:
 		if Input.is_action_just_pressed(&"pause_shift"):
 			if lan.active and not lan.hosting:
@@ -150,7 +166,7 @@ func _physics_process(_delta: float) -> void:
 			return
 		if Input.is_action_just_pressed(&"pause_shift"):
 			_pause()
-		elif page == null and lan.hosting and (Input.is_action_just_pressed(&"restart_shift") or (
+		elif not lan.duel and page == null and lan.hosting and (Input.is_action_just_pressed(&"restart_shift") or (
 				kitchen.state.phase == Kitchen.State.Phase.FINISHED and Input.is_action_just_pressed(&"start_shift"))):
 			lan.start_round()
 		return
@@ -205,6 +221,7 @@ func _unload_kitchen() -> void:
 		_remove(hud)
 		kitchen = null
 		hud = null
+		versus_hud = null
 
 
 func _show_home() -> void:
@@ -274,6 +291,10 @@ func _notification(what: int) -> void:
 		if is_instance_valid(exit_prompt) and exit_prompt.visible:
 			exit_prompt.hide()
 			exit_prompt.canceled.emit()
+			return
+		if page is VersusPanel:
+			if page.ready_button:
+				_confirm_leave()
 			return
 		if page is MapPage and lan.active:
 			_confirm_leave()
@@ -361,10 +382,12 @@ func _open_lobby(message := "") -> void:
 	_clear_game()
 	var lobby: Lobby = LOBBY_SCENE.instantiate()
 	lobby.server = server
+	lobby.versus = not message.is_empty() and versus_lobby
 	_set_page(lobby)
 	lobby.room_requested.connect(func(host, url, code, password):
 		lan.campaign = campaign if host else Progress.new()
-		lan.open_room(host, url, code, password, 0)
+		versus_lobby = lobby.versus
+		lan.open_room(host, url, code, password, 0, lobby.versus)
 	)
 	lan.net.room_code_ready.connect(lobby.allocated)
 	if message:
@@ -373,7 +396,8 @@ func _open_lobby(message := "") -> void:
 		lobby.status.text = message
 	lobby.requested.connect(func(host, address, port):
 		lan.campaign = campaign if host else Progress.new()
-		lan.open(host, address, port, 0)
+		versus_lobby = lobby.versus
+		lan.open(host, address, port, 0, lobby.versus)
 	)
 	lobby.cancelled.connect(_show_home)
 
@@ -387,6 +411,9 @@ func _prepare_network(index: int) -> void:
 	_create_kitchen()
 	kitchen.hide()
 	hud.hide()
+	if lan.duel:
+		lan.duel.room_opened.connect(_versus_panel)
+		lan.duel.countdown_changed.connect(_versus_countdown)
 	lan.attach(kitchen)
 	if not lan.hosting and kitchen.level_rules.swap_spawns:
 		_choose_sides()
@@ -395,8 +422,32 @@ func _prepare_network(index: int) -> void:
 var choosing := false
 
 
+func _versus_panel(results := false) -> void:
+	kitchen.show()
+	kitchen.camera.make_current()
+	kitchen.set_view(1)
+	hud.hide()
+	var panel := VersusPanel.new()
+	panel.setup(lan.duel, results)
+	panel.leave.connect(_show_home)
+	panel.back_to_room.connect(_versus_panel)
+	_set_page(panel)
+
+
+func _versus_countdown(seconds: int) -> void:
+	if not page is VersusPanel or not page.number:
+		versus_hud.reset()
+		var panel := VersusPanel.new()
+		panel.show_countdown(seconds)
+		_set_page(panel)
+	else:
+		page.show_countdown(seconds)
+
+
 func _ready_to_start() -> void:
-	if kitchen.level_rules.swap_spawns:
+	if lan.duel:
+		lan.duel.open_room()
+	elif kitchen.level_rules.swap_spawns:
 		_choose_sides()
 	else:
 		lan.start_round()
@@ -443,7 +494,7 @@ func _show_round() -> void:
 	_set_page(null)
 	kitchen.show()
 	kitchen.camera.make_current()
-	kitchen.set_view(1 if lan.hosting else 2)
+	kitchen.set_view(lan.local_actor())
 	audio.begin(_level_index)
 	hud.show()
 	_refresh_hud()
@@ -515,7 +566,7 @@ func _begin(local_co_op: bool, practice: bool) -> void:
 func _create_kitchen() -> void:
 	var scene := load(Catalog.folder(_level_index) + "kitchen.tscn") as PackedScene
 	kitchen = scene.instantiate()
-	kitchen.level_rules = _active_rules
+	kitchen.level_rules = Duel.Match.rules_for(_active_rules) if lan.duel else _active_rules
 	kitchen.zoom_index = zoom
 	add_child(kitchen)
 	kitchen.effects.sound.connect(audio.play)
@@ -524,7 +575,8 @@ func _create_kitchen() -> void:
 			if cue in [&"dash", &"hit", &"serve", &"combo"]:
 				Input.vibrate_handheld(24 if cue == &"dash" else 42)
 		)
-	kitchen.shift_finished.connect(_show_result)
+	if not lan.duel:
+		kitchen.shift_finished.connect(_show_result)
 
 	hud = HUD_SCENE.instantiate()
 	interface.add_child(hud)
@@ -532,8 +584,11 @@ func _create_kitchen() -> void:
 		touch = Pad.new()
 		touch.controls = kitchen.controls
 		touch.sensitivity = sensitivity
-		hud.mobile_layout(2 if lan.active and not lan.hosting else 1, lan.active)
+		hud.mobile_layout(lan.local_actor() if lan.active else 1, lan.active and not lan.duel)
 		hud.add_child(touch)
+	if lan.duel:
+		versus_hud = VersusHUD.new()
+		versus_hud.setup(hud)
 	_build_tools()
 	hud.top.get_node("Pause").pressed.connect(_pause)
 	hud.top.get_node("Pause").text = "Menu"
@@ -561,7 +616,7 @@ func _build_tools() -> void:
 	second_face = null
 	cooldown_until = {1: 0, 2: 0}
 	var x: float = hud.top.get_node("Pause").position.x
-	var actor := 2 if lan.active and not lan.hosting else 1
+	var actor := lan.local_actor() if lan.active else 1
 	face_button = _tool(hud.top, ":D", _laugh.bind(actor))
 	face_button.position = Vector2(x, 68)
 	face_button.tooltip_text = tr("Laugh")
@@ -651,7 +706,7 @@ func _close_personal() -> void:
 
 
 func _room_settings() -> void:
-	if not lan.active or not lan.hosting:
+	if not lan.active or not lan.hosting or lan.duel:
 		return
 	if not kitchen.shift_paused:
 		lan.set_paused(true)
@@ -674,6 +729,10 @@ func _show_menu(local_only: bool) -> void:
 	var menu: PauseMenu = PAUSE_SCENE.instantiate()
 	var guest := lan.active and not lan.hosting
 	menu.configure(audio, lan.active, guest, local_only)
+	if lan.duel:
+		menu.get_node("Dialog/Room").hide()
+		menu.get_node("Dialog/Primary").size.x = 384
+		menu.get_node("Dialog/Leave").text = "Forfeit"
 	menu.set_zoom(kitchen.zoom_index, _set_local_zoom)
 	menu.get_node("Dialog/Primary").pressed.connect(_close_personal if local_only else _resume)
 	menu.get_node("Dialog/Secondary").pressed.connect(_restart)
@@ -693,7 +752,7 @@ func _resume() -> void:
 
 
 func _show_scores() -> void:
-	if kitchen == null or kitchen.state.practice or kitchen.state.phase != Kitchen.State.Phase.RUNNING:
+	if kitchen == null or lan.duel or kitchen.state.practice or kitchen.state.phase != Kitchen.State.Phase.RUNNING:
 		return
 	var panel := preload("res://ui/score_panel.gd").new()
 	panel.closed.connect(func():
@@ -712,6 +771,10 @@ func _show_result() -> void:
 	lan.match_log.finish(server, kitchen.state)
 	kitchen.effects.sample()
 	audio.end()
+	if lan.duel:
+		lan.room_log.event("result", {"level": 1})
+		_versus_panel(true)
+		return
 	_refresh_hud()
 	if kitchen.state.practice:
 		var result: PracticeResult = PRACTICE_RESULT_SCENE.instantiate()
@@ -776,7 +839,7 @@ func _set_page(next: Control) -> void:
 func _refresh_hud() -> void:
 	if is_instance_valid(score_panel) and page == score_panel:
 		score_panel.refresh(kitchen.state)
-	var actor := (1 if lan.hosting else 2) if lan.active else 0
+	var actor := lan.local_actor() if lan.active else 0
 	face_button.disabled = not _eligible(maxi(actor, 1))
 	if second_face:
 		second_face.visible = kitchen.co_op
@@ -796,6 +859,10 @@ func _refresh_hud() -> void:
 			if "WASD" in view.hints[i] or "Arrows" in view.hints[i]:
 				view.hints[i] = "Move to a station and tap Use"
 	hud.display(view, _level_index, lan.status() if lan.active else "")
+	if versus_hud:
+		hud.bottom.get_node("ScoreBadge").hide()
+		hud.bottom.get_node("Feedback").hide()
+		versus_hud.display(view, lan.duel.opponent_score)
 
 
 func _remove(node: Node) -> void:

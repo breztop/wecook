@@ -91,7 +91,8 @@ func _update_orders(previous := 0.0) -> void:
 			var entry := rules.order_schedule[_next_order]
 			orders.append(Ticket.new(rules.recipes[entry.y], issue + rules.ticket_lifetime))
 			_next_order += 1
-	_refill_orders()
+	if not rules.fixed_schedule:
+		_refill_orders()
 
 
 # Pull the next ticket forward when the rail empties. Replace missed tickets

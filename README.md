@@ -18,8 +18,9 @@ python3 scripts/sync_netlink.py
 用Godot 4.8打开 [wecook/project.godot](wecook/project.godot)，等待导入后F5。联机两端必须使用相同兼容协议。
 
 - Multiplayer：公网或LAN组队；Local duo：同屏；Solo test：调试任意厨房。
+- 联机 → **1v1 对抗**。双方选择相同模式并建房或加入，准备后在各自的刺身厨房比赛 180 秒。分高者胜，同分平局。个人设置不暂停计时，确认认输判负，意外断线本局无效。对抗成绩不写入战役。
 - 走近旗帜确认进入，M切换全图，餐车复位返回厨房附近。
-- 联机个人设置不会暂停队友，只有房主房间设置可暂停；视野使用独立滑动调节，分数按钮查看目标/记录。
+- 联机个人设置不会暂停队友，只有合作模式的房主房间设置可暂停；视野使用独立滑动调节，分数按钮查看目标/记录。
 - 手机横屏：左侧摇杆移动，Use交互与长按，Dash冲刺，Throw拖动瞄准和释放。
 
 ## 版本更新
@@ -54,6 +55,7 @@ python3 scripts/render_levels.py --world
 godot --headless --path wecook --editor --import --quit
 godot --headless --path wecook --script res://tests/kitchen_rules_test.gd
 python3 scripts/test_lan.py
+python3 scripts/test_lan.py --versus
 ```
 
 包子关卡 38–42 的布局、食谱及订单集中在 `scripts/bao_level_config.json`，通过 `python3 scripts/build_bao_levels.py` 核对现有 TSCN/TRES；只有显式传入 `--write` 才会重建（可以指定关卡编号）。测试公共流程放在 `wecook/tests/bao_flow_base.gd` 和 `seafood_flow_base.gd`，原有各关测试入口不变。

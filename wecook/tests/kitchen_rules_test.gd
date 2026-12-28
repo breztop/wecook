@@ -12,6 +12,7 @@ var failures := 0
 func _initialize() -> void:
 	_test_pizza()
 	_test_schedules()
+	_test_versus()
 	_test_cookware()
 	_test_pan_transfer()
 	_test_board_and_drain()
@@ -26,6 +27,42 @@ func _initialize() -> void:
 	_test_expiry_and_bell()
 	print("kitchen rule checks: %d failures" % failures)
 	quit(1 if failures else 0)
+
+
+func _test_versus() -> void:
+	const Duel := preload("res://game/versus/versus_match.gd")
+	const SOURCE := preload("res://levels/level_01/level_01.tres")
+	var rules := Duel.rules_for(SOURCE)
+	_check(not SOURCE.fixed_schedule and SOURCE.order_schedule.size() == 14 and SOURCE.duration == 135, "unchanged campaign")
+	var fast := State.new(rules)
+	var slow := State.new(rules)
+	for state: State in [fast, slow]:
+		state.register_station(&"hatch", Kind.HATCH, Item.EMPTY)
+		state.start([1])
+	var total := 0
+	for i in 22:
+		if i:
+			fast.advance(8, {})
+			slow.advance(8, {})
+		var ticket := fast.orders[0]
+		_check(ticket.recipe == SOURCE.recipes[SOURCE.order_schedule[i % 14].y], "shared sashimi sequence")
+		_check(ticket.recipe == slow.orders.back().recipe and slow.orders.back().expires_at == 32 + 8 * i, "shared deadline")
+		_check(slow.orders.size() == mini(i + 1, 4), "bounded order rail")
+		fast.hands[1] = Item.FISH_PLATE if ticket.recipe == rules.recipes[0] else Item.SHRIMP_PLATE
+		fast.interact(1, &"hatch")
+		total += 100 + mini(4, i) * 15
+		_check(fast.score == total and fast.orders.is_empty(), "no early refill, same combo")
+		_check(fast.phase == State.Phase.RUNNING, "last ticket cannot close early")
+	fast.advance(12, {})
+	slow.advance(12, {})
+	_check(fast.phase == State.Phase.FINISHED and slow.phase == fast.phase, "shared bell")
+	_check(slow.score == 0 and slow.missed == 19 and slow.unserved == 3, "no penalty on open tickets")
+	var result := Duel.new()
+	result.settle(fast, slow, 0)
+	_check(result.winner() == 1, "higher net score")
+	result = Duel.new()
+	result.settle(fast, slow, 1)
+	_check(result.winner() == 2, "forfeit takes precedence")
 
 
 func _test_configuration() -> void:

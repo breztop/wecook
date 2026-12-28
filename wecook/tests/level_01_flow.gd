@@ -166,6 +166,12 @@ func _sushi_visit(id: StringName, frames := 1) -> void:
 			await _go(Vector2(best[j]) * 1.18 - origin, driver)
 	var target := Vector2(best[-1]) * 1.18 - origin + Vector2(cell - best[-1]) * .24
 	await _go(target, driver)
+	# At a seam, the last turn can leave us facing the adjacent counter.
+	if kitchen.focused.get(driver) != id:
+		var face := {Vector2i.UP: "move_forward", Vector2i.DOWN: "move_back",
+			Vector2i.LEFT: "move_left", Vector2i.RIGHT: "move_right"}
+		var suffix := "_p2" if driver == 2 and not kitchen.networked else ""
+		await _press(StringName(face[cell - best[-1]] + suffix), 5)
 	if kitchen.networked:
 		await create_timer(.16).timeout
 	await _use(id, frames, driver)

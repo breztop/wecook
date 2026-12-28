@@ -19,7 +19,7 @@ func _ready() -> void:
 
 func frame_tide(progress: float) -> void:
 	_overview.x = lerpf(-7.08, 7.08, progress)
-	if not follow_actor or zoom_index >= VIEWS.size():
+	if not follow_actor or zoom_index >= FULL_VIEW:
 		_fit_view()
 
 func drive_actor(actor_id: int, axis: Vector2, delta: float) -> void:

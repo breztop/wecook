@@ -29,10 +29,15 @@ func _run() -> void:
 			await process_frame
 			_check(room.follow_actor == 0, "solo overview")
 			for station in room.stations.values():
+				# Phased kitchens park inactive fixtures outside the playable map.
+				if not station.is_visible_in_tree():
+					continue
 				var at := room.camera.unproject_position(station.item_view.global_position)
 				_check(screen.grow(-32).has_point(at), "station %s at %s" % [station.station_id, at])
 			await _capture("room", i)
+			_check_slider(room, 0, i)
 			room.set_view(1)
+			_check_slider(room, 1, i)
 			if is_instance_valid(game.touch):
 				game.touch.enable_zoom(room)
 				_check(screen.encloses(game.touch.get_node("Zoom").get_global_rect()), "zoom button")
@@ -49,6 +54,20 @@ func _run() -> void:
 			game._show_home()
 	print("room view checks: %d failures" % failures)
 	quit(int(failures != 0))
+
+
+func _check_slider(room: Game.Kitchen, actor: int, level: int) -> void:
+	var before := room.zoom_index
+	var previous := 0.0
+	var full := room.camera.fov if room.camera.projection == Camera3D.PROJECTION_PERSPECTIVE else room.camera.size
+	for step in 31:
+		room.set_zoom(step / 10.0)
+		var fov := room.camera.fov if room.camera.projection == Camera3D.PROJECTION_PERSPECTIVE else room.camera.size
+		_check(fov > previous, "FOV must increase in level %d at %.1f, actor %d" % [level + 1, step / 10.0, actor])
+		previous = fov
+	if actor == 0:
+		_check(is_equal_approx(full, previous), "100% restores authored overview")
+	room.set_zoom(before)
 
 
 func _capture(mode: String, index: int) -> void:

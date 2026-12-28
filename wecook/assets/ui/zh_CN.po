@@ -2195,3 +2195,93 @@ msgstr "交换餐盘"
 
 msgid "Cookbook"
 msgstr "料理图鉴"
+
+msgid "1v1 Duel"
+msgstr "1v1 对抗"
+
+msgid "Co-op"
+msgstr "合作模式"
+
+msgid "Online 1v1"
+msgstr "公网对抗 1v1"
+
+msgid "LAN 1v1"
+msgstr "局域网对抗 1v1"
+
+msgid "Same orders, separate kitchens. Score the most points in 180 seconds."
+msgstr "相同订单，独立厨房。180 秒内得分高的一方获胜。"
+
+msgid "Same orders, separate kitchens."
+msgstr "相同订单，独立厨房，得分高者获胜。"
+
+msgid "Keep your streak going to earn extra points."
+msgstr "连续出餐有加分，订单超时会中断连单。"
+
+msgid "Forfeit this duel?"
+msgstr "确定放弃本局对抗并认输？"
+
+msgid "Forfeit"
+msgstr "认输"
+
+msgid "Connection lost. Match void."
+msgstr "连接中断，本局对抗无效。"
+
+msgid "You"
+msgstr "我方"
+
+msgid "Rival"
+msgstr "对手"
+
+msgid "Lead change!"
+msgstr "反超！"
+
+msgid "Final stretch"
+msgstr "最后冲刺"
+
+msgid "Tied"
+msgstr "平分"
+
+msgid "Ahead by %d"
+msgstr "领先 %d 分"
+
+msgid "Behind by %d"
+msgstr "落后 %d 分"
+
+msgid "Waiting"
+msgstr "等待中"
+
+msgid "Ready"
+msgstr "准备"
+
+msgid "Back to room"
+msgstr "返回房间"
+
+msgid "Victory"
+msgstr "胜利"
+
+msgid "Defeat"
+msgstr "惜败"
+
+msgid "Draw"
+msgstr "平局"
+
+msgid "You forfeited"
+msgstr "我方认输"
+
+msgid "Rival forfeited"
+msgstr "对手认输"
+
+msgid "Points"
+msgstr "总分"
+
+msgid "Orders served"
+msgstr "完成订单"
+
+msgid "Orders expired"
+msgstr "超时订单"
+
+msgid "Best streak"
+msgstr "最高连单"
+
+msgid "Penalty"
+msgstr "超时扣分"

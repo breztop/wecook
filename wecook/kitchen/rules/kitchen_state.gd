@@ -896,7 +896,7 @@ func _serve(actor_id: int, item: Item) -> void:
 	var award := rules.award(recipe.points, streak - 1)
 	score += award
 	_announce(actor_id, "Order served  +%d" % award)
-	if served == rules.order_schedule.size():
+	if not rules.fixed_schedule and served == rules.order_schedule.size():
 		_finish_shift()
 	else:
 		_update_orders(elapsed)

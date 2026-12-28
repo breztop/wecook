@@ -26,12 +26,18 @@ def main():
     parser.add_argument("--touch", action="store_true", help="test mobile camera and controls")
     parser.add_argument("--stall", action="store_true", help="stall loading and both players' physics loops in separate rounds")
     first = parser.add_mutually_exclusive_group()
+    first.add_argument("--versus", action="store_true", help="1v1 cooking, bell and rematch")
+    first.add_argument("--full-duel", action="store_true", help="1v1 with a real-time 180-second round")
     first.add_argument("--lead", choices=("host", "guest"), help="play all orders in levels 1 and 2 with this player")
     first.add_argument("--finale", action="store_true", help="check guest interaction in level 10 instead of level 1")
     first.add_argument("--cook", action="store_true", help="guest prepares and serves fish sashimi before restart")
     parser.add_argument("--report", action="store_true", help="post test match diagnostics to the configured server")
     parser.add_argument("--second-only", action="store_true", help="run only the second kitchen with --lead")
     args = parser.parse_args()
+    duel = args.versus or args.full_duel
+    if duel and (args.stall or args.report):
+        parser.error("The duel test does not use uploads or stalls")
+    flow = "versus_flow" if duel else "lan_flow"
     if args.second_only and not args.lead:
         parser.error("--second-only requires --lead")
     ports = set()
@@ -52,9 +58,12 @@ def main():
             for role in ("host", "guest"):
                 offset = 2 if role == "guest" and args.weak else 0
                 cmd = ["godot", "--headless", "--path", str(ROOT / "wecook"),
-                       "--script", "res://tests/lan_flow.gd", "--", role, *map(str, ports[offset:offset + 2])]
-                if args.lead:
+                       "--script", f"res://tests/{flow}.gd", "--", role, *map(str, ports[offset:offset + 2])]
+                if duel or args.lead:
                     cmd[1:1] = ["--max-fps", "60"]
+                if args.full_duel:
+                    cmd.append("--full-duel")
+                if args.lead:
                     cmd.extend(["--lead", args.lead])
                 if args.second_only:
                     cmd.append("--second-only")
@@ -78,8 +87,9 @@ def main():
                     peers.append((subprocess.Popen(cmd, env=env, stdout=out, stderr=subprocess.STDOUT), log))
             failed = False
             uploaded = []
+            timeout = 410 if args.lead else 86 if args.cook else 67
             for process, log in peers:
-                code = process.wait(timeout=410 if args.lead else 86 if args.cook else 67)
+                code = process.wait(timeout=245 if args.full_duel else timeout)
                 output = log.read_text()
                 # Room lifecycle events can push a failure into the middle of
                 # the log. Keep each event intact for diagnostics.

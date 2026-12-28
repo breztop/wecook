@@ -31,12 +31,14 @@ var actor_ids: Array[int] = [1]
 var co_op := false
 var shift_paused := false
 var networked := false
+var simulation_only := false
 var preview_only := false
 var follow_actor := 0
 @export var bounds := Vector2(7.2,4.1)
 var zoom_index := 1.0
 var _manual_overview_zoom := false
-const VIEWS := [5.95, 6.95, 8.1]
+const MIN_VIEW_SPAN := 5.95
+const FULL_VIEW := 3.0
 var workers := 0
 const FOLLOW_RATE := 17.0
 
@@ -118,6 +120,10 @@ func _ready() -> void:
 	_fit_view()
 	add_child(effects)
 	add_child(flight)
+	if simulation_only:
+		set_process(false)
+		set_process_unhandled_input(false)
+		flight.set_process(false)
 	if preview_only:
 		for light in $World.find_children("*", "Light3D", true, false):
 			light.shadow_enabled = false
@@ -191,12 +197,16 @@ func _fit_view() -> void:
 		return
 	var viewport := get_viewport().get_visible_rect().size
 	var extra := maxf(1,16.0*viewport.y/(9.0*maxf(1,viewport.x)))
-	var close := not preview_only and zoom_index < VIEWS.size() and (follow_actor != 0 or _manual_overview_zoom)
-	var lo := mini(floori(zoom_index), 2)
-	var hi: float = VIEWS[lo + 1] if lo < 2 else _overview_size * extra
-	var span := lerpf(VIEWS[lo], hi, clampf(zoom_index - lo, 0.0, 1.0)) if close else _overview_size * extra
-	if camera.projection == Camera3D.PROJECTION_PERSPECTIVE:
-		camera.fov = rad_to_deg(2*atan(span/(2*_overview.length()))) if close else rad_to_deg(2*atan(tan(deg_to_rad(_overview_fov)*.5)*extra))
+	var close := not preview_only and zoom_index < FULL_VIEW and (follow_actor != 0 or _manual_overview_zoom)
+	# Camera3D.size is ignored in perspective mode. Interpolate visible
+	# height on the kitchen plane, with the actual overview at 100%.
+	var perspective := camera.projection == Camera3D.PROJECTION_PERSPECTIVE
+	var diameter := 2.0 * _overview.length()
+	var full_span := diameter * tan(deg_to_rad(_overview_fov) * 0.5) if perspective else _overview_size
+	full_span *= extra
+	var span := lerpf(minf(MIN_VIEW_SPAN, full_span), full_span, zoom_index / FULL_VIEW) if close else full_span
+	if perspective:
+		camera.fov = rad_to_deg(2.0 * atan(span / diameter))
 	else:
 		camera.size = span
 	camera.position = _camera_target() if close and follow_actor else _overview
@@ -204,13 +214,13 @@ func _fit_view() -> void:
 
 
 func set_zoom(value: float) -> void:
-	zoom_index = clampf(value, 0.0, float(VIEWS.size()))
+	zoom_index = clampf(value, 0.0, FULL_VIEW)
 	_manual_overview_zoom = true
 	_fit_view()
 
 
 func change_zoom(step: float) -> void:
-	set_zoom(fposmod(zoom_index + step, float(VIEWS.size() + 1)))
+	set_zoom(fposmod(zoom_index + step, FULL_VIEW + 1.0))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -218,14 +228,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 		var step := 1 if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1
-		change_zoom(clampf(zoom_index + step * 0.2, 0.0, float(VIEWS.size())) - zoom_index)
+		change_zoom(clampf(zoom_index + step * 0.2, 0.0, FULL_VIEW) - zoom_index)
 
 
 func _camera_target() -> Vector3:
 	var cook := cooks[follow_actor]
 	var at := cook.position + cook.velocity.slide(Vector3.UP).limit_length(5.2)*0.04
 	var limit := (bounds - Vector2(2.18,1.34)).max(Vector2.ZERO)
-	return _overview + Vector3(clampf(at.x,-limit.x,limit.x),0,clampf(at.z,-limit.y,limit.y)) * clampf(3.0 - zoom_index, 0.0, 1.0)
+	return _overview + Vector3(clampf(at.x,-limit.x,limit.x),0,clampf(at.z,-limit.y,limit.y)) * clampf(FULL_VIEW - zoom_index, 0.0, 1.0)
 
 
 func _process(delta: float) -> void:
@@ -467,8 +477,9 @@ func _can_reach(cook: Cook, station_id: StringName) -> bool:
 # The guest moves ahead of the last host snapshot. Preview the station the
 # next press will actually target, keeping active work locked to the host.
 func preview_guest_target() -> void:
-	if flight.replica and not shift_paused and state.phase == State.Phase.RUNNING and not (workers & 2):
-		focused[2] = target_for(cooks[2])
+	var actor := 2 if co_op else 1
+	if flight.replica and not shift_paused and state.phase == State.Phase.RUNNING and not (workers & actor):
+		focused[actor] = target_for(cooks[actor])
 
 
 # Seams are valid interaction areas. Rank actual tabletop edges, aim direction
@@ -505,6 +516,8 @@ func _on_shift_finished() -> void:
 
 
 func refresh_world() -> void:
+	if simulation_only:
+		return
 	flight.render()
 	for id in stations:
 		var focus_mask := 0

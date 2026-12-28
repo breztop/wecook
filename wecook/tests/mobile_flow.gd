@@ -39,9 +39,10 @@ func _run() -> void:
 			full_screen.button_pressed = true
 			game._apply_options(game.page)
 			assert(root.content_scale_aspect == Window.CONTENT_SCALE_ASPECT_EXPAND)
-			tuning.get_child(0).get_child(0).item_selected.emit(2)
-			assert(game.page.zoom == 2 and game.page.sensitivity == 1)
-			tuning.get_child(0).get_child(1).item_selected.emit(0)
+			var slider: HSlider = tuning.get_child(0).get_child(1)
+			slider.value = 1.2
+			assert(is_equal_approx(game.page.zoom, 1.2) and is_equal_approx(game.page.zoom_local, 1.2))
+			tuning.get_child(0).get_child(2).item_selected.emit(0)
 			assert(game.page.sensitivity == 0)
 			game.page.field.text = "8.163.2.89:443"
 			assert(game.page._address() == "https://8.163.2.89:443")
@@ -92,7 +93,19 @@ func _run() -> void:
 	assert(game.touch.stick.joystick_mode == VirtualJoystick.JOYSTICK_FOLLOWING)
 	var camera: Camera3D = game.kitchen.camera
 	assert(game.kitchen.follow_actor == 0)
+	game._pause()
+	var view: HSlider = game.page.get_node("Dialog/View")
+	view.value = 1.1
+	var narrow := camera.fov
+	view.value = 1.2
+	assert(game.page.get_node("Dialog/ViewLabel").text.ends_with("40%") and camera.fov > narrow)
+	var middle := camera.fov
+	view.value = 1.3
+	assert(camera.fov > middle)
+	view.value = 3.0
 	var overview := camera.fov
+	game._resume()
+	game.kitchen.set_zoom(1.2)
 	game.kitchen.set_view(1)
 	assert(camera.fov<overview)
 	var initial := camera.position
@@ -124,6 +137,7 @@ func _run() -> void:
 	game._resume()
 	game._restart()
 	assert(camera.fov==overview)
+	game.kitchen.set_zoom(1.2)
 	for corner in [Vector3(-6.6, 0, -3.6), Vector3(6.6, 0, 3.6)]:
 		game.kitchen.cooks[1].position = corner
 		game.kitchen.set_view(1)

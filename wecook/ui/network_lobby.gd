@@ -1,5 +1,6 @@
 extends Control
 
+const Session := preload("res://network/network_session.gd")
 const Catalog := preload("res://levels/catalog.gd")
 
 signal requested(host: bool, address: String, port: int)
@@ -30,7 +31,8 @@ func _ready() -> void:
 func _help() -> void:
 	var dialog: AcceptDialog = $Instructions
 	dialog.title = $Heading.text
-	dialog.dialog_text = tr("Team up to explore the world. The host drives and chooses the kitchen.") + "\n\n" + (
+	var intro := "Same orders, separate kitchens. Score the most points in 180 seconds." if versus else "Team up to explore the world. The host drives and chooses the kitchen."
+	dialog.dialog_text = tr(intro) + "\n\n" + (
 		tr("Leave PIN blank for a public room.") if online else tr("Enter the host IP and UDP port.")
 	)
 	dialog.popup_centered(Vector2i(460, 235))
@@ -61,6 +63,7 @@ func _open(as_host: bool) -> void:
 	status.text = tr("Waiting for P2 on UDP port %d…") % number if as_host else "Connecting…"
 	busy = true
 	switch_mode.hide()
+	mode.hide()
 	requested.emit(as_host, ip, number)
 
 
@@ -72,10 +75,24 @@ var rows := VBoxContainer.new()
 var directory := Panel.new()
 var switch_mode := Button.new()
 var busy := false
+var versus := false
+var mode := Button.new()
 var http := HTTPRequest.new()
 
 
 func _setup_online() -> void:
+	mode.position = Vector2(172, 24)
+	mode.size = Vector2(202, 54)
+	mode.add_theme_font_size_override("font_size", 21)
+	mode.pressed.connect(func():
+		if not busy:
+			versus = not versus
+			_update_titles()
+			status.text = ""
+			if online:
+				_refresh_rooms()
+	)
+	add_child(mode)
 	tools.position = Vector2(432, 227)
 	add_child(tools)
 	for action in ["Copy code", "Paste code"]:
@@ -134,12 +151,21 @@ func _setup_online() -> void:
 	set_online(true)
 
 
+func _update_titles() -> void:
+	mode.text = "Co-op" if versus else "1v1 Duel"
+	mode.theme_type_variation = &"Paper" if versus else &"Berry"
+	switch_mode.text = ("LAN" if versus else "LAN co-op") if online else "Online"
+	if versus:
+		$Heading.text = "Online 1v1" if online else "LAN 1v1"
+	else:
+		$Heading.text = "Online co-op" if online else "LAN co-op"
+
+
 func set_online(value: bool) -> void:
 	online = value
 	tools.visible = online
 	http.cancel_request()
-	switch_mode.text = "LAN co-op" if online else "Online"
-	$Heading.text = "Online co-op" if online else "LAN co-op"
+	_update_titles()
 	$Card/Local.text = "ROOM" if online else "YOUR IP"
 	if not online:
 		$Card/IP.text = $Card/IP.tooltip_text
@@ -175,7 +201,8 @@ func _refresh_rooms(background := false) -> void:
 		loading.text = "Loading rooms…"
 		loading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		rows.add_child(loading)
-	if NLTransportWebRTC.list_rooms(http, server + "/relay", "wecook", preload("res://network/network_session.gd").VERSION) != OK:
+	var game := Session.VersusSession.DIRECTORY if versus else "wecook"
+	if NLTransportWebRTC.list_rooms(http, server + "/relay", game, Session.VERSION) != OK:
 		_rooms_received(-1, 0, [], PackedByteArray())
 
 
@@ -226,6 +253,7 @@ func _open_online(as_host: bool) -> void:
 			return
 	busy = true
 	switch_mode.hide()
+	mode.hide()
 	directory.hide()
 	tools.get_child(1).hide()
 	host.hide()

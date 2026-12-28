@@ -23,8 +23,10 @@ const Player := preload("res://network/player_sync.gd")
 const Replica := preload("res://network/kitchen_sync.gd")
 const InputTracker := preload("res://network/input_tracker.gd")
 const RoomLog := preload("res://network/room_log.gd")
+const VersusSession := preload("res://network/versus/versus_session.gd")
+var duel: VersusSession
 const VERSION := 27
-enum Message { HELLO = 101, LOAD, READY, START, UPDATE, BARRIER, USE, REJECT, ACTION, MAP, DRIVE, GATE, SIDES }
+enum Message { HELLO = 101, LOAD, READY, START, UPDATE, BARRIER, USE, REJECT, ACTION, MAP, DRIVE, GATE, SIDES, DUEL }
 enum Action { DASH, THROW, PICK, LAUGH }
 
 var match_log := preload("res://network/match_log.gd").new()
@@ -82,6 +84,7 @@ func _ready() -> void:
 	session.input_sync = _inputs
 	session.rollback.input_source = _inputs.input_at
 	var commands: NLCommand = net.command()
+	commands.define(Message.DUEL, "duel", _duel_peer)
 	commands.define(Message.MAP, "map", _map_peer, {"host_only": true})
 	commands.define(Message.DRIVE, "drive", _drive_peer, {"host_only": true, "reliable": false})
 	commands.define(Message.GATE, "gate", _gate_peer, {"host_only": true})
@@ -104,16 +107,30 @@ func _ready() -> void:
 	net.tick_started.connect(_tick)
 
 
-func open_room(host: bool, url: String, code: String, password: String, selected: int) -> void:
+func _duel_peer(sender: int, data: PackedByteArray) -> void:
+	if active and not _closing and duel:
+		duel.receive(sender, data)
+
+
+func _hello_bytes() -> PackedByteArray:
+	return PackedByteArray([VERSION, VersusSession.VERSION]) if duel else PackedByteArray([VERSION])
+
+
+func local_actor() -> int:
+	return 1 if hosting or duel else 2
+
+
+func open_room(host: bool, url: String, code: String, password: String, selected: int, versus := false) -> void:
 	if active:
 		return
+	duel = VersusSession.new(self, Message.DUEL) if versus else null
 	online = true
 	room_log.begin(host, true, VERSION)
 	active = true
 	hosting = host
 	level = selected
 	_deadline = Time.get_ticks_msec() + (610000 if host else 35000)
-	var options := {"signal_url": url, "game": "wecook", "version": VERSION,
+	var options := {"signal_url": url, "game": VersusSession.DIRECTORY if duel else "wecook", "version": VERSION,
 			"relay_candidates_only": relay_test,
 			"level": selected, "room": code, "password": password}
 	var error: String = net.host_room_with(&"webrtc", 2, options) if host else net.join_room_with(&"webrtc", code, options)
@@ -136,9 +153,10 @@ func _room_state(state: int, reason: String) -> void:
 		_connected(hosting)
 
 
-func open(host: bool, address: String, port: int, selected: int) -> void:
+func open(host: bool, address: String, port: int, selected: int, versus := false) -> void:
 	if active:
 		return
+	duel = VersusSession.new(self, Message.DUEL) if versus else null
 	online = false
 	room_log.begin(host, false, VERSION)
 	hosting = host
@@ -157,13 +175,13 @@ func _process(_delta: float) -> void:
 
 func _connected(is_host: bool) -> void:
 	if active and not is_host and (not online or net.coop_state == net.CoopState.PLAYING):
-		net.command().send_to_host(Message.HELLO, PackedByteArray([VERSION]))
+		net.command().send_to_host(Message.HELLO, _hello_bytes())
 
 
 func _hello(sender: int, data: PackedByteArray) -> void:
 	if not active or not hosting or sender == 1 or sender == guest:
 		return
-	if guest != 0 or data != PackedByteArray([VERSION]):
+	if guest != 0 or data != _hello_bytes():
 		net.command().send(Message.REJECT, PackedByteArray([int(guest != 0)]), sender)
 		# Allow the reliable rejection to arrive before closing an unused slot.
 		var session: MultiplayerPeer = net.multiplayer.multiplayer_peer
@@ -172,11 +190,14 @@ func _hello(sender: int, data: PackedByteArray) -> void:
 			net.kick(sender)
 		return
 	guest = sender
-	back_to_map()
+	if duel:
+		duel.load_host()
+	else:
+		back_to_map()
 
 
 func back_to_map() -> void:
-	if not hosting or not active or not guest or on_map:
+	if duel or not hosting or not active or not guest or on_map:
 		return
 	map_id += 1
 	var packet := PackedInt32Array([map_id])
@@ -187,7 +208,7 @@ func back_to_map() -> void:
 
 
 func _map_peer(sender: int, bytes: PackedByteArray) -> void:
-	if not active or hosting or sender != 1 or bytes.size() != (4 + 2 * Catalog.NAMES.size()) * 4:
+	if duel or not active or hosting or sender != 1 or bytes.size() != (4 + 2 * Catalog.NAMES.size()) * 4:
 		return
 	var values := bytes.to_int32_array()
 	if values[-1] not in [0, 1]:
@@ -287,9 +308,12 @@ func attach(kitchen: Kitchen) -> void:
 	world = kitchen
 	world.networked = true
 	world.flight.replica = not hosting
-	world.start_shift(true)
+	world.start_shift(duel == null)
 	world.set_shift_paused(true)
 	replica = Replica.new(world)
+	if duel:
+		duel.attach()
+		return
 	for actor in [1, 2]:
 		var player := Player.new()
 		player.name = tr("CookSync%d") % actor
@@ -344,7 +368,7 @@ func _sides_peer(sender: int, data: PackedByteArray) -> void:
 
 
 func start_round() -> void:
-	if not active or not hosting or not synced:
+	if duel or not active or not hosting or not synced:
 		return
 	epoch += 1
 	var id := Crypto.new().generate_random_bytes(16)
@@ -355,7 +379,7 @@ func start_round() -> void:
 
 
 func _start_peer(sender: int, data: PackedByteArray) -> void:
-	if active and not hosting and synced and sender == 1 and data.size() == 24 and data.decode_s32(4) in [0, 1] and data.decode_s32(0) == epoch + 1:
+	if not duel and active and not hosting and synced and sender == 1 and data.size() == 24 and data.decode_s32(4) in [0, 1] and data.decode_s32(0) == epoch + 1:
 		epoch += 1
 		swapped = data.decode_s32(4) == 1
 		_reset_round(data.slice(8).hex_encode())
@@ -374,17 +398,18 @@ func _reset_round(id: String) -> void:
 		match_log.performance.start_skew = _inputs.max_skew
 	_input_wait = 0
 	_inputs.clear_stats()
-	_last_reconciles = players[1].sync.reconciles
+	_last_reconciles = players.back().sync.reconciles
 	_sequence = 0
 	_use_sequence = 0
 	_last_update = Time.get_ticks_msec()
 	_status_refresh = 0
 	_reset_inputs()
-	replica.reset()
-	world.set_spawn_order(swapped)
-	world.start_shift(true)
-	for player in players:
-		player.reset(epoch)
+	if not duel:
+		replica.reset()
+		world.set_spawn_order(swapped)
+		world.start_shift(true)
+		for player in players:
+			player.reset(epoch)
 	started.emit()
 
 
@@ -394,12 +419,12 @@ func release_controls() -> void:
 		return
 	world.controls.buffer.clear()
 	if _held and not world.shift_paused:
-		if _send_use(1 if hosting else 2, false):
+		if _send_use(local_actor(), false):
 			_held = false
 
 
 func set_paused(value: bool) -> void:
-	if not hosting or world == null or epoch == 0:
+	if duel or not hosting or world == null or epoch == 0:
 		return
 	world.set_shift_paused(value)
 	replica.holds.clear()
@@ -435,6 +460,10 @@ func _tick(tick: int) -> void:
 	if hosting and _ready_since >= 0:
 		_check_input_ready(tick)
 		return
+	if duel:
+		duel.tick_countdown(tick)
+		if not _round_live:
+			return
 	if world == null or epoch == 0 or world.shift_paused or world.state.phase != Kitchen.State.Phase.RUNNING:
 		return
 	if match_log.performance:
@@ -442,11 +471,11 @@ func _tick(tick: int) -> void:
 			match_log.performance.rejected = _inputs.rejected
 			match_log.performance.max_skew = _inputs.max_skew
 		else:
-			var sync := players[1].sync
+			var sync: NLSynchronizer = players.back().sync
 			if sync.reconciles != _last_reconciles:
 				_last_reconciles = sync.reconciles
 				match_log.performance.correction(sync.prediction_error())
-	var actor := 1 if hosting else 2
+	var actor := local_actor()
 	var axis := world.controls.movement(1, false)
 	var throw_aim := world.throw_axis(actor, axis, 1)
 	# The preview uses the same quantized direction transmitted to the host.
@@ -460,9 +489,9 @@ func _tick(tick: int) -> void:
 		world._mouse_throw_axis.erase(actor)
 	if not hosting:
 		world.flight.render()
-		var previous := world.focused.get(2, &"") as StringName
+		var previous := world.focused.get(actor, &"") as StringName
 		world.preview_guest_target()
-		if previous != world.focused.get(2):
+		if previous != world.focused.get(actor):
 			world.refresh_world()
 	var held := world.controls.use_held(1)
 	# A release and a new press can both arrive between simulation ticks.
@@ -485,15 +514,18 @@ func _tick(tick: int) -> void:
 		elif pressed:
 			world.controls.buffer[1] = 0.0
 	if hosting and world.state.phase == Kitchen.State.Phase.RUNNING:
-		world.advance_work(1.0 / Engine.physics_ticks_per_second, replica.holds)
-		world.refresh_world()
-		if tick % 4 == 0:
+		if duel:
+			duel.advance(axis)
+		else:
+			world.advance_work(1.0 / Engine.physics_ticks_per_second, replica.holds)
+			world.refresh_world()
+		if tick % 4 == 0 and _round_live:
 			_publish(false)
 
 
-func _trace_use(kind: String, actor: int, fields: Dictionary) -> void:
-	var pos := world.cooks[actor].position
-	fields.merge({"x": snappedf(pos.x, 0.001), "z": snappedf(pos.z, 0.001), "hand": world.state.held_item(actor)})
+func _trace_use(kind: String, actor: int, fields: Dictionary, target: Kitchen = world) -> void:
+	var pos := target.cooks[actor].position
+	fields.merge({"x": snappedf(pos.x, 0.001), "z": snappedf(pos.z, 0.001), "hand": target.state.held_item(actor)})
 	match_log.record(kind, actor, fields)
 
 
@@ -520,39 +552,52 @@ func _request(action: Action, axis: Vector2, expected: int) -> void:
 	var request: int = net.request_action(Message.ACTION, payload.to_byte_array())
 	if request > 0:
 		_pending[request] = epoch
-		if action == Action.THROW and not hosting and world.flight._active(2) and (expected in Kitchen.State.RAW or expected in Kitchen.State.CHOPPED):
-			world.cooks[2].reach()
+		if action == Action.THROW and not hosting and world.flight._active(local_actor()) and (expected in Kitchen.State.RAW or expected in Kitchen.State.CHOPPED):
+			world.cooks[local_actor()].reach()
+
+
+# Only the authenticated guest can address the second physics space.
+func _sender_channel(sender: int) -> Replica:
+	if not active or not hosting or not _round_live or world == null or world.shift_paused:
+		return null
+	if sender == 1:
+		return replica
+	if not guest or sender != guest:
+		return null
+	return duel.guest_replica() if duel else replica
 
 
 func _on_action(sender: int, data: PackedByteArray) -> StringName:
-	if not active or not hosting or world == null or epoch == 0 or sender not in [1, guest] or world.shift_paused:
+	var channel := _sender_channel(sender)
+	if not channel:
 		return &"inactive"
 	if data.size() != 20 or data.decode_s32(0) != epoch:
 		return &"old_round"
-	var actor := 1 if sender == 1 else 2
+	var actor := 1 if sender == 1 or duel else 2
+	var target := channel.kitchen
 	var axis := Vector2(data.decode_s32(8), data.decode_s32(12)) / 100
 	var expected := data.decode_s32(16)
 	if axis.length() > 1.02:
 		return &"invalid"
 	match data.decode_s32(4):
 		Action.LAUGH:
-			if not world.laugh(actor):
+			if not target.laugh(actor):
 				return &"inactive"
 			_publish(false)
 			return &""
 		Action.DASH:
-			if not world.try_dash(actor, axis):
+			if not target.try_dash(actor, axis):
 				return &"cooldown"
 		Action.THROW:
-			if expected != world.state.held_item(actor) or not world.flight.launch(actor, axis):
+			if expected != target.state.held_item(actor) or not target.flight.launch(actor, axis):
 				return &"cannot_throw"
 		Action.PICK:
-			if not world.flight.pick(actor, expected):
+			if not target.flight.pick(actor, expected):
 				return &"out_of_range"
 		_:
 			return &"invalid"
-	replica.holds.erase(actor)
-	world.refresh_world()
+	channel.holds.erase(actor)
+	target.refresh_world()
 	_publish(false)
 	return &""
 
@@ -577,7 +622,7 @@ func _on_action_result(request: int, reason: StringName) -> void:
 		_press_request = 0
 		_error_until = 0
 		if reason and not hosting:
-			world.cooks[2].cancel_reach()
+			world.cooks[local_actor()].cancel_reach()
 	match_log.record("action", 1 if hosting else 2, {"request": request, "result": "ok" if reason == &"" else reason})
 	if reason == &"":
 		return
@@ -599,22 +644,24 @@ func action_error() -> String:
 
 
 func _on_use(sender: int, data: PackedByteArray) -> StringName:
-	if not active or not hosting or world == null or epoch == 0 or sender not in [1, guest] or world.shift_paused:
+	var channel := _sender_channel(sender)
+	if not channel:
 		return &"inactive"
 	if data.size() < 16 or data.decode_s32(0) != epoch:
 		return &"old_round"
-	var actor := 1 if sender == 1 else 2
-	if world.state.phase != Kitchen.State.Phase.RUNNING:
+	var actor := 1 if sender == 1 or duel else 2
+	var target := channel.kitchen
+	if target.state.phase != Kitchen.State.Phase.RUNNING:
 		return &"inactive"
-	var before := world.state.held_item(actor)
-	var reason := replica.apply_use(actor, data)
+	var before := target.state.held_item(actor)
+	var reason := channel.apply_use(actor, data)
 	var index := data.decode_s32(12)
-	var station: StringName = replica.stations[index] if index >= 0 and index < replica.stations.size() else replica.holds.get(actor, &"")
+	var station: StringName = channel.stations[index] if index >= 0 and index < channel.stations.size() else channel.holds.get(actor, &"")
 	_trace_use("resolve", actor, {"seq": data.decode_s32(4), "down": data.decode_s32(8) == 1,
-		"station": station, "before": before, "result": "ok" if reason == &"" else reason})
-	world.refresh_world()
-	if world.state.phase == Kitchen.State.Phase.FINISHED:
-		world._on_shift_finished()
+		"station": station, "before": before, "result": "ok" if reason == &"" else reason}, target)
+	target.refresh_world()
+	if target.state.phase == Kitchen.State.Phase.FINISHED:
+		target._on_shift_finished()
 	elif data.decode_s32(8) == 1:
 		_publish(false)
 	return reason
@@ -623,7 +670,11 @@ func _on_use(sender: int, data: PackedByteArray) -> StringName:
 func _publish(reliable: bool) -> void:
 	_sequence += 1
 	match_log.snapshot(0, world.shift_paused)
-	net.command().send(Message.BARRIER if reliable else Message.UPDATE, replica.snapshot(epoch, _sequence), guest)
+	var channel := duel.guest_replica() if duel else replica
+	var data := channel.snapshot(epoch, _sequence)
+	if duel:
+		data.append_array(PackedInt32Array([world.state.score]).to_byte_array())
+	net.command().send(Message.BARRIER if reliable else Message.UPDATE, data, guest)
 
 
 func finish_round() -> void:
@@ -636,21 +687,27 @@ func _receive(sender: int, data: PackedByteArray) -> void:
 	if not active or hosting or sender != 1 or world == null or epoch == 0 or not _round_live or world.state.phase == Kitchen.State.Phase.FINISHED:
 		return
 	var was_paused := world.shift_paused
-	var previous_hand := world.state.held_item(2)
-	var next := replica.apply(data, epoch, _sequence)
+	var actor := local_actor()
+	var previous_hand := world.state.held_item(actor)
+	if duel and data.size() < 5:
+		return
+	var next := replica.apply(data.slice(0, -4) if duel else data, epoch, _sequence)
 	if next == _sequence:
 		return
+	if duel:
+		duel.opponent_score = data.decode_s32(data.size() - 4)
 	var now := Time.get_ticks_msec()
 	match_log.snapshot(next - _sequence - 1, world.shift_paused)
 	if now - _last_update > 450 and not was_paused:
 		match_log.record("snapshot", 2, {"frame": next, "result": "gap", "revision": now - _last_update})
 	_last_update = now
 	_sequence = next
-	if previous_hand != world.state.held_item(2):
+	if previous_hand != world.state.held_item(actor):
 		match_log.record("snapshot", 2, {"frame": _sequence, "before": previous_hand,
-			"hand": world.state.held_item(2), "station": world.focused.get(2, &"")})
+			"hand": world.state.held_item(actor), "station": world.focused.get(actor, &"")})
 	if world.state.phase == Kitchen.State.Phase.FINISHED:
-		finished.emit()
+		if not duel:
+			finished.emit()
 	elif world.shift_paused != was_paused:
 		_reset_inputs()
 		paused_changed.emit(world.shift_paused)
@@ -730,6 +787,8 @@ func fail(reason: String, category := "connection_failed") -> void:
 	if active and not _closing:
 		_closing = true
 		_close_reason = category
+		if duel and duel.phase in [VersusSession.Phase.PLAYING, VersusSession.Phase.COUNTDOWN]:
+			reason = "Connection lost. Match void."
 		_disconnect.call_deferred(reason)
 
 
@@ -757,6 +816,7 @@ func close() -> void:
 	_deadline = 0
 	synced = false
 	guest = 0
+	duel = null
 	epoch = 0
 	world = null
 	replica = null

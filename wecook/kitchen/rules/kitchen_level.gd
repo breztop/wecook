@@ -14,6 +14,8 @@ const Difficulty := preload("res://kitchen/rules/difficulty.gd")
 @export var respawn_seconds := 5.0
 @export var floor_lifetime := 300.0
 var profile: Difficulty
+# A fixed timetable never pulls tickets forward or closes after the last delivery.
+var fixed_schedule := false
 
 
 func award(points: int, prior: int) -> int:
