@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/equipment/containers/K_PLATE.glb" id="1"]
+[ext_resource type="PackedScene" path="res://assets/ingredients/chunk/F_CHUNK_BEEF_COOK.tscn" id="2"]
+
+[node name="PLATED_BEEF_COOK" type="Node3D"]
+
+[node name="Part0" parent="." instance=ExtResource("1")]
+position = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Part1" parent="." instance=ExtResource("2")]
+position = Vector3(0, 0.024, 0)
+scale = Vector3(1.1, 1.1, 1.1)

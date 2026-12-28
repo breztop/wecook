@@ -6,6 +6,7 @@ var buckets := {}
 var span_groups := Layout.span_groups()
 var closed: Array[int] = []
 var velocity := Vector3.ZERO
+var limit := Vector3.ZERO
 var obstacles: Dictionary[Vector3, float] = {}
 
 
@@ -31,6 +32,8 @@ func clear_of_props(p: Vector3, extra := 0.0) -> bool:
 func clear_at(p: Vector3, gates: int) -> bool:
 	if not clear_of_props(p):
 		return false
+	if limit.x > 0:
+		return absf(p.x) < limit.x and absf(p.z) < limit.z
 	for i in closed:
 		var offset := terrain.spans[i].inverse() * p
 		if absf(offset.x) < 1.0 and absf(offset.z) < 8:

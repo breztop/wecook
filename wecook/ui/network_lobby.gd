@@ -25,21 +25,15 @@ func _ready() -> void:
 	host.pressed.connect(_open.bind(true))
 	join.pressed.connect(_open.bind(false))
 	$Back.pressed.connect(cancelled.emit)
-	for id in Modes.ids():
-		var option := Modes.create(id)
-		if option:
-			choices.append(id)
-			_options[id] = option
-	if not mode_id in choices:
-		mode_id = Modes.DEFAULT
-	selection = _options[mode_id]
+	mode_id = Modes.DEFAULT
+	selection = Modes.create(mode_id)
 	_setup_online()
 
 
 func _help() -> void:
 	var dialog: AcceptDialog = $Instructions
 	dialog.title = $Heading.text
-	dialog.dialog_text = tr(selection.help) + "\n\n" + (
+	dialog.dialog_text = tr("Choose 2–4 players before hosting. Corner Grill supports four. Co-op and duels require two.") + "\n\n" + (
 		tr("Leave PIN blank for a public room.") if online else tr("Enter the host IP and UDP port.")
 	)
 	dialog.popup_centered(Vector2i(460, 235))
@@ -67,7 +61,7 @@ func _open(as_host: bool) -> void:
 	join.hide()
 	address.editable = false
 	port.editable = false
-	status.text = tr("Waiting for P2 on UDP port %d…") % number if as_host else "Connecting…"
+	status.text = "UDP %d   ·   1 / %d" % [number, capacity] if as_host else "Connecting…"
 	busy = true
 	switch_mode.hide()
 	mode.hide()
@@ -84,10 +78,9 @@ var switch_mode := Button.new()
 var busy := false
 const Modes := Session.Modes
 var mode_id := Modes.DEFAULT
-var choices: Array[StringName] = []
-var _options: Dictionary[StringName, Session.Mode] = {}
 var selection: Session.Mode
-var mode := Button.new()
+var capacity := 2
+var mode := OptionButton.new()
 var http := HTTPRequest.new()
 
 
@@ -95,15 +88,19 @@ func _setup_online() -> void:
 	mode.position = Vector2(172, 24)
 	mode.size = Vector2(202, 54)
 	mode.add_theme_font_size_override("font_size", 21)
-	mode.pressed.connect(func():
-		if not busy:
-			mode_id = _next_mode()
-			selection = _options[mode_id]
-			_update_titles()
-			status.text = ""
-			if online:
-				_refresh_rooms()
+	for size in range(2,5):
+		mode.add_item(tr("%d players") % size, size)
+	mode.item_selected.connect(func(index):
+		capacity = mode.get_item_id(index)
+		_show_capacity()
 	)
+	for i in [2,3]:
+		var seat := $Seat1.duplicate() as Panel
+		seat.name = "Seat%d" % i
+		seat.position = Vector2(90 if i == 2 else 955, 616)
+		seat.get_node("Player").text = "P%d" % (i+1)
+		add_child(seat)
+	_show_capacity()
 	add_child(mode)
 	tools.position = Vector2(432, 227)
 	add_child(tools)
@@ -163,16 +160,22 @@ func _setup_online() -> void:
 	set_online(true)
 
 
-func _next_mode() -> StringName:
-	return choices[(choices.find(mode_id) + 1) % choices.size()]
+func _show_capacity() -> void:
+	$Seat2.visible = capacity >= 3
+	$Seat3.visible = capacity >= 4
+
+
+func show_members(members: Dictionary) -> void:
+	status.text = "%d / %d" % [members.size(), capacity]
+	for i in range(1,capacity):
+		get_node("Seat%d/State" % i).text = "Connected" if i+1 in members.values() else "Waiting for guest"
 
 
 func _update_titles() -> void:
-	mode.visible = choices.size() > 1 and not busy
-	mode.text = _options[_next_mode()].title
+	mode.visible = not busy
 	mode.theme_type_variation = &"Berry" if mode_id == Modes.DEFAULT else &"Paper"
 	switch_mode.text = (selection.lan_title if mode_id == Modes.DEFAULT else "LAN") if online else "Online"
-	$Heading.text = selection.online_title if online else selection.lan_title
+	$Heading.text = "Online" if online else "LAN"
 
 
 func set_online(value: bool) -> void:
@@ -215,7 +218,7 @@ func _refresh_rooms(background := false) -> void:
 		loading.text = "Loading rooms…"
 		loading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		rows.add_child(loading)
-	var game := selection.directory
+	var game := "wecook"
 	if NLTransportWebRTC.list_rooms(http, server + "/relay", game, Session.VERSION) != OK:
 		_rooms_received(-1, 0, [], PackedByteArray())
 
@@ -238,7 +241,9 @@ func _rooms_received(_result, response, _headers, body: PackedByteArray) -> void
 		item.theme_type_variation = &"Paper"
 		item.add_theme_font_size_override("font_size", 18)
 		item.custom_minimum_size.y = 56
-		item.text = "%s     1/2" % entry.room
+		item.text = entry.room
+		if entry.get("players") in [2,3,4]:
+			item.text += "    " + tr("%d players") % int(entry.players)
 		item.pressed.connect(_select_room.bind(entry.room))
 		rows.add_child(item)
 

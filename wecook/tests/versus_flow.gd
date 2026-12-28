@@ -22,14 +22,16 @@ func _run() -> void:
 	game._open_lobby()
 	var lobby: Game.Lobby = game.page
 	lobby.set_online(online)
-	for index in lobby.choices.find(&"versus"):
-		lobby.mode.pressed.emit()
 	lobby.address.text = args[1] if online else "127.0.0.1"
 	lobby.port.text = args[2] if online else args[1]
 	if host:
 		lobby.host.pressed.emit()
 	else:
 		lobby.join.pressed.emit()
+	await game.lan.map_entered
+	if host:
+		game.lan.switch_mode(&"versus")
+	await game.lan.mode_entered
 	var duel := game.lan.mode as Duel
 	game.lan.disconnected.connect(func(message):
 		if duel.phase == Duel.Phase.LOADING:
@@ -50,7 +52,7 @@ func _run() -> void:
 		_check(kitchen.cooks[1].position == other.cooks[1].position, "same spawn")
 	game.page.ready_button.pressed.emit()
 	await game.lan.started
-	_check(game.lan.epoch == 1 and kitchen.state.elapsed == 0 and game.page == null, "shared start")
+	_check(game.lan.epoch == 2 and kitchen.state.elapsed == 0 and game.page == null, "shared start")
 	if host:
 		_check(game.lan._sender_channel(1).kitchen == kitchen, "host input routed locally")
 		_check(game.lan._sender_channel(game.lan.guest).kitchen == duel.background.world, "guest input routed privately")
@@ -90,7 +92,7 @@ func _run() -> void:
 		game.page.back_to_room.emit()
 	game.page.ready_button.pressed.emit()
 	await game.lan.started
-	_check(game.lan.epoch == 2 and kitchen.state.served == 0 and duel.opponent_score == 0, "rematch")
+	_check(game.lan.epoch == 3 and kitchen.state.served == 0 and duel.opponent_score == 0, "rematch")
 	if host:
 		var old := game.lan.replica.use_payload(1, 2, false, &"")
 		_check(game.lan._on_use(game.lan.guest, old) == &"old_round", "stale use")
@@ -118,7 +120,7 @@ func _run() -> void:
 	else:
 		var reason: String = await game.lan.disconnected
 		_check(reason == "Connection lost. Match void." and game.page is Game.Lobby, "disconnect voids match")
-		_check(game.kitchen == null and game.page.mode_id == &"versus", "disconnect clears kitchens and keeps lobby mode")
+		_check(game.kitchen == null and game.page.mode_id == &"adventure" and game.page.capacity == 2, "disconnect returns to unified lobby")
 		game._show_home()
 	await _frames(3)
 	print("LAN tests: %d failures" % failures)

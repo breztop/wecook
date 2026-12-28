@@ -16,6 +16,8 @@ var help: String
 var directory: String
 var hello_suffix := PackedByteArray()
 var entry_level := -1 # Set for modes that load a kitchen immediately.
+var min_players := 2
+var max_players := 2
 var team_size := 2
 var uses_campaign := false
 var room_controls := true

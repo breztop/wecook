@@ -74,3 +74,11 @@
 示例：`blender -b -t 4 --python-exit-code 1 -P scripts/build_sausage.py`。先检查候选文件的模型挂点、实际画面和大小，再明确替换正式GLB。不要把旧生成脚本当作当前资源的无损重建来源；优化后的TSCN组合、材质与Shader不一定由旧脚本生成。已淘汰的 `build_servings.py` 引用已经改为TSCN的旧GLB，其可复用圆角块函数已迁入工具库。
 
 `build_bao_scenes.py` 和 `build_sounds.py` 同样仅生成候选资源；`build_bao_shop.py` 只输出街景候选至 `build/authoring/scenes/`（`WECOOK_SCENE_OUTPUT` 可改），不再覆盖第37关规则/布置。正式TSCN和GLB才是当前资源真源。
+
+## 街角小馆
+
+素材来源为同工作区 Corner Grill 0.3.0 的 plateup_kit_v1.3。原始包保留在原工程。[运行时映射表](../../wecook/modes/restaurant/world/visuals.gd) 按经营物件 ID 选择资源，并记录与餐厅格距相匹配的缩放。
+
+- 原库 651 个 PU 模型，运行时映射 174 项。其中 86 项直接使用 WeCook 资源，4 项用现有面包、肉、芝士和餐盘组合为 TSCN，84 项保留专属 GLB。共 90 项免于引入原模型，约占 52%。
+- 复用 Ember、Tide、接触阴影、字体、操作音效和市场环境声。餐厅专用资源还包含 3 张地面纹理。三四号厨师以色带区分，顾客继续由小馆生成。
+- 新增模型、组合场景和纹理共 5,170,179 字节。复用映射另使 49 个库存资源进入导出依赖，共 3,335,722 字节。两项共约 8.51 MB。统计排除导入缓存。单文件或本次累计新增素材超过 10 MB 时先提交用途、替代方案、压缩与体积分析，确认后再引入。

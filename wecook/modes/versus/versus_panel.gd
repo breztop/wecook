@@ -57,6 +57,9 @@ func _button(text: String, x: int, callback: Callable, paper := true) -> Button:
 
 func setup(session: Duel, results: bool) -> void:
 	duel = session
+	if duel.session.hosting:
+		var world := _button("Map", 0, func(): duel.session.switch_mode(&"arena"))
+		world.position = Vector2(700,-95)
 	side = 1 if duel.session.hosting else 2
 	if results:
 		_scores(duel.round_data)

@@ -4,6 +4,7 @@ const Progress := preload("res://game/campaign_progress.gd")
 const Layout := preload("res://ui/map_layout.gd")
 const WHEEL := preload("res://assets/map/LS_VAN_WHEEL.glb")
 static var wave_texture: ImageTexture
+var _models: Dictionary[String, PackedScene] = {}
 var vehicle := preload("res://ui/map_vehicle.gd").new()
 var details := preload("res://ui/map_details.gd").new()
 var van: Node3D
@@ -33,6 +34,15 @@ var traveled := 0.0
 
 # Build the static island in stages off-tree, before activating the camera.
 var _stage := 0
+var district := &"adventure"
+var lift := 0.0
+
+
+func stop(i: int) -> Vector3:
+	if district == &"adventure":
+		return Layout.stop(i)
+	return Vector3.ZERO if district == &"arena" else preload("district.gd").stop(i)
+
 
 
 func _ready() -> void:
@@ -41,6 +51,11 @@ func _ready() -> void:
 
 
 func prepare_next() -> bool:
+	if district != &"adventure":
+		if not _stage:
+			preload("district.gd").build(self, district == &"arena")
+			_stage = 1
+		return true
 	match _stage:
 		0: _lighting()
 		1: add_child(vehicle.terrain.build())
@@ -48,7 +63,9 @@ func prepare_next() -> bool:
 		7: details.coast(vehicle.terrain)
 		8: _roads()
 		9: _landmarks()
-		10: _vehicle()
+		10:
+			_vehicle()
+			_models.clear()
 		_: return true
 	_stage += 1
 	return _stage == 11
@@ -169,7 +186,9 @@ func _star(tag: Label3D, offset: Vector2) -> void:
 
 
 func _model(id: String, p: Vector3, factor: float, angle := 0.0) -> Node3D:
-	return prop(load("res://assets/map/LS_%s.glb" % id), p, factor, angle)
+	if not _models.has(id):
+		_models[id] = load("res://assets/map/LS_%s.glb" % id)
+	return prop(_models[id], p, factor, angle)
 
 
 func _on_return_road(p: Vector3, radius: float) -> bool:
@@ -405,7 +424,7 @@ func refresh(progress, animate := -1) -> void:
 
 func park(i: int) -> void:
 	traveled = 0
-	target = Layout.stop(i)
+	target = stop(i)
 	previous = target
 	relocation += 1
 	van.position = target + Vector3.UP * 0.08
@@ -433,7 +452,11 @@ func _camera(weight: float) -> void:
 		look = box.get_center()
 	var viewport := get_viewport().get_visible_rect().size
 	var full_size := maxf(camera.basis.y.abs().dot(box.size), box.size.x * viewport.y / maxf(1, viewport.x)) + 8
-	camera.size = lerpf(camera.size, full_size if overview else 15.0, weight)
+	var normal_size := full_size if overview else 15.0
+	if lift > 0.0:
+		weight = 1.0
+	camera.size = lerpf(camera.size, lerpf(normal_size, full_size + 16, lift), weight)
+	look = look.lerp(box.get_center(),lift)
 	var distance := camera.size + 11
 	sun.directional_shadow_max_distance = distance + camera.size * 0.70
 	camera.position = camera.position.lerp(look + camera.basis.z * distance, weight)

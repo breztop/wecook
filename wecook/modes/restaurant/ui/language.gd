@@ -1,0 +1,238 @@
+extends RefCounted
+const Menu = preload("res://modes/restaurant/data/menu.gd")
+const Layout = preload("res://modes/restaurant/building/layout.gd")
+const Day = preload("res://modes/restaurant/rules/day.gd")
+static var english: Translation
+
+
+static func install(locale):
+	if not english:
+		english = Translation.new()
+		english.locale = "en"
+		for text in UI:
+			english.add_message(text, UI[text])
+		for key in Menu.ITEMS:
+			var display = key.replace("_", " ").capitalize()
+			if "+" not in key:
+				english.add_message(Menu.ITEMS[key][0], NAMES.get(key, display))
+		for key in Menu.MACHINES:
+			var text = key.capitalize()
+			if key in Menu.sources:
+				text = NAMES.get(key, text) + " bin"
+			english.add_message(Menu.MACHINES[key][0], NAMES.get("m_" + key, text))
+		for i in DISHES.size():
+			english.add_message(Menu.Book.DISHES[i][1], DISHES[i])
+		for i in 8:
+			english.add_message(
+				Menu.Book.FAMILIES[i],
+				["Burgers", "Steak", "Salad", "Pizza", "Fish", "Soup", "Breakfast", "Pasta"][i]
+			)
+			english.add_message(Layout.TITLES[i], Layout.THEMES[i].capitalize())
+		for i in 6:
+			english.add_message(
+				Layout.NAMES[i],
+				["Corner", "Main Street", "Atrium", "Twin kitchens", "Garden", "Downtown"][i]
+			)
+		for key in Day.EVENTS:
+			english.add_message(Day.EVENTS[key], PERKS[key])
+		TranslationServer.add_translation(english)
+	TranslationServer.set_locale(locale)
+
+
+const PERKS = {
+	"rush": "Rush hour · 2 more guests, +$3 per meal",
+	"oven": "Power up · 25% faster prep",
+	"calm": "Comfort · 25% more patience",
+	"tips": "Press · +$4 per meal, 10s less patience",
+	"regular": "Loyalty · +$18 on first sale",
+	"clean": "Cleaning · $5 per day, no spills",
+	"starter": "Salad starter · free stand, +$6",
+	"sweet": "Dessert · free stand, +$9",
+	"extra": "Juice · free dispenser, +$8",
+	"credit": "Grant · receive $65 now"
+}
+const DISHES = [
+	"Burger",
+	"Cheeseburger",
+	"Green burger",
+	"House burger",
+	"Double burger",
+	"Rare steak",
+	"Medium steak",
+	"Well done",
+	"Onion steak",
+	"Steak & fries",
+	"Lettuce salad",
+	"Tomato salad",
+	"Crisp salad",
+	"Garden salad",
+	"Onion salad",
+	"Margherita",
+	"Olive pizza",
+	"Salami pizza",
+	"Chicken pizza",
+	"Mushroom pizza",
+	"Grilled fish",
+	"Fish & chips",
+	"Fried fish",
+	"Steamed fish",
+	"Double shrimp",
+	"Tomato soup",
+	"Onion soup",
+	"Mushroom soup",
+	"Beef soup",
+	"Country soup",
+	"Bacon & egg",
+	"Sausage plate",
+	"Sausage & beans",
+	"Brunch",
+	"Full breakfast",
+	"Pomodoro",
+	"Beef pasta",
+	"Mushroom pasta",
+	"Shrimp pasta",
+	"Coastal pasta"
+]
+const NAMES = {
+	"raw": "Beef",
+	"catch": "Fresh fish",
+	"redfruit": "Tomato",
+	"greenfruit": "Cucumber",
+	"bulb": "Onion",
+	"hen": "Chicken",
+	"root": "Carrot",
+	"link": "Sausage",
+	"cap": "Mushroom",
+	"tropical": "Pineapple",
+	"shell": "Egg",
+	"rashers": "Bacon",
+	"plate": "Plate",
+	"dirty": "Dirty plate",
+	"medium_meat": "Medium",
+	"well_meat": "Well done",
+	"m_board": "Board",
+	"m_cold": "Freezer",
+	"m_return": "Return",
+	"m_rack": "Plates",
+	"m_grab": "Grabber",
+	"m_combine": "Combiner",
+	"m_portion": "Portioner",
+	"m_pass": "Pass",
+	"m_drink": "Juice",
+	"m_grill": "Grill",
+	"m_counter": "Counter",
+	"m_sink": "Sink",
+	"m_washer": "Washer"
+}
+const UI = {
+	"●   营业准备中    /    EST. 2026": "●   OPENING SOON    /    EST. 2026",
+	"街 角 小 馆": "DINER CO-OP",
+	"十二日经营    ·    八大菜系": "12 days   ·   8 menus",
+	"餐厅总部   /   继续经营": "Headquarters  /  Continue",
+	"三日快玩   ·   单人": "Quick play   ·   Solo",
+	"三日快玩   ·   双人同屏": "Quick play   ·   Local duo",
+	"多人联机": "Multiplayer",
+	"设置": "Settings",
+	"关于": "About",
+	"退出": "Quit",
+	"返回": "Back",
+	"游戏设置": "Settings",
+	"总音量": "Master",
+	"街道环境声": "Street ambience",
+	"公网服务器   ·   IPv4 地址及可选端口": "Server · IPv4 and optional port",
+	"按键设置": "Keyboard",
+	"保存并返回": "Save and return",
+	"恢复默认地址": "Default address",
+	"三日联机": "Quick play",
+	"1 人": "Solo",
+	"2 人": "2 players",
+	"3 人": "3 players",
+	"4 人": "4 players",
+	"公网房间": "Online",
+	"局域网": "LAN",
+	"五位房间号   ·   不填密码即公开": "5 characters · Leave PIN blank for public room",
+	"房间号": "Room code",
+	"可选数字密码": "Optional PIN",
+	"房主地址": "Host IP",
+	"端口": "Port",
+	"创建房间": "Host game",
+	"加入房间": "Join game",
+	"刷新公开房间": "Public rooms",
+	"正在获取房间…": "Loading rooms…",
+	"无法连接服务器": "Cannot connect",
+	"服务器暂时不可用，请检查网络和设置": "Server unavailable. Check settings.",
+	"暂无公开房间": "No public rooms",
+	"公开房间": "Public rooms",
+	"等待队友": "Waiting for team",
+	"正在连接": "Connecting",
+	"取消": "Cancel",
+	"设备商店": "Shop",
+	"净盘 ×2": "Plates ×2",
+	"采购 / 研究": "Market",
+	"卖出目标": "Sell target",
+	"升级目标": "Upgrade",
+	"开始营业 ↵": "Open ↵",
+	"WASD 移动\nE 拿放 / 点餐\n空格 洗盘\nShift 冲刺": "WASD Move\nE Interact\nSpace Work\nShift Dash",
+	"P2  方向键\n/ 拿放   0 洗盘\n. 旋转": "P2 Arrows\n/ Use  0 Work\n. Turn",
+	"面向家具旋转": "Face to turn",
+	"Q 旋转家具": "Q Turn",
+	"抓取过滤": "Filter",
+	"复制目标": "Copy",
+	"菜谱": "Recipes",
+	"菜谱  Tab": "Recipes  Tab",
+	"暂停": "Pause",
+	"退出房间": "Leave",
+	"准备开店": "Preparation",
+	"收尾": "Closing",
+	"暂停营业": "Paused",
+	"三日挑战成功": "Three days complete",
+	"信誉耗尽": "Out of reputation",
+	"今日打烊": "Day complete",
+	"十二日经营成功": "Twelve days complete",
+	"继续": "Resume",
+	"为餐厅选一项长期改变": "Choose a perk",
+	"准备下一天": "Next day",
+	"继续无限经营": "Play endless",
+	"重新开局": "Restart",
+	"等待房主操作": "Waiting for host",
+	"返回主菜单": "Main menu",
+	"餐厅总部   /   十二日经营": "Headquarters   /   12 days",
+	"存档一": "Slot 1",
+	"存档二": "Slot 2",
+	"存档三": "Slot 3",
+	"随机种子": "Random",
+	"选择菜系、户型、装修和人数。三人及以上同屏需额外手柄。":
+	"Choose menu, floor, decor and party size. Extra local players need pads.",
+	"新开分店": "Start",
+	"自由练习": "Practice",
+	"长局联机": "Online career",
+	"继续经营   ·   每天开店前自动保存": "Continue · Autosaves during preparation",
+	"联机": "Host",
+	"覆盖并开店": "Replace and open",
+	"返回餐厅": "Return",
+	"留到明天": "Reserve",
+	"取消保留": "Unreserve",
+	"刷新 $5": "Reroll $5",
+	"更换主题 $10": "Decor $10",
+	"研究折扣 $15": "Discount $15",
+	"返回设置": "Settings",
+	"点击按键后输入新键，Esc 取消": "Select an action, then press a new key. Esc cancels.",
+	"等待新按键…": "Press a key…",
+	"单人": "Solo",
+	"同屏双人": "Local duo",
+	"同屏三人": "Local trio",
+	"同屏四人": "Local four",
+	"空手": "Empty",
+	"拿放": "Use",
+	"工作": "Work",
+	"冲刺": "Dash",
+	"旋转": "Turn",
+	"砧板按住工作键，其余设备自动工作。备餐台合并后最后加入净盘。":
+	"Hold Work at the board. Combine ingredients on a counter, then add a plate.",
+	"牛排出炉后每 2 秒增加一档熟度。营业时查看菜谱，时间照常流逝。":
+	"Steaks cook a stage every 2s after rare. The clock runs while viewing this page.",
+	"研究台支持升级、复制和折扣。面向目标后在准备界面使用。":
+	"Buy a research desk, then face a machine to upgrade or copy it.",
+	"抓取臂从背后取物并沿箭头投放，组合器等配料齐再输出。":
+	"Grabbers pull from behind and place in front. Combiners wait for ingredients."
+}

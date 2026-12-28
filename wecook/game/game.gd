@@ -71,8 +71,15 @@ func _ready() -> void:
 	get_tree().quit_on_go_back = false
 	add_child(lan)
 	lan.can_enter = _can_enter_mode
+	lan.prepare_switch = _prepare_world
 	lan.mode_entered.connect(func(mode): mode.bind_ui(self))
-	lan.mode_leaving.connect(_leave_activity)
+	lan.mode_leaving.connect(_leaving_mode)
+	lan.switch_failed.connect(func(_id):
+		_discard_prepared_map()
+		if page is MapPage:
+			page.picker.disabled = page.guest
+	)
+	lan.roster_changed.connect(_roster_changed)
 	lan.prepared.connect(_prepare_network)
 	lan.started.connect(_show_round)
 	lan.finished.connect(_show_result)
@@ -131,6 +138,8 @@ func _leave_confirmed() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	if _flying or (page and page.has_meta("restaurant")):
+		return
 	if lan.active and lan.mode.handles_page(page):
 		if Input.is_action_just_pressed(&"pause_shift"):
 			lan.mode.back()
@@ -205,6 +214,10 @@ func _process(_delta: float) -> void:
 
 
 func _clear_game() -> void:
+	_end_flight()
+	_discard_prepared_map()
+	_district = &"adventure"
+	_parking.clear()
 	lan.close()
 	_leave_activity()
 
@@ -264,6 +277,11 @@ func _preload_map() -> void:
 
 
 func _exit_tree() -> void:
+	_discard_prepared_map()
+
+
+func _discard_prepared_map() -> void:
+	_preparing = false
 	if _prepared_map != null:
 		_prepared_map.free()
 		_prepared_map = null
@@ -288,6 +306,15 @@ func _notification(what: int) -> void:
 		if kitchen and page == null and not kitchen.shift_paused and (not lan.active or lan.hosting):
 			_pause()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if _flying:
+			return
+		if page and page.has_meta("restaurant") and not (is_instance_valid(exit_prompt) and exit_prompt.visible):
+			var restaurant = page.get_child(0)
+			if restaurant.playing and (not lan.active or lan.hosting):
+				restaurant.command("pause")
+			else:
+				restaurant.leave_restaurant()
+			return
 		if is_instance_valid(exit_prompt) and exit_prompt.visible:
 			exit_prompt.hide()
 			exit_prompt.canceled.emit()
@@ -321,8 +348,130 @@ func _notification(what: int) -> void:
 			_show_home()
 
 
+var _district := &"adventure"
+var _parking := {}
+var _flying := false
+var _preparing := false
+var _flight: Control
+
+
+func _roster_changed() -> void:
+	if page is Lobby and lan.hosting:
+		page.show_members(lan.members)
+	elif page is MapPage:
+		page.players = lan.members.size()
+		for i in MapPage.District.IDS.size():
+			page.picker.set_item_disabled(i, i != 1 and page.players > 2)
+
+
+func _leaving_mode() -> void:
+	if not page is MapPage or not _prepared_map:
+		_leave_activity()
+
+
 func _network_map(_data: PackedInt32Array) -> void:
+	if page is MapPage and page.district != lan.mode_id:
+		_fly(lan.mode_id)
+	else:
+		_district = lan.mode_id
+		_show_map(false)
+
+
+func _prepare_world(id: StringName) -> bool:
+	if not page is MapPage or id not in MapPage.District.IDS:
+		return true
+	_discard_prepared_map()
+	_preparing = true
+	page.picker.disabled = true
+	_prepared_map = MAP_SCENE.instantiate()
+	var route = _prepared_map.get_node("Route")
+	route.district = id
+	while not route.prepare_next():
+		await get_tree().process_frame
+		if not is_instance_valid(route) or not page is MapPage:
+			return false
+	_preparing = false
+	if not is_instance_valid(route.van):
+		_discard_prepared_map()
+		page.picker.disabled = page.guest
+		return false
+	return true
+
+
+func _travel(id: StringName) -> void:
+	if id not in MapPage.District.IDS or _preparing or _flying or not page is MapPage or page.guest or id == _district:
+		return
+	if lan.active:
+		lan.switch_mode(id)
+	elif await _prepare_world(id):
+		_fly(id)
+
+
+func _remember_stop() -> void:
+	if page is MapPage:
+		_parking[page.district] = [page.route.target, page.route.heading, page.selected]
+
+
+func _fly(id: StringName) -> void:
+	_flying = true
+	_remember_stop()
+	page.set_physics_process(false)
+	page.route.vehicle.velocity = Vector3.ZERO
+	_flight = preload("res://ui/world_flight.gd").new()
+	interface.add_child(_flight)
+	var overlay := _flight
+	await overlay.depart(page.route, tr(MapPage.District.TITLES[MapPage.District.IDS.find(id)]))
+	if not _flying or _flight != overlay:
+		return
+	_district = id
 	_show_map(false)
+	page.set_physics_process(false)
+	await overlay.arrive(page.route)
+	if not _flying or _flight != overlay:
+		return
+	page.set_physics_process(true)
+	_end_flight()
+
+
+func _end_flight() -> void:
+	_flying = false
+	if is_instance_valid(_flight):
+		_flight.queue_free()
+	_flight = null
+
+
+func _visit(index: int) -> void:
+	if _flying or _preparing:
+		return
+	_remember_stop()
+	if _district == &"arena":
+		if lan.active:
+			lan.switch_mode(&"versus")
+		else:
+			_open_lobby()
+	elif lan.active:
+		lan.mode.visit(index)
+	else:
+		_open_restaurant(index)
+
+
+func _open_restaurant(index: int) -> void:
+	var container := Control.new()
+	container.set_meta("restaurant", true)
+	container.set_meta("independent_layout", true)
+	container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var restaurant = load("res://modes/restaurant/game/game.tscn").instantiate()
+	restaurant.embedded = true
+	restaurant.stop = index
+	restaurant.party = lan if lan.active else null
+	restaurant.returned.connect(func():
+		if lan.active:
+			lan.back_to_map()
+		else:
+			_show_map()
+	)
+	container.add_child(restaurant)
+	_set_page(container)
 
 
 func _motion(d: PackedFloat32Array) -> void:
@@ -336,6 +485,11 @@ func _show_map(test_mode := false) -> void:
 	var map: MapPage = _prepared_map if _prepared_map != null else MAP_SCENE.instantiate()
 	_prepared_map = null
 	map.testing = testing
+	map.district = _district
+	map.get_node("Route").district = _district
+	map.players = lan.members.size() if lan.active else 0
+	map.travel.connect(_travel)
+	map.visit.connect(_visit)
 	map.guest = lan.active and not lan.hosting
 	map.progress = lan.campaign if lan.active else campaign
 	if testing:
@@ -345,7 +499,7 @@ func _show_map(test_mode := false) -> void:
 		map.progress.last = _level_index
 	map.mobile = OS.has_feature("android") or "--touch" in OS.get_cmdline_user_args()
 	map.sensitivity = sensitivity
-	map.status = (("LAN " if not lan.online else "") + ("P2" if map.guest else "P1")) if lan.active else ""
+	map.status = (("LAN " if not lan.online else "") + ("P%d" % lan.members.get(lan.guest,2) if map.guest else "P1")) if lan.active else ""
 	map.level_requested.connect(_load_level)
 	map.start_requested.connect(_enter_kitchen)
 	map.practice_requested.connect(_start_practice)
@@ -356,9 +510,18 @@ func _show_map(test_mode := false) -> void:
 			lan.open_gate(g)
 	)
 	_set_page(map)
+	if _parking.has(_district) and not map.guest:
+		var parked: Array = _parking[_district]
+		map.route.target = parked[0]
+		map.route.previous = parked[0]
+		map.route.heading = parked[1]
+		map.select_level(parked[2])
+		_parking.erase(_district)
 
 
 func _enter_kitchen(duo: bool) -> void:
+	if _flying or _preparing:
+		return
 	if not testing:
 		if not campaign.available(_level_index) or (lan.active and not lan.hosting):
 			return
@@ -380,11 +543,10 @@ func _open_lobby(message := "") -> void:
 	_clear_game()
 	var lobby: Lobby = LOBBY_SCENE.instantiate()
 	lobby.server = server
-	if not message.is_empty():
-		lobby.mode_id = lan.mode_id
 	_set_page(lobby)
 	lobby.room_requested.connect(func(host, url, code, password):
 		lan.campaign = campaign if host else Progress.new()
+		lan.capacity = lobby.capacity if host else 2
 		lan.open_room(host, url, code, password, 0, lobby.mode_id)
 	)
 	lan.net.room_code_ready.connect(lobby.allocated)
@@ -394,12 +556,17 @@ func _open_lobby(message := "") -> void:
 		lobby.status.text = message
 	lobby.requested.connect(func(host, address, port):
 		lan.campaign = campaign if host else Progress.new()
+		lan.capacity = lobby.capacity if host else 2
 		lan.open(host, address, port, 0, lobby.mode_id)
 	)
 	lobby.cancelled.connect(_show_home)
 
 
 func _can_enter_mode(mode: Session.Mode) -> bool:
+	if page is MapPage and mode.id in MapPage.District.IDS:
+		if _flying or page.district == mode.id:
+			return false
+		return true
 	# Check the actual configured level on both peers before removing the current page.
 	return mode.entry_level == -1 or _valid_network_level(mode.entry_level, mode.team_size)
 

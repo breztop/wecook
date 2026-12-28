@@ -19,10 +19,10 @@
 
 ## 新增联机玩法
 
-一个双人房间可依次运行多个玩法。`network/party_session.gd` 持有连接和队员身份，`network/network_session.gd` 提供厨房加载、输入、快照和回合管理。每次进入玩法都会创建新的 `RoomMode` 实例。切换时卸载旧页面和厨房，保留原连接及房主战役进度。
+一个 2–4 人房间可依次运行符合人数要求的玩法。`network/party_session.gd` 持有连接和队员身份，`network/network_session.gd` 提供厨房加载、输入、快照和回合管理。每次进入玩法都会创建新的 `RoomMode` 实例。切换时卸载旧页面和厨房，保留原连接及房主战役进度。
 
 1. 在 `wecook/modes/<id>/mode.gd` 继承 [room_mode.gd](../../wecook/modes/room_mode.gd)。目录名是稳定的协议 ID，使用合法标识符，最多 64 字节。[目录扫描](../../wecook/modes/mode_catalog.gd) 会自动发现入口。各开发者可以在自己的目录内分别维护脚本、场景和配置。
-2. 在 `_init()` 中设置 `title`、`online_title`、`lan_title`、`help` 和玩法版本。大厅也会创建实例读取这些信息，场景和信号绑定留到 `bind_ui()` 或实际开局时处理。新玩法默认按 ID 区分在线目录和局域网握手。
+2. 在 `_init()` 中设置 `title`、`online_title`、`lan_title`、`help` 和玩法版本。通过 `min_players` 和 `max_players` 声明房间人数范围。统一大厅先组队，地图通过 `ui/district.gd` 登记目的地。经营使用独立的规则和状态同步，共用房间与角色。
 3. 通过 `host_enter()` 定义入口。直接进入厨房时设置 `entry_level`，房主通过 `send()` 通知客机，双方分别调用 `session.prepare_kitchen(entry_level)`。专用消息由 `receive()` 解析，校验阶段、长度和局号。复用标准厨房时沿用默认的同步与开局流程。可参考[合作战役](../../wecook/modes/adventure/mode.gd)和[独立厨房对抗](../../wecook/modes/versus/versus_session.gd)。
 4. 在 `can_switch()` 限定安全的切换时机。专属 HUD、菜单和结算由玩法维护。仅战役玩法启用 `uses_campaign`。玩法自行创建的外部资源在 `exit()` 中释放并调用 `super.exit()`，连接由房间统一关闭。
 5. 在 `wecook/tests/` 下用独立脚本覆盖玩法，再运行 `python3 scripts/test_lan.py --switch-modes` 检查[队伍保留与切换失败](../network/README.md#房间内切换玩法)。

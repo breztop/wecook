@@ -1,12 +1,12 @@
 extends Node
 
-## A two-peer party outlives its modes. Only close() releases NetLink.
+## A party outlives its modes. Only close() releases NetLink.
 const Modes := preload("res://modes/mode_catalog.gd")
 const Mode := Modes.Mode
 const RoomLog := preload("res://network/room_log.gd")
-const VERSION := 27
+const VERSION := 28
 # Preserve all protocol 27 IDs. MODE retains the original 1v1 command number.
-enum Message { HELLO = 101, LOAD, READY, START, UPDATE, BARRIER, USE, REJECT, ACTION, MAP, DRIVE, GATE, SIDES, MODE, SWITCH }
+enum Message { HELLO = 101, LOAD, READY, START, UPDATE, BARRIER, USE, REJECT, ACTION, MAP, DRIVE, GATE, SIDES, MODE, SWITCH, ROSTER }
 enum Switch { OFFER, ACCEPT, REJECT, COMMIT, CANCEL }
 signal mode_leaving
 signal mode_entered(mode: Mode)
@@ -18,12 +18,20 @@ var online := false
 var relay_test := false
 var active := false
 var hosting := false
+# guest remains the peer used by two-seat kitchen replication.
 var guest := 0
+var capacity := 2
+var members := {}
+var _accepted := {}
+signal roster_changed
+signal member_left(peer: int)
+
 var level := 0
 var epoch := 0
 var mode: Mode
 var mode_id := Modes.DEFAULT
 var can_enter: Callable
+var prepare_switch: Callable
 var _deadline := 0
 var _closing := false
 var _close_reason := "leave"
@@ -35,6 +43,7 @@ var _switch_deadline := 0
 
 
 func bind_party(commands: NLCommand) -> void:
+	commands.define(Message.ROSTER, "roster", _roster, {"host_only": true})
 	commands.define(Message.MODE, "mode", _mode_peer)
 	commands.define(Message.SWITCH, "switch", _switch_peer)
 	commands.define(Message.HELLO, "hello", _hello)
@@ -59,18 +68,21 @@ func _hello_bytes() -> PackedByteArray:
 
 func _candidate(id: StringName) -> Mode:
 	var next := Modes.create(id)
+	if next and members.size() >= 2 and not members.size() in range(next.min_players, next.max_players + 1):
+		return null
 	if next and can_enter.is_valid() and not can_enter.call(next):
 		return null
 	return next
 
 
 func _begin(host: bool, internet: bool, selected: int, initial: StringName) -> bool:
-	if active:
+	if active or capacity not in range(2,5):
 		return false
 	var next := _candidate(initial)
 	if not next:
 		disconnected.emit("Level configuration error.")
 		return false
+	members = {1: 1}
 	online = internet
 	hosting = host
 	level = selected
@@ -87,7 +99,7 @@ func open_room(host: bool, url: String, code: String, password: String, selected
 	var options := {"signal_url": url, "game": mode.directory, "version": VERSION,
 			"relay_candidates_only": relay_test,
 			"level": selected, "room": code, "password": password}
-	var error: String = net.host_room_with(&"webrtc", 2, options) if host else net.join_room_with(&"webrtc", code, options)
+	var error: String = net.host_room_with(&"webrtc", capacity, options) if host else net.join_room_with(&"webrtc", code, options)
 	if not error.is_empty():
 		fail(error)
 
@@ -110,8 +122,8 @@ func _room_state(state: int, reason: String) -> void:
 func open(host: bool, address: String, port: int, selected: int, initial := Modes.DEFAULT) -> void:
 	if not _begin(host, false, selected, initial):
 		return
-	_deadline = 0 if host else Time.get_ticks_msec() + 12000
-	var error: String = net.host(&"enet", port, 1) if host else net.join(address, port, &"enet")
+	_deadline = 0 if host else Time.get_ticks_msec() + 610000
+	var error: String = net.host(&"enet", port, capacity - 1) if host else net.join(address, port, &"enet")
 	if not error.is_empty():
 		fail(tr("Cannot open port %d. Check the address and port.") % port)
 
@@ -130,18 +142,68 @@ func _connected(is_host: bool) -> void:
 
 
 func _hello(sender: int, data: PackedByteArray) -> void:
-	if not active or not hosting or sender == 1 or sender == guest:
+	if not active or not hosting or sender == 1 or members.has(sender):
 		return
-	if guest != 0 or data != _hello_bytes():
+	if guest != 0 or members.size() >= capacity or data != _hello_bytes():
 		net.command().send(Message.REJECT, PackedByteArray([int(guest != 0)]), sender)
 		# Allow the reliable rejection to arrive before closing an unused slot.
 		var session: MultiplayerPeer = net.multiplayer.multiplayer_peer
 		await get_tree().create_timer(1.0).timeout
-		if active and hosting and net.multiplayer.multiplayer_peer == session and sender != guest:
+		if active and hosting and net.multiplayer.multiplayer_peer == session and not members.has(sender):
 			net.kick(sender)
 		return
-	guest = sender
+	for slot in range(2, capacity + 1):
+		if not slot in members.values():
+			members[sender] = slot
+			break
+	roster_changed.emit()
+	if members.size() < capacity:
+		return
+	guest = members.keys()[1]
+	_broadcast_roster()
+	if capacity > 2:
+		_start_restaurant()
 	mode.host_enter()
+
+
+func _start_restaurant() -> void:
+	mode.exit()
+	_activate(Modes.create(&"restaurant"))
+
+
+func broadcast(command: int, packet: PackedByteArray) -> bool:
+	var ok := true
+	for peer in members:
+		if peer != 1 and not net.command().send(command, packet, peer):
+			ok = false
+	return ok
+
+
+func _broadcast_roster() -> void:
+	var values := PackedInt32Array()
+	for peer in members:
+		values.append(peer)
+		values.append(members[peer])
+	broadcast(Message.ROSTER, values.to_byte_array())
+
+
+func _roster(sender: int, packet: PackedByteArray) -> void:
+	if not active or hosting or sender != 1 or packet.size() not in [16,24,32]:
+		return
+	var values := packet.to_int32_array()
+	var next := {}
+	for i in range(0, values.size(), 2):
+		if values[i] <= 0 or values[i+1] not in range(1,5) or values[i+1] in next.values():
+			return
+		next[values[i]] = values[i+1]
+	if next.get(1) != 1 or not next.has(net.local_peer()):
+		return
+	var initial := guest == 0
+	members = next
+	guest = net.local_peer()
+	if initial and members.size() > 2:
+		_start_restaurant()
+	roster_changed.emit()
 
 
 func _rejected(sender: int, data: PackedByteArray) -> void:
@@ -154,11 +216,14 @@ func send_mode(data: PackedByteArray) -> void:
 	if active and not _closing and guest:
 		if _generation:
 			data = PackedInt32Array([_generation]).to_byte_array() + data
-		net.command().send(Message.MODE, data, guest if hosting else 1)
+		if hosting:
+			broadcast(Message.MODE, data)
+		else:
+			net.command().send_to_host(Message.MODE, data)
 
 
 func _mode_peer(sender: int, data: PackedByteArray) -> void:
-	if not active or _closing or sender != (guest if hosting else 1):
+	if not active or _closing or (not members.has(sender) if hosting else sender != 1):
 		return
 	if _generation:
 		if data.size() < 4 or data.decode_s32(0) != _generation:
@@ -175,8 +240,7 @@ func wait_for_peer(waiting := true) -> void:
 	_deadline = Time.get_ticks_msec() + 12000 if waiting else 0
 
 
-# No scene is removed until both peers have resolved the same mode/version.
-# An older host or guest can keep playing its original protocol-27 mode.
+# Every connected member must accept the same proposal.
 func switch_mode(target: StringName) -> bool:
 	if not active or not hosting or not guest or _closing or _offered or target == mode_id or not mode.can_switch():
 		return false
@@ -184,12 +248,22 @@ func switch_mode(target: StringName) -> bool:
 	if not next:
 		return false
 	_offered = next
+	_accepted.clear()
 	_proposal += 1
 	_switch_deadline = Time.get_ticks_msec() + 5000
-	if not _send_switch(Switch.OFFER):
-		_cancel_switch()
-		return false
+	_prepare_offer(next)
 	return true
+
+
+func _prepare_offer(next: Mode) -> void:
+	var ready := true
+	if prepare_switch.is_valid():
+		ready = await prepare_switch.call(next.id)
+	if not active or _offered != next:
+		return
+	if not ready or not mode.can_switch() or not _send_switch(Switch.OFFER if hosting else Switch.ACCEPT):
+		_send_switch(Switch.CANCEL if hosting else Switch.REJECT)
+		_cancel_switch()
 
 
 func _send_switch(stage: Switch) -> bool:
@@ -197,11 +271,11 @@ func _send_switch(stage: Switch) -> bool:
 	if stage == Switch.OFFER:
 		packet.append_array(PackedInt32Array([_offered.version]).to_byte_array())
 		packet.append_array(String(_offered.id).to_utf8_buffer())
-	return net.command().send(Message.SWITCH, packet, guest if hosting else 1)
+	return broadcast(Message.SWITCH, packet) if hosting else net.command().send_to_host(Message.SWITCH, packet)
 
 
 func _switch_peer(sender: int, data: PackedByteArray) -> void:
-	if not active or _closing or not guest or sender != (guest if hosting else 1) or data.size() < 8:
+	if not active or _closing or not guest or (not members.has(sender) if hosting else sender != 1) or data.size() < 8:
 		return
 	var stage := data.decode_s32(0)
 	var serial := data.decode_s32(4)
@@ -216,15 +290,18 @@ func _switch_peer(sender: int, data: PackedByteArray) -> void:
 			switch_failed.emit(target)
 			return
 		_offered = next
-		if not _send_switch(Switch.ACCEPT):
-			_cancel_switch()
+		_prepare_offer(next)
 		return
 	if not _offered or data.size() != 8 or serial != _proposal:
 		return
 	if hosting:
 		if stage == Switch.REJECT:
+			_send_switch(Switch.CANCEL)
 			_cancel_switch()
 		elif stage == Switch.ACCEPT:
+			_accepted[sender] = true
+			if _accepted.size() != members.size() - 1:
+				return
 			if mode.can_switch() and _send_switch(Switch.COMMIT):
 				_commit_switch()
 			else:
@@ -286,11 +363,25 @@ func _connection_failed(_reason: String) -> void:
 
 
 func _timed_out(peer: int) -> void:
+	if hosting and active and members.size() > 2:
+		_lost(peer)
+		return
 	if active and peer == (guest if hosting else 1):
 		fail("Connection timed out. Check the address, port or room capacity.", "peer_timeout")
 
 
 func _lost(peer: int) -> void:
+	if active and hosting and members.has(peer) and (not guest or members.size() > 2):
+		members.erase(peer)
+		if guest:
+			guest = members.keys()[1]
+			if _offered:
+				_send_switch(Switch.CANCEL)
+				_cancel_switch()
+			_broadcast_roster()
+			member_left.emit(peer)
+		roster_changed.emit()
+		return
 	if active and peer == (guest if hosting else 1):
 		fail("The other player disconnected.", "peer_left")
 
@@ -321,6 +412,8 @@ func close() -> void:
 	_closing = false
 	_deadline = 0
 	guest = 0
+	members.clear()
+	capacity = 2
 	epoch = 0
 	room_log.end(_close_reason)
 	_close_reason = "leave"

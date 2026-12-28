@@ -21,7 +21,27 @@ func _ready() -> void:
 	set_process(false)
 
 
+var restaurant_preview: Node3D
+
+
+func show_restaurant(stop: int) -> void:
+	show_level(-1)
+	var rules = load("res://modes/restaurant/rules/restaurant.gd").new(
+		2, "quick" if stop == 0 else "career", 0, maxi(stop-3,0), 0, 1)
+	restaurant_preview = load("res://modes/restaurant/world/dining_room.gd").new()
+	restaurant_preview.process_mode = Node.PROCESS_MODE_DISABLED
+	viewport.add_child(restaurant_preview)
+	restaurant_preview.reset(rules.s, false)
+	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	texture = viewport.get_texture()
+
+
 func show_level(next: int) -> void:
+	if restaurant_preview:
+		viewport.remove_child(restaurant_preview)
+		restaurant_preview.queue_free()
+		restaurant_preview = null
+		texture = null
 	if index == next:
 		return
 	index = next

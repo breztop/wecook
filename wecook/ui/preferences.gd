@@ -91,6 +91,7 @@ func build(about: bool) -> void:
 	if about:
 		_label("wecook   " + str(ProjectSettings.get_setting("application/config/version"))).add_theme_font_size_override("font_size", 40)
 		_label("微风中的快乐").add_theme_font_override("font", preload("res://assets/ui/fonts/Author.otf"))
+		_label("Corner Grill   ·   街角小馆   /   Kit 1.3")
 		_button("brez.top", OS.shell_open.bind("https://brez.top/"))
 		_button("Bilibili", OS.shell_open.bind("https://space.bilibili.com/630698674"))
 		_button("Back", back.emit).theme_type_variation = &"Paper"

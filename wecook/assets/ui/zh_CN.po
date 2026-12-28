@@ -2285,3 +2285,54 @@ msgstr "最高连单"
 
 msgid "Penalty"
 msgstr "超时扣分"
+
+msgid "Local play"
+msgstr "本地游玩"
+
+msgid "Co-op World"
+msgstr "合作世界"
+
+msgid "Corner Grill"
+msgstr "街角小馆"
+
+msgid "Arena"
+msgstr "对抗赛场"
+
+msgid "Sashimi Duel"
+msgstr "刺身对抗"
+
+msgid "Burger Express"
+msgstr "快玩汉堡店"
+
+msgid "Headquarters"
+msgstr "餐厅总部"
+
+msgid "Corner"
+msgstr "街角小店"
+
+msgid "Main Street"
+msgstr "长街餐厅"
+
+msgid "Courtyard"
+msgstr "中庭餐厅"
+
+msgid "Twin Kitchens"
+msgstr "双区厨房"
+
+msgid "Garden"
+msgstr "花园餐厅"
+
+msgid "Downtown"
+msgstr "城市大店"
+
+msgid "Three days"
+msgstr "三日快玩"
+
+msgid "Twelve days"
+msgstr "十二日经营"
+
+msgid "%d players"
+msgstr "%d 人房间"
+
+msgid "Choose 2–4 players before hosting. Corner Grill supports four. Co-op and duels require two."
+msgstr "创建房间前选择 2–4 人。街角小馆最多四人，合作世界与对抗赛场需要双人。"

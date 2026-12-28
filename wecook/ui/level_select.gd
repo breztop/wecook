@@ -12,6 +12,7 @@ signal gate_opened(index: int)
 @onready var details: Label = $Briefing/Details
 @onready var record: Label = $Briefing/Record
 @onready var route := $Route
+@onready var preview := $Briefing/Preview
 var progress := Progress.new()
 var guest := false
 var testing := false
@@ -23,25 +24,56 @@ var valid := false
 var status := ""
 
 
+const District := preload("district.gd")
+signal travel(id: StringName)
+signal visit(index: int)
+var district := &"adventure"
+var players := 0
+var start_stop := 0
+@onready var picker := OptionButton.new()
+
+
 func _ready() -> void:
+	$Total.position.x = 750
+	$Total.size.x = 250
+	$Total.add_theme_font_size_override("font_size", 22)
+	picker.name = "WorldPicker"
+	picker.add_theme_constant_override("icon_max_width",32)
+	picker.add_theme_font_size_override("font_size",19)
+	picker.position = Vector2(1010,20)
+	picker.size = Vector2(245,58)
+	picker.disabled = guest
+	for i in District.IDS.size():
+		var icon: Texture2D = [preload("res://assets/ui/icons/star.svg"),
+			preload("res://assets/ui/icons/burger.svg"),
+			preload("res://assets/ui/icons/fish_sashimi.svg")][i]
+		picker.add_icon_item(icon, tr(District.TITLES[i]) + ("  ·  2P" if i != 1 else "  ·  1–4P"))
+		picker.get_popup().set_item_icon_max_width(i,32)
+		picker.set_item_disabled(i, i != 1 and players > 2)
+	picker.select(District.IDS.find(district))
+	picker.item_selected.connect(func(i):
+		picker.select(District.IDS.find(district))
+		travel.emit(District.IDS[i])
+	)
+	add_child(picker)
 	controls.install_actions()
 	$Briefing/Previous.pressed.connect(func(): park(selected-1))
 	$Briefing/Next.pressed.connect(func(): park(selected+1))
 	$Back.pressed.connect(cancelled.emit)
 	$Overview.pressed.connect(_toggle)
 	$Reset.visible = not guest
-	$Reset.pressed.connect(func(): park(progress.last))
+	$Reset.pressed.connect(func(): park(progress.last if district == &"adventure" else 0))
 	$Briefing/CoOp.visible = not testing
 	$Briefing/Solo.visible = testing
 	$Briefing/Practice.visible = testing
 	$Briefing/CoOp.pressed.connect(_enter)
 	$Briefing/Solo.pressed.connect(_enter)
 	$Briefing/Practice.pressed.connect(_practice)
-	if testing or (progress.all_levels and not guest):
+	if district == &"adventure" and (testing or (progress.all_levels and not guest)):
 		var list := OptionButton.new()
 		list.name = "LevelPicker"
 		list.position = Vector2(510, 22)
-		list.size = Vector2(310, 56)
+		list.size = Vector2(224, 56)
 		for title in Catalog.NAMES:
 			list.add_item(tr(title))
 		list.select(progress.last)
@@ -53,13 +85,18 @@ func _ready() -> void:
 		pad.movement_only = true
 		add_child(pad)
 	route.remote = guest
-	route.refresh(progress)
-	park(progress.last)
+	if district == &"adventure":
+		route.refresh(progress)
+		park(progress.last)
+	else:
+		park(start_stop)
 
 
 func _update_briefing() -> void:
 	$Briefing.visible = selected >= 0 and not route.overview
-	if route.overview or selected >= 0:
+	if district != &"adventure":
+		preview.show_level(-1)
+	elif route.overview or selected >= 0:
 		$Briefing/Preview.show_level(-1 if route.overview else selected)
 
 
@@ -69,12 +106,12 @@ func _warm_preview() -> int:
 	var preview := $Briefing/Preview
 	var nearest := -1
 	var distance := 6.0
-	for i in Catalog.NAMES.size():
-		var d: float = route.target.distance_to(Layout.stop(i))
+	for i in _count():
+		var d: float = route.target.distance_to(route.stop(i))
 		if d < distance:
 			distance = d
 			nearest = i
-	if nearest >= 0 or (preview.index >= 0 and route.target.distance_to(Layout.stop(preview.index)) > 8.0):
+	if district == &"adventure" and (nearest >= 0 or (preview.index >= 0 and route.target.distance_to(route.stop(preview.index)) > 8.0)):
 		preview.show_level(nearest)
 	return nearest if distance < 2.0 else -1
 
@@ -82,6 +119,8 @@ func _warm_preview() -> int:
 func _toggle() -> void:
 	route.overview = not route.overview
 	_update_briefing()
+	if not route.overview and district != &"adventure":
+		select_level(selected)
 	$Overview.text = "Back" if route.overview else "Map"
 
 
@@ -96,7 +135,15 @@ func park(i: int) -> void:
 	route.park(i)
 
 
+func _count() -> int:
+	if district == &"adventure":
+		return Catalog.NAMES.size()
+	return 1 if district == &"arena" else District.SHOPS.size()
+
+
 func select_level(i: int) -> void:
+	if i >= _count():
+		return
 	selected = i
 	$Briefing/Previous.visible = i >= 9
 	$Briefing/Next.visible = i >= 9
@@ -108,6 +155,24 @@ func select_level(i: int) -> void:
 	route.focus = i
 	_update_briefing()
 	if i < 0:
+		return
+	if district != &"adventure":
+		var arena := district == &"arena"
+		$Briefing/Name.text = tr("Sashimi Duel" if arena else District.SHOPS[i])
+		$Briefing/Previous.visible = not arena
+		$Briefing/Next.visible = not arena
+		$Briefing/Previous.disabled = guest or i == 0
+		$Briefing/Next.disabled = guest or i == _count()-1
+		$Briefing.size.y = 564
+		if arena:
+			preview.show_level(0)
+			preview.render_now()
+		else:
+			preview.show_restaurant(i)
+		details.text = "180 s" if arena else tr(["Three days","Twelve days","Practice"][i] if i < 3 else "Twelve days")
+		record.text = "2P" if arena else "1–4P"
+		$Briefing/CoOp.disabled = guest
+		$Briefing/CoOp.text = tr("Waiting for host" if guest else ("Multiplayer" if arena and not players else "Enter kitchen"))
 		return
 	$Briefing/Name.text = "%02d   %s" % [i + 1, tr(Catalog.NAMES[i])]
 	var rules = Catalog.rules(i)
@@ -147,6 +212,10 @@ func select_level(i: int) -> void:
 
 
 func _enter() -> void:
+	if district != &"adventure":
+		if selected >= 0 and not guest and not route.overview:
+			visit.emit(selected)
+		return
 	if (
 		selected >= 0
 		and not guest
@@ -160,6 +229,8 @@ func _enter() -> void:
 
 
 func _practice() -> void:
+	if district != &"adventure":
+		return
 	if testing and selected >= 0 and valid and not route.overview:
 		level_requested.emit(selected)
 		practice_requested.emit()
@@ -175,6 +246,8 @@ func open_gate(g: int) -> void:
 
 func _physics_process(delta: float) -> void:
 	$Total.text = "%s   ★ %02d / %d" % [status, progress.total(), Catalog.NAMES.size()*3]
+	if district != &"adventure":
+		$Total.text = status
 	if guest:
 		$Hint.text = "Waiting for host"
 	elif selected >= 10 and not route.overview:
@@ -193,7 +266,7 @@ func _physics_process(delta: float) -> void:
 		return
 	route.drive(controls.movement(1, false), delta, progress.gates)
 	var p: Vector3 = route.target
-	for g in 4:
+	for g in (4 if district == &"adventure" else 0):
 		if progress.gates & (1 << g) or p.distance_to(Layout.pad(g)) > 2.3:
 			continue
 		if progress.can_open(g):
@@ -206,7 +279,7 @@ func _physics_process(delta: float) -> void:
 				if not progress.stars[g * 2 + 1]
 				else tr("Need %d more stars") % (Progress.COST[g] - progress.total())
 			)
-	if selected >= 0 and p.distance_to(Layout.stop(selected)) > 2.5:
+	if selected >= 0 and p.distance_to(route.stop(selected)) > 2.5:
 		select_level(-1)
 	var arrived := _warm_preview()
 	if arrived >= 0:

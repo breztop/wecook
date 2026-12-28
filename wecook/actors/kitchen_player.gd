@@ -118,10 +118,21 @@ func _ready() -> void:
 	_meter.modulate = Color("#ffda65")
 	number.text = "P%d" % cook_number
 	number.modulate = Color("#8ef1d8") if cook_number == 1 else Color("#a7c4ff")
-	model = CHEFS[cook_number - 1].instantiate()
+	model = CHEFS[(cook_number - 1) % CHEFS.size()].instantiate()
 	model.scale = Vector3(1, 1.1, 1) * 1.09
 	number.position.y = number_height
 	avatar.add_child(model)
+	if cook_number > 2:
+		number.modulate = Color("ff91cb" if cook_number == 3 else "92ffae")
+		var band := MeshInstance3D.new()
+		band.mesh = CylinderMesh.new()
+		band.mesh.top_radius = 0.43
+		band.mesh.bottom_radius = 0.43
+		band.mesh.height = 0.11
+		band.position.y = 1.28
+		band.material_override = StandardMaterial3D.new()
+		band.material_override.albedo_color = number.modulate
+		avatar.add_child(band)
 	_arms.assign([model.get_node("ArmL"), model.get_node("ArmR")])
 	_feet.assign([model.get_node("BootL"), model.get_node("BootR")])
 	_head = model.get_node("Head")

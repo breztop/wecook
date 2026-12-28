@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/equipment/containers/K_PLATE.glb" id="1"]
+
+[node name="PLATE_STACK" type="Node3D"]
+
+[node name="Part0" parent="." instance=ExtResource("1")]
+position = Vector3(0, 0.0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Part1" parent="." instance=ExtResource("1")]
+position = Vector3(0, 0.026, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Part2" parent="." instance=ExtResource("1")]
+position = Vector3(0, 0.052, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Part3" parent="." instance=ExtResource("1")]
+position = Vector3(0, 0.078, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Part4" parent="." instance=ExtResource("1")]
+position = Vector3(0, 0.104, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Part5" parent="." instance=ExtResource("1")]
+position = Vector3(0, 0.13, 0)
+scale = Vector3(1, 1, 1)

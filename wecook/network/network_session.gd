@@ -86,18 +86,18 @@ func local_actor() -> int:
 
 
 func back_to_map() -> void:
-	if not active or not mode.uses_campaign or switch_pending() or not hosting or not guest or on_map:
+	if not active or mode.id not in [&"adventure", &"restaurant", &"arena"] or switch_pending() or not hosting or not guest or on_map:
 		return
 	map_id += 1
 	var packet := PackedInt32Array([map_id])
 	packet.append_array(campaign.data())
 	packet.append(int(campaign.all_levels))
-	net.command().send(Message.MAP, packet.to_byte_array(), guest)
+	broadcast(Message.MAP, packet.to_byte_array())
 	_enter_map()
 
 
 func _map_peer(sender: int, bytes: PackedByteArray) -> void:
-	if not active or not mode.uses_campaign or hosting or sender != 1 or bytes.size() != (4 + 2 * Catalog.NAMES.size()) * 4:
+	if not active or mode.id not in [&"adventure", &"restaurant", &"arena"] or hosting or sender != 1 or bytes.size() != (4 + 2 * Catalog.NAMES.size()) * 4:
 		return
 	var values := bytes.to_int32_array()
 	if values[-1] not in [0, 1]:
@@ -133,7 +133,7 @@ func drive(p: Vector3, yaw: float, selected: int, speed: Vector3, relocation: in
 		return
 	map_tick += 1
 	var state := PackedFloat32Array([map_id,map_tick,p.x,p.z,yaw,selected,speed.x,speed.z,Time.get_ticks_msec() - map_start,relocation])
-	net.command().send(Message.DRIVE,state.to_byte_array(),guest)
+	broadcast(Message.DRIVE,state.to_byte_array())
 
 
 func _drive_peer(sender: int, bytes: PackedByteArray) -> void:
@@ -157,7 +157,7 @@ func _gate_peer(sender: int, bytes: PackedByteArray) -> void:
 
 
 func select_kitchen(index: int) -> void:
-	if switch_pending() or not on_map or not hosting or not campaign.available(index):
+	if not mode.uses_campaign or switch_pending() or not on_map or not hosting or not campaign.available(index):
 		return
 	prepare_kitchen(index)
 	if not _closing:
@@ -165,7 +165,7 @@ func select_kitchen(index: int) -> void:
 
 
 func _load_level(sender: int, data: PackedByteArray) -> void:
-	if not active or hosting or sender != 1 or not on_map:
+	if not active or not mode.uses_campaign or hosting or sender != 1 or not on_map:
 		return
 	if data.size() != 8 or data.decode_s32(0) != map_id or data.decode_s32(4) not in range(Catalog.NAMES.size()):
 		fail("Incompatible wecook version.")
