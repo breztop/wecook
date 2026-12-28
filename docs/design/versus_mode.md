@@ -110,14 +110,12 @@ RoomSession / 现有联机与中继
 | VersusScore | 收集权威厨房结算事件、统一公开比分序列及最终结果 | 运行角色物理、直接改厨房食材 |
 | VersusHUD/Result | 队伍分数、时间、连接、结算表现 | 计算权威结果或修改网络插件 |
 
-推荐目录草案（以实现时的既有结构为准）：
+当前 1v1 的代码按玩法归档，新增玩法见[接入说明](../architecture/README.md#新增联机玩法)。
 
 ```text
 wecook/
-  game/versus/        # 模式协调、队伍运行时、结算
-  network/versus/     # 对抗路由、消息、重连适配
-  ui/versus/          # 对抗房间、HUD、结算
-  data/versus/        # 关卡池、比赛时长、模式配置
+  network/party_session.gd  # 组队连接、握手、切换玩法
+  modes/versus/             # 玩法入口、双厨房、对抗同步、HUD 和结算
   kitchen/            # 原食物和厨具规则，共用，不复制
 ```
 

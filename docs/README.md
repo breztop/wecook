@@ -7,7 +7,7 @@
 | 要做什么 | 入口 |
 |---|---|
 | 安装、启动、导出与操作 | [项目README](../README.md) |
-| 代码架构、联机和交互 | [架构](architecture/README.md)、[联机](network/README.md) |
+| 代码架构、联机和交互 | [架构](architecture/README.md)、[新增联机玩法](architecture/README.md#新增联机玩法)、[联机](network/README.md) |
 | 新关卡、站点、模型、检查 | [接入指南](level_integration.md) |
 | 现有食材、菜谱、厨具、关卡 | [CSV清单](data/README.md) |
 | 素材路径、模型来源、维护 | [素材索引](assets/README.md) |

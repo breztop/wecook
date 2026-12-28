@@ -1,6 +1,6 @@
 extends "res://tests/lan_flow.gd"
 
-const Duel := Game.Duel
+const Duel := preload("res://modes/versus/mode.gd")
 
 
 func _run() -> void:
@@ -22,14 +22,15 @@ func _run() -> void:
 	game._open_lobby()
 	var lobby: Game.Lobby = game.page
 	lobby.set_online(online)
-	lobby.mode.pressed.emit()
+	for index in lobby.choices.find(&"versus"):
+		lobby.mode.pressed.emit()
 	lobby.address.text = args[1] if online else "127.0.0.1"
 	lobby.port.text = args[2] if online else args[1]
 	if host:
 		lobby.host.pressed.emit()
 	else:
 		lobby.join.pressed.emit()
-	var duel := game.lan.duel
+	var duel := game.lan.mode as Duel
 	game.lan.disconnected.connect(func(message):
 		if duel.phase == Duel.Phase.LOADING:
 			push_error(message)
@@ -38,7 +39,7 @@ func _run() -> void:
 	await duel.room_opened
 	await process_frame
 	kitchen = game.kitchen
-	_check(game.page is Game.VersusPanel and kitchen.shift_paused, "waiting room")
+	_check(game.page is Duel.PanelPage and kitchen.shift_paused, "waiting room")
 	_check(kitchen.actor_ids == [1] and not kitchen.co_op and game.lan.players.size() == 1, "solo seat")
 	_check(kitchen.state.rules.order_schedule.size() == 22 and game.level_rules.duration == 135, "isolated timetable")
 	if host:
@@ -65,9 +66,9 @@ func _run() -> void:
 	print("SERVED ", kitchen.state.elapsed, " opponent ", duel.opponent_score)
 	while kitchen.state.elapsed < (35 if host else 33):
 		await process_frame
-	_check(duel.opponent_score == 100 and game.versus_hud.theirs.text == "100", "public score")
+	_check(duel.opponent_score == 100 and duel.score_bar.theirs.text == "100", "public score")
 	_check(not game.hud.bottom.get_node("ScoreBadge").visible, "no campaign goals")
-	var scores := game.versus_hud.get_global_rect()
+	var scores := duel.score_bar.get_global_rect()
 	_check(not scores.intersects(game.hud.top.get_node("Pause").get_global_rect()), "scores clear menu")
 	_check(game.hud.cards[3].is_visible_in_tree() and not scores.intersects(game.hud.cards[3].get_global_rect()), "scores clear fourth order")
 	if host:
@@ -82,7 +83,7 @@ func _run() -> void:
 	await game.lan.finished
 	_check(kitchen.state.elapsed == 180 and duel.round_data.winner() == 0, "bell and tie")
 	_check(duel.round_data.totals == PackedInt32Array([0,1,18,1,100,0,1,18,1,100]), "identical result")
-	_check(game.page is Game.VersusPanel and not FileAccess.file_exists(game.record_path), "no campaign record")
+	_check(game.page is Duel.PanelPage and not FileAccess.file_exists(game.record_path), "no campaign record")
 	if host:
 		var late := game.lan.replica.use_payload(1, 1, false, &"")
 		_check(game.lan._on_use(game.lan.guest, late) == &"inactive", "no input after bell")
@@ -111,13 +112,13 @@ func _run() -> void:
 	_check(duel.round_data.winner() == 2 and duel.round_data.forfeited == 1, "host forfeit")
 	game.page.ready_button.pressed.emit()
 	await game.lan.started
-	await create_timer(0.5).timeout
 	if host:
+		await create_timer(0.5).timeout
 		game._show_home()
 	else:
 		var reason: String = await game.lan.disconnected
 		_check(reason == "Connection lost. Match void." and game.page is Game.Lobby, "disconnect voids match")
-		_check(game.kitchen == null and game.page.versus, "disconnect clears kitchens and keeps lobby mode")
+		_check(game.kitchen == null and game.page.mode_id == &"versus", "disconnect clears kitchens and keeps lobby mode")
 		game._show_home()
 	await _frames(3)
 	print("LAN tests: %d failures" % failures)

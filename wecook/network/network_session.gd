@@ -1,4 +1,4 @@
-extends Node
+extends "res://network/party_session.gd"
 
 const Catalog := preload("res://levels/catalog.gd")
 
@@ -12,45 +12,28 @@ var map_start := 0
 var _round_live := false
 var campaign := preload("res://game/campaign_progress.gd").new()
 signal prepared(level: int)
-signal ready_to_start
 signal started
 signal paused_changed(paused: bool)
 signal finished
-signal disconnected(message: String)
 
 const Kitchen := preload("res://kitchen/world/kitchen.gd")
 const Player := preload("res://network/player_sync.gd")
 const Replica := preload("res://network/kitchen_sync.gd")
 const InputTracker := preload("res://network/input_tracker.gd")
-const RoomLog := preload("res://network/room_log.gd")
-const VersusSession := preload("res://network/versus/versus_session.gd")
-var duel: VersusSession
-const VERSION := 27
-enum Message { HELLO = 101, LOAD, READY, START, UPDATE, BARRIER, USE, REJECT, ACTION, MAP, DRIVE, GATE, SIDES, DUEL }
 enum Action { DASH, THROW, PICK, LAUGH }
 
 var match_log := preload("res://network/match_log.gd").new()
-var room_log := RoomLog.new()
 var _inputs: InputTracker
 var _ready_since := -1
 var _initial_input := -1
 var _input_wait := 0
 var _last_reconciles := 0
-var _close_reason := "leave"
-var online := false
-var relay_test := false
-var active := false
-var hosting := false
-var guest := 0
-var level := 0
 var swapped := false
-var epoch := 0
 var synced := false
 var world: Kitchen
 var replica: Replica
 var players: Array[Player] = []
 var _sequence := 0
-var _deadline := 0
 var _held := false
 var _use_pressed := false
 var _dash_pressed := false
@@ -62,11 +45,9 @@ var _wait_until_release := false
 var _press_request := 0
 var _press_time := 0
 var _use_sequence := 0
-var _closing := false
 var _pending: Dictionary[int, int] = {}
 var _action_error := ""
 var _error_until := 0
-@onready var net := get_node("/root/NLNetwork")
 
 
 func _ready() -> void:
@@ -84,120 +65,28 @@ func _ready() -> void:
 	session.input_sync = _inputs
 	session.rollback.input_source = _inputs.input_at
 	var commands: NLCommand = net.command()
-	commands.define(Message.DUEL, "duel", _duel_peer)
+	bind_party(commands)
 	commands.define(Message.MAP, "map", _map_peer, {"host_only": true})
 	commands.define(Message.DRIVE, "drive", _drive_peer, {"host_only": true, "reliable": false})
 	commands.define(Message.GATE, "gate", _gate_peer, {"host_only": true})
-	commands.define(Message.HELLO, "hello", _hello)
 	commands.define(Message.LOAD, "load", _load_level, {"host_only": true})
 	commands.define(Message.READY, "ready", _ready_peer)
 	commands.define(Message.SIDES, "sides", _sides_peer, {"host_only": true})
 	commands.define(Message.START, "start", _start_peer, {"host_only": true})
 	commands.define(Message.UPDATE, "state", _receive, {"host_only": true, "reliable": false})
 	commands.define(Message.BARRIER, "transition", _receive, {"host_only": true})
-	commands.define(Message.REJECT, "reject", _rejected, {"host_only": true})
 	net.define_action(Message.ACTION, "action", _on_action)
 	net.define_action(Message.USE, "use", _on_use)
-	net.session_started.connect(_connected)
-	net.coop_state_changed.connect(_room_state)
-	net.peer_left.connect(_lost)
-	net.peer_timed_out.connect(_timed_out)
-	net.session_failed.connect(_connection_failed)
 	net.action_resolved.connect(_on_action_result)
 	net.tick_started.connect(_tick)
 
 
-func _duel_peer(sender: int, data: PackedByteArray) -> void:
-	if active and not _closing and duel:
-		duel.receive(sender, data)
-
-
-func _hello_bytes() -> PackedByteArray:
-	return PackedByteArray([VERSION, VersusSession.VERSION]) if duel else PackedByteArray([VERSION])
-
-
 func local_actor() -> int:
-	return 1 if hosting or duel else 2
-
-
-func open_room(host: bool, url: String, code: String, password: String, selected: int, versus := false) -> void:
-	if active:
-		return
-	duel = VersusSession.new(self, Message.DUEL) if versus else null
-	online = true
-	room_log.begin(host, true, VERSION)
-	active = true
-	hosting = host
-	level = selected
-	_deadline = Time.get_ticks_msec() + (610000 if host else 35000)
-	var options := {"signal_url": url, "game": VersusSession.DIRECTORY if duel else "wecook", "version": VERSION,
-			"relay_candidates_only": relay_test,
-			"level": selected, "room": code, "password": password}
-	var error: String = net.host_room_with(&"webrtc", 2, options) if host else net.join_room_with(&"webrtc", code, options)
-	if not error.is_empty():
-		fail(error)
-
-
-func _room_state(state: int, reason: String) -> void:
-	if not online or not active:
-		return
-	if state == net.CoopState.ENDED:
-		fail(reason if reason else "Room closed.", "room_closed")
-	elif state == net.CoopState.WAITING:
-		room_log.event("waiting")
-	elif state == net.CoopState.SYNCING:
-		room_log.event("syncing")
-	elif state == net.CoopState.PLAYING:
-		room_log.event("connected")
-		_deadline = Time.get_ticks_msec() + 12000
-		_connected(hosting)
-
-
-func open(host: bool, address: String, port: int, selected: int, versus := false) -> void:
-	if active:
-		return
-	duel = VersusSession.new(self, Message.DUEL) if versus else null
-	online = false
-	room_log.begin(host, false, VERSION)
-	hosting = host
-	level = selected
-	active = true
-	_deadline = 0 if host else Time.get_ticks_msec() + 12000
-	var error: String = net.host(&"enet", port, 1) if host else net.join(address, port, &"enet")
-	if not error.is_empty():
-		fail(tr("Cannot open port %d. Check the address and port.") % port)
-
-
-func _process(_delta: float) -> void:
-	if active and _deadline > 0 and Time.get_ticks_msec() > _deadline:
-		fail("Connection timed out. Check the address, port or room capacity.", "timeout")
-
-
-func _connected(is_host: bool) -> void:
-	if active and not is_host and (not online or net.coop_state == net.CoopState.PLAYING):
-		net.command().send_to_host(Message.HELLO, _hello_bytes())
-
-
-func _hello(sender: int, data: PackedByteArray) -> void:
-	if not active or not hosting or sender == 1 or sender == guest:
-		return
-	if guest != 0 or data != _hello_bytes():
-		net.command().send(Message.REJECT, PackedByteArray([int(guest != 0)]), sender)
-		# Allow the reliable rejection to arrive before closing an unused slot.
-		var session: MultiplayerPeer = net.multiplayer.multiplayer_peer
-		await get_tree().create_timer(1.0).timeout
-		if active and hosting and net.multiplayer.multiplayer_peer == session and sender != guest:
-			net.kick(sender)
-		return
-	guest = sender
-	if duel:
-		duel.load_host()
-	else:
-		back_to_map()
+	return mode.actor_for(1 if hosting else guest)
 
 
 func back_to_map() -> void:
-	if duel or not hosting or not active or not guest or on_map:
+	if not active or not mode.uses_campaign or switch_pending() or not hosting or not guest or on_map:
 		return
 	map_id += 1
 	var packet := PackedInt32Array([map_id])
@@ -208,7 +97,7 @@ func back_to_map() -> void:
 
 
 func _map_peer(sender: int, bytes: PackedByteArray) -> void:
-	if duel or not active or hosting or sender != 1 or bytes.size() != (4 + 2 * Catalog.NAMES.size()) * 4:
+	if not active or not mode.uses_campaign or hosting or sender != 1 or bytes.size() != (4 + 2 * Catalog.NAMES.size()) * 4:
 		return
 	var values := bytes.to_int32_array()
 	if values[-1] not in [0, 1]:
@@ -268,20 +157,11 @@ func _gate_peer(sender: int, bytes: PackedByteArray) -> void:
 
 
 func select_kitchen(index: int) -> void:
-	if not on_map or not hosting or not campaign.available(index):
+	if switch_pending() or not on_map or not hosting or not campaign.available(index):
 		return
-	on_map = false
-	level = index
-	_deadline = Time.get_ticks_msec() + 12000
-	prepared.emit(level)
+	prepare_kitchen(index)
 	if not _closing:
 		net.command().send(Message.LOAD, PackedInt32Array([map_id,level]).to_byte_array(), guest)
-
-
-func _rejected(sender: int, data: PackedByteArray) -> void:
-	if sender == 1 and not hosting:
-		var full := data == PackedByteArray([1])
-		fail("Room is full." if full else "Incompatible wecook version.", "full" if full else "version")
 
 
 func _load_level(sender: int, data: PackedByteArray) -> void:
@@ -290,15 +170,22 @@ func _load_level(sender: int, data: PackedByteArray) -> void:
 	if data.size() != 8 or data.decode_s32(0) != map_id or data.decode_s32(4) not in range(Catalog.NAMES.size()):
 		fail("Incompatible wecook version.")
 		return
+	prepare_kitchen(data.decode_s32(4))
+
+
+func prepare_kitchen(index: int) -> void:
 	on_map = false
-	level = data.decode_s32(4)
-	guest = net.local_peer()
+	level = index
+	wait_for_peer()
+	if not hosting:
+		guest = net.local_peer()
 	prepared.emit(level)
-	if not _closing:
+	if not hosting and not _closing:
 		synced = true
-		_deadline = 0 if world.level_rules.swap_spawns else Time.get_ticks_msec() + 12000
+		if world.level_rules.swap_spawns:
+			wait_for_peer(false)
 		net.session.time_sync.request_resync()
-		net.command().send_to_host(Message.READY, data)
+		net.command().send_to_host(Message.READY, PackedInt32Array([map_id, level]).to_byte_array())
 
 
 func attach(kitchen: Kitchen) -> void:
@@ -308,22 +195,10 @@ func attach(kitchen: Kitchen) -> void:
 	world = kitchen
 	world.networked = true
 	world.flight.replica = not hosting
-	world.start_shift(duel == null)
+	world.start_shift(mode.team_size == 2)
 	world.set_shift_paused(true)
 	replica = Replica.new(world)
-	if duel:
-		duel.attach()
-		return
-	for actor in [1, 2]:
-		var player := Player.new()
-		player.name = tr("CookSync%d") % actor
-		world.add_child(player)
-		players.append(player)
-		var error := player.setup(world, actor, 1 if actor == 1 else guest, hosting)
-		if not error.is_empty():
-			push_error(error)
-			fail("Could not synchronize the kitchen.")
-			return
+	mode.attach()
 
 
 func _ready_peer(sender: int, data: PackedByteArray) -> void:
@@ -348,7 +223,7 @@ func _check_input_ready(tick: int) -> void:
 	_deadline = 0
 	room_log.event("ready", {"waitMs": _input_wait, "skew": _inputs.latest_tick_for(guest) - tick,
 		"rejected": _inputs.rejected, "maxSkew": _inputs.max_skew})
-	ready_to_start.emit()
+	mode.ready_to_start()
 
 
 func swap_sides() -> void:
@@ -368,24 +243,30 @@ func _sides_peer(sender: int, data: PackedByteArray) -> void:
 
 
 func start_round() -> void:
-	if duel or not active or not hosting or not synced:
+	if not active or not mode.room_controls or switch_pending() or not hosting or not synced:
 		return
-	epoch += 1
+	prepare_round()
 	var id := Crypto.new().generate_random_bytes(16)
 	var payload := PackedInt32Array([epoch, int(swapped)]).to_byte_array()
 	payload.append_array(id)
 	net.command().send(Message.START, payload, guest)
-	_reset_round(id.hex_encode())
+	begin_round(id.hex_encode())
 
 
 func _start_peer(sender: int, data: PackedByteArray) -> void:
-	if not duel and active and not hosting and synced and sender == 1 and data.size() == 24 and data.decode_s32(4) in [0, 1] and data.decode_s32(0) == epoch + 1:
-		epoch += 1
+	if active and mode.room_controls and not hosting and synced and sender == 1 and data.size() == 24 and data.decode_s32(4) in [0, 1] and data.decode_s32(0) == epoch + 1:
+		prepare_round()
 		swapped = data.decode_s32(4) == 1
-		_reset_round(data.slice(8).hex_encode())
+		begin_round(data.slice(8).hex_encode())
 
 
-func _reset_round(id: String) -> void:
+# Modes with a countdown reserve the round before its first simulation tick.
+func prepare_round() -> void:
+	epoch += 1
+	_reset_inputs()
+
+
+func begin_round(id: String) -> void:
 	var was_live := _round_live
 	_round_live = true
 	_deadline = 0
@@ -404,12 +285,7 @@ func _reset_round(id: String) -> void:
 	_last_update = Time.get_ticks_msec()
 	_status_refresh = 0
 	_reset_inputs()
-	if not duel:
-		replica.reset()
-		world.set_spawn_order(swapped)
-		world.start_shift(true)
-		for player in players:
-			player.reset(epoch)
+	mode.reset_round()
 	started.emit()
 
 
@@ -424,7 +300,7 @@ func release_controls() -> void:
 
 
 func set_paused(value: bool) -> void:
-	if duel or not hosting or world == null or epoch == 0:
+	if not active or not mode.room_controls or not hosting or world == null or epoch == 0:
 		return
 	world.set_shift_paused(value)
 	replica.holds.clear()
@@ -460,10 +336,9 @@ func _tick(tick: int) -> void:
 	if hosting and _ready_since >= 0:
 		_check_input_ready(tick)
 		return
-	if duel:
-		duel.tick_countdown(tick)
-		if not _round_live:
-			return
+	mode.tick(tick)
+	if not _round_live:
+		return
 	if world == null or epoch == 0 or world.shift_paused or world.state.phase != Kitchen.State.Phase.RUNNING:
 		return
 	if match_log.performance:
@@ -514,11 +389,7 @@ func _tick(tick: int) -> void:
 		elif pressed:
 			world.controls.buffer[1] = 0.0
 	if hosting and world.state.phase == Kitchen.State.Phase.RUNNING:
-		if duel:
-			duel.advance(axis)
-		else:
-			world.advance_work(1.0 / Engine.physics_ticks_per_second, replica.holds)
-			world.refresh_world()
+		mode.advance(axis)
 		if tick % 4 == 0 and _round_live:
 			_publish(false)
 
@@ -564,7 +435,7 @@ func _sender_channel(sender: int) -> Replica:
 		return replica
 	if not guest or sender != guest:
 		return null
-	return duel.guest_replica() if duel else replica
+	return mode.guest_replica()
 
 
 func _on_action(sender: int, data: PackedByteArray) -> StringName:
@@ -573,7 +444,7 @@ func _on_action(sender: int, data: PackedByteArray) -> StringName:
 		return &"inactive"
 	if data.size() != 20 or data.decode_s32(0) != epoch:
 		return &"old_round"
-	var actor := 1 if sender == 1 or duel else 2
+	var actor := mode.actor_for(sender)
 	var target := channel.kitchen
 	var axis := Vector2(data.decode_s32(8), data.decode_s32(12)) / 100
 	var expected := data.decode_s32(16)
@@ -649,7 +520,7 @@ func _on_use(sender: int, data: PackedByteArray) -> StringName:
 		return &"inactive"
 	if data.size() < 16 or data.decode_s32(0) != epoch:
 		return &"old_round"
-	var actor := 1 if sender == 1 or duel else 2
+	var actor := mode.actor_for(sender)
 	var target := channel.kitchen
 	if target.state.phase != Kitchen.State.Phase.RUNNING:
 		return &"inactive"
@@ -670,10 +541,7 @@ func _on_use(sender: int, data: PackedByteArray) -> StringName:
 func _publish(reliable: bool) -> void:
 	_sequence += 1
 	match_log.snapshot(0, world.shift_paused)
-	var channel := duel.guest_replica() if duel else replica
-	var data := channel.snapshot(epoch, _sequence)
-	if duel:
-		data.append_array(PackedInt32Array([world.state.score]).to_byte_array())
+	var data := mode.snapshot(epoch, _sequence)
 	net.command().send(Message.BARRIER if reliable else Message.UPDATE, data, guest)
 
 
@@ -681,6 +549,9 @@ func finish_round() -> void:
 	room_log.event("result", {"level": level + 1})
 	if hosting:
 		_publish(true)
+	_round_live = false
+	wait_for_peer(false)
+	_reset_inputs()
 
 
 func _receive(sender: int, data: PackedByteArray) -> void:
@@ -689,13 +560,9 @@ func _receive(sender: int, data: PackedByteArray) -> void:
 	var was_paused := world.shift_paused
 	var actor := local_actor()
 	var previous_hand := world.state.held_item(actor)
-	if duel and data.size() < 5:
-		return
-	var next := replica.apply(data.slice(0, -4) if duel else data, epoch, _sequence)
+	var next := mode.apply_snapshot(data, epoch, _sequence)
 	if next == _sequence:
 		return
-	if duel:
-		duel.opponent_score = data.decode_s32(data.size() - 4)
 	var now := Time.get_ticks_msec()
 	match_log.snapshot(next - _sequence - 1, world.shift_paused)
 	if now - _last_update > 450 and not was_paused:
@@ -706,7 +573,7 @@ func _receive(sender: int, data: PackedByteArray) -> void:
 		match_log.record("snapshot", 2, {"frame": _sequence, "before": previous_hand,
 			"hand": world.state.held_item(actor), "station": world.focused.get(actor, &"")})
 	if world.state.phase == Kitchen.State.Phase.FINISHED:
-		if not duel:
+		if not mode.custom_result:
 			finished.emit()
 	elif world.shift_paused != was_paused:
 		_reset_inputs()
@@ -751,75 +618,18 @@ func _link_info() -> Dictionary:
 	return info
 
 
-func _connection_failed(_reason: String) -> void:
-	if online:
-		var reason := _reason.trim_prefix("信令错误: ")
-		var category := "connection_failed"
-		match reason:
-			"主机已离开", "队友已离开": category = "peer_left"
-			"信令连接断开": category = "signal_closed"
-			"信令握手超时", "WebRTC 数据通道连接超时": category = "timeout"
-			"Room code taken": category = "code_taken"
-			"Check room, password and version": category = "join_rejected"
-			"Room full or expired": category = "full_or_expired"
-		if reason.to_utf8_buffer().size() != reason.length():
-			reason = "Partner disconnected." if guest else "Could not connect. Check the server and room."
-			if guest and category == "connection_failed":
-				category = "disconnected"
-		fail(reason, category)
-	elif synced:
-		fail("The host disconnected.", "peer_left")
-	else:
-		fail("Connection failed. Check the host address, port and game version.")
-
-
-func _timed_out(peer: int) -> void:
-	if active and peer == (guest if hosting else 1):
-		fail("Connection timed out. Check the address, port or room capacity.", "peer_timeout")
-
-
-func _lost(peer: int) -> void:
-	if active and peer == (guest if hosting else 1):
-		fail("The other player disconnected.", "peer_left")
-
-
-func fail(reason: String, category := "connection_failed") -> void:
-	if active and not _closing:
-		_closing = true
-		_close_reason = category
-		if duel and duel.phase in [VersusSession.Phase.PLAYING, VersusSession.Phase.COUNTDOWN]:
-			reason = "Connection lost. Match void."
-		_disconnect.call_deferred(reason)
-
-
-func _disconnect(reason: String) -> void:
-	if _closing:
-		close()
-		disconnected.emit(reason)
-
-
-func close() -> void:
-	if not active:
-		return
+func _clear_activity() -> void:
 	if _ready_since >= 0:
 		room_log.event("input_aborted", {"waitMs": Time.get_ticks_msec() - _ready_since,
 			"rejected": _inputs.rejected, "maxSkew": _inputs.max_skew}, false)
-	room_log.end(_close_reason)
-	_close_reason = "leave"
 	_ready_since = -1
 	_input_wait = 0
-	active = false
 	_round_live = false
 	on_map = false
-	map_id = 0
-	_closing = false
-	_deadline = 0
+	map_id = map_id + 1 if active else 0
 	synced = false
-	guest = 0
-	duel = null
-	epoch = 0
+	swapped = false
 	world = null
 	replica = null
 	players.clear()
 	_reset_inputs()
-	net.leave()

@@ -1,6 +1,6 @@
 extends Control
 
-const Duel := preload("res://network/versus/versus_session.gd")
+const Duel := preload("res://modes/versus/versus_session.gd")
 const Match := Duel.Match
 const TEAL := Color("#00797a")
 const CORAL := Color("#bc4136")
@@ -74,6 +74,8 @@ func setup(session: Duel, results: bool) -> void:
 
 
 func _ready_up() -> void:
+	if duel.session.switch_pending():
+		return
 	ready_button.disabled = true
 	duel.ready_up()
 

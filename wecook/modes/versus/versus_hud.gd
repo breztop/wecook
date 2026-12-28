@@ -1,7 +1,7 @@
 extends Panel
 
 const HUD := preload("res://ui/kitchen_hud.gd")
-const Match := preload("res://game/versus/versus_match.gd")
+const Match := preload("res://modes/versus/versus_match.gd")
 const GOLD := Color("#ffc447")
 const MINT := Color("#76e4dc")
 var mine: Label

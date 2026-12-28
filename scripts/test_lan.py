@@ -26,6 +26,7 @@ def main():
     parser.add_argument("--touch", action="store_true", help="test mobile camera and controls")
     parser.add_argument("--stall", action="store_true", help="stall loading and both players' physics loops in separate rounds")
     first = parser.add_mutually_exclusive_group()
+    first.add_argument("--switch-modes", action="store_true", help="switch between co-op and 1v1 in one party")
     first.add_argument("--versus", action="store_true", help="1v1 cooking, bell and rematch")
     first.add_argument("--full-duel", action="store_true", help="1v1 with a real-time 180-second round")
     first.add_argument("--lead", choices=("host", "guest"), help="play all orders in levels 1 and 2 with this player")
@@ -35,9 +36,9 @@ def main():
     parser.add_argument("--second-only", action="store_true", help="run only the second kitchen with --lead")
     args = parser.parse_args()
     duel = args.versus or args.full_duel
-    if duel and (args.stall or args.report):
-        parser.error("The duel test does not use uploads or stalls")
-    flow = "versus_flow" if duel else "lan_flow"
+    if (duel or args.switch_modes) and (args.stall or args.report):
+        parser.error("The duel and switch tests do not use uploads or stalls")
+    flow = "party_flow" if args.switch_modes else "versus_flow" if duel else "lan_flow"
     if args.second_only and not args.lead:
         parser.error("--second-only requires --lead")
     ports = set()

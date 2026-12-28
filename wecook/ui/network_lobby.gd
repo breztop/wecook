@@ -25,14 +25,21 @@ func _ready() -> void:
 	host.pressed.connect(_open.bind(true))
 	join.pressed.connect(_open.bind(false))
 	$Back.pressed.connect(cancelled.emit)
+	for id in Modes.ids():
+		var option := Modes.create(id)
+		if option:
+			choices.append(id)
+			_options[id] = option
+	if not mode_id in choices:
+		mode_id = Modes.DEFAULT
+	selection = _options[mode_id]
 	_setup_online()
 
 
 func _help() -> void:
 	var dialog: AcceptDialog = $Instructions
 	dialog.title = $Heading.text
-	var intro := "Same orders, separate kitchens. Score the most points in 180 seconds." if versus else "Team up to explore the world. The host drives and chooses the kitchen."
-	dialog.dialog_text = tr(intro) + "\n\n" + (
+	dialog.dialog_text = tr(selection.help) + "\n\n" + (
 		tr("Leave PIN blank for a public room.") if online else tr("Enter the host IP and UDP port.")
 	)
 	dialog.popup_centered(Vector2i(460, 235))
@@ -75,7 +82,11 @@ var rows := VBoxContainer.new()
 var directory := Panel.new()
 var switch_mode := Button.new()
 var busy := false
-var versus := false
+const Modes := Session.Modes
+var mode_id := Modes.DEFAULT
+var choices: Array[StringName] = []
+var _options: Dictionary[StringName, Session.Mode] = {}
+var selection: Session.Mode
 var mode := Button.new()
 var http := HTTPRequest.new()
 
@@ -86,7 +97,8 @@ func _setup_online() -> void:
 	mode.add_theme_font_size_override("font_size", 21)
 	mode.pressed.connect(func():
 		if not busy:
-			versus = not versus
+			mode_id = _next_mode()
+			selection = _options[mode_id]
 			_update_titles()
 			status.text = ""
 			if online:
@@ -151,14 +163,16 @@ func _setup_online() -> void:
 	set_online(true)
 
 
+func _next_mode() -> StringName:
+	return choices[(choices.find(mode_id) + 1) % choices.size()]
+
+
 func _update_titles() -> void:
-	mode.text = "Co-op" if versus else "1v1 Duel"
-	mode.theme_type_variation = &"Paper" if versus else &"Berry"
-	switch_mode.text = ("LAN" if versus else "LAN co-op") if online else "Online"
-	if versus:
-		$Heading.text = "Online 1v1" if online else "LAN 1v1"
-	else:
-		$Heading.text = "Online co-op" if online else "LAN co-op"
+	mode.visible = choices.size() > 1 and not busy
+	mode.text = _options[_next_mode()].title
+	mode.theme_type_variation = &"Berry" if mode_id == Modes.DEFAULT else &"Paper"
+	switch_mode.text = (selection.lan_title if mode_id == Modes.DEFAULT else "LAN") if online else "Online"
+	$Heading.text = selection.online_title if online else selection.lan_title
 
 
 func set_online(value: bool) -> void:
@@ -201,7 +215,7 @@ func _refresh_rooms(background := false) -> void:
 		loading.text = "Loading rooms…"
 		loading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		rows.add_child(loading)
-	var game := Session.VersusSession.DIRECTORY if versus else "wecook"
+	var game := selection.directory
 	if NLTransportWebRTC.list_rooms(http, server + "/relay", game, Session.VERSION) != OK:
 		_rooms_received(-1, 0, [], PackedByteArray())
 

@@ -7,6 +7,7 @@
 | 层 | 职责 |
 | --- | --- |
 | `game` | 关卡与页面生命周期、键盘输入和各模式本地纪录 |
+| `modes/<id>` | 各联机玩法的入口、状态、专用消息和专用界面 |
 | `kitchen/rules` | 订单、工位、食材、盘子、计分与星级的唯一规则实现 |
 | `kitchen/world` | 3D 移动、交互范围、朝向、持续工作和物品表现 |
 | `network` | 建房与握手、角色预测、可靠交互请求和厨房状态复制 |
@@ -15,6 +16,16 @@
 本地模式从物理帧读取输入。联网模式由 NetLink 的逻辑帧推进，关闭本地重复模拟。角色移动与交互分别经过 `drive_actor` 和 `try_interact_result`，统一使用 `KitchenState.resolve_hand_plan` 的HandAction和FoodOp判定，同一结果用于可用性、提示和实际执行；拒绝、合法hold与实际变更分开。所有持续操作都经过 `advance_work`，检查锁定工位是否仍在距离内。离开工位需重新按键。
 
 单人、同屏和联机成绩分别使用 `solo`、`co_op`、`lan`。练习不存分。房主决定战役进度，双方按确认的结算记录个人成绩。测试档清理和发布档路径见[世界地图与进度](../level_integration.md#世界地图与进度)。
+
+## 新增联机玩法
+
+一个双人房间可依次运行多个玩法。`network/party_session.gd` 持有连接和队员身份，`network/network_session.gd` 提供厨房加载、输入、快照和回合管理。每次进入玩法都会创建新的 `RoomMode` 实例。切换时卸载旧页面和厨房，保留原连接及房主战役进度。
+
+1. 在 `wecook/modes/<id>/mode.gd` 继承 [room_mode.gd](../../wecook/modes/room_mode.gd)。目录名是稳定的协议 ID，使用合法标识符，最多 64 字节。[目录扫描](../../wecook/modes/mode_catalog.gd) 会自动发现入口。各开发者可以在自己的目录内分别维护脚本、场景和配置。
+2. 在 `_init()` 中设置 `title`、`online_title`、`lan_title`、`help` 和玩法版本。大厅也会创建实例读取这些信息，场景和信号绑定留到 `bind_ui()` 或实际开局时处理。新玩法默认按 ID 区分在线目录和局域网握手。
+3. 通过 `host_enter()` 定义入口。直接进入厨房时设置 `entry_level`，房主通过 `send()` 通知客机，双方分别调用 `session.prepare_kitchen(entry_level)`。专用消息由 `receive()` 解析，校验阶段、长度和局号。复用标准厨房时沿用默认的同步与开局流程。可参考[合作战役](../../wecook/modes/adventure/mode.gd)和[独立厨房对抗](../../wecook/modes/versus/versus_session.gd)。
+4. 在 `can_switch()` 限定安全的切换时机。专属 HUD、菜单和结算由玩法维护。仅战役玩法启用 `uses_campaign`。玩法自行创建的外部资源在 `exit()` 中释放并调用 `super.exit()`，连接由房间统一关闭。
+5. 在 `wecook/tests/` 下用独立脚本覆盖玩法，再运行 `python3 scripts/test_lan.py --switch-modes` 检查[队伍保留与切换失败](../network/README.md#房间内切换玩法)。
 
 ## 规则与美术拆分
 

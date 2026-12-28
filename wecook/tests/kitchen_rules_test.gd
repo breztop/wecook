@@ -30,7 +30,7 @@ func _initialize() -> void:
 
 
 func _test_versus() -> void:
-	const Duel := preload("res://game/versus/versus_match.gd")
+	const Duel := preload("res://modes/versus/versus_match.gd")
 	const SOURCE := preload("res://levels/level_01/level_01.tres")
 	var rules := Duel.rules_for(SOURCE)
 	_check(not SOURCE.fixed_schedule and SOURCE.order_schedule.size() == 14 and SOURCE.duration == 135, "unchanged campaign")
