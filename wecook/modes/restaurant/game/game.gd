@@ -254,7 +254,9 @@ func begin(count: int, options: Dictionary = {}):
 		options.get("family", 0),
 		options.get("layout", 0),
 		options.get("theme", 0),
-		options.get("seed", 1)
+		options.get("seed", 1),
+		options.get("variant", "standard"),
+		options.get("days", 12)
 	)
 	if (
 		not resume.is_empty()
@@ -264,7 +266,7 @@ func begin(count: int, options: Dictionary = {}):
 	):
 		rules.s = resume
 		rules.resize_slots()
-	elif rules.s.mode == "career" and owner():
+	elif rules.s.mode == "career" and owner() and rules.s.get("variant", "standard") in ["standard", "endless"]:
 		# Permanent rewards apply to new branches only, never to reloads.
 		if store.profile.best >= 3:
 			rules.s.plates += 1
@@ -370,17 +372,22 @@ func command(cmd: String, arg := ""):
 			ui.layout_index = resume.layout
 			ui.theme_index = resume.theme
 			ui.seed_value = resume.seed
-			launch(resume.players, ui.options())
+			ui.run_variant = 1 if resume.get("variant", "standard") == "timed" and resume.limit == 20 else (0 if resume.get("variant", "standard") == "timed" else (2 if resume.get("variant", "standard") == "endless" else 3))
+			var opts: Dictionary = ui.options()
+			opts.variant = resume.get("variant", "standard")
+			opts.days = resume.limit
+			launch(resume.players, opts)
 		"endless":
-			if owner() and rules.s.phase == "won" and rules.s.mode == "career":
+			if owner() and rules.s.phase == "won" and rules.s.mode == "career" and rules.s.get("variant", "standard") == "standard":
 				rules.s.endless = true
+				rules.s.variant = "endless"
 				rules.s.phase = "summary"
 				command("advance")
 		"choose":
 			if owner() and rules.choose(arg, room.occupied_by_chefs(rules.s)):
 				command("advance")
 			else:
-				ui.notify("无法安放设备，请选择其他项目")
+				ui.notify("条件不足，请选择其他项目")
 		"guide":
 			ui.guide(rules.s)
 		"shop":

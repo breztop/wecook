@@ -6,7 +6,7 @@ const Layout = preload("res://modes/restaurant/building/layout.gd")
 
 
 static func price(s, kind):
-	return maxi(1, Menu.SHOP.get(kind, 0) - s.discount)
+	return maxi(1, Menu.SHOP.get(kind, 0) - s.discount - (3 if s.get("daily", "") == "day_purchase" else 0))
 
 
 static func place(s, kind, players):

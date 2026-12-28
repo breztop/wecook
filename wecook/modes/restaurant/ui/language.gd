@@ -133,6 +133,23 @@ const NAMES = {
 	"m_washer": "Washer"
 }
 const UI = {
+	"餐厅总部   /   经营模式": "Headquarters / Modes",
+	"长期经营继承奖励，限时和种子挑战从同一基础开店。": "Long-term inherits rewards. Timed and seeded runs start fairly.",
+	"10日限时": "10-day timed",
+	"20日限时": "20-day timed",
+	"长期经营": "Long-term",
+	"种子挑战": "Seeded run",
+	"十二日经营": "12-day career",
+	"限时经营结束": "Timed run complete",
+	"种子挑战成功": "Seeded run complete",
+	"选择明日经营策略": "Choose tomorrow's policy",
+	"条件不足，请选择其他项目": "Requirements not met; choose another option.",
+	"旺场 · 多接两人，每单 +3，耐心 -10秒": "Rush · +2 diners, +$3/order, patience -10s",
+	"慢享 · 耐心 +25%，每单 -2": "Slow service · patience +25%, -$2/order",
+	"强火 · 加工 +25%，晨间费用 $10": "Fuel · prep +25%, $10 morning fee",
+	"采购 · 设备价格 -3，每单 -1": "Deal · equipment -$3, -$1/order",
+	"精品 · 每单 +5，耐心 -15秒": "Premium · +$5/order, patience -15s",
+	"保洁 · 全天无污渍，晨间费用 $8": "Cleaning · no spills, $8 morning fee",
 	"固定外带窗口": "Fixed pickup counter",
 	"外带窗口": "Pickup counter",
 	"等待外带顾客": "Waiting for pickup",

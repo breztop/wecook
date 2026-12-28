@@ -6,7 +6,7 @@ signal controls(direction: Vector2, work: bool)
 signal requested(cmd: String, arg: String, round_id: int, station: int, rev: int)
 signal state_received(frame: Array)
 signal notice(message: String)
-const VERSION = 2
+const VERSION = 3
 enum Msg { LOAD = 181, READY, START, INPUT, ACTION, FRAME, BARRIER, NOTICE }
 var active = false
 var online = false

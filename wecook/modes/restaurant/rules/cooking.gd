@@ -90,7 +90,7 @@ static func tick(s, workers, dt):
 		if process.has(m.item):
 			if m.kind in ["sink", "board"] and not workers.has(i):
 				continue
-			m.time += dt * m.level * (1.25 if "oven" in s.events else 1.0)
+			m.time += dt * m.level * (1.25 if "oven" in s.events or s.get("daily", "") == "day_fuel" else 1.0)
 			var duration = Menu.Book.TIMES[m.kind]
 			if m.time >= duration:
 				m.time -= duration

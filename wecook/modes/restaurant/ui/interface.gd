@@ -27,6 +27,9 @@ var family = 0
 var theme_index = 0
 var layout_index = 0
 var seed_value = 1
+const RUN_VARIANTS := ["timed", "timed", "endless", "seeded"]
+const RUN_LENGTHS := [10, 20, 12, 12]
+var run_variant := 3
 var slot = 1
 var binding = []
 var progress_bar
@@ -259,6 +262,8 @@ func hud(s: Dictionary, owner: bool, mode: String, actor := -1):
 	)
 	_hud_right = right.get_parent()
 	label(right, mode, 17)
+	if Day.DAILY.has(s.get("daily", "")):
+		label(right, tr(Day.DAILY[s.daily]).split("·")[0].strip_edges(), 15, ORANGE)
 	if individual_view:
 		var view_row = row(right)
 		label(view_row, "View", 16)
@@ -347,19 +352,22 @@ func update(s: Dictionary, contexts: Array):
 			) % [waiting.x, waiting.y, waiting.z, waiting.w]
 			if queue_summary.text != summary:
 				queue_summary.text = summary
-			queue_summary.add_theme_color_override("font_color", Color("b94937") if waiting.y > 0 else INK)
+				queue_summary.add_theme_color_override("font_color", Color("b94937") if waiting.y > 0 else INK)
 		progress = (
 			"收尾"
 			if s.spawned >= s.total
 			else "到店 %d/%d · %s %ds" % [s.spawned, s.total, "预约" if s.get("reserved_table", -1) >= 0 else "下批", ceili(s.next)]
 		)
+	var day_label := str(s.day)
+	if s.get("variant", "standard") in ["timed", "seeded"]:
+		day_label = "%d/%d" % [s.day, s.limit]
 	if english():
-		stats.text = "Day %d · %s" % [s.day, "Prep" if s.phase == "prep" else "%d/%d · %s%ds" % [s.spawned, s.total, "Book " if s.get("reserved_table", -1) >= 0 else "", maxi(0, ceili(s.next))]]
+		stats.text = "Day %s · %s" % [day_label, "Prep" if s.phase == "prep" else "%d/%d · %s%ds" % [s.spawned, s.total, "Book " if s.get("reserved_table", -1) >= 0 else "", maxi(0, ceili(s.next))]]
 		balance.text = "$%d" % s.money
 		reputation.text = "Rep %d" % s.rep
 		served_count.text = "Served %d" % s.served
 	else:
-		stats.text = "第%d天 · %s" % [s.day, progress]
+		stats.text = "第%s天 · %s" % [day_label, progress]
 		balance.text = "$%d" % s.money
 		reputation.text = "信誉 %d" % s.rep
 		served_count.text = "已服务 %d" % s.served
@@ -388,7 +396,10 @@ func overlay(s: Dictionary, owner: bool):
 		else {"won": "三日挑战成功", "lost": "信誉耗尽", "summary": "今日打烊"}.get(s.phase, "准备中")
 	)
 	if s.phase == "won" and s.mode == "career":
-		title = "十二日经营成功"
+		match s.get("variant", "standard"):
+			"timed": title = "限时经营结束"
+			"seeded": title = "种子挑战成功"
+			_: title = "十二日经营成功"
 	label(col, title, 32)
 	label(
 		col,
@@ -403,18 +414,30 @@ func overlay(s: Dictionary, owner: bool):
 		20
 	)
 	if s.mode == "career":
-		label(col, "小费 $%d    采购 $%d    净收入 $%d" % [s.tips, s.cost, s.income - s.cost], 16)
+		label(col, ("Tips $%d  Cost $%d  Net $%d" if english() else "小费 $%d    采购 $%d    净收入 $%d") % [s.tips, s.cost, s.income - s.cost], 16)
+		var open_account := s.get("accounted_day", 0) < s.day
+		var revenue: int = s.get("total_income", 0) + (s.income if open_account else 0)
+		var costs: int = s.get("total_cost", 0) + (s.cost if open_account else 0)
+		label(col, ("Total revenue $%d  Costs $%d\nProfit $%d" if english() else "累计收入 $%d    总成本 $%d\n累计净利 $%d") % [revenue, costs, revenue - costs], 18)
+		if s.get("accounting_start_day", 1) > 1:
+			label(col, ("Accounting from day %d" if english() else "账目自第 %d 天起累计") % s.accounting_start_day, 14)
+		if owner and s.phase == "won" and s.get("variant", "standard") == "timed":
+			var record_key := "%d/%d/%d" % [s.limit, s.players, s.family]
+			var best: int = store.profile.timed_records.get(record_key, revenue - costs)
+			label(col, ("Best profit $%d" if english() else "同人数同菜系最高净利 $%d") % best, 16)
 	if owner:
 		if s.paused:
 			action(col, "继续", "pause", "", SUN)
 		elif s.phase == "summary":
 			if s.pending:
-				label(col, "为餐厅选一项长期改变", 18)
+				label(col, "选择明日经营策略" if s.get("variant", "standard") == "timed" else "为餐厅选一项长期改变", 18)
 				for key in s.pending:
-					action(col, Day.EVENTS.get(key, Day.REPEAT.get(key, "")), "choose", key)
+					var choice = action(col, Day.DAILY.get(key, Day.EVENTS.get(key, Day.REPEAT.get(key, ""))), "choose", key)
+					if Day.DAILY.has(key) and Day.daily_fee(key) > s.money:
+						choice.disabled = true
 			else:
 				action(col, "准备下一天", "advance", "", SUN)
-		elif s.phase == "won" and s.mode == "career":
+		elif s.phase == "won" and s.mode == "career" and s.get("variant", "standard") == "standard":
 			action(col, "继续无限经营", "endless", "", SUN)
 		action(col, "重新开局", "restart", "", SUN)
 	else:
@@ -429,6 +452,8 @@ func options(mode := "career"):
 		"layout": layout_index,
 		"theme": theme_index,
 		"seed": seed_value,
+		"variant": RUN_VARIANTS[run_variant] if mode == "career" else "standard",
+		"days": RUN_LENGTHS[run_variant],
 		"slot": slot
 	}
 
@@ -451,7 +476,7 @@ func pick(col, titles, selected, callback):
 func headquarters():
 	clear("hq", true)
 	var col = panel(Vector2.ZERO, 710, PAPER, Control.PRESET_CENTER)
-	label(col, "餐厅总部   /   十二日经营", 27)
+	label(col, "餐厅总部   /   经营模式", 27)
 	label(
 		col,
 		(
@@ -464,8 +489,9 @@ func headquarters():
 		),
 		16
 	)
-	label(col, "新分店奖励    第 3 天 +1 净盘    ·    第 6 天 +$10    ·    通关 +1 信誉", 15)
+	label(col, "长期经营继承奖励，限时和种子挑战从同一基础开店。", 15)
 	var line = row(col)
+	pick(line, ["10日限时", "20日限时", "长期经营", "种子挑战"], run_variant, func(i): run_variant = i)
 	pick(line, Menu.Book.FAMILIES, family, func(i): family = i)
 	pick(line, Layout.NAMES, layout_index, func(i): layout_index = i)
 	pick(line, Layout.TITLES, theme_index, func(i): theme_index = i)
@@ -499,11 +525,11 @@ func headquarters():
 		if saved:
 			title = (
 				(
-					"%d   %s   ·   Day %d   ·   %dP   $%d"
+					"%d  %s · %s · D%d · %dP $%d"
 					if english()
-					else "%d    %s   ·   第 %d 天   ·   %d 人    $%d"
+					else "%d  %s · %s · 第%d天 · %d人 $%d"
 				)
-				% [i, tr(Menu.Book.FAMILIES[saved.family]), saved.day, saved.players, saved.money]
+				% [i, tr(Day.run_name(saved)), tr(Menu.Book.FAMILIES[saved.family]), saved.day, saved.players, saved.money]
 			)
 		var text = label(line, title, 17, INK, false)
 		text.custom_minimum_size = Vector2(370, 42)

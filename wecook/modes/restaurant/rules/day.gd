@@ -15,9 +15,53 @@ const EVENTS = {
 	"credit": "开店补助 · 立即获得 65 金币"
 }
 const QUICK = ["counter", "grill", "plates", "washer"]
+# A timed restaurant chooses one temporary policy for tomorrow, rather than
+# accumulating permanent upgrades every day until all the choices disappear.
+const DAILY = {
+	"day_rush": "旺场 · 多接两人，每单 +3，耐心 -10秒",
+	"day_comfort": "慢享 · 耐心 +25%，每单 -2",
+	"day_fuel": "强火 · 加工 +25%，晨间费用 $10",
+	"day_purchase": "采购 · 设备价格 -3，每单 -1",
+	"day_premium": "精品 · 每单 +5，耐心 -15秒",
+	"day_clean": "保洁 · 全天无污渍，晨间费用 $8"
+}
 
 
-static func start(s, mode, family, layout, theme, seed_value):
+static func daily_fee(key: String) -> int:
+	return int({"day_fuel": 10, "day_clean": 8}.get(key, 0))
+
+
+static func daily_payout(s: Dictionary) -> int:
+	return int({"day_rush": 3, "day_comfort": -2, "day_purchase": -1, "day_premium": 5}.get(s.get("daily", ""), 0))
+
+
+static func account(s: Dictionary) -> void:
+	# Called after closing or losing. An identical reliable result or a
+	# repeated summary cannot count one day twice.
+	if s.get("accounted_day", 0) >= s.day:
+		return
+	s.total_income = s.get("total_income", 0) + s.income
+	s.total_cost = s.get("total_cost", 0) + s.cost
+	s.total_tips = s.get("total_tips", 0) + s.tips
+	s.accounted_day = s.day
+
+
+static func run_name(s: Dictionary) -> String:
+	match s.get("variant", "standard"):
+		"timed": return ("%d日限时" % s.limit)
+		"endless": return "长期经营"
+		"seeded": return "种子挑战"
+		_: return "十二日经营"
+
+
+static func start(s, mode, family, layout, theme, seed_value, variant := "standard", days := 12):
+	if mode != "career" or variant not in ["standard", "timed", "endless", "seeded"]:
+		variant = "standard"
+	var limit := 12
+	if mode == "quick":
+		limit = 3
+	elif variant == "timed":
+		limit = 20 if days == 20 else 10
 	s.merge(
 		{
 			"mode": mode,
@@ -31,14 +75,21 @@ static func start(s, mode, family, layout, theme, seed_value):
 			"hold": "",
 			"roll": 0,
 			"elapsed": 0.0,
-			"endless": false,
+			"endless": variant == "endless",
+			"variant": variant,
+			"daily": "",
+			"total_income": 0,
+			"total_cost": 0,
+			"total_tips": 0,
+			"accounted_day": 0,
+			"accounting_start_day": 1,
 			"tips": 0,
 			"spills": [],
 			"bin": 0,
 			"discount": 0,
 			"offline": [],
 			"cost": 0,
-			"limit": 3 if mode == "quick" else 12,
+			"limit": limit,
 			"clock": 0.0,
 			"special": false,
 			"reserved_table": -1
@@ -84,8 +135,15 @@ static func finish(s):
 	if s.events.has("clean"):
 		s.cost += mini(s.money, 5)
 		s.money = maxi(s.money - 5, 0)
-	s.phase = "won" if s.day == s.limit and not s.endless else "summary"
-	if s.mode == "career" and s.day % 3 == 0 and s.phase == "summary":
+	account(s)
+	s.phase = "won" if s.day >= s.limit and not s.endless else "summary"
+	if s.mode == "career" and s.phase == "summary" and s.get("variant", "standard") == "timed":
+		s.pending = sample(s, DAILY.keys(), 3, 149)
+		# Every offer set has at least one policy a cash-poor restaurant
+		# can choose; the fee is charged to tomorrow's operating account.
+		if s.pending.all(func(key): return daily_fee(key) > s.money):
+			s.pending[-1] = "day_purchase"
+	elif s.mode == "career" and s.day % 3 == 0 and s.phase == "summary":
 		var pool = EVENTS.keys()
 		for id in s.events:
 			pool.erase(id)
@@ -101,7 +159,7 @@ static func count(s):
 			if s.players <= 2
 			else [6, 9, 12][s.day - 1] + (s.players - 2) * 2
 		)
-	return mini(32, 3 + s.day + (s.players - 1) * 2 + int(s.events.has("rush")) * 2)
+	return mini(32, 3 + s.day + (s.players - 1) * 2 + int(s.events.has("rush")) * 2 + int(s.get("daily", "") == "day_rush") * 2)
 
 
 static func interval(s):
@@ -109,7 +167,7 @@ static func interval(s):
 		return float(Menu.INTERVAL[s.day - 1])
 	var fraction = float(s.spawned) / s.total
 	var peak = (fraction > .2 and fraction < .42) or (fraction > .64 and fraction < .86)
-	return maxf(10, 28.0 - s.day * .75 - (s.players - 1) * 2) * (0.68 if peak else 1.0)
+	return maxf(10, 28.0 - s.day * .75 - (s.players - 1) * 2) * (0.68 if peak else 1.0) * (.85 if s.get("daily", "") == "day_rush" else 1.0)
 
 
 static func patience(s):
@@ -119,7 +177,9 @@ static func patience(s):
 	for m in s.stations:
 		if m.kind == "decor":
 			base += 5
-	return base * (1.25 if s.events.has("calm") else 1.0) + [0, 5, 10, 4, 0, 0, 6, 12][s.theme]
+	var policy: String = s.get("daily", "")
+	base -= int({"day_rush": 10, "day_premium": 15}.get(policy, 0))
+	return base * (1.25 if s.events.has("calm") or policy == "day_comfort" else 1.0) + [0, 5, 10, 4, 0, 0, 6, 12][s.theme]
 
 
 static func next_day(s):
@@ -142,7 +202,8 @@ static func next_day(s):
 	s.roll = 0
 	s.income = 0
 	s.tips = 0
-	s.cost = 0
+	s.cost = daily_fee(s.get("daily", ""))
+	s.money -= s.cost
 	s.spawned = 0
 	s.elapsed = 0.0
 	s.clock = 0.0

@@ -268,6 +268,7 @@ func miss(s, g):
 			member.step = mini(member.step, _route(member).size() - 1)
 	if s.rep <= 0:
 		s.phase = "lost"
+		Day.account(s)
 
 
 func pay(s, m, g):
@@ -278,11 +279,11 @@ func pay(s, m, g):
 		tip += int("tips" in s.events) * 4 + int("rush" in s.events) * 3
 		if "regular" in s.events and s.income == 0:
 			tip += 18
-		if not pickup and not "clean" in s.events and s.served % 2 == 0:
+		if not pickup and not "clean" in s.events and s.get("daily", "") != "day_clean" and s.served % 2 == 0:
 			var tile = Map.path(routes, seats[g.table])
 			if tile.size() >= 2 and not s.spills.has(tile[-2]):
 				s.spills.append(tile[-2])
-	var payment = Menu.PRICES[g.main if pickup else m.item] + tip + g.extras
+	var payment = Menu.PRICES[g.main if pickup else m.item] + tip + g.extras + Day.daily_payout(s)
 	s.tips += tip
 	s.income += payment
 	s.money += payment

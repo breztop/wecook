@@ -12,7 +12,7 @@ var customers = Service.new()
 var workers = []
 
 
-func _init(players := 1, mode := "quick", family := 0, layout := 0, theme := 0, seed_value := 1):
+func _init(players := 1, mode := "quick", family := 0, layout := 0, theme := 0, seed_value := 1, variant := "standard", days := 12):
 	s = {
 		"phase": "prep",
 		"day": 1,
@@ -41,7 +41,7 @@ func _init(players := 1, mode := "quick", family := 0, layout := 0, theme := 0, 
 		)
 
 	resize_slots()
-	Day.start(s, mode, family, layout, theme, absi(seed_value))
+	Day.start(s, mode, family, layout, theme, absi(seed_value), variant, days)
 
 
 func resize_slots():
@@ -87,6 +87,12 @@ func advance(players: Array) -> String:
 func choose(key, players):
 	if s.phase != "summary" or not s.pending.has(key):
 		return false
+	if s.get("variant", "standard") == "timed" and Day.DAILY.has(key):
+		if s.money < Day.daily_fee(key):
+			return false
+		s.daily = key
+		s.pending.clear()
+		return true
 	if (
 		key in ["extra", "starter", "sweet"]
 		and not Economy.place(s, "drink" if key == "extra" else key, players)
