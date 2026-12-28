@@ -2,6 +2,7 @@ extends RefCounted
 ## Local scenes have their own lifecycle and are deliberately not RoomModes.
 ## The room catalog only discovers mode.gd; these scenes never enter a party.
 const SCENES := {
+	&"local_duel": "res://modes/local_duel/local_duel.tscn",
 	&"challenge": "res://modes/challenge/challenge.tscn",
 	&"free_kitchen": "res://modes/free_kitchen/free_kitchen.tscn",
 }

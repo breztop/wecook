@@ -504,6 +504,30 @@ func _visit(index: int) -> void:
 		_open_restaurant(index)
 
 
+func _open_local_duel() -> void:
+	if _flying or _preparing or lan.active or _district != &"arena" or not page is MapPage or is_instance_valid(local_activity):
+		return
+	_remember_stop()
+	_discard_prepared_map()
+	var activity := LocalModes.create(&"local_duel")
+	if activity == null:
+		return
+	local_activity = activity
+	activity.sensitivity = sensitivity
+	activity.audio = audio
+	activity.back_requested.connect(_local_duel_back.bind(activity),CONNECT_DEFERRED)
+	_set_page(null)
+	add_child(activity)
+
+
+func _local_duel_back(activity: Node) -> void:
+	if activity != local_activity:
+		return
+	_remove(local_activity)
+	local_activity = null
+	_show_map(testing)
+
+
 func _open_restaurant(index: int) -> void:
 	var container := Control.new()
 	container.set_meta("restaurant", true)
@@ -552,6 +576,7 @@ func _show_map(test_mode := false) -> void:
 	map.level_requested.connect(_load_level)
 	map.start_requested.connect(_enter_kitchen)
 	map.practice_requested.connect(_start_practice)
+	map.local_duel_requested.connect(_open_local_duel)
 	map.cancelled.connect(_confirm_leave if lan.active else _show_home)
 	map.gate_opened.connect(func(g):
 		audio.play(&"unlock")

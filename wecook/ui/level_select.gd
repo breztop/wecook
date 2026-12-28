@@ -6,6 +6,7 @@ const Progress := preload("res://game/campaign_progress.gd")
 const Saves := preload("res://game/save_policy.gd")
 signal start_requested(local_co_op: bool)
 signal practice_requested
+signal local_duel_requested
 signal level_requested(index: int)
 signal cancelled
 signal gate_opened(index: int)
@@ -172,15 +173,19 @@ func select_level(i: int) -> void:
 			preview.show_restaurant(i)
 		details.text = "180 s" if arena else tr(["Three days","Twelve days","Practice"][i] if i < 3 else "Twelve days")
 		var solo_duel := arena and testing and Saves.testing() and players == 0 and not guest
-		record.text = ("1P" if solo_duel else "2P") if arena else "1–4P"
+		record.text = ("1P / 2P" if solo_duel else "2P") if arena else "1–4P"
 		$Briefing/Solo.visible = solo_duel
 		$Briefing/Solo.text = tr("Play solo")
 		$Briefing/Solo.disabled = not solo_duel
-		$Briefing/Practice.visible = false
+		$Briefing/Practice.visible = arena and players == 0 and not guest
+		$Briefing/Practice.text = tr("Local 1v1")
 		$Briefing/CoOp.visible = not solo_duel
-		if solo_duel:
-			$Briefing/Solo.position = $Briefing/CoOp.position
-			$Briefing/Solo.size = $Briefing/CoOp.size
+		if arena and players == 0 and not guest:
+			$Briefing/CoOp.position = Vector2(20,405)
+			$Briefing/CoOp.size = Vector2(186,70)
+			$Briefing/CoOp.add_theme_font_size_override("font_size",21)
+			$Briefing/Solo.position = Vector2(20,405)
+			$Briefing/Solo.size = Vector2(186,70)
 		$Briefing/CoOp.disabled = guest
 		$Briefing/CoOp.text = tr("Waiting for host" if guest else ("Multiplayer" if arena and not players else "Enter kitchen"))
 		return
@@ -239,6 +244,9 @@ func _enter() -> void:
 
 
 func _practice() -> void:
+	if district == &"arena" and players == 0 and not guest and selected >= 0 and not route.overview:
+		local_duel_requested.emit()
+		return
 	if district != &"adventure":
 		return
 	if testing and selected >= 0 and valid and not route.overview:

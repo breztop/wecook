@@ -31,6 +31,7 @@ var actor_ids: Array[int] = [1]
 var co_op := false
 var shift_paused := false
 var networked := false
+var mouse_aim_enabled := true
 var simulation_only := false
 var preview_only := false
 var follow_actor := 0
@@ -348,7 +349,7 @@ func throw_axis(actor: int, movement: Vector2, input_actor: int) -> Vector2:
 	var held := controls.throwing(input_actor)
 	var was_aiming: bool = flight.aiming[actor]
 	var cook := cooks[actor]
-	if input_actor == 1 and (held or was_aiming) and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+	if mouse_aim_enabled and input_actor == 1 and (held or was_aiming) and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
 		var cursor := get_viewport().get_mouse_position()
 		var origin := camera.project_ray_origin(cursor)
 		var ray := camera.project_ray_normal(cursor)

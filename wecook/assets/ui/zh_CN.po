@@ -2351,3 +2351,9 @@ msgstr "刷新"
 
 msgid "UI margin"
 msgstr "左右间隔"
+
+msgid "Local 1v1"
+msgstr "本地对抗"
+
+msgid "P%d wins!"
+msgstr "P%d 获胜！"
