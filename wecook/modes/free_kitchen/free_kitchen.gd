@@ -17,9 +17,9 @@ const FontMain := preload("res://assets/ui/fonts/Lato-Black.ttf")
 const CJKExisting := preload("res://assets/ui/fonts/Chinese.otf")
 const CJKBook := preload("res://cookbook/cookbook_bookface.otf")
 const CJKTiny := preload("res://modes/free_kitchen/sandbox_glyphs.otf")
-const INK := Color("#28494b")
-const GOLD := Color("#f5d48b")
-const IVORY := Color("#fff3ce")
+const INK := Color("#392438")
+const GOLD := Color("#ffc447")
+const IVORY := Color("#fffcf2")
 
 @export var initial_preset: StringName = &"fresh"
 @export var local_co_op := false
@@ -205,7 +205,7 @@ func resume_from_background() -> void:
 
 
 func _update_overlay() -> void:
-	_stats.text = _t("已完成 %d   ·   发现 %d / %d", "%d dishes   ·   %d / %d discovered") % [world.state.served, world.state.served_by_recipe.size(), world.state.rules.recipes.size()]
+	_stats.text = _t("已完成 %d · %d/%d", "%d dishes · %d/%d") % [world.state.served, world.state.served_by_recipe.size(), world.state.rules.recipes.size()]
 	var active_id: StringName = world.focused.get(1, &"")
 	var line: String = world.state.notice_for(1)
 	if line.is_empty() and active_id != &"":
@@ -214,7 +214,7 @@ func _update_overlay() -> void:
 
 
 func _build_ui() -> void:
-	var theme := Theme.new()
+	var theme := preload("res://assets/ui/moon_dock_theme.tres").duplicate() as Theme
 	# Font resources remain immutable globally; local copies disable unavailable
 	# system fallback on Web/Android and share the existing packaged font inventory.
 	var face: FontFile = FontMain.duplicate()
@@ -228,6 +228,8 @@ func _build_ui() -> void:
 	face.fallbacks = [cjk, book, extra]
 	theme.default_font = face
 	theme.default_font_size = 21
+	for type: StringName in [&"Button", &"Paper", &"Berry", &"Display", &"OptionButton"]:
+		theme.set_font(&"font", type, face)
 	overlay.theme = theme
 	var top := HBoxContainer.new()
 	_menu = top
@@ -266,12 +268,13 @@ func _build_ui() -> void:
 	top.add_child(_button(_t("重置", "Reset"), reset_kitchen))
 	top.add_child(_button(_t("返回", "Back"), leave))
 	_stats = Label.new()
-	_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_stats.add_theme_color_override("font_color", IVORY)
 	_stats.add_theme_color_override("font_outline_color", INK)
 	_stats.add_theme_constant_override("outline_size", 8)
 	overlay.add_child(_stats)
-	_stats.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	_stats.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	_stats.offset_left = 24; _stats.offset_right = 355
 	_stats.offset_top = 72; _stats.offset_bottom = 106
 	_notice = Label.new()
 	_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -282,7 +285,7 @@ func _build_ui() -> void:
 	_notice.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	_notice.offset_top = -64; _notice.offset_bottom = -26
 	_recipe_panel = PanelContainer.new()
-	_recipe_panel.add_theme_stylebox_override("panel", _box(Color("#203d42ed")))
+	_recipe_panel.add_theme_stylebox_override("panel", _box(Color("#392438ed")))
 	overlay.add_child(_recipe_panel)
 	_recipe_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	_recipe_panel.offset_left = -426; _recipe_panel.offset_right = -24
@@ -356,13 +359,13 @@ func _box(color: Color) -> StyleBoxFlat:
 	return b
 
 
-func _style(button: BaseButton, color: Color) -> void:
-	button.add_theme_stylebox_override("normal", _box(color))
-	button.add_theme_stylebox_override("hover", _box(Color("#3c716b")))
-	button.add_theme_stylebox_override("pressed", _box(Color("#207d70")))
-	button.add_theme_stylebox_override("focus", _box(Color("#207d70")))
-	button.add_theme_color_override("font_color", IVORY)
-	button.add_theme_color_override("font_hover_color", Color.WHITE)
+func _style(button: BaseButton, _color: Color) -> void:
+	button.theme_type_variation = &"Paper"
+	var shared := preload("res://assets/ui/moon_dock_theme.tres")
+	for state_name in [&"normal", &"hover", &"pressed", &"focus", &"disabled"]:
+		button.add_theme_stylebox_override(state_name, shared.get_stylebox(state_name, &"Paper"))
+	for state_name in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_disabled_color"]:
+		button.add_theme_color_override(state_name, shared.get_color(state_name, &"Paper"))
 
 
 func _button(title: String, action: Callable) -> Button:

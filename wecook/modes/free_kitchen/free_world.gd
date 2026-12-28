@@ -3,6 +3,8 @@ extends "res://kitchen/world/kitchen.gd"
 const SandboxState := preload("res://modes/free_kitchen/free_state.gd")
 const Presets := preload("res://modes/free_kitchen/free_presets.gd")
 const Layout := preload("res://modes/free_kitchen/free_layout.gd")
+const Batch := preload("res://kitchen/world/static_mesh_batch.gd")
+const Scenery := preload("res://kitchen/world/kitchen_scenery.gd")
 var preset := &"fresh"
 var draft: Array = []
 
@@ -18,6 +20,11 @@ func configure(value: StringName, layout: Array) -> void:
 
 func _ready() -> void:
 	super._ready()
+	# Same non-interactive harbor batching policy as the original level.
+	if Batch.enabled():
+		for region in [$World/Harbor, $World/Market]:
+			Scenery._small_shadows(region)
+			Batch.batch_region(region, 4.0)
 	_register_state()
 	refresh_world()
 

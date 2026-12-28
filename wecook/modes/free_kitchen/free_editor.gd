@@ -10,9 +10,9 @@ signal layout_saved(record: Dictionary)
 const Presets := preload("res://modes/free_kitchen/free_presets.gd")
 const Layout := preload("res://modes/free_kitchen/free_layout.gd")
 const State := preload("res://kitchen/rules/kitchen_state.gd")
-const INK := Color("#28494b")
-const GOLD := Color("#f5d48b")
-const IVORY := Color("#fff3ce")
+const INK := Color("#392438")
+const GOLD := Color("#ffc447")
+const IVORY := Color("#fffcf2")
 var world: Node3D
 var draft: Array = []
 var preset := &"fresh"
@@ -88,9 +88,10 @@ func _build_ui() -> void:
 	top.add_child(_play)
 	top.add_child(_button(_t("返回", "Back"), func(): back_requested.emit()))
 	_status = _label("", 19)
-	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	add_child(_status)
-	_status.set_anchors_and_offsets_preset(PRESET_TOP_WIDE)
+	_status.set_anchors_and_offsets_preset(PRESET_TOP_LEFT)
+	_status.offset_left = 20; _status.offset_right = 355
 	_status.offset_top = 65; _status.offset_bottom = 98
 	_selection = _label("", 20)
 	_selection.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -130,7 +131,7 @@ func _build_ui() -> void:
 
 func _build_storage() -> void:
 	_storage = PanelContainer.new()
-	_storage.add_theme_stylebox_override("panel", _box(Color("#203d42f5")))
+	_storage.add_theme_stylebox_override("panel", _box(Color("#392438f5")))
 	add_child(_storage)
 	_storage.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT)
 	_storage.offset_left = -425; _storage.offset_right = -20
@@ -270,7 +271,8 @@ func _emit_change() -> void:
 
 func _refresh() -> void:
 	var error := Presets.cooking_error(draft)
-	_status.text = _t("可开始 · %d 道菜 · 中间保留入口", "Ready · %d recipes · Keep entry clear") % Presets.available_recipes(draft).size() if error.is_empty() else _t("暂不可用 · 检查通道、餐具架、出餐台与食材设备", error)
+	_status.text = _t("可开始 · %d 道菜", "Ready · %d recipes") % Presets.available_recipes(draft).size() if error.is_empty() else _t("检查通道与设备", "Check route and equipment")
+	_status.tooltip_text = _t("中间保留入口", "Keep entry clear") if error.is_empty() else error
 	_status.modulate = Color.WHITE if error.is_empty() else Color("#ffbe96")
 	_play.disabled = not error.is_empty()
 	_rotate.disabled = selected < 0
@@ -334,9 +336,9 @@ func _draw() -> void:
 			var points := PackedVector2Array()
 			for corner in [Vector3(-.54,0,-.54),Vector3(.54,0,-.54),Vector3(.54,0,.54),Vector3(-.54,0,.54)]:
 				points.append(camera.unproject_position(p + corner))
-			var color := Color("#fff4bdde") if chosen else Color("#a5ddd68c")
+			var color := Color("#fff4bdde") if chosen else Color("#fffcf270")
 			if cell in Layout.RESERVED:
-				color = Color("#cc9e5980")
+				color = Color("#ffc44780")
 			draw_colored_polygon(points, Color(color, .12 if chosen else .055))
 			points.append(points[0])
 			draw_polyline(points, color, 3.5 if chosen else 1.2, true)
@@ -370,11 +372,12 @@ func _box(color: Color) -> StyleBoxFlat:
 
 
 func _style(button: BaseButton) -> void:
-	button.add_theme_stylebox_override("normal", _box(INK))
-	button.add_theme_stylebox_override("hover", _box(Color("#3c716b")))
-	button.add_theme_stylebox_override("pressed", _box(Color("#207d70")))
-	button.add_theme_stylebox_override("disabled", _box(Color("#334b4b90")))
-	button.add_theme_color_override("font_color", IVORY)
+	button.theme_type_variation = &"Paper"
+	var shared := preload("res://assets/ui/moon_dock_theme.tres")
+	for state_name in [&"normal", &"hover", &"pressed", &"focus", &"disabled"]:
+		button.add_theme_stylebox_override(state_name, shared.get_stylebox(state_name, &"Paper"))
+	for state_name in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_disabled_color"]:
+		button.add_theme_color_override(state_name, shared.get_color(state_name, &"Paper"))
 
 
 func _button(title: String, action: Callable) -> Button:
