@@ -18,7 +18,6 @@ const BODY := preload("res://assets/ui/fonts/Lato-Black.ttf")
 const DISPLAY := preload("res://assets/ui/fonts/LilitaOne-Regular.ttf")
 const CJK := preload("res://assets/ui/fonts/Chinese.otf")
 const BOOK_CJK := preload("res://cookbook/cookbook_bookface.otf")
-const CJK_SUPPLEMENT := preload("res://modes/challenge/challenge_cjk_supplement.otf")
 
 @export var specs: Array[Resource]
 var current: Spec
@@ -58,7 +57,7 @@ func _ready() -> void:
 func _font(base: Font) -> FontVariation:
 	var font := FontVariation.new()
 	font.base_font = base
-	font.fallbacks = [CJK, BOOK_CJK, CJK_SUPPLEMENT]
+	font.fallbacks = [CJK, BOOK_CJK]
 	return font
 
 func _exit_tree() -> void:

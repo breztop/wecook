@@ -31,6 +31,9 @@ func _run() -> void:
 	root.add_child(game)
 	await _frames()
 	check(game.page is Home, "startup home")
+	var face: Font = game.page.get_node("Briefing/Challenge").get_theme_font("font")
+	for char in "承担浪源艺费资部仅件作删坊尝布持撤操支旋替档消添留称编自该谱辑销除":
+		check(face.has_char(char.unicode_at(0)), "Shared home font covers former supplements: " + char)
 	check(not game.lan.active, "home not connected")
 	var local_actions := InputMap.get_actions()
 	game.page.get_node("Briefing/Challenge").pressed.emit()

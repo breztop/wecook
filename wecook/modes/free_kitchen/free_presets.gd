@@ -2,6 +2,7 @@ extends RefCounted
 ## Fixed station grid, selectable workbench theme. Resource paths are all explicit
 ## to allow the normal dependency scanner to collect them; no new GLB textures.
 const State := preload("res://kitchen/rules/kitchen_state.gd")
+const Recipe := State.Recipe
 const Layout := preload("res://modes/free_kitchen/free_layout.gd")
 const CRATE := preload("res://kitchen/components/crate.tscn")
 const BOARD := preload("res://kitchen/components/board.tscn")
@@ -13,10 +14,10 @@ const PLATES := preload("res://kitchen/components/plates.tscn")
 const PASS := preload("res://kitchen/components/pass.tscn")
 const BIN := preload("res://kitchen/components/bin.tscn")
 const CATCH := preload("res://kitchen/components/seafood_catch.tscn")
-const RINSE := preload("res://kitchen/components/seafood_rinse.tscn")
+const RINSE := preload("res://kitchen/components/seafood_floor_rinse.tscn")
 const STEAM := preload("res://kitchen/components/seafood_floor_steam.tscn")
-const SOUP := preload("res://kitchen/components/seafood_soup.tscn")
-const GRILL := preload("res://kitchen/components/seafood_grill.tscn")
+const SOUP := preload("res://kitchen/components/seafood_floor_soup.tscn")
+const GRILL := preload("res://kitchen/components/seafood_floor_grill.tscn")
 
 const IDS := [&"fresh", &"bistro", &"seafood"]
 const TITLES := {&"fresh": "寿司与沙拉", &"bistro": "西式餐坊", &"seafood": "海鲜料理"}
@@ -44,27 +45,27 @@ const LIVE := [State.Item.DIRTY_CRAB, State.Item.DIRTY_LOBSTER, State.Item.DIRTY
 
 # Each entry specifies the original recipe's minimum required ingredient and equipment IDs.
 const REQUIREMENTS := {
-	4: [[State.Item.FISH], ["board"]],
-	8: [[State.Item.SHRIMP], ["board"]],
-	100: [[State.Item.FISH, State.Item.RICE, State.Item.NORI], ["board","range"]],
-	112: [[State.Item.CUCUMBER, State.Item.RICE, State.Item.NORI], ["board","range"]],
-	512: [[State.Item.LETTUCE], ["board"]],
-	1536: [[State.Item.LETTUCE, State.Item.TOMATO], ["board"]],
-	1552: [[State.Item.LETTUCE, State.Item.TOMATO, State.Item.CUCUMBER], ["board"]],
-	116: [[State.Item.FISH, State.Item.CUCUMBER, State.Item.RICE, State.Item.NORI], ["board","range"]],
-	40: [[State.Item.SHRIMP, State.Item.RICE], ["board","range"]],
-	2048: [[State.Item.POTATO], ["board","fryer"]],
-	4096: [[State.Item.CHICKEN], ["board","fryer"]],
-	6144: [[State.Item.POTATO, State.Item.CHICKEN], ["board","fryer"]],
-	384: [[State.Item.PASTA, State.Item.TOMATO], ["board","range","pan","counter"]],
-	8320: [[State.Item.PASTA, State.Item.BEEF], ["board","range","pan","counter"]],
-	65664: [[State.Item.PASTA, State.Item.MUSHROOM], ["board","range","pan","counter"]],
-	49280: [[State.Item.PASTA, State.Item.FISH, State.Item.SHRIMP], ["board","range","pan","counter"]],
-	8589934592: [[State.Item.DIRTY_CRAB], ["board","rinse","steam","catch"]],
-	17179869184: [[State.Item.DIRTY_LOBSTER], ["rinse","steam","catch"]],
-	34359738368: [[State.Item.DIRTY_CLAM], ["rinse","soup","catch"]],
-	68719476736: [[State.Item.SCALLOP_RAW], ["grill"]],
-	137438953472: [[State.Item.SQUID_RAW], ["board","grill"]],
+	Recipe.FISH: [[State.Item.FISH], ["board"]],
+	Recipe.SHRIMP: [[State.Item.SHRIMP], ["board"]],
+	Recipe.FISH_ROLL: [[State.Item.FISH, State.Item.RICE, State.Item.NORI], ["board","range"]],
+	Recipe.CUCUMBER_ROLL: [[State.Item.CUCUMBER, State.Item.RICE, State.Item.NORI], ["board","range"]],
+	Recipe.SALAD: [[State.Item.LETTUCE], ["board"]],
+	Recipe.TOMATO_SALAD: [[State.Item.LETTUCE, State.Item.TOMATO], ["board"]],
+	Recipe.GARDEN_SALAD: [[State.Item.LETTUCE, State.Item.TOMATO, State.Item.CUCUMBER], ["board"]],
+	Recipe.FISH | Recipe.CUCUMBER | Recipe.RICE | Recipe.NORI: [[State.Item.FISH, State.Item.CUCUMBER, State.Item.RICE, State.Item.NORI], ["board","range"]],
+	Recipe.SHRIMP_SUSHI: [[State.Item.SHRIMP, State.Item.RICE], ["board","range"]],
+	Recipe.FRIES: [[State.Item.POTATO], ["board","fryer"]],
+	Recipe.NUGGETS: [[State.Item.CHICKEN], ["board","fryer"]],
+	Recipe.COMBO: [[State.Item.POTATO, State.Item.CHICKEN], ["board","fryer"]],
+	Recipe.TOMATO_PASTA: [[State.Item.PASTA, State.Item.TOMATO], ["board","range","pan","counter"]],
+	Recipe.BEEF_PASTA: [[State.Item.PASTA, State.Item.BEEF], ["board","range","pan","counter"]],
+	Recipe.MUSHROOM_PASTA: [[State.Item.PASTA, State.Item.MUSHROOM], ["board","range","pan","counter"]],
+	Recipe.SEAFOOD_PASTA: [[State.Item.PASTA, State.Item.FISH, State.Item.SHRIMP], ["board","range","pan","counter"]],
+	Recipe.STEAMED_CRAB: [[State.Item.DIRTY_CRAB], ["board","rinse","steam","catch"]],
+	Recipe.STEAMED_LOBSTER: [[State.Item.DIRTY_LOBSTER], ["rinse","steam","catch"]],
+	Recipe.CLAM_SOUP: [[State.Item.DIRTY_CLAM], ["rinse","soup","catch"]],
+	Recipe.GARLIC_SCALLOPS: [[State.Item.SCALLOP_RAW], ["grill"]],
+	Recipe.GRILLED_SQUID: [[State.Item.SQUID_RAW], ["board","grill"]],
 }
 
 static func all_stocks() -> Array:
@@ -176,6 +177,13 @@ static func spawn_station(root: Node3D, r: Dictionary) -> StaticBody3D:
 	var station: StaticBody3D = TYPES[r.type].instantiate()
 	station.name = r.id
 	station.set("station_id", StringName(r.id))
+	# Floor fixtures share the exact units used in campaign seafood kitchens.
+	# The labels used by the former compact variants belong to the station.
+	match r.type:
+		"rinse": station.set("station_label", "Rinse seafood")
+		"steam": station.set("station_label", "Steam")
+		"soup": station.set("station_label", "Soup kettle")
+		"grill": station.set("station_label", "Seafood grill")
 	if int(r.stock) != State.Item.EMPTY:
 		station.set("crate_item", int(r.stock))
 		station.set("station_label", State.ITEM_NAMES[int(r.stock)])

@@ -9,6 +9,11 @@ signal layout_saved(record: Dictionary)
 const EditorScene := preload("res://modes/free_kitchen/free_editor.tscn")
 const Layout := preload("res://modes/free_kitchen/free_layout.gd")
 const OrderCard := preload("res://ui/order_card.gd")
+const HUD := preload("res://ui/kitchen_hud.gd")
+const Presenter := preload("res://ui/kitchen_presenter.gd")
+const HUD_SCENE := preload("res://ui/gameplay_hud.tscn")
+const STYLE := preload("res://assets/ui/moon_dock_theme.tres")
+const FreeSkin := preload("res://modes/free_kitchen/free_kitchen_skin.gd")
 const WorldScene := preload("res://modes/free_kitchen/free_world.tscn")
 const Presets := preload("res://modes/free_kitchen/free_presets.gd")
 const TouchPad := preload("res://ui/touch_pad.gd")
@@ -17,9 +22,7 @@ const ScreenLayout := preload("res://ui/screen_layout.gd")
 const FontMain := preload("res://assets/ui/fonts/Lato-Black.ttf")
 const CJKExisting := preload("res://assets/ui/fonts/Chinese.otf")
 const CJKBook := preload("res://cookbook/cookbook_bookface.otf")
-const CJKTiny := preload("res://modes/free_kitchen/sandbox_glyphs.otf")
 const INK := Color("#392438")
-const GOLD := Color("#ffc447")
 const IVORY := Color("#fffcf2")
 
 @export var initial_preset: StringName = &"fresh"
@@ -41,7 +44,8 @@ var _closed := false
 var _pending := {}
 var _selector: OptionButton
 var _stats: Label
-var _notice: Label
+var _hud: HUD
+var _presenter := Presenter.new()
 var _recipe_button: Button
 var _recipe_list: VBoxContainer
 var _recipe_panel: PanelContainer
@@ -110,7 +114,7 @@ func start(config: Dictionary = {}) -> bool:
 	_selector.select(Presets.IDS.find(_preset))
 	_menu.visible = not edit_mode
 	_stats.visible = not edit_mode
-	_notice.visible = not edit_mode
+	_hud.visible = not edit_mode
 	if edit_mode:
 		world.enter_edit()
 		editor.bind(world, layout, _preset, bool(config.get("keep_history", false)))
@@ -124,9 +128,14 @@ func start(config: Dictionary = {}) -> bool:
 			overlay.add_child(touch)
 			overlay.move_child(touch, 0)
 			touch.enable_zoom(world)
+			_hud.mobile_layout(1, false)
 			var zoom_button: Button = touch.get_node("Zoom")
-			_style(zoom_button, INK)
+			zoom_button.theme_type_variation = &"Paper"
 			zoom_button.text = _t("视角", "View")
+		# Native status cards stay in the safe horizontal gutter between
+		# joystick and action buttons for touch, or center for desktop solo.
+		_hud.players[0].position.x = 247 if local_co_op or is_instance_valid(touch) else 433
+		_hud.players[1].position.x = 646
 		_update_overlay()
 	return true
 
@@ -165,6 +174,8 @@ func leave() -> void:
 
 
 func _dispose_world() -> void:
+	if is_instance_valid(_hud):
+		_hud.hide()
 	if is_instance_valid(editor):
 		editor.unbind()
 	if is_instance_valid(touch):
@@ -235,11 +246,18 @@ func resume_from_background() -> void:
 
 func _update_overlay() -> void:
 	_stats.text = _t("已完成 %d · %d/%d", "%d dishes · %d/%d") % [world.state.served, world.state.served_by_recipe.size(), world.state.rules.recipes.size()]
-	var active_id: StringName = world.focused.get(1, &"")
-	var line: String = world.state.notice_for(1)
-	if line.is_empty() and active_id != &"":
-		line = world.state.action_hint(1, active_id)
-	_notice.text = tr(line) if not line.is_empty() else _t("自由尝试 · 食材与餐具不限量", "Explore freely · Unlimited supplies")
+	# Shared campaign presentation: real held item/component icons and actual
+	# contextual hints for each player. Only timed orders/score are sandbox-specific.
+	var view := _presenter.hud_view(world.state, world.focused, world.shift_paused, local_co_op)
+	view.tickets.clear()
+	view.score = ""
+	view.stars = ""
+	# Only P1 uses this touch pad. A local keyboard partner keeps their
+	# authentic controls hint rather than being told to tap P1's button.
+	if is_instance_valid(touch) and not view.hints.is_empty() and "WASD" in view.hints[0]:
+		view.hints[0] = _t("移动到厨具，点击交互", "Move to a station and tap Use")
+	_hud.display(view)
+	_hud.bottom.get_node("Feedback").hide()
 	for recipe in _recipe_counts:
 		var count: int = world.state.served_by_recipe.get(recipe, 0)
 		_recipe_counts[recipe].text = "×" + str(count)
@@ -247,7 +265,7 @@ func _update_overlay() -> void:
 
 
 func _build_ui() -> void:
-	var theme := preload("res://assets/ui/moon_dock_theme.tres").duplicate() as Theme
+	var theme := STYLE.duplicate() as Theme
 	# Font resources remain immutable globally; local copies disable unavailable
 	# system fallback on Web/Android and share the existing packaged font inventory.
 	var face: FontFile = FontMain.duplicate()
@@ -256,14 +274,30 @@ func _build_ui() -> void:
 	cjk.allow_system_fallback = false
 	var book: FontFile = CJKBook.duplicate()
 	book.allow_system_fallback = false
-	var extra: FontFile = CJKTiny.duplicate()
-	extra.allow_system_fallback = false
-	face.fallbacks = [cjk, book, extra]
+	face.fallbacks = [cjk, book]
 	theme.default_font = face
 	theme.default_font_size = 21
 	for type: StringName in [&"Button", &"Paper", &"Berry", &"Display", &"OptionButton"]:
 		theme.set_font(&"font", type, face)
 	overlay.theme = theme
+	_hud = HUD_SCENE.instantiate() as HUD
+	# Keep the actual HUD scene, not copies of the player cards/render logic.
+	var hud_theme := STYLE.duplicate() as Theme
+	var hud_default := hud_theme.default_font.duplicate() as FontVariation
+	hud_default.fallbacks = [cjk, book]
+	hud_theme.default_font = hud_default
+	var display := STYLE.get_font(&"font", &"Display").duplicate() as FontVariation
+	display.fallbacks = [cjk, book]
+	hud_theme.set_font(&"font", &"Display", display)
+	_hud.theme = hud_theme
+	overlay.add_child(_hud)
+	_hud.top.hide()
+	_hud.orders.hide()
+	_hud.bottom.get_node("TimeBadge").hide()
+	_hud.bottom.get_node("ScoreBadge").hide()
+	_hud.bottom.get_node("ScoreBadge/Hit").hide()
+	_hud.bottom.get_node("Feedback").hide()
+	_hud.hide()
 	var top := HBoxContainer.new()
 	_menu = top
 	top.name = "Header"
@@ -309,16 +343,8 @@ func _build_ui() -> void:
 	_stats.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	_stats.offset_left = 24; _stats.offset_right = 355
 	_stats.offset_top = 72; _stats.offset_bottom = 106
-	_notice = Label.new()
-	_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_notice.add_theme_color_override("font_color", IVORY)
-	_notice.add_theme_color_override("font_outline_color", INK)
-	_notice.add_theme_constant_override("outline_size", 4)
-	overlay.add_child(_notice)
-	_notice.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	_notice.offset_top = -64; _notice.offset_bottom = -26
 	_recipe_panel = PanelContainer.new()
-	_recipe_panel.add_theme_stylebox_override("panel", _box(Color("#273c40ed")))
+	_recipe_panel.add_theme_stylebox_override("panel", FreeSkin.dark_panel(14.0))
 	overlay.add_child(_recipe_panel)
 	_recipe_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	_recipe_panel.offset_left = -426; _recipe_panel.offset_right = -24
@@ -400,31 +426,11 @@ func _t(chinese: String, english: String) -> String:
 	return chinese if language.begins_with("zh") else english
 
 
-func _box(color: Color) -> StyleBoxFlat:
-	var b := StyleBoxFlat.new()
-	b.bg_color = color
-	b.set_corner_radius_all(15)
-	b.set_border_width_all(1)
-	b.border_color = Color("#516761")
-	b.content_margin_left = 14; b.content_margin_right = 14
-	b.content_margin_top = 7; b.content_margin_bottom = 7
-	return b
-
-
-func _style(button: BaseButton, _color: Color) -> void:
-	button.theme_type_variation = &"Paper"
-	var shared := preload("res://assets/ui/moon_dock_theme.tres")
-	for state_name in [&"normal", &"hover", &"pressed", &"focus", &"disabled"]:
-		button.add_theme_stylebox_override(state_name, shared.get_stylebox(state_name, &"Paper"))
-	for state_name in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_disabled_color"]:
-		button.add_theme_color_override(state_name, shared.get_color(state_name, &"Paper"))
-
-
 func _button(title: String, action: Callable) -> Button:
 	var button := Button.new()
 	button.text = title
 	button.focus_mode = Control.FOCUS_NONE
 	button.custom_minimum_size = Vector2(80, 48)
-	_style(button, INK)
+	button.theme_type_variation = &"Paper"
 	button.pressed.connect(action)
 	return button

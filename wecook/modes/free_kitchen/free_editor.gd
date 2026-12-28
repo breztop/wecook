@@ -11,9 +11,9 @@ const Presets := preload("res://modes/free_kitchen/free_presets.gd")
 const Layout := preload("res://modes/free_kitchen/free_layout.gd")
 const State := preload("res://kitchen/rules/kitchen_state.gd")
 const IngredientIcons := preload("res://ui/ingredient_icons.gd")
+const FreeSkin := preload("res://modes/free_kitchen/free_kitchen_skin.gd")
 const HISTORY_LIMIT := 32
 const INK := Color("#392438")
-const GOLD := Color("#ffc447")
 const IVORY := Color("#fffcf2")
 var world: Node3D
 var draft: Array = []
@@ -40,10 +40,12 @@ var _saved: OptionButton
 var _feedback: Label
 var _private_sync: CheckButton
 var _next_id := 1
+var _grid_projection: Array = []
 
 
 func _ready() -> void:
 	_build_ui()
+	set_process(false)
 
 
 func bind(kitchen: Node3D, items: Array, value: StringName, keep_history := false) -> void:
@@ -57,12 +59,17 @@ func bind(kitchen: Node3D, items: Array, value: StringName, keep_history := fals
 	adding = false
 	_preset.select(Presets.IDS.find(preset))
 	_storage.hide()
+	_grid_projection.clear()
+	set_process(true)
 	_refresh()
 	show()
 
 
 func unbind() -> void:
 	world = null
+	_grid_projection.clear()
+	set_process(false)
+	queue_redraw()
 	hide()
 
 
@@ -220,7 +227,7 @@ func redo() -> void:
 
 func _build_storage() -> void:
 	_storage = PanelContainer.new()
-	_storage.add_theme_stylebox_override("panel", _box(Color("#273c40f5")))
+	_storage.add_theme_stylebox_override("panel", FreeSkin.dark_panel(12.0))
 	add_child(_storage)
 	_storage.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT)
 	_storage.offset_left = -425; _storage.offset_right = -20
@@ -425,12 +432,15 @@ func _draw() -> void:
 	if not is_instance_valid(world):
 		return
 	var camera: Camera3D = world.camera
+	var occupied_cells := {}
+	for item in draft:
+		occupied_cells[Layout.cell_of(item)] = true
+	var selected_cell := Layout.cell_of(draft[selected]) if selected >= 0 else Vector2i(-1,-1)
 	for z in Layout.ROWS:
 		for x in Layout.COLS:
 			var cell := Vector2i(x,z)
-			var chosen := selected >= 0 and Layout.cell_of(draft[selected]) == cell
-			var occupied := Layout.occupied(draft, cell) >= 0
-			if occupied and not chosen:
+			var chosen := selected_cell == cell
+			if occupied_cells.has(cell) and not chosen:
 				continue
 			var p := Layout.point(cell) + Vector3.UP * (.84 if chosen else .025)
 			var points := PackedVector2Array()
@@ -446,9 +456,24 @@ func _draw() -> void:
 			draw_polyline(points, color, 3.5 if chosen else 1.2, true)
 
 
+# Selection/layout changes already call _refresh(). Only project the grid
+# again when the camera or the viewport actually changes, not at idle FPS.
+func _update_grid_projection() -> bool:
+	if not is_instance_valid(world) or not is_visible_in_tree():
+		return false
+	var camera: Camera3D = world.camera
+	var projection := [camera.get_instance_id(), camera.global_transform, camera.projection,
+		camera.fov, camera.size, camera.frustum_offset, camera.h_offset, camera.v_offset,
+		camera.keep_aspect, camera.get_viewport().get_visible_rect(), get_global_transform_with_canvas()]
+	if projection == _grid_projection:
+		return false
+	_grid_projection = projection
+	queue_redraw()
+	return true
+
+
 func _process(_delta: float) -> void:
-	if is_instance_valid(world):
-		queue_redraw()
+	_update_grid_projection()
 
 
 func _label(value: String, size_px: int) -> Label:
@@ -462,24 +487,10 @@ func _label(value: String, size_px: int) -> Label:
 	return label
 
 
-func _box(color: Color) -> StyleBoxFlat:
-	var b := StyleBoxFlat.new()
-	b.bg_color = color
-	b.set_corner_radius_all(15)
-	b.set_border_width_all(1)
-	b.border_color = Color("#516761")
-	b.content_margin_left = 12; b.content_margin_right = 12
-	b.content_margin_top = 7; b.content_margin_bottom = 7
-	return b
-
-
 func _style(button: BaseButton, variant := &"Paper") -> void:
-	button.theme_type_variation = variant if variant != &"Button" else &""
-	var shared := preload("res://assets/ui/moon_dock_theme.tres")
-	for state_name in [&"normal", &"hover", &"pressed", &"focus", &"disabled"]:
-		button.add_theme_stylebox_override(state_name, shared.get_stylebox(state_name, variant))
-	for state_name in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_disabled_color"]:
-		button.add_theme_color_override(state_name, shared.get_color(state_name, variant))
+	# OptionButton has its own shared dropdown styling, arrows and padding.
+	# All ordinary buttons inherit the existing Button/Paper/Berry variations.
+	button.theme_type_variation = &"" if button is OptionButton or variant == &"Button" else variant
 
 
 func _button(title: String, action: Callable) -> Button:

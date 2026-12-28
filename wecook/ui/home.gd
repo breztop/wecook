@@ -14,7 +14,7 @@ func _ready() -> void:
 	$Briefing/FreeKitchen.pressed.connect(local_mode_requested.emit.bind(&"free_kitchen"))
 	var mode_font := FontVariation.new()
 	mode_font.base_font = preload("res://assets/ui/fonts/LilitaOne-Regular.ttf")
-	mode_font.fallbacks = [preload("res://assets/ui/fonts/Chinese.otf"), preload("res://cookbook/cookbook_bookface.otf"), preload("res://modes/challenge/challenge_cjk_supplement.otf"), preload("res://modes/free_kitchen/sandbox_glyphs.otf")]
+	mode_font.fallbacks = [preload("res://assets/ui/fonts/Chinese.otf"), preload("res://cookbook/cookbook_bookface.otf")]
 	for button in [$Briefing/Challenge, $Briefing/FreeKitchen, $Briefing/Cookbook]:
 		button.add_theme_font_override("font", mode_font)
 	var bob := create_tween().set_loops().set_trans(Tween.TRANS_SINE)

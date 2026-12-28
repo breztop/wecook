@@ -46,4 +46,4 @@ add_child(mode)
 
 `test_challenge.gd` 继承原有键盘导航辅助，真实走位和E键交互，覆盖限定食材完成三单、单炉寿司一单、丢弃失败、暂停与恢复、重启、第三场景站位、超时、返回信号和输入清理。仅走通流程，不进行多轮跑分。
 
-字库：本模块通过本地FontVariation复用已有Lato/Lilita、Chinese与料理图鉴CJK字库；仅新增缺失的8个汉字字形 `challenge_cjk_supplement.otf`（Noto Sans CJK SC Bold，Adobe 2014–2021，SIL OFL 1.1；仓库已有完整授权文本 `wecook/cookbook/cookbook_cjk_OFL.txt`）。不改变全局语言或共享字体资源。
+字库：通过本地FontVariation复用共享Lato/Lilita及Chinese与料理图鉴CJK字库。原补充字形现已全部由共享字库覆盖，无独立字体文件；不改变全局语言或共享字体资源。

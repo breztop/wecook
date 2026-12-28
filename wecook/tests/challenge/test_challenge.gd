@@ -11,6 +11,8 @@ func _run() -> void:
 	mode.finished.connect(func(outcome): completed.append(outcome))
 	await _frames(3)
 	_check(mode.specs.size() == 3 and mode.kitchen != null, "three available challenges")
+	for char in "承担浪源艺费资部":
+		_check(mode._body_font.has_char(char.unicode_at(0)), "Shared font covers former challenge supplement: " + char)
 	_check(not mode.configure(&"invalid"), "reject unknown challenge")
 	var original = load("res://levels/level_01/level_01.tres")
 	var original_orders: int = original.order_schedule.size()

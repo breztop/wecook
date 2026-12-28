@@ -6,6 +6,8 @@ const State := Kitchen.State
 const Item := State.Item
 const Presets := preload("res://modes/free_kitchen/free_presets.gd")
 const Layout := preload("res://modes/free_kitchen/free_layout.gd")
+const HUD := preload("res://ui/kitchen_hud.gd")
+const Presenter := preload("res://ui/kitchen_presenter.gd")
 var mode: Node
 var kitchen: Kitchen
 var checks := 0
@@ -60,6 +62,11 @@ func _open(preset: StringName, duo := false) -> void:
 	check(kitchen.state.orders.size() == kitchen.state.rules.recipes.size(), "Every selectable recipe open")
 	check(kitchen.state.rules.auto_plates and kitchen.state.rules.plate_stock == 0, "Native unlimited plates")
 	check(kitchen.stations.size() == kitchen.state.slots.size(), "Station registry exact")
+	mode._update_overlay()
+	check(mode._hud is HUD and mode._hud.scene_file_path == "res://ui/gameplay_hud.tscn", "Reuses campaign HUD scene")
+	check(mode._hud.visible and mode._hud.players[0].visible and mode._hud.players[1].visible == duo, "Independent active player cards")
+	check(not mode._hud.orders.visible and not mode._hud.bottom.get_node("TimeBadge").visible and not mode._hud.bottom.get_node("ScoreBadge").visible,
+		"No timed orders, score or countdown in sandbox")
 	var pass_station: Node3D = kitchen.stations[&"pass"]
 	check(pass_station.basis.z.is_equal_approx(Vector3.FORWARD), "Default south-edge pass faces inward -Z")
 	check((-pass_station.basis.z).is_equal_approx(Vector3.BACK), "Pass dispatch points outward +Z")
@@ -106,6 +113,17 @@ func _editor_roundtrip() -> void:
 	check(mode.start({"preset":&"fresh", "editor":true, "local_co_op":false}), "Open actual editor")
 	var editor = mode.editor
 	check(mode.edit_mode and mode.world.shift_paused and editor.visible and not mode.world.cooks[1].visible, "Preview is isolated and no chef/timer runs")
+	check(not mode._hud.visible, "Player HUD hidden in layout editing")
+	editor._grid_projection.clear()
+	check(editor._update_grid_projection() and not editor._update_grid_projection(), "Grid projects once for an unchanged camera")
+	var old_camera_position: Vector3 = mode.world.camera.position
+	mode.world.camera.position.x += .5
+	check(editor._update_grid_projection() and not editor._update_grid_projection(), "Grid follows camera motion, stops at rest")
+	mode.world.camera.position = old_camera_position
+	check(editor._update_grid_projection(), "Grid redraw on returning to original camera")
+	var labels: Font = editor._status.get_theme_font("font")
+	for char in "仅件作删坊尝布持撤操支旋替档消添留称编自该谱辑销除":
+		check(labels.has_char(char.unicode_at(0)), "Shared font covers former editor supplement: " + char)
 	var n: int = mode.layout.size()
 	check(editor.select_cell(Vector2i(1,3)), "Select existing cutting board")
 	check(editor.select_cell(Vector2i(1,2)), "Move board to free tile")
@@ -205,6 +223,13 @@ func _run() -> void:
 	mode.reset_kitchen()
 	check(kitchen.state.served == 0 and kitchen.state.held_item(1) == Item.EMPTY, "Reset local state")
 	check(not mode.start({"preset": "invalid"}), "Reject invalid preset gracefully")
+	check(mode.start({"preset": &"fresh", "local_co_op": true, "editor": false, "touch": true}), "Actual touch sandbox opened")
+	mode.world.set_physics_process(false)
+	mode._update_overlay()
+	check(is_instance_valid(mode.touch) and mode._hud.players[0].get_node("HeldItem").get_theme_font_size("font_size") == 19, "Canonical mobile HUD typography")
+	check(mode._hud.players[0].get_node("InteractionHint").text == "Move to a station and tap Use" or mode._hud.players[0].get_node("InteractionHint").text == "移动到厨具，点击交互", "P1 touch hint")
+	check("Arrows" in mode._hud.players[1].get_node("InteractionHint").text, "P2 retains real keyboard hint")
+	mode.touch_enabled = false
 	await _open(&"bistro")
 	var s := kitchen.state
 	use(_stock(Item.POTATO))
@@ -218,10 +243,31 @@ func _run() -> void:
 	use(&"pass")
 	check(s.served == 1, "Fries served")
 	await _open(&"seafood", true)
+	# Dedicated seafood appliances must be the campaign's same native scenes,
+	# with original one-cell collision/reach, item anchors and rule IDs.
+	for pair in [[&"rinse", State.Kind.RINSE], [&"steam", State.Kind.STEAM], [&"soup", State.Kind.SOUP], [&"grill", State.Kind.SEAFOOD_GRILL]]:
+		var station: Kitchen.Station = kitchen.stations[pair[0]]
+		check(station.scene_file_path == "res://kitchen/components/seafood_floor_%s.tscn" % pair[0], "Uses campaign floor fixture " + pair[0])
+		check(station.kind == pair[1] and station.reach_size == Vector2(1.18,1.18), "Preserves appliance kind and reach " + pair[0])
+		check((station.get_node("Collision").shape as BoxShape3D).size.is_equal_approx(Vector3(1.18,.816,1.18)), "One-cell collision " + pair[0])
 	s = kitchen.state
 	check(kitchen.actor_ids == [1, 2], "Existing local two-player controller")
 	use(_stock(Item.DIRTY_LOBSTER), 0.0, 2)
 	check(s.held_item(2) == Item.DIRTY_LOBSTER, "Actor 2 catches lobster")
+	# Actual second chef's held lobster and facing target feed the same
+	# Presenter as cooperative mode; P1 remains separate.
+	for actor in [1, 2]:
+		kitchen.focused[actor] = kitchen.target_for(kitchen.cooks[actor])
+	mode._update_overlay()
+	var expected := Presenter.new().hud_view(s, kitchen.focused, kitchen.shift_paused, true)
+	for i in 2:
+		var panel: Panel = mode._hud.players[i]
+		var expected_hint: String = expected.hints[i]
+		if i == 0 and is_instance_valid(mode.touch) and "WASD" in expected_hint:
+			expected_hint = mode._t("移动到厨具，点击交互", "Move to a station and tap Use")
+		check(panel.get_node("HeldItem").text == expected.held[i] and panel.get_node("InteractionHint").text == expected_hint,
+			"Player %d shows canonical held item and target hint" % (i+1))
+	check(expected.held[0] != expected.held[1], "Actual player states remain separate")
 	check(not s.can_use(2, &"steam"), "Dirty lobster cannot skip rinse")
 	use(&"rinse", 0.0, 2)
 	use(&"rinse", State.RINSE_TIME, 2)
