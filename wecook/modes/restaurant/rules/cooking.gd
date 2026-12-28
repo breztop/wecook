@@ -7,7 +7,7 @@ const SOUP = ["soup", "onionsoup", "mushsoup", "beefsoup"]
 
 
 static func output(s, m, auto := false):
-	if m.get("fire", false):
+	if m.get("fire", false) or m.get("pickup", false):
 		return ""
 	if m.kind in Menu.sources:
 		return m.kind
@@ -38,7 +38,7 @@ static func extract(s, m):
 
 
 static func accepts(m, item):
-	if item == "" or m.get("fire", false):
+	if item == "" or m.get("fire", false) or m.get("pickup", false):
 		return false
 	if m.kind == "rack":
 		return item == "plate"

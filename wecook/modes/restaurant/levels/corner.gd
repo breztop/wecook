@@ -87,6 +87,24 @@ static func path(parent: Dictionary, seat: Vector2i) -> Array:
 			return points
 	return []
 
+# Walk to a free square next to a pickup counter, not inside its collision.
+# Route selection is deterministic and uses the same flood-fill as seating.
+static func pickup_route(parent: Dictionary, counter: Dictionary) -> Array:
+	var best: Array = []
+	for blocked in blocks(counter):
+		for direction in DIRECTIONS:
+			var cell: Vector2i = blocked + direction
+			if cell == DOOR or not parent.has(cell):
+				continue
+			var route := [cell]
+			while cell != DOOR:
+				cell = parent[cell]
+				route.append(cell)
+			route.reverse()
+			if best.is_empty() or route.size() < best.size():
+				best = route
+	return best
+
 
 static func accessible(stations: Array, players: Array) -> bool:
 	var parent = routes(stations)

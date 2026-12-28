@@ -72,6 +72,9 @@ func advance(players: Array) -> String:
 		return "请先放好家具"
 	if not Map.accessible(s.stations, players):
 		return "请留出通往桌椅、设备和入口的通道"
+	# Migrate older prep saves only if the existing layout has a safe spot.
+	if s.mode != "quick" and Layout.ensure_pickup(s.stations, players):
+		s.revision += 1
 	customers.prepare(s)
 	if customers.seats.is_empty():
 		return "需要至少一把面朝餐桌的椅子"
@@ -111,6 +114,8 @@ func arrange(p: int, id: int, cell: Vector2i, rotate: bool, players: Array) -> S
 	if s.paused or s.phase != "prep":
 		return ""
 	var held = s.moving[p]
+	if held < 0 and id >= 0 and s.stations[id].get("pickup", false):
+		return "固定外带窗口"
 	if held < 0 and id >= 0 and s.stations[id].kind in ["wall", "window"]:
 		return "固定墙体"
 	if held < 0 and (id < 0 or s.moving.has(id)):
@@ -141,7 +146,7 @@ func use(p: int, id: int) -> String:
 		return ""
 	var m = s.stations[id]
 	var hand = s.hands[p]
-	if m.kind == "table":
+	if m.kind == "table" or m.get("pickup", false):
 		return customers.order(s, m, p)
 	if m.kind == "trash":
 		if hand == "":

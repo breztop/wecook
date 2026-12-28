@@ -57,8 +57,30 @@ static func make(layout: int, family: int, seed_value: int) -> Array:
 			rows.append(table)
 			rows.append(machine("chair", table.cell + Vector2i.DOWN, 2))
 		if Map.accessible(rows, SPAWNS):
+			ensure_pickup(rows, SPAWNS)
 			return rows
 	return []
+
+# Reuse the existing two-cell serving fixture, near the front door. A
+# legacy or crowded layout can remain dine-in-only if no valid slot exists.
+static func ensure_pickup(stations: Array, players: Array) -> bool:
+	for m in stations:
+		if m.kind == "pass" and m.get("pickup", false):
+			return false
+	for z in [4, 3, 2]:
+		for x in [-2, 1, -4, 3, -6, 5, -5, 4, -3, 2, -1, 0]:
+			var m := machine("pass", Vector2i(x, z))
+			m.pickup = true
+			if not Map.fits(stations, m) or Map.blocks(m).any(func(c): return players.has(c)):
+				continue
+			var next := stations + [m]
+			if not Map.accessible(next, players):
+				continue
+			if Map.pickup_route(Map.routes(next), m).is_empty():
+				continue
+			stations.append(m)
+			return true
+	return false
 
 
 static func seats(stations: Array) -> Dictionary:

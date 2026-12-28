@@ -6,18 +6,33 @@ const Layout = preload("res://modes/restaurant/building/layout.gd")
 const TYPES = ["散客", "急客", "常客", "美食家", "外带", "预约", "家庭"]
 const QUEUE_PATIENCE := 100.0
 const GROUP_RESERVE_AFTER := 20.0
+const BOOKING_LEAD := 12.0
 var seats = {}
 var groups = []
 var routes = {}
+var pickup_station := -1
+var pickup_path: Array = []
 
 
 func prepare(s):
 	seats = Layout.seats(s.stations)
 	groups = Layout.clusters(s.stations, seats)
 	routes = Map.routes(s.stations)
+	pickup_station = -1
+	pickup_path.clear()
+	for i in s.stations.size():
+		var m: Dictionary = s.stations[i]
+		if m.kind != "pass" or not m.get("pickup", false):
+			continue
+		var path := Map.pickup_route(routes, m)
+		if not path.is_empty():
+			pickup_station = i
+			pickup_path = path
+			break
+	s.reserved_table = -1
 
 
-func arrive(s):
+func _party_size(s) -> int:
 	var capacity = 1
 	for group in groups:
 		capacity = maxi(capacity, group.size())
@@ -27,9 +42,65 @@ func arrive(s):
 		size = mini(
 			mini(s.total - s.spawned, capacity), 1 + (s.day + s.spawned + s.seed) % mini(s.day, 4)
 		)
+	return size
+
+
+func _party_type(s, size: int) -> String:
+	var career: bool = s.mode != "quick"
+	var type: String = "家庭" if size > 1 else (TYPES[(s.day + s.spawned) % 6] if career else "散客")
+	# A legacy/full floor plan without a pickup counter has no takeout route.
+	return "散客" if type == "外带" and pickup_station < 0 else type
+
+
+func _station(g: Dictionary) -> int:
+	return int(g.get("pickup", -1)) if int(g.get("pickup", -1)) >= 0 else int(g.table)
+
+
+func _route(g: Dictionary) -> Array:
+	return pickup_path if int(g.get("pickup", -1)) >= 0 else Map.path(routes, seats[g.table])
+
+
+func _available(s, index: int) -> bool:
+	return index >= 0 and index < s.stations.size() and s.stations[index].guest < 0 and s.stations[index].item == ""
+
+
+# Keep one real table free for an incoming booking for at most twelve
+# seconds. Do not take the cluster already owed to an older waiting group.
+func _reserve_booking(s) -> void:
+	if s.spawned >= s.total or s.next > BOOKING_LEAD or _party_type(s, _party_size(s)) != "预约":
+		s.reserved_table = -1
+		return
+	if _available(s, s.get("reserved_table", -1)):
+		return
+	s.reserved_table = -1
+	var protected_group := -1
+	for i in s.guests.size():
+		var waiting: Dictionary = s.guests[i]
+		if i == waiting.first and waiting.state == "queue":
+			var candidate := reserve_group(s, waiting)
+			if candidate >= 0:
+				protected_group = candidate
+				break
+	var best_capacity := 5
+	for i in groups.size():
+		if i == protected_group:
+			continue
+		var group: Array = groups[i]
+		if group.size() >= best_capacity:
+			continue
+		var free := _free_tables(s, group)
+		if free.is_empty():
+			continue
+		s.reserved_table = free[0]
+		best_capacity = group.size()
+
+
+func arrive(s):
+	var size := _party_size(s)
+	var career: bool = s.mode != "quick"
 	var first = s.guests.size()
 	var family = Menu.family(s.family)
-	var type = "家庭" if size > 1 else TYPES[(s.day + s.spawned) % 6] if career else "散客"
+	var type := _party_type(s, size)
 	for i in size:
 		var dish = "deluxe" if s.day > 1 and s.spawned % 2 == 1 else "burger"
 		if career:
@@ -50,6 +121,7 @@ func arrive(s):
 				"courses": courses,
 				"extras": 0,
 				"table": -1,
+				"pickup": pickup_station if type == "外带" else -1,
 				"left": QUEUE_PATIENCE,
 				"pos": Vector2(0, 5),
 				"step": 0,
@@ -60,6 +132,13 @@ func arrive(s):
 			}
 		)
 		s.spawned += 1
+	var reserved: int = s.get("reserved_table", -1)
+	if type == "预约" and _available(s, reserved):
+		var g: Dictionary = s.guests[first]
+		g.table = reserved
+		g.state = "enter"
+		s.stations[reserved].guest = first
+	s.reserved_table = -1
 	s.next = Day.interval(s) * size
 
 
@@ -68,7 +147,7 @@ func party(s, g):
 
 
 func _free_tables(s, group: Array) -> Array:
-	return group.filter(func(idx): return s.stations[idx].guest < 0 and s.stations[idx].item == "")
+	return group.filter(func(idx): return idx != s.get("reserved_table", -1) and _available(s, idx))
 
 
 # Prefer the cluster nearest to freeing enough tables, then minimise excess
@@ -107,6 +186,13 @@ static func queue_summary(s: Dictionary) -> Vector4i:
 
 
 func seat(s, g, blocked_group := -1):
+	var pickup: int = g.get("pickup", -1)
+	if pickup >= 0:
+		if _available(s, pickup):
+			s.stations[pickup].guest = g.first
+			g.state = "enter"
+			g.pos = Vector2(0, 5)
+		return
 	for group_id in groups.size():
 		if group_id == blocked_group:
 			continue
@@ -129,7 +215,7 @@ func order(s, m, p):
 		m.item = ""
 		return "收盘"
 	if m.guest < 0:
-		return "等待顾客入座"
+		return "等待外带顾客" if m.get("pickup", false) else "等待顾客入座"
 	var g = s.guests[m.guest]
 	if g.state == "order":
 		if party(s, g).any(func(x): return x.state == "enter"):
@@ -143,60 +229,72 @@ func order(s, m, p):
 	s.hands[p] = ""
 	g.fast = g.left > g.limit * .65
 	if g.dish == g.main:
-		m.item = g.dish
+		if g.get("pickup", -1) >= 0:
+			# Transfer food to the takeaway handoff and return its clean
+			# serving plate. It never occupies a dining table or creates dirty dishes.
+			s.stock += 1
+		else:
+			m.item = g.dish
 	else:
 		g.extras += {"juice": 8, "starter": 6, "sweet": 9}[g.dish]
 	if g.courses:
 		g.dish = g.courses.pop_front()
 		g.left = g.limit if g.dish == g.main else 50.0
 		return "下一道 · " + Menu.ITEMS[g.dish][0]
+	if g.get("pickup", -1) >= 0:
+		pay(s, m, g)
+		return "外带已交付"
 	g.state = "ready"
 	if party(s, g).all(func(x): return x.state == "ready"):
 		for member in party(s, g):
 			member.state = "eat"
-			member.left = 1.0 if member.type == "外带" else 5.0
+			member.left = 5.0
 	return "上菜"
 
 
 func miss(s, g):
 	s.rep -= 1
 	s.missed += g.size
-	for member in party(s, g):
-		if member.table < 0:
+	for i in g.size:
+		var member: Dictionary = s.guests[g.first + i]
+		var station := _station(member)
+		if station < 0 or s.stations[station].guest != g.first + i:
 			member.state = "done"
 		else:
-			var table = s.stations[member.table]
-			if table.item != "":
+			var table = s.stations[station]
+			if member.get("pickup", -1) < 0 and table.item != "":
 				table.item = "dirty"
 			member.state = "leave"
-			member.step = mini(member.step, Map.path(routes, seats[member.table]).size() - 1)
+			member.step = mini(member.step, _route(member).size() - 1)
 	if s.rep <= 0:
 		s.phase = "lost"
 
 
 func pay(s, m, g):
+	var pickup: bool = g.get("pickup", -1) >= 0
 	var tip = 0
 	if s.mode != "quick":
 		tip = {"美食家": 4, "常客": 2, "预约": 3}.get(g.type, 1) + int(g.get("fast", false)) * 2
 		tip += int("tips" in s.events) * 4 + int("rush" in s.events) * 3
 		if "regular" in s.events and s.income == 0:
 			tip += 18
-		if not "clean" in s.events and s.served % 2 == 0:
+		if not pickup and not "clean" in s.events and s.served % 2 == 0:
 			var tile = Map.path(routes, seats[g.table])
 			if tile.size() >= 2 and not s.spills.has(tile[-2]):
 				s.spills.append(tile[-2])
-	var payment = Menu.PRICES[m.item] + tip + g.extras
+	var payment = Menu.PRICES[g.main if pickup else m.item] + tip + g.extras
 	s.tips += tip
 	s.income += payment
 	s.money += payment
 	s.served += 1
-	m.item = "dirty"
+	m.item = "" if pickup else "dirty"
 	g.state = "leave"
 
 
 func tick(s, dt):
 	s.elapsed += dt
 	s.next -= dt
+	_reserve_booking(s)
 	if s.spawned < s.total and s.next <= 0:
 		arrive(s)
 	var done = 0
@@ -223,9 +321,9 @@ func tick(s, dt):
 				if g.left <= 0 and s.mode != "practice":
 					miss(s, g)
 				continue
-		var m = s.stations[g.table]
+		var m = s.stations[_station(g)]
 		if g.state in ["enter", "leave"]:
-			var path = Map.path(routes, seats[g.table])
+			var path: Array = _route(g)
 			var goal = Vector2(path[g.step])
 			g.pos = g.pos.move_toward(goal, dt * 2.6)
 			if g.pos == goal:

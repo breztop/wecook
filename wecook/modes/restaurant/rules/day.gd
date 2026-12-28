@@ -40,7 +40,8 @@ static func start(s, mode, family, layout, theme, seed_value):
 			"cost": 0,
 			"limit": 3 if mode == "quick" else 12,
 			"clock": 0.0,
-			"special": false
+			"special": false,
+			"reserved_table": -1
 		}
 	)
 	if mode != "quick":
@@ -127,6 +128,7 @@ static func next_day(s):
 	s.stock = s.plates
 	s.hands.fill("")
 	s.guests.clear()
+	s.reserved_table = -1
 	for m in s.stations:
 		if m.kind != "cold" or m.item in Menu.PRICES or m.item in ["dirty", "plate"]:
 			m.item = ""

@@ -36,9 +36,9 @@ func _init(i: int):
 		boots.append(ball(Vector3(.15 * side, .15, .06), Vector3(.24, .3, .38), "323047"))
 
 
-func pose(seated: bool, eating: bool, delta: float):
-	phase += delta * (3.0 if seated else 14.0)
-	body.position.y = (.23 if seated else 0.0) + absf(sin(phase)) * (.02 if seated else .065)
+func pose(seated: bool, eating: bool, delta: float, walking := true):
+	phase += delta * (3.0 if seated else (14.0 if walking else 2.5))
+	body.position.y = (.23 if seated else 0.0) + absf(sin(phase)) * (.02 if seated else (.065 if walking else .008))
 	body.rotation.x = .19 * absf(sin(phase)) if eating else 0.0
 	for b in 2:
-		boots[b].position.z = .33 if seated else .06 + .16 * sin(phase + b * PI)
+		boots[b].position.z = .33 if seated else .06 + (.16 if walking else 0.0) * sin(phase + b * PI)

@@ -351,10 +351,10 @@ func update(s: Dictionary, contexts: Array):
 		progress = (
 			"收尾"
 			if s.spawned >= s.total
-			else "到店 %d/%d · 下批 %ds" % [s.spawned, s.total, ceili(s.next)]
+			else "到店 %d/%d · %s %ds" % [s.spawned, s.total, "预约" if s.get("reserved_table", -1) >= 0 else "下批", ceili(s.next)]
 		)
 	if english():
-		stats.text = "Day %d · %s" % [s.day, "Prep" if s.phase == "prep" else "%d/%d · %ds" % [s.spawned, s.total, maxi(0, ceili(s.next))]]
+		stats.text = "Day %d · %s" % [s.day, "Prep" if s.phase == "prep" else "%d/%d · %s%ds" % [s.spawned, s.total, "Book " if s.get("reserved_table", -1) >= 0 else "", maxi(0, ceili(s.next))]]
 		balance.text = "$%d" % s.money
 		reputation.text = "Rep %d" % s.rep
 		served_count.text = "Served %d" % s.served

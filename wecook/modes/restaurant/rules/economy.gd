@@ -67,6 +67,8 @@ static func manage(s, cmd, arg, id, players):
 	if id < 0 or id >= s.stations.size() or s.moving.any(func(x): return x >= 0):
 		return "请放下家具并面向目标"
 	var m = s.stations[id]
+	if m.get("pickup", false):
+		return "固定外带窗口"
 	if cmd == "filter" and m.kind == "grab" and m.level > 1:
 		var filters = (
 			["", "meat", "plate", "dirty", "burger", "deluxe", "medium_meat", "well_meat"]

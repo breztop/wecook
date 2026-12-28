@@ -634,7 +634,7 @@ func context(p: int) -> Dictionary:
 	var key := hand
 	if id >= 0:
 		var station = s.stations[id]
-		var name_text := tr(Menu.MACHINES[station.kind][0])
+		var name_text := tr("外带窗口" if station.get("pickup", false) else Menu.MACHINES[station.kind][0])
 		var current: String = room.stations[id].hint
 		hint = name_text
 		if not current.is_empty() and current != name_text:

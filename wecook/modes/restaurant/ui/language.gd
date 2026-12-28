@@ -133,6 +133,11 @@ const NAMES = {
 	"m_washer": "Washer"
 }
 const UI = {
+	"固定外带窗口": "Fixed pickup counter",
+	"外带窗口": "Pickup counter",
+	"等待外带顾客": "Waiting for pickup",
+	"外带已交付": "Takeaway handed over",
+	"预约": "Booked",
 	"面向工作台":"Face a work station", "移动家具":"Move furniture",
 	"按住工作键灭火":"Hold Work to extinguish", "按住工作键":"Hold Work",
 	"●   营业准备中    /    EST. 2026": "●   OPENING SOON    /    EST. 2026",

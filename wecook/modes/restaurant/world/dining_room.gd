@@ -382,6 +382,10 @@ func draw(s: Dictionary, dt: float):
 			title = "起火！按住工作键"
 		if m.kind in ["starter", "sweet"]:
 			title = Menu.ITEMS[m.kind][0]
+		if m.get("pickup", false):
+			title = "外带窗口"
+		elif m.kind == "table" and s.get("reserved_table", -1) == i:
+			title = tr("预约") + " %ds" % maxi(0, ceili(s.next))
 		if m.kind == "drink" and m.time > 0:
 			title = "补充 %.1f" % m.time
 		if m.kind == "trash" and s.bin > 0:
@@ -436,15 +440,18 @@ func draw(s: Dictionary, dt: float):
 		c.body.visible = g.state != "done"
 		if not c.body.visible:
 			continue
-		var seated = g.state in ["order", "wait", "ready", "eat"]
+		var pickup: int = g.get("pickup", -1)
+		var seated = pickup < 0 and g.state in ["order", "wait", "ready", "eat"]
 		var dest = Map.world(g.pos)
 		var diff = dest - c.body.position
 		c.body.position = c.body.position.lerp(dest, minf(1, dt * 17))
 		if seated:
 			diff = Map.world(s.stations[g.table].cell) - dest
+		elif pickup >= 0 and g.state in ["order", "wait"]:
+			diff = Map.world(s.stations[pickup].cell) - dest
 		if diff.length() > .01:
 			c.body.rotation.y = atan2(diff.x, diff.z)
-		c.body.pose(seated, g.state == "eat", dt)
+		c.body.pose(seated, g.state == "eat", dt, pickup < 0 or g.state in ["enter", "leave", "queue"])
 		c.ticket.rotation.y = -c.body.rotation.y
 		c.ticket.show_order(g.state == "wait", g.left / g.limit)
 		c.label.position.y = 2.96 if g.state == "wait" else 2.0
@@ -453,7 +460,7 @@ func draw(s: Dictionary, dt: float):
 			"order":
 				c.label.text = (
 					(
-						"Order %d"
+						("Pickup %d" if pickup >= 0 else "Order %d")
 						if TranslationServer.get_locale().begins_with("en")
 						else g.type + " 点餐 %d"
 					)
