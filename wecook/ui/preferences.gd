@@ -112,6 +112,7 @@ func build(about: bool) -> void:
 		box.add_child(sound)
 		var caption := Label.new()
 		caption.text = "Volume"
+		caption.add_theme_font_size_override("font_size", 20)
 		sound.add_child(caption)
 		var volume := HSlider.new()
 		volume.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -121,6 +122,7 @@ func build(about: bool) -> void:
 		var percent := Label.new()
 		percent.custom_minimum_size.x = 54
 		percent.text = "%d%%" % volume.value
+		percent.add_theme_font_size_override("font_size", 19)
 		sound.add_child(percent)
 		volume.value_changed.connect(func(v):
 			audio.adjust(v / 100.0)
@@ -128,6 +130,7 @@ func build(about: bool) -> void:
 		)
 		var mute := CheckButton.new()
 		mute.text = "Mute"
+		mute.add_theme_font_size_override("font_size", 19)
 		mute.add_theme_color_override("font_color", Color("392438"))
 		mute.button_pressed = audio.muted
 		mute.toggled.connect(_mute)
@@ -139,6 +142,7 @@ func build(about: bool) -> void:
 		tuning.add_child(row)
 		var view_caption := Label.new()
 		view_caption.text = "View"
+		view_caption.add_theme_font_size_override("font_size", 20)
 		row.add_child(view_caption)
 		var view := HSlider.new()
 		view.min_value = 0.0
@@ -164,6 +168,7 @@ func build(about: bool) -> void:
 		for key in ["vibration", "low_power", "fullscreen"]:
 			var toggle := CheckButton.new()
 			toggle.add_theme_color_override("font_color", Color("392438"))
+			toggle.add_theme_font_size_override("font_size", 19)
 			toggle.text = {"vibration":"Vibration","low_power":"30 FPS","fullscreen":"Full screen"}[key]
 			toggle.button_pressed = get(key)
 			toggle.toggled.connect(func(value): set(key, value))
