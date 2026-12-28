@@ -362,3 +362,4 @@
 上菜/场景,双区厨房外景,res://assets/restaurant/stage/venues/venue_4.tscn,静态,2910,24.942×2.383×16.491,-0.252,7620,独立外景；不占经营格，不注册工位
 上菜/场景,花园餐厅外景,res://assets/restaurant/stage/venues/venue_5.tscn,静态,3356,25.723×3.456×15.765,-0.242,87824,独立外景；不占经营格，不注册工位
 上菜/场景,城市大店外景,res://assets/restaurant/stage/venues/venue_6.tscn,静态,3322,26.119×4.575×16.867,-0.438,100898,独立外景；不占经营格，不注册工位
+关卡/天空,飞船舷灯,res://levels/level_08/visuals/navigation_lamp.tscn,静态,1617,0.320×0.310×0.270,-0.145,120,外观；用于热气球吊篮边缘，不注册工位

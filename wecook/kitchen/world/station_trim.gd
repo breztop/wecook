@@ -13,6 +13,7 @@ var _plunger: MeshInstance3D
 var _bell_height := 0.0
 const BELT_SPEED := 0.78
 const BELT_HALF := 0.46
+var _outfeed := 0.0
 
 
 func dress(kind: State.Kind) -> void:
@@ -189,19 +190,26 @@ func returns_tray() -> void:
 
 # A two-cell pass keeps both independent reach targets on moving floors.
 # The first section owns the continuous worktop and the moving dish.
-func service_counter(style: int, section: int) -> void:
+func service_counter(style: int, section: int, outfeed := 0.0) -> void:
 	if section == 2:
 		return
 	var span := 2.36 if section == 1 else 1.18
 	var mid := (span - 1.18) / 2
+	_outfeed = maxf(outfeed, 0.0) if style == 1 else 0.0
 	# Leave the original counter's wood lip and front hatch exposed.
 	_box(Vector3(mid, 0.77, 0.579), Vector3(span - 0.04, 0.105, 0.046), RED)
-	_box(Vector3(mid, 0.858, 0), Vector3(span - 0.035, 0.04, 1.03), "492e3b")
+	_box(Vector3(mid, 0.858, -_outfeed * 0.5), Vector3(span - 0.035, 0.04, 1.03 + _outfeed), "492e3b")
+	if _outfeed > 0.0:
+		# Cantilevered extension over the guest terrace; no new interaction collider.
+		_box(Vector3(mid, 0.775, -0.485 - _outfeed * 0.5), Vector3(span - 0.045, 0.125, _outfeed), "713937")
+		for edge in [-1, 1]:
+			_box(Vector3(mid + edge * (span * 0.5 - 0.045), 0.908, -0.485 - _outfeed * 0.5), Vector3(0.09, 0.08, _outfeed), "fff0cc")
 	for side in [-1, 1]:
-		_box(Vector3(mid, 0.91, side * 0.485), Vector3(span, 0.08, 0.085), "fff0cc")
+		var rail_z: float = side * 0.485 - (_outfeed if side < 0 else 0.0)
+		_box(Vector3(mid, 0.91, rail_z), Vector3(span, 0.08, 0.085), "fff0cc")
 		for edge in [-1, 1]:
 			var x: float = mid + edge * (span * 0.5 - 0.08)
-			_disc(Vector3(x, 0.96, side * 0.485), 0.082, 0.025, BRASS)
+			_disc(Vector3(x, 0.96, rail_z), 0.082, 0.025, BRASS)
 	# Striped valance over the open serving window, above the rear rail.
 	for side in [-1, 1]:
 		var x: float = mid + side * (span * 0.5 - 0.066)
@@ -226,9 +234,11 @@ func service_counter(style: int, section: int) -> void:
 		_part(scallop, Vector3(x, 1.368, -0.329), tone).rotation.x = PI / 2
 	if style == 1:
 		# Wrap underneath the raised rails at either end of the belt.
-		var pitch := BELT_HALF * 2 / 8
-		for i in 8:
-			var slat := _box(Vector3(mid, 0.902, (i - 3.5) * pitch),
+		var belt_length := BELT_HALF * 2 + _outfeed
+		var slats := ceili(belt_length / (BELT_HALF * 2 / 8))
+		var pitch := belt_length / slats
+		for i in slats:
+			var slat := _box(Vector3(mid, 0.902, (i - (slats - 1) * 0.5) * pitch - _outfeed * 0.5),
 					Vector3(span - 0.055, 0.046, pitch - 0.012), "d0d7d2" if i % 2 else "bac7c6")
 			_belt.append(slat)
 	else:
@@ -276,7 +286,7 @@ func dispatch(dish: State.Item) -> void:
 		tween.tween_property(_plunger, "position:y", _bell_height, 0.14).set_trans(Tween.TRANS_BACK)
 		tween.tween_property(view, "position:z", -0.32, 0.32)
 	else:
-		tween.tween_property(view, "position:z", -0.32, 0.49 / BELT_SPEED)
+		tween.tween_property(view, "position:z", -0.32 - _outfeed, (0.49 + _outfeed) / BELT_SPEED)
 	tween.tween_property(view, "scale", Vector3.ZERO, 0.15)
 	tween.tween_callback(view.queue_free)
 
@@ -286,7 +296,7 @@ func _process(delta: float) -> void:
 		set_process(false)
 		return
 	for slat in _belt:
-		slat.position.z = wrapf(slat.position.z - delta * BELT_SPEED, -BELT_HALF, BELT_HALF)
+		slat.position.z = wrapf(slat.position.z - delta * BELT_SPEED, -BELT_HALF - _outfeed, BELT_HALF)
 
 # Common 3D progress meter; callers own the progress and animation policies.
 static func configure_meter(meter: MeshInstance3D, at: Vector3) -> void:

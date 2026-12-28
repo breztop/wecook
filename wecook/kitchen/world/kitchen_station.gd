@@ -9,6 +9,8 @@ const BLUE := Color("#a7c4ff")
 
 @export_enum("Bell", "Conveyor") var pass_style := 0
 @export_enum("Single", "Start", "End") var pass_section := 0
+## Visual conveyor projection in metres, along the dispatch side (local -Z).
+@export_range(0.0, 1.2, 0.01) var pass_outfeed := 0.0
 @export var compact := false
 @export var pizza_oven := false
 @export var custom_crate_trim := false
@@ -102,7 +104,7 @@ func _ready() -> void:
 	_preview = get_viewport().has_meta("kitchen_preview")
 	add_child(trim)
 	if kind == State.Kind.HATCH:
-		trim.service_counter(pass_style, pass_section)
+		trim.service_counter(pass_style, pass_section, pass_outfeed)
 	elif kind == State.Kind.PLATES and compact and $Visual/Mat.visible:
 		trim.clean_tray()
 	elif kind == State.Kind.RETURNS:
