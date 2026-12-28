@@ -158,14 +158,44 @@ func _process(delta: float) -> void:
 
 var crimp_machine: Node3D
 
+# A camera/physics frame is not itself a change to a countertop. Only the
+# passive cases below are eligible; moving stock, timers, flames and RINSE
+# equipment still take the complete visual path whenever active.
+const PASSIVE_VISUAL_KINDS := [
+	State.Kind.CRATE, State.Kind.HATCH, State.Kind.COUNTER, State.Kind.TRASH,
+	State.Kind.PLATES, State.Kind.DRAIN, State.Kind.PIZZA_TRAY,
+]
+var _cached_visual_kind := -1
+var _cached_visual := Vector4i.ZERO
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		_cached_visual_kind = -1
+
+
 func render_slot(state: State, focus_mask: int, smooth := false) -> void:
+	var slot := state.slots[station_id]
+	var passive := kind in PASSIVE_VISUAL_KINDS
+	# Empty, non-working stations have no timed visual to update. Explicitly
+	# exclude equipment that samples an animation/offset on each render.
+	var idle := slot.item == State.Item.EMPTY and slot.stack == 0 and slot.timer == 0.0 and not slot.working and oven == null and kind not in [State.Kind.CATCH, State.Kind.RINSE]
+	if passive or idle:
+		# Plate racks switch between finite and infinite stock on a restart.
+		# State snapshots can replace/reset a slot; use its values, not identity.
+		var key := Vector4i(slot.item, slot.stack, focus_mask, state.rules.plate_stock if kind == State.Kind.PLATES else 0)
+		if _cached_visual_kind == kind and _cached_visual == key:
+			return
+		_cached_visual_kind = kind
+		_cached_visual = key
+	else:
+		_cached_visual_kind = -1
 	selection.visible = focus_mask != 0
 	title.visible = selection.visible and not compact
 	title.modulate = [Color("#e1e7f9"), MINT, BLUE, GOLD][focus_mask]
 	if selection.visible:
 		selection.material_override.albedo_color = title.modulate
 		selection.material_override.emission = title.modulate
-	var slot := state.slots[station_id]
 	if oven:
 		oven.update_fire(slot.item, state.elapsed, state.rules.bake_time + state.rules.burn_grace - slot.timer)
 	match kind:

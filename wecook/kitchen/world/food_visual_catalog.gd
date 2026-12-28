@@ -236,23 +236,25 @@ static func visual_plan(stocks: Array[int], rules: State.Rules, preview: bool) -
 				all[Item.PASTA_READY] = true
 		if Item.DOUGH in all or Item.CUT_DOUGH in all:
 			all[-1] = true
-	# Bakery-only paths scoped by active menus; never preload a dormant chapter.
-	var bakery_mask := 0
-	for recipe in rules.recipes:
-		bakery_mask |= recipe.components
-	var bakery_recipes := [State.Recipe.MANTOU, State.Recipe.PORK_BAO, State.Recipe.GREEN_BAO, State.Recipe.BEEF_CARROT_BAO, State.Recipe.SHRIMP_BAO, State.Recipe.SCALLION_ROLL]
-	for i in bakery_recipes.size():
-		if bakery_mask & int(bakery_recipes[i]):
-			for id in [Item.BAO_KNEADED, Item.BAO_PROOFED, Item.BAO_BURNT, State.BAO_RAW[i], State.BAO_HOT[i], State.PLATE_MASK.find_key(bakery_recipes[i])]:
-				all[id] = true
-			if i > 0:
-				all[Item.BAO_WRAPPER] = true
-			if i == 2:
-				all[Item.GREEN_FILL_UNMIXED] = true
-				all[Item.GREEN_FILL] = true
-			elif i == 3:
-				all[Item.BEEF_FILL_UNMIXED] = true
-				all[Item.BEEF_FILL] = true
+	# The preview displays stocks only; the existing threaded match warm-up
+	# loads the full bakery menu after the first preview frame.
+	if not preview:
+		var bakery_mask := 0
+		for recipe in rules.recipes:
+			bakery_mask |= recipe.components
+		var bakery_recipes := [State.Recipe.MANTOU, State.Recipe.PORK_BAO, State.Recipe.GREEN_BAO, State.Recipe.BEEF_CARROT_BAO, State.Recipe.SHRIMP_BAO, State.Recipe.SCALLION_ROLL]
+		for i in bakery_recipes.size():
+			if bakery_mask & int(bakery_recipes[i]):
+				for id in [Item.BAO_KNEADED, Item.BAO_PROOFED, Item.BAO_BURNT, State.BAO_RAW[i], State.BAO_HOT[i], State.PLATE_MASK.find_key(bakery_recipes[i])]:
+					all[id] = true
+				if i > 0:
+					all[Item.BAO_WRAPPER] = true
+				if i == 2:
+					all[Item.GREEN_FILL_UNMIXED] = true
+					all[Item.GREEN_FILL] = true
+				elif i == 3:
+					all[Item.BEEF_FILL_UNMIXED] = true
+					all[Item.BEEF_FILL] = true
 	var wanted := {}
 	for id in all:
 		if id in FOOD_PATHS:

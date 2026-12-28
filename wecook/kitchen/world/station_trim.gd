@@ -79,9 +79,49 @@ func _disc(at: Vector3, diameter: float, height: float, tone: String) -> void:
 	_part(disc, at, tone)
 
 
+# All trim dimensions are already authored in the primitive resource itself.
+# Reuse identical geometry across counters and across simultaneous kitchens;
+# materials and node transforms remain independent. Weak references do not
+# keep completed levels' mesh buffers alive.
+const PRIMITIVE_CACHE_LIMIT := 256
+static var _primitive_meshes: Dictionary = {}
+
+
+static func _shared_mesh(shape: PrimitiveMesh) -> PrimitiveMesh:
+	var key: Array
+	if shape is BoxMesh:
+		var box := shape as BoxMesh
+		key = ["box", box.size, box.subdivide_width, box.subdivide_height, box.subdivide_depth]
+	elif shape is CylinderMesh:
+		var cylinder := shape as CylinderMesh
+		key = ["cylinder", cylinder.top_radius, cylinder.bottom_radius, cylinder.height,
+			cylinder.radial_segments, cylinder.rings, cylinder.cap_top, cylinder.cap_bottom]
+	elif shape is SphereMesh:
+		var sphere := shape as SphereMesh
+		key = ["sphere", sphere.radius, sphere.height, sphere.radial_segments, sphere.rings, sphere.is_hemisphere]
+	elif shape is TorusMesh:
+		var torus := shape as TorusMesh
+		key = ["torus", torus.inner_radius, torus.outer_radius, torus.rings, torus.ring_segments]
+	else:
+		return shape
+	var weak: WeakRef = _primitive_meshes.get(key)
+	if weak:
+		var cached := weak.get_ref() as PrimitiveMesh
+		if cached:
+			return cached
+	elif _primitive_meshes.size() >= PRIMITIVE_CACHE_LIMIT:
+		for old in _primitive_meshes.keys():
+			if _primitive_meshes[old].get_ref() == null:
+				_primitive_meshes.erase(old)
+		if _primitive_meshes.size() >= PRIMITIVE_CACHE_LIMIT:
+			_primitive_meshes.erase(_primitive_meshes.keys()[0])
+	_primitive_meshes[key] = weakref(shape)
+	return shape
+
+
 func _part(shape: PrimitiveMesh, at: Vector3, tone: String) -> MeshInstance3D:
 	var part := MeshInstance3D.new()
-	part.mesh = shape
+	part.mesh = _shared_mesh(shape)
 	part.position = at
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(tone)
@@ -302,7 +342,7 @@ func _process(delta: float) -> void:
 static func configure_meter(meter: MeshInstance3D, at: Vector3) -> void:
 	var bar := BoxMesh.new()
 	bar.size = Vector3(1.08, 0.08, 0.07)
-	meter.mesh = bar
+	meter.mesh = _shared_mesh(bar)
 	meter.position = at
 	var paint := StandardMaterial3D.new()
 	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED

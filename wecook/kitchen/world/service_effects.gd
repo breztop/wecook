@@ -11,6 +11,8 @@ const WATER := Color("#64daff")
 const CLOUD := Color("#ffefd1")
 const FIRE := Color("#ff6225")
 const SMOKE := Color("#44314e")
+static var _mix_ready: Array = State.MIX.values()
+static var _cooked_ready: Array = State.COOKED.values()
 
 class Puff:
 	var pos: Vector3
@@ -22,6 +24,9 @@ class Puff:
 	var life: float
 
 var particles: Array[Puff] = []
+# Reuse expired particles; the live+spare count never exceeds CAPACITY.
+var _spare_puffs: Array[Puff] = []
+var _previous_items: Dictionary[StringName, int] = {}
 var previous := {}
 var last_sound := {}
 var clock := 0.0
@@ -48,8 +53,11 @@ func _ready() -> void:
 
 
 func reset() -> void:
+	_spare_puffs.append_array(particles)
 	particles.clear()
+	set_process(false)
 	multimesh.visible_instance_count = 0
+	_previous_items.clear()
 	previous.clear()
 	last_sound.clear()
 	clock = 0
@@ -63,11 +71,15 @@ func _process(delta: float) -> void:
 		var p := particles[i]
 		p.age += delta
 		if p.age >= p.life:
+			_spare_puffs.append(p)
 			particles.remove_at(i)
 			continue
 		p.speed.y -= p.gravity * delta
 		p.pos += p.speed * delta
 	multimesh.visible_instance_count = particles.size()
+	if particles.is_empty():
+		set_process(false)
+		return
 	for i in particles.size():
 		var p := particles[i]
 		var t := p.age / p.life
@@ -82,7 +94,8 @@ func _process(delta: float) -> void:
 
 func _burst(at: Vector3, tint: Color, count: int, size: float, lift: float, gravity := 0.0) -> void:
 	for i in mini(count, CAPACITY - particles.size()):
-		var p := Puff.new()
+		var p: Puff = Puff.new() if _spare_puffs.is_empty() else _spare_puffs.pop_back()
+		p.age = 0.0
 		p.pos = at + Vector3(randf_range(-0.15, 0.15), 0, randf_range(-0.13, 0.13))
 		p.tint = tint
 		p.size = size * randf_range(0.65, 1.2)
@@ -91,6 +104,8 @@ func _burst(at: Vector3, tint: Color, count: int, size: float, lift: float, grav
 		p.gravity = gravity
 		p.life = 0.64 if gravity == 0 else clampf(2 * lift / gravity, 0.17, 0.8)
 		particles.append(p)
+	if not particles.is_empty():
+		set_process(true)
 
 
 func _change(key: String, value: int) -> bool:
@@ -124,7 +139,7 @@ func _animate_plate_exchange(actor: int, held: int) -> bool:
 	var best := 2.25
 	for id in kitchen.stations:
 		var slot := kitchen.state.slots[id] as State.Slot
-		if slot.kind != State.Kind.COUNTER or slot.item != State.Item.PLATE or previous.get("item" + str(id), 0) != held:
+		if slot.kind != State.Kind.COUNTER or slot.item != State.Item.PLATE or _previous_items.get(id, State.Item.EMPTY) != held:
 			continue
 		var station = kitchen.stations[id]
 		var distance: float = cook.global_position.distance_to(station.global_position)
@@ -202,11 +217,14 @@ func sample() -> void:
 	for id in kitchen.stations:
 		var station = kitchen.stations[id]
 		var slot := state.slots[id]
-		var at: Vector3 = station.item_view.global_position + Vector3.UP * 0.11
-		var changed := _change("item" + str(id), slot.item)
+		# Counters still participate in the confirmed plate-glide history, but
+		# passive stations have no particles/sounds to sample or transform.
+		var changed: bool = _previous_items.get(id, State.Item.EMPTY) != slot.item
+		if changed:
+			_previous_items[id] = slot.item
 		match slot.kind:
 			State.Kind.MIXER, State.Kind.OVEN, State.Kind.STEAM, State.Kind.GRIDDLE, State.Kind.SOUP, State.Kind.SEAFOOD_GRILL:
-				if changed and (slot.item in State.MIX.values() or slot.item in State.COOKED.values()):
+				if changed and (slot.item in _mix_ready or slot.item in _cooked_ready):
 					_play(&"ready")
 				if changed and slot.item == State.Item.BURNT:
 					_play(&"burn")
@@ -217,20 +235,24 @@ func sample() -> void:
 						State.Kind.OVEN: _play(&"oven", 0.8)
 						_: _play(&"sizzle", 0.5)
 					if beat:
+						var at: Vector3 = station.item_view.global_position + Vector3.UP * 0.11
 						_burst(at, CLOUD, 1, 0.08, 1.1)
 			State.Kind.PREP:
 				if beat and slot.working and slot.item in State.CHOPPABLE:
+					var at: Vector3 = station.item_view.global_position + Vector3.UP * 0.11
 					_burst(at, FIRE if slot.item == State.Item.PEPPER else MINT, 2, 0.059, 1.44, 10)
 					_play(&"knife" if floori(clock * 5) % 2 else &"chop", 0.19)
 			State.Kind.STOVE,State.Kind.RANGE, State.Kind.PAN, State.Kind.FRYER:
 				if slot.item in State.CHOPPED or slot.item in State.BOILING or slot.item in State.FRYING or (slot.item in State.DISHES or slot.item in State.FULL_POTS or slot.item in State.HOT):
 					_play(&"boil" if slot.kind == State.Kind.RANGE else &"sizzle", 0.41)
 					if beat:
+						var at: Vector3 = station.item_view.global_position + Vector3.UP * 0.11
 						_burst(at, CLOUD, 2 if (slot.item in State.DISHES or slot.item in State.FULL_POTS or slot.item in State.HOT) else 1, 0.102, 1.05)
 						_burst(at + Vector3(0, -0.12, 0.32), FIRE, 2, 0.088, 1.0, 10)
 						_burst(at, GOLD, 1, 0.047, 0.79, 8)
 					if (slot.item in State.DISHES or slot.item in State.FULL_POTS or slot.item in State.HOT):
 						if changed:
+							var at: Vector3 = station.item_view.global_position + Vector3.UP * 0.11
 							_burst(at, GOLD, 9, 0.09, 2.1, 8)
 							_play(&"ready")
 						var left := state.heat_time(slot) + state.rules.burn_grace - slot.timer
@@ -240,18 +262,22 @@ func sample() -> void:
 					if changed:
 						_play(&"burn")
 					if beat:
+						var at: Vector3 = station.item_view.global_position + Vector3.UP * 0.11
 						_burst(at, SMOKE, 2, 0.235, 1.31)
 			State.Kind.SINK:
 				if beat and slot.working and slot.timer > 0:
+					var at: Vector3 = station.item_view.global_position + Vector3.UP * 0.11
 					_burst(at, WATER, 3, 0.103, 1.92, 8)
 					_burst(at, CLOUD, 1, 0.087, 0.82)
 					_play(&"wash", 0.34)
 				if _change("washed", state.plates_washed):
+					var at: Vector3 = station.item_view.global_position + Vector3.UP * 0.11
 					_burst(at, MINT, 12, 0.105, 2.4, 9)
 					_play(&"clean")
 					_play(&"ceramic")
 			State.Kind.HATCH:
 				if station.pass_section != 2 and _change("served", state.served):
+					var at: Vector3 = station.item_view.global_position + Vector3.UP * 0.11
 					station.trim.dispatch(state.last_dish)
 					if station.pass_style == 0:
 						_play(&"service_bell")
