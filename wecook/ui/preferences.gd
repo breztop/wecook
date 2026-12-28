@@ -84,7 +84,7 @@ func _page(panel: Panel, title: String) -> VBoxContainer:
 func build(about: bool) -> void:
 	theme = preload("res://assets/ui/moon_dock_theme.tres")
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	var stage := preload("res://ui/menu_stage.gd").new()
+	var stage: Node3D = load("res://ui/menu_stage.gd").new()
 	add_child(stage)
 	var panel := Panel.new()
 	panel.theme_type_variation = &"DialogPanel"

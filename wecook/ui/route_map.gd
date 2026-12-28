@@ -2,8 +2,6 @@ extends "res://ui/diorama.gd"
 
 const Progress := preload("res://game/campaign_progress.gd")
 const Layout := preload("res://ui/map_layout.gd")
-const WHEEL := preload("res://assets/map/LS_VAN_WHEEL.glb")
-static var wave_texture: ImageTexture
 var _models: Dictionary[String, PackedScene] = {}
 var vehicle := preload("res://ui/map_vehicle.gd").new()
 var details := preload("res://ui/map_details.gd").new()
@@ -57,7 +55,9 @@ func prepare_next() -> bool:
 			_stage = 1
 		return true
 	match _stage:
-		0: _lighting()
+		0:
+			vehicle.terrain.generate_island()
+			_lighting()
 		1: add_child(vehicle.terrain.build())
 		2, 3, 4, 5, 6: _village(_stage - 2)
 		7: details.coast(vehicle.terrain)
@@ -88,14 +88,13 @@ func _lighting() -> void:
 	water.shader = preload("res://assets/shaders/map_sea.gdshader")
 	vehicle.terrain.bind_coast(water)
 	# The offline overview captures immediately, so supply ripples on frame one.
-	if wave_texture == null:
-		var noise := FastNoiseLite.new()
-		noise.seed = 371
-		noise.frequency = .045
-		noise.fractal_octaves = 4
-		var image := noise.get_seamless_image(256, 256)
-		image.generate_mipmaps()
-		wave_texture = ImageTexture.create_from_image(image)
+	var noise := FastNoiseLite.new()
+	noise.seed = 371
+	noise.frequency = .045
+	noise.fractal_octaves = 4
+	var image := noise.get_seamless_image(256, 256)
+	image.generate_mipmaps()
+	var wave_texture := ImageTexture.create_from_image(image)
 	water.set_shader_parameter("waves", wave_texture)
 
 
@@ -128,13 +127,15 @@ func _landmarks() -> void:
 
 
 func _vehicle() -> void:
-	van = prop(preload("res://assets/map/LS_VAN.glb"), Vector3.ZERO, 1.01)
+	van = prop(load("res://assets/map/LS_VAN.glb"), Vector3.ZERO, 1.01)
 	details.place(&"CateringRack", Vector3.ZERO)
 	details.contact(Vector3(0, 0.003, 0), 1.54, 0.87)
 	details.flush(van)
+	details.meshes.clear()
+	var wheel_scene: PackedScene = load("res://assets/map/LS_VAN_WHEEL.glb")
 	for x in [-0.76, 0.76]:
 		for z in [-0.55, 0.55]:
-			var wheel := WHEEL.instantiate() as Node3D
+			var wheel := wheel_scene.instantiate() as Node3D
 			van.add_child(wheel)
 			wheel.position = Vector3(x, 0.30, z)
 			wheel.scale = Vector3(1.84, 1.84, 1.25)

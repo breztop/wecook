@@ -14,13 +14,11 @@ const Prompt := preload("res://ui/game_prompt.gd")
 const PracticeResult := preload("res://ui/practice_result.gd")
 const ShiftResult := preload("res://ui/shift_result.gd")
 
-const HOME_SCENE := preload("res://ui/home.tscn")
-const MAP_SCENE := preload("res://ui/level_select.tscn")
-const LOBBY_SCENE := preload("res://ui/network_lobby.tscn")
-const HUD_SCENE := preload("res://ui/gameplay_hud.tscn")
-const PAUSE_SCENE := preload("res://ui/pause_menu.tscn")
-const PRACTICE_RESULT_SCENE := preload("res://ui/practice_result.tscn")
-const SHIFT_RESULT_SCENE := preload("res://ui/shift_result.tscn")
+const MAP_SCENE := "res://ui/level_select.tscn"
+const HUD_SCENE := "res://ui/gameplay_hud.tscn"
+const PAUSE_SCENE := "res://ui/pause_menu.tscn"
+const PRACTICE_RESULT_SCENE := "res://ui/practice_result.tscn"
+const SHIFT_RESULT_SCENE := "res://ui/shift_result.tscn"
 const Catalog := preload("res://levels/catalog.gd")
 const LocalModes := preload("res://modes/local_mode_catalog.gd")
 const DuelRules := preload("res://modes/versus/versus_match.gd")
@@ -255,19 +253,17 @@ func _show_home() -> void:
 		page.load_options(audio)
 		_apply_options(page)
 	_clear_game()
-	var home: Home = HOME_SCENE.instantiate()
+	var home: Home = load("res://ui/home.tscn").instantiate()
 	_set_page(home)
 	home.multiplayer_requested.connect(_open_lobby)
 	home.get_node("Briefing/Settings").pressed.connect(_options.bind(false))
 	home.get_node("Briefing/About").pressed.connect(_options.bind(true))
-	home.play_requested.connect(_show_map.bind(false))
+	home.play_requested.connect(_start_map.bind(false))
 	home.local_mode_requested.connect(_open_local_activity)
 	home.get_node("Briefing/Cookbook").pressed.connect(_open_cookbook)
 	home.get_node("Test").visible = OS.is_debug_build() and Saves.testing()
-	home.get_node("Test").pressed.connect(_show_map.bind(true))
+	home.get_node("Test").pressed.connect(_start_map.bind(true))
 	_select_level(_level_index)
-	if _prepared_map == null:
-		_preload_map()
 
 
 func _open_local_activity(id: StringName) -> void:
@@ -299,16 +295,17 @@ func _open_cookbook() -> void:
 	book.back.connect(_show_home)
 
 
-func _preload_map() -> void:
-	await get_tree().process_frame
+# Build the island over several frames only after the player requests it.
+func _start_map(test_mode: bool) -> void:
 	if not page is Home or _prepared_map != null:
 		return
-	_prepared_map = MAP_SCENE.instantiate()
+	_prepared_map = load(MAP_SCENE).instantiate()
 	var route = _prepared_map.get_node("Route")
-	while _prepared_map != null and _prepared_map.get_node("Route") == route:
-		if route.prepare_next():
-			break
+	while not route.prepare_next():
 		await get_tree().process_frame
+		if not is_instance_valid(route) or not page is Home:
+			return
+	_show_map(test_mode)
 
 
 func _exit_tree() -> void:
@@ -341,7 +338,9 @@ func _notification(what: int) -> void:
 		elif what in [NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN]:
 			local_activity.resume_from_background()
 		return
-	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
+	if what == NOTIFICATION_OS_MEMORY_WARNING:
+		_discard_prepared_map()
+	elif what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
 		if lan.active:
 			lan.release_controls()
 		if is_instance_valid(touch):
@@ -429,7 +428,7 @@ func _prepare_world(id: StringName) -> bool:
 	_discard_prepared_map()
 	_preparing = true
 	page.picker.disabled = true
-	_prepared_map = MAP_SCENE.instantiate()
+	_prepared_map = load(MAP_SCENE).instantiate()
 	var route = _prepared_map.get_node("Route")
 	route.district = id
 	while not route.prepare_next():
@@ -553,10 +552,12 @@ func _motion(d: PackedFloat32Array) -> void:
 
 
 func _show_map(test_mode := false) -> void:
+	var map := _prepared_map
+	_prepared_map = null
 	_leave_activity()
 	testing = test_mode
-	var map: MapPage = _prepared_map if _prepared_map != null else MAP_SCENE.instantiate()
-	_prepared_map = null
+	if map == null:
+		map = load(MAP_SCENE).instantiate()
 	map.testing = testing
 	map.district = _district
 	map.get_node("Route").district = _district
@@ -605,7 +606,6 @@ func _enter_kitchen(duo: bool) -> void:
 		lan.select_kitchen(_level_index)
 	else:
 		if duo and _active_rules.swap_spawns:
-			_set_page(null)
 			_create_kitchen()
 			kitchen.start_shift(true)
 			_choose_sides()
@@ -615,7 +615,7 @@ func _enter_kitchen(duo: bool) -> void:
 
 func _open_lobby(message := "") -> void:
 	_clear_game()
-	var lobby: Lobby = LOBBY_SCENE.instantiate()
+	var lobby: Lobby = load("res://ui/network_lobby.tscn").instantiate()
 	lobby.server = server
 	_set_page(lobby)
 	lobby.room_requested.connect(func(host, url, code, password):
@@ -656,7 +656,6 @@ func _prepare_network(index: int) -> void:
 	if not _valid_network_level(index, lan.mode.team_size):
 		lan.fail("Level configuration error.")
 		return
-	_set_page(null)
 	_load_level(index)
 	_create_kitchen()
 	kitchen.hide()
@@ -773,9 +772,10 @@ func _restart() -> void:
 func _begin(local_co_op: bool, practice: bool) -> void:
 	# Direct/test entry may bypass the campaign map that would own this.
 	_discard_prepared_map()
-	_set_page(null)
 	if kitchen == null:
 		_create_kitchen()
+	else:
+		_set_page(null)
 	if not _local_duel:
 		var mode := "practice" if practice else ("duo" if local_co_op else "solo")
 		lan.match_log.begin(Crypto.new().generate_random_bytes(16).hex_encode(), "local", mode, _level_index, Session.VERSION)
@@ -790,7 +790,11 @@ func _begin(local_co_op: bool, practice: bool) -> void:
 
 
 func _create_kitchen() -> void:
-	var scene := load(Catalog.folder(0 if _local_duel else _level_index) + "kitchen.tscn") as PackedScene
+	# Retain just the matching resource across map teardown, never its preview world.
+	var scene: PackedScene = page.preview.cached_scene(_level_index) if page is MapPage and not _local_duel else null
+	_set_page(null)
+	if scene == null:
+		scene = load(Catalog.folder(0 if _local_duel else _level_index) + "kitchen.tscn")
 	kitchen = scene.instantiate()
 	kitchen.level_rules = lan.mode.rules_for(_active_rules) if lan.active else _active_rules
 	if _local_duel:
@@ -806,7 +810,7 @@ func _create_kitchen() -> void:
 	if not lan.active or not lan.mode.custom_result:
 		kitchen.shift_finished.connect(_show_result)
 
-	hud = HUD_SCENE.instantiate()
+	hud = load(HUD_SCENE).instantiate()
 	interface.add_child(hud)
 	if OS.has_feature("android") or "--touch" in OS.get_cmdline_user_args():
 		touch = Pad.new()
@@ -953,7 +957,7 @@ func _set_local_zoom(value: float) -> void:
 
 
 func _show_menu(local_only: bool) -> void:
-	var menu: PauseMenu = PAUSE_SCENE.instantiate()
+	var menu: PauseMenu = load(PAUSE_SCENE).instantiate()
 	var guest := lan.active and not lan.hosting
 	menu.configure(audio, lan.active, guest, local_only)
 	if lan.active:
@@ -1000,7 +1004,7 @@ func _show_result() -> void:
 	if _local_duel:
 		audio.end()
 		_refresh_hud()
-		var solo_result: ShiftResult = SHIFT_RESULT_SCENE.instantiate()
+		var solo_result: ShiftResult = load(SHIFT_RESULT_SCENE).instantiate()
 		solo_result.restart_requested.connect(_restart)
 		solo_result.home_requested.connect(_return_to_map)
 		solo_result.get_node("Dialog/Secondary").text = tr("Arena")
@@ -1016,7 +1020,7 @@ func _show_result() -> void:
 		return
 	_refresh_hud()
 	if kitchen.state.practice:
-		var result: PracticeResult = PRACTICE_RESULT_SCENE.instantiate()
+		var result: PracticeResult = load(PRACTICE_RESULT_SCENE).instantiate()
 		result.start_requested.connect(_start_solo)
 		result.home_requested.connect(_return_to_map)
 		_set_page(result)
@@ -1029,7 +1033,7 @@ func _show_result() -> void:
 	var track_progress := not lan.active or lan.mode.uses_campaign
 	if track_progress and not progress.all_levels and records.save_result(state, kitchen.co_op, lan.active) != OK:
 		push_warning("Could not save the local level record.")
-	var result: ShiftResult = SHIFT_RESULT_SCENE.instantiate()
+	var result: ShiftResult = load(SHIFT_RESULT_SCENE).instantiate()
 	result.restart_requested.connect(_restart)
 	if track_progress and kitchen.co_op and (not lan.active or lan.hosting):
 		campaign.stars[_level_index] = maxi(campaign.stars[_level_index],state.stars())
@@ -1050,6 +1054,8 @@ func _show_result() -> void:
 
 
 func _set_page(next: Control) -> void:
+	if page is Home or page is MapPage:
+		_discard_prepared_map()
 	if is_instance_valid(kitchen):
 		if next != null and lan.active:
 			lan.release_controls()

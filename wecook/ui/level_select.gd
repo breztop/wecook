@@ -4,6 +4,8 @@ const Catalog := preload("res://levels/catalog.gd")
 const Layout := preload("res://ui/map_layout.gd")
 const Progress := preload("res://game/campaign_progress.gd")
 const Saves := preload("res://game/save_policy.gd")
+const PARK_SECONDS := 0.35
+const PARK_RADIUS := 2.0
 signal start_requested(local_co_op: bool)
 signal practice_requested
 signal local_duel_requested
@@ -15,6 +17,7 @@ signal gate_opened(index: int)
 @onready var record: Label = $Briefing/Record
 @onready var route := $Route
 @onready var preview := $Briefing/Preview
+var _parked_seconds := 0.0
 var progress := Progress.new()
 var guest := false
 var testing := false
@@ -96,26 +99,36 @@ func _ready() -> void:
 
 func _update_briefing() -> void:
 	$Briefing.visible = selected >= 0 and not route.overview
-	if district != &"adventure":
+	if route.overview or preview.index != selected:
+		_parked_seconds = 0.0
 		preview.show_level(-1)
-	elif route.overview or selected >= 0:
-		$Briefing/Preview.show_level(-1 if route.overview else selected)
 
 
-func _warm_preview() -> int:
-	if route.overview or selected >= 0:
-		return -1
-	var preview := $Briefing/Preview
+func _update_parked_preview(delta: float) -> void:
+	# Check the displayed van after local driving or guest interpolation.
+	if district != &"adventure":
+		return
+	if (selected < 0 or route.overview or route.reveal >= 0
+			or not route.vehicle.velocity.is_zero_approx()
+			or route.target.distance_to(route.stop(selected)) > PARK_RADIUS
+			or (guest and snapshots.is_empty())):
+		_parked_seconds = 0.0
+		preview.show_level(-1)
+		return
+	_parked_seconds += delta
+	if _parked_seconds >= PARK_SECONDS and preview.index != selected:
+		preview.show_level(selected)
+
+
+func _nearest_stop() -> int:
 	var nearest := -1
-	var distance := 6.0
+	var distance := PARK_RADIUS
 	for i in _count():
 		var d: float = route.target.distance_to(route.stop(i))
 		if d < distance:
 			distance = d
 			nearest = i
-	if district == &"adventure" and (nearest >= 0 or (preview.index >= 0 and route.target.distance_to(route.stop(preview.index)) > 8.0)):
-		preview.show_level(nearest)
-	return nearest if distance < 2.0 else -1
+	return nearest
 
 
 func _toggle() -> void:
@@ -276,7 +289,6 @@ func _physics_process(delta: float) -> void:
 	else:
 		$Hint.text = "Drive to a flag"
 	if guest:
-		_warm_preview()
 		return
 	if route.overview or route.reveal >= 0:
 		route.previous = route.target
@@ -299,9 +311,10 @@ func _physics_process(delta: float) -> void:
 			)
 	if selected >= 0 and p.distance_to(route.stop(selected)) > 2.5:
 		select_level(-1)
-	var arrived := _warm_preview()
-	if arrived >= 0:
-		select_level(arrived)
+	if selected < 0:
+		var arrived := _nearest_stop()
+		if arrived >= 0:
+			select_level(arrived)
 	if Input.is_action_just_pressed("start_shift") or Input.is_action_just_pressed("use_station"):
 		_enter()
 	elif Input.is_action_just_pressed("practice_shift"):
@@ -336,8 +349,12 @@ func receive_drive(d: PackedFloat32Array) -> void:
 
 
 func _process(delta: float) -> void:
-	if snapshots.is_empty():
-		return
+	if not snapshots.is_empty():
+		_interpolate_drive(delta)
+	_update_parked_preview(delta)
+
+
+func _interpolate_drive(delta: float) -> void:
 	var latest := snapshots[-1][8]
 	var rate := clampf(1 + (latest - playback_ms - delay_ms + 33) * .001, .9, 1.1)
 	playback_ms = clampf(playback_ms + delta * 1000 * rate, latest - 500, latest + 100)

@@ -29,9 +29,11 @@ func _run() -> void:
 	game.campaign_path = ""
 	root.add_child(game)
 	await settle()
+	inactive_map(game, "idle home")
+	game.page.play_requested.emit()
 	var prepared = game._prepared_map
-	check(is_instance_valid(prepared), "home still prebuilds campaign world")
-	game._show_map(true)
+	check(is_instance_valid(prepared), "map request starts preparation")
+	await settle()
 	check(game.page == prepared, "normal map navigation still consumes the prebuilt map")
 	game._show_home()
 	await settle()
@@ -54,7 +56,7 @@ func _run() -> void:
 	check(is_instance_valid(game.kitchen), "solo kitchen still enters")
 	game._show_home()
 	await settle()
-	check(is_instance_valid(game._prepared_map), "home rebuilds campaign world")
+	inactive_map(game, "returned home")
 	game.free()
 	await settle(4)
 	print("prepared map lifetime: ", "PASS" if failures == 0 else "FAIL (%s)" % failures)

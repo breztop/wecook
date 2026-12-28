@@ -26,11 +26,15 @@ func _run() -> void:
 	var progress = game.campaign
 	for frame in 14:
 		await process_frame
-	var cached = game._prepared_map
-	check(cached != null and cached.get_node("Route").van != null, "map built while home is active")
-	check(root.get_camera_3d() == game.page.get_node("Stage/Camera"), "preload preserves home camera")
-	game._show_map()
-	check(game.page == cached, "reuse prepared map")
+	check(game._prepared_map == null, "idle home does not build a world")
+	check(root.get_camera_3d() == game.page.get_node("Stage/Camera"), "home camera")
+	game.page.play_requested.emit()
+	var requested = game._prepared_map
+	for frame in 20:
+		if game.page == requested:
+			break
+		await process_frame
+	check(requested != null and game.page == requested, "open the requested world")
 	var map = game.page
 	var route = map.route
 	var grid = route.vehicle.terrain
@@ -150,14 +154,21 @@ func _run() -> void:
 	map._toggle()
 	for i in 10:
 		map.park(i)
+		if i == 0:
+			check(preview.loading_label.is_visible_in_tree(), "loading hint during parking delay")
+			await create_timer(0.28).timeout
+			check(preview.loading_label.visible_characters == preview.loading_label.get_total_character_count() - 2, "preview dots animate")
 		var deadline := Time.get_ticks_msec() + 5000
 		while preview.kitchen == null and Time.get_ticks_msec() < deadline:
 			await process_frame
+		check(not preview.loading_label.visible and preview.dots.is_stopped(), "ready preview stops loading hint")
 		check(preview.texture is ViewportTexture, "live preview %d" % i)
 		if preview.kitchen == null:
 			quit(1)
 			return
 		check(preview.kitchen.scene_file_path == map.Catalog.folder(i) + "kitchen.tscn", "current kitchen")
+		check(preview.cached_scene(i) != null and preview.cached_scene(i) == ResourceLoader.get_cached_ref(preview.kitchen.scene_file_path), "parked scene stays warm")
+		check(preview.cached_scene(i + 1) == null, "do not reuse another level")
 		check(preview.viewport.find_world_3d() != root.find_world_3d(), "isolated preview world")
 		check(preview.viewport.get_camera_3d() == preview.kitchen.camera and root.get_camera_3d() == route.camera, "separate cameras")
 		check(not preview.kitchen.can_process() and game.kitchen == null, "no active gameplay")
@@ -175,11 +186,34 @@ func _run() -> void:
 	map._toggle()
 	map.select_level(-1)
 	route.target = Layout.stop(3) + Vector3.RIGHT * 3
-	map._warm_preview()
-	check(preview.index == 3 and not map.get_node("Briefing").visible, "warm before arrival")
-	route.target = Vector3(200, 0, 200)
-	map._warm_preview()
-	check(preview.index == -1 and preview.texture == null, "release away from flag")
+	map._update_parked_preview(1.0)
+	check(preview.index == -1 and not map.get_node("Briefing").visible, "no load near a flag")
+	map.park(3)
+	route.vehicle.velocity = Vector3.RIGHT
+	map._update_parked_preview(1.0)
+	check(preview.index == -1, "driving through a stop does not load a kitchen")
+	route.vehicle.velocity = Vector3.ZERO
+	map._update_parked_preview(0.1)
+	check(preview.index == -1, "ignore brief stops")
+	map._update_parked_preview(map.PARK_SECONDS)
+	check(preview.index == 3, "request only the parked kitchen")
+	route.vehicle.velocity = Vector3.RIGHT
+	map._update_parked_preview(0.01)
+	check(preview.index == -1 and preview.cached_scene(3) == null and preview.texture == null, "release on departure")
+	# Cancel between attaching the scene and drawing its first preview frame.
+	map.park(13)
+	var before := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
+	var limit := Time.get_ticks_msec() + 5000
+	while preview._pending == null and Time.get_ticks_msec() < limit:
+		await process_frame
+	check(preview._pending != null, "preview created before first draw")
+	check(preview.loading_label.is_visible_in_tree(), "loading hint until first draw")
+	map._toggle()
+	check(preview.dots.is_stopped(), "overview stops loading hint")
+	await process_frame
+	await process_frame
+	check(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT) <= before, "cancelled preview owns all helpers")
+	map._toggle()
 	for i in route.road_gates:
 		check(not route.vehicle.clear_at(grid.spans[i].origin, 15), "closed road gate")
 	grouped.stars.fill(1)
@@ -198,10 +232,25 @@ func _run() -> void:
 		check(route.labels[index].text == "%02d" % (index + 1) and route.target == Layout.stop(index), "map flag %d" % (index + 1))
 	check(route.labels[4].visible and route.labels[43].visible and map.get_node("Briefing/Next").disabled, "all flags on one map")
 	map.park(9)
+	var terrain_ref = weakref(grid)
+	var batch_ref = weakref(route.get_node("Landing").multimesh)
+	grid = null
 	map._enter()
 	check(game.kitchen.co_op and game._level_index == 9, "duo campaign entry")
+	await process_frame
+	await process_frame
+	check(game._prepared_map == null and not is_instance_valid(map) and not is_instance_valid(preview), "match releases map and preview")
+	check(terrain_ref.get_ref() == null and batch_ref.get_ref() == null, "match releases terrain and map batches")
+	check(not ResourceLoader.has_cached("res://assets/map/LS_VAN.glb"), "match releases map van")
+	var old_kitchen = game.kitchen
 	game._show_map(true)
+	await process_frame
+	check(not is_instance_valid(old_kitchen) and game.page.route.van != null, "return rebuilds world without old kitchen")
 	check(game.page.progress != progress, "test isolation")
+	game._show_home()
+	await process_frame
+	await process_frame
+	check(game._prepared_map == null and not is_instance_valid(map), "return home without rebuilding map")
 	DirAccess.remove_absolute(game.campaign_path)
 	print("world checks: %d failures" % failures)
 	quit(int(failures != 0))

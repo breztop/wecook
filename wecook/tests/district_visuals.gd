@@ -19,6 +19,7 @@ func _run() -> void:
 	# The district-specific terrain/foam cache must never replace the co-op
 	# mesh and texture. Exercise a round-trip between all three worlds.
 	var world := Terrain.new()
+	world.generate_island()
 	var main_land := world.build()
 	var main_mesh := main_land.mesh
 	main_land.free()

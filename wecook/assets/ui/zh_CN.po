@@ -843,6 +843,9 @@ msgstr "粘贴房间号"
 msgid "Code copied"
 msgstr "房间号已复制"
 
+msgid "Loading preview..."
+msgstr "预览加载中..."
+
 msgid "Loading rooms…"
 msgstr "正在加载房间…"
 

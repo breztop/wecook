@@ -62,6 +62,10 @@ func _init() -> void:
 	for j in 6:
 		var a := ANGLE + j * PI / 3
 		corners.append(Vector3(cos(a), 0, sin(a)) * R)
+
+
+func generate_island() -> void:
+	spans = Layout.spans()
 	var shapes: Array[PackedVector2Array] = []
 	for outline in [BASE] + REGIONS + RIDGES:
 		var shape := PackedVector2Array()
@@ -131,7 +135,7 @@ func _ground(kind: int, tier: int) -> Color:
 
 var districts: Dictionary[Vector2i, int] = {}
 var distances: Dictionary[Vector2i, float] = {}
-var spans := Layout.spans()
+var spans: Array[Transform3D] = []
 var bounds := AABB(Vector3(-46, -2, -26), Vector3(85, 10, 51))
 
 

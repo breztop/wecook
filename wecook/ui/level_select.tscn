@@ -118,6 +118,24 @@ mouse_filter = 2
 expand_mode = 1
 script = ExtResource("preview")
 
+[node name="Loading" type="Label" parent="Briefing/Preview"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.22,0.14,0.21,1)
+theme_override_font_sizes/font_size = 23
+text = "Loading preview..."
+horizontal_alignment = 1
+vertical_alignment = 1
+visible_characters_behavior = 1
+
+[node name="Dots" type="Timer" parent="Briefing/Preview/Loading"]
+wait_time = 0.25
+
 [node name="KitchenView" type="SubViewport" parent="Briefing/Preview"]
 own_world_3d = true
 size = Vector2i(320, 180)

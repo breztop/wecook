@@ -105,5 +105,6 @@ func _park(index: int) -> bool:
 	map.park(index)
 	map.route.van.rotation.y = map.route.heading
 	var preview := map.get_node("Briefing/Preview")
+	preview.show_level(index)
 	preview.render_now()
 	return map.selected == index and preview.texture != null and preview.kitchen.scene_file_path == Catalog.folder(index) + "kitchen.tscn"

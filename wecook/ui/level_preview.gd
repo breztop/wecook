@@ -5,6 +5,8 @@ const Kitchen := preload("res://kitchen/world/kitchen.gd")
 const FRAME_TIME := 1.0 / 8.0
 
 @onready var viewport: SubViewport = $KitchenView
+@onready var loading_label: Label = $Loading
+@onready var dots: Timer = $Loading/Dots
 var kitchen: Kitchen
 var index := -1
 var _wanted := ""
@@ -19,6 +21,31 @@ var _next_frame := 0.0
 func _ready() -> void:
 	viewport.set_meta("kitchen_preview", true)
 	set_process(false)
+	dots.timeout.connect(_animate_dots)
+	visibility_changed.connect(_sync_loading)
+	_sync_loading()
+
+
+func _sync_loading() -> void:
+	var waiting := texture == null and is_visible_in_tree()
+	if waiting == loading_label.visible:
+		return
+	loading_label.visible = waiting
+	if waiting:
+		loading_label.visible_characters = -1
+		dots.start()
+	else:
+		dots.stop()
+
+
+func _animate_dots() -> void:
+	var total := loading_label.get_total_character_count()
+	var shown := loading_label.visible_characters
+	loading_label.visible_characters = total - 2 if shown == -1 or shown >= total else shown + 1
+
+
+func cached_scene(level: int) -> PackedScene:
+	return _scene if level == index else null
 
 
 var restaurant_preview: Node3D
@@ -33,7 +60,9 @@ func show_restaurant(stop: int) -> void:
 	viewport.add_child(restaurant_preview)
 	restaurant_preview.reset(rules.s, false)
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
-	texture = viewport.get_texture()
+	if texture == null:
+		texture = viewport.get_texture()
+		_sync_loading()
 
 
 func show_level(next: int) -> void:
@@ -41,13 +70,13 @@ func show_level(next: int) -> void:
 		viewport.remove_child(restaurant_preview)
 		restaurant_preview.queue_free()
 		restaurant_preview = null
-		texture = null
-	if index == next:
+	elif index == next:
 		return
 	index = next
 	_request_frame = Engine.get_process_frames() + 1
 	_wanted = Catalog.folder(index) + "kitchen.tscn" if index >= 0 else ""
 	texture = null
+	_sync_loading()
 	viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_scene = null
 	if _pending:
@@ -67,12 +96,9 @@ func _process(delta: float) -> void:
 			if _clock >= _next_frame:
 				_draw_preview()
 		return
-	# Keep scene construction, tree entry and first render on separate frames.
+	# Finish on the next frame so the first render stays separate from setup.
 	if _pending:
-		if not _pending.is_inside_tree():
-			viewport.add_child(_pending)
-		else:
-			_finish()
+		_finish()
 		return
 	if _scene:
 		_instantiate()
@@ -98,10 +124,13 @@ func _process(delta: float) -> void:
 
 
 func _instantiate() -> void:
+	# Keep the PackedScene for the match until the van leaves this stop.
 	_pending = _scene.instantiate() as Kitchen
-	_scene = null
 	_pending.process_mode = Node.PROCESS_MODE_DISABLED
 	_pending.preview_only = true
+	# _ready attaches the kitchen's helper nodes. Never leave a detached
+	# instance across frames where a cancelled preview could orphan them.
+	viewport.add_child(_pending)
 
 
 func _finish() -> void:
@@ -125,8 +154,6 @@ func render_now() -> void:
 	if not _pending:
 		_scene = load(_wanted)
 		_instantiate()
-	if not _pending.is_inside_tree():
-		viewport.add_child(_pending)
 	_finish()
 
 
@@ -134,7 +161,9 @@ func _draw_preview() -> void:
 	if kitchen.motion:
 		kitchen.motion.seek(_clock)
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
-	texture = viewport.get_texture()
+	if texture == null:
+		texture = viewport.get_texture()
+		_sync_loading()
 	_next_frame = _clock + FRAME_TIME
 
 
@@ -146,7 +175,5 @@ static func _discard(tree: SceneTree, path: String) -> void:
 
 
 func _exit_tree() -> void:
-	if _pending and not _pending.get_parent():
-		_pending.queue_free()
 	if not _loading.is_empty():
 		_discard(get_tree(), _loading)
