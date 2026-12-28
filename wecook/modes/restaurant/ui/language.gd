@@ -3,6 +3,7 @@ const Menu = preload("res://modes/restaurant/data/menu.gd")
 const Layout = preload("res://modes/restaurant/building/layout.gd")
 const Day = preload("res://modes/restaurant/rules/day.gd")
 static var english: Translation
+static var chinese: Translation
 
 
 static func install(locale):
@@ -36,6 +37,13 @@ static func install(locale):
 		for key in Day.EVENTS:
 			english.add_message(Day.EVENTS[key], PERKS[key])
 		TranslationServer.add_translation(english)
+		# Restaurant sources are Chinese. Register identity translations so
+		# the project's English fallback cannot mix English into a Chinese UI.
+		chinese = Translation.new()
+		chinese.locale = "zh_CN"
+		for key in english.get_message_list():
+			chinese.add_message(key, key)
+		TranslationServer.add_translation(chinese)
 	TranslationServer.set_locale(locale)
 
 
