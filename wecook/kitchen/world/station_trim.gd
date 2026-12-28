@@ -96,7 +96,8 @@ func _box(at: Vector3, size: Vector3, tone: String) -> MeshInstance3D:
 	return _part(shape, at, tone)
 
 
-func market(stock: State.Item) -> void:
+func market(stock: State.Item, stock_scene: PackedScene = null, icon: Texture2D = null) -> void:
+	var source := stock_scene if stock_scene != null else ItemView.food_scene(stock)
 	var color := "72ac43"
 	if stock in [State.Item.FISH, State.Item.SHRIMP, State.Item.CRAB]:
 		color = "3ba6bd"
@@ -135,15 +136,25 @@ func market(stock: State.Item) -> void:
 	# Tilt the enamel label up so it can be read from the overview camera.
 	_box(Vector3(0, 0.505, 0.582), Vector3(0.65, 0.405, 0.055), color)
 	_box(Vector3(0, 0.505, 0.615), Vector3(0.59, 0.356, 0.024), "fff6d9")
-	var badge := Sprite3D.new()
-	badge.name = "IngredientBadge"
-	badge.texture = Ingredients.RAW[stock]
-	badge.pixel_size = 0.395 / badge.texture.get_width()
-	badge.position = Vector3(0, 0.51, 0.65)
-	badge.rotation.x = -0.1
-	add_child(badge)
+	var texture: Texture2D = icon if icon != null else Ingredients.RAW.get(stock)
+	if texture != null:
+		var badge := Sprite3D.new()
+		badge.name = "IngredientBadge"
+		badge.texture = texture
+		badge.pixel_size = 0.395 / badge.texture.get_width()
+		badge.position = Vector3(0, 0.51, 0.65)
+		badge.rotation.x = -0.1
+		add_child(badge)
+	else:
+		# A real raw-food relief for ingredients without a catalogue icon.
+		var front := source.instantiate() as Node3D
+		add_child(front)
+		var front_bounds := ItemView.model_bounds(front)
+		front.rotation.x = PI / 2
+		front.scale = Vector3.ONE * .34 / maxf(front_bounds.size.x, maxf(front_bounds.size.y, front_bounds.size.z))
+		front.position = Vector3(0, .51, .66) - front.basis * front_bounds.get_center()
 	# A shallow relief on the side uses the same silhouette as the pickup.
-	var sample: Node3D = ItemView.food_scene(stock).instantiate()
+	var sample: Node3D = source.instantiate()
 	add_child(sample)
 	var bounds := ItemView.model_bounds(sample)
 	var side := 1.0 if global_position.x <= 0 else -1.0
@@ -276,3 +287,18 @@ func _process(delta: float) -> void:
 		return
 	for slat in _belt:
 		slat.position.z = wrapf(slat.position.z - delta * BELT_SPEED, -BELT_HALF, BELT_HALF)
+
+# Common 3D progress meter; callers own the progress and animation policies.
+static func configure_meter(meter: MeshInstance3D, at: Vector3) -> void:
+	var bar := BoxMesh.new()
+	bar.size = Vector3(1.08, 0.08, 0.07)
+	meter.mesh = bar
+	meter.position = at
+	var paint := StandardMaterial3D.new()
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	meter.material_override = paint
+
+static func open_crate(visual: Node3D) -> void:
+	var lid := visual.find_child("K_INGREDIENT_CRATE_lid", true, false) as Node3D
+	if lid:
+		lid.hide()

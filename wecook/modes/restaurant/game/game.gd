@@ -28,6 +28,8 @@ var wash_lock = [-1, -1]
 var effects = AudioStreamPlayer.new()
 var dirty = false
 var pending_use = [0, 0]
+var _view_scope := ""
+var _view_save := Timer.new()
 
 
 signal returned
@@ -56,6 +58,11 @@ func _ready():
 	ui.controls = controls
 	controls.keys = ui.settings.get_value("controls", "keys", controls.keys)
 	ui.command.connect(command)
+	ui.view_changed.connect(_change_view)
+	_view_save.one_shot = true
+	_view_save.wait_time = .35
+	_view_save.timeout.connect(func(): ui.settings.save("user://restaurant/settings.cfg"))
+	add_child(_view_save)
 	link.departed.connect(departed)
 	link.loaded.connect(prepare_network)
 	link.started.connect(start_network)
@@ -311,8 +318,30 @@ func screen():
 		var mode = ["单人", "同屏双人", "同屏三人", "同屏四人"][s.players - 1]
 		if link.active:
 			mode = ("公网" if link.online else "局域网") + (" · P%d" % (link.local_slot + 1))
-		ui.hud(s, owner(), mode)
+		_configure_view(s.players)
+		ui.hud(s, owner(), mode, int(link.local_slot) if link.active else -1)
 		sound("ready")
+
+
+func _configure_view(count: int) -> void:
+	var scope := "online" if link.active else ("solo" if count == 1 else "shared")
+	if scope != _view_scope:
+		_view_scope = scope
+		var cfg := ConfigFile.new()
+		cfg.load(preload("res://ui/preferences.gd").FILE)
+		var fallback := float(cfg.get_value("game", "zoom" if scope == "online" else "zoom_local", 1.0 if scope == "online" else 3.0))
+		ui.view_value = clampf(ui.settings.get_value("view", scope, fallback), 0.0, 3.0)
+	ui.individual_view = scope != "shared"
+	var actor: int = int(link.local_slot) if link.active else (0 if count == 1 else -1)
+	room.view_camera.set_view(actor, ui.view_value if ui.individual_view else 3.0)
+
+
+func _change_view(value: float) -> void:
+	if not ui.individual_view:
+		return
+	room.view_camera.set_view(room.view_camera.actor, value)
+	ui.settings.set_value("view", _view_scope, value)
+	_view_save.start()
 
 
 func refresh_screen():
@@ -596,31 +625,42 @@ func guest_step(dt: float):
 			actor.dash_left = goal[link.local_slot][3]
 
 
-func context() -> String:
+func context(p: int) -> Dictionary:
 	var s = rules.s
-	var p = 0 if owner() else link.local_slot
 	var id = room.aim(p, s).id
-	var hand = s.hands[p]
-	var msg = "空手" if hand == "" else Menu.ITEMS[hand][0]
+	var hand: String = s.hands[p]
+	var held := tr("空手") if hand.is_empty() else tr(Menu.ITEMS[hand][0])
+	var hint := tr("面向工作台") if id < 0 else ""
+	var key := hand
 	if id >= 0:
-		msg += "  ›  " + Menu.MACHINES[s.stations[id].kind][0]
-	if s.phase == "prep":
-		return msg + "    |    E 选取家具 / 放置     Q 旋转     " + ("Enter 开店" if owner() else "等待房主开店")
-	if id >= 0:
-		var target = s.stations[id]
-		if target.kind == "sink":
-			return msg + "    |    E 放入脏盘，按住空格清洗，再用 E 取出净盘"
-		if target.kind == "table":
-			return msg + "    |    E 确认订单、递交成品或收走脏盘"
-		if target.kind == "board":
-			return msg + "    |    放下原料，按住工作键切配"
-		if target.get("fire", false):
-			return msg + "    |    按住工作键灭火"
-		if target.kind == "grill":
-			return msg + "    |    E 放生肉，4 秒煎熟，熟后 6 秒内取出"
-	if s.mode != "quick":
-		return msg + "    |    Tab 菜谱    ·    备餐台组合后加净盘    ·    踩住污渍按工作键清扫"
-	return msg + "    |    生肉上烤架 → 熟肉与面包放备餐台 → 按单加芝士 → 加净盘"
+		var station = s.stations[id]
+		var name_text := tr(Menu.MACHINES[station.kind][0])
+		var current: String = room.stations[id].hint
+		hint = name_text
+		if not current.is_empty() and current != name_text:
+			hint += " · " + current
+		if s.phase == "prep":
+			hint += " · " + tr("移动家具")
+		elif station.get("fire",false):
+			hint = name_text + " · " + tr("按住工作键灭火")
+		elif station.kind in ["board","sink"]:
+			hint += " · " + tr("按住工作键")
+		if hand.is_empty() and station.kind in Menu.sources:
+			key = station.kind
+	var item: int = preload("res://modes/restaurant/world/kitchen_item_view.gd").shared_food(key)
+	var texture: Texture2D = preload("res://ui/ingredient_icons.gd").for_item(item)
+	return {"held":held,"hint":hint,"icon":texture,"preview":hand.is_empty(),"player":p+1}
+
+
+func contexts() -> Array:
+	var result := []
+	var s = rules.s
+	if link.active:
+		result.append(context(int(link.local_slot)))
+	else:
+		for p in s.players:
+			result.append(context(p))
+	return result
 
 
 func _physics_process(dt):
@@ -655,12 +695,14 @@ func _physics_process(dt):
 		link.publish(s, motion(), dirty)
 		dirty = false
 	room.draw(s, dt if not s.paused else 0.0)
-	ui.update(s, context())
+	ui.update(s, contexts())
 	if is_instance_valid(controls.touch):
 		var local_chef = room.chefs[0 if owner() else link.local_slot]
 		controls.touch.set_dash_cooldown(local_chef.cooldown / local_chef.COOLDOWN)
 
 
 func _exit_tree():
+	if is_instance_valid(_view_save) and not _view_save.is_stopped():
+		ui.settings.save("user://restaurant/settings.cfg")
 	if embedded and playing:
 		save_prep()

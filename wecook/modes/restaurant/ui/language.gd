@@ -133,6 +133,8 @@ const NAMES = {
 	"m_washer": "Washer"
 }
 const UI = {
+	"面向工作台":"Face a work station", "移动家具":"Move furniture",
+	"按住工作键灭火":"Hold Work to extinguish", "按住工作键":"Hold Work",
 	"●   营业准备中    /    EST. 2026": "●   OPENING SOON    /    EST. 2026",
 	"街 角 小 馆": "DINER CO-OP",
 	"十二日经营    ·    八大菜系": "12 days   ·   8 menus",

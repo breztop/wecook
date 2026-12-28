@@ -3,15 +3,16 @@ extends Node3D
 const View = preload("kitchen_item_view.gd")
 var fill = MeshInstance3D.new()
 var food: Node3D
+var dish_key: String
 var surface = StandardMaterial3D.new()
 
 
 func _init(dish: String):
 	position.y = 1.93
-	food = View.model(View.Menu.ITEMS[dish][1], self, Vector3(0, 0, 0), 2.6)
-	for part in food.get_children():
-		if part is GeometryInstance3D:
-			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	dish_key = dish
+	food = View.new()
+	add_child(food)
+	food.scale = Vector3.ONE * .9
 	var base = MeshInstance3D.new()
 	base.mesh = BoxMesh.new()
 	base.mesh.size = Vector3(.94, .064, .16)
@@ -26,6 +27,12 @@ func _init(dish: String):
 	fill.material_override = surface
 	fill.position = Vector3(0, 0, .5)
 	add_child(fill)
+
+
+func _ready() -> void:
+	food.display(dish_key)
+	for part in food.find_children("*", "GeometryInstance3D", true, false):
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func show_order(waiting: bool, fraction: float):

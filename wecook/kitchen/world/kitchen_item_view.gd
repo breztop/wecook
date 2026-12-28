@@ -357,12 +357,16 @@ func show_stock(item: State.Item) -> void:
 			var cucumber := _place(food_scene(item), 4.3, Vector3(0, 0.03, side * 0.173), PI if side < 0 else 0.0)
 			cucumber.rotation.y += 0.13
 		return
+	_fill_stock(food_scene(item), item)
+
+
+func _fill_stock(scene: PackedScene, item := Item.EMPTY) -> void:
 	var long_food := item in [Item.FISH, Item.PASTA]
 	var columns := 3 if item in [Item.POTATO, Item.TOMATO] else 2
 	var rows := 3 if long_food else 2
 	if long_food:
 		columns = 1
-	var sample: Node3D = food_scene(item).instantiate()
+	var sample: Node3D = scene.instantiate()
 	add_child(sample)
 	var bounds := model_bounds(sample)
 	var yaw := PI / 2 if long_food and bounds.size.z > bounds.size.x else 0.0
@@ -371,7 +375,7 @@ func show_stock(item: State.Item) -> void:
 	var factor := minf(0.96 / columns / maxf(oriented.size.x, 0.01), depth / maxf(oriented.size.z, 0.01))
 	factor = minf(factor, 0.42 / maxf(oriented.size.y, 0.01))
 	for i in rows * columns:
-		var model: Node3D = sample if i == 0 else food_scene(item).instantiate()
+		var model: Node3D = sample if i == 0 else scene.instantiate()
 		if i > 0:
 			add_child(model)
 		var x := (float(i % columns) + 0.5) / columns - 0.5

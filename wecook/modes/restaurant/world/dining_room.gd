@@ -6,6 +6,11 @@ const Ticket = preload("ticket.gd")
 const Guest = preload("res://modes/restaurant/customers/guest.gd")
 const Cook = preload("res://actors/cook.tscn")
 const Shadow = preload("res://kitchen/world/contact_shadow.gd")
+const Stage = preload("res://assets/restaurant/stage/restaurant_stage.tscn")
+const ViewCamera = preload("res://modes/restaurant/world/dining_camera.gd")
+const StationArt = preload("res://modes/restaurant/world/station_art.gd")
+var station_art := StationArt.new()
+var view_camera := ViewCamera.new()
 var camera = Camera3D.new()
 var chefs = []
 var marks = []
@@ -58,7 +63,7 @@ func caption(parent: Node3D, y: float, tint: Color = Color.WHITE) -> Label3D:
 	label.position.y = y
 	label.font_size = 44
 	label.pixel_size = .0068
-	label.outline_size = 14
+	label.outline_size = 9
 	label.outline_modulate = Color("213237")
 	label.modulate = tint
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -77,59 +82,33 @@ func _ready():
 	camera.rotation_degrees.x = -55
 	var env = Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("334646")
+	env.background_color = Color("536365")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("fff1df")
-	env.ambient_light_energy = .72
+	env.ambient_light_color = Color("e4edff")
+	env.ambient_light_energy = .34
 	camera.environment = env
 	var sun = DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-55, -34, 0)
-	sun.light_color = Color("ffedd8")
-	sun.light_energy = 1.16
+	sun.light_color = Color("fff0de")
+	sun.light_energy = .65
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 38
 	add_child(sun)
-	box(self, Vector3(0, -.52, 0), Vector3(80, .25, 65), "496665")
-	box(
-		self,
-		Vector3(0, -.3, 0),
-		Vector3(20, .38, 15),
-		"b3a491",
-		preload("res://assets/restaurant/tex_terrazzo.png")
-	)
-	box(
-		self,
-		Vector3(0, -.08, -2.7),
-		Vector3(15.6, .16, 5.4),
-		"f5ede2",
-		preload("res://assets/restaurant/tex_checker_tile.png")
-	)
-	box(
-		self,
-		Vector3(0, -.08, 2.7),
-		Vector3(15.6, .16, 5.4),
-		"ffe0b8",
-		preload("res://assets/restaurant/tex_wood_planks.png")
-	)
-	box(self, Vector3(0, .93, -5.55), Vector3(16, 1.86, .3), "2b736d")
-	box(self, Vector3(0, 1.9, -5.55), Vector3(16, .14, .4), "f3be77")
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.shadow_opacity = .80
+	sun.shadow_blur = 1.4
+	sun.shadow_normal_bias = .55
+	sun.shadow_bias = .065
+	var fill := DirectionalLight3D.new()
+	fill.rotation_degrees = Vector3(-43, 135, 0)
+	fill.light_color = Color("c2deff")
+	fill.light_energy = .12
+	add_child(fill)
+	add_child(Stage.instantiate())
+	# Keep all existing furniture/chef/guest bounds and collisions unchanged.
 	for side in [-1, 1]:
-		box(self, Vector3(side * 7.93, .37, 0), Vector3(.26, .74, 11), "2b736d")
-		box(self, Vector3(side * 7.93, .79, 0), Vector3(.35, .12, 11), "f3be77")
-		box(self, Vector3(side * 4.58, .18, 5.49), Vector3(6.78, .36, .18), "ac6247")
 		barrier(self, Vector3(side * 8.04, 1, 0), Vector3(.48, 3, 12))
 		barrier(self, Vector3(0, 1, side * 5.64), Vector3(16, 3, .48))
-		View.model("THEME_CITY_LAMP", self, Vector3(9 * side, -.11, 4.9), 2.55)
-		View.model("THEME_CITY_PLANTER", self, Vector3(2 * side, -.11, 6.05), 2.2)
-		View.model("PLANT_B", self, Vector3(8.94 * side, -.11, -4), 3.4)
-		View.model("THEME_CITY_POSTER", self, Vector3(6.65 * side, .39, -5.24), 2, 90)
-		for z in [-1, 1, 3]:
-			View.model("THEME_CITY_PLANTER", self, Vector3(8.88 * side, -.11, z), 2.65, 90)
-		for x in range(2, 6):
-			View.model("THEME_CITY_AWNING", self, Vector3(x * side * 1.32, 1.3, -5.92), 1.6)
-	View.model("CLOCK", self, Vector3(0, 1.13, -5.32), 1.9)
-	View.model("MENU_BOARD", self, Vector3(-3.27, -.11, 6.1), 2.3, 20)
-	box(self, Vector3(0, -.045, 6.1), Vector3(2.2, .11, 1.3), "d8663c")
 	barrier(self, Vector3(0, -.2, 0), Vector3(16, .4, 11))
 	add_child(zone)
 	add_child(spills)
@@ -159,6 +138,7 @@ func _ready():
 
 func reset(s: Dictionary, preview: bool):
 	home = preview
+	view_camera.snap = true
 	revision = -1
 	for i in 4:
 		var actor = chefs[i]
@@ -183,72 +163,127 @@ func clear_guests():
 	customers.clear()
 
 
+# Keep unchanged visual stations across purchases and layout revisions.
+# Signature covers every field read by the constructor; gameplay still owns
+# each station dictionary and its order.
+func _visual_key(m: Dictionary, theme_index: int) -> Array:
+	return [m.kind, m.cell, m.rot, m.level, m.get("detached", false), theme_index if m.kind in ["chair", "table"] else -1]
+
+
 func rebuild(s: Dictionary):
-	for node in zone.get_children():
-		zone.remove_child(node)
-		node.queue_free()
-	stations.clear()
-	revision = s.revision
+	var previous := {}
+	for visual in stations:
+		previous[visual.visual_key] = visual
+	var next := []
 	for m in s.stations:
-		var root = Node3D.new()
-		zone.add_child(root)
-		root.position = Map.world(m.cell)
-		var kind = m.kind
-		var height = .71
-		var scale_factor = 2.0
-		var base = 0.0
-		if kind == "grill":
-			View.model("COUNTER", root, Vector3.ZERO, 1.53, 90 * m.rot)
-			base = .54
-			height = .93
-		elif kind == "table":
-			scale_factor = 1.36
-			height = 1.02
-			if not m.get("detached", false):
-				var seat = Map.world(Map.chair(m) - m.cell)
-				View.model(
-					"THEME_" + Layout.THEMES[s.theme] + "_CHAIR", root, seat, 1.63, 180 + 90 * m.rot
-				)
-				barrier(root, seat + Vector3.UP * .52, Vector3(.95, 1, .95))
-		elif kind == "sink":
-			height = .82
-		elif kind == "washer":
-			height = 1.0
-		elif kind in Menu.sources:
-			height = .53
-		var id = Menu.MACHINES[kind][1]
-		if kind == "chair":
-			id = "THEME_" + Layout.THEMES[s.theme] + "_CHAIR"
-			scale_factor = 1.63
-		if m.level > 1:
-			id += "_MK" + str(m.level)
-		var center = Vector3.ZERO
-		if kind == "pass":
-			var offset = Map.world(Map.blocks(m)[1] - m.cell)
-			barrier(root, offset + Vector3.UP * .56, Vector3(1.09, 1.12, 1.09))
-			center = offset * .5
-		if kind in Menu.Book.AUTO:
-			var arrow = caption(root, .98, Color("fff093"))
-			arrow.text = ["↓", "→", "↑", "←"][m.rot]
-			arrow.position.x = .4
+		var key := _visual_key(m, s.theme)
+		if previous.has(key):
+			next.append(previous[key])
+			previous.erase(key)
+		else:
+			next.append(_build_station(m, s, key))
+	for visual in previous.values():
+		zone.remove_child(visual.root)
+		visual.root.queue_free()
+	stations = next
+	revision = s.revision
+
+
+func _build_station(m: Dictionary, s: Dictionary, key: Array) -> Dictionary:
+	var root = Node3D.new()
+	zone.add_child(root)
+	root.position = Map.world(m.cell)
+	var kind = m.kind
+	var height = .71
+	var scale_factor = 2.0
+	var base = 0.0
+	if kind == "grill":
+		height = .94
+	elif kind == "table":
+		scale_factor = 1.36
+		height = 1.02
+		if not m.get("detached", false):
+			var seat = Map.world(Map.chair(m) - m.cell)
+			View.model(
+				"THEME_" + Layout.THEMES[s.theme] + "_CHAIR", root, seat, 1.63, 180 + 90 * m.rot
+			)
+			barrier(root, seat + Vector3.UP * .52, Vector3(.95, 1, .95))
+	elif kind == "sink":
+		height = .82
+	elif kind == "washer":
+		height = 1.0
+	elif kind in Menu.sources:
+		height = .53
+	var id = Menu.MACHINES[kind][1]
+	if kind == "chair":
+		id = "THEME_" + Layout.THEMES[s.theme] + "_CHAIR"
+		scale_factor = 1.63
+	if m.level > 1:
+		id += "_MK" + str(m.level)
+	var center = Vector3.ZERO
+	if kind == "pass":
+		var offset = Map.world(Map.blocks(m)[1] - m.cell)
+		barrier(root, offset + Vector3.UP * .56, Vector3(1.09, 1.12, 1.09))
+		center = offset * .5
+	if kind in Menu.Book.AUTO:
+		var arrow = caption(root, .98, Color("fff093"))
+		arrow.text = ["↓", "→", "↑", "←"][m.rot]
+		arrow.position.x = .4
+	var shared := StationArt.shared_kind(kind, id)
+	if not shared.is_empty():
+		var anchor := station_art.mount(root, shared, m.rot * PI/2.0)
+		if anchor >= 0:
+			height = anchor
+			if kind == "pass":
+				var second := Node3D.new()
+				root.add_child(second)
+				second.position = center * 2
+				station_art.mount(second, shared, m.rot * PI/2.0)
+				var trim := StationArt.Trim.new()
+				root.add_child(trim)
+				trim.rotation.y = m.rot * PI/2.0
+				trim.service_counter(0, 1)
+		else:
+			shared = ""
+	if shared.is_empty():
+		base = station_art.tabletop_base(root, kind, m.rot * PI/2.0)
+		if kind == "mixer":
+			scale_factor = 1.42
 		var prop = View.model(id, root, Vector3.UP * base + center, scale_factor, 90 * m.rot)
-		if (
-			kind not in ["sink", "table", "counter", "grill", "raw", "bun", "cheese"]
+		if kind in ["cold","cleaner","drink","portion","combine","grab","pass"]:
+			prop.scale.y = minf(prop.scale.y, 1.40)
+		if kind == "mixer":
+			height = 1.02
+		elif kind == "grill":
+			height = .94
+		elif kind == "pass":
+			height = 1.02
+		elif (
+			kind not in ["table", "raw", "bun", "cheese"]
 			and kind not in Menu.sources
 		):
 			for mesh in prop.find_children("*", "MeshInstance3D", true, false):
-				height = clampf(mesh.get_aabb().end.y * prop.scale.y, .16, 1.5)
+				height = clampf(base + mesh.get_aabb().end.y * prop.scale.y, .16, 1.32)
 				break
-		root.add_child(Shadow.new(1.65, 1.65, 4))
-		barrier(root, Vector3.UP * .56, Vector3(1.09, 1.12, 1.09))
-		var item = View.new()
-		root.add_child(item)
-		item.position = center + Vector3.UP * height
-		var steam = null
-		if kind == "grill":
-			steam = View.model("FX_STEAM_PUFF", root, Vector3(.34, 1.29, 0), 1.55)
-		var label = caption(root, height + .61)
-		stations.append({"root": root, "item": item, "label": label, "steam": steam})
+		if kind == "table":
+			prop.scale.y = minf(prop.scale.y, 1.18)
+			height = .91
+	root.add_child(Shadow.new(1.65, 1.65, 4))
+	barrier(root, Vector3.UP * .56, Vector3(1.09, 1.12, 1.09))
+	var item = View.new()
+	root.add_child(item)
+	item.position = center + Vector3.UP * height
+	var steam = null
+	if kind == "grill":
+		steam = View.model("FX_STEAM_PUFF", root, Vector3(.34, 1.29, 0), 1.55)
+	if id == "CRATE":
+		station_art.stock(root, item, kind, m.rot * PI/2.0)
+	var meter := MeshInstance3D.new()
+	StationArt.Trim.configure_meter(meter, Vector3(0, height + .42, .01))
+	meter.material_override.albedo_color = Color("#8ef1d8")
+	meter.hide()
+	root.add_child(meter)
+	return {"root":root, "item":item, "steam":steam, "meter":meter, "hint":"", "visual_key":key}
 
 
 func player_cells(s: Dictionary) -> Array:
@@ -292,16 +327,7 @@ func aim(p: int, s: Dictionary) -> Dictionary:
 
 
 func draw(s: Dictionary, dt: float):
-	var viewport = get_viewport().get_visible_rect().size
-	camera.size = maxf(13.8, 23.8 * viewport.y / viewport.x)
-	camera.position = Vector3(0, 16, 11.25)
-	if home:
-		camera.size = 10.4
-		camera.position = Vector3(-2.9, 16, 12.25)
-		camera.rotation_degrees = Vector3(-48, -12, 0)
-		camera.position += Vector3(-2.45, 0, 2)
-	else:
-		camera.rotation_degrees = Vector3(-55, 0, 0)
+	view_camera.frame(camera, get_viewport().get_visible_rect().size, chefs, home, dt)
 	if theme != s.theme:
 		theme = s.theme
 		for node in facade.get_children():
@@ -406,9 +432,31 @@ func draw(s: Dictionary, dt: float):
 			v.erase("flame")
 		if s.moving.has(i):
 			title = "P%d 搬运" % (s.moving.find(i) + 1)
-		v.item.display(item)
-		v.label.text = tr(title) if not home else ""
-		v.label.modulate = Color("ff9857") if item in ["burnt", "meat"] else Color.WHITE
+		if m.kind == "rack":
+			v.item.display_plates(s.stock)
+		elif Menu.MACHINES[m.kind][1] != "CRATE":
+			v.item.display(item)
+		v.hint = tr(title)
+		var processing: bool = not home and Menu.processes.get(m.kind, {}).has(m.item)
+		var duration: float = Menu.Book.TIMES.get(m.kind, Menu.COOK)
+		if m.kind == "grill" and m.item == "raw":
+			processing = not home
+		var garnish = v.root.get_node_or_null("CoopVisual/CoopTrim")
+		if garnish and garnish.burner:
+			garnish.burner.visible = processing
+		var ready: bool = m.kind == "grill" and m.item == "meat"
+		if ready:
+			processing = not home
+			duration = Menu.BURN - Menu.COOK
+		if m.kind in ["sink","washer"] and m.item == "dirty":
+			processing = not home and m.time > 0
+			duration = Menu.AUTO if m.kind == "washer" else Menu.WASH
+		v.meter.visible = processing
+		if processing:
+			v.meter.scale.x = clampf((Menu.BURN - m.time if ready else m.time) / maxf(.01,duration),.03,1.0)
+			v.meter.material_override.albedo_color = Color("#ff9d91") if ready else Color("#8ef1d8")
+			v.meter.position.x = .54 * (v.meter.scale.x - 1)
+
 	if customers.size() > s.guests.size():
 		clear_guests()
 	for i in s.guests.size():

@@ -41,13 +41,16 @@ func run():
 	await process_frame
 	var pad = game.controls.touch
 	check(pad is SharedPad, "shared control")
-	check(pad.center == SharedPad.CENTER, "shared center")
+	var initial_safe = preload("res://ui/screen_layout.gd").safe_rect(pad)
+	check(pad.center == Vector2(initial_safe.position.x + SharedPad.CENTER.x, initial_safe.end.y - 210), "shared center")
 	check(pad.stick.joystick_mode == VirtualJoystick.JOYSTICK_FOLLOWING, "following joystick")
 	check(pad.stick.joystick_size == 176 and pad.stick.tip_size == 70, "shared joystick sizes")
-	check(pad.buttons[&"use_station"] == SharedPad.KEYS[&"use_station"], "shared use")
-	check(pad.buttons[&"dash"] == SharedPad.KEYS[&"dash"], "shared dash")
-	check(pad.buttons[&"work"] == SharedPad.KEYS[&"throw_food"], "shared secondary slot")
+	check(pad.buttons[&"use_station"] == SharedPad.KEYS[&"use_station"] + initial_safe.end - Vector2(1280,720), "shared use")
+	check(pad.buttons[&"dash"] == SharedPad.KEYS[&"dash"] + initial_safe.end - Vector2(1280,720), "shared dash")
+	check(pad.buttons[&"work"] == SharedPad.KEYS[&"throw_food"] + initial_safe.end - Vector2(1280,720), "shared secondary slot")
 	check(pad.buttons.has(&"rotate"), "prep rotation")
+	check(game.ui._hud_shop.position.x >= initial_safe.position.x + 12, "shop respects user margin")
+	check(game.ui._hud_right.position.x + game.ui._hud_right.size.x <= initial_safe.end.x - 11, "right respects user margin")
 	var presses: Array[String] = []
 	pad.pressed.connect(func(action): presses.append(action))
 	touch(1, pad.center, true)

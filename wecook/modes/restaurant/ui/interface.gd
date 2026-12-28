@@ -8,6 +8,9 @@ const SUN = Color("ffd278")
 const ORANGE = Color("f2a354")
 const UI_THEME = preload("res://assets/ui/moon_dock_theme.tres")
 signal command(action: String, arg: String)
+signal view_changed(value: float)
+var view_value := 3.0
+var individual_view := false
 var embedded := false
 var party_size := 0
 var root = Control.new()
@@ -31,16 +34,23 @@ var market_status
 var ambience = .5
 var status: Label
 var stats: Label
+var reputation: Label
+var served_count: Label
+var balance: Label
 var toast: Label
-var info: Label
+var status_cards: Array[Panel] = []
+var status_strip: Control
 var until = 0
 var settings = ConfigFile.new()
+var _hud_shop: Control
+var _hud_right: Control
 
 
 func _ready():
 	add_child(root)
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.theme = UI_THEME
+	root.resized.connect(_position_hud_sides)
 	settings.load("user://restaurant/settings.cfg")
 	Language.install(TranslationServer.get_locale())
 
@@ -64,6 +74,10 @@ func clear(name_page: String, dim := false):
 	if controls:
 		controls.touch = null
 	page = name_page
+	_hud_shop = null
+	_hud_right = null
+	status_cards.clear()
+	status_strip = null
 	for node in root.get_children():
 		root.remove_child(node)
 		node.queue_free()
@@ -166,12 +180,42 @@ func quick():
 	button(col, "返回", home)
 
 
-func hud(s: Dictionary, owner: bool, mode: String):
+func _hud_ticket(parent: Control, width: float, variation: StringName, size: int) -> Label:
+	var ticket := PanelContainer.new()
+	ticket.theme_type_variation = variation
+	ticket.custom_minimum_size = Vector2(width, 46)
+	parent.add_child(ticket)
+	var content := label(ticket, "", size, INK)
+	content.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	return content
+
+
+func hud(s: Dictionary, owner: bool, mode: String, actor := -1):
 	clear("hud")
-	var top = panel(Vector2(0, 10), 680, INK, Control.PRESET_CENTER_TOP)
-	stats = label(top, "", 19, SUN)
-	var bottom = panel(Vector2(0, -10), 710, INK, Control.PRESET_CENTER_BOTTOM)
-	info = label(bottom, "", 16, PAPER)
+	# Match the campaign HUD's separate paper tickets and yellow score
+	# badge, rather than a full dark-green status banner.
+	var top_cards := HBoxContainer.new()
+	root.add_child(top_cards)
+	top_cards.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	top_cards.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	top_cards.add_theme_constant_override("separation", 8)
+	top_cards.position.y = 10
+	stats = _hud_ticket(top_cards, 226, &"Ticket", 19)
+	balance = _hud_ticket(top_cards, 112, &"Honey", 21)
+	reputation = _hud_ticket(top_cards, 108, &"Ticket", 18)
+	served_count = _hud_ticket(top_cards, 110, &"Ticket", 18)
+	status_strip = Control.new()
+	status_strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(status_strip)
+	var ids := [actor] if actor >= 0 else range(s.players)
+	for p in ids:
+		var card := preload("res://ui/player_status.tscn").instantiate() as Panel
+		status_strip.add_child(card)
+		card.get_node("Player").text = "P%d" % (p + 1)
+		if p > 0:
+			card.get_node("Player").add_theme_color_override("font_color",Color("#d34d3a"))
+		status_cards.append(card)
+	_layout_status()
 	toast = label(root, "", 20, SUN)
 	toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	toast.position.y = 65
@@ -183,10 +227,11 @@ func hud(s: Dictionary, owner: bool, mode: String):
 	if s.phase == "prep":
 		# Keep the equipment controls above the shared following joystick's touch zone.
 		var shop = panel(
-			upper_left if touch_enabled else Vector2(12, 0),
+			upper_left if touch_enabled else Vector2(32, 0),
 			294 if touch_enabled else 174, PAPER,
 			Control.PRESET_TOP_LEFT if touch_enabled else Control.PRESET_CENTER_LEFT
 		)
+		_hud_shop = shop.get_parent()
 		label(shop, "设备商店", 19)
 		var offers = shop
 		if touch_enabled:
@@ -206,16 +251,34 @@ func hud(s: Dictionary, owner: bool, mode: String):
 		if owner:
 			action(shop, "开始营业 ↵", "advance", "", ORANGE)
 	var right = panel(
-		upper_right if touch_enabled else Vector2(-12, 0), 164, PAPER,
+		upper_right if touch_enabled else Vector2(-32, 0), 164, PAPER,
 		Control.PRESET_TOP_RIGHT if touch_enabled else Control.PRESET_CENTER_RIGHT
 	)
+	_hud_right = right.get_parent()
 	label(right, mode, 17)
+	if individual_view:
+		var view_row = row(right)
+		label(view_row, "View", 16)
+		var slider := HSlider.new()
+		slider.name = "RestaurantView"
+		slider.min_value = 0
+		slider.max_value = 3
+		slider.step = .1
+		slider.value = view_value
+		slider.custom_minimum_size.y = 36
+		slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		view_row.add_child(slider)
+		slider.value_changed.connect(func(value):
+			view_value = value
+			view_changed.emit(value)
+		)
 	if not touch_enabled:
 		label(right, "WASD 移动\nE 拿放 / 点餐\n空格 洗盘\nShift 冲刺", 15)
 	if not touch_enabled and mode.begins_with("同屏"):
 		label(right, "P2  方向键\n/ 拿放   0 洗盘\n. 旋转", 15)
 	if s.phase == "prep":
-		label(right, "面向家具旋转" if touch_enabled else "Q 旋转家具", 15)
+		if not touch_enabled:
+			label(right, "Q 旋转家具", 15)
 		if s.mode != "quick":
 			action(right, "抓取过滤", "filter")
 			action(right, "复制目标", "copy")
@@ -229,6 +292,10 @@ func hud(s: Dictionary, owner: bool, mode: String):
 	action(right, "暂停" if owner else "退出房间", "pause" if owner else "leave", "", SUN)
 
 	if touch_enabled:
+		for control in right.get_children():
+			if control is Button:
+				control.custom_minimum_size.y = 42
+		_position_hud_sides.call_deferred()
 		var touch = preload("res://modes/restaurant/ui/touch.gd").new()
 		controls.touch = touch
 		touch.prep = s.phase == "prep"
@@ -239,7 +306,30 @@ func hud(s: Dictionary, owner: bool, mode: String):
 		touch.pressed.connect(func(key): command.emit("touch", key))
 
 
-func update(s: Dictionary, context: String):
+func _layout_status() -> void:
+	if not is_instance_valid(status_strip) or status_cards.is_empty():
+		return
+	var safe := preload("res://ui/screen_layout.gd").safe_rect(root)
+	var width := 390.0 * status_cards.size() - 8.0
+	var factor := minf(1.0, (safe.size.x * (.70 if touch_enabled else .96)) / width)
+	status_strip.scale = Vector2.ONE * factor
+	status_strip.position = Vector2(safe.get_center().x - width * factor * .5, safe.end.y - 78 * factor)
+	for i in status_cards.size():
+		status_cards[i].position = Vector2(390 * i, 0)
+
+
+func _position_hud_sides() -> void:
+	_layout_status()
+	if page != "hud" or not touch_enabled:
+		return
+	var safe := preload("res://ui/screen_layout.gd").safe_rect(root)
+	if is_instance_valid(_hud_shop):
+		_hud_shop.position = safe.position + Vector2(12, 60)
+	if is_instance_valid(_hud_right):
+		_hud_right.position = Vector2(safe.end.x - 12 - _hud_right.size.x, safe.position.y + 66)
+
+
+func update(s: Dictionary, contexts: Array):
 	if page != "hud":
 		return
 	var progress = "准备开店"
@@ -250,30 +340,20 @@ func update(s: Dictionary, context: String):
 			if s.spawned >= s.total
 			else "到店 %d/%d · 下批 %ds" % [s.spawned, s.total, ceili(s.next)]
 		)
-	stats.text = (
-		"第 %d / %s 天     ·     %s     ·     $ %d     ·     信誉 %d     ·     已服务 %d"
-		% [
-			s.day,
-			"∞" if s.endless or s.mode == "practice" else str(s.limit),
-			progress,
-			s.money,
-			s.rep,
-			s.served
-		]
-	)
 	if english():
-		var state_text = (
-			"Prep"
-			if s.phase == "prep"
-			else "%d/%d · Next %ds" % [s.spawned, s.total, maxi(0, ceili(s.next))]
-		)
-		stats.text = (
-			"Day %d   ·   %s   ·   $%d   ·   Reputation %d   ·   Served %d"
-			% [s.day, state_text, s.money, s.rep, s.served]
-		)
-		info.text = "Face a station to interact    ·    Hold Work to clean    ·    Recipes for instructions"
+		stats.text = "Day %d · %s" % [s.day, "Prep" if s.phase == "prep" else "%d/%d · %ds" % [s.spawned, s.total, maxi(0, ceili(s.next))]]
+		balance.text = "$%d" % s.money
+		reputation.text = "Rep %d" % s.rep
+		served_count.text = "Served %d" % s.served
 	else:
-		info.text = context if not touch_enabled else "面向目标拿放 · 长按工作 · 菜谱查看加工步骤"
+		stats.text = "第%d天 · %s" % [s.day, progress]
+		balance.text = "$%d" % s.money
+		reputation.text = "信誉 %d" % s.rep
+		served_count.text = "已服务 %d" % s.served
+	for i in mini(status_cards.size(), contexts.size()):
+		var card := status_cards[i]
+		var data: Dictionary = contexts[i]
+		card.call("display_status", data.held, data.hint, data.icon, data.preview)
 	if Time.get_ticks_msec() > until:
 		toast.text = ""
 

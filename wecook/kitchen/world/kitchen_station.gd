@@ -123,13 +123,7 @@ func _ready() -> void:
 	else:
 		add_child(preload("res://kitchen/world/contact_shadow.gd").new(1.49 if compact else 2.35, 1.49 if compact else 1.79, 5.0))
 		selection.material_override = selection.material_override.duplicate()
-		var bar := BoxMesh.new()
-		bar.size = Vector3(1.08, 0.08, 0.07)
-		meter.mesh = bar
-		meter.position = Vector3(0, 1.47, 0.01)
-		var paint := StandardMaterial3D.new()
-		paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		meter.material_override = paint
+		Trim.configure_meter(meter, Vector3(0, 1.47, 0.01))
 		add_child(meter)
 	if kind == State.Kind.STOVE:
 		pan = $Visual/Pan
@@ -138,7 +132,7 @@ func _ready() -> void:
 	status.font = title.font
 	if kind == State.Kind.CRATE:
 		# The stock crate is always open. The kit ships with its lid closed.
-		$Visual.find_child("K_INGREDIENT_CRATE_lid", true, false).hide()
+		Trim.open_crate($Visual)
 	elif kind == State.Kind.PREP:
 		knife = $Visual.find_child("K_CUTTING_BOARD_knife", true, false)
 
