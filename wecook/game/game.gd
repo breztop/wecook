@@ -59,6 +59,7 @@ var _level_index := 0
 var _level_valid := false
 var _active_rules: Kitchen.State.Rules
 var _local_duel := false
+var _arena_duration := 300
 
 @onready var interface: CanvasLayer = $Interface
 
@@ -454,6 +455,8 @@ func _travel(id: StringName) -> void:
 
 func _remember_stop() -> void:
 	if page is MapPage:
+		if page.district == &"arena":
+			_arena_duration = page.arena_duration
 		_parking[page.district] = [page.route.target, page.route.heading, page.selected]
 
 
@@ -490,9 +493,11 @@ func _visit(index: int) -> void:
 		return
 	_remember_stop()
 	if _district == &"arena":
+		if index not in [0, 1]:
+			return
 		if lan.active:
-			lan.switch_mode(&"versus")
-		elif testing and Saves.testing():
+			lan.switch_mode(&"versus" if index == 0 else &"versus_shared", _arena_duration)
+		elif index == 0 and testing and Saves.testing():
 			_local_duel = true
 			_start_shift(false)
 		else:
@@ -503,15 +508,24 @@ func _visit(index: int) -> void:
 		_open_restaurant(index)
 
 
-func _open_local_duel() -> void:
+func _open_local_duel(_split := false) -> void:
 	if _flying or _preparing or lan.active or _district != &"arena" or not page is MapPage or is_instance_valid(local_activity):
+		return
+	var selected: int = page.selected
+	if selected not in [0, 1]:
 		return
 	_remember_stop()
 	_discard_prepared_map()
-	var activity := LocalModes.create(&"local_duel")
+	var activity: Node
+	if selected == 0:
+		activity = LocalModes.create(&"local_duel_split")
+	else:
+		var shared := load("res://modes/versus/levels/shared_arena/local_match.tscn") as PackedScene
+		activity = shared.instantiate() if shared else null
 	if activity == null:
 		return
 	local_activity = activity
+	activity.duration_seconds = _arena_duration
 	activity.sensitivity = sensitivity
 	activity.audio = audio
 	activity.back_requested.connect(_local_duel_back.bind(activity),CONNECT_DEFERRED)
@@ -560,6 +574,8 @@ func _show_map(test_mode := false) -> void:
 		map = load(MAP_SCENE).instantiate()
 	map.testing = testing
 	map.district = _district
+	if _district == &"arena":
+		map.arena_duration = _arena_duration
 	map.get_node("Route").district = _district
 	map.players = lan.members.size() if lan.active else 0
 	map.travel.connect(_travel)
@@ -578,6 +594,7 @@ func _show_map(test_mode := false) -> void:
 	map.start_requested.connect(_enter_kitchen)
 	map.practice_requested.connect(_start_practice)
 	map.local_duel_requested.connect(_open_local_duel)
+	map.local_split_requested.connect(_open_local_duel.bind(true))
 	map.cancelled.connect(_confirm_leave if lan.active else _show_home)
 	map.gate_opened.connect(func(g):
 		audio.play(&"unlock")
@@ -642,6 +659,8 @@ func _can_enter_mode(mode: Session.Mode) -> bool:
 			return false
 		return true
 	# Check the actual configured level on both peers before removing the current page.
+	if mode.id == &"versus_shared" and not ResourceLoader.exists(str(mode.get("kitchen_scene_path"))):
+		return false
 	return mode.entry_level == -1 or _valid_network_level(mode.entry_level, mode.team_size)
 
 
@@ -791,14 +810,18 @@ func _begin(local_co_op: bool, practice: bool) -> void:
 
 func _create_kitchen() -> void:
 	# Retain just the matching resource across map teardown, never its preview world.
-	var scene: PackedScene = page.preview.cached_scene(_level_index) if page is MapPage and not _local_duel else null
+	var scene: PackedScene
+	if lan.active and lan.mode.id == &"versus_shared":
+		scene = load(lan.mode.kitchen_scene_path) as PackedScene
+	elif page is MapPage and not _local_duel:
+		scene = page.preview.cached_scene(_level_index)
 	_set_page(null)
 	if scene == null:
 		scene = load(Catalog.folder(0 if _local_duel else _level_index) + "kitchen.tscn")
 	kitchen = scene.instantiate()
 	kitchen.level_rules = lan.mode.rules_for(_active_rules) if lan.active else _active_rules
 	if _local_duel:
-		kitchen.level_rules = DuelRules.rules_for(_rules_for_level(0))
+		kitchen.level_rules = DuelRules.rules_for(_rules_for_level(0), _arena_duration)
 	kitchen.zoom_index = zoom
 	add_child(kitchen)
 	kitchen.effects.sound.connect(audio.play)
@@ -1092,6 +1115,10 @@ func _refresh_hud() -> void:
 		second_face.disabled = not _eligible(2)
 		face_button.text = "P1 :D" if kitchen.co_op else ":D"
 	var view := _presenter.hud_view(kitchen.state, kitchen.focused, kitchen.shift_paused, kitchen.co_op, actor)
+	if lan.active and lan.mode.id == &"versus_shared":
+		var active_order := kitchen.state.matching_order(kitchen.state.held_item(actor))
+		for i in view.tickets.size():
+			view.tickets[i].can_serve = i == active_order
 	for id in kitchen.actor_ids:
 		if kitchen.flight.nearby(id):
 			view.hints[id - 1] = "Use   Pick up food"

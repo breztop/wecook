@@ -9,13 +9,15 @@ func _init() -> void:
 	title = "1v1 Duel"
 	online_title = "Online 1v1"
 	lan_title = "LAN 1v1"
-	help = "Same orders, separate kitchens. Score the most points in 180 seconds."
+	help = "Same orders, separate kitchens. Score the most points."
 	directory = "wecook-1v1"
+	version = 2 # Score-only reports are incompatible with the former kitchen snapshots.
 	hello_suffix = PackedByteArray([version])
 	entry_level = 0
 	team_size = 1
 	room_controls = false
 	custom_result = true
+	independent_local = true
 
 
 func bind_ui(owner: Node) -> void:
@@ -24,19 +26,15 @@ func bind_ui(owner: Node) -> void:
 	countdown_changed.connect(_countdown_page)
 
 
-func rules_for(source: Kitchen.State.Rules) -> Kitchen.State.Rules:
-	return Match.rules_for(source)
-
-
 func setup_hud() -> void:
 	score_bar = ScoreBar.new()
-	score_bar.setup(game.hud)
+	score_bar.setup(game.hud, session.local_actor())
 
 
 func update_hud(view) -> void:
 	game.hud.bottom.get_node("ScoreBadge").hide()
 	game.hud.bottom.get_node("Feedback").hide()
-	score_bar.display(view, opponent_score)
+	score_bar.display(view, opponent_score, duration_seconds, opponent_served)
 
 
 func _panel(results := false) -> void:

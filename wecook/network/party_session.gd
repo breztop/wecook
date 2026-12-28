@@ -241,12 +241,15 @@ func wait_for_peer(waiting := true) -> void:
 
 
 # Every connected member must accept the same proposal.
-func switch_mode(target: StringName) -> bool:
+func switch_mode(target: StringName, duel_duration := 0) -> bool:
 	if not active or not hosting or not guest or _closing or _offered or target == mode_id or not mode.can_switch():
 		return false
 	var next := _candidate(target)
 	if not next:
 		return false
+	if duel_duration != 0:
+		if not next.has_method("set_duration") or not bool(next.call("set_duration", duel_duration)):
+			return false
 	_offered = next
 	_accepted.clear()
 	_proposal += 1

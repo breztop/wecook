@@ -4,6 +4,10 @@ const IDS := [&"adventure", &"restaurant", &"arena"]
 const TITLES := ["Co-op World", "Corner Grill", "Arena"]
 const SHOPS := ["Burger Express", "Headquarters", "Practice", "Corner", "Main Street",
 	"Courtyard", "Twin Kitchens", "Garden", "Downtown"]
+# Arena stops are a separate district index, not campaign level numbers.
+const ARENA_NAMES := ["Sashimi Duel", "Kitchen Clash"]
+const ARENA_STOPS := [Vector3(-8,0,0), Vector3(8,0,0)]
+const ARENA_EXTENT := Vector3(19,0,13)
 const BUILDINGS := ["CS_RAMEN_STALL","Clockhouse","CS_SUSHI_CART","CS_SHOP_A",
 	"CS_SHOP_B","Bakery","NoodleBar","Orchard","CS_SHOP_B"]
 
@@ -12,8 +16,12 @@ static func stop(i: int) -> Vector3:
 	return Vector3((i % 3 - 1) * 10, 0, (i / 3 - 1) * 9)
 
 
+static func arena_stop(i: int) -> Vector3:
+	return ARENA_STOPS[i]
+
+
 static func build(route, arena: bool) -> void:
-	var extent := Vector3(12,0,9) if arena else Vector3(17,0,15)
+	var extent := ARENA_EXTENT if arena else Vector3(17,0,15)
 	route.vehicle.limit = extent
 	route.vehicle.terrain.configure_district(&"arena" if arena else &"restaurant", extent)
 	route._lighting()
@@ -90,49 +98,95 @@ static func _restaurants(route) -> void:
 		route.details.place(&"Beacon",beacon,0,Vector3.ONE*.69)
 
 
+# Two authored venues on one connected seaside road loop. Reuse the normal
+# van, parking circles, road mesh and batched scenery kit of the co-op map.
 static func _arena(route) -> void:
-	# Keep the central circle and the 5x5 driving boundary unchanged.
-	route.drum(Vector3(0,.007,0),Vector3(12.8,.03,12.8),"dca35a")
-	route.drum(Vector3(0,.026,0),Vector3(12.2,.035,12.2),"ffdf82")
-	route.drum(Vector3(0,.047,0),Vector3(11.5,.035,11.5),"4b79a2")
-	route.drum(Vector3(0,.069,0),Vector3(10.9,.014,10.9),"4f8ab1")
-	route.block(Vector3(0,.084,0),Vector3(.1,.012,10.8),"fff5d8")
+	route.add_child(preload("res://ui/map_roads.gd").new().build_arena(route.details, ARENA_STOPS))
+	for i in ARENA_STOPS.size():
+		var p := arena_stop(i)
+		var court := p + Vector3(0,0,-5.25)
+		route.block(court + Vector3.DOWN * .08,Vector3(12.2,.18,6.3),"d9b27e" if i == 0 else "b6c4bc")
+		route.block(court + Vector3(0,.015,-2.6),Vector3(12.1,.04,.24),"b98b60" if i == 0 else "7895a3")
+		route.details.contact(court,11.7,5.8)
+		# Identical storefronts on the race side visually communicate fairness.
+		# The clash venue is one joined court with a marked shared approach.
+		for side in [-1,1]:
+			var shop := court + Vector3(side*2.65,0,-.65)
+			route._model("CS_SHOP_A" if i == 0 else "CS_SHOP_B",shop,.89)
+			route.vehicle.reserve(shop,2.05)
+			var paint := "d76357" if side < 0 else "538dcc"
+			route.block(shop + Vector3(0,.12,2.1),Vector3(3.72,.20,.22),paint)
+			route.details.place(&"Planter",shop + Vector3(side*1.9,0,1.7),0,Vector3.ONE*.63)
+			var frontage := shop + Vector3(side*2.05,0,.1)
+			route.details.place(&"PetalTree",frontage,side*.22,Vector3.ONE*.70)
+			route.vehicle.reserve(frontage,1.0)
+			var lamp := p + Vector3(side*3.1,0,-2.15)
+			route._model("PROP_LAMP",lamp,.82)
+			route.vehicle.reserve(lamp,.48)
+		if i == 0:
+			# A low median separates the two restaurant models, never the road.
+			route.block(court + Vector3(0,.22,-.9),Vector3(.19,.44,3.8),"f9e3ad")
+			for z in [-6.8,-5.2]:
+				route.details.place(&"Planter",Vector3(p.x,0,z),0,Vector3.ONE*.5)
+		else:
+			route._model("FG_LIGHT_ARCH",court+Vector3(0,0,1.05),1.25)
+			route.details.place(&"Bunting",court + Vector3(0,0,-2.1),0,Vector3.ONE*.70)
+		# Both stops use the same flag/landing marker as campaign levels.
+		route.details.place(&"SwitchRim",p + Vector3.UP*.015,0,Vector3.ONE*.89)
+		var pole := p + Vector3(0,0,-1.55)
+		route._model("FLAG_BASE",pole,1.16)
+		route.flags.append(route._model("FLAG_NORMAL",pole,1.16))
+		route.labels.append(route._caption(p+Vector3(0,.26,1.55),"%02d"%(i+1)))
+	# Central hub, separated from the through road by garden edging.
+	var hub := Vector3(0,0,-7.6)
+	route.drum(hub+Vector3.UP*.012,Vector3(6.7,.025,6.7),"e4c18e")
+	route.drum(hub+Vector3.UP*.034,Vector3(6.1,.025,6.1),"f7e9c1")
+	route._model("FG_TICKET_BOOTH",hub,1.05)
+	route.vehicle.reserve(hub,2.5)
+	route._caption(hub + Vector3(0,2.2,0),"1 v 1")
+	for side in [-1,1]:
+		var p := hub + Vector3(side*2.6,0,1.25)
+		route._model("FG_BALLOON_CART",p,.85)
+		route.vehicle.reserve(p,1.1)
+		# Matching picnic gardens along the rear loop: clear of road and stops.
+		for x in [3.5,12.4]:
+			var garden := Vector3(side*x,0,10.45)
+			route.details.place(&"PetalTree",garden,side*.32,Vector3.ONE*.94)
+			route.details.contact(garden,1.65,1.55)
+			route.vehicle.reserve(garden,.95)
+			route._model("PROP_LAMP",garden + Vector3(-side*1.25,0,0),.72)
+			route.vehicle.reserve(garden + Vector3(-side*1.25,0,0),.45)
+		route._model("FG_POPCORN_CART",Vector3(side*3.9,0,3.8),.85)
+		route.vehicle.reserve(Vector3(side*3.9,0,3.8),1.1)
+		route.details.place(&"Bunting",Vector3(side*4.1,0,5.3),0,Vector3.ONE*.75)
+	# A compact stadium stand decorates each outer shore rather than blocking
+	# the playable road loop. Keep the original instanced audience budget.
 	var crowd := {}
 	for side in [-1,1]:
 		var paint := "dc6262" if side < 0 else "5194ce"
 		for row in 3:
-			var x: float = side*(7+row)
-			# Layered timber edging and a matching row of bench seats.
+			var x: float = side*(15.1+row)
 			route.block(Vector3(x,row*.45-.06,0),Vector3(1.05,.75,13.3),"886947")
 			route.block(Vector3(x,row*.45+.3,0),Vector3(1.02,.13,13.0),"e9c68b")
 			route.block(Vector3(x+side*.38,row*.45+.49,0),Vector3(.12,.43,13.0),paint)
-			for i in 12:
-				var seat := Vector3(x,row*.45+.54,i-5.5)
-				_crowd_part(crowd,seat,Vector3(.48,.64,.48),["ffe078","73edc4","f78fc6"][(row+i)%3])
+			for k in 12:
+				var seat := Vector3(x,row*.45+.54,k-5.5)
+				_crowd_part(crowd,seat,Vector3(.48,.64,.48),["ffe078","73edc4","f78fc6"][(row+k)%3])
 				_crowd_part(crowd,seat+Vector3.UP*.4,Vector3.ONE*.46,"ffdcad")
-		route.vehicle.reserve(Vector3(side*7,0,0),2.2)
-		route._model("FG_BALLOON_CART",Vector3(side*5,0,-5),1.6)
-		route._model("FG_TICKET_BOOTH",Vector3(side*9.4,0,-7.1),.83)
-		route._model("FG_POPCORN_CART",Vector3(side*10.5,0,6.7),.85)
-		route.details.place(&"Bunting",Vector3(side*10.8,0,-2),PI/2)
-		route.details.place(&"Bunting",Vector3(side*10.8,0,3),PI/2)
-		for z in [-6.7,6.7]:
-			var p := Vector3(side*11.5,0,z)
-			route.details.place(&"PetalTree",p,side*.46,Vector3.ONE*.84)
-			route.details.contact(p,1.8,1.5)
-			route._model("PROP_LAMP",p+Vector3(-side*1.15,0,-.65),.73)
-		for z in [-5,-3,-1,1,3,5]:
-			var p := Vector3(side*6.3,0,z)
-			route.details.place(&"Kerb",p,PI/2,Vector3(1.6,1,1))
-	route._model("FG_LIGHT_ARCH",Vector3(0,0,-4),2.4)
-	var marquees := [["FG_BIG_TOP",Vector3(3.2,0,-11.1),.86],["FERRIS",Vector3(-5.4,0,-10.4),.68]]
+		# Overlapping circles reserve the entire stand footprint for the van.
+		for z in [-5.7,-2.85,0,2.85,5.7]:
+			route.vehicle.reserve(Vector3(side*16.1,0,z),2.0)
+		var booth := Vector3(side*15.7,0,-9.8)
+		route._model("FG_TICKET_BOOTH",booth,.87)
+		route.vehicle.reserve(booth,1.45)
+	var marquees := [["FG_BIG_TOP",Vector3(9.5,0,-12.8),.83],["FERRIS",Vector3(-9.5,0,-12.8),.68]]
 	for entry in marquees:
 		var p: Vector3 = entry[1]
-		p.y = maxf(0, route.vehicle.terrain.floor_at(p)) * route.vehicle.terrain.STEP
+		p.y = maxf(0,route.vehicle.terrain.floor_at(p))*route.vehicle.terrain.STEP
 		route._model(entry[0],p,entry[2])
+		route.vehicle.reserve(p,2.4)
 	_crowd_batches(route,crowd)
-	route._caption(Vector3(0,3,-4),"1 v 1")
-	route.vehicle.limit = Vector3(5,0,5)
+
 
 # The audience is static decoration, not simulated NPCs. Four solid-color
 # batches replace 144 separate sphere nodes from the old district.

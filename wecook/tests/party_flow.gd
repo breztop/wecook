@@ -78,14 +78,14 @@ func _run() -> void:
 		var duel := lan.mode as Duel
 		await duel.room_opened
 		_check_party(&"versus")
-		_check(lan.players.size() == 1 and not game.kitchen.co_op, "private kitchens replace shared one")
+		_check(lan.players.is_empty() and not game.kitchen.co_op, "independent kitchens replace shared one")
 		_check(duel.seats == 0 and duel.opponent_score == 0, "fresh ready state")
 		game.page.ready_button.pressed.emit()
 		await lan.started
 		_check(lan.epoch > old_epoch, "monotonic round id")
 		_check(not lan.switch_mode(&"adventure"), "live duel is protected")
 		if host:
-			_check(lan._on_use(peer, old_use) == &"old_round", "old co-op action rejected")
+			_check(lan._on_use(peer, old_use) == &"inactive", "old co-op action rejected")
 			await create_timer(0.3).timeout
 			duel.forfeit()
 		else:
@@ -98,7 +98,7 @@ func _run() -> void:
 		await _frames(3)
 		_check_party(&"adventure")
 		_check(game.page is Game.MapPage and game.kitchen == null and lan.players.is_empty(), "map restored")
-		_check(duel.session == null and not is_instance_valid(duel.background), "previous mode detached")
+		_check(duel.session == null, "previous mode detached")
 		print("PARTY round trip ", visit + 1, " peer=", peer, " epoch=", lan.epoch)
 	if host:
 		await create_timer(0.3).timeout

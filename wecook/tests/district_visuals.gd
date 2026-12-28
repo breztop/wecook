@@ -35,8 +35,8 @@ func _run() -> void:
 		check(route.prepare_next(), "district prebuilt off-tree")
 		root.add_child(route)
 		var terrain = route.vehicle.terrain
-		check(route.vehicle.limit.is_equal_approx(Vector3(5,0,5) if id == &"arena" else Vector3(17,0,15)), "original vehicle limit")
-		check(route.vehicle.obstacles.size() == (2 if id == &"arena" else 18), "original obstacle count")
+		check(route.vehicle.limit.is_equal_approx(District.ARENA_EXTENT if id == &"arena" else Vector3(17,0,15)), "district vehicle limit")
+		check(route.vehicle.obstacles.size() == (39 if id == &"arena" else 18), "authored obstacle count")
 		check(route.details.instances.is_empty(), "shared detail batches flushed")
 		check(route.has_node("Meadow") and route.has_node("Scree"), "coastal decoration")
 		check(is_equal_approx(route.camera.environment.ambient_light_energy, .235 * .86), "co-op ambient lighting")
@@ -56,12 +56,21 @@ func _run() -> void:
 			check(coasts[coasts.size()-2] == ocean_material.get_shader_parameter("coast"), "district foam reused")
 		meshes.append(land.mesh)
 		coasts.append(ocean_material.get_shader_parameter("coast"))
-		for i in (1 if id == &"arena" else District.SHOPS.size()):
+		for i in (District.ARENA_STOPS.size() if id == &"arena" else District.SHOPS.size()):
 			var p := route.stop(i)
-			check(p == (Vector3.ZERO if id == &"arena" else District.stop(i)), "same stop positions")
+			check(p == (District.arena_stop(i) if id == &"arena" else District.stop(i)), "configured stop positions")
 			check(route.vehicle.clear_at(p,0), "reachable parking")
 			check(terrain.floor_at(p) == 0, "terrain under parking")
 		if id == &"arena":
+			check(route.has_node("Streets") and route.get_node("Landing").multimesh.instance_count == 2, "two arena landings and connected street network")
+			check(route.flags.size() == 2 and route.labels.size() == 2, "both stop markers")
+			check(route.labels[0].text == "01" and route.labels[1].text == "02", "numbered flags")
+			for sample in range(-8,9):
+				check(route.vehicle.clear_at(Vector3(sample,0,0),0), "clear arena through road")
+				check(route.vehicle.clear_at(Vector3(sample,0,7.4),0), "clear arena loop")
+			for x in [-8,0,8]:
+				for z in 8:
+					check(route.vehicle.clear_at(Vector3(x,0,z),0), "clear arena loop cross road")
 			var crowd := 0
 			var batches := 0
 			for child in route.get_children():

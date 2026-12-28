@@ -76,6 +76,26 @@ func build_district(details) -> MeshInstance3D:
 	return _finish()
 
 
+# Two opposing venues linked by a loop and its central shortcut. As in
+# build_district, segments stop under landing/junction meshes to avoid seams.
+func build_arena(details, stops: Array) -> MeshInstance3D:
+	strips.begin(Mesh.PRIMITIVE_TRIANGLES)
+	strips.set_normal(Vector3.UP)
+	var west: Vector3 = stops[0]
+	var east: Vector3 = stops[1]
+	var x_positions := [west.x, (west.x+east.x)*.5, east.x]
+	for row in [0.0,7.4]:
+		for i in x_positions.size():
+			var p := Vector3(x_positions[i],0,row)
+			var landing: bool = row == 0.0 and i != 1
+			details.place(&"Landing" if landing else &"Junction",p)
+			if i+1 < x_positions.size():
+				_district_segment(details,p+Vector3.RIGHT*1.45,Vector3(x_positions[i+1]-1.45,0,row))
+	for x in x_positions:
+		_district_segment(details,Vector3(x,0,1.45),Vector3(x,0,7.4-1.45))
+	return _finish()
+
+
 func _district_segment(details, a: Vector3, b: Vector3) -> void:
 	var points := PackedVector3Array()
 	var count := maxi(2, roundi(a.distance_to(b)))

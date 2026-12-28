@@ -1,0 +1,717 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modes/versus_shared/shared_kitchen.gd" id="session"]
+[ext_resource type="Resource" path="res://levels/level_01/level_01.tres" id="rules"]
+[ext_resource type="PackedScene" path="res://levels/level_01/art/pier_counter.tscn" id="counter"]
+[ext_resource type="PackedScene" path="res://levels/level_01/art/pier_pass.tscn" id="pass"]
+[ext_resource type="PackedScene" path="res://levels/level_01/art/pier_fish.tscn" id="fish"]
+[ext_resource type="PackedScene" path="res://levels/level_01/art/pier_shrimp.tscn" id="shrimp"]
+[ext_resource type="PackedScene" path="res://levels/level_01/art/pier_board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://levels/level_01/art/pier_bin.tscn" id="bin"]
+[ext_resource type="PackedScene" path="res://levels/level_01/art/pier_plates.tscn" id="plates"]
+[ext_resource type="PackedScene" path="res://actors/cook.tscn" id="cook"]
+[ext_resource type="ArrayMesh" path="res://levels/level_01/art/slab.tres" id="tile"]
+[ext_resource type="PackedScene" path="res://assets/shared/architecture/checkerboard_floor.tscn" id="checker"]
+[ext_resource type="PackedScene" path="res://assets/shared/table_decor/cargo_crate_prop.tscn" id="crate"]
+[ext_resource type="PackedScene" path="res://assets/shared/architecture/bao_house_tea.tscn" id="shop"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_PROP_LAMP.glb" id="lamp"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_DL_CMP_BENCH.glb" id="bench"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_PROP_FLOWER.glb" id="flower"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_PROP_BUSH.glb" id="bush"]
+[ext_resource type="PackedScene" path="res://levels/level_14/visuals/venice/house_gold.tscn" id="house"]
+
+[sub_resource type="Environment" id="world"]
+background_mode = 1
+background_color = Color(0.12, 0.26, 0.31, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.91, 0.94, 1, 1)
+ambient_light_energy = 0.38
+
+[sub_resource type="BoxMesh" id="unit"]
+
+[sub_resource type="BoxShape3D" id="floor_shape"]
+size = Vector3(28.32, 0.24, 11.8)
+
+[sub_resource type="BoxShape3D" id="ns_wall"]
+size = Vector3(28.56, 0.85, 0.22)
+
+[sub_resource type="BoxShape3D" id="ew_wall"]
+size = Vector3(0.22, 0.85, 11.8)
+
+[sub_resource type="BoxShape3D" id="obstacle_shape"]
+size = Vector3(1.08, 0.88, 1.08)
+
+[sub_resource type="StandardMaterial3D" id="base"]
+albedo_color = Color(0.22, 0.32, 0.35, 1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="gold"]
+albedo_color = Color(0.86, 0.61, 0.23, 1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="teal"]
+albedo_color = Color(0.17, 0.65, 0.61, 1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="cream"]
+albedo_color = Color(0.86, 0.78, 0.6, 1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="sand"]
+albedo_color = Color(0.73, 0.63, 0.48, 1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="blue1"]
+albedo_color = Color(0.57, 0.75, 0.73, 1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="blue2"]
+albedo_color = Color(0.48, 0.66, 0.64, 1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="apricot1"]
+albedo_color = Color(0.86, 0.73, 0.59, 1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="apricot2"]
+albedo_color = Color(0.72, 0.58, 0.45, 1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="red"]
+albedo_color = Color(0.77, 0.22, 0.15, 1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="yellow"]
+albedo_color = Color(0.98, 0.83, 0.3, 1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="road"]
+albedo_color = Color(0.31, 0.37, 0.39, 1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="white"]
+albedo_color = Color(0.89, 0.89, 0.83, 1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="black"]
+albedo_color = Color(0.11, 0.13, 0.13, 1)
+roughness = 0.82
+
+[node name="MarketRivals" type="Node3D"]
+script = ExtResource("session")
+level_rules = ExtResource("rules")
+bounds = Vector2(14.16, 5.9)
+
+[node name="World" type="Node3D" parent="."]
+
+[node name="Environment" type="WorldEnvironment" parent="World"]
+environment = SubResource("world")
+
+[node name="Lighting" type="Node3D" parent="World"]
+
+[node name="Sun" type="DirectionalLight3D" parent="World/Lighting"]
+rotation = Vector3(-1.03, -0.71, 0)
+light_color = Color(1, 0.89, 0.79, 1)
+light_energy = 0.58
+shadow_enabled = true
+shadow_blur = 1.35
+shadow_opacity = 0.62
+directional_shadow_max_distance = 45
+
+[node name="Fill" type="DirectionalLight3D" parent="World/Lighting"]
+rotation = Vector3(-0.47, 2.47, 0)
+light_color = Color(0.70, 0.88, 1, 1)
+light_energy = 0.2
+
+[node name="Camera" type="Camera3D" parent="World"]
+position = Vector3(0, 22, 15.983)
+rotation_degrees = Vector3(-54, 0, 0)
+projection = 1
+size = 21.6
+current = true
+
+[node name="Spawn" type="Marker3D" parent="World"]
+position = Vector3(-8.26, 0.025, 0.59)
+
+[node name="Spawn2" type="Marker3D" parent="World"]
+position = Vector3(8.26, 0.025, 0.59)
+
+[node name="Foundation" type="StaticBody3D" parent="World"]
+
+[node name="Collision" type="CollisionShape3D" parent="World/Foundation"]
+position = Vector3(0, -0.12, 0)
+shape = SubResource("floor_shape")
+
+[node name="Base" type="MeshInstance3D" parent="World/Foundation"]
+position = Vector3(0, -0.31, 0)
+scale = Vector3(29, 0.55, 12.4)
+mesh = SubResource("unit")
+material_override = SubResource("base")
+
+[node name="SurroundingMarket" type="MeshInstance3D" parent="World"]
+position = Vector3(0, -0.55, 0)
+scale = Vector3(43, 0.3, 30)
+mesh = SubResource("unit")
+material_override = SubResource("sand")
+
+[node name="WestTiles" parent="World" instance=ExtResource("checker")]
+columns = 10
+rows = 10
+first_center = Vector3(-13.57, -0.056, -5.31)
+tile_scale = Vector3(1.169, 0.8, 1.169)
+tile_mesh = ExtResource("tile")
+even_material = SubResource("blue1")
+odd_material = SubResource("blue2")
+
+[node name="WestKitchenStripe" type="MeshInstance3D" parent="World"]
+position = Vector3(-2.4, 0.012, 0)
+scale = Vector3(0.1, 0.025, 11.75)
+mesh = SubResource("unit")
+material_override = SubResource("teal")
+
+[node name="WestLampNorth" parent="World" instance=ExtResource("lamp")]
+position = Vector3(-2.75, -0.2, -7.4)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="WestBenchNorth" parent="World" instance=ExtResource("bench")]
+position = Vector3(-8.7, -0.3, -7.4)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="WestFlowersNorth" parent="World" instance=ExtResource("flower")]
+position = Vector3(-10, -0.28, -7.4)
+scale = Vector3(1.3, 1.3, 1.3)
+
+[node name="WestLampSouth" parent="World" instance=ExtResource("lamp")]
+position = Vector3(-2.75, -0.2, 7.4)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="WestBenchSouth" parent="World" instance=ExtResource("bench")]
+position = Vector3(-8.7, -0.3, 7.4)
+rotation_degrees = Vector3(0, 180, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="WestFlowersSouth" parent="World" instance=ExtResource("flower")]
+position = Vector3(-10, -0.28, 7.4)
+scale = Vector3(1.3, 1.3, 1.3)
+
+[node name="WestShop" parent="World" instance=ExtResource("shop")]
+position = Vector3(-9.35, -0.3, -9.9)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="WestHouse" parent="World" instance=ExtResource("house")]
+position = Vector3(-15.6, -0.25, -8.8)
+scale = Vector3(0.8, 0.8, 0.8)
+
+[node name="WestBush" parent="World" instance=ExtResource("bush")]
+position = Vector3(-15.5, -0.28, 4.5)
+scale = Vector3(1.2, 1.2, 1.2)
+
+[node name="WestHazardPad" type="MeshInstance3D" parent="World"]
+position = Vector3(-6.49, 0.014, 0)
+scale = Vector3(1.5, 0.023, 1.5)
+mesh = SubResource("unit")
+material_override = SubResource("black")
+
+[node name="WestHazardStripe0" type="MeshInstance3D" parent="World"]
+position = Vector3(-6.49, 0.03, -0.54)
+scale = Vector3(1.32, 0.017, 0.12)
+mesh = SubResource("unit")
+material_override = SubResource("yellow")
+
+[node name="WestHazardStripe1" type="MeshInstance3D" parent="World"]
+position = Vector3(-6.49, 0.03, -0.18000000000000005)
+scale = Vector3(1.32, 0.017, 0.12)
+mesh = SubResource("unit")
+material_override = SubResource("yellow")
+
+[node name="WestHazardStripe2" type="MeshInstance3D" parent="World"]
+position = Vector3(-6.49, 0.03, 0.17999999999999994)
+scale = Vector3(1.32, 0.017, 0.12)
+mesh = SubResource("unit")
+material_override = SubResource("yellow")
+
+[node name="WestHazardStripe3" type="MeshInstance3D" parent="World"]
+position = Vector3(-6.49, 0.03, 0.54)
+scale = Vector3(1.32, 0.017, 0.12)
+mesh = SubResource("unit")
+material_override = SubResource("yellow")
+
+[node name="ObstacleWest" type="StaticBody3D" parent="World"]
+position = Vector3(-6.49, 0, 0)
+visible = false
+collision_layer = 0
+collision_mask = 0
+
+[node name="Crate" parent="World/ObstacleWest" instance=ExtResource("crate")]
+
+[node name="Collision" type="CollisionShape3D" parent="World/ObstacleWest"]
+position = Vector3(0, 0.44, 0)
+shape = SubResource("obstacle_shape")
+
+[node name="EastTiles" parent="World" instance=ExtResource("checker")]
+columns = 10
+rows = 10
+first_center = Vector3(2.95, -0.056, -5.31)
+tile_scale = Vector3(1.169, 0.8, 1.169)
+tile_mesh = ExtResource("tile")
+even_material = SubResource("apricot1")
+odd_material = SubResource("apricot2")
+
+[node name="EastKitchenStripe" type="MeshInstance3D" parent="World"]
+position = Vector3(2.4, 0.012, 0)
+scale = Vector3(0.1, 0.025, 11.75)
+mesh = SubResource("unit")
+material_override = SubResource("gold")
+
+[node name="EastLampNorth" parent="World" instance=ExtResource("lamp")]
+position = Vector3(2.75, -0.2, -7.4)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="EastBenchNorth" parent="World" instance=ExtResource("bench")]
+position = Vector3(8.7, -0.3, -7.4)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="EastFlowersNorth" parent="World" instance=ExtResource("flower")]
+position = Vector3(10, -0.28, -7.4)
+scale = Vector3(1.3, 1.3, 1.3)
+
+[node name="EastLampSouth" parent="World" instance=ExtResource("lamp")]
+position = Vector3(2.75, -0.2, 7.4)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="EastBenchSouth" parent="World" instance=ExtResource("bench")]
+position = Vector3(8.7, -0.3, 7.4)
+rotation_degrees = Vector3(0, 180, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="EastFlowersSouth" parent="World" instance=ExtResource("flower")]
+position = Vector3(10, -0.28, 7.4)
+scale = Vector3(1.3, 1.3, 1.3)
+
+[node name="EastShop" parent="World" instance=ExtResource("shop")]
+position = Vector3(9.35, -0.3, -9.9)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="EastHouse" parent="World" instance=ExtResource("house")]
+position = Vector3(15.6, -0.25, -8.8)
+scale = Vector3(0.8, 0.8, 0.8)
+
+[node name="EastBush" parent="World" instance=ExtResource("bush")]
+position = Vector3(15.5, -0.28, 4.5)
+scale = Vector3(1.2, 1.2, 1.2)
+
+[node name="EastHazardPad" type="MeshInstance3D" parent="World"]
+position = Vector3(6.49, 0.014, 0)
+scale = Vector3(1.5, 0.023, 1.5)
+mesh = SubResource("unit")
+material_override = SubResource("black")
+
+[node name="EastHazardStripe0" type="MeshInstance3D" parent="World"]
+position = Vector3(6.49, 0.03, -0.54)
+scale = Vector3(1.32, 0.017, 0.12)
+mesh = SubResource("unit")
+material_override = SubResource("yellow")
+
+[node name="EastHazardStripe1" type="MeshInstance3D" parent="World"]
+position = Vector3(6.49, 0.03, -0.18000000000000005)
+scale = Vector3(1.32, 0.017, 0.12)
+mesh = SubResource("unit")
+material_override = SubResource("yellow")
+
+[node name="EastHazardStripe2" type="MeshInstance3D" parent="World"]
+position = Vector3(6.49, 0.03, 0.17999999999999994)
+scale = Vector3(1.32, 0.017, 0.12)
+mesh = SubResource("unit")
+material_override = SubResource("yellow")
+
+[node name="EastHazardStripe3" type="MeshInstance3D" parent="World"]
+position = Vector3(6.49, 0.03, 0.54)
+scale = Vector3(1.32, 0.017, 0.12)
+mesh = SubResource("unit")
+material_override = SubResource("yellow")
+
+[node name="ObstacleEast" type="StaticBody3D" parent="World"]
+position = Vector3(6.49, 0, 0)
+visible = false
+collision_layer = 0
+collision_mask = 0
+
+[node name="Crate" parent="World/ObstacleEast" instance=ExtResource("crate")]
+
+[node name="Collision" type="CollisionShape3D" parent="World/ObstacleEast"]
+position = Vector3(0, 0.44, 0)
+shape = SubResource("obstacle_shape")
+
+[node name="Road" type="MeshInstance3D" parent="World"]
+position = Vector3(0, -0.05, 0)
+scale = Vector3(4.72, 0.1, 11.8)
+mesh = SubResource("unit")
+material_override = SubResource("road")
+
+[node name="Crosswalk0_m1_48" type="MeshInstance3D" parent="World"]
+position = Vector3(-1.48, 0.01, -3.5)
+scale = Vector3(0.38, 0.022, 0.24)
+mesh = SubResource("unit")
+material_override = SubResource("white")
+
+[node name="Crosswalk0_m0_74" type="MeshInstance3D" parent="World"]
+position = Vector3(-0.74, 0.01, -3.5)
+scale = Vector3(0.38, 0.022, 0.24)
+mesh = SubResource("unit")
+material_override = SubResource("white")
+
+[node name="Crosswalk0_0" type="MeshInstance3D" parent="World"]
+position = Vector3(0, 0.01, -3.5)
+scale = Vector3(0.38, 0.022, 0.24)
+mesh = SubResource("unit")
+material_override = SubResource("white")
+
+[node name="Crosswalk0_0_74" type="MeshInstance3D" parent="World"]
+position = Vector3(0.74, 0.01, -3.5)
+scale = Vector3(0.38, 0.022, 0.24)
+mesh = SubResource("unit")
+material_override = SubResource("white")
+
+[node name="Crosswalk0_1_48" type="MeshInstance3D" parent="World"]
+position = Vector3(1.48, 0.01, -3.5)
+scale = Vector3(0.38, 0.022, 0.24)
+mesh = SubResource("unit")
+material_override = SubResource("white")
+
+[node name="Crosswalk1_m1_48" type="MeshInstance3D" parent="World"]
+position = Vector3(-1.48, 0.01, -1.75)
+scale = Vector3(0.38, 0.022, 0.24)
+mesh = SubResource("unit")
+material_override = SubResource("white")
+
+[node name="Crosswalk1_m0_74" type="MeshInstance3D" parent="World"]
+position = Vector3(-0.74, 0.01, -1.75)
+scale = Vector3(0.38, 0.022, 0.24)
+mesh = SubResource("unit")
+material_override = SubResource("white")
+
+[node name="Crosswalk1_0" type="MeshInstance3D" parent="World"]
+position = Vector3(0, 0.01, -1.75)
+scale = Vector3(0.38, 0.022, 0.24)
+mesh = SubResource("unit")
+material_override = SubResource("white")
+
+[node name="Crosswalk1_0_74" type="MeshInstance3D" parent="World"]
+position = Vector3(0.74, 0.01, -1.75)
+scale = Vector3(0.38, 0.022, 0.24)
+mesh = SubResource("unit")
+material_override = SubResource("white")
+
+[node name="Crosswalk1_1_48" type="MeshInstance3D" parent="World"]
+position = Vector3(1.48, 0.01, -1.75)
+scale = Vector3(0.38, 0.022, 0.24)
+mesh = SubResource("unit")
+material_override = SubResource("white")
+
+[node name="Crosswalk2_m1_48" type="MeshInstance3D" parent="World"]
+position = Vector3(-1.48, 0.01, 0)
+scale = Vector3(0.38, 0.022, 0.24)
+mesh = SubResource("unit")
+material_override = SubResource("white")
+
+[node name="Crosswalk2_m0_74" type="MeshInstance3D" parent="World"]
+position = Vector3(-0.74, 0.01, 0)
+scale = Vector3(0.38, 0.022, 0.24)
+mesh = SubResource("unit")
+material_override = SubResource("white")
+
+[node name="Crosswalk2_0" type="MeshInstance3D" parent="World"]
+position = Vector3(0, 0.01, 0)
+scale = Vector3(0.38, 0.022, 0.24)
+mesh = SubResource("unit")
+material_override = SubResource("white")
+
+[node name="Crosswalk2_0_74" type="MeshInstance3D" parent="World"]
+position = Vector3(0.74, 0.01, 0)
+scale = Vector3(0.38, 0.022, 0.24)
+mesh = SubResource("unit")
+material_override = SubResource("white")
+
+[node name="Crosswalk2_1_48" type="MeshInstance3D" parent="World"]
+position = Vector3(1.48, 0.01, 0)
+scale = Vector3(0.38, 0.022, 0.24)
+mesh = SubResource("unit")
+material_override = SubResource("white")
+
+[node name="Crosswalk3_m1_48" type="MeshInstance3D" parent="World"]
+position = Vector3(-1.48, 0.01, 1.75)
+scale = Vector3(0.38, 0.022, 0.24)
+mesh = SubResource("unit")
+material_override = SubResource("white")
+
+[node name="Crosswalk3_m0_74" type="MeshInstance3D" parent="World"]
+position = Vector3(-0.74, 0.01, 1.75)
+scale = Vector3(0.38, 0.022, 0.24)
+mesh = SubResource("unit")
+material_override = SubResource("white")
+
+[node name="Crosswalk3_0" type="MeshInstance3D" parent="World"]
+position = Vector3(0, 0.01, 1.75)
+scale = Vector3(0.38, 0.022, 0.24)
+mesh = SubResource("unit")
+material_override = SubResource("white")
+
+[node name="Crosswalk3_0_74" type="MeshInstance3D" parent="World"]
+position = Vector3(0.74, 0.01, 1.75)
+scale = Vector3(0.38, 0.022, 0.24)
+mesh = SubResource("unit")
+material_override = SubResource("white")
+
+[node name="Crosswalk3_1_48" type="MeshInstance3D" parent="World"]
+position = Vector3(1.48, 0.01, 1.75)
+scale = Vector3(0.38, 0.022, 0.24)
+mesh = SubResource("unit")
+material_override = SubResource("white")
+
+[node name="Crosswalk4_m1_48" type="MeshInstance3D" parent="World"]
+position = Vector3(-1.48, 0.01, 3.5)
+scale = Vector3(0.38, 0.022, 0.24)
+mesh = SubResource("unit")
+material_override = SubResource("white")
+
+[node name="Crosswalk4_m0_74" type="MeshInstance3D" parent="World"]
+position = Vector3(-0.74, 0.01, 3.5)
+scale = Vector3(0.38, 0.022, 0.24)
+mesh = SubResource("unit")
+material_override = SubResource("white")
+
+[node name="Crosswalk4_0" type="MeshInstance3D" parent="World"]
+position = Vector3(0, 0.01, 3.5)
+scale = Vector3(0.38, 0.022, 0.24)
+mesh = SubResource("unit")
+material_override = SubResource("white")
+
+[node name="Crosswalk4_0_74" type="MeshInstance3D" parent="World"]
+position = Vector3(0.74, 0.01, 3.5)
+scale = Vector3(0.38, 0.022, 0.24)
+mesh = SubResource("unit")
+material_override = SubResource("white")
+
+[node name="Crosswalk4_1_48" type="MeshInstance3D" parent="World"]
+position = Vector3(1.48, 0.01, 3.5)
+scale = Vector3(0.38, 0.022, 0.24)
+mesh = SubResource("unit")
+material_override = SubResource("white")
+
+[node name="NorthWall" type="StaticBody3D" parent="World"]
+
+[node name="Collision" type="CollisionShape3D" parent="World/NorthWall"]
+position = Vector3(0, 0.42, -6.01)
+shape = SubResource("ns_wall")
+
+[node name="Wall" type="MeshInstance3D" parent="World/NorthWall"]
+position = Vector3(0, 0.42, -6.01)
+scale = Vector3(28.56, 0.84, 0.22)
+mesh = SubResource("unit")
+material_override = SubResource("base")
+
+[node name="Cap" type="MeshInstance3D" parent="World/NorthWall"]
+position = Vector3(0, 0.87, -6.01)
+scale = Vector3(28.61, 0.1, 0.27)
+mesh = SubResource("unit")
+material_override = SubResource("cream")
+
+[node name="SouthWall" type="StaticBody3D" parent="World"]
+
+[node name="Collision" type="CollisionShape3D" parent="World/SouthWall"]
+position = Vector3(0, 0.42, 6.01)
+shape = SubResource("ns_wall")
+
+[node name="Wall" type="MeshInstance3D" parent="World/SouthWall"]
+position = Vector3(0, 0.42, 6.01)
+scale = Vector3(28.56, 0.84, 0.22)
+mesh = SubResource("unit")
+material_override = SubResource("base")
+
+[node name="Cap" type="MeshInstance3D" parent="World/SouthWall"]
+position = Vector3(0, 0.87, 6.01)
+scale = Vector3(28.61, 0.1, 0.27)
+mesh = SubResource("unit")
+material_override = SubResource("cream")
+
+[node name="WestWall" type="StaticBody3D" parent="World"]
+
+[node name="Collision" type="CollisionShape3D" parent="World/WestWall"]
+position = Vector3(-14.27, 0.42, 0)
+shape = SubResource("ew_wall")
+
+[node name="Wall" type="MeshInstance3D" parent="World/WestWall"]
+position = Vector3(-14.27, 0.42, 0)
+scale = Vector3(0.22, 0.84, 11.8)
+mesh = SubResource("unit")
+material_override = SubResource("base")
+
+[node name="Cap" type="MeshInstance3D" parent="World/WestWall"]
+position = Vector3(-14.27, 0.87, 0)
+scale = Vector3(0.27, 0.1, 11.850000000000001)
+mesh = SubResource("unit")
+material_override = SubResource("cream")
+
+[node name="EastWall" type="StaticBody3D" parent="World"]
+
+[node name="Collision" type="CollisionShape3D" parent="World/EastWall"]
+position = Vector3(14.27, 0.42, 0)
+shape = SubResource("ew_wall")
+
+[node name="Wall" type="MeshInstance3D" parent="World/EastWall"]
+position = Vector3(14.27, 0.42, 0)
+scale = Vector3(0.22, 0.84, 11.8)
+mesh = SubResource("unit")
+material_override = SubResource("base")
+
+[node name="Cap" type="MeshInstance3D" parent="World/EastWall"]
+position = Vector3(14.27, 0.87, 0)
+scale = Vector3(0.27, 0.1, 11.850000000000001)
+mesh = SubResource("unit")
+material_override = SubResource("cream")
+
+[node name="Stations" type="Node3D" parent="World"]
+
+[node name="WestFish" parent="World/Stations" instance=ExtResource("fish")]
+position = Vector3(-12.98, 0, -4.72)
+station_id = &"a_fish"
+
+[node name="WestPrep" parent="World/Stations" instance=ExtResource("board")]
+position = Vector3(-11.8, 0, -4.72)
+station_id = &"a_prep"
+
+[node name="WestCounter1" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(-10.62, 0, -4.72)
+station_id = &"a_work_1"
+
+[node name="WestPlates" parent="World/Stations" instance=ExtResource("plates")]
+position = Vector3(-9.44, 0, -4.72)
+station_id = &"a_plates"
+
+[node name="WestCounter2" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(-8.26, 0, -4.72)
+station_id = &"a_work_2"
+
+[node name="WestPrep2" parent="World/Stations" instance=ExtResource("board")]
+position = Vector3(-7.08, 0, -4.72)
+station_id = &"a_prep_2"
+
+[node name="WestShrimp" parent="World/Stations" instance=ExtResource("shrimp")]
+position = Vector3(-5.9, 0, -4.72)
+station_id = &"a_shrimp"
+
+[node name="WestCounter3" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(-4.72, 0, -4.72)
+station_id = &"a_work_3"
+
+[node name="WestHatch" parent="World/Stations" instance=ExtResource("pass")]
+position = Vector3(-10.62, 0, 4.72)
+station_id = &"a_hatch"
+rotation_degrees = Vector3(0, 180, 0)
+pass_style = 1
+station_label = "Serve"
+
+[node name="WestCounter4" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(-9.44, 0, 4.72)
+station_id = &"a_work_4"
+
+[node name="WestCounter5" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(-8.26, 0, 4.72)
+station_id = &"a_work_5"
+
+[node name="WestBin" parent="World/Stations" instance=ExtResource("bin")]
+position = Vector3(-7.08, 0, 4.72)
+station_id = &"a_bin"
+
+[node name="WestSwitch" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(-4.72, 0, -1.18)
+station_id = &"a_switch"
+station_label = "Interference"
+
+[node name="SwitchBase" type="MeshInstance3D" parent="World/Stations/WestSwitch"]
+position = Vector3(0, 0.89, 0)
+scale = Vector3(0.6, 0.1, 0.6)
+mesh = SubResource("unit")
+material_override = SubResource("black")
+
+[node name="SwitchButton" type="MeshInstance3D" parent="World/Stations/WestSwitch"]
+position = Vector3(0, 0.99, 0)
+scale = Vector3(0.39, 0.18, 0.39)
+mesh = SubResource("unit")
+material_override = SubResource("red")
+
+[node name="EastFish" parent="World/Stations" instance=ExtResource("fish")]
+position = Vector3(12.98, 0, -4.72)
+station_id = &"b_fish"
+
+[node name="EastPrep" parent="World/Stations" instance=ExtResource("board")]
+position = Vector3(11.8, 0, -4.72)
+station_id = &"b_prep"
+
+[node name="EastCounter1" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(10.62, 0, -4.72)
+station_id = &"b_work_1"
+
+[node name="EastPlates" parent="World/Stations" instance=ExtResource("plates")]
+position = Vector3(9.44, 0, -4.72)
+station_id = &"b_plates"
+
+[node name="EastCounter2" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(8.26, 0, -4.72)
+station_id = &"b_work_2"
+
+[node name="EastPrep2" parent="World/Stations" instance=ExtResource("board")]
+position = Vector3(7.08, 0, -4.72)
+station_id = &"b_prep_2"
+
+[node name="EastShrimp" parent="World/Stations" instance=ExtResource("shrimp")]
+position = Vector3(5.9, 0, -4.72)
+station_id = &"b_shrimp"
+
+[node name="EastCounter3" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(4.72, 0, -4.72)
+station_id = &"b_work_3"
+
+[node name="EastHatch" parent="World/Stations" instance=ExtResource("pass")]
+position = Vector3(10.62, 0, 4.72)
+station_id = &"b_hatch"
+rotation_degrees = Vector3(0, 180, 0)
+pass_style = 1
+station_label = "Serve"
+
+[node name="EastCounter4" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(9.44, 0, 4.72)
+station_id = &"b_work_4"
+
+[node name="EastCounter5" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(8.26, 0, 4.72)
+station_id = &"b_work_5"
+
+[node name="EastBin" parent="World/Stations" instance=ExtResource("bin")]
+position = Vector3(7.08, 0, 4.72)
+station_id = &"b_bin"
+
+[node name="EastSwitch" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(4.72, 0, -1.18)
+station_id = &"b_switch"
+station_label = "Interference"
+
+[node name="SwitchBase" type="MeshInstance3D" parent="World/Stations/EastSwitch"]
+position = Vector3(0, 0.89, 0)
+scale = Vector3(0.6, 0.1, 0.6)
+mesh = SubResource("unit")
+material_override = SubResource("black")
+
+[node name="SwitchButton" type="MeshInstance3D" parent="World/Stations/EastSwitch"]
+position = Vector3(0, 0.99, 0)
+scale = Vector3(0.39, 0.18, 0.39)
+mesh = SubResource("unit")
+material_override = SubResource("red")
+
+[node name="Cook" parent="World" instance=ExtResource("cook")]
+cook_number = 1
+
+[node name="Cook2" parent="World" instance=ExtResource("cook")]
+cook_number = 2

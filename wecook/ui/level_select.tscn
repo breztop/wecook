@@ -196,6 +196,17 @@ focus_mode = 0
 text = "Practice"
 theme_override_font_sizes/font_size = 22
 
+[node name="Split" type="Button" parent="Briefing"]
+visible = false
+theme_type_variation = &"Paper"
+offset_left = 20
+offset_top = 490
+offset_right = 408
+offset_bottom = 545
+focus_mode = 0
+text = "Local 1v1: Tea House split-screen"
+theme_override_font_sizes/font_size = 21
+
 [node name="Previous" type="Button" parent="Briefing"]
 offset_left = 20
 offset_top = 490

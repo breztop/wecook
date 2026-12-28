@@ -194,7 +194,7 @@ func attach(kitchen: Kitchen) -> void:
 	swapped = false
 	world = kitchen
 	world.networked = true
-	world.flight.replica = not hosting
+	world.flight.replica = not hosting and not mode.independent_local
 	world.start_shift(mode.team_size == 2)
 	world.set_shift_paused(true)
 	replica = Replica.new(world)
@@ -205,6 +205,13 @@ func _ready_peer(sender: int, data: PackedByteArray) -> void:
 	if not active or _closing or not hosting or sender != guest or synced or world == null:
 		return
 	if _ready_since >= 0 or data != PackedInt32Array([map_id, level]).to_byte_array():
+		return
+	if mode.independent_local:
+		# A score race has no remote actor or input history to initialize.
+		synced = true
+		_deadline = 0
+		room_log.event("ready", {"scoreOnly": true})
+		mode.ready_to_start()
 		return
 	# READY is reliable. It can arrive while the host still rejects all
 	# movement because loading left the two clocks too far apart.
@@ -279,7 +286,7 @@ func begin_round(id: String) -> void:
 		match_log.performance.start_skew = _inputs.max_skew
 	_input_wait = 0
 	_inputs.clear_stats()
-	_last_reconciles = players.back().sync.reconciles
+	_last_reconciles = 0 if players.is_empty() else players.back().sync.reconciles
 	_sequence = 0
 	_use_sequence = 0
 	_last_update = Time.get_ticks_msec()
@@ -294,6 +301,9 @@ func release_controls() -> void:
 	if world == null or epoch == 0:
 		return
 	world.controls.buffer.clear()
+	if mode.independent_local:
+		world._hold_targets.clear()
+		return
 	if _held and not world.shift_paused:
 		if _send_use(local_actor(), false):
 			_held = false
@@ -318,6 +328,10 @@ func _clear_edges() -> void:
 # Clock correction may produce zero or two network ticks per physics frame.
 # Sample the buttons before NetLink advances and consume each edge only once.
 func _physics_process(_delta: float) -> void:
+	if mode and mode.independent_local:
+		if active and not _closing and _round_live:
+			mode.local_frame()
+		return
 	if _closing or not _round_live or world == null or world.shift_paused or world.state.phase != Kitchen.State.Phase.RUNNING:
 		return
 	if not world.controls.use_held(1):
@@ -337,7 +351,7 @@ func _tick(tick: int) -> void:
 		_check_input_ready(tick)
 		return
 	mode.tick(tick)
-	if not _round_live:
+	if not _round_live or mode.independent_local:
 		return
 	if world == null or epoch == 0 or world.shift_paused or world.state.phase != Kitchen.State.Phase.RUNNING:
 		return
@@ -419,6 +433,12 @@ func _send_use(actor: int, pressed: bool) -> bool:
 
 
 func _request(action: Action, axis: Vector2, expected: int) -> void:
+	if mode and mode.independent_local:
+		# Score races execute normal actions in Kitchen._step. The HUD's
+		# only direct action is laugh; do it here without sending an RPC.
+		if action == Action.LAUGH and _round_live and is_instance_valid(world):
+			world.laugh(local_actor())
+		return
 	var payload := PackedInt32Array([epoch, action, roundi(axis.x * 100), roundi(axis.y * 100), expected])
 	var request: int = net.request_action(Message.ACTION, payload.to_byte_array())
 	if request > 0:
@@ -429,6 +449,8 @@ func _request(action: Action, axis: Vector2, expected: int) -> void:
 
 # Only the authenticated guest can address the second physics space.
 func _sender_channel(sender: int) -> Replica:
+	if mode and mode.independent_local:
+		return null
 	if not active or not hosting or not _round_live or world == null or world.shift_paused:
 		return null
 	if sender == 1:
@@ -539,6 +561,8 @@ func _on_use(sender: int, data: PackedByteArray) -> StringName:
 
 
 func _publish(reliable: bool) -> void:
+	if mode and mode.independent_local:
+		return
 	_sequence += 1
 	match_log.snapshot(0, world.shift_paused)
 	var data := mode.snapshot(epoch, _sequence)
@@ -555,6 +579,8 @@ func finish_round() -> void:
 
 
 func _receive(sender: int, data: PackedByteArray) -> void:
+	if mode and mode.independent_local:
+		return
 	if not active or hosting or sender != 1 or world == null or epoch == 0 or not _round_live or world.state.phase == Kitchen.State.Phase.FINISHED:
 		return
 	var was_paused := world.shift_paused
@@ -598,7 +624,7 @@ func _update_route() -> void:
 
 
 func status() -> String:
-	if not hosting and world and not world.shift_paused and Time.get_ticks_msec() - _last_update > 800:
+	if not hosting and world and not mode.independent_local and not world.shift_paused and Time.get_ticks_msec() - _last_update > 800:
 		return tr("Waiting for host")
 	if Time.get_ticks_msec() < _status_refresh:
 		return _link

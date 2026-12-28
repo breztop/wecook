@@ -9,12 +9,15 @@ const Pad := preload("local_duel_pad.gd")
 const Presenter := preload("res://ui/kitchen_presenter.gd")
 const HUDScene := preload("res://ui/gameplay_hud.tscn")
 const HUD := preload("res://ui/kitchen_hud.gd")
-const Street := preload("street_half.tscn")
 # Authored layout properties support other local arenas without duplicating gameplay.
 @export var level_index := 0
-@export var scenery: PackedScene = Street
+@export var duration_seconds := Match.DURATION
+@export var scenery: PackedScene
 @export var half_view_width := 22.6
 @export var road_seam := 12.7
+## The street venue keeps its seamless overview; larger arenas track each chef.
+@export var split_screen := false
+@export_range(0.0, 3.0, 0.1) var split_zoom := 0.8
 const Layout := preload("res://ui/screen_layout.gd")
 const Result := preload("res://ui/shift_result.tscn")
 const PauseMenu := preload("res://ui/pause_menu.tscn")
@@ -41,6 +44,8 @@ var hud_elapsed := 0.0
 var row := HBoxContainer.new()
 
 func _ready() -> void:
+	if not Match.valid_duration(duration_seconds):
+		duration_seconds = Match.DURATION
 	set_meta("independent_layout", true)
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	if audio == null:
@@ -53,8 +58,14 @@ func _ready() -> void:
 	var controllers := Input.get_connected_joypads()
 	for i in 2:
 		_create_side(i,controllers[i] if i < controllers.size() else -1)
-	# A single scoreboard above both halves. The road is the centre divider,
-	# not a large opaque UI panel.
+		if split_screen and i == 0:
+			var divider := ColorRect.new()
+			divider.name = "SplitDivider"
+			divider.color = Color("#32384a")
+			divider.custom_minimum_size.x = 6
+			divider.mouse_filter = MOUSE_FILTER_IGNORE
+			row.add_child(divider)
+	# One shared scoreboard above both halves; each kitchen has its own orders.
 	var top := HBoxContainer.new()
 	top.name = "MatchHeader"
 	top.set_anchors_and_offsets_preset(PRESET_CENTER_TOP)
@@ -62,7 +73,7 @@ func _ready() -> void:
 	top.add_theme_constant_override("separation",10)
 	add_child(top)
 	scores.append(_badge(top,"P1  0",Color("#fff0c9"),200))
-	timer = _badge(top,"03:00",Color.WHITE,142)
+	timer = _badge(top,"%02d:00" % (duration_seconds / 60),Color.WHITE,142)
 	scores.append(_badge(top,"P2  0",Color("#d4f1ff"),200))
 	var button := Button.new()
 	button.text = tr("Menu")
@@ -105,14 +116,14 @@ func _create_side(i: int,device: int) -> void:
 	holder.add_child(vp)
 	views.append(vp)
 	var world := (load(Catalog.folder(level_index)+"kitchen.tscn") as PackedScene).instantiate() as Kitchen
-	world.level_rules=Match.rules_for(Catalog.rules(level_index))
+	world.level_rules=Match.rules_for(Catalog.rules(level_index),duration_seconds)
 	var source:=Controls.new()
 	source.side=i+1
 	source.device=device
 	world.controls=source
 	world.mouse_aim_enabled = i == 0
 	world.get_node("World/Cook").cook_number=i+1
-	if scenery != null:
+	if scenery != null and not split_screen:
 		var old_street := world.get_node_or_null("World/Street")
 		if is_instance_valid(old_street):
 			old_street.get_parent().remove_child(old_street)
@@ -178,24 +189,31 @@ func _frame_side(i: int) -> void:
 	var rect := vp.get_visible_rect()
 	if not rect.has_area():
 		return
-	# The two seam edges are exactly x=±12.7. Identical camera tilt,
-	# projection and scale produce a continuous, symmetrical central street.
-	var side := 1.0 if i == 0 else -1.0
-	var camera := world.camera
-	camera.projection=Camera3D.PROJECTION_ORTHOGONAL
-	camera.rotation_degrees=Vector3(-54,0,0)
-	world._overview=Vector3(side*(road_seam-half_view_width*.5),18,18/tan(deg_to_rad(54.0)))
-	var span := half_view_width*rect.size.y/maxf(rect.size.x,1.0)
-	# Campaign camera applies aspect compensation itself; supply an
-	# adjusted authored width so the default road framing stays exact.
-	var extra := maxf(1.0,16.0*rect.size.y/(9.0*maxf(1.0,rect.size.x)))
-	world._overview_size=span/extra
-	world._overview_fov=32.5
-	world.set_view(0)
-	world.set_zoom(3.0)
-	camera.size=span
-	camera.position=world._overview
-	world.set_process(false)
+	if split_screen:
+		# Two real viewport cameras reuse the campaign's personal camera framing.
+		# Keep the authored angle and a fair fixed zoom for both players.
+		world.set_view(1, true)
+		world.set_zoom(split_zoom)
+		world.set_process_unhandled_input(false)
+	else:
+		# The two seam edges are exactly x=±12.7. Identical camera tilt,
+		# projection and scale produce a continuous, symmetrical central street.
+		var side := 1.0 if i == 0 else -1.0
+		var camera := world.camera
+		camera.projection=Camera3D.PROJECTION_ORTHOGONAL
+		camera.rotation_degrees=Vector3(-54,0,0)
+		world._overview=Vector3(side*(road_seam-half_view_width*.5),18,18/tan(deg_to_rad(54.0)))
+		var span := half_view_width*rect.size.y/maxf(rect.size.x,1.0)
+		# Campaign camera applies aspect compensation itself; supply an
+		# adjusted authored width so the default road framing stays exact.
+		var extra := maxf(1.0,16.0*rect.size.y/(9.0*maxf(1.0,rect.size.x)))
+		world._overview_size=span/extra
+		world._overview_fov=32.5
+		world.set_view(0)
+		world.set_zoom(3.0)
+		camera.size=span
+		camera.position=world._overview
+		world.set_process(false)
 	var hud := huds[i]
 	var logical := hud.get_node("Layout") as Control
 	var f := minf(rect.size.x/1280,rect.size.y/720)
@@ -219,11 +237,13 @@ func _set_blocked(value: bool) -> void:
 
 func restart() -> void:
 	_close_menu()
-	round_data=Match.new()
+	round_data=Match.new(duration_seconds)
 	countdown_ticks=Match.COUNTDOWN*Engine.physics_ticks_per_second
 	phase=Phase.COUNTDOWN
-	for world in kitchens:
-		world.start_shift(false,false)
+	for i in kitchens.size():
+		kitchens[i].start_shift(false,false)
+		if split_screen:
+			_frame_side(i)
 	_set_blocked(true)
 	audio.pause(false)
 	_update_hud()

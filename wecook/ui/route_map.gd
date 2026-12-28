@@ -39,7 +39,7 @@ var lift := 0.0
 func stop(i: int) -> Vector3:
 	if district == &"adventure":
 		return Layout.stop(i)
-	return Vector3.ZERO if district == &"arena" else preload("district.gd").stop(i)
+	return preload("district.gd").arena_stop(i) if district == &"arena" else preload("district.gd").stop(i)
 
 
 

@@ -6,9 +6,11 @@ const Progress := preload("res://game/campaign_progress.gd")
 const Saves := preload("res://game/save_policy.gd")
 const PARK_SECONDS := 0.35
 const PARK_RADIUS := 2.0
+const ARENA_DURATIONS := [300,600,900]
 signal start_requested(local_co_op: bool)
 signal practice_requested
 signal local_duel_requested
+signal local_split_requested
 signal level_requested(index: int)
 signal cancelled
 signal gate_opened(index: int)
@@ -35,7 +37,11 @@ signal visit(index: int)
 var district := &"adventure"
 var players := 0
 var start_stop := 0
+# Only the host (or local player) changes the match duration. The selected
+# stop + this value are consumed together when the host enters the match.
+var arena_duration := 300
 @onready var picker := OptionButton.new()
+var duration_picker: OptionButton
 
 
 func _ready() -> void:
@@ -61,6 +67,8 @@ func _ready() -> void:
 		travel.emit(District.IDS[i])
 	)
 	add_child(picker)
+	if district == &"arena":
+		_configure_arena_duration()
 	controls.install_actions()
 	$Briefing/Previous.pressed.connect(func(): park(selected-1))
 	$Briefing/Next.pressed.connect(func(): park(selected+1))
@@ -74,6 +82,7 @@ func _ready() -> void:
 	$Briefing/CoOp.pressed.connect(_enter)
 	$Briefing/Solo.pressed.connect(_enter)
 	$Briefing/Practice.pressed.connect(_practice)
+	$Briefing/Split.pressed.connect(_practice_split)
 	if district == &"adventure" and (testing or (progress.all_levels and not guest)):
 		var list := OptionButton.new()
 		list.name = "LevelPicker"
@@ -97,6 +106,29 @@ func _ready() -> void:
 		park(start_stop)
 
 
+func _configure_arena_duration() -> void:
+	duration_picker = OptionButton.new()
+	duration_picker.name = "MatchLength"
+	duration_picker.add_theme_font_size_override("font_size",22)
+	duration_picker.position = Vector2(220,340)
+	duration_picker.size = Vector2(188,52)
+	duration_picker.focus_mode = Control.FOCUS_NONE
+	duration_picker.disabled = guest
+	duration_picker.visible = not guest
+	for seconds in ARENA_DURATIONS:
+		duration_picker.add_item(tr("%d min") % int(seconds/60),seconds)
+	var index := ARENA_DURATIONS.find(arena_duration)
+	if index < 0:
+		index = 0
+		arena_duration = ARENA_DURATIONS[0]
+	duration_picker.select(index)
+	duration_picker.item_selected.connect(func(i): arena_duration = duration_picker.get_item_id(i))
+	$Briefing.add_child(duration_picker)
+	if not guest:
+		record.position = Vector2(16,340)
+		record.size = Vector2(196,52)
+
+
 func _update_briefing() -> void:
 	$Briefing.visible = selected >= 0 and not route.overview
 	if route.overview or preview.index != selected:
@@ -106,7 +138,7 @@ func _update_briefing() -> void:
 
 func _update_parked_preview(delta: float) -> void:
 	# Check the displayed van after local driving or guest interpolation.
-	if district != &"adventure":
+	if district == &"restaurant":
 		return
 	if (selected < 0 or route.overview or route.reveal >= 0
 			or not route.vehicle.velocity.is_zero_approx()
@@ -117,7 +149,10 @@ func _update_parked_preview(delta: float) -> void:
 		return
 	_parked_seconds += delta
 	if _parked_seconds >= PARK_SECONDS and preview.index != selected:
-		preview.show_level(selected)
+		if district == &"arena":
+			preview.show_arena(selected)
+		else:
+			preview.show_level(selected)
 
 
 func _nearest_stop() -> int:
@@ -146,6 +181,8 @@ func _input(event: InputEvent) -> void:
 
 
 func park(i: int) -> void:
+	if i not in range(_count()):
+		return
 	select_level(i)
 	route.park(i)
 
@@ -153,11 +190,11 @@ func park(i: int) -> void:
 func _count() -> int:
 	if district == &"adventure":
 		return Catalog.NAMES.size()
-	return 1 if district == &"arena" else District.SHOPS.size()
+	return District.ARENA_STOPS.size() if district == &"arena" else District.SHOPS.size()
 
 
 func select_level(i: int) -> void:
-	if i >= _count():
+	if i < -1 or i >= _count():
 		return
 	selected = i
 	$Briefing/Previous.visible = i >= 9
@@ -169,29 +206,30 @@ func select_level(i: int) -> void:
 		$LevelPicker.select(i)
 	route.focus = i
 	_update_briefing()
+	$Briefing/Split.hide()
 	if i < 0:
 		return
 	if district != &"adventure":
 		var arena := district == &"arena"
-		$Briefing/Name.text = tr("Sashimi Duel" if arena else District.SHOPS[i])
-		$Briefing/Previous.visible = not arena
-		$Briefing/Next.visible = not arena
+		$Briefing/Name.text = "%02d   %s" % [i+1,tr(District.ARENA_NAMES[i])] if arena else tr(District.SHOPS[i])
+		$Briefing/Previous.visible = true
+		$Briefing/Next.visible = true
 		$Briefing/Previous.disabled = guest or i == 0
 		$Briefing/Next.disabled = guest or i == _count()-1
 		$Briefing.size.y = 564
-		if arena:
-			preview.show_level(0)
-			preview.render_now()
-		else:
+		if not arena:
 			preview.show_restaurant(i)
-		details.text = "180 s" if arena else tr(["Three days","Twelve days","Practice"][i] if i < 3 else "Twelve days")
-		var solo_duel := arena and testing and Saves.testing() and players == 0 and not guest
-		record.text = ("1P / 2P" if solo_duel else "2P") if arena else "1–4P"
+		details.text = tr(["Separate kitchens","Shared kitchens · Interference"][i]) if arena else tr(["Three days","Twelve days","Practice"][i] if i < 3 else "Twelve days")
+		var solo_duel := arena and i == 0 and testing and Saves.testing() and players == 0 and not guest
+		record.text = tr("Host chooses duration" if guest else "Match length") if arena else "1–4P"
 		$Briefing/Solo.visible = solo_duel
 		$Briefing/Solo.text = tr("Play solo")
 		$Briefing/Solo.disabled = not solo_duel
 		$Briefing/Practice.visible = arena and players == 0 and not guest
 		$Briefing/Practice.text = tr("Local 1v1")
+		# One local action per selected world stop; no third venue button.
+		# The legacy split signal is kept for direct test/scene compatibility.
+		$Briefing/Split.hide()
 		$Briefing/CoOp.visible = not solo_duel
 		if arena and players == 0 and not guest:
 			$Briefing/CoOp.position = Vector2(20,405)
@@ -265,6 +303,11 @@ func _practice() -> void:
 	if testing and selected >= 0 and valid and not route.overview:
 		level_requested.emit(selected)
 		practice_requested.emit()
+
+
+func _practice_split() -> void:
+	if district == &"arena" and players == 0 and not guest and selected >= 0 and not route.overview:
+		local_split_requested.emit()
 
 
 func open_gate(g: int) -> void:

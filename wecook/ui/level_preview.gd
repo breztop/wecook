@@ -3,6 +3,10 @@ extends TextureRect
 const Catalog := preload("res://levels/catalog.gd")
 const Kitchen := preload("res://kitchen/world/kitchen.gd")
 const FRAME_TIME := 1.0 / 8.0
+const ARENA_SCENES := [
+	"res://levels/level_01/kitchen.tscn",
+	"res://modes/versus/levels/shared_arena/kitchen.tscn",
+]
 
 @onready var viewport: SubViewport = $KitchenView
 @onready var loading_label: Label = $Loading
@@ -66,15 +70,23 @@ func show_restaurant(stop: int) -> void:
 
 
 func show_level(next: int) -> void:
+	_show_scene(next, Catalog.folder(next) + "kitchen.tscn" if next >= 0 else "")
+
+
+func show_arena(next: int) -> void:
+	_show_scene(next, ARENA_SCENES[next] if next in range(ARENA_SCENES.size()) else "")
+
+
+func _show_scene(next: int, path: String) -> void:
 	if restaurant_preview:
 		viewport.remove_child(restaurant_preview)
 		restaurant_preview.queue_free()
 		restaurant_preview = null
-	elif index == next:
+	elif index == next and _wanted == path:
 		return
 	index = next
 	_request_frame = Engine.get_process_frames() + 1
-	_wanted = Catalog.folder(index) + "kitchen.tscn" if index >= 0 else ""
+	_wanted = path
 	texture = null
 	_sync_loading()
 	viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
@@ -113,7 +125,7 @@ func _process(delta: float) -> void:
 			_scene = scene
 			set_process(scene != null)
 			return
-	if index < 0:
+	if index < 0 or not ResourceLoader.exists(_wanted):
 		set_process(false)
 	elif Engine.get_process_frames() < _request_frame:
 		return
@@ -146,7 +158,7 @@ func _finish() -> void:
 
 # Offline captures use the same scene without waiting for process frames.
 func render_now() -> void:
-	if kitchen or index < 0:
+	if kitchen or index < 0 or not ResourceLoader.exists(_wanted):
 		return
 	if not _loading.is_empty():
 		ResourceLoader.load_threaded_get(_loading)

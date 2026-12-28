@@ -35,8 +35,8 @@ func _run() -> void:
 	kitchen = game.kitchen
 	await _make_sushi(0)
 	assert(kitchen.state.served == 1 and kitchen.state.score == 100 and failures == 0)
-	game.kitchen.advance_work(180 - kitchen.state.elapsed, {})
-	assert(game.page is Game.ShiftResult and game.kitchen.state.elapsed == 180)
+	game.kitchen.advance_work(Match.DURATION - kitchen.state.elapsed, {})
+	assert(game.page is Game.ShiftResult and game.kitchen.state.elapsed == Match.DURATION)
 	assert(game.campaign.stars == stars and game.campaign.scores == scores and game._level_index == index)
 	assert(game.lan.match_log.performance == null)
 	game.page.get_node("Dialog/Primary").pressed.emit()
@@ -53,5 +53,5 @@ func _run() -> void:
 	ProjectSettings.set_setting("application/config/save_mode", "release")
 	game._show_map(true)
 	assert(game.page.get_node("Briefing/CoOp").visible and not game.page.get_node("Briefing/Solo").visible)
-	print("Solo duel OK: solo 180s/22-ticket schedule and one actual service, pause/resume, score isolation, restart/exit, original multiplayer entry and release gating.")
+	print("Solo duel OK: solo selectable-duration timetable and one actual service, pause/resume, score isolation, restart/exit, original multiplayer entry and release gating.")
 	quit()

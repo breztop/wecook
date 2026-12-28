@@ -116,10 +116,10 @@ godot --headless --path wecook --script res://tests/match_performance_test.gd
 
 ## 1v1 对抗
 
-- 双人房间从对抗赛场进入比赛。房主可在等待和结算时通过地图按钮返回赛场。
-- 加载完成后复用开局输入校验。可靠命令 MODE 沿用原 DUEL 编号，传递准备、倒计时、认输和结算。房主按同一逻辑帧推进两个单人厨房。双方都使用本厨房的 1 号位，房主按发送方路由交互，仅注册客机厨师的移动同步。
-- 对抗 UPDATE 和 BARRIER 包在客机厨房快照后追加房主分数（32 位整数）。每次复赛更新局号，丢弃上一局的交互和快照。比赛时禁止房间暂停和单方重开。
-- 用 `python3 scripts/test_lan.py --versus` 验证出餐、快进到终场、复赛、认输及断线。换成 `--full-duel` 可按真实时间跑满 180 秒。可附加 `--touch`，或附加 `--online` / `--relay` 通过默认信令创建临时私密测试房。
+- 双人房间在3D对抗赛场选择两个地点，房主选5/10/15分钟，双方准备后同步倒计时。
+- 刺身竞速（versus子模式2）：每端独立本机厨房，不注册对手厨师或同步厨房快照；MODE发送比赛配置、时钟、比分订单摘要、可靠结算。熟人派对，非防作弊排名。
+- 街市攻防（versus_shared）：房主权威共享厨房、两个独立订单账本，双方可跨区干扰。复用原UPDATE/BARRIER与两位厨师同步，快照附加对手比分和已完成单数；障碍计时源自主机工位状态。
+- 使用`python3 scripts/test_lan.py --versus --minutes 5`、`--shared-duel --minutes 5 --weak --rtt 100 --loss 0.03` 验证。详细玩法见[对抗模式](../design/versus_mode.md)。
 
 ## 验证
 

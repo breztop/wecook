@@ -14,10 +14,10 @@ var _highlight_until := 0.0
 var _second := -1
 
 
-func setup(hud: HUD) -> void:
+func setup(hud: HUD, local_actor := 1) -> void:
 	hud.top.get_node("LevelBadge").hide()
 	hud.bottom.get_node("TimeBadge").hide()
-	hud.players[0].position.x = 447
+	hud.players[clampi(local_actor - 1, 0, hud.players.size() - 1)].position.x = 447
 	hud.top.position.x = 878
 	hud.top.get_node("Pause").position.x = 306
 	hud.top.get_node("Link").position.y = 85
@@ -60,9 +60,9 @@ func reset() -> void:
 	_second = -1
 
 
-func display(view: HUD.View, rival: int) -> void:
+func display(view: HUD.View, rival: int, duration_seconds := Match.DURATION, rival_served := -1) -> void:
 	var score := view.score.to_int()
-	var seconds := ceili(Match.DURATION - view.elapsed)
+	var seconds := ceili(duration_seconds - view.elapsed)
 	mine.text = str(score)
 	theirs.text = str(rival)
 	timer.text = view.clock
@@ -88,4 +88,5 @@ func display(view: HUD.View, rival: int) -> void:
 			text = tr("Lead change!") + "   " + text
 	if seconds <= 30 and view.elapsed >= _highlight_until:
 		text = tr("Final stretch") + "   " + text
-	gap.text = text
+	gap.text = "%s   %d : %d" % [tr("Orders served"), view.served, rival_served] if rival_served >= 0 else text
+	gap.tooltip_text = text

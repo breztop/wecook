@@ -22,6 +22,8 @@ var team_size := 2
 var uses_campaign := false
 var room_controls := true
 var custom_result := false
+## Opt-in only for score races: both peers simulate their own kitchen locally.
+var independent_local := false
 
 
 func bind_ui(owner: Node) -> void:
@@ -89,6 +91,10 @@ func reset_round() -> void:
 
 
 func tick(_tick: int) -> void:
+	pass
+
+
+func local_frame() -> void:
 	pass
 
 

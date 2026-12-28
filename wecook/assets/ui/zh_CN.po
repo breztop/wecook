@@ -2358,5 +2358,74 @@ msgstr "左右间隔"
 msgid "Local 1v1"
 msgstr "本地对抗"
 
+msgid "Local 1v1: Tea House split-screen"
+msgstr "本地对抗：茶馆分屏"
+
 msgid "P%d wins!"
 msgstr "P%d 获胜！"
+
+msgid "Kitchen Clash"
+msgstr "餐厅大乱斗"
+
+msgid "Separate kitchens"
+msgstr "独立厨房 · 竞速"
+
+msgid "Shared kitchens · Interference"
+msgstr "共享厨房 · 干扰"
+
+msgid "Match length"
+msgstr "对局时长"
+
+msgid "%d min"
+msgstr "%d 分钟"
+
+msgid "Host chooses duration"
+msgstr "由房主选择对局时长"
+
+msgid "Shared Market Duel"
+msgstr "街市攻防"
+
+msgid "Online market duel"
+msgstr "联机街市攻防"
+
+msgid "LAN market duel"
+msgstr "局域网街市攻防"
+
+msgid "Two kitchens, one street. Deliver orders or interfere briefly."
+msgstr "双厨同街，出餐得分或短暂干扰。"
+
+msgid "Visit the rival market to place a temporary obstacle."
+msgstr "前往对手市场放置临时障碍。"
+
+msgid "Free your hands first"
+msgstr "请先腾出双手"
+
+msgid "Clear obstacle"
+msgstr "清理障碍"
+
+msgid "Your interference switch"
+msgstr "己方干扰开关"
+
+msgid "Drop temporary obstacle"
+msgstr "放置临时障碍"
+
+msgid "Switch recharging"
+msgstr "开关冷却中"
+
+msgid "Rival equipment"
+msgstr "对手设备"
+
+msgid "Obstacle cleared"
+msgstr "障碍已清除"
+
+msgid "Obstacle placed"
+msgstr "障碍已放置"
+
+msgid "Rival interference! Clear switch or take another aisle"
+msgstr "对方干扰！清除障碍或绕行"
+
+msgid "A player is in the obstacle area"
+msgstr "障碍区域内有玩家"
+
+msgid "Clear the obstacle area first"
+msgstr "请先清空障碍区域"

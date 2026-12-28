@@ -28,17 +28,19 @@ def main():
     first = parser.add_mutually_exclusive_group()
     first.add_argument("--switch-modes", action="store_true", help="switch between co-op and 1v1 in one party")
     first.add_argument("--versus", action="store_true", help="1v1 cooking, bell and rematch")
-    first.add_argument("--full-duel", action="store_true", help="1v1 with a real-time 180-second round")
+    first.add_argument("--full-duel", action="store_true", help="1v1 with a real-time selected-duration round")
+    first.add_argument("--shared-duel", action="store_true", help="shared arena LAN authority and interference")
+    parser.add_argument("--minutes", type=int, choices=(5, 10, 15), default=5, help="duel match duration")
     first.add_argument("--lead", choices=("host", "guest"), help="play all orders in levels 1 and 2 with this player")
     first.add_argument("--finale", action="store_true", help="check guest interaction in level 10 instead of level 1")
     first.add_argument("--cook", action="store_true", help="guest prepares and serves fish sashimi before restart")
     parser.add_argument("--report", action="store_true", help="post test match diagnostics to the configured server")
     parser.add_argument("--second-only", action="store_true", help="run only the second kitchen with --lead")
     args = parser.parse_args()
-    duel = args.versus or args.full_duel
+    duel = args.versus or args.full_duel or args.shared_duel
     if (duel or args.switch_modes) and (args.stall or args.report):
         parser.error("The duel and switch tests do not use uploads or stalls")
-    flow = "party_flow" if args.switch_modes else "versus_flow" if duel else "lan_flow"
+    flow = "party_flow" if args.switch_modes else "shared_duel_lan_flow" if args.shared_duel else "versus_flow" if duel else "lan_flow"
     if args.second_only and not args.lead:
         parser.error("--second-only requires --lead")
     ports = set()
@@ -62,6 +64,8 @@ def main():
                        "--script", f"res://tests/{flow}.gd", "--", role, *map(str, ports[offset:offset + 2])]
                 if duel or args.lead:
                     cmd[1:1] = ["--max-fps", "60"]
+                if duel:
+                    cmd.append(f"--minutes={args.minutes}")
                 if args.full_duel:
                     cmd.append("--full-duel")
                 if args.lead:
@@ -88,17 +92,23 @@ def main():
                     peers.append((subprocess.Popen(cmd, env=env, stdout=out, stderr=subprocess.STDOUT), log))
             failed = False
             uploaded = []
-            timeout = 410 if args.lead else 86 if args.cook else 67
+            shared_results = []
+            timeout = 100 if args.shared_duel else 410 if args.lead else 86 if args.cook else 67
             for process, log in peers:
-                code = process.wait(timeout=245 if args.full_duel else timeout)
+                code = process.wait(timeout=args.minutes * 60 + 65 if args.full_duel else timeout)
                 output = log.read_text()
                 # Room lifecycle events can push a failure into the middle of
                 # the log. Keep each event intact for diagnostics.
                 print(log.stem, output)
+                if args.shared_duel:
+                    shared_results.append([line for line in output.splitlines() if line.startswith("SHARED_DUEL_RESULT ")])
                 if args.report:
                     uploaded.append({line.split()[1] for line in output.splitlines()
                                      if line.startswith("REPORT ") and line.endswith(" true")})
                 failed |= code != 0 or "ERROR:" in output or "LAN tests: 0 failures" not in output
+            if args.shared_duel and (len(shared_results) != 2 or len(shared_results[0]) != 1 or shared_results[0] != shared_results[1]):
+                print("Expected identical host and guest shared-duel results:", shared_results)
+                failed = True
             if args.report and (len(uploaded[0]) != (1 if args.second_only else 2) or uploaded[0] != uploaded[1]):
                 print("Expected matching host/guest report IDs:", uploaded)
                 failed = True
