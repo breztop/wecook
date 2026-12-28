@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://assets/shared/architecture/bao_house_flour.tscn" id="e0"]
+[ext_resource type="PackedScene" path="res://assets/shared/architecture/bao_lantern_span.tscn" id="lanterns"]
 
 [ext_resource type="PackedScene" path="res://assets/shared/architecture/bao_house_main.tscn" id="e1"]
 
@@ -1206,3 +1207,9 @@ scale = Vector3(0.1,0.08,0.1)
 rotation = Vector3(0,0,0)
 mesh = SubResource("cylinder")
 material_override = SubResource("mat15")
+
+[node name="LanternsWest" parent="." instance=ExtResource("lanterns")]
+position = Vector3(-4.1,-0.25,-4.7)
+
+[node name="LanternsEast" parent="." instance=ExtResource("lanterns")]
+position = Vector3(4.3,-0.25,-4.7)

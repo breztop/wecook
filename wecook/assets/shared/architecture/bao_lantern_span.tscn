@@ -1,0 +1,240 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.27,0.14,0.085,1)
+roughness = 0.82
+[sub_resource type="StandardMaterial3D" id="cord"]
+albedo_color = Color(0.22,0.14,0.09,1)
+roughness = 1.0
+[sub_resource type="StandardMaterial3D" id="paper"]
+albedo_color = Color(0.81,0.22,0.12,1)
+roughness = 0.79
+emission_enabled = true
+emission = Color(0.9,0.27,0.09,1)
+emission_energy_multiplier = 0.10
+[sub_resource type="StandardMaterial3D" id="gold"]
+albedo_color = Color(0.88,0.61,0.21,1)
+roughness = 0.63
+[sub_resource type="BoxMesh" id="box"]
+[sub_resource type="SphereMesh" id="lantern"]
+radius = 0.23
+height = 0.45
+radial_segments = 12
+rings = 6
+[sub_resource type="CylinderMesh" id="cap"]
+top_radius = 0.085
+bottom_radius = 0.085
+height = 0.052
+radial_segments = 10
+[sub_resource type="TorusMesh" id="rib"]
+inner_radius = 0.222
+outer_radius = 0.230
+rings = 12
+ring_segments = 4
+
+[node name="BaoLanternSpan" type="Node3D"]
+[node name="LeftPost" type="MeshInstance3D" parent="."]
+position = Vector3(-2.1,1.45,0)
+scale = Vector3(0.11,2.9,0.11)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("wood")
+
+[node name="LeftBase" type="MeshInstance3D" parent="."]
+position = Vector3(-2.1,0.1,0)
+scale = Vector3(0.3,0.2,0.3)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("wood")
+
+[node name="RightPost" type="MeshInstance3D" parent="."]
+position = Vector3(2.1,1.45,0)
+scale = Vector3(0.11,2.9,0.11)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("wood")
+
+[node name="RightBase" type="MeshInstance3D" parent="."]
+position = Vector3(2.1,0.1,0)
+scale = Vector3(0.3,0.2,0.3)
+rotation = Vector3(0,0,0)
+mesh = SubResource("box")
+material_override = SubResource("wood")
+
+[node name="Cord0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.750,2.819,0)
+scale = Vector3(0.711,0.025,0.025)
+rotation = Vector3(0,0,-0.1729)
+mesh = SubResource("box")
+material_override = SubResource("cord")
+
+[node name="Cord1" type="MeshInstance3D" parent="."]
+position = Vector3(-1.050,2.721,0)
+scale = Vector3(0.704,0.025,0.025)
+rotation = Vector3(0,0,-0.1044)
+mesh = SubResource("box")
+material_override = SubResource("cord")
+
+[node name="Cord2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.350,2.672,0)
+scale = Vector3(0.700,0.025,0.025)
+rotation = Vector3(0,0,-0.0349)
+mesh = SubResource("box")
+material_override = SubResource("cord")
+
+[node name="Cord3" type="MeshInstance3D" parent="."]
+position = Vector3(0.350,2.672,0)
+scale = Vector3(0.700,0.025,0.025)
+rotation = Vector3(0,0,0.0349)
+mesh = SubResource("box")
+material_override = SubResource("cord")
+
+[node name="Cord4" type="MeshInstance3D" parent="."]
+position = Vector3(1.050,2.721,0)
+scale = Vector3(0.704,0.025,0.025)
+rotation = Vector3(0,0,0.1044)
+mesh = SubResource("box")
+material_override = SubResource("cord")
+
+[node name="Cord5" type="MeshInstance3D" parent="."]
+position = Vector3(1.750,2.819,0)
+scale = Vector3(0.711,0.025,0.025)
+rotation = Vector3(0,0,0.1729)
+mesh = SubResource("box")
+material_override = SubResource("cord")
+
+[node name="Lantern0" type="Node3D" parent="."]
+position = Vector3(-1.68,2.511,0)
+
+[node name="Paper" type="MeshInstance3D" parent="Lantern0"]
+mesh = SubResource("lantern")
+material_override = SubResource("paper")
+
+[node name="Rib" type="MeshInstance3D" parent="Lantern0"]
+mesh = SubResource("rib")
+material_override = SubResource("gold")
+
+[node name="CapTop" type="MeshInstance3D" parent="Lantern0"]
+position = Vector3(0,.23,0)
+mesh = SubResource("cap")
+material_override = SubResource("gold")
+
+[node name="CapBottom" type="MeshInstance3D" parent="Lantern0"]
+position = Vector3(0,-.23,0)
+mesh = SubResource("cap")
+material_override = SubResource("gold")
+
+[node name="Tassel" type="MeshInstance3D" parent="Lantern0"]
+position = Vector3(0,-.31,0)
+scale = Vector3(.025,.14,.025)
+mesh = SubResource("box")
+material_override = SubResource("gold")
+
+[node name="Lantern1" type="Node3D" parent="."]
+position = Vector3(-0.84,2.405,0)
+
+[node name="Paper" type="MeshInstance3D" parent="Lantern1"]
+mesh = SubResource("lantern")
+material_override = SubResource("paper")
+
+[node name="Rib" type="MeshInstance3D" parent="Lantern1"]
+mesh = SubResource("rib")
+material_override = SubResource("gold")
+
+[node name="CapTop" type="MeshInstance3D" parent="Lantern1"]
+position = Vector3(0,.23,0)
+mesh = SubResource("cap")
+material_override = SubResource("gold")
+
+[node name="CapBottom" type="MeshInstance3D" parent="Lantern1"]
+position = Vector3(0,-.23,0)
+mesh = SubResource("cap")
+material_override = SubResource("gold")
+
+[node name="Tassel" type="MeshInstance3D" parent="Lantern1"]
+position = Vector3(0,-.31,0)
+scale = Vector3(.025,.14,.025)
+mesh = SubResource("box")
+material_override = SubResource("gold")
+
+[node name="Lantern2" type="Node3D" parent="."]
+position = Vector3(0.00,2.370,0)
+
+[node name="Paper" type="MeshInstance3D" parent="Lantern2"]
+mesh = SubResource("lantern")
+material_override = SubResource("paper")
+
+[node name="Rib" type="MeshInstance3D" parent="Lantern2"]
+mesh = SubResource("rib")
+material_override = SubResource("gold")
+
+[node name="CapTop" type="MeshInstance3D" parent="Lantern2"]
+position = Vector3(0,.23,0)
+mesh = SubResource("cap")
+material_override = SubResource("gold")
+
+[node name="CapBottom" type="MeshInstance3D" parent="Lantern2"]
+position = Vector3(0,-.23,0)
+mesh = SubResource("cap")
+material_override = SubResource("gold")
+
+[node name="Tassel" type="MeshInstance3D" parent="Lantern2"]
+position = Vector3(0,-.31,0)
+scale = Vector3(.025,.14,.025)
+mesh = SubResource("box")
+material_override = SubResource("gold")
+
+[node name="Lantern3" type="Node3D" parent="."]
+position = Vector3(0.84,2.405,0)
+
+[node name="Paper" type="MeshInstance3D" parent="Lantern3"]
+mesh = SubResource("lantern")
+material_override = SubResource("paper")
+
+[node name="Rib" type="MeshInstance3D" parent="Lantern3"]
+mesh = SubResource("rib")
+material_override = SubResource("gold")
+
+[node name="CapTop" type="MeshInstance3D" parent="Lantern3"]
+position = Vector3(0,.23,0)
+mesh = SubResource("cap")
+material_override = SubResource("gold")
+
+[node name="CapBottom" type="MeshInstance3D" parent="Lantern3"]
+position = Vector3(0,-.23,0)
+mesh = SubResource("cap")
+material_override = SubResource("gold")
+
+[node name="Tassel" type="MeshInstance3D" parent="Lantern3"]
+position = Vector3(0,-.31,0)
+scale = Vector3(.025,.14,.025)
+mesh = SubResource("box")
+material_override = SubResource("gold")
+
+[node name="Lantern4" type="Node3D" parent="."]
+position = Vector3(1.68,2.511,0)
+
+[node name="Paper" type="MeshInstance3D" parent="Lantern4"]
+mesh = SubResource("lantern")
+material_override = SubResource("paper")
+
+[node name="Rib" type="MeshInstance3D" parent="Lantern4"]
+mesh = SubResource("rib")
+material_override = SubResource("gold")
+
+[node name="CapTop" type="MeshInstance3D" parent="Lantern4"]
+position = Vector3(0,.23,0)
+mesh = SubResource("cap")
+material_override = SubResource("gold")
+
+[node name="CapBottom" type="MeshInstance3D" parent="Lantern4"]
+position = Vector3(0,-.23,0)
+mesh = SubResource("cap")
+material_override = SubResource("gold")
+
+[node name="Tassel" type="MeshInstance3D" parent="Lantern4"]
+position = Vector3(0,-.31,0)
+scale = Vector3(.025,.14,.025)
+mesh = SubResource("box")
+material_override = SubResource("gold")
+
