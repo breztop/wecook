@@ -77,6 +77,14 @@ func display(ticket) -> void:
 	_last_urgent = ticket.urgent
 	$IngredientArt.texture = ICONS[ticket.components]
 	$DishName.text = ticket.title
+	# Keep the title inside its 135px column even for long localized dishes.
+	var title_font: Font = $DishName.get_theme_font("font")
+	var title_size := 18
+	while title_size > 12 and title_font.get_string_size(tr(ticket.title), HORIZONTAL_ALIGNMENT_LEFT, -1, title_size).x > 135.0:
+		title_size -= 1
+	$DishName.add_theme_font_size_override("font_size", title_size)
+	$DishName.size.x = 135.0
+	$DishName.scale.x = minf(1.0, 135.0 / maxf(135.0, $DishName.get_minimum_size().x))
 	$DishName.add_theme_color_override("font_color", Color("#00797a") if ticket.can_serve else Color("#392438"))
 	$Recipe.text = ticket.ingredients
 	$Recipe.size.x = 135

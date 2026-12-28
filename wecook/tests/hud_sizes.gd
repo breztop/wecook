@@ -26,10 +26,17 @@ func _run() -> void:
 		if index == 0:
 			var point := game.hud.bottom.get_node("ScoreBadge").get_global_rect().get_center() as Vector2
 			_click(point)
-			_check(game.hud.bubble.visible, "score click opens goals")
-			_check_controls(game.hud)
-			_click(root.get_visible_rect().get_center())
-			_check(not game.hud.bubble.visible, "outside click closes goals")
+			# Current release uses the score panel, not the retired goal bubble.
+			_check(is_instance_valid(game.score_panel) and game.page == game.score_panel, "score click opens scores")
+			_check(not game.kitchen.shift_paused, "scores do not pause this shift")
+			await process_frame
+			if is_instance_valid(game.score_panel):
+				_check(game.score_panel.state_text.text.contains(str(state.rules.star_scores.x)), "score panel shows goals")
+				for button in game.score_panel.find_children("*", "Button", true, false):
+					if button.text == "Close":
+						_click(button.get_global_rect().get_center())
+						break
+			_check(game.page == null, "close score panel returns to shift")
 			var center := digits.get_center()
 			var view := game._presenter.hud_view(state, game.kitchen.focused, false, true)
 			view.elapsed = 0.5
