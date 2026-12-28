@@ -58,6 +58,9 @@ func _open(preset: StringName, duo := false) -> void:
 	check(kitchen.state.orders.size() == kitchen.state.rules.recipes.size(), "Every selectable recipe open")
 	check(kitchen.state.rules.auto_plates and kitchen.state.rules.plate_stock == 0, "Native unlimited plates")
 	check(kitchen.stations.size() == kitchen.state.slots.size(), "Station registry exact")
+	var pass_station: Node3D = kitchen.stations[&"pass"]
+	check(pass_station.basis.z.is_equal_approx(Vector3.FORWARD), "Default south-edge pass faces inward -Z")
+	check((-pass_station.basis.z).is_equal_approx(Vector3.BACK), "Pass dispatch points outward +Z")
 	# Walk a connected, fine-grained grid of floor positions, using the kitchen
 	# collision-aware clear query and native station reach checks.
 	var queue: Array[Vector2i] = [Vector2i.ZERO]

@@ -15,6 +15,7 @@ emission_energy_multiplier = 0.45
 size = Vector3(1.22,0.075,1.22)
 
 [node name="Pass" type="StaticBody3D"]
+editor_description = "Player-facing interaction side: root local +Z. Serving window and dispatch direction: root local -Z. Rotate this entire station root around Y, never the already corrected Visual/Service child. North/East/South/West kitchen edge yaw: 0/-90/180/+90 degrees."
 script = ExtResource("station")
 kind = 3
 reach_size = Vector2(1.18,1.18)

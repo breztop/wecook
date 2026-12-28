@@ -156,7 +156,9 @@ static func default_layout(preset: StringName) -> Array:
 	for row in [["board_1","board",1,3],["board_2","board",2,3],["bench_1","counter",3,3],
 			   ["bench_2","counter",7,3],["bench_3","counter",8,3],["bench_4","counter",9,3],
 			   ["plates","plates",9,7],["pass","pass",10,7],["bin","bin",0,7]]:
-		result.append(Layout.record(row[0],row[1],0,Vector2i(row[2],row[3])))
+		# South-edge pass: rotate the root by 180° so local +Z faces the kitchen interior.
+		var turn := 2 if row[1] == "pass" else 0
+		result.append(Layout.record(row[0],row[1],0,Vector2i(row[2],row[3]),turn))
 	var appliances: Array = []
 	match preset:
 		&"fresh":

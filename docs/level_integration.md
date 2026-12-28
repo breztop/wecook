@@ -36,6 +36,17 @@
 
 - 从 `kitchen/components/stock/` 选择具体食材场景，为实例分配独立站点 ID。出餐口使用 `pass.tscn`，`pass_style` 选 Bell 或 Conveyor。单格用 Single。双格沿本地 +X 相隔 1.18 放置 Start 和 End，朝向相同，分别设置站点 ID。Start 绘制完整台面，两个格子都能交付。
 
+- **出餐台朝向（AI及场景制作必须遵守）**：`pass.tscn` 根节点局部 +Z 面向玩家走道，局部 −Z 是出餐窗及菜品送出方向（`station_trim.gd::dispatch` 向局部负Z移动）。`Visual/Service` 已包含 GLB 的180°矫正，实例只旋转整个工位根节点，不重复旋转模型。实际位置决定方向，而非相机画面。
+
+  | 工位位于厨房哪侧 | 玩家交互侧 | 根节点Y旋转 | 自由厨房JSON turn |
+  | --- | --- | --- | --- |
+  | 北（−Z） | +Z | 0° | 0 |
+  | 东（+X） | −X | −90° | 3 |
+  | 南（+Z） | −Z | 180° | 2 |
+  | 西（−X） | +X | +90° | 1 |
+
+  双格台第二格仍沿工位局部+X相隔1.18，整体共同旋转。异形地图先确认实际可走的相邻格，再选择对应朝向；渲染检查窗、箭头及玩家站位是否正确。当前交互范围不新增单向限制，仅确立美术放置约定。
+
 ## 前三关的房间分层
 
 直接打开 `levels/level_01/kitchen.tscn`、`levels/level_02/kitchen.tscn` 或 `levels/level_03/kitchen.tscn`。44关各自保存厨房场景。第 1 关的 `World/Interior` 引用 `art/market.tscn`，包含店面、招牌、出餐窗和地面镶边。`World/Street` 引用 `art/harbor.tscn`，包含水面、码头、小船和远景。可双击对应子场景编辑。下表中的独立装饰分层适用于第 2、3 关。第 4 至 10 关通过 `World/Motion` 管理机关。

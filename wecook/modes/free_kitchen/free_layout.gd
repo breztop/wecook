@@ -20,6 +20,8 @@ static func inside(cell: Vector2i) -> bool:
 	return cell.x >= 0 and cell.x < COLS and cell.y >= 0 and cell.y < ROWS
 
 
+# turn is root yaw in quarter-turns: 0/+Z, 1/+X, 2/-Z, 3/-X.
+# Pass player-facing side is local +Z; outgoing serving side is local -Z.
 static func record(id: String, type: String, stock: int, at: Vector2i, turn := 0) -> Dictionary:
 	return {"id": id, "type": type, "stock": stock, "cell": [at.x, at.y], "turn": turn}
 
