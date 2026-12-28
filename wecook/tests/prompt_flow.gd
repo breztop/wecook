@@ -57,6 +57,7 @@ func _run() -> void:
 	alert.queue_free()
 	game._open_lobby()
 	game.page.http.cancel_request()
+	game.page.http.request_completed.disconnect(game.page._rooms_received)
 	await process_frame
 	game.page._rooms_received(0, 200, [], JSON.stringify([
 		{"room": "ABC12", "level": 0, "players": 4},
@@ -67,6 +68,12 @@ func _run() -> void:
 	check(is_instance_valid(ticket) and ticket.text == "ABC12" and ticket.custom_minimum_size.y >= 70, "room card code and target")
 	if is_instance_valid(ticket):
 		check(ticket.get_child(0).mouse_filter == Control.MOUSE_FILTER_IGNORE, "player count does not eat clicks")
+		await process_frame
+		var count := ticket.get_child(0) as Label
+		if is_instance_valid(count):
+			print("ROOM_ROW ", ticket.get_global_rect(), " COUNT ", count.get_global_rect(), " TEXT ", count.text)
+			check(ticket.get_global_rect().encloses(count.get_global_rect()), "room count inside card")
+			check(count.text.contains("4"), "numeric room capacity survives JSON decoding")
 	game.page._help()
 	var help: Prompt
 	for child in game.page.get_children():

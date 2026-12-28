@@ -267,7 +267,10 @@ func _rooms_received(_result, response, _headers, body: PackedByteArray) -> void
 		item.icon = preload("res://assets/ui/icons/duo.svg")
 		item.add_theme_constant_override("icon_max_width", 30)
 		var count := Label.new()
-		count.text = tr("%d players") % int(entry.players) if entry.get("players") in [2,3,4] else "›"
+		var raw_count = entry.get("players")
+		var valid_count: bool = (raw_count is int or raw_count is float) and raw_count == floor(raw_count) and int(raw_count) in [2, 3, 4]
+		count.text = tr("%d players") % int(raw_count) if valid_count else "›"
+		item.add_child(count)
 		count.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
 		count.offset_left = -138
 		count.offset_right = -16
@@ -276,7 +279,6 @@ func _rooms_received(_result, response, _headers, body: PackedByteArray) -> void
 		count.add_theme_font_size_override("font_size", 17)
 		count.add_theme_color_override("font_color", Color("#00797a"))
 		count.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		item.add_child(count)
 		item.pressed.connect(_select_room.bind(entry.room))
 		rows.add_child(item)
 
