@@ -166,33 +166,7 @@ func display(view: View, level := 0, connection := "") -> void:
 		var panel := players[i]
 		panel.visible = i < view.held.size()
 		if panel.visible:
-			var icon := panel.get_node("FoodIcon") as TextureRect
-			icon.texture = view.icons[i]
-			var held := panel.get_node("HeldItem") as Label
-			var hint := panel.get_node("InteractionHint") as Label
-			var preview := view.preview_icons[i]
-			icon.visible = icon.texture != null and (not preview or hint.visible)
-			held.offset_left = 94 if icon.visible and not preview else 65
-			hint.offset_left = 94 if icon.visible and preview else 65
-			icon.position.y = hint.position.y + 7 if preview else held.position.y
-			var parts := view.ingredients[i]
-			for j in parts.size():
-				if j == icon.get_child_count():
-					var piece := TextureRect.new()
-					piece.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-					piece.size = Vector2(22,22)
-					piece.position = Vector2(j*24,1)
-					piece.mouse_filter = Control.MOUSE_FILTER_IGNORE
-					icon.add_child(piece)
-				icon.get_child(j).texture = parts[j]
-			for j in icon.get_child_count():
-				icon.get_child(j).visible = j < parts.size()
-			if not parts.is_empty():
-				icon.show()
-				held.offset_left = 68 + 24 * parts.size()
-			held.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-			held.text = view.held[i]
-			hint.text = view.hints[i]
+			panel.call("display_status", view.held[i], view.hints[i], view.icons[i], view.preview_icons[i], view.ingredients[i])
 
 
 func _input(event: InputEvent) -> void:

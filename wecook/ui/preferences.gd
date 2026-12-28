@@ -3,6 +3,7 @@ extends Control
 signal back
 const DEFAULT := "https://8.163.2.89"
 const FILE := "user://preferences.cfg"
+const ScreenLayout := preload("res://ui/screen_layout.gd")
 var server := DEFAULT
 var language := "zh_CN"
 var box: VBoxContainer
@@ -14,6 +15,7 @@ var tuning: VBoxContainer
 var zoom := 1.0
 var zoom_local := 3.0
 var sensitivity := 1
+var ui_margin := ScreenLayout.DEFAULT_MARGIN
 var vibration := true
 var fullscreen := true
 var low_power := false
@@ -30,6 +32,8 @@ func load_options(sound) -> void:
 	zoom = clampf(float(cfg.get_value("game", "zoom", 1)), 0, 3)
 	zoom_local = clampf(float(cfg.get_value("game", "zoom_local", 3)), 0, 3)
 	sensitivity = clampi(cfg.get_value("game", "sensitivity", 1), 0, 2)
+	ui_margin = clampi(int(cfg.get_value("game", "ui_margin", ScreenLayout.DEFAULT_MARGIN)), 0, ScreenLayout.MAX_MARGIN)
+	ScreenLayout.user_margin = ui_margin
 	vibration = cfg.get_value("game", "vibration", true)
 	fullscreen = cfg.get_value("game","fullscreen",true)
 	low_power = cfg.get_value("game", "low_power", false)
@@ -174,6 +178,30 @@ func build(about: bool) -> void:
 			toggle.toggled.connect(func(value): set(key, value))
 			toggle.custom_minimum_size = Vector2(164, 48)
 			row.add_child(toggle)
+		var margin_row := HBoxContainer.new()
+		tuning.add_child(margin_row)
+		var margin_caption := Label.new()
+		margin_caption.text = "UI margin"
+		margin_caption.add_theme_font_size_override("font_size", 20)
+		margin_row.add_child(margin_caption)
+		var margin_slider := HSlider.new()
+		margin_slider.name = "UiMargin"
+		margin_slider.min_value = 0
+		margin_slider.max_value = ScreenLayout.MAX_MARGIN
+		margin_slider.step = 4
+		margin_slider.value = ui_margin
+		margin_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		margin_slider.custom_minimum_size.y = 46
+		margin_row.add_child(margin_slider)
+		var margin_value := Label.new()
+		margin_value.custom_minimum_size.x = 54
+		margin_value.text = str(ui_margin)
+		margin_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		margin_row.add_child(margin_value)
+		margin_slider.value_changed.connect(func(value):
+			ui_margin = int(value)
+			margin_value.text = str(ui_margin)
+		)
 		_button("Advanced", _toggle).theme_type_variation = &"Paper"
 		_button("Save and return", _save)
 
@@ -259,7 +287,7 @@ func _save() -> void:
 	if base.is_empty():
 		return
 	var cfg := ConfigFile.new()
-	for key in ["zoom", "zoom_local", "sensitivity", "vibration", "low_power", "fullscreen", "all_levels"]:
+	for key in ["zoom", "zoom_local", "sensitivity", "ui_margin", "vibration", "low_power", "fullscreen", "all_levels"]:
 		cfg.set_value("game", key, get(key))
 	cfg.set_value("game", "language", language)
 	cfg.set_value("game", "server", base)

@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/player_status.gd" id="1"]
+
+[node name="PlayerStatus" type="Panel"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 382.0
+offset_bottom = 70.0
+mouse_filter = 2
+theme_type_variation = &"Ticket"
+script = ExtResource("1")
+
+[node name="Player" type="Label" parent="."]
+offset_left = 6.0
+offset_top = 1.0
+offset_right = 62.0
+offset_bottom = 66.0
+mouse_filter = 2
+theme_type_variation = &"Display"
+theme_override_colors/font_color = Color(0.0, 0.4745, 0.4784, 1.0)
+theme_override_font_sizes/font_size = 27
+text = "P1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="FoodIcon" type="TextureRect" parent="."]
+offset_left = 65.0
+offset_top = 5.0
+offset_right = 90.0
+offset_bottom = 30.0
+mouse_filter = 2
+expand_mode = 1
+
+[node name="HeldItem" type="Label" parent="."]
+offset_left = 65.0
+offset_top = 5.0
+offset_right = 365.0
+offset_bottom = 30.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.2235, 0.1412, 0.2196, 1.0)
+theme_override_font_sizes/font_size = 16
+text = ""
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="InteractionHint" type="Label" parent="."]
+offset_left = 65.0
+offset_top = 26.0
+offset_right = 367.0
+offset_bottom = 65.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.2235, 0.1412, 0.2196, 1.0)
+theme_override_font_sizes/font_size = 15
+text = ""
+horizontal_alignment = 0
+vertical_alignment = 1
+autowrap_mode = 2

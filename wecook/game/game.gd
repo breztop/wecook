@@ -110,6 +110,7 @@ func _apply_options(prefs: Preferences) -> void:
 	zoom = prefs.zoom
 	zoom_local = prefs.zoom_local
 	sensitivity = prefs.sensitivity
+	preload("res://ui/screen_layout.gd").user_margin = prefs.ui_margin
 	vibration = prefs.vibration
 	if OS.has_feature("android"):
 		Engine.max_fps = 30 if prefs.low_power else 60

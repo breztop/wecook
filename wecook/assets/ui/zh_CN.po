@@ -2348,3 +2348,6 @@ msgstr "公开房间"
 
 msgid "Refresh"
 msgstr "刷新"
+
+msgid "UI margin"
+msgstr "左右间隔"

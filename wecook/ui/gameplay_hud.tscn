@@ -5,6 +5,8 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/star.svg" id="star"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/clock.svg" id="clock"]
 
+[ext_resource type="PackedScene" path="res://ui/player_status.tscn" id="player_status"]
+
 [node name="GameplayHUD" type="Control"]
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -214,59 +216,9 @@ vertical_alignment = 1
 theme_override_font_sizes/font_size = 19
 mouse_filter = 2
 
-[node name="PlayerStatus" type="Panel" parent="Layout/Bottom"]
+[node name="PlayerStatus" parent="Layout/Bottom" instance=ExtResource("player_status")]
 offset_left = 247.0
-offset_top = 0.0
 offset_right = 629.0
-offset_bottom = 70.0
-mouse_filter = 2
-theme_type_variation = &"Ticket"
-
-[node name="Player" type="Label" parent="Layout/Bottom/PlayerStatus"]
-offset_left = 6.0
-offset_top = 1.0
-offset_right = 62.0
-offset_bottom = 66.0
-mouse_filter = 2
-theme_type_variation = &"Display"
-theme_override_colors/font_color = Color(0.0, 0.4745, 0.4784, 1.0)
-theme_override_font_sizes/font_size = 27
-text = "P1"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="FoodIcon" type="TextureRect" parent="Layout/Bottom/PlayerStatus"]
-offset_left = 65.0
-offset_top = 5.0
-offset_right = 90.0
-offset_bottom = 30.0
-mouse_filter = 2
-expand_mode = 1
-
-[node name="HeldItem" type="Label" parent="Layout/Bottom/PlayerStatus"]
-offset_left = 65.0
-offset_top = 5.0
-offset_right = 365.0
-offset_bottom = 30.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.2235, 0.1412, 0.2196, 1.0)
-theme_override_font_sizes/font_size = 16
-text = ""
-horizontal_alignment = 0
-vertical_alignment = 1
-
-[node name="InteractionHint" type="Label" parent="Layout/Bottom/PlayerStatus"]
-offset_left = 65.0
-offset_top = 26.0
-offset_right = 367.0
-offset_bottom = 65.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.2235, 0.1412, 0.2196, 1.0)
-theme_override_font_sizes/font_size = 15
-text = ""
-horizontal_alignment = 0
-vertical_alignment = 1
-autowrap_mode = 2
 
 [node name="Feedback" type="Panel" parent="Layout/Bottom"]
 offset_left = 646.0
