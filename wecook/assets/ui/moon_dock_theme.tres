@@ -11,6 +11,16 @@
 [ext_resource type="Texture2D" path="res://assets/ui/style/slider_thumb_hot.svg" id="slider_thumb_hot"]
 [ext_resource type="Texture2D" path="res://assets/ui/style/chevron.svg" id="chevron"]
 
+[ext_resource type="FontFile" path="res://assets/ui/fonts/Chinese.otf" id="chinese"]
+
+[sub_resource type="FontVariation" id="body_face"]
+base_font = ExtResource("body")
+fallbacks = Array[Font]([ExtResource("chinese")])
+
+[sub_resource type="FontVariation" id="display_face"]
+base_font = ExtResource("big")
+fallbacks = Array[Font]([ExtResource("chinese")])
+
 [sub_resource type="StyleBoxFlat" id="cream"]
 bg_color = Color(1.00000, 0.96863, 0.90196, 1.00000)
 border_color = Color(0.85882, 0.74510, 0.57255, 1.00000)
@@ -466,13 +476,13 @@ content_margin_right = 8.0
 content_margin_bottom = 6.0
 
 [resource]
-default_font = ExtResource("body")
+default_font = SubResource("body_face")
 default_font_size = 17
 Label/colors/font_color = Color(0.22353, 0.18431, 0.21176, 1.00000)
 Display/base_type = &"Label"
-Display/fonts/font = ExtResource("big")
+Display/fonts/font = SubResource("display_face")
 Display/font_sizes/font_size = 30
-Button/fonts/font = ExtResource("big")
+Button/fonts/font = SubResource("display_face")
 Button/font_sizes/font_size = 24
 Button/colors/font_color = Color(0.22353, 0.18431, 0.21176, 1.00000)
 Button/colors/font_pressed_color = Color(0.22353, 0.18431, 0.21176, 1.00000)
@@ -486,7 +496,7 @@ Button/styles/pressed = SubResource("orange")
 Button/styles/hover_pressed = SubResource("orange")
 Button/styles/disabled = SubResource("disabled")
 Paper/base_type = &"Button"
-Paper/fonts/font = ExtResource("big")
+Paper/fonts/font = SubResource("display_face")
 Paper/font_sizes/font_size = 24
 Paper/colors/font_color = Color(0.22353, 0.18431, 0.21176, 1.00000)
 Paper/colors/font_pressed_color = Color(0.22353, 0.18431, 0.21176, 1.00000)
@@ -500,7 +510,7 @@ Paper/styles/pressed = SubResource("orange")
 Paper/styles/hover_pressed = SubResource("orange")
 Paper/styles/disabled = SubResource("disabled")
 Berry/base_type = &"Button"
-Berry/fonts/font = ExtResource("big")
+Berry/fonts/font = SubResource("display_face")
 Berry/font_sizes/font_size = 24
 Berry/colors/font_color = Color(0.22353, 0.18431, 0.21176, 1.00000)
 Berry/colors/font_pressed_color = Color(0.22353, 0.18431, 0.21176, 1.00000)
@@ -513,7 +523,7 @@ Berry/styles/hover = SubResource("salmon")
 Berry/styles/pressed = SubResource("orange")
 Berry/styles/hover_pressed = SubResource("orange")
 Berry/styles/disabled = SubResource("disabled")
-OptionButton/fonts/font = ExtResource("big")
+OptionButton/fonts/font = SubResource("display_face")
 OptionButton/font_sizes/font_size = 21
 OptionButton/colors/font_color = Color(0.22353, 0.18431, 0.21176, 1.00000)
 OptionButton/colors/font_pressed_color = Color(0.22353, 0.18431, 0.21176, 1.00000)

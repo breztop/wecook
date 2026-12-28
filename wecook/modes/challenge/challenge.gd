@@ -182,19 +182,25 @@ func _label(content: String, rect: Rect2, font_size: int, color := Color.WHITE) 
 	_overlay_group.add_child(label)
 	return label
 
-# Modal surface shares the game HUD material; the underlying kitchen remains visible.
+# Same paper dialog as the standard pause and result pages; kitchen remains visible.
 func _modal_surface(rect: Rect2) -> void:
 	var shade := ColorRect.new()
 	shade.color = Color(0.10, 0.16, 0.17, 0.35)
-	shade.size = Vector2(1280, 720)
+	shade.position = -_overlay_group.position / _overlay_group.scale
+	shade.size = overlay.size / _overlay_group.scale
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_overlay_group.add_child(shade)
 	var panel := Panel.new()
-	panel.theme_type_variation = &"Chip"
+	panel.theme_type_variation = &"DialogPanel"
 	panel.position = rect.position
 	panel.size = rect.size
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_overlay_group.add_child(panel)
+
+func _modal_label(content: String, rect: Rect2, font_size: int, color := Color("#392f36")) -> Label:
+	var label := _label(content, rect, font_size, color)
+	label.add_theme_constant_override("outline_size", 0)
+	return label
 
 func _button(content: String, rect: Rect2, callback: Callable, icon: Texture2D = null) -> Button:
 	var button := Button.new()
@@ -307,7 +313,7 @@ func _pause() -> void:
 	hud.hide()
 	_clear_overlay()
 	_modal_surface(Rect2(408, 194, 464, 374))
-	_label(_loc("挑战暂停", "Paused"), Rect2(350, 225, 580, 64), 38)
+	_modal_label(_loc("挑战暂停", "Paused"), Rect2(350, 225, 580, 64), 38)
 	_button(_loc("继续", "Resume"), Rect2(495, 325, 290, 61), _resume)
 	_button(_loc("重新挑战", "Retry"), Rect2(495, 399, 290, 61), start.bind(current.id, local_duo)).theme_type_variation = &"Paper"
 	_button(_loc("选择挑战", "Challenges"), Rect2(495, 473, 290, 61), configure.bind(current.id)).theme_type_variation = &"Paper"
@@ -346,12 +352,12 @@ func _complete(success: bool, reason: String) -> void:
 		"elapsed": kitchen.state.elapsed, "players": kitchen.actor_ids.size()}
 	_clear_overlay()
 	_modal_surface(Rect2(294, 200, 692, 350))
-	_label(_loc("挑战成功！", "Challenge cleared!") if success else _loc("再试一次", "Try again"),
-		Rect2(300, 230, 680, 70), 46, Color("ffcf68") if success else Color.WHITE)
-	_label("%d / %d   •   %.1fs" % [result.served, result.target, result.elapsed], Rect2(440, 310, 400, 44), 30)
+	_modal_label(_loc("挑战成功！", "Challenge cleared!") if success else _loc("再试一次", "Try again"),
+		Rect2(300, 230, 680, 70), 46, Color("#197b70") if success else Color("#b65c4d"))
+	_modal_label("%d / %d   •   %.1fs" % [result.served, result.target, result.elapsed], Rect2(440, 310, 400, 44), 30)
 	if not success:
 		var hints := {"waste": _loc("有食物被浪费", "Food was wasted"), "expired": _loc("订单超时", "Order expired"), "timeout": _loc("营业时间结束", "Time ran out")}
-		_label(hints.get(reason, ""), Rect2(400, 365, 480, 38), 22)
+		_modal_label(hints.get(reason, ""), Rect2(400, 365, 480, 38), 22)
 	_button(_loc("再挑战", "Retry"), Rect2(350, 455, 275, 66), start.bind(current.id, local_duo))
 	_button(_loc("返回列表", "Challenges"), Rect2(655, 455, 275, 66), configure.bind(current.id)).theme_type_variation = &"Paper"
 	finished.emit(result.duplicate(true))
