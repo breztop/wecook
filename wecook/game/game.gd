@@ -736,7 +736,7 @@ func _begin(local_co_op: bool, practice: bool) -> void:
 	var mode := "practice" if practice else ("duo" if local_co_op else "solo")
 	lan.match_log.begin(Crypto.new().generate_random_bytes(16).hex_encode(), "local", mode, _level_index, Session.VERSION)
 	kitchen.start_shift(local_co_op, practice)
-	kitchen.set_view(0)
+	kitchen.set_view(0 if local_co_op else 1, not local_co_op)
 	kitchen.set_zoom(zoom_local)
 	audio.begin(_level_index)
 	_refresh_hud()

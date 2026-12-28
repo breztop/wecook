@@ -102,6 +102,7 @@ func start(challenge_id: StringName, local_co_op := false) -> bool:
 	_paused = false
 	kitchen.start_shift(local_duo)
 	current.seed(kitchen)
+	kitchen.set_view(0 if local_duo else 1, not local_duo)
 	kitchen.set_physics_process(true)
 	kitchen.camera.make_current()
 	hud = HUD_SCENE.instantiate() as HUD

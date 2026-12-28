@@ -92,7 +92,7 @@ func _run() -> void:
 	await process_frame
 	assert(game.touch.stick.joystick_mode == VirtualJoystick.JOYSTICK_FOLLOWING)
 	var camera: Camera3D = game.kitchen.camera
-	assert(game.kitchen.follow_actor == 0)
+	assert(game.kitchen.follow_actor == 1 and game.kitchen._solo_camera_follow)
 	game._pause()
 	var view: HSlider = game.page.get_node("Dialog/View")
 	view.value = 1.1
@@ -106,7 +106,6 @@ func _run() -> void:
 	var overview := camera.fov
 	game._resume()
 	game.kitchen.set_zoom(1.2)
-	game.kitchen.set_view(1)
 	assert(camera.fov<overview)
 	var initial := camera.position
 	var stick := InputEventScreenTouch.new()
@@ -140,7 +139,7 @@ func _run() -> void:
 	game.kitchen.set_zoom(1.2)
 	for corner in [Vector3(-6.6, 0, -3.6), Vector3(6.6, 0, 3.6)]:
 		game.kitchen.cooks[1].position = corner
-		game.kitchen.set_view(1)
+		game.kitchen._fit_view()
 		var screen := camera.unproject_position(corner)
 		print("Corner ", screen)
 		assert(Rect2(405, 140, 535, 470).has_point(screen))

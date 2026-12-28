@@ -34,6 +34,7 @@ var networked := false
 var simulation_only := false
 var preview_only := false
 var follow_actor := 0
+var _solo_camera_follow := false
 @export var bounds := Vector2(7.2,4.1)
 var zoom_index := 1.0
 var _manual_overview_zoom := false
@@ -186,8 +187,10 @@ func prepare_preview() -> void:
 
 
 # Camera movement is local presentation, independent of network prediction.
-func set_view(actor: int) -> void:
+# Solo play opts in explicitly; shared local and online camera policy is unchanged.
+func set_view(actor: int, solo_follow := false) -> void:
 	follow_actor = actor
+	_solo_camera_follow = solo_follow and actor == 1 and not co_op and not networked
 	_manual_overview_zoom = false
 	_fit_view()
 
@@ -209,8 +212,9 @@ func _fit_view() -> void:
 		camera.fov = rad_to_deg(2.0 * atan(span / diameter))
 	else:
 		camera.size = span
-	camera.position = _camera_target() if close and follow_actor else _overview
-	set_process(close and follow_actor != 0)
+	var tracking := (close and follow_actor != 0) or (not preview_only and not simulation_only and _solo_camera_follow)
+	camera.position = _camera_target() if tracking else _overview
+	set_process(tracking)
 
 
 func set_zoom(value: float) -> void:
@@ -232,10 +236,42 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _camera_target() -> Vector3:
+	if _solo_camera_follow:
+		return _solo_camera_target()
 	var cook := cooks[follow_actor]
 	var at := cook.position + cook.velocity.slide(Vector3.UP).limit_length(5.2)*0.04
 	var limit := (bounds - Vector2(2.18,1.34)).max(Vector2.ZERO)
 	return _overview + Vector3(clampf(at.x,-limit.x,limit.x),0,clampf(at.z,-limit.y,limit.y)) * clampf(FULL_VIEW - zoom_index, 0.0, 1.0)
+
+
+# Calculate the framing against the authored overview, not the previous frame.
+# This prevents drift and works for both perspective and orthographic kitchens.
+# At 100% keep the full-map composition unless the chef approaches its edge.
+# Closer views follow the chef toward centre, preserving the authored camera tilt.
+func _solo_camera_target() -> Vector3:
+	var cook := cooks[1]
+	var focus := cook.global_position + Vector3.UP * 0.45
+	focus += cook.velocity.slide(Vector3.UP).limit_length(5.2) * 0.04
+	var viewport := get_viewport().get_visible_rect()
+	if viewport.size.x < 1.0 or viewport.size.y < 1.0:
+		return _overview
+	var parent := camera.get_parent_node_3d()
+	var offset := parent.global_basis * (camera.position - _overview)
+	var at_overview := camera.unproject_position(focus + offset)
+	var center_weight := clampf(FULL_VIEW - zoom_index, 0.0, 1.0)
+	var desired := at_overview.lerp(viewport.get_center(), center_weight)
+	# Keep some space around the chef even when the authored overview is too
+	# narrow. Limit the pan to what framing requires instead of chasing input.
+	var margin := viewport.size * Vector2(0.09, 0.12)
+	var safe := Rect2(viewport.position + margin, viewport.size - margin * 2.0)
+	desired = desired.clamp(safe.position, safe.end)
+	var ray_origin := camera.project_ray_origin(desired)
+	var ray := camera.project_ray_normal(desired)
+	if absf(ray.y) < 0.001:
+		return _overview
+	var hit := ray_origin + ray * ((focus.y - ray_origin.y) / ray.y)
+	var shift := parent.global_basis.inverse() * (focus - hit).slide(Vector3.UP)
+	return camera.position + shift
 
 
 func _process(delta: float) -> void:

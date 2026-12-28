@@ -106,6 +106,7 @@ func start(config: Dictionary = {}) -> bool:
 	world.configure(_preset, layout)
 	add_child(world)
 	world.start_shift(false if edit_mode else local_co_op, true)
+	world.set_view(0 if edit_mode or local_co_op else 1, not edit_mode and not local_co_op)
 	_selector.select(Presets.IDS.find(_preset))
 	_menu.visible = not edit_mode
 	_stats.visible = not edit_mode
@@ -139,6 +140,7 @@ func reset_kitchen() -> void:
 		return
 	_recipe_panel.hide()
 	world.start_shift(local_co_op, true)
+	world.set_view(0 if local_co_op else 1, not local_co_op)
 	if is_instance_valid(touch):
 		touch._reset_controls()
 	_update_overlay()

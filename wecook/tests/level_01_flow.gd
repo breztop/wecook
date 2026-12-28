@@ -32,7 +32,7 @@ func _test_sushi(index: int) -> void:
 	await _press(&"practice_shift", 2)
 	kitchen = game.kitchen
 	_check(kitchen.state.practice and not kitchen.cooks[2].visible, "solo practice")
-	_check(kitchen.follow_actor == 0 and kitchen.stations.size() > 10, "room and overview")
+	_check(kitchen.follow_actor == 1 and kitchen._solo_camera_follow and kitchen.stations.size() > 10, "room and solo camera")
 	_check(
 		kitchen.state.orders.size() == 1 and not game.hud.cards[0].get_node("Patience").visible,
 		"untimed practice order"

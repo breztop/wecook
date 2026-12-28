@@ -27,7 +27,8 @@ func _run() -> void:
 			game._start_solo()
 			var room := game.kitchen
 			await process_frame
-			_check(room.follow_actor == 0, "solo overview")
+			_check(room.follow_actor == 1 and room._solo_camera_follow, "solo follow")
+			room.set_view(0)
 			for station in room.stations.values():
 				# Phased kitchens park inactive fixtures outside the playable map.
 				if not station.is_visible_in_tree():
