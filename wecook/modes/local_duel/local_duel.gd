@@ -33,7 +33,7 @@ var panes: Array[SubViewportContainer] = []
 var views: Array[SubViewport] = []
 var round_data := Match.new()
 var countdown_ticks := 0
-var timer := Label.new()
+var timer: Label
 var scores: Array[Label] = []
 var menu: Control
 var exit_prompt: Prompt

@@ -19,7 +19,7 @@
 
 ## 兼容与测试
 
-独立竞速子模式版本2，与旧版双厨房权威模拟不兼容；共享街市是新子模式 `versus_shared`，合作玩法保持原协议。开发阶段需实际Godot运行通过后再正式发布。测试：
+独立竞速子模式版本2，与旧版双厨房权威模拟不兼容；共享街市是新子模式 `versus_shared`，合作玩法的消息格式保持不变。所有房间使用[兼容协议 29](../network/README.md)。
 - `python3 scripts/test_lan.py --versus --minutes 5`；10或15验证同一赛程与时钟。
 - `python3 scripts/test_lan.py --shared-duel --minutes 5 --weak --rtt 100 --loss 0.03`：两端共享物理权威、干扰、清除和同结果。
 - `godot --headless --path wecook --script res://tests/arena_world_flow.gd`、`local_duel_split_flow.gd`、`shared_duel_flow.gd`：真实入口和本地双人。

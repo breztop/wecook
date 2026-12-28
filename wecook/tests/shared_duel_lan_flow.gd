@@ -58,9 +58,13 @@ func _run() -> void:
 	_check(kitchen.actor_ids == [1,2] and game.lan.players.size()==2,"both chefs in one network kitchen")
 	_check(kitchen.stations.size()==26 and s.view_team==driver,"same shared fixtures and own private score ledger")
 	if host:
-		_check(game.lan._sender_channel(game.lan.guest)==game.lan.replica,"guest actions use the single host world replica")
+		_check(game.lan._sender_channel(game.lan.guest)==null,"reject guest input before start")
+	else:
+		await _until(func(): return duel.seats == 1, 10, "host ready")
 	game.page.ready_button.pressed.emit()
 	await game.lan.started
+	if host:
+		_check(game.lan._sender_channel(game.lan.guest)==game.lan.replica,"guest actions use the single host world replica")
 	_check(s.rules.duration==seconds and s.rules.order_schedule.size()==Match.ticket_count(seconds),"same selected schedule")
 	_check(not duel.set_duration(300),"duration cannot change mid-round")
 	_check(kitchen.follow_actor==driver and root.get_camera_3d()==kitchen.camera,"one camera following this peer")

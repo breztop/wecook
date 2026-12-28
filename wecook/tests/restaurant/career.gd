@@ -114,12 +114,12 @@ func service():
 			r.tick(.5)
 			for g in s.guests:
 				if g.state == "order":
-					r.use(0, g.table)
+					r.use(0, r.customers._station(g))
 				if g.state == "wait" and s.stock > 0:
 					if g.dish in Menu.PRICES:
 						s.stock -= 1
 					s.hands[0] = g.dish
-					r.use(0, g.table)
+					r.use(0, r.customers._station(g))
 				if g.table >= 0 and s.stations[g.table].item == "dirty":
 					r.use(0, g.table)
 					s.hands[0] = ""

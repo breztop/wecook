@@ -33,6 +33,9 @@ func _run() -> void:
 		var room := game.kitchen
 		var ok := room.co_op and room.actor_ids.size()==2 and room.cooks[2].visible
 		ok = ok and room.scene_file_path==Catalog.folder(index)+"kitchen.tscn"
+		if index + 1 in range(37, 43):
+			for span in ["LanternsWest", "LanternsEast"]:
+				ok = ok and room.has_node("World/Motion/BakeryStreet/" + span)
 		ok = ok and room.state.rules.validation_error().is_empty() and room.state.phase==State.Phase.RUNNING
 		ok = ok and room.stations.size()>0 and room.state.slots.size()==room.stations.size()
 		for slot in room.state.slots.values():

@@ -55,6 +55,9 @@ func _run() -> void:
 	while duel.duration_seconds != seconds:
 		await process_frame
 	_check(game.page.duration_picker.disabled != host, "host-only duration selection")
+	if not host:
+		while duel.seats != 1:
+			await process_frame
 	game.page.ready_button.pressed.emit()
 	await game.lan.started
 	_check(kitchen.state.rules.duration == seconds and kitchen.state.rules.order_schedule.size() == Match.ticket_count(seconds), "shared selected schedule")
@@ -102,10 +105,12 @@ func _run() -> void:
 	if host:
 		await create_timer(0.4).timeout
 		duel.forfeit()
-	else:
-		await game.lan.finished
+	await game.lan.finished
 	_check(duel.round_data.winner() == 2 and duel.round_data.forfeited == 1, "host forfeit")
-	game._show_home()
+	if host:
+		game._show_home()
+	else:
+		await game.lan.disconnected
 	await _frames(3)
-	print("Score-only race tests: %d failures" % failures)
+	print("LAN tests: %d failures" % failures)
 	quit(int(failures != 0))

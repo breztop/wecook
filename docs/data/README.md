@@ -11,7 +11,7 @@ UTF-8 CSV，可用 Excel、LibreOffice、Python 或数据库读取。区分**当
 | [wecook_levels.csv](wecook_levels.csv) | 44关规则快照；出单时间及下标、基础分数为单人配置，双人按难度资源 | LevelCatalog / KitchenLevel |
 | [wecook_station_kinds.csv](wecook_station_kinds.csv) | 27种实际站点类型 | KitchenState.Kind |
 
-当前数值的唯一真源为 `wecook/kitchen/rules/`、`wecook/levels/`、`wecook/kitchen/world/kitchen_item_view.gd`；上述四张清单为2026-12-27的旧源码快照，当前0.7.3/协议28未重新统计这些数值，不应用于反向生成游戏规则。饮料资产当时未接入规则。
+当前数值的唯一真源为 `wecook/kitchen/rules/`、`wecook/levels/`、`wecook/kitchen/world/kitchen_item_view.gd`；上述四张清单为2026-12-27的旧源码快照，此后未重新统计这些数值，不应用于反向生成游戏规则。饮料资产当时未接入规则。
 
 ## 装饰资源索引
 

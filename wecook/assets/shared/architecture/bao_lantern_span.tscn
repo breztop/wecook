@@ -115,18 +115,18 @@ mesh = SubResource("rib")
 material_override = SubResource("gold")
 
 [node name="CapTop" type="MeshInstance3D" parent="Lantern0"]
-position = Vector3(0,.23,0)
+position = Vector3(0,0.23,0)
 mesh = SubResource("cap")
 material_override = SubResource("gold")
 
 [node name="CapBottom" type="MeshInstance3D" parent="Lantern0"]
-position = Vector3(0,-.23,0)
+position = Vector3(0,-0.23,0)
 mesh = SubResource("cap")
 material_override = SubResource("gold")
 
 [node name="Tassel" type="MeshInstance3D" parent="Lantern0"]
-position = Vector3(0,-.31,0)
-scale = Vector3(.025,.14,.025)
+position = Vector3(0,-0.31,0)
+scale = Vector3(0.025,0.14,0.025)
 mesh = SubResource("box")
 material_override = SubResource("gold")
 
@@ -142,18 +142,18 @@ mesh = SubResource("rib")
 material_override = SubResource("gold")
 
 [node name="CapTop" type="MeshInstance3D" parent="Lantern1"]
-position = Vector3(0,.23,0)
+position = Vector3(0,0.23,0)
 mesh = SubResource("cap")
 material_override = SubResource("gold")
 
 [node name="CapBottom" type="MeshInstance3D" parent="Lantern1"]
-position = Vector3(0,-.23,0)
+position = Vector3(0,-0.23,0)
 mesh = SubResource("cap")
 material_override = SubResource("gold")
 
 [node name="Tassel" type="MeshInstance3D" parent="Lantern1"]
-position = Vector3(0,-.31,0)
-scale = Vector3(.025,.14,.025)
+position = Vector3(0,-0.31,0)
+scale = Vector3(0.025,0.14,0.025)
 mesh = SubResource("box")
 material_override = SubResource("gold")
 
@@ -169,18 +169,18 @@ mesh = SubResource("rib")
 material_override = SubResource("gold")
 
 [node name="CapTop" type="MeshInstance3D" parent="Lantern2"]
-position = Vector3(0,.23,0)
+position = Vector3(0,0.23,0)
 mesh = SubResource("cap")
 material_override = SubResource("gold")
 
 [node name="CapBottom" type="MeshInstance3D" parent="Lantern2"]
-position = Vector3(0,-.23,0)
+position = Vector3(0,-0.23,0)
 mesh = SubResource("cap")
 material_override = SubResource("gold")
 
 [node name="Tassel" type="MeshInstance3D" parent="Lantern2"]
-position = Vector3(0,-.31,0)
-scale = Vector3(.025,.14,.025)
+position = Vector3(0,-0.31,0)
+scale = Vector3(0.025,0.14,0.025)
 mesh = SubResource("box")
 material_override = SubResource("gold")
 
@@ -196,18 +196,18 @@ mesh = SubResource("rib")
 material_override = SubResource("gold")
 
 [node name="CapTop" type="MeshInstance3D" parent="Lantern3"]
-position = Vector3(0,.23,0)
+position = Vector3(0,0.23,0)
 mesh = SubResource("cap")
 material_override = SubResource("gold")
 
 [node name="CapBottom" type="MeshInstance3D" parent="Lantern3"]
-position = Vector3(0,-.23,0)
+position = Vector3(0,-0.23,0)
 mesh = SubResource("cap")
 material_override = SubResource("gold")
 
 [node name="Tassel" type="MeshInstance3D" parent="Lantern3"]
-position = Vector3(0,-.31,0)
-scale = Vector3(.025,.14,.025)
+position = Vector3(0,-0.31,0)
+scale = Vector3(0.025,0.14,0.025)
 mesh = SubResource("box")
 material_override = SubResource("gold")
 
@@ -223,18 +223,18 @@ mesh = SubResource("rib")
 material_override = SubResource("gold")
 
 [node name="CapTop" type="MeshInstance3D" parent="Lantern4"]
-position = Vector3(0,.23,0)
+position = Vector3(0,0.23,0)
 mesh = SubResource("cap")
 material_override = SubResource("gold")
 
 [node name="CapBottom" type="MeshInstance3D" parent="Lantern4"]
-position = Vector3(0,-.23,0)
+position = Vector3(0,-0.23,0)
 mesh = SubResource("cap")
 material_override = SubResource("gold")
 
 [node name="Tassel" type="MeshInstance3D" parent="Lantern4"]
-position = Vector3(0,-.31,0)
-scale = Vector3(.025,.14,.025)
+position = Vector3(0,-0.31,0)
+scale = Vector3(0.025,0.14,0.025)
 mesh = SubResource("box")
 material_override = SubResource("gold")
 

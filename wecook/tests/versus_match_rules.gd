@@ -20,7 +20,7 @@ func _run() -> void:
 			assert(a.order_schedule[i] == Vector2i(i * Match.INTERVAL, source.order_schedule[i % source.order_schedule.size()].y))
 		var duel := Match.new(seconds)
 		duel.ticks = seconds * Engine.physics_ticks_per_second - 1
-		var before := seconds - 1.0 / Engine.physics_ticks_per_second
+		var before: float = seconds - 1.0 / Engine.physics_ticks_per_second
 		assert(is_equal_approx(before + duel.next_step(before), float(seconds)))
 		var ok := PackedInt32Array([100, 1, 0, 1, 0])
 		assert(Match.valid_stats(ok, a))

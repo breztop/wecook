@@ -40,7 +40,7 @@ func _test_versus() -> void:
 		state.register_station(&"hatch", Kind.HATCH, Item.EMPTY)
 		state.start([1])
 	var total := 0
-	for i in 22:
+	for i in Duel.TICKETS:
 		if i:
 			fast.advance(8, {})
 			slow.advance(8, {})
@@ -56,7 +56,7 @@ func _test_versus() -> void:
 	fast.advance(12, {})
 	slow.advance(12, {})
 	_check(fast.phase == State.Phase.FINISHED and slow.phase == fast.phase, "shared bell")
-	_check(slow.score == 0 and slow.missed == 19 and slow.unserved == 3, "no penalty on open tickets")
+	_check(slow.score == 0 and slow.missed == Duel.TICKETS - 3 and slow.unserved == 3, "no penalty on open tickets")
 	var result := Duel.new()
 	result.settle(fast, slow, 0)
 	_check(result.winner() == 1, "higher net score")

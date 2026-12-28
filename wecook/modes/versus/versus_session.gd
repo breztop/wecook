@@ -1,7 +1,7 @@
 extends "res://modes/room_mode.gd"
 
 const Match := preload("res://modes/versus/versus_match.gd")
-enum Event { LOAD, ROOM, READY, SEATS, COUNTDOWN, FORFEIT, RESULT, CONFIG, PROGRESS, FINAL }
+enum Event { LOAD, ROOM, READY, SEATS, COUNTDOWN, FORFEIT, RESULT, CONFIG, PROGRESS, FINAL, RESULT_ACK }
 enum Phase { LOADING, ROOM, COUNTDOWN, PLAYING, RESULTS }
 signal room_opened
 signal seats_changed
@@ -32,10 +32,11 @@ var _local_final := PackedInt32Array()
 var _last_report := PackedInt32Array()
 var _next_report_at := 0.0
 var _final_wait_until := 0
+var _ack_deadline := 0
 
 
 func can_switch() -> bool:
-	return phase in [Phase.ROOM, Phase.RESULTS]
+	return not _ack_deadline and phase in [Phase.ROOM, Phase.RESULTS]
 
 
 func disconnect_reason(reason: String) -> String:
@@ -99,6 +100,10 @@ func receive(sender: int, data: PackedByteArray) -> void:
 		return
 	if session.hosting:
 		match values[0]:
+			Event.RESULT_ACK:
+				if values.size() == 2 and _ack_deadline:
+					_ack_deadline = 0
+					session.finished.emit()
 			Event.READY:
 				if values.size() == 2:
 					_mark_ready(2)
@@ -202,6 +207,11 @@ func _countdown(frame: int, match_id: String, seconds: int) -> void:
 
 
 func tick(frame: int) -> void:
+	if _ack_deadline and Time.get_ticks_msec() >= _ack_deadline:
+		# Older guests do not acknowledge results.
+		_ack_deadline = 0
+		session.finished.emit()
+		return
 	if phase == Phase.COUNTDOWN:
 		var remaining := ceili(float(start_tick - frame) / Engine.physics_ticks_per_second)
 		if remaining <= 0:
@@ -324,4 +334,10 @@ func _results() -> void:
 	quitting = false
 	seats = 0
 	_final_wait_until = 0
+	# Do not offer the host an immediate exit before the guest sees the forfeit.
+	if round_data.forfeited == 1:
+		if session.hosting:
+			_ack_deadline = Time.get_ticks_msec() + 2000
+			return
+		_send(Event.RESULT_ACK)
 	session.finished.emit()

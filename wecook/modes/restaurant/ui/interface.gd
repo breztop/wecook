@@ -415,7 +415,7 @@ func overlay(s: Dictionary, owner: bool):
 	)
 	if s.mode == "career":
 		label(col, ("Tips $%d  Cost $%d  Net $%d" if english() else "小费 $%d    采购 $%d    净收入 $%d") % [s.tips, s.cost, s.income - s.cost], 16)
-		var open_account := s.get("accounted_day", 0) < s.day
+		var open_account: bool = s.get("accounted_day", 0) < s.day
 		var revenue: int = s.get("total_income", 0) + (s.income if open_account else 0)
 		var costs: int = s.get("total_cost", 0) + (s.cost if open_account else 0)
 		label(col, ("Total revenue $%d  Costs $%d\nProfit $%d" if english() else "累计收入 $%d    总成本 $%d\n累计净利 $%d") % [revenue, costs, revenue - costs], 18)

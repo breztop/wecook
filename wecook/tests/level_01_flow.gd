@@ -11,6 +11,9 @@ var driver := 1
 
 
 func _initialize() -> void:
+	# Movement and interaction steps count frames against the physics clock.
+	if Engine.max_fps == 0:
+		Engine.max_fps = Engine.physics_ticks_per_second
 	call_deferred("_run")
 
 
