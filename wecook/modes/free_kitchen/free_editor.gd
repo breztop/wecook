@@ -10,6 +10,8 @@ signal layout_saved(record: Dictionary)
 const Presets := preload("res://modes/free_kitchen/free_presets.gd")
 const Layout := preload("res://modes/free_kitchen/free_layout.gd")
 const State := preload("res://kitchen/rules/kitchen_state.gd")
+const IngredientIcons := preload("res://ui/ingredient_icons.gd")
+const HISTORY_LIMIT := 32
 const INK := Color("#392438")
 const GOLD := Color("#ffc447")
 const IVORY := Color("#fffcf2")
@@ -20,6 +22,11 @@ var selected := -1
 var adding := false
 var palette: Array = []
 var _palette: OptionButton
+var _category: OptionButton
+var _undo_button: Button
+var _redo_button: Button
+var _undo: Array[Dictionary] = []
+var _redo: Array[Dictionary] = []
 var _preset: OptionButton
 var _play: Button
 var _rotate: Button
@@ -39,7 +46,10 @@ func _ready() -> void:
 	_build_ui()
 
 
-func bind(kitchen: Node3D, items: Array, value: StringName) -> void:
+func bind(kitchen: Node3D, items: Array, value: StringName, keep_history := false) -> void:
+	if not keep_history or preset != value or draft != items:
+		_undo.clear()
+		_redo.clear()
 	world = kitchen
 	draft = items.duplicate(true)
 	preset = value
@@ -80,7 +90,7 @@ func _build_ui() -> void:
 		_preset.add_item(_t(Presets.TITLES[key], Presets.EN_TITLES[key]))
 	_style(_preset)
 	top.add_child(_preset)
-	top.add_child(_button(_t("应用模板", "Preset"), func(): preset_requested.emit(Presets.IDS[_preset.selected])))
+	top.add_child(_button(_t("应用模板", "Preset"), _apply_preset))
 	top.add_child(_button(_t("保存布局", "Layouts"), func(): _storage.visible = not _storage.visible; _refresh_saved()))
 	_play = _button(_t("开始做菜", "Cook"), func():
 		if Presets.cooking_error(draft).is_empty():
@@ -105,19 +115,20 @@ func _build_ui() -> void:
 	add_child(bottom)
 	bottom.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
 	bottom.offset_left = 24; bottom.offset_right = -24; bottom.offset_top = -68; bottom.offset_bottom = -13
+	_category = OptionButton.new()
+	_category.focus_mode = FOCUS_NONE
+	_category.custom_minimum_size = Vector2(96, 46)
+	_category.add_item(_t("厨具", "Tools"))
+	_category.add_item(_t("食材", "Food"))
+	_style(_category)
+	bottom.add_child(_category)
 	_palette = OptionButton.new()
 	_palette.custom_minimum_size = Vector2(210, 48)
+	_palette.fit_to_longest_item = false
 	_palette.focus_mode = FOCUS_NONE
 	_style(_palette)
-	for type in Presets.TYPES:
-		if type in ["crate", "catch"]:
-			continue
-		palette.append({"type":type,"stock":0})
-		_palette.add_item(_t(Presets.TYPES_ZH[type], Presets.TYPES_EN[type]))
-	for item in Presets.all_stocks():
-		var type := "catch" if item in Presets.LIVE else "crate"
-		palette.append({"type":type,"stock":item})
-		_palette.add_item(_t("食材 · ", "Stock · ") + tr(State.ITEM_NAMES[item]))
+	_category.item_selected.connect(_fill_palette)
+	_fill_palette(0)
 	bottom.add_child(_palette)
 	_add_button = _button(_t("添加", "Add"), func(): adding = true; selected = -1; _refresh())
 	bottom.add_child(_add_button)
@@ -125,8 +136,84 @@ func _build_ui() -> void:
 	bottom.add_child(_rotate)
 	_remove = _button(_t("删除", "Delete"), delete_selected)
 	bottom.add_child(_remove)
+	_undo_button = _button(_t("撤销", "Undo"), undo)
+	bottom.add_child(_undo_button)
+	_redo_button = _button(_t("重做", "Redo"), redo)
+	bottom.add_child(_redo_button)
 	bottom.add_child(_button(_t("取消", "Cancel"), func(): adding = false; selected = -1; _refresh()))
 	_build_storage()
+
+
+func _fill_palette(category: int) -> void:
+	palette.clear()
+	_palette.clear()
+	if category == 0:
+		for type in Presets.TYPES:
+			if type in ["crate", "catch"]:
+				continue
+			palette.append({"type":type,"stock":0})
+			_palette.add_item(_t(Presets.TYPES_ZH[type], Presets.TYPES_EN[type]))
+	else:
+		for item in Presets.all_stocks():
+			var type := "catch" if item in Presets.LIVE else "crate"
+			palette.append({"type":type,"stock":item})
+			var icon := IngredientIcons.for_item(item)
+			if icon:
+				_palette.add_icon_item(icon, tr(State.ITEM_NAMES[item]))
+			else:
+				_palette.add_item(tr(State.ITEM_NAMES[item]))
+	if not palette.is_empty():
+		_palette.select(0)
+
+
+func _apply_preset() -> void:
+	var next: StringName = Presets.IDS[_preset.selected]
+	if draft == Presets.default_layout(preset):
+		preset_requested.emit(next)
+		return
+	var confirm := ConfirmationDialog.new()
+	confirm.title = _t("应用模板", "Apply preset")
+	confirm.dialog_text = _t("将替换当前布局，请先保存需要保留的布局。", "This replaces the current layout. Save it first if you want to keep it.")
+	add_child(confirm)
+	confirm.confirmed.connect(func(): confirm.queue_free(); preset_requested.emit(next))
+	confirm.canceled.connect(confirm.queue_free)
+	confirm.popup_centered()
+
+
+func _snapshot() -> Dictionary:
+	return {"layout": draft.duplicate(true), "selection": str(draft[selected].id) if selected >= 0 and selected < draft.size() else ""}
+
+
+func _remember() -> void:
+	_undo.append(_snapshot())
+	if _undo.size() > HISTORY_LIMIT:
+		_undo.pop_front()
+	_redo.clear()
+
+
+func _restore(snapshot: Dictionary) -> void:
+	draft = snapshot.layout.duplicate(true)
+	selected = -1
+	adding = false
+	for i in draft.size():
+		if draft[i].id == snapshot.selection:
+			selected = i
+			break
+	_emit_change()
+
+
+func undo() -> void:
+	if _undo.is_empty():
+		return
+	_redo.append(_snapshot())
+	_restore(_undo.pop_back())
+
+
+func redo() -> void:
+	if _redo.is_empty():
+		return
+	_undo.append(_snapshot())
+	_restore(_redo.pop_back())
 
 
 func _build_storage() -> void:
@@ -212,7 +299,8 @@ func select_cell(cell: Vector2i) -> bool:
 		return false
 	var at := Layout.occupied(draft, cell)
 	if adding:
-		if at >= 0 or not Layout.can_place(draft, cell):
+		if at >= 0 or not Layout.can_place(draft, cell) or _palette.selected < 0:
+			_selection.text = _t("该处无法放置", "Cell unavailable")
 			return false
 		var choice: Dictionary = palette[_palette.selected]
 		return add_at(choice.type, int(choice.stock), cell)
@@ -221,9 +309,12 @@ func select_cell(cell: Vector2i) -> bool:
 		_refresh()
 		return true
 	if selected >= 0 and Layout.can_place(draft, cell, draft[selected].id):
+		_remember()
 		draft[selected].cell = [cell.x, cell.y]
 		_emit_change()
 		return true
+	if selected >= 0:
+		_selection.text = _t("该处无法放置", "Cell unavailable")
 	return false
 
 
@@ -241,6 +332,7 @@ func add_at(type: String, stock: int, cell: Vector2i) -> bool:
 	var invalid := Presets.validate(candidate)
 	if not invalid.is_empty():
 		return false
+	_remember()
 	draft.append(r)
 	_next_id += 1
 	selected = draft.size()-1
@@ -252,6 +344,7 @@ func add_at(type: String, stock: int, cell: Vector2i) -> bool:
 func rotate_selected() -> void:
 	if selected < 0:
 		return
+	_remember()
 	draft[selected].turn = (int(draft[selected].turn) + 1) % 4
 	_emit_change()
 
@@ -259,6 +352,7 @@ func rotate_selected() -> void:
 func delete_selected() -> void:
 	if selected < 0:
 		return
+	_remember()
 	draft.remove_at(selected)
 	selected = -1
 	_emit_change()
@@ -277,6 +371,8 @@ func _refresh() -> void:
 	_play.disabled = not error.is_empty()
 	_rotate.disabled = selected < 0
 	_remove.disabled = selected < 0
+	_undo_button.disabled = _undo.is_empty()
+	_redo_button.disabled = _redo.is_empty()
 	if adding:
 		_selection.text = _t("选择空格放置设备", "Tap an empty tile to place")
 	elif selected >= 0:
@@ -339,7 +435,9 @@ func _draw() -> void:
 			var color := Color("#fff4bdde") if chosen else Color("#fffcf270")
 			if cell in Layout.RESERVED:
 				color = Color("#ffc44780")
-			draw_colored_polygon(points, Color(color, .12 if chosen else .055))
+			elif not chosen and (adding or selected >= 0):
+				color = Color("#76e4dc9a")
+			draw_colored_polygon(points, Color(color, .12 if chosen or adding or selected >= 0 else .055))
 			points.append(points[0])
 			draw_polyline(points, color, 3.5 if chosen else 1.2, true)
 

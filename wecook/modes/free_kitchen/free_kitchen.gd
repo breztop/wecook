@@ -8,6 +8,7 @@ signal layout_saved(record: Dictionary)
 
 const EditorScene := preload("res://modes/free_kitchen/free_editor.tscn")
 const Layout := preload("res://modes/free_kitchen/free_layout.gd")
+const OrderCard := preload("res://ui/order_card.gd")
 const WorldScene := preload("res://modes/free_kitchen/free_world.tscn")
 const Presets := preload("res://modes/free_kitchen/free_presets.gd")
 const TouchPad := preload("res://ui/touch_pad.gd")
@@ -25,6 +26,8 @@ const IVORY := Color("#fffcf2")
 @export var local_co_op := false
 @export var touch_enabled := false
 @export var start_in_editor := true
+@export var recovery_directory := "user://free_kitchen_drafts"
+@export var recovery_enabled := true
 
 var world: Node3D
 var editor: Control
@@ -44,6 +47,8 @@ var _recipe_list: VBoxContainer
 var _recipe_panel: PanelContainer
 var _was_ready := false
 var _paused_for_background := false
+var _overlay_time := 0.0
+var _recipe_counts: Dictionary = {}
 
 @onready var overlay: Control = $Canvas/Overlay
 
@@ -54,8 +59,26 @@ func _ready() -> void:
 			_added_actions.append(key)
 	_build_ui()
 	_was_ready = true
-	start(_pending if not _pending.is_empty() else {"preset": initial_preset, "local_co_op": local_co_op, "touch": touch_enabled, "editor": start_in_editor})
+	var initial := _pending if not _pending.is_empty() else _initial_config()
+	start(initial)
 	_pending.clear()
+
+
+func _initial_config() -> Dictionary:
+	var initial := {"preset": initial_preset, "local_co_op": local_co_op, "touch": touch_enabled, "editor": start_in_editor}
+	if recovery_enabled and start_in_editor:
+		var recovered := Layout.load_named("recent", recovery_directory)
+		if not recovered.is_empty() and StringName(recovered.preset) in Presets.IDS and Presets.validate(recovered.stations).is_empty():
+			initial.preset = StringName(recovered.preset)
+			initial.layout = recovered.stations
+	return initial
+
+
+func _save_recent() -> void:
+	# Recovery is a separate private, local-only draft. Do not emit layout_saved;
+	# that signal belongs exclusively to explicit named save/sync consent.
+	if recovery_enabled and Layout.save_named("recent", _preset, layout, recovery_directory, false) != OK:
+		push_warning("Could not save the recent Free Kitchen draft.")
 
 
 func start(config: Dictionary = {}) -> bool:
@@ -89,7 +112,8 @@ func start(config: Dictionary = {}) -> bool:
 	_notice.visible = not edit_mode
 	if edit_mode:
 		world.enter_edit()
-		editor.bind(world, layout, _preset)
+		editor.bind(world, layout, _preset, bool(config.get("keep_history", false)))
+		_save_recent()
 	else:
 		editor.unbind()
 		_rebuild_recipes()
@@ -107,7 +131,7 @@ func start(config: Dictionary = {}) -> bool:
 
 
 func edit_current_layout() -> void:
-	start({"preset": _preset, "layout": layout, "local_co_op": local_co_op, "touch": touch_enabled, "editor": true})
+	start({"preset": _preset, "layout": layout, "local_co_op": local_co_op, "touch": touch_enabled, "editor": true, "keep_history": true})
 
 
 func reset_kitchen() -> void:
@@ -167,7 +191,10 @@ func _exit_tree() -> void:
 func _process(_delta: float) -> void:
 	if not is_instance_valid(world) or _closed or edit_mode:
 		return
-	_update_overlay()
+	_overlay_time += _delta
+	if _overlay_time >= 0.1:
+		_overlay_time = 0.0
+		_update_overlay()
 	if is_instance_valid(touch):
 		touch.update_actions(world, 1)
 
@@ -211,6 +238,10 @@ func _update_overlay() -> void:
 	if line.is_empty() and active_id != &"":
 		line = world.state.action_hint(1, active_id)
 	_notice.text = tr(line) if not line.is_empty() else _t("自由尝试 · 食材与餐具不限量", "Explore freely · Unlimited supplies")
+	for recipe in _recipe_counts:
+		var count: int = world.state.served_by_recipe.get(recipe, 0)
+		_recipe_counts[recipe].text = "×" + str(count)
+		_recipe_counts[recipe].modulate = Color("#76e4dc") if count else Color("#fffcf280")
 
 
 func _build_ui() -> void:
@@ -322,7 +353,8 @@ func _build_ui() -> void:
 	overlay.add_child(editor)
 	editor.changed.connect(func(items: Array):
 		layout = items.duplicate(true)
-		world.update_draft(layout))
+		world.update_draft(layout)
+		_save_recent())
 	editor.play_requested.connect(func(items: Array): start({"preset": _preset, "layout": items, "editor": false}))
 	editor.preset_requested.connect(func(value: StringName): start({"preset": value, "editor": true}))
 	editor.load_requested.connect(func(value: StringName, items: Array): start({"preset": value, "layout": items, "editor": true}))
@@ -331,16 +363,34 @@ func _build_ui() -> void:
 
 
 func _rebuild_recipes() -> void:
+	_recipe_counts.clear()
 	for child in _recipe_list.get_children():
 		_recipe_list.remove_child(child)
 		child.queue_free()
 	for recipe in world.state.rules.recipes:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		var icon := TextureRect.new()
+		icon.texture = OrderCard.ICONS.get(recipe.components)
+		icon.custom_minimum_size = Vector2(50, 50)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		row.add_child(icon)
 		var label := Label.new()
 		label.text = tr(recipe.title) + "\n" + tr(recipe.ingredients)
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		label.add_theme_font_size_override("font_size", 19)
 		label.add_theme_color_override("font_color", IVORY)
-		_recipe_list.add_child(label)
+		row.add_child(label)
+		var count := Label.new()
+		count.text = "×0"
+		count.custom_minimum_size.x = 40
+		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		count.add_theme_color_override("font_color", IVORY)
+		row.add_child(count)
+		_recipe_counts[recipe] = count
+		_recipe_list.add_child(row)
 
 
 func _t(chinese: String, english: String) -> String:

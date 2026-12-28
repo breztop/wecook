@@ -10,6 +10,8 @@ var mode: Node
 var kitchen: Kitchen
 var checks := 0
 var failed := 0
+var draft_directory := "user://free_kitchen_draft_qa_%d" % Time.get_ticks_usec()
+var sync_events := 0
 
 
 func _initialize() -> void:
@@ -108,8 +110,19 @@ func _editor_roundtrip() -> void:
 	check(editor.select_cell(Vector2i(1,3)), "Select existing cutting board")
 	check(editor.select_cell(Vector2i(1,2)), "Move board to free tile")
 	check(mode.world.stations[&"board_1"].position.distance_to(Layout.point(Vector2i(1,2))) < .001, "Real station preview moves")
+	editor.undo()
+	check(mode.world.stations[&"board_1"].position.distance_to(Layout.point(Vector2i(1,3))) < .001, "Undo real board move")
+	editor.redo()
+	check(mode.world.stations[&"board_1"].position.distance_to(Layout.point(Vector2i(1,2))) < .001, "Redo real board move")
+	var recovered := Layout.load_named("recent", draft_directory)
+	check(not recovered.is_empty() and recovered.private_sync == false and recovered.stations == mode.layout, "Recovery draft saves actual layout without cloud preference")
+	check(sync_events == 0, "Draft changes never emit named save/sync signal")
 	editor.rotate_selected()
 	check(int(mode.layout[editor.selected].turn) == 1 and absf(mode.world.stations[&"board_1"].rotation.y - PI/2) < .001, "Rotate updates real preview")
+	editor.undo()
+	check(is_zero_approx(mode.world.stations[&"board_1"].rotation.y), "Undo real rotation")
+	editor.redo()
+	check(absf(mode.world.stations[&"board_1"].rotation.y - PI/2) < .001, "Redo real rotation")
 	check(not editor.add_at("counter",0,Vector2i(1,2)), "Occupancy blocks overlapping placement")
 	check(not editor.add_at("counter",0,Vector2i(5,4)), "Reserved spawn rejects station")
 	check(not editor.add_at("unknown",0,Vector2i(0,3)), "Unknown station rejected")
@@ -117,12 +130,32 @@ func _editor_roundtrip() -> void:
 	check(mode.layout.size() == n+1 and mode.world.stations.size() == n+1, "Add updates both layout and 3D preview")
 	editor.delete_selected()
 	check(mode.layout.size() == n and mode.world.stations.size() == n, "Delete updates both layout and 3D preview")
+	editor.undo()
+	check(mode.layout.size() == n+1 and mode.world.stations.size() == n+1, "Undo recreates deleted component")
+	editor.redo()
+	check(mode.layout.size() == n and mode.world.stations.size() == n, "Redo removes component again")
+	editor._fill_palette(1)
+	check(editor.palette.size() == Presets.all_stocks().size() and editor.palette[0].type in ["crate","catch"], "Filtered ingredient picker")
+	editor._fill_palette(0)
+	check(editor.palette.size() == Presets.TYPES.size()-2 and editor.palette[0].stock == 0, "Filtered workstation picker")
 	check(editor.add_at("crate",Item.POTATO,Vector2i(0,3)), "Add ingredient crate from another workbench")
 	check(editor.add_at("fryer",0,Vector2i(0,5)), "Add matching appliance")
 	var masks := []
 	for recipe in Presets.available_recipes(mode.layout):
 		masks.append(recipe.components)
 	check(State.Recipe.FRIES in masks, "Recipe availability follows edited ingredients/equipment")
+	var edited: Array = mode.layout.duplicate(true)
+	editor.play_requested.emit(edited)
+	check(not mode.edit_mode and mode.world.stations.size() == n+2, "Editor play uses edited world")
+	mode.edit_current_layout()
+	check(mode.edit_mode and mode.layout == edited and not editor._undo.is_empty(), "Return to editor preserves layout and history")
+	editor.undo()
+	check(mode.layout.size() == n+1, "Undo persists across play")
+	editor.redo()
+	check(mode.layout == edited, "Redo restores exact edited layout")
+	editor.undo()
+	check(editor.add_at("fryer",0,Vector2i(0,5)), "Branch edit after undo")
+	check(editor._redo.is_empty(), "New edit clears redo branch")
 	var invalid: Array = mode.layout.duplicate(true)
 	for i in range(invalid.size()-1,-1,-1):
 		if invalid[i].type == "pass":
@@ -156,6 +189,8 @@ func _editor_roundtrip() -> void:
 
 func _run() -> void:
 	mode = Mode.instantiate()
+	mode.recovery_directory = draft_directory
+	mode.layout_saved.connect(func(_record): sync_events += 1)
 	check(mode.start({"preset": &"fresh", "editor": false}), "Pre-tree config")
 	root.add_child(mode)
 	await process_frame
@@ -208,5 +243,16 @@ func _run() -> void:
 	check(mode.world == null, "World detached on leave")
 	mode.queue_free()
 	await process_frame
+	var restored = Mode.instantiate()
+	restored.recovery_directory = draft_directory
+	root.add_child(restored)
+	await process_frame
+	var recovered := Layout.load_named("recent", draft_directory)
+	check(restored.edit_mode and restored.layout == recovered.stations and restored.world.stations.size() == recovered.stations.size(), "New instance restores latest local draft")
+	check(restored.editor._undo.is_empty(), "A new session doesn't restore stale undo stack")
+	restored.queue_free()
+	await process_frame
+	check(Layout.delete_named("recent", draft_directory) == OK, "Cleanup isolated recovery draft")
+	DirAccess.remove_absolute(draft_directory)
 	print("FREE_KITCHEN: %d checks, %d failures" % [checks, failed])
 	quit(int(failed > 0))
