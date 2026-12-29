@@ -78,6 +78,36 @@ func caption(parent: Node3D, y: float, tint: Color = Color.WHITE) -> Label3D:
 	return label
 
 
+
+# Guest badges are bounded by the actual seating pitch, so three adjacent
+# tables remain readable in both overview and personal view. Long dish names
+# are presented in the target hint; the real dish model stays on the ticket.
+static func guest_badge(g: Dictionary, english: bool, queue_leader: bool) -> String:
+	var seconds := "%ds" % maxi(0, ceili(g.left))
+	match g.state:
+		"order":
+			var pickup: bool = g.get("pickup",-1) >= 0
+			return ("Pickup" if pickup else "Order") + "\n" + seconds if english else ("外带" if pickup else "点餐") + "\n" + seconds
+		"wait":
+			return seconds
+		"queue":
+			if queue_leader: return ("×%d · " % g.size if g.size > 1 else "") + seconds
+		"ready":
+			return "OK" if english else "已上菜"
+	return ""
+
+static func badge_width(label: Label3D, value: String) -> float:
+	var width := 1.0
+	for line in value.split("\n"):
+		width = maxf(width, label.font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,label.font_size).x + 2*label.outline_size)
+	return width
+
+func _guest_badge(label: Label3D, value: String) -> void:
+	if label.text == value: return
+	label.text = value
+	label.outline_size = 6
+	label.pixel_size = minf(.009, .94 / badge_width(label,value))
+
 func _ready():
 	font.font_names = ["Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC"]
 	font.font_weight = 800
@@ -462,6 +492,14 @@ func draw(s: Dictionary, dt: float):
 			title = "外带窗口"
 		elif m.kind == "table" and s.get("reserved_table", -1) == i:
 			title = tr("预约") + " %ds" % maxi(0, ceili(s.next))
+		if m.kind == "table" or m.get("pickup",false):
+			var guest_id: int = m.get("guest",-1)
+			if guest_id >= 0 and guest_id < s.guests.size():
+				var diner: Dictionary = s.guests[guest_id]
+				match diner.state:
+					"order": title = tr("点餐")
+					"wait": title = tr(Menu.ITEMS[diner.dish][0]) + " · %ds" % maxi(0,ceili(diner.left))
+					"ready": title = tr("已上菜")
 		if m.kind == "grab" and m.level > 1:
 			title += " · " + (tr("不过滤") if m.get("filter","") == "" else tr(Menu.ITEMS[m.filter][0]))
 		for port in v.ports:
@@ -541,27 +579,7 @@ func draw(s: Dictionary, dt: float):
 			c.ticket.show_order(true,g.left/g.limit)
 		c.label.position.y = 2.96 if g.state == "wait" else 2.0
 		c.label.modulate = Color("ff875c") if g.left < 15 else Color("ffedaf")
-		match g.state:
-			"order":
-				c.label.text = (
-					(
-						("Pickup %d" if pickup >= 0 else "Order %d")
-						if TranslationServer.get_locale().begins_with("en")
-						else g.type + " 点餐 %d"
-					)
-					% ceili(g.left)
-				)
-			"wait":
-				c.label.text = tr(Menu.ITEMS[g.dish][0]) + "  %d" % ceili(g.left)
-			"queue":
-				# A crowded queue can contain twelve or more guests. Show
-				# the oldest countdown once; the HUD already counts all parties.
-				if i != queue_leader:
-					c.label.text = ""
-				else:
-					c.label.text = ("×%d · %ds" % [g.size,ceili(g.left)]) if g.size > 1 else ("%ds" % ceili(g.left))
-			"ready":
-				c.label.modulate = Color("7cecb0")
-				c.label.text = "Served" if TranslationServer.get_locale().begins_with("en") else "已上菜"
-			_:
-				c.label.text = ""
+		var badge := guest_badge(g,TranslationServer.get_locale().begins_with("en"),i == queue_leader)
+		if g.state == "ready":
+			c.label.modulate = Color("7cecb0")
+		_guest_badge(c.label,badge)
