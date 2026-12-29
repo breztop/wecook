@@ -312,7 +312,7 @@ func draw(s: Dictionary, dt: float):
 			previews[i].hide()
 			actor.visible = home and i < 2
 			continue
-		actor.hand_view.display(s.hands[i])
+		actor.hand_view.display(s.hands[i],s.hand_units[i])
 		actor.celebrating = s.phase == "won"
 		var target = aim(i, s)
 		marks[i].visible = not home and i < s.players and (target.id >= 0 or s.moving[i] >= 0)
@@ -344,8 +344,7 @@ func draw(s: Dictionary, dt: float):
 			item = m.kind
 			title = Menu.ITEMS[item][0]
 		elif m.kind == "rack":
-			item = "plates" if s.stock > 0 else ""
-			title = tr("净盘") + " ×" + str(s.stock)
+			title = tr("净盘") + " ×" + str(s.stock) if item == "" else Menu.ITEMS[item][0]
 		else:
 			title = Menu.MACHINES[m.kind][0] if item == "" else Menu.ITEMS[item][0]
 		var duration := Cooking.processing(s,m) if not home else 0.0
@@ -371,9 +370,9 @@ func draw(s: Dictionary, dt: float):
 		if s.moving.has(i):
 			title = "P%d 搬运" % (s.moving.find(i) + 1)
 		if m.kind == "rack":
-			v.item.display_plates(s.stock)
+			v.item.display_plates(s.stock,m.item)
 		elif Menu.MACHINES[m.kind][1] != "CRATE":
-			v.item.display(item)
+			v.item.display(item,m.units)
 		v.hint = tr(title)
 		var processing := duration > 0
 		var garnish = v.root.get_node_or_null("CoopVisual/CoopTrim")

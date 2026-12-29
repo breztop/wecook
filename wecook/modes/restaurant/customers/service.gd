@@ -203,9 +203,10 @@ func seat(s, g, blocked_group := -1):
 func order(s, m, p):
 	if m.item == "dirty" and s.hands[p] == "":
 		s.hands[p] = "dirty"
-		s.hand_units[p] = 1
+		s.hand_units[p] = maxi(1,m.units)
 		s.hand_heat[p] = 0.0
 		m.item = ""
+		m.units = 0
 		return "收盘"
 	if m.guest < 0:
 		return "等待外带顾客" if m.get("pickup", false) else "等待顾客入座"
@@ -257,6 +258,7 @@ func miss(s, g):
 			var table = s.stations[station]
 			if member.get("pickup", -1) < 0 and table.item != "":
 				table.item = "dirty"
+				table.units = 1
 			member.state = "leave"
 			member.step = mini(member.step, _route(member).size() - 1)
 	if s.rep <= 0:
@@ -282,6 +284,7 @@ func pay(s, m, g):
 	s.money += payment
 	s.served += 1
 	m.item = "" if pickup else "dirty"
+	m.units = 0 if pickup else 1
 	g.state = "leave"
 
 

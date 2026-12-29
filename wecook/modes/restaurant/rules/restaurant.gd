@@ -105,6 +105,7 @@ func choose(key, players):
 		s.money += 50
 	elif key == "spares":
 		s.plates += 2
+		s.stock += 2
 	elif key == "stars":
 		s.rep += 1
 	else:

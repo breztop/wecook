@@ -1,0 +1,158 @@
+extends "res://tests/restaurant/shared_cooking.gd"
+## Real restaurant inputs against the common KitchenState; inventory must
+## balance at every transition, not merely after resetting the day.
+const Cook := Rules.Cooking
+const View := preload("res://modes/restaurant/world/kitchen_item_view.gd")
+var checks := 0
+
+func check(ok: bool, why: String):
+	checks += 1
+	super.check(ok,why)
+
+func plates(s: Dictionary) -> int:
+	var total: int = s.stock
+	for p in s.players:
+		var item: int = Menu.item_id(s.hands[p])
+		total += s.hand_units[p] if item == I.DIRTY_PLATES else int(State.PLATE_MASK.has(item))
+	for m in s.stations:
+		var item: int = Menu.item_id(m.item)
+		total += maxi(1,m.units) if item == I.DIRTY_PLATES else int(State.PLATE_MASK.has(item))
+	return total
+
+func balanced(s: Dictionary, step: String):
+	check(plates(s)==s.plates,"plate conservation: %s (%d of %d)"%[step,plates(s),s.plates])
+
+func act(r,p: int,id: int):
+	r.use(p,id)
+	balanced(r.s,"use %s P%d"%[r.s.stations[id].kind,p+1])
+
+func kitchen():
+	var r := Rules.new(2,"practice",2)
+	r.s.phase="open"
+	r.s.stations.clear()
+	var kinds := ["rack","counter","counter","lettuce","redfruit","board","trash","return","washer","sink"]
+	for i in kinds.size():
+		r.s.stations.append(r.machine(kinds[i],Vector2i(i,0)))
+	var s := r.s
+	balanced(s,"opening")
+	act(r,0,0)
+	act(r,0,1)
+	act(r,0,3)
+	act(r,0,5)
+	process(r,"board",Menu.rules(2).chop_time)
+	act(r,0,5)
+	act(r,0,1)
+	act(r,0,1)
+	check(s.hands[0]==Menu.key(I.SALAD_DISH),"lettuce plate")
+	act(r,1,0)
+	act(r,1,2)
+	act(r,1,4)
+	act(r,1,5)
+	process(r,"board",Menu.rules(2).chop_time)
+	act(r,1,5)
+	act(r,1,2)
+	act(r,0,2)
+	check(s.hands[0]==Menu.key(I.TOMATO_SALAD_DISH) and s.stations[2].item=="plate","merge leaves second plate")
+	act(r,0,6)
+	check(s.hands[0]=="plate","discard retains plate")
+	act(r,0,7)
+	check(s.hands[0]=="plate" and s.stations[7].item=="","dirty return rejects clean plates")
+	act(r,0,0)
+	act(r,1,2)
+	act(r,1,0)
+	check(s.stock==s.plates,"rack restored after merge and discard")
+	# Clean rack displays an unexpected loaded serving too, not just its stock.
+	var view := View.new()
+	root.add_child(view)
+	view.display_plates(3,Menu.key(I.SALAD_DISH))
+	check(view._displayed == I.SALAD_DISH and view._count==4,"rack loaded plate above stack")
+	view.display("dirty",3)
+	check(view._displayed==I.DIRTY_PLATES and view._count==3 and view.get_child_count()==3,"shared dirty stack models")
+	view.display("dirty",1)
+	check(view.get_child_count()==1,"stack updates when count changes")
+	view.queue_free()
+
+func full_service():
+	var r := Rules.new(2,"quick")
+	var s := r.s
+	# Add two reusable service fixtures to safe cells before opening.
+	for kind in ["return","washer"]:
+		var placed := false
+		for x in range(-6,7):
+			for z in range(1,5):
+				var m: Dictionary = r.machine(kind,Vector2i(x,z))
+				if Rules.Map.fits(s.stations,m) and Rules.Map.accessible(s.stations+[m],Rules.Layout.SPAWNS):
+					s.stations.append(m)
+					placed=true
+					break
+			if placed: break
+		check(placed,"place "+kind)
+	if r.advance(Rules.Layout.SPAWNS.slice(0,2))!="开始营业":
+		check(false,"open restaurant")
+		return
+	var ready := 0
+	for _step in 500:
+		r.tick(.1)
+		for g in s.guests:
+			if g.state != "order":continue
+			var p := ready%2
+			check(r.use(p,g.table)=="已点餐","guest ordering")
+			salad(r,p)
+			balanced(s,"cooked salad")
+			check(r.use(p,g.table)=="上菜","serve salad")
+			balanced(s,"served salad")
+			ready += 1
+		if ready==2 and s.guests.all(func(g):return g.state in ["leave","done"]):break
+	check(ready==2,"two actual customers")
+	balanced(s,"dirty table inventory")
+	var ret := find(r,"return")
+	var sink := find(r,"sink")
+	var washer := find(r,"washer")
+	var p := 0
+	for i in s.stations.size():
+		if s.stations[i].kind=="table" and s.stations[i].item=="dirty":
+			act(r,p,i)
+			act(r,p,ret)
+			p+=1
+	check(p==2 and s.stations[ret].units==2,"two dirty plates at canonical return")
+	Cook.tick(s,[],0.2)
+	check(s.stations[ret].item=="dirty" and s.stations[ret].units==2,"return tick preserves stack")
+	act(r,1,ret)
+	check(s.hands[1]=="dirty" and s.hand_units[1]==2,"pick up dirty stack")
+	act(r,1,washer)
+	check(s.hand_units[1]==2 and s.stations[washer].item=="","single-load automatic washer rejects stack safely")
+	act(r,1,sink)
+	check(s.stations[sink].units==2,"sink accepts stack")
+	r.workers[1]=sink
+	Cook.tick(s,r.workers,Menu.rules(2).wash_time+.01)
+	balanced(s,"one washed")
+	check(s.stations[sink].units==1 and s.stock==3,"first clean plate")
+	Cook.tick(s,r.workers,Menu.rules(2).wash_time+.01)
+	balanced(s,"all washed")
+	check(s.stations[sink].item=="" and s.stock==s.plates,"all plates restored")
+
+func cookware():
+	var r := Rules.new(1,"practice",5)
+	r.s.phase="open"
+	var s := r.s
+	use(r,"rice")
+	use(r,"stove")
+	process(r,"stove",Menu.rules(5).boil_time)
+	use(r,"rack")
+	use(r,"stove")
+	balanced(s,"rice transferred to plate")
+	check(s.stations[find(r,"stove")].item=="pot","boiling keeps reusable pot")
+	# A blocked transport cannot consume either side or duplicate a plate.
+	var src: Dictionary = r.machine("counter",Vector2i.ZERO)
+	var dst: Dictionary = r.machine("counter",Vector2i.RIGHT)
+	src.item="plate"
+	dst.item="plate"
+	var snapshot := [src.duplicate(),dst.duplicate(),s.stock]
+	check(not Cook.transfer(s,src,dst) and snapshot==[src,dst,s.stock],"blocked logistics unchanged")
+
+func run():
+	kitchen()
+	full_service()
+	cookware()
+	print("Restaurant inventory: %d checks, %d failures"%[checks,errors])
+	quit(int(errors!=0))

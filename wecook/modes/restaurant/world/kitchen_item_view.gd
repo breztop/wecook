@@ -7,12 +7,14 @@ static func shared_food(key: String) -> int:
 	return Menu.item_id(key)
 
 
-func display_plates(count: int) -> void:
-	if item == "plates" and stock_count == count:
+func display_plates(count: int, top := "") -> void:
+	var key := "rack:" + top
+	if item == key and stock_count == count:
 		return
-	item = "plates"
+	item = key
 	stock_count = count
-	show_item(Item.PLATE, mini(count, 6))
+	# Public ItemView draws the loaded serving above the stack when needed.
+	show_item(Item.PLATE if top.is_empty() else Menu.item_id(top), mini(count + int(not top.is_empty()), 6))
 
 
 
@@ -27,9 +29,10 @@ static func model(
 	return obj
 
 
-func display(key: String):
-	if item == key:
+func display(key: String, units := 1):
+	var count := clampi(units,1,6) if key == "dirty" else 1
+	if item == key and stock_count == count:
 		return
 	item = key
-	stock_count = -1
-	show_item(Menu.item_id(key))
+	stock_count = count
+	show_item(Menu.item_id(key),count)

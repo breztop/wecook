@@ -31,7 +31,7 @@ static func slot_for(s, m) -> State.Slot:
 	_slot.stock = Menu.item_id(m.kind) if code == K.CRATE else I.EMPTY
 	_slot.item = Menu.item_id(m.item)
 	_slot.stack = s.stock if code == K.PLATES else (maxi(1,m.units) if m.item == "dirty" else 0)
-	if code == K.SINK and m.item == "dirty":
+	if code in [K.SINK,K.RETURNS] and m.item == "dirty":
 		_slot.item = I.EMPTY
 	_slot.timer = m.time
 	_slot.working = false
@@ -65,10 +65,11 @@ static func simulate(s,m,hand: String,heat := 0.0,units := 1) -> Dictionary:
 	var plan := core.resolve_hand_plan(1,&"surface")
 	if plan.x in [State.HandAction.REJECT,State.HandAction.HOLD,State.HandAction.CRIMP]:
 		return {}
-	core.apply_hand(1,&"surface",plan.x as State.HandAction,Vector2i(plan.y,plan.z))
+	if core.apply_hand(1,&"surface",plan.x as State.HandAction,Vector2i(plan.y,plan.z)) == State.HandAction.REJECT:
+		return {}
 	return {"hand":Menu.key(core.hands[1]),"heat":core.pot_times.get(1,0.0),
 		"hand_units":core.dirty_hands.get(1,0),
-		"item":Menu.key(slot.item) if slot.kind != K.SINK else ("dirty" if slot.stack else ""),
+		"item":("dirty" if slot.stack else "") if slot.kind in [K.SINK,K.RETURNS] else Menu.key(slot.item),
 		"time":slot.timer,"units":slot.stack if slot.kind != K.PLATES else 0,
 		"stock":slot.stack if slot.kind == K.PLATES else s.stock}
 
@@ -170,7 +171,7 @@ static func tick(s, workers, dt):
 					m.fire = false
 					m.time = 0.0
 			continue
-		if kind_of(m.kind) < 0: continue
+		if kind_of(m.kind) in [-1,K.RETURNS]: continue
 		var slot := slot_for(s,m)
 		slot.working = workers.has(i) or m.kind == "washer"
 		var step: float = dt * m.level * factor

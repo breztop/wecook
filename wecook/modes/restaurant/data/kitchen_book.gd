@@ -27,7 +27,7 @@ const KINDS = {
 	"rinse": K.RINSE, "bao_mix": K.BAO_MIX, "bao_proof": K.BAO_PROOF,
 	"bao_roll": K.BAO_ROLL, "bao_form": K.BAO_FORM,
 	"counter": K.COUNTER, "rack": K.PLATES, "sink": K.SINK, "trash": K.TRASH,
-	"pass": K.COUNTER, "cold": K.COUNTER, "return": K.COUNTER, "washer": K.SINK,
+	"pass": K.COUNTER, "cold": K.COUNTER, "return": K.RETURNS, "washer": K.SINK,
 }
 const MACHINES = {
 	"board": ["Chopping board", "BOARD_CHOP", 15], "mixer": ["Mixer", "MIXER", 28],
