@@ -11,6 +11,7 @@ const TERRACES := [
 	preload("res://assets/restaurant/stage/components/terrace_garden.tscn"),
 	preload("res://assets/restaurant/stage/components/terrace_city.tscn"),
 ]
+const FLOWER_BORDER := preload("res://assets/restaurant/stage/components/flower_border.tscn")
 const GARDEN_ROW := preload("res://assets/restaurant/stage/components/garden_row.tscn")
 const RUG := preload("res://assets/furniture/furnishings/FU_RUG.glb")
 const VENUES := [
@@ -93,8 +94,16 @@ func configure(layout: int, theme: int) -> void:
 		_floor(Vector3(0,-.367,-8.3),Vector2(28,4.4),2,p[6],p[7],"a29280")
 	_box(Vector3(0,-.05,6.12),Vector3(2.30,.12,1.16),"b39c7f")
 	_box(Vector3(0,-.16,6.94),Vector3(2.55,.10,.58),"c4b69f")
-	_floor(Vector3(0,-.373,8.4),Vector2(30,1.9),2,p[6],p[7],"968a79")
-	_floor(Vector3(0,-.374,10.6),Vector2(35,2.5),3,"707e7c","616f6e","667570")
+	# The full 32-seat queue goes to z=11.52. Keep the entire arrival
+	# plaza pedestrian, with the street beyond the last waiting guest.
+	_floor(Vector3(0,-.369,9.90),Vector2(30,4.80),2,p[6],p[7],"968a79").name = "QueueApron"
+	_floor(Vector3(0,-.374,13.92),Vector2(35,3.24),3,"707e7c","616f6e","667570").name = "Street"
+	# Continuous curb and understated carriageway markings use the same
+	# existing box batches, not per-tile mesh or physics.
+	_box(Vector3(0,-.315,12.32),Vector3(30,.105,.16),"d2c7aa")
+	for x in range(-15,16,3):
+		_box(Vector3(x,-.362,13.92),Vector3(1.12,.018,.09),"cdc6ab")
+	_box(Vector3(0,-.365,15.43),Vector3(35,.018,.10),"b7b4a8")
 	# Entry mat sits flush with the floor. Low edge trim cannot obstruct.
 	var rug := RUG.instantiate() as Node3D
 	rug.name = "EntryRug"
@@ -156,6 +165,14 @@ func configure(layout: int, theme: int) -> void:
 	var exterior := (VENUES[clampi(layout,0,5)] as PackedScene).instantiate()
 	art.add_child(exterior)
 	exterior.add_child(TERRACES[current_layout].instantiate())
+	# Reuse the same planted border from the storefront; outside both the
+	# outermost queue lanes and the path through the central entrance.
+	for side in [-1,1]:
+		var border := FLOWER_BORDER.instantiate() as Node3D
+		border.name = "QueuePlanterWest" if side < 0 else "QueuePlanterEast"
+		exterior.add_child(border)
+		border.position = Vector3(side*7.5,-.369,10.60)
+		border.rotation_degrees.y = 90.0
 	if current_layout in [1,4]:
 		var beds := [Vector3(-11,.004,2.7),Vector3(11,.004,-.5)] if current_layout == 1 else [Vector3(-10.5,.004,-.9),Vector3(10.5,.004,-.9)]
 		for at in beds:
@@ -166,7 +183,7 @@ func configure(layout: int, theme: int) -> void:
 	StaticBatch.batch_region(exterior,6.0,2,true)
 	_flush()
 
-func _floor(pos: Vector3,size: Vector2,kind: int,a: String,b: String,grout: String) -> void:
+func _floor(pos: Vector3,size: Vector2,kind: int,a: String,b: String,grout: String) -> MeshInstance3D:
 	var mesh := PlaneMesh.new()
 	mesh.size = size
 	var mat := ShaderMaterial.new()
@@ -181,6 +198,7 @@ func _floor(pos: Vector3,size: Vector2,kind: int,a: String,b: String,grout: Stri
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.position = pos
 	art.add_child(node)
+	return node
 
 func _box(pos: Vector3,size: Vector3,tint: String) -> void:
 	if not parts.has(tint):
