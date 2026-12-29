@@ -273,6 +273,26 @@ func occupied_by_chefs(s: Dictionary) -> Array:
 			cells.append(Map.grid(chefs[i].position + offset * .28))
 	return cells
 
+# Both local selection and authoritative validation use this same footprint.
+# For dual-cell counters and sinks, approach either side of the real model.
+static func _target_diff(pos: Vector3, machine: Dictionary) -> Vector3:
+	var diff := Map.world(machine.cell)-pos
+	if machine.kind in ["pass","sink"]:
+		var other := Map.world(Map.blocks(machine)[1])-pos
+		if other.length_squared() < diff.length_squared(): diff=other
+	diff.y=0.0
+	return diff
+
+
+# Client explicitly supplies the highlighted id. The host does not need its
+# current best-ranked neighbour to be identical after network/prediction drift.
+# It still validates distance and facing against its authoritative position.
+func can_reach(p: int, id: int, s: Dictionary) -> bool:
+	if id < 0 or id >= s.stations.size() or p < 0 or p >= s.players: return false
+	var chef=chefs[p]
+	var diff:=_target_diff(chef.position,s.stations[id])
+	return diff.length() < 1.88 and diff.normalized().dot(chef.facing) > .35
+
 
 func aim(p: int, s: Dictionary) -> Dictionary:
 	var chef = chefs[p]
@@ -281,13 +301,7 @@ func aim(p: int, s: Dictionary) -> Dictionary:
 	var best = -1
 	var score = INF
 	for i in s.stations.size():
-		var machine = s.stations[i]
-		var diff = Map.world(machine.cell) - chef.position
-		if machine.kind in ["pass","sink"]:
-			var other = Map.world(Map.blocks(machine)[1]) - chef.position
-			if other.length() < diff.length():
-				diff = other
-		diff.y = 0
+		var diff := _target_diff(chef.position,s.stations[i])
 		var dot = diff.normalized().dot(dir)
 		var rank = diff.length() - .85 * dot
 		if dot > .44 and diff.length() < 1.73 and rank < score:
@@ -296,6 +310,13 @@ func aim(p: int, s: Dictionary) -> Dictionary:
 	if best >= 0 and p < s.players and s.moving[p] < 0:
 		cell = s.stations[best].cell
 	return {"id": best, "cell": cell}
+
+# Match the guest's visible shoes to the cutaway floor, front steps and sidewalk.
+static func guest_world(pos: Vector2) -> Vector3:
+	var world := Map.world(pos)
+	if world.z >= 7.7: world.y = -.373
+	elif world.z >= 6.65: world.y = -.11
+	return world
 
 
 func draw(s: Dictionary, dt: float):
@@ -420,12 +441,13 @@ func draw(s: Dictionary, dt: float):
 
 	if customers.size() > s.guests.size():
 		clear_guests()
+	var queue_leader: int = s.guests.find_custom(func(g):return g.state == "queue")
 	for i in s.guests.size():
 		var g = s.guests[i]
 		if customers.size() <= i:
 			var body = Guest.new(i)
 			add_child(body)
-			body.position = Map.world(g.pos)
+			body.position = guest_world(g.pos)
 			var ticket = Ticket.new(g.dish)
 			body.add_child(ticket)
 			customers.append({"body": body, "label": caption(body, 2.0), "ticket": ticket})
@@ -440,16 +462,19 @@ func draw(s: Dictionary, dt: float):
 			continue
 		var pickup: int = g.get("pickup", -1)
 		var seated = pickup < 0 and g.state in ["order", "wait", "ready", "eat"]
-		var dest = Map.world(g.pos)
+		var dest = guest_world(g.pos)
 		var diff = dest - c.body.position
+		var walking: bool = Vector2(diff.x,diff.z).length() > .04
 		c.body.position = c.body.position.lerp(dest, minf(1, dt * 17))
 		if seated:
 			diff = Map.world(s.stations[g.table].cell) - dest
 		elif pickup >= 0 and g.state in ["order", "wait"]:
 			diff = Map.world(s.stations[pickup].cell) - dest
+		elif g.state == "queue" and not walking:
+			diff = Map.world(Vector2(Map.DOOR))-dest
 		if diff.length() > .01:
 			c.body.rotation.y = atan2(diff.x, diff.z)
-		c.body.pose(seated, g.state == "eat", dt, pickup < 0 or g.state in ["enter", "leave", "queue"])
+		c.body.pose(seated, g.state == "eat", dt, walking and not seated and g.state in ["enter", "leave", "queue"])
 		c.ticket.rotation.y = -c.body.rotation.y
 		c.ticket.show_order(g.state == "wait", g.left / g.limit)
 		c.label.position.y = 2.96 if g.state == "wait" else 2.0
@@ -467,15 +492,12 @@ func draw(s: Dictionary, dt: float):
 			"wait":
 				c.label.text = tr(Menu.ITEMS[g.dish][0]) + "  %d" % ceili(g.left)
 			"queue":
-				# Show one countdown per party, rather than overlapping identical
-				# labels above every member in the waiting line.
-				var en := TranslationServer.get_locale().begins_with("en")
-				if i != g.first:
+				# A crowded queue can contain twelve or more guests. Show
+				# the oldest countdown once; the HUD already counts all parties.
+				if i != queue_leader:
 					c.label.text = ""
-				elif g.size > 1:
-					c.label.text = ("Queue ×%d %ds" if en else "排队 ×%d %ds") % [g.size, ceili(g.left)]
 				else:
-					c.label.text = ("Queue %ds" if en else "排队 %ds") % ceili(g.left)
+					c.label.text = ("×%d · %ds" % [g.size,ceili(g.left)]) if g.size > 1 else ("%ds" % ceili(g.left))
 			"ready":
 				c.label.modulate = Color("7cecb0")
 				c.label.text = "Served" if TranslationServer.get_locale().begins_with("en") else "已上菜"

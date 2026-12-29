@@ -94,6 +94,31 @@ func _reserve_booking(s) -> void:
 		s.reserved_table = free[0]
 		best_capacity = group.size()
 
+# The front plinth is occupied by static terrace props at z=6.6m.
+# Wait in the central entrance for two people, then along the open sidewalk
+# beyond the veranda. Nine unique positions per row, no duplicate x=0.
+static func queue_slot(index: int) -> Vector2:
+	if index < 2:
+		return Vector2(0,5.0+index*.9)
+	var slot := (index-2)%9
+	var x := ceilf(slot/2.0) * .9 * (-1.0 if slot%2 == 1 else 1.0)
+	return Vector2(x,6.9+floorf((index-2)/9.0)*.9)
+
+
+static func _queue_goal(pos: Vector2, target: Vector2) -> Vector2:
+	# Turning onto the center lane before coming closer to the entrance
+	# prevents a diagonal path across a bench, crate or flower bed.
+	if target.y < 6.5 and absf(pos.x) > .01:
+		return Vector2(0,pos.y)
+	return target
+
+
+static func _enter(g: Dictionary) -> void:
+	g.state = "enter"
+	# Negative steps belong to the exterior approach, not the interior path.
+	# No teleport: first walk to the entrance lane, then the door route.
+	g.step = -2
+
 
 func arrive(s):
 	var size := _party_size(s)
@@ -101,6 +126,7 @@ func arrive(s):
 	var first = s.guests.size()
 	var family = Day.menu(s)
 	var type := _party_type(s, size)
+	var queued: int = s.guests.filter(func(g):return g.state=="queue").size()
 	for i in size:
 		var dish = family[(s.spawned + s.day - 1) % family.size()] if not career else family[(s.spawned + s.day - 1) % mini(family.size(), s.day if s.mode == "career" else family.size())]
 		var courses = [dish]
@@ -114,7 +140,7 @@ func arrive(s):
 				"table": -1,
 				"pickup": pickup_station if type == "外带" else -1,
 				"left": QUEUE_PATIENCE,
-				"pos": Vector2(0, 5),
+				"pos": queue_slot(queued+i),
 				"step": 0,
 				"first": first,
 				"size": size,
@@ -127,7 +153,7 @@ func arrive(s):
 	if type == "预约" and _available(s, reserved):
 		var g: Dictionary = s.guests[first]
 		g.table = reserved
-		g.state = "enter"
+		_enter(g)
 		s.stations[reserved].guest = first
 	s.reserved_table = -1
 	s.next = Day.interval(s) * size
@@ -181,8 +207,7 @@ func seat(s, g, blocked_group := -1):
 	if pickup >= 0:
 		if _available(s, pickup):
 			s.stations[pickup].guest = g.first
-			g.state = "enter"
-			g.pos = Vector2(0, 5)
+			_enter(g)
 		return
 	for group_id in groups.size():
 		if group_id == blocked_group:
@@ -195,8 +220,7 @@ func seat(s, g, blocked_group := -1):
 			var member = s.guests[idx]
 			member.table = free[k]
 			s.stations[free[k]].guest = idx
-			member.state = "enter"
-			member.pos = Vector2(0, 5)
+			_enter(member)
 		return
 
 
@@ -254,6 +278,11 @@ func miss(s, g):
 		var station := _station(member)
 		if station < 0 or s.stations[station].guest != g.first + i:
 			member.state = "done"
+		elif member.state == "enter" and member.step < 0:
+			# A party can time out while another member is still outside.
+			# Release that reserved seat without indexing the interior path.
+			s.stations[station].guest = -1
+			member.state = "done"
 		else:
 			var table = s.stations[station]
 			if member.get("pickup", -1) < 0 and table.item != "":
@@ -305,7 +334,6 @@ func tick(s, dt):
 			done += 1
 			continue
 		if g.state == "queue":
-			g.pos = Vector2(queue % 9 - 4 if queue else 0, 5 + floori(queue / 9.0))
 			if i == g.first:
 				seat(s, g, protected_group)
 				if g.state == "queue" and protected_group < 0:
@@ -313,6 +341,7 @@ func tick(s, dt):
 					# older blocked group gets priority, without a persistent lock.
 					protected_group = reserve_group(s, g)
 			if g.state == "queue":
+				g.pos = g.pos.move_toward(_queue_goal(g.pos,queue_slot(queue)),dt*2.6)
 				queue += 1
 				g.left -= dt
 				if g.left <= 0 and s.mode != "practice":
@@ -321,6 +350,26 @@ func tick(s, dt):
 		var m = s.stations[_station(g)]
 		if g.state in ["enter", "leave"]:
 			var path: Array = _route(g)
+			# Members walking to the same party avoid merging into one model,
+			# including while approaching from the sidewalk.
+			if g.state == "enter" and i > g.first:
+				var previous: Dictionary = s.guests[i-1]
+				if previous.state == "enter" and g.pos.distance_to(previous.pos)<.65:
+					continue
+			if g.step < 0:
+				if g.state == "enter":
+					# Walk the central approach from the queue, avoiding terrace furniture.
+					var exterior_goal := Vector2(0,g.pos.y) if g.step == -2 else Vector2(0,5)
+					g.pos = g.pos.move_toward(exterior_goal,dt*2.6)
+					if g.pos == exterior_goal: g.step += 1
+				else:
+					# Exit on the right-hand side of the entrance, not through the line.
+					var exit_goal := Vector2(.62,5.9)
+					g.pos = g.pos.move_toward(exit_goal,dt*2.6)
+					if g.pos == exit_goal:
+						g.state = "done"
+						m.guest = -1
+				continue
 			var goal = Vector2(path[g.step])
 			g.pos = g.pos.move_toward(goal, dt * 2.6)
 			if g.pos == goal:
@@ -329,9 +378,6 @@ func tick(s, dt):
 					g.step = path.size() - 1
 					g.state = "order"
 					g.left = 65.0
-				elif g.step < 0:
-					g.state = "done"
-					m.guest = -1
 			continue
 		if g.state == "ready" or (s.mode == "practice" and g.state != "eat"):
 			continue

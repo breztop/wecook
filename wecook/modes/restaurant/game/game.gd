@@ -26,6 +26,7 @@ var goal = []
 var correction = Vector3.ZERO
 var history = {}
 var wash_lock = [-1, -1]
+var work_target := {}
 var effects = AudioStreamPlayer.new()
 var dirty = false
 var pending_use = [0, 0]
@@ -299,6 +300,7 @@ func begin(count: int, options: Dictionary = {}):
 	remote.clear()
 	wash_lock.resize(count)
 	wash_lock.fill(-1)
+	work_target.clear()
 	pending_use.resize(count)
 	pending_use.fill(0)
 	playing = true
@@ -315,6 +317,7 @@ func screen():
 	last_screen = key
 	dirty = true
 	wash_lock.fill(-1)
+	work_target.clear()
 	rules.workers.fill(-1)
 	if not s.paused and s.phase == "prep":
 		save_prep()
@@ -497,6 +500,14 @@ func remote_input(direction, work):
 func remote_action(cmd, arg, epoch, id, revision):
 	if not playing or epoch != rules.s.round or revision != rules.s.revision:
 		return
+	# A nearby explicitly selected station remains valid during small
+	# prediction differences. Never re-target it to the host's neighbour.
+	if cmd == "use" and rules.s.phase == "open" and id >= 0:
+		if room.can_reach(link.sender_slot,id,rules.s):
+			act(link.sender_slot,cmd,arg,id)
+		else:
+			link.reply("请靠近目标后重试")
+		return
 	if (
 		cmd in ["use", "rotate", "upgrade", "sell", "filter", "copy"]
 		and room.aim(link.sender_slot, rules.s).id != id
@@ -506,12 +517,15 @@ func remote_action(cmd, arg, epoch, id, revision):
 	act(link.sender_slot, cmd, arg)
 
 
-func act(p, cmd, arg):
+func act(p, cmd, arg, requested_id := -1):
 	var s = rules.s
 	if s.paused or s.phase not in ["open", "prep"]:
 		return
 	var actor = room.chefs[p]
 	var target = room.aim(p, s)
+	if requested_id >= 0:
+		target.id = requested_id
+		target.cell = s.stations[requested_id].cell
 	var msg = ""
 	if cmd == "dash":
 		if actor.cooldown <= 0:
@@ -526,6 +540,9 @@ func act(p, cmd, arg):
 		msg = rules.arrange(p, target.id, target.cell, cmd == "rotate", cells)
 	elif cmd == "use":
 		msg = rules.use(p, target.id)
+		work_target.erase(p)
+		if target.id >= 0 and s.hands[p] == "" and Rules.Cooking.work(s,s.stations[target.id]):
+			work_target[p] = target.id
 		actor.reach()
 		if msg == "上菜":
 			actor.gesture(&"serve")
@@ -559,13 +576,23 @@ func drive(p: int, dir: Vector2, work: bool, dt: float):
 			clean_time.erase(p)
 	else:
 		clean_time.erase(p)
-	var id = room.aim(p, rules.s).id
-	var washing = false
+	var id: int = room.aim(p, rules.s).id
+	var washing := false
+	var preferred: int = work_target.get(p,-1)
+	if preferred >= 0 and not room.can_reach(p,preferred,rules.s):
+		work_target.erase(p)
+		preferred = -1
 	if not work:
 		wash_lock[p] = -1
 	elif wash_lock[p] != -2:
-		var m = rules.s.stations[id] if id >= 0 else {}
-		if id >= 0 and rules.s.hands[p] == "" and Rules.Cooking.work(rules.s,m) and wash_lock[p] in [-1, id]:
+		# Once a hold begins, keep its exact target until release or leaving
+		# reach. On a remote player, use the last explicitly placed item if
+		# it remains a valid work target despite small pose disagreement.
+		if wash_lock[p] >= 0:
+			id = wash_lock[p]
+		elif link.active and link.host and p > 0 and preferred >= 0 and Rules.Cooking.work(rules.s,rules.s.stations[preferred]):
+			id = preferred
+		if room.can_reach(p,id,rules.s) and rules.s.hands[p] == "" and Rules.Cooking.work(rules.s,rules.s.stations[id]):
 			wash_lock[p] = id
 			washing = true
 		elif wash_lock[p] >= 0:

@@ -32,14 +32,16 @@ func station(kind:String) -> int:
 
 func wait_for(predicate:Callable, label:String, seconds := 12.0) -> bool:
 	var end := Time.get_ticks_msec() + int(seconds*1000)
-	while not predicate.call():
+	while is_instance_valid(restaurant):
+		if predicate.call(): return true
 		if Time.get_ticks_msec() >= end:
+			print("MEAL diagnostic ",p," ",label," pos=",pose()," focus=",restaurant.room.aim(p,state()).id," hands=",state().hands," phase=",state().phase)
 			push_error("meal %d: %s" % [p,label])
 			input.axis = Vector2.ZERO
 			input.working = false
 			return false
 		await tree.physics_frame
-	return true
+	return false
 
 func path_to(id:int) -> Array:
 	var m=state().stations[id]
