@@ -3,16 +3,17 @@
 [ext_resource type="Script" path="res://levels/level_27/beach_pickup.gd" id="station"]
 [ext_resource type="Script" path="res://kitchen/world/kitchen_item_view.gd" id="items"]
 
-[sub_resource type="CylinderMesh" id="ring"]
-top_radius = 0.43
-bottom_radius = 0.43
-height = 0.025
-radial_segments = 24
+[sub_resource type="TorusMesh" id="ring"]
+inner_radius = 0.43
+outer_radius = 0.48
+rings = 32
+ring_segments = 6
 
 [sub_resource type="StandardMaterial3D" id="select"]
-albedo_color = Color(0.14,0.66,0.64,0.48)
+albedo_color = Color(0.14,0.66,0.64,0.86)
 transparency = 1
-emission_enabled = true
+shading_mode = 0
+emission_enabled = false
 
 [node name="BeachPickup" type="StaticBody3D"]
 script = ExtResource("station")
@@ -32,17 +33,18 @@ script = ExtResource("items")
 pixel_size = 0.006
 billboard = 1
 no_depth_test = true
-font_size = 32
-outline_size = 10
+font_size = 26
+outline_size = 6
 
 [node name="Status" type="Label3D" parent="."]
 pixel_size = 0.006
 billboard = 1
 no_depth_test = true
-font_size = 32
-outline_size = 10
+font_size = 26
+outline_size = 6
 
 [node name="Selection" type="MeshInstance3D" parent="."]
 visible = false
+cast_shadow = 0
 mesh = SubResource("ring")
 material_override = SubResource("select")

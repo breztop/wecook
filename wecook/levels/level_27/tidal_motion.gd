@@ -1,6 +1,6 @@
 extends "res://kitchen/world/room_motion.gd"
 ## The tide follows the existing authoritative round clock; ordinary slots are synchronized.
-const TIDE_PERIOD := 45.0
+const TIDE_PERIOD := 40.0
 const CATCH_MARGIN := .45
 const State := preload("res://kitchen/rules/kitchen_state.gd")
 var catch_sites := {}
