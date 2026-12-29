@@ -181,7 +181,11 @@ func quick():
 	clear("quick", true)
 	var col = panel(Vector2.ZERO, 460, PAPER, Control.PRESET_CENTER)
 	label(col, "三日快玩", 28)
-	pick(col, ["1 人", "2 人", "3 人", "4 人"], players-1, func(i): players = i+1)
+	if party_size:
+		players = party_size
+		label(col, "%dP" % players)
+	else:
+		pick(col, ["1 人", "2 人", "3 人", "4 人"], players-1, func(i): players = i+1)
 	action(col, "开始营业 ↵", "quick", "", ORANGE)
 	button(col, "返回", home)
 

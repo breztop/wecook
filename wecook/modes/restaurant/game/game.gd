@@ -34,7 +34,10 @@ var _view_save := Timer.new()
 
 signal returned
 var embedded := false
-var party
+var session
+var party:
+	get:
+		return session if session and session.active else null
 var stop := 0
 
 
@@ -76,9 +79,10 @@ func _ready():
 		return
 	room.reset(rules.s, true)
 	ui.layout_index = maxi(0, stop - 3)
-	if party:
-		ui.party_size = party.members.size()
+	if session:
+		ui.party_size = session.members.size()
 		ui.players = ui.party_size
+	if party:
 		link.host = party.hosting
 		link.online = party.online
 		link.active = true
@@ -111,10 +115,10 @@ func _peer_left(peer):
 
 
 func launch(count, options):
+	if session and (count != session.members.size() or not session.can_start(&"restaurant")):
+		ui.notify("存档人数与房间不符")
+		return
 	if party:
-		if count != party.members.size():
-			ui.notify("存档人数与房间不符")
-			return
 		choice = options
 		link.start_party(party.members)
 	else:

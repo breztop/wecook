@@ -9,8 +9,6 @@ const PARK_RADIUS := 2.0
 const ARENA_DURATIONS := [300,600,900]
 signal start_requested(local_co_op: bool)
 signal practice_requested
-signal local_duel_requested
-signal local_split_requested
 signal level_requested(index: int)
 signal cancelled
 signal gate_opened(index: int)
@@ -35,7 +33,11 @@ const District := preload("district.gd")
 signal travel(id: StringName)
 signal visit(index: int)
 var district := &"adventure"
-var players := 0
+const Session := preload("res://network/network_session.gd")
+var room: Session
+var players := 2:
+	get:
+		return room.members.size() if room else players
 var start_stop := 0
 # Only the host (or local player) changes the match duration. The selected
 # stop + this value are consumed together when the host enters the match.
@@ -58,7 +60,7 @@ func _ready() -> void:
 		var icon: Texture2D = [preload("res://assets/ui/icons/star.svg"),
 			preload("res://assets/ui/icons/burger.svg"),
 			preload("res://assets/ui/icons/fish_sashimi.svg")][i]
-		picker.add_icon_item(icon, tr(District.TITLES[i]) + ("  ·  1P" if i == 2 and testing and Saves.testing() and players == 0 else ("  ·  2P" if i != 1 else "  ·  1–4P")))
+		picker.add_icon_item(icon, tr(District.TITLES[i]) + ("  ·  1P" if i == 2 and testing and Saves.testing() else ("  ·  2P" if i != 1 else "  ·  1–4P")))
 		picker.get_popup().set_item_icon_max_width(i,32)
 		picker.set_item_disabled(i, i != 1 and players > 2)
 	picker.select(District.IDS.find(district))
@@ -82,7 +84,6 @@ func _ready() -> void:
 	$Briefing/CoOp.pressed.connect(_enter)
 	$Briefing/Solo.pressed.connect(_enter)
 	$Briefing/Practice.pressed.connect(_practice)
-	$Briefing/Split.pressed.connect(_practice_split)
 	if district == &"adventure" and (testing or (progress.all_levels and not guest)):
 		var list := OptionButton.new()
 		list.name = "LevelPicker"
@@ -193,6 +194,19 @@ func _count() -> int:
 	return District.ARENA_STOPS.size() if district == &"arena" else District.SHOPS.size()
 
 
+func can_start() -> bool:
+	if testing and district == &"arena" and (not Saves.testing() or selected != 0):
+		return false
+	return room.can_start(district, testing) if room else Session.supports_players(district, players, testing)
+
+
+func refresh_room() -> void:
+	status = room.roster_title() if room else ""
+	for i in District.IDS.size():
+		picker.set_item_disabled(i, i != 1 and players > 2)
+	select_level(selected)
+
+
 func select_level(i: int) -> void:
 	if i < -1 or i >= _count():
 		return
@@ -220,25 +234,16 @@ func select_level(i: int) -> void:
 		if not arena:
 			preview.show_restaurant(i)
 		details.text = tr(["Separate kitchens","Shared kitchens · Interference"][i]) if arena else tr(["Three days","Twelve days","Practice"][i] if i < 3 else "Twelve days")
-		var solo_duel := arena and i == 0 and testing and Saves.testing() and players == 0 and not guest
+		var solo_duel := arena and i == 0 and testing and Saves.testing() and players == 1 and not guest
 		record.text = tr("Host chooses duration" if guest else "Match length") if arena else "1–4P"
 		$Briefing/Solo.visible = solo_duel
 		$Briefing/Solo.text = tr("Play solo")
 		$Briefing/Solo.disabled = not solo_duel
-		$Briefing/Practice.visible = arena and players == 0 and not guest
-		$Briefing/Practice.text = tr("Local 1v1")
-		# One local action per selected world stop; no third venue button.
-		# The legacy split signal is kept for direct test/scene compatibility.
-		$Briefing/Split.hide()
+		$Briefing/Practice.hide()
 		$Briefing/CoOp.visible = not solo_duel
-		if arena and players == 0 and not guest:
-			$Briefing/CoOp.position = Vector2(20,405)
-			$Briefing/CoOp.size = Vector2(186,70)
-			$Briefing/CoOp.add_theme_font_size_override("font_size",21)
-			$Briefing/Solo.position = Vector2(20,405)
-			$Briefing/Solo.size = Vector2(186,70)
-		$Briefing/CoOp.disabled = guest
-		$Briefing/CoOp.text = tr("Waiting for host" if guest else ("Multiplayer" if arena and not players else "Enter kitchen"))
+		var supported := can_start()
+		$Briefing/CoOp.disabled = guest or not supported
+		$Briefing/CoOp.text = tr("Waiting for host" if guest else ("Enter kitchen" if supported else "Requires 2 players"))
 		return
 	$Briefing/Name.text = "%02d   %s" % [i + 1, tr(Catalog.NAMES[i])]
 	var rules = Catalog.rules(i)
@@ -269,15 +274,18 @@ func select_level(i: int) -> void:
 			if progress.stars[i - 1] == 0
 			else tr("Need %d more stars") % (Progress.COST[4] - progress.total())
 		)
-	$Briefing/CoOp.disabled = guest or not valid or not progress.available(i)
+	var supported := can_start()
+	$Briefing/CoOp.disabled = guest or not valid or not progress.available(i) or not supported
 	$Briefing/CoOp.text = (
-		"Waiting for host" if guest else ("Enter kitchen" if progress.available(i) else "Locked")
+		"Waiting for host" if guest else ("Requires 2 players" if not supported else ("Enter kitchen" if progress.available(i) else "Locked"))
 	)
 	$Briefing/Solo.disabled = not valid
 	$Briefing/Practice.disabled = not valid
 
 
 func _enter() -> void:
+	if not can_start():
+		return
 	if district != &"adventure":
 		if selected >= 0 and not guest and not route.overview:
 			visit.emit(selected)
@@ -295,19 +303,11 @@ func _enter() -> void:
 
 
 func _practice() -> void:
-	if district == &"arena" and players == 0 and not guest and selected >= 0 and not route.overview:
-		local_duel_requested.emit()
-		return
 	if district != &"adventure":
 		return
 	if testing and selected >= 0 and valid and not route.overview:
 		level_requested.emit(selected)
 		practice_requested.emit()
-
-
-func _practice_split() -> void:
-	if district == &"arena" and players == 0 and not guest and selected >= 0 and not route.overview:
-		local_split_requested.emit()
 
 
 func open_gate(g: int) -> void:

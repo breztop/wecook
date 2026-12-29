@@ -2462,3 +2462,24 @@ msgstr "网络"
 
 msgid "Test"
 msgstr "测试"
+
+msgid "Add player"
+msgstr "添加玩家"
+
+msgid "Remove player"
+msgstr "移除玩家"
+
+msgid "Local player"
+msgstr "本地玩家"
+
+msgid "Enter world map"
+msgstr "进入世界地图"
+
+msgid "Join another room"
+msgstr "加入其他房间"
+
+msgid "Choose a kitchen that supports your room size."
+msgstr "选择符合房间人数的关卡。"
+
+msgid "Requires 2 players"
+msgstr "需要2名玩家"

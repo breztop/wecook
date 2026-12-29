@@ -21,6 +21,7 @@ var hosting := false
 # guest remains the peer used by two-seat kitchen replication.
 var guest := 0
 var capacity := 2
+var local_room := false
 var members := {}
 var _accepted := {}
 signal roster_changed
@@ -40,6 +41,57 @@ var _proposal := 0
 var _generation := 0
 var _switch_deadline := 0
 @onready var net := get_node("/root/NLNetwork")
+
+
+# A single roster lives for the entire room, including offline players.
+# active means the transport is connected/connecting, not that a room exists.
+func prepare_room(local: bool) -> void:
+	assert(not active)
+	local_room = local
+	capacity = 2
+	members = {1: 1}
+	roster_changed.emit()
+
+
+func change_local_players(delta: int) -> void:
+	if not local_room:
+		return
+	var count := clampi(members.size() + delta, 1, capacity)
+	if count == members.size():
+		return
+	if count == 2:
+		members[2] = 2
+	else:
+		members.erase(2)
+	roster_changed.emit()
+
+
+static func supports_players(world: StringName, count: int, test_mode := false) -> bool:
+	if world == &"restaurant":
+		return count in range(1, 5)
+	if test_mode and world in [&"adventure", &"arena"]:
+		return count == 1
+	return count == 2
+
+
+func can_start(world: StringName, test_mode := false) -> bool:
+	return (local_room or (active and hosting and guest != 0)) and supports_players(world, members.size(), test_mode)
+
+
+func roster_title() -> String:
+	var slots := members.values()
+	slots.sort()
+	var names := PackedStringArray()
+	for slot in slots:
+		names.append("P%d" % slot)
+	return tr("Local play" if local_room else ("Online" if online else "LAN")) + "  " + " · ".join(names)
+
+
+func connect_room(host: bool, internet: bool, address: String, port: int, code: String, password: String) -> void:
+	if internet:
+		open_room(host, address, code, password, 0)
+	else:
+		open(host, address, port, 0)
 
 
 func bind_party(commands: NLCommand) -> void:
@@ -83,6 +135,7 @@ func _begin(host: bool, internet: bool, selected: int, initial: StringName) -> b
 		disconnected.emit("Level configuration error.")
 		return false
 	members = {1: 1}
+	local_room = false
 	online = internet
 	hosting = host
 	level = selected
@@ -404,8 +457,12 @@ func _disconnect(reason: String) -> void:
 
 func close() -> void:
 	if not active:
+		local_room = false
+		members.clear()
+		capacity = 2
 		return
 	active = false
+	local_room = false
 	_clear_activity()
 	mode.exit()
 	mode = null

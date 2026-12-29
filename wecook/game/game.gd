@@ -243,6 +243,7 @@ func _clear_game() -> void:
 	_end_flight()
 	_discard_prepared_map()
 	_district = &"adventure"
+	testing = false
 	_parking.clear()
 	if is_instance_valid(local_activity):
 		_remove(local_activity)
@@ -274,10 +275,10 @@ func _show_home() -> void:
 	_clear_game()
 	var home: Home = load("res://ui/home.tscn").instantiate()
 	_set_page(home)
-	home.multiplayer_requested.connect(_open_lobby)
+	home.multiplayer_requested.connect(func(): _open_lobby("", true))
 	home.get_node("Briefing/Settings").pressed.connect(_options.bind(false))
 	home.get_node("Briefing/About").pressed.connect(_options.bind(true))
-	home.play_requested.connect(_start_map.bind(false))
+	home.play_requested.connect(func(): _open_room(true))
 	home.local_mode_requested.connect(_open_local_activity)
 	home.get_node("Briefing/Cookbook").pressed.connect(_open_cookbook)
 	home.get_node("Test").visible = OS.is_debug_build() and Saves.testing()
@@ -314,15 +315,22 @@ func _open_cookbook() -> void:
 	book.back.connect(_show_home)
 
 
-# Build the island over several frames only after the player requests it.
+# Build the island in batches, only after the room chooses to enter.
 func _start_map(test_mode: bool) -> void:
-	if not page is Home or _prepared_map != null:
+	if not page is Home or not test_mode or not Saves.testing():
+		return
+	lan.prepare_room(true)
+	_prepare_map_from(page, true)
+
+
+func _prepare_map_from(origin: Control, test_mode: bool) -> void:
+	if _prepared_map != null or page != origin:
 		return
 	_prepared_map = load(MAP_SCENE).instantiate()
 	var route = _prepared_map.get_node("Route")
 	while not route.prepare_next():
 		await get_tree().process_frame
-		if not is_instance_valid(route) or not page is Home:
+		if not is_instance_valid(route) or page != origin:
 			return
 	_show_map(test_mode)
 
@@ -420,12 +428,10 @@ var _flight: Control
 
 
 func _roster_changed() -> void:
-	if page is Lobby and lan.hosting:
-		page.show_members(lan.members)
+	if page is Lobby:
+		page.show_members()
 	elif page is MapPage:
-		page.players = lan.members.size()
-		for i in MapPage.District.IDS.size():
-			page.picker.set_item_disabled(i, i != 1 and page.players > 2)
+		page.refresh_room()
 
 
 func _leaving_mode() -> void:
@@ -507,7 +513,7 @@ func _end_flight() -> void:
 
 
 func _visit(index: int) -> void:
-	if _flying or _preparing:
+	if _flying or _preparing or not lan.can_start(_district, testing):
 		return
 	_remember_stop()
 	if _district == &"arena":
@@ -515,19 +521,19 @@ func _visit(index: int) -> void:
 			return
 		if lan.active:
 			lan.switch_mode(&"versus" if index == 0 else &"versus_shared", _arena_duration)
-		elif index == 0 and testing and Saves.testing():
+		elif testing and Saves.testing() and index == 0:
 			_local_duel = true
 			_start_shift(false)
-		else:
-			_open_lobby()
+		elif not testing:
+			_open_local_duel()
 	elif lan.active:
 		lan.mode.visit(index)
 	else:
 		_open_restaurant(index)
 
 
-func _open_local_duel(_split := false) -> void:
-	if _flying or _preparing or lan.active or _district != &"arena" or not page is MapPage or is_instance_valid(local_activity):
+func _open_local_duel() -> void:
+	if _flying or _preparing or lan.active or _district != &"arena" or not page is MapPage or is_instance_valid(local_activity) or not lan.can_start(&"arena"):
 		return
 	var selected: int = page.selected
 	if selected not in [0, 1]:
@@ -567,7 +573,7 @@ func _open_restaurant(index: int) -> void:
 	var restaurant = load("res://modes/restaurant/game/game.tscn").instantiate()
 	restaurant.embedded = true
 	restaurant.stop = index
-	restaurant.party = lan if lan.active else null
+	restaurant.session = lan if not lan.members.is_empty() else null
 	restaurant.returned.connect(func():
 		if lan.active:
 			lan.back_to_map()
@@ -587,6 +593,11 @@ func _show_map(test_mode := false) -> void:
 	var map := _prepared_map
 	_prepared_map = null
 	_leave_activity()
+	# Direct test/preview entry uses exactly the same local room as Home.
+	if not lan.active and (lan.members.is_empty() or testing != test_mode):
+		lan.prepare_room(true)
+		if not test_mode:
+			lan.change_local_players(1)
 	testing = test_mode
 	if map == null:
 		map = load(MAP_SCENE).instantiate()
@@ -595,7 +606,7 @@ func _show_map(test_mode := false) -> void:
 	if _district == &"arena":
 		map.arena_duration = _arena_duration
 	map.get_node("Route").district = _district
-	map.players = lan.members.size() if lan.active else 0
+	map.room = lan
 	map.travel.connect(_travel)
 	map.visit.connect(_visit)
 	map.guest = lan.active and not lan.hosting
@@ -607,13 +618,11 @@ func _show_map(test_mode := false) -> void:
 		map.progress.last = _level_index
 	map.mobile = OS.has_feature("android") or "--touch" in OS.get_cmdline_user_args()
 	map.sensitivity = sensitivity
-	map.status = (("LAN " if not lan.online else "") + ("P%d" % lan.members.get(lan.guest,2) if map.guest else "P1")) if lan.active else ""
+	map.status = lan.roster_title()
 	map.level_requested.connect(_load_level)
 	map.start_requested.connect(_enter_kitchen)
 	map.practice_requested.connect(_start_practice)
-	map.local_duel_requested.connect(_open_local_duel)
-	map.local_split_requested.connect(_open_local_duel.bind(true))
-	map.cancelled.connect(_confirm_leave if lan.active else _show_home)
+	map.cancelled.connect(_confirm_leave if lan.active else (_show_home if testing else _show_room))
 	map.gate_opened.connect(func(g):
 		audio.play(&"unlock")
 		if lan.active:
@@ -630,7 +639,7 @@ func _show_map(test_mode := false) -> void:
 
 
 func _enter_kitchen(duo: bool) -> void:
-	if _flying or _preparing:
+	if _flying or _preparing or not lan.can_start(&"adventure", testing):
 		return
 	if not testing:
 		if not campaign.available(_level_index) or (lan.active and not lan.hosting):
@@ -648,27 +657,40 @@ func _enter_kitchen(duo: bool) -> void:
 			_start_shift(duo)
 
 
-func _open_lobby(message := "") -> void:
+func _open_lobby(message := "", auto_create := false, online_entry := true) -> void:
+	_open_room(false, message, auto_create, online_entry if message.is_empty() else lan.online)
+
+
+func _open_room(local: bool, message := "", auto_create := false, online_entry := true) -> void:
 	_clear_game()
+	lan.prepare_room(local)
+	_show_room(message, auto_create, online_entry)
+
+
+func _show_room(message := "", auto_create := false, online_entry := true) -> void:
+	_discard_prepared_map()
+	_leave_activity()
 	var lobby: Lobby = load("res://ui/network_lobby.tscn").instantiate()
+	lobby.room = lan
 	lobby.server = server
+	lobby.online = online_entry
 	_set_page(lobby)
-	lobby.room_requested.connect(func(host, url, code, password):
+	lobby.cancelled.connect(_show_home)
+	if lan.local_room:
+		lobby.enter_requested.connect(func(): _prepare_map_from(lobby, false))
+		return
+	lobby.requested.connect(func(host, internet, address, port, code, password):
 		lan.campaign = campaign if host else Progress.new()
-		lan.capacity = lobby.capacity if host else 2
-		lan.open_room(host, url, code, password, 0, lobby.mode_id)
+		if not host:
+			lan.capacity = 2
+		lan.connect_room(host, internet, address, port, code, password)
 	)
 	lan.net.room_code_ready.connect(lobby.allocated)
-	if message:
-		if not lan.online:
-			lobby.set_online(false)
+	lobby.switch_requested.connect(func(want_online): _open_room(false, "", false, want_online))
+	if not message.is_empty():
 		lobby.status.text = message
-	lobby.requested.connect(func(host, address, port):
-		lan.campaign = campaign if host else Progress.new()
-		lan.capacity = lobby.capacity if host else 2
-		lan.open(host, address, port, 0, lobby.mode_id)
-	)
-	lobby.cancelled.connect(_show_home)
+	elif auto_create:
+		lobby.default_create.call_deferred()
 
 
 func _can_enter_mode(mode: Session.Mode) -> bool:

@@ -12,8 +12,8 @@ func run():
 	var game = load("res://game/game.tscn").instantiate()
 	root.add_child(game)
 	create_timer(40).timeout.connect(func(): quit(1))
-	game._open_lobby()
 	var online = args[3] != "lan"
+	game._open_lobby("", false, online)
 	if not host:
 		await create_timer(2.5 if online else .8).timeout
 	var lan = game.lan

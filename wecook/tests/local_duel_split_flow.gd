@@ -12,11 +12,10 @@ func _run() -> void:
 	game._district = &"arena"
 	game._show_map(false)
 	await process_frame
-	_check(game.page.get_node("Briefing/Practice").visible, "local duel entry")
-	_check(game.page.get_node("Briefing/CoOp").visible, "online entry retained")
+	_check(game.page.get_node("Briefing/CoOp").visible and not game.page.get_node("Briefing/Practice").visible, "unified local duel entry")
 	game.page.arena_duration = 600
 	game.page.park(0)
-	game.page.get_node("Briefing/Practice").pressed.emit()
+	game.page.get_node("Briefing/CoOp").pressed.emit()
 	await _frames(4)
 	var duel := game.local_activity as Duel
 	if duel == null:

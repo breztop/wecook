@@ -4,8 +4,12 @@ const Session := preload("res://network/network_session.gd")
 const Catalog := preload("res://levels/catalog.gd")
 const Prompt := preload("res://ui/game_prompt.gd")
 
-signal requested(host: bool, address: String, port: int)
+signal requested(host: bool, internet: bool, address: String, port: int, code: String, password: String)
 signal cancelled
+signal enter_requested
+signal switch_requested(want_online: bool)
+var room: Session
+var join_other: Button
 
 @onready var address: LineEdit = $Card/Address
 @onready var port: LineEdit = $Card/Port
@@ -15,6 +19,10 @@ signal cancelled
 
 
 func _ready() -> void:
+	$Back.pressed.connect(cancelled.emit)
+	if room.local_room:
+		_setup_local()
+		return
 	$Card/Help.pressed.connect(_help)
 	var ips := PackedStringArray()
 	for ip in IP.get_local_addresses():
@@ -25,9 +33,6 @@ func _ready() -> void:
 	$Card/IP.mouse_filter = Control.MOUSE_FILTER_STOP
 	host.pressed.connect(_open.bind(true))
 	join.pressed.connect(_open.bind(false))
-	$Back.pressed.connect(cancelled.emit)
-	mode_id = Modes.DEFAULT
-	selection = Modes.create(mode_id)
 	_setup_online()
 
 
@@ -46,65 +51,77 @@ func _help() -> void:
 func _open(as_host: bool) -> void:
 	if busy:
 		return
-	if online:
-		_open_online(as_host)
-		return
-	var ip := address.text.strip_edges()
+	var endpoint := address.text.strip_edges()
 	var number := port.text.to_int()
-	if not port.text.is_valid_int() or number < 1 or number > 65535:
-		status.text = "Enter a port from 1 to 65535."
-		return
-	if not as_host and not ip.is_valid_ip_address():
-		status.text = "Enter the host's IP address."
-		return
+	var code := ""
+	var pin := ""
+	if online:
+		code = endpoint.to_upper()
+		if not _valid_code(code):
+			status.text = "Enter a five-character room code."
+			return
+		pin = port.text
+		for ch in pin:
+			if not "0123456789".contains(ch):
+				status.text = "Use digits for the PIN."
+				return
+		address.text = code
+		endpoint = server.replace("https://", "wss://") + "/relay/v1/ws"
+	else:
+		if not port.text.is_valid_int() or number < 1 or number > 65535:
+			status.text = "Enter a port from 1 to 65535."
+			return
+		if not as_host and not endpoint.is_valid_ip_address():
+			status.text = "Enter the host's IP address."
+			return
+	busy = true
+	http.cancel_request()
+	show_members()
 	$Seat0/State.text = "You • Host" if as_host else "Connecting"
-	$Seat1/State.text = "Waiting for guest" if as_host else "You • Guest"
 	$Card/Waiting.show()
 	$Card/Waiting.text = "Waiting for guest..." if as_host else "Connecting..."
-	host.hide()
-	join.hide()
+	switch_mode.visible = as_host
+	join_other.visible = as_host
+	for control in [host, join, mode, directory]:
+		control.hide()
+	tools.get_child(1).hide()
 	address.editable = false
 	port.editable = false
-	status.text = "UDP %d   ·   1 / %d" % [number, capacity] if as_host else "Connecting…"
-	busy = true
-	switch_mode.hide()
-	mode.hide()
-	requested.emit(as_host, ip, number)
+	status.text = "UDP %d   ·   1 / %d" % [number, room.capacity] if as_host and not online else "Connecting…"
+	requested.emit(as_host, online, endpoint, number, code, pin)
+	if online:
+		port.clear()
 
 
-signal room_requested(hosting: bool, url: String, code: String, password: String)
-var tools := HBoxContainer.new()
-var online := false
+var tools: HBoxContainer
+var online := true
 var server := ""
-var rows := VBoxContainer.new()
-var directory := Panel.new()
-var switch_mode := Button.new()
+var rows: VBoxContainer
+var directory: Panel
+var switch_mode: Button
 var busy := false
-const Modes := Session.Modes
-var mode_id := Modes.DEFAULT
-var selection: Session.Mode
-var capacity := 2
-var mode := OptionButton.new()
-var http := HTTPRequest.new()
+var mode: OptionButton
+var http: HTTPRequest
 
 
 func _setup_online() -> void:
+	tools = HBoxContainer.new()
+	rows = VBoxContainer.new()
+	directory = Panel.new()
+	switch_mode = Button.new()
+	join_other = Button.new()
+	mode = OptionButton.new()
+	http = HTTPRequest.new()
 	mode.position = Vector2(172, 24)
 	mode.size = Vector2(202, 54)
 	mode.add_theme_font_size_override("font_size", 21)
 	for size in range(2,5):
 		mode.add_item(tr("%d players") % size, size)
 	mode.item_selected.connect(func(index):
-		capacity = mode.get_item_id(index)
-		_show_capacity()
+		room.capacity = mode.get_item_id(index)
+		show_members()
 	)
-	for i in [2,3]:
-		var seat := $Seat1.duplicate() as Panel
-		seat.name = "Seat%d" % i
-		seat.position = Vector2(90 if i == 2 else 955, 616)
-		seat.get_node("Player").text = "P%d" % (i+1)
-		add_child(seat)
-	_show_capacity()
+	show_members()
 	add_child(mode)
 	tools.position = Vector2(432, 227)
 	add_child(tools)
@@ -137,8 +154,19 @@ func _setup_online() -> void:
 	switch_mode.position = Vector2(1050, 24)
 	switch_mode.size = Vector2(200, 54)
 	switch_mode.theme_type_variation = &"Paper"
-	switch_mode.pressed.connect(func(): set_online(not online))
+	switch_mode.pressed.connect(func():
+		if busy:
+			switch_requested.emit(not online)
+		else:
+			set_online(not online))
 	add_child(switch_mode)
+	join_other.text = "Join another room"
+	join_other.position = Vector2(1050, 88)
+	join_other.size = Vector2(200, 50)
+	join_other.theme_type_variation = &"Paper"
+	join_other.pressed.connect(func(): switch_requested.emit(online))
+	add_child(join_other)
+	join_other.hide()
 	directory.position = Vector2(906, 148)
 	directory.size = Vector2(350, 356)
 	directory.theme_type_variation = &"DialogPanel"
@@ -174,24 +202,74 @@ func _setup_online() -> void:
 	address.text_submitted.connect(func(_text): _open(false))
 	port.text_changed.connect(_privacy)
 	port.text_submitted.connect(func(_text): _open(false))
-	set_online(true)
+	set_online(online)
 
 
-func _show_capacity() -> void:
-	$Seat2.visible = capacity >= 3
-	$Seat3.visible = capacity >= 4
+func _setup_local() -> void:
+	$Heading.text = "Local play"
+	$Card/Local.text = "Players"
+	$Card/Help.hide()
+	$Card/AddressLabel.hide()
+	$Card/PortLabel.hide()
+	address.hide()
+	port.hide()
+	host.text = "Add player"
+	join.text = "Remove player"
+	for button in [host, join]:
+		button.add_theme_font_size_override("font_size", 22)
+	host.position.y = 122
+	join.position.y = 122
+	host.pressed.connect(room.change_local_players.bind(1))
+	join.pressed.connect(room.change_local_players.bind(-1))
+	var enter := Button.new()
+	enter.name = "EnterWorld"
+	enter.text = "Enter world map"
+	enter.position = Vector2(30, 277)
+	enter.size = Vector2(420, 70)
+	enter.add_theme_font_size_override("font_size", 25)
+	enter.pressed.connect(enter_requested.emit)
+	$Card.add_child(enter)
+	show_members()
 
 
-func show_members(members: Dictionary) -> void:
-	status.text = "%d / %d" % [members.size(), capacity]
-	for i in range(1,capacity):
-		get_node("Seat%d/State" % i).text = "Connected" if i+1 in members.values() else "Waiting for guest"
+func default_create() -> void:
+	if not room.local_room and not busy:
+		_open(true)
+
+
+# Display real seats only. Additional cards are instantiated when a peer
+# (or a local player) takes that seat, rather than reserving empty panels.
+func show_members() -> void:
+	var members := room.members
+	var count := members.size()
+	var occupancy := "%d / %d" % [count, room.capacity]
+	if room.local_room:
+		host.disabled = count == room.capacity
+		join.disabled = count <= 1
+		$Card/IP.text = occupancy
+		status.text = tr("Choose a kitchen that supports your room size.")
+	else:
+		status.text = occupancy
+	for i in range(4):
+		var seat := get_node_or_null("Seat%d" % i) as Panel
+		var present := i + 1 in members.values()
+		if seat == null and present:
+			seat = $Seat1.duplicate() as Panel
+			seat.name = "Seat%d" % i
+			seat.position = Vector2(90 if i == 2 else 955, 616)
+			seat.get_node("Player").text = "P%d" % (i + 1)
+			add_child(seat)
+		if seat == null:
+			continue
+		seat.visible = present
+		if present:
+			seat.get_node("State").text = tr("Local player" if room.local_room else ("Host" if i == 0 else "Connected"))
 
 
 func _update_titles() -> void:
 	mode.visible = not busy
 	mode.theme_type_variation = &""
-	switch_mode.text = (selection.lan_title if mode_id == Modes.DEFAULT else "LAN") if online else "Online"
+	switch_mode.text = "LAN" if online else "Online"
 	$Heading.text = "Online" if online else "LAN"
 
 
@@ -294,30 +372,6 @@ func _valid_code(code: String) -> bool:
 		if letter not in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789":
 			return false
 	return code.length() == 5
-
-
-func _open_online(as_host: bool) -> void:
-	address.text = address.text.strip_edges().to_upper()
-	if not _valid_code(address.text):
-		status.text = "Enter a five-character room code."
-		return
-	for ch in port.text:
-		if not "0123456789".contains(ch):
-			status.text = "Use digits for the PIN."
-			return
-	busy = true
-	switch_mode.hide()
-	mode.hide()
-	directory.hide()
-	tools.get_child(1).hide()
-	host.hide()
-	join.hide()
-	address.editable = false
-	port.editable = false
-	$Card/Waiting.show()
-	status.text = "Connecting…"
-	room_requested.emit(as_host, server.replace("https://", "wss://") + "/relay/v1/ws", address.text, port.text)
-	port.clear()
 
 
 func allocated(code: String) -> void:

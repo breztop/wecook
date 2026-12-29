@@ -42,11 +42,11 @@ func _run() -> void:
 	page._update_parked_preview(Map.PARK_SECONDS)
 	check(page.preview.index == 1 and page.preview._wanted == page.preview.ARENA_SCENES[1], "clash preview at parked van")
 	check(ResourceLoader.exists(page.preview._wanted), "stage two scene available in integrated build")
-	check(page.get_node("Briefing/Practice").visible and not page.get_node("Briefing/Split").visible, "one local action for the selected arena")
+	check(page.get_node("Briefing/CoOp").visible and not page.get_node("Briefing/Practice").visible and not page.get_node("Briefing/Split").visible, "one local action for the selected arena")
 	var visited: Array[int] = []
 	page.visit.connect(func(i): visited.append(i))
 	page._enter()
-	check(visited.size() == 1 and visited[0] == 1, "online selection emits second level")
+	check(visited.size() == 1 and visited[0] == 1, "unified selection emits second level")
 	page._toggle()
 	check(page.route.overview and not page.get_node("Briefing").visible and page.preview.index == -1,"whole island map and preview cleanup")
 	page._toggle()

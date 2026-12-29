@@ -157,7 +157,7 @@ func _gate_peer(sender: int, bytes: PackedByteArray) -> void:
 
 
 func select_kitchen(index: int) -> void:
-	if not mode.uses_campaign or switch_pending() or not on_map or not hosting or not campaign.available(index):
+	if not can_start(&"adventure") or not mode.uses_campaign or switch_pending() or not on_map or not campaign.available(index):
 		return
 	prepare_kitchen(index)
 	if not _closing:
