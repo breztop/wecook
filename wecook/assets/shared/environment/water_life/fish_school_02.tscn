@@ -2,7 +2,7 @@
 
 [ext_resource type="ArrayMesh" path="res://assets/scene_meshes/shared_fish_school_v6tw5_c99d83e1.res" id="mesh_shared_0"]
 
-[ext_resource type="Script" path="res://levels/level_14/visuals/fish_school.gd" id="1_kvc2p"]
+[ext_resource type="Script" path="res://assets/shared/environment/water_life/fish_school.gd" id="1_kvc2p"]
 
 [ext_resource type="SphereMesh" path="res://assets/shared/visual_primitives/sphere_a93fbc18e3.tres" id="sphere_a93fbc18e3"]
 [ext_resource type="StandardMaterial3D" path="res://assets/shared/visual_primitives/mat_palette_9e6e125167.tres" id="mat_palette_9e6e125167"]

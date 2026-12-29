@@ -1,0 +1,57 @@
+[gd_scene load_steps=5 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Wall"]
+albedo_color = Color(0.53, 0.39, 0.32, 1)
+roughness = 0.85
+[sub_resource type="StandardMaterial3D" id="Rim"]
+albedo_color = Color(0.65, 0.49, 0.39, 1)
+roughness = 0.85
+[sub_resource type="StandardMaterial3D" id="Soil"]
+albedo_color = Color(0.22, 0.16, 0.105, 1)
+roughness = 0.97
+[sub_resource type="BoxMesh" id="Unit"]
+size = Vector3(1, 1, 1)
+
+[node name="PlanterBox" type="Node3D"]
+
+[node name="Body" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.132, 0)
+scale = Vector3(0.84, 0.264, 0.6)
+mesh = SubResource("Unit")
+material_override = SubResource("Wall")
+cast_shadow = 0
+
+[node name="Soil" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.272, 0)
+scale = Vector3(0.74, 0.019, 0.5)
+mesh = SubResource("Unit")
+material_override = SubResource("Soil")
+cast_shadow = 0
+
+[node name="LipN" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.3, -0.3)
+scale = Vector3(0.9, 0.06, 0.06)
+mesh = SubResource("Unit")
+material_override = SubResource("Rim")
+cast_shadow = 0
+
+[node name="LipS" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.3, 0.3)
+scale = Vector3(0.9, 0.06, 0.06)
+mesh = SubResource("Unit")
+material_override = SubResource("Rim")
+cast_shadow = 0
+
+[node name="LipW" type="MeshInstance3D" parent="."]
+position = Vector3(-0.42, 0.3, 0)
+scale = Vector3(0.06, 0.06, 0.6)
+mesh = SubResource("Unit")
+material_override = SubResource("Rim")
+cast_shadow = 0
+
+[node name="LipE" type="MeshInstance3D" parent="."]
+position = Vector3(0.42, 0.3, 0)
+scale = Vector3(0.06, 0.06, 0.6)
+mesh = SubResource("Unit")
+material_override = SubResource("Rim")
+cast_shadow = 0

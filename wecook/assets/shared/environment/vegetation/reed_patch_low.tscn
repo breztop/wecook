@@ -1,0 +1,101 @@
+[gd_scene load_steps=7 format=3]
+
+[sub_resource type="StandardMaterial3D" id="LeafDark"]
+albedo_color = Color(0.255, 0.427, 0.224, 1)
+roughness = 0.82
+[sub_resource type="StandardMaterial3D" id="LeafLight"]
+albedo_color = Color(0.467, 0.565, 0.267, 1)
+roughness = 0.82
+[sub_resource type="StandardMaterial3D" id="Seed"]
+albedo_color = Color(0.49, 0.32, 0.17, 1)
+roughness = 0.9
+[sub_resource type="BoxMesh" id="Blade"]
+size = Vector3(1, 1, 1)
+[sub_resource type="CylinderMesh" id="Head"]
+top_radius = 0.033
+bottom_radius = 0.035
+height = 0.19
+radial_segments = 6
+rings = 1
+[sub_resource type="CylinderMesh" id="Stem"]
+top_radius = 0.012
+bottom_radius = 0.018
+height = 0.73
+radial_segments = 5
+rings = 1
+
+[node name="ReedPatchLow" type="Node3D"]
+
+[node name="StemA" type="MeshInstance3D" parent="."]
+position = Vector3(-0.15, 0.365, 0.04)
+mesh = SubResource("Stem")
+material_override = SubResource("LeafDark")
+cast_shadow = 0
+
+[node name="HeadA" type="MeshInstance3D" parent="."]
+position = Vector3(-0.15, 0.79, 0.04)
+mesh = SubResource("Head")
+material_override = SubResource("Seed")
+cast_shadow = 0
+
+[node name="StemB" type="MeshInstance3D" parent="."]
+position = Vector3(0.17, 0.31, -0.10)
+scale = Vector3(0.85, 0.85, 0.85)
+mesh = SubResource("Stem")
+material_override = SubResource("LeafDark")
+cast_shadow = 0
+
+[node name="HeadB" type="MeshInstance3D" parent="."]
+position = Vector3(0.17, 0.67, -0.10)
+scale = Vector3(0.85, 0.85, 0.85)
+mesh = SubResource("Head")
+material_override = SubResource("Seed")
+cast_shadow = 0
+
+[node name="Blade0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.26, 0.25, 0.05)
+rotation = Vector3(0.13, 0, 0.46)
+scale = Vector3(0.055, 0.56, 0.022)
+mesh = SubResource("Blade")
+material_override = SubResource("LeafLight")
+cast_shadow = 0
+
+[node name="Blade1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.08, 0.33, 0.09)
+rotation = Vector3(-0.17, 0, 0.18)
+scale = Vector3(0.055, 0.67, 0.022)
+mesh = SubResource("Blade")
+material_override = SubResource("LeafDark")
+cast_shadow = 0
+
+[node name="Blade2" type="MeshInstance3D" parent="."]
+position = Vector3(0.25, 0.27, -0.03)
+rotation = Vector3(0.11, 0, -0.38)
+scale = Vector3(0.055, 0.58, 0.022)
+mesh = SubResource("Blade")
+material_override = SubResource("LeafLight")
+cast_shadow = 0
+
+[node name="Blade3" type="MeshInstance3D" parent="."]
+position = Vector3(0.34, 0.22, 0.05)
+rotation = Vector3(-0.1, 0, -0.58)
+scale = Vector3(0.055, 0.51, 0.022)
+mesh = SubResource("Blade")
+material_override = SubResource("LeafDark")
+cast_shadow = 0
+
+[node name="Blade4" type="MeshInstance3D" parent="."]
+position = Vector3(0.02, 0.22, -0.1)
+rotation = Vector3(0.43, 0, 0.12)
+scale = Vector3(0.055, 0.48, 0.022)
+mesh = SubResource("Blade")
+material_override = SubResource("LeafLight")
+cast_shadow = 0
+
+[node name="Blade5" type="MeshInstance3D" parent="."]
+position = Vector3(-0.2, 0.18, -0.07)
+rotation = Vector3(0.25, 0, 0.59)
+scale = Vector3(0.055, 0.41, 0.022)
+mesh = SubResource("Blade")
+material_override = SubResource("LeafDark")
+cast_shadow = 0

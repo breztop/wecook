@@ -4,9 +4,9 @@
 [ext_resource type="PackedScene" path="res://assets/map/LS_HOUSE_A.glb" id="e2"]
 [ext_resource type="PackedScene" path="res://assets/map/LS_HOUSE_B.glb" id="e3"]
 [ext_resource type="PackedScene" path="res://assets/map/LS_DL_BCH_PALM.glb" id="e4"]
-[ext_resource type="PackedScene" path="res://levels/level_14/visuals/boat.tscn" id="e5"]
-[ext_resource type="PackedScene" path="res://levels/level_14/visuals/buoy.tscn" id="e6"]
-[ext_resource type="PackedScene" path="res://levels/level_14/visuals/fish_school.tscn" id="e7"]
+[ext_resource type="PackedScene" path="res://assets/shared/environment/water_life/boat.tscn" id="e5"]
+[ext_resource type="PackedScene" path="res://assets/shared/environment/water_life/buoy.tscn" id="e6"]
+[ext_resource type="PackedScene" path="res://assets/shared/environment/water_life/fish_school.tscn" id="e7"]
 [ext_resource type="Script" path="res://levels/shared/coastal_water.gd" id="e8"]
 
 [ext_resource type="PackedScene" path="res://assets/shared/coastal/dock_piling.tscn" id="coastal_piling"]

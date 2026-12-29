@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://levels/level_14/visuals/buoy.gd" id="1_o21oq"]
+[ext_resource type="Script" path="res://assets/shared/environment/water_life/buoy.gd" id="1_o21oq"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jufkc"]
 albedo_color = Color(0.8980392, 0.73333335, 0.45490196, 1)

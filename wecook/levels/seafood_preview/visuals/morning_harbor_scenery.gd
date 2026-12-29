@@ -2,9 +2,9 @@ extends "res://kitchen/world/motion_piece.gd"
 # Reusable presentation only; no station, collision or recipe logic.
 const StaticBatch := preload("res://kitchen/world/static_mesh_batch.gd")
 const Art := preload("res://kitchen/world/stage_art.gd")
-const Boat := preload("res://levels/level_14/visuals/boat.tscn")
-const Buoy := preload("res://levels/level_14/visuals/buoy.tscn")
-const Fish := preload("res://levels/level_14/visuals/fish_school.tscn")
+const Boat := preload("res://assets/shared/environment/water_life/boat.tscn")
+const Buoy := preload("res://assets/shared/environment/water_life/buoy.tscn")
+const Fish := preload("res://assets/shared/environment/water_life/fish_school.tscn")
 const Crate := preload("res://assets/map/LS_PROP_CRATE.glb")
 const Barrel := preload("res://assets/map/LS_PROP_BARREL.glb")
 const Rock := preload("res://assets/map/LS_ROCK.glb")

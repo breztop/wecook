@@ -1,6 +1,6 @@
 [gd_scene format=4]
 
-[ext_resource type="Script" path="res://levels/level_14/visuals/lily_pad.gd" id="1_yknmg"]
+[ext_resource type="Script" path="res://assets/shared/environment/water_life/lily_pad.gd" id="1_yknmg"]
 
 [ext_resource type="BoxMesh" path="res://assets/shared/visual_primitives/box_44de5a0cc4.tres" id="box_44de5a0cc4"]
 [ext_resource type="SphereMesh" path="res://assets/shared/visual_primitives/sphere_a93fbc18e3.tres" id="sphere_a93fbc18e3"]

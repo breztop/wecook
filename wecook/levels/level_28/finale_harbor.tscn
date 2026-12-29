@@ -7,9 +7,9 @@
 [ext_resource type="PackedScene" path="res://levels/level_28/red_market_stall.tscn" id="e5"]
 [ext_resource type="PackedScene" path="res://levels/level_28/gold_market_stall.tscn" id="e6"]
 [ext_resource type="PackedScene" path="res://levels/level_28/fishing_trawler.tscn" id="e7"]
-[ext_resource type="PackedScene" path="res://levels/level_14/visuals/boat.tscn" id="e8"]
-[ext_resource type="PackedScene" path="res://levels/level_14/visuals/buoy.tscn" id="e9"]
-[ext_resource type="PackedScene" path="res://levels/level_14/visuals/fish_school.tscn" id="e10"]
+[ext_resource type="PackedScene" path="res://assets/shared/environment/water_life/boat.tscn" id="e8"]
+[ext_resource type="PackedScene" path="res://assets/shared/environment/water_life/buoy.tscn" id="e9"]
+[ext_resource type="PackedScene" path="res://assets/shared/environment/water_life/fish_school.tscn" id="e10"]
 [ext_resource type="Script" path="res://levels/shared/coastal_water.gd" id="e11"]
 
 [ext_resource type="PackedScene" path="res://assets/shared/coastal/dock_piling.tscn" id="coastal_piling"]

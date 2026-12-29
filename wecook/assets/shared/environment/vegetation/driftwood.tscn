@@ -1,0 +1,52 @@
+[gd_scene load_steps=5 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Bark"]
+albedo_color = Color(0.38, 0.27, 0.16, 1)
+roughness = 0.96
+[sub_resource type="StandardMaterial3D" id="Wood"]
+albedo_color = Color(0.68, 0.50, 0.29, 1)
+roughness = 0.92
+[sub_resource type="CylinderMesh" id="Log"]
+top_radius = 0.14
+bottom_radius = 0.18
+height = 1.48
+radial_segments = 7
+rings = 1
+[sub_resource type="CylinderMesh" id="End"]
+top_radius = 0.115
+bottom_radius = 0.115
+height = 0.014
+radial_segments = 7
+rings = 0
+
+[node name="Driftwood" type="Node3D"]
+
+[node name="Trunk" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.13, 0)
+rotation = Vector3(1.570796, 0, 0)
+mesh = SubResource("Log")
+material_override = SubResource("Bark")
+cast_shadow = 0
+
+[node name="BrokenBranch" type="MeshInstance3D" parent="."]
+position = Vector3(0.15, 0.21, -0.2)
+rotation = Vector3(0.65, 0, -0.86)
+scale = Vector3(0.40, 0.30, 0.40)
+mesh = SubResource("Log")
+material_override = SubResource("Bark")
+cast_shadow = 0
+
+[node name="CutFaceA" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.13, 0.742)
+rotation = Vector3(1.570796, 0, 0)
+mesh = SubResource("End")
+material_override = SubResource("Wood")
+cast_shadow = 0
+
+[node name="CutFaceB" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.13, -0.742)
+rotation = Vector3(1.570796, 0, 0)
+scale = Vector3(1.25, 1, 1.25)
+mesh = SubResource("End")
+material_override = SubResource("Wood")
+cast_shadow = 0

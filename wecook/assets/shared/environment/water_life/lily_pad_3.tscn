@@ -1,6 +1,6 @@
 [gd_scene format=4]
 
-[ext_resource type="Script" path="res://levels/level_14/visuals/lily_pad.gd" id="1_52vw2"]
+[ext_resource type="Script" path="res://assets/shared/environment/water_life/lily_pad.gd" id="1_52vw2"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rw8v7"]
 cull_mode = 2

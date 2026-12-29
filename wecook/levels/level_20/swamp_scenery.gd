@@ -2,6 +2,8 @@ extends "res://kitchen/world/stage_scenery.gd"
 
 # A distinct wetland shore for the fixed kitchen rows and steerable raft. All additions
 # remain visual children, never motion supports or interactive devices.
+const REED := preload("res://assets/shared/environment/vegetation/reed_patch_low.tscn")
+const DRIFTWOOD := preload("res://assets/shared/environment/vegetation/driftwood.tscn")
 const Batch := preload("res://kitchen/world/static_mesh_batch.gd")
 const ROCK := preload("res://assets/map/LS_ROCK.glb")
 const STUMP := preload("res://assets/map/LS_PROP_STUMP.glb")
@@ -46,9 +48,7 @@ func _wetland_islands() -> void:
 		_tree_roots(p+Vector3(-.35,.41,.0),z)
 		for j in 4:
 			_reeds(p+Vector3(-1.2+j*.8,.25,-.35),1)
-		var log:=wetlands.box(p+Vector3(.6,.36,-.18),Vector3(.28,.28,1.55),"74563c")
-		log.rotation.y=1.18
-		log.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		wetlands.prop(DRIFTWOOD,p+Vector3(.6,.36,-.18),1.55,1.18)
 	# Irregular islands outside the floating kitchens' travel, not new floor.
 	# Each cap and bank use one small faceted mesh, rather than rock piles.
 	for side in [-1,1]:
@@ -73,9 +73,7 @@ func _wetland_islands() -> void:
 			_tree_roots(p+Vector3(0,.38,.2),i*2.1)
 			for j in 3:
 				_reeds(p+Vector3(-1.12+j*.76,.24,-.55),side)
-			var log:=wetlands.box(p+Vector3(side*.63,.36,-.14),Vector3(.25,.25,1.65),"74563c")
-			log.rotation.y=side*.76
-			log.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			wetlands.prop(DRIFTWOOD,p+Vector3(side*.63,.36,-.14),1.65,side*.76)
 		_island(Vector3(side*8.9,-1.03,-9.6),Vector2(2.25,1.3),side*2.1)
 		_tree_roots(Vector3(side*8.9,-.58,-9.6),side*1.8)
 
@@ -165,11 +163,11 @@ func _banks() -> void:
 
 
 func _reeds(p: Vector3, side: int) -> void:
-	for i in 4:
-		var start := p+Vector3((i-1.5)*0.17,0,0.12*cos(i))
-		var blade := wetlands.beam(start,start+Vector3(side*(i-1.5)*0.17,0.55+0.12*(i%3),0.08*sin(i)),
-			0.06,"779044" if i%2==0 else "416d39")
-		blade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var reeds := REED.instantiate() as Node3D
+	wetlands.add_child(reeds)
+	reeds.position = p
+	reeds.rotation.y = 0.0 if side > 0 else PI
+	reeds.scale = Vector3.ONE * .85
 
 
 func _lilies() -> void:

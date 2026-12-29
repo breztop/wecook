@@ -1,9 +1,9 @@
 extends "res://kitchen/world/motion_piece.gd"
 ## Visual-only coastline; collision/interaction uses explicitly authored independent deck nodes.
 const Art:=preload("res://kitchen/world/stage_art.gd")
-const Boat:=preload("res://levels/level_14/visuals/boat.tscn")
-const Buoy:=preload("res://levels/level_14/visuals/buoy.tscn")
-const Fish:=preload("res://levels/level_14/visuals/fish_school.tscn")
+const Boat:=preload("res://assets/shared/environment/water_life/boat.tscn")
+const Buoy:=preload("res://assets/shared/environment/water_life/buoy.tscn")
+const Fish:=preload("res://assets/shared/environment/water_life/fish_school.tscn")
 const HouseA:=preload("res://assets/map/LS_HOUSE_A.glb")
 const HouseB:=preload("res://assets/map/LS_HOUSE_B.glb")
 const SushiCart:=preload("res://assets/map/LS_CS_SUSHI_CART.glb")

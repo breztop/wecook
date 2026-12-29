@@ -3,7 +3,7 @@
 [ext_resource type="ArrayMesh" path="res://assets/scene_meshes/boat_nvrpm_84b8e188.res" id="mesh_shared_0"]
 [ext_resource type="ArrayMesh" path="res://assets/scene_meshes/shared_boat_gbgto_5a9232a3.res" id="mesh_shared_1"]
 
-[ext_resource type="Script" path="res://levels/level_14/visuals/boat.gd" id="1_x0vkd"]
+[ext_resource type="Script" path="res://assets/shared/environment/water_life/boat.gd" id="1_x0vkd"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_x8j8x"]
 albedo_color = Color(0.8392157, 0.65882355, 0.47058824, 1)

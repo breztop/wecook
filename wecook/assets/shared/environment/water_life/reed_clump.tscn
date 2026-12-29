@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://levels/level_14/visuals/reed_clump.gd" id="1_cokr4"]
+[ext_resource type="Script" path="res://assets/shared/environment/water_life/reed_clump.gd" id="1_cokr4"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dtwgg"]
 albedo_color = Color(0.39215687, 0.5529412, 0.39215687, 1)
