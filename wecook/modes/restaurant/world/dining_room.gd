@@ -4,7 +4,7 @@ const Menu = preload("res://modes/restaurant/data/menu.gd")
 const Cooking = preload("res://modes/restaurant/rules/cooking.gd")
 const View = preload("kitchen_item_view.gd")
 const Ticket = preload("ticket.gd")
-const Guest = preload("res://modes/restaurant/customers/guest.gd")
+const Guest = preload("res://assets/restaurant/guests/guest.tscn")
 const Cook = preload("res://actors/cook.tscn")
 const Shadow = preload("res://kitchen/world/contact_shadow.gd")
 const Stage = preload("res://assets/restaurant/stage/restaurant_stage.tscn")
@@ -501,8 +501,9 @@ func draw(s: Dictionary, dt: float):
 	for i in s.guests.size():
 		var g = s.guests[i]
 		if customers.size() <= i:
-			var body = Guest.new(i)
+			var body = Guest.instantiate()
 			add_child(body)
+			body.setup(i)
 			body.position = guest_world(g.pos)
 			customers.append({"body":body,"label":caption(body,2.0),"ticket":null,"dish":""})
 		var c = customers[i]
