@@ -28,38 +28,68 @@ func find(s, kind):
 	return -1
 
 
+# A real first day of cooking, with shared ingredients and processing.
+# Limit/choice/accounting checks use the actual Day transitions rather than
+# injecting finished dishes or pretending to wash plates for twelve days.
 func service():
-	var r = Rules.new(4, "career", 0, 1, 0, 2)
+	var r = Rules.new(2, "career", 2, 1, 0, 2, "timed", 10)
 	var s = r.s
-	for option in ["starter", "sweet", "extra"]:
-		s.phase = "summary"
-		s.pending = [option]
-		check(r.choose(option, Layout.SPAWNS), "side course")
-	s.phase = "prep"
-	for day in range(1, 13):
-		check(r.advance(Layout.SPAWNS) == "开始营业", "day start")
-		for tick in 1800:
-			r.tick(.5)
-			for g in s.guests:
-				if g.state == "order":
-					r.use(0, r.customers._station(g))
-				if g.state == "wait" and s.stock > 0:
-					if g.dish in Menu.PRICES:
-						s.stock -= 1
-					s.hands[0] = g.dish
-					r.use(0, r.customers._station(g))
-				if g.table >= 0 and s.stations[g.table].item == "dirty":
-					r.use(0, g.table)
-					s.hands[0] = ""
-					s.stock += 1
-			if s.phase != "open":
-				break
-		check(s.phase == ("won" if day == 12 else "summary"), "end of day " + str(day))
-		if s.pending:
-			check(s.pending.size() == 3 and r.choose(s.pending[0], Layout.SPAWNS), "choice")
-		if day < 12:
-			r.advance(Layout.SPAWNS)
-	check(s.served >= 180 and s.rep == 5, "long campaign served " + str(s.served))
+	var spawn = Layout.SPAWNS.slice(0,2)
+	var takeaway := 0
+	var booked := 0
+	check(r.advance(spawn) == "开始营业", "day start")
+	for step in 1800:
+		r.tick(.2)
+		for g in s.guests:
+			if g.state != "order": continue
+			var id = r.customers._station(g)
+			check(r.use(0,id) == "已点餐", "order")
+			check(g.dish == Menu.key(Menu.I.SALAD_DISH), "canonical first-day order")
+			r.use(0,find(s,"lettuce"))
+			r.use(0,find(s,"board"))
+			r.workers[0] = find(s,"board")
+			Rules.Cooking.tick(s,r.workers,Menu.rules(2).chop_time+.01)
+			r.workers[0] = -1
+			r.use(1,find(s,"rack"))
+			r.use(1,find(s,"board"))
+			check(s.hands[1] == g.dish,"shared cooking with two players")
+			var before_stock: int = s.stock
+			var result: String = r.use(1,id)
+			check(result in ["上菜","外带已交付"],"serve")
+			if g.type == "外带":
+				takeaway += 1
+				check(result == "外带已交付" and g.table == -1 and s.stock == before_stock+1 and s.stations[id].item == "", "takeaway returns clean plate")
+			if g.type == "预约": booked += 1
+		for i in s.stations.size():
+			if s.stations[i].item != "dirty": continue
+			r.use(0,i)
+			r.use(0,find(s,"sink"))
+			r.workers[0] = find(s,"sink")
+			Rules.Cooking.tick(s,r.workers,Menu.rules(2).wash_time+.01)
+			r.workers[0] = -1
+		if s.phase != "open": break
+	check(s.phase == "summary" and s.served == s.total and s.missed == 0,"real day completed")
+	check(takeaway == 1 and booked == 1,"real takeaway and booking covered")
+	check(s.stock == s.plates and s.income > 0 and s.total_income == s.income,"payment and plates conserved")
+	var earned = s.total_income
+	Rules.Day.account(s)
+	check(s.total_income == earned,"idempotent day accounting")
+	check(s.pending.size() == 3 and s.pending.all(func(x): return Rules.Day.DAILY.has(x)),"three timed policies")
+	check(r.advance(spawn) == "先选择一项经营方向","requires daily decision")
+	var choice = s.pending[0]
+	check(r.choose(choice,spawn),"choose real policy")
+	var money = s.money
+	check(r.advance(spawn) == "准备开店" and s.day == 2,"next day")
+	check(s.money == money-Rules.Day.daily_fee(choice) and s.cost == Rules.Day.daily_fee(choice),"policy fee")
+	for variant in ["timed","endless","seeded"]:
+		for limit in [10,20]:
+			var other = Rules.new(2,"career",2,1,0,2,variant,limit)
+			var state = other.s
+			check(state.limit == (limit if variant == "timed" else 12),"correct day limit")
+			# Isolated boundary assertion: no artificial meals or scoring.
+			state.day = state.limit
+			Rules.Day.finish(state)
+			check(state.phase == ("summary" if variant == "endless" else "won"),"correct final day")
 
 
 func bounds(ui):

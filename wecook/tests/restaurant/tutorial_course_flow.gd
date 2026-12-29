@@ -83,8 +83,8 @@ func run():
 			continue
 		var guest = s.guests[0]
 		check(r.use(0,guest.table)=="已点餐","order")
-		prepare(r,guest.main)
-		check(s.hands[0]==guest.main,"cook first order lesson %d: %s"%[stop+1,guest.main])
+		prepare(r,guest.dish)
+		check(s.hands[0]==guest.dish,"cook first order lesson %d: %s"%[stop+1,guest.dish])
 		check(r.use(0,guest.table)=="上菜","serve")
 		r.tick(5.1)
 		check(s.served==1,"credit sale")

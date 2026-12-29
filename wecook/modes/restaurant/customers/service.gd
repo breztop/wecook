@@ -129,14 +129,10 @@ func arrive(s):
 	var queued: int = s.guests.filter(func(g):return g.state=="queue").size()
 	for i in size:
 		var dish = family[(s.spawned + s.day - 1) % family.size()] if not career else family[(s.spawned + s.day - 1) % mini(family.size(), s.day if s.mode == "career" else family.size())]
-		var courses = [dish]
 		s.guests.append(
 			{
 				"state": "queue",
-				"main": dish,
-				"dish": courses.pop_front(),
-				"courses": courses,
-				"extras": 0,
+				"dish": dish,
 				"table": -1,
 				"pickup": pickup_station if type == "外带" else -1,
 				"left": QUEUE_PATIENCE,
@@ -248,20 +244,12 @@ func order(s, m, p):
 	s.hand_units[p] = 0
 	s.hand_heat[p] = 0.0
 	g.fast = g.left > g.limit * .65
-	if g.dish == g.main:
-		if g.get("pickup", -1) >= 0:
-			# Transfer food to the takeaway handoff and return its clean
-			# serving plate. It never occupies a dining table or creates dirty dishes.
-			s.stock += 1
-		else:
-			m.item = g.dish
-	if g.courses:
-		g.dish = g.courses.pop_front()
-		g.left = g.limit if g.dish == g.main else 50.0
-		return "下一道 · " + Menu.ITEMS[g.dish][0]
 	if g.get("pickup", -1) >= 0:
+		# A takeaway returns its plate without occupying a dining table.
+		s.stock += 1
 		pay(s, m, g)
 		return "外带已交付"
+	m.item = g.dish
 	g.state = "ready"
 	if party(s, g).all(func(x): return x.state == "ready"):
 		for member in party(s, g):
@@ -307,7 +295,7 @@ func pay(s, m, g):
 			var tile = Map.path(routes, seats[g.table])
 			if tile.size() >= 2 and not s.spills.has(tile[-2]):
 				s.spills.append(tile[-2])
-	var payment = Menu.PRICES[g.main if pickup else m.item] + tip + g.extras + Day.daily_payout(s)
+	var payment = Menu.PRICES[g.dish] + tip + Day.daily_payout(s)
 	s.tips += tip
 	s.income += payment
 	s.money += payment
