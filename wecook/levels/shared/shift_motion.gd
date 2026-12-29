@@ -5,6 +5,7 @@ const State := preload("res://kitchen/rules/kitchen_state.gd")
 const INTERVAL := 1.35
 # Ordered counter IDs. A blocked end backs up the line without dropping a dish.
 @export var conveyors := PackedStringArray()
+@export var refined_belts := false
 @export var walls := PackedVector3Array()
 @export var change_at := 0.0
 var tracks: Array[PackedStringArray] = []
@@ -34,6 +35,7 @@ func bind(stations: Dictionary) -> void:
 			_hearth(child)
 	# At junctions, draw one arrow pointing down the outgoing belt.
 	var directions := {}
+	var outgoing := {}
 	for line in conveyors:
 		var keys := line.split(",")
 		tracks.append(keys)
@@ -41,6 +43,7 @@ func bind(stations: Dictionary) -> void:
 			var pos: Vector3 = stations[keys[i]].position
 			if i + 1 < keys.size():
 				directions[keys[i]] = stations[keys[i + 1]].position - pos
+				outgoing[keys[i]] = true
 			elif not directions.has(keys[i]):
 				directions[keys[i]] = pos - stations[keys[i - 1]].position
 	for key in directions:
@@ -49,10 +52,18 @@ func bind(stations: Dictionary) -> void:
 		var cap := Art.new()
 		station.add_child(cap)
 		cap.rotation.y = atan2(-dir.z, dir.x)
-		cap.box(Vector3.UP * 0.862, Vector3(1.16, 0.028, 1.12), "394063")
+		cap.box(Vector3.UP * 0.862, Vector3(1.16, 0.028, 1.12), "38494a" if refined_belts else "394063")
 		for side in [-1, 1]:
-			cap.box(Vector3(0, 0.882, side * 0.51), Vector3(1.14, 0.038, 0.055), "f6b248")
-			cap.box(Vector3(0, 0.889, side * 0.14), Vector3(0.46, 0.024, 0.064), "72eeff", true).rotation.y = side * 0.74
+			cap.box(Vector3(0, 0.882, side * 0.51), Vector3(1.14, 0.038, 0.055), "c2b49a" if refined_belts else "f6b248")
+			if not refined_belts or outgoing.has(key):
+				cap.box(Vector3(0, 0.889, side * 0.14), Vector3(0.46, 0.024, 0.064), "f7cc72" if refined_belts else "72eeff", not refined_belts).rotation.y = side * 0.74
+		if refined_belts:
+			for rib in [-0.42, -0.21, 0.0, 0.21, 0.42]:
+				cap.box(Vector3(rib, 0.878, 0), Vector3(0.023, 0.012, 0.91), "607070")
+			if not outgoing.has(key):
+				# End of the line is a pickup table, not an arrow into water.
+				cap.box(Vector3(0.46, 0.892, 0), Vector3(0.09, 0.046, 0.94), "f7cc72")
+			cap.batch_details(0.0)
 	_dress()
 	super.bind(stations)
 	for point in portals:
@@ -121,7 +132,7 @@ func _dress() -> void:
 	# Keep the decorative skyline clear of the outer row on larger maps.
 	if landscape.theme in [3, 4, 7] and not landscape.architecture:
 		landscape.bank.position.z = minf(0, rear + 6.5)
-	if landscape.theme == 1:
+	if landscape.theme == 1 and not landscape.refined_sky:
 		for child in landscape.sky.get_children():
 			if child.has_node("Foreground"):
 				child.get_node("Foreground").hide()
@@ -130,22 +141,24 @@ func _dress() -> void:
 		var p := Vector3(side * (bounds.x + 1.68), 0, rear)
 		match landscape.theme:
 			1:
-				trim.prop(preload("res://assets/map/LS_FG_BALLOON_CART.glb"), p, 3.4, side * 0.65)
+				if not landscape.refined_sky:
+					trim.prop(preload("res://assets/map/LS_FG_BALLOON_CART.glb"), p, 3.4, side * 0.65)
 			3, 7:
 				trim.prop(preload("res://assets/map/LS_MN_HEADFRAME.glb"), p, 4.8)
 				trim.prop(preload("res://assets/map/LS_MN_CART.glb"), p + Vector3.BACK * 4.6, 1.9)
 			4:
-				if landscape.architecture:
-					continue
-				trim.prop(preload("res://assets/map/LS_CASTLE_TURRET.glb"), p, 4.6)
-				for i in 4:
-					var at := Vector3(side * (bounds.x + 0.7), 0.62, (i - 1.5) * bounds.y * 0.54)
-					trim.orb(at, Vector3(0.32, 0.55, 0.32), "68f6fa", true)
-					trim.ring(at, 0.26, 0.042, "ffcd76")
+				if not landscape.architecture:
+					trim.prop(preload("res://assets/map/LS_CASTLE_TURRET.glb"), p, 4.6)
+					for i in 4:
+						var at := Vector3(side * (bounds.x + 0.7), 0.62, (i - 1.5) * bounds.y * 0.54)
+						trim.orb(at, Vector3(0.32, 0.55, 0.32), "68f6fa", true)
+						trim.ring(at, 0.26, 0.042, "ffcd76")
 			5:
 				trim.prop(preload("res://assets/map/LS_CS_SHOP_A.glb"), p, 4.6, side * 0.32)
 			2, 6:
 				trim.prop(preload("res://assets/map/LS_DL_BCH_PALM.glb"), p, 5.4, side * 0.64)
+		if (landscape.theme == 4 and landscape.architecture and change_at <= 0) or landscape.refined_sky:
+			continue
 		stage_lights.append(trim.lamp(Vector3(side * bounds.x * 0.54, 2.3, rear + 1.2), "ffbe62", 5.3))
 
 

@@ -7,9 +7,14 @@ extends "res://kitchen/world/campaign_deck.gd"
 @export var step_bridge := false
 @export var grille := Vector2.ZERO
 @export var relay_trim := false
+# Authored corner indices (0/1 left, 2/3 right; even rear, odd front).
+@export var suspension_corners := PackedInt32Array()
+var suspension: Array[Dictionary] = []
 
 const COLORS := {
 	"stone": ["82779b", "746c8f"],
+	"castle": ["b5a08c", "9a8d81"],
+	"arcane": ["6e666f", "8b7c82"],
 	"city": ["dcb78b", "d6ac7c"],
 	"jungle": ["998357", "887650"],
 	"sushi": ["adb4d9", "b9c1e1"],
@@ -22,6 +27,29 @@ const COLORS := {
 
 func _ready() -> void:
 	super._ready()
+	if not suspension_corners.is_empty():
+		# Replace the old disconnected ropes with visible load-bearing balloon baskets.
+		for child in ropes.get_children():child.free()
+		for corner in suspension_corners:
+			var sx := -1.0 if corner < 2 else 1.0
+			var sz := -1.0 if corner % 2 == 0 else 1.0
+			var anchor := Vector3(sx*(extent.x-.15),.25,sz*(extent.y-.15))
+			var center := anchor + Vector3(sx*(2.7 if sx>0 and sz>0 else 2.1),2.05,sz*(1.9 if sz>0 else 1.35))
+			var balloon := ropes.prop(preload("res://assets/equipment/mechanisms/M_HOT_AIR_BALLOON.glb"),center,2.9,0.25*sx)
+			# GLB's local origin is at the basket base.
+			# Preserve the shared mesh, recolor only the fabric surface.
+			var colors := ["ed7860","deb05c","6cadbc","c88968"]
+			for mesh in balloon.find_children("*","MeshInstance3D",true,false):
+				for surface in mesh.mesh.get_surface_count():
+					var mat:Material=mesh.mesh.surface_get_material(surface)
+					if mat and "Fabric" in mat.resource_name:
+						mesh.set_surface_override_material(surface,ropes.paint(colors[corner]))
+			var basket := balloon.position + Vector3.UP*.08
+			var cables:Array[MeshInstance3D]=[]
+			for tangent in [-1.0, 1.0]:
+				cables.append(ropes.beam(anchor+Vector3(tangent*.10,0,0),basket+Vector3(tangent*.16,0,0),.052,"c6a575"))
+			suspension.append({"balloon":balloon,"base":balloon.position,"anchor":anchor,"cables":cables,"phase":corner*1.23})
+			art.ring(anchor,.18,.045,"d4ae73")
 	if relay_trim:
 		# Reusable low inlays read as moving deck edges, never new colliders.
 		for side in [-1,1]:
@@ -95,6 +123,20 @@ func offset(seconds: float) -> Vector3:
 
 func seek(seconds: float) -> void:
 	super.seek(seconds)
+	# Decorative sway is clock-derived; the basket's base and cable endpoints stay joined.
+	for rig in suspension:
+		var t:float=seconds*.72+rig.phase
+		var balloon:Node3D=rig.balloon
+		var offset:=Vector3(sin(t)*.12,sin(t*1.3)*.16,cos(t*.81)*.10)
+		balloon.position=rig.base+offset
+		for i in 2:
+			var tangent:float=-1.0 if i==0 else 1.0
+			var a:Vector3=rig.anchor+Vector3(tangent*.10,0,0)
+			var b:Vector3=balloon.position+Vector3(tangent*.16,.08,0)
+			var cable:MeshInstance3D=rig.cables[i]
+			cable.position=(a+b)*.5
+			cable.look_at(ropes.to_global(b),Vector3.UP)
+			cable.scale=Vector3(.052,.052,a.distance_to(b))
 	if lift:
 		var phase := fposmod(seconds / period, 1.0)
 		rise = 0.6 * smoothstep(0.13, 0.37, minf(phase, 1.0 - phase))

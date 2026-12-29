@@ -5,13 +5,20 @@ const Art := preload("res://kitchen/world/stage_art.gd")
 @export var change_at := 0.0
 @export var spread := 10.0
 @export var architecture: PackedScene
+@export var architecture_scale := Vector3.ONE
+@export var architecture_at := Vector3.ZERO
 @export var natural_water := false
+@export var castle_water_life := false
+@export var refined_sky := false
 @export var natural_coast: Array[Rect2] = []
+@export var boat_at := Vector3(-1.7,-.63,7.55)
+@export var fish_at := Vector3(-4.5,-.70,-5.2)
 var art := Art.new()
 var water: MeshInstance3D
 var bank := Art.new()
 var sky := Art.new()
 var cloud_rows: Array[Node3D] = []
+var cloud_field: Node3D
 var water_life: Array[Node3D] = []
 
 
@@ -45,15 +52,30 @@ void fragment(){
 	if theme in [0,5,8]:
 		bank.add_child(preload("res://levels/shared/night_market.tscn").instantiate())
 	if theme in [1,8]:
-		sky.add_child(preload("res://levels/shared/skyline.tscn").instantiate())
-		for i in 12:
-			var cloud := Art.new()
-			sky.add_child(cloud)
-			cloud_rows.append(cloud)
-			for j in 5:
-				cloud.orb(Vector3(j*0.78,sin(j*1.7)*0.27,cos(j*0.8)),Vector3(2.8,1.4,2.2),"e6faff")
-		for side in [-1,1]:
-			sky.prop(preload("res://assets/equipment/mechanisms/M_HOT_AIR_BALLOON.glb"),Vector3(side*spread,-0.2,-4.8),4.8)
+		var district := preload("res://levels/shared/skyline.tscn").instantiate() as Node3D
+		sky.add_child(district)
+		if refined_sky:
+			# Solid blue far below the cloud sea, not a bright plane cutting through it.
+			water.position.y = -7.5
+			water.material_override = art.paint("7aaed7")
+			for part in ["Backdrop", "Foreground", "Silhouette", "Landscape"]:
+				district.get_node(part).hide()
+			cloud_field=preload("res://assets/shared/sky/cloud_field.tscn").instantiate()
+			sky.add_child(cloud_field)
+			for side in [-1,1]:
+				var distant := sky.prop(preload("res://assets/shared/sky/aerostat_b.tscn"),Vector3(side*5.3,-3.1,-12.5),2.15)
+				for mesh:MeshInstance3D in distant.find_children("*","MeshInstance3D",true,false):
+					mesh.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		else:
+			for i in 12:
+				var cloud := Art.new()
+				sky.add_child(cloud)
+				cloud_rows.append(cloud)
+				for j in 5:
+					cloud.orb(Vector3(j*0.78,sin(j*1.7)*0.27,cos(j*0.8)),Vector3(2.8,1.4,2.2),"e6faff")
+		if not refined_sky:
+			for side in [-1,1]:
+				sky.prop(preload("res://assets/equipment/mechanisms/M_HOT_AIR_BALLOON.glb"),Vector3(side*spread,-0.2,-4.8),4.8)
 	if theme in [3,7]:
 		bank.add_child(preload("res://levels/shared/ore_mine.tscn").instantiate())
 		for i in 19:
@@ -74,7 +96,10 @@ void fragment(){
 			bank.box(Vector3(x,1.24,0),Vector3(0.42,0.22,10.8),"c38340")
 		bank.prop(preload("res://assets/map/LS_MN_ENTRANCE.glb"),Vector3(0,0.5,-6.8),4.3)
 	if architecture:
-		bank.add_child(architecture.instantiate())
+		var courtyard := architecture.instantiate() as Node3D
+		courtyard.position = architecture_at
+		courtyard.scale = architecture_scale
+		bank.add_child(courtyard)
 	elif theme == 4:
 		for i in range(-8,9):
 			var x: float = i*1.18
@@ -90,6 +115,8 @@ void fragment(){
 					bank.prop(preload("res://assets/map/LS_CASTLE_TOWER.glb"),Vector3(x,1.2,j),3.7)
 					bank.lamp(Vector3(x-side,1.65,j),"ff9558")
 				bank.lamp(Vector3(x-side*4,-0.14,j),"18ffb3",3.0)
+	if theme == 4 and natural_water and castle_water_life:
+		_waterlife()
 	if theme==2:
 		art.add_child(preload("res://levels/shared/rapids.tscn").instantiate())
 	if theme in [2,6,7]:
@@ -99,10 +126,7 @@ void fragment(){
 			for side in [-1,1]:
 				for i in 3:
 					art.orb(Vector3(side*(spread+.38),-.63,-6.0+i*5.6),Vector3(4.1,1.1,6.8),"789084")
-			var boat:=preload("res://assets/shared/environment/water_life/boat.tscn").instantiate() as Node3D
-			boat.position=Vector3(-1.7,-.63,7.55);boat.rotation.y=.55;add_child(boat);water_life.append(boat)
-			var school:=preload("res://assets/shared/environment/water_life/fish_school.tscn").instantiate() as Node3D
-			school.position=Vector3(-4.5,-.70,-5.2);add_child(school);water_life.append(school)
+			_waterlife()
 		for side in [-1,1]:
 			for i in 10:
 				var at := Vector3(side*(spread+sin(i*4.0)),0.1,i*1.62-7)
@@ -110,8 +134,13 @@ void fragment(){
 				art.prop(preload("res://assets/map/LS_PROP_BUSH.glb"),at+Vector3.UP*0.56,2.56)
 				if i%3==0:
 					art.prop(preload("res://assets/map/LS_PINE.glb"),at+Vector3.UP*1.4,3.35)
-			for i in 24:
-				art.orb(Vector3(side*(spread-1.8-0.7*sin(i*3.7)),-0.69,i*0.55-6.7),Vector3(0.52,0.08,0.4),"a0ddd7")
+			if natural_water:
+				for i in 6:
+					var at:=Vector3(side*(spread-1.3+0.26*sin(i*3.7)),-0.42,i*2.4-6.0)
+					art.prop(preload("res://assets/map/LS_PROP_BUSH.glb"),at,0.72+0.15*(i%3))
+			else:
+				for i in 24:
+					art.orb(Vector3(side*(spread-1.8-0.7*sin(i*3.7)),-0.69,i*0.55-6.7),Vector3(0.52,0.08,0.4),"a0ddd7")
 	if theme in [0,5,8]:
 		for side in [-1,1]:
 			for i in 4:
@@ -133,6 +162,13 @@ void fragment(){
 			bank.prop(preload("res://assets/map/LS_CS_RAMEN_STALL.glb"),Vector3(0,0.4,-6.5),5.6)
 
 
+func _waterlife() -> void:
+	var boat:=preload("res://assets/shared/environment/water_life/boat.tscn").instantiate() as Node3D
+	boat.position=boat_at;boat.rotation.y=.55;add_child(boat);water_life.append(boat)
+	var school:=preload("res://assets/shared/environment/water_life/fish_school.tscn").instantiate() as Node3D
+	school.position=fish_at;add_child(school);water_life.append(school)
+
+
 func _arch(x: float, z: float) -> void:
 	bank.box(Vector3(x,1.8,z),Vector3(0.72,1.65,0.13),"4683c9",true)
 	bank.orb(Vector3(x,2.6,z),Vector3(0.74,0.78,0.14),"4683c9",true)
@@ -143,6 +179,7 @@ func _arch(x: float, z: float) -> void:
 
 
 func seek(seconds: float) -> void:
+	if cloud_field:cloud_field.seek(seconds)
 	for object in water_life:
 		object.seek(seconds)
 	if water.material_override is ShaderMaterial and not natural_water:
@@ -157,4 +194,4 @@ func seek(seconds: float) -> void:
 		sky.visible = seconds < change_at
 		water.visible = sky.visible
 	for i in cloud_rows.size():
-		cloud_rows[i].position = Vector3((i%4-1.5)*6.4+sin(i)*1.3,-1.1,fposmod(i*5.5+seconds*1.8,22)-11)
+		cloud_rows[i].position = Vector3((i%4-1.5)*6.4+sin(i)*1.3,-3.0 if refined_sky else -1.1,fposmod(i*5.5+seconds*1.8,22)-11)

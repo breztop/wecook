@@ -296,6 +296,8 @@ station_id = &"bench_39"
 
 [node name="Motion" type="Node3D" parent="World"]
 script = ExtResource("controller")
+water_gaps = true
+refined_belts = true
 conveyors = PackedStringArray("bench_13,bench_14,bench_15,bench_16,bench_17,bench_18,bench_20,bench_26,bench_25,bench_24,bench_23,bench_22,bench_21")
 
 [node name="Scenery" type="Node3D" parent="World/Motion"]
@@ -303,48 +305,52 @@ position = Vector3(0, 0, 0)
 script = ExtResource("scenery")
 mode = 4
 theme = 6
+natural_water = true
+natural_coast = Array[Rect2]([Rect2(-9.440, -5.310, 15.340, 3.540), Rect2(-4.720, -1.770, 9.440, 1.180), Rect2(-4.720, -0.590, 2.360, 5.900), Rect2(2.360, -0.590, 2.360, 5.900), Rect2(-2.360, 0.590, 4.720, 4.720), Rect2(4.720, 0.590, 4.720, 4.720)])
+boat_at = Vector3(-6.8, -0.63, 3.4)
+fish_at = Vector3(7.0, -0.7, -3.8)
 spread = 11.38
 change_at = 0.0
 
 [node name="Floor0" type="Node3D" parent="World/Motion"]
 position = Vector3(-1.77, 0, -3.54)
 script = ExtResource("deck")
-paving = "rift"
+paving = "relay"
 tiles = Vector2i(13, 3)
 style = 0
 
 [node name="Floor1" type="Node3D" parent="World/Motion"]
 position = Vector3(0, 0, -1.18)
 script = ExtResource("deck")
-paving = "rift"
+paving = "relay"
 tiles = Vector2i(8, 1)
 style = 0
 
 [node name="Floor2" type="Node3D" parent="World/Motion"]
 position = Vector3(-3.54, 0, 2.36)
 script = ExtResource("deck")
-paving = "rift"
+paving = "relay"
 tiles = Vector2i(2, 5)
 style = 0
 
 [node name="Floor3" type="Node3D" parent="World/Motion"]
 position = Vector3(3.54, 0, 2.36)
 script = ExtResource("deck")
-paving = "rift"
+paving = "relay"
 tiles = Vector2i(2, 5)
 style = 0
 
 [node name="Floor4" type="Node3D" parent="World/Motion"]
 position = Vector3(0, 0, 2.95)
 script = ExtResource("deck")
-paving = "rift"
+paving = "relay"
 tiles = Vector2i(4, 4)
 style = 0
 
 [node name="Floor5" type="Node3D" parent="World/Motion"]
 position = Vector3(7.08, 0, 2.95)
 script = ExtResource("deck")
-paving = "rift"
+paving = "relay"
 tiles = Vector2i(4, 4)
 style = 0
 

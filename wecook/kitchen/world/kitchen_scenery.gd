@@ -86,7 +86,7 @@ static func _late_scenery(world: Node, number: int) -> void:
 		36:
 			var scenery = world.get_node("Motion/Scenery")
 			Batch.batch_region(scenery.bank, 12.0, 2, true)
-		32:
+		32, 33, 35:
 			var landscape = world.get_node("Motion/Scenery")
 			Batch.batch_region(landscape.art, 8.0, 2, true)
 			# The water shader and moving decks are excluded by material or subtree.
