@@ -340,9 +340,11 @@ func draw(s: Dictionary, dt: float):
 		var m = s.stations[i]
 		var item = m.item
 		var title = ""
-		if m.kind in Menu.sources:
+		if m.kind in Menu.sources and Menu.MACHINES[m.kind][1] == "CRATE":
 			item = m.kind
 			title = Menu.ITEMS[item][0]
+		elif Cooking.kind_of(m.kind) == Menu.K.CATCH:
+			title = Menu.ITEMS[m.kind][0] if item != "" else tr("等待补充")
 		elif m.kind == "rack":
 			title = tr("净盘") + " ×" + str(s.stock) if item == "" else Menu.ITEMS[item][0]
 		else:
@@ -373,6 +375,12 @@ func draw(s: Dictionary, dt: float):
 			v.item.display_plates(s.stock,m.item)
 		elif Menu.MACHINES[m.kind][1] != "CRATE":
 			v.item.display(item,m.units)
+			if Cooking.kind_of(m.kind) == Menu.K.CATCH:
+				var offset := Menu.State.catch_offset(Cooking.slot_for(s,m)) * .28
+				v.item.position.x = offset.x
+				v.item.position.z = offset.z
+				if v.item.get_child_count() and v.item.get_child(0).has_method("set_carried"):
+					v.item.get_child(0).call("set_carried",true)
 		v.hint = tr(title)
 		var processing := duration > 0
 		var garnish = v.root.get_node_or_null("CoopVisual/CoopTrim")

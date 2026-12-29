@@ -26,7 +26,13 @@ func _run() -> void:
 		for i in s.stations.size():
 			var m = s.stations[i]
 			var v = room.stations[i]
-			if Menu.MACHINES[m.kind][1] == "CRATE":
+			if Menu.MACHINES[m.kind][1] == "CATCH":
+				check(v.root.has_node("CoopVisual"),"shared live capture fixture")
+				check(v.item.get_child_count() > 0,"live catch model")
+				check(not v.root.has_node("CoopStockTrim"),"no duplicate crate")
+			elif m.kind in ["mixer","oven","griddle"]:
+				check(v.root.has_node("CoopVisual"),"shared appliance "+m.kind)
+			elif Menu.MACHINES[m.kind][1] == "CRATE":
 				found += 1
 				check(v.root.has_node("CoopVisual"), "shared stock shell "+m.kind)
 				check(v.root.has_node("CoopStockTrim"), "shared stock trim "+m.kind)

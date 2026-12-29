@@ -33,7 +33,7 @@ static func _static_init():
 			break
 		var name := key(raw)
 		sources.append(name)
-		MACHINES[name] = [State.ITEM_NAMES[raw], "CRATE"]
+		MACHINES[name] = [State.ITEM_NAMES[raw], "CATCH" if State.RINSE_MAP.has(raw) else "CRATE"]
 	for kind in Book.MACHINES:
 		var spec = Book.MACHINES[kind]
 		MACHINES[kind] = spec.slice(0, 2)

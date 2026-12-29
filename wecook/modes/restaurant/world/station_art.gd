@@ -10,6 +10,7 @@ const FloorStation := preload("res://kitchen/components/seafood_floor_fixture.gd
 const COMPONENTS := "res://kitchen/components/"
 const SHARED := {
 	"board": "board", "counter": "counter", "rack": "plates",
+	"mixer": "mixer", "oven": "oven", "griddle": "griddle",
 	"stove": "range", "fryer": "fryer", "sink": "sink",
 	"trash": "bin", "return": "returns", "pass": "pass", "grill": "pan",
 	"tray": "pizza_tray", "steam": "seafood_floor_steam", "soup": "seafood_floor_soup",
@@ -22,12 +23,15 @@ var _templates: Dictionary = {}
 
 
 static func shared_kind(kind: String, model: String) -> String:
+	if model == "CATCH": return "seafood_catch"
 	return "crate" if model == "CRATE" else SHARED.get(kind, "")
 
 
 func mount(root: Node3D, name: String, rotation_y: float, scale_y := 1.0) -> float:
 	if not _templates.has(name):
-		var scene := load(COMPONENTS + ("counter" if name == "pizza_tray" else name) + ".tscn") as PackedScene
+		var countertop_appliance := {"mixer":State.Kind.MIXER, "oven":State.Kind.OVEN, "griddle":State.Kind.GRIDDLE}
+		var base := "counter" if name == "pizza_tray" or name in countertop_appliance else name
+		var scene := load(COMPONENTS + base + ".tscn") as PackedScene
 		var fixture := scene.instantiate()
 		var visual := fixture.get_node_or_null("Visual") as Node3D
 		var anchor := fixture.get_node_or_null("ItemAnchor") as Node3D
@@ -35,7 +39,7 @@ func mount(root: Node3D, name: String, rotation_y: float, scale_y := 1.0) -> flo
 			fixture.free()
 			return -1.0
 		var height := anchor.position.y
-		var kind: int = fixture.kind
+		var kind: int = countertop_appliance.get(name, fixture.kind)
 		var floor_art: PackedScene = fixture.floor_fixture if fixture is FloorStation else null
 		fixture.remove_child(visual)
 		if floor_art:

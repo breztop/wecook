@@ -14,7 +14,8 @@ static var _drain := State.Slot.new(K.DRAIN,I.EMPTY)
 
 
 static func kind_of(kind: String) -> int:
-	if kind in Menu.sources: return K.CRATE
+	if kind in Menu.sources:
+		return K.CATCH if State.RINSE_MAP.has(Menu.item_id(kind)) else K.CRATE
 	if kind in Menu.Book.AUTO: return K.COUNTER
 	return Menu.Book.KINDS.get(kind,-1)
 
@@ -22,13 +23,13 @@ static func kind_of(kind: String) -> int:
 static func initial_item(kind: String) -> String:
 	var code := kind_of(kind)
 	if code < 0: return ""
-	return Menu.key(State.Slot.new(code as State.Kind,I.EMPTY).item)
+	return Menu.key(State.Slot.new(code as State.Kind,Menu.item_id(kind)).item)
 
 
 static func slot_for(s, m) -> State.Slot:
 	var code := kind_of(m.kind)
 	_slot.kind = code as State.Kind
-	_slot.stock = Menu.item_id(m.kind) if code == K.CRATE else I.EMPTY
+	_slot.stock = Menu.item_id(m.kind) if code in [K.CRATE,K.CATCH] else I.EMPTY
 	_slot.item = Menu.item_id(m.item)
 	_slot.stack = s.stock if code == K.PLATES else (maxi(1,m.units) if m.item == "dirty" else 0)
 	if code in [K.SINK,K.RETURNS] and m.item == "dirty":
