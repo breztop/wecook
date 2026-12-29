@@ -11,9 +11,9 @@ void fragment(){
  float grains=rand(floor(p*83.0));
  float strips=sin(p.y*7.0+sin(p.x*3.7)*1.2)*.5+.5;
  float var=sin(p.x*1.8+p.y)*sin(p.y*2.3-p.x)*.5+.5;
- vec3 dry=mix(vec3(0.79,.61,.38),vec3(.92,.78,.50),var);
- vec3 dam=mix(vec3(.38,.28,.19),vec3(.54,.42,.28),strips);
- vec3 sand=mix(dry,dam,wet*.84)*(0.96+0.06*grains);
+ vec3 dry=mix(vec3(0.77,.66,.48),vec3(.86,.75,.58),var);
+ vec3 dam=mix(vec3(.42,.34,.24),vec3(.53,.44,.32),strips);
+ vec3 sand=mix(dry,dam,wet*.84)*(0.98+0.035*grains);
  ALBEDO=OUTPUT_IS_SRGB?sand:pow(sand,vec3(2.2));
  ROUGHNESS=mix(.96,.64,wet);
 }

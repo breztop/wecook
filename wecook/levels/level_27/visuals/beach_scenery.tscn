@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://assets/shared/environment/water_life/fish_school.tscn" id="fish"]
+[ext_resource type="PackedScene" path="res://assets/shared/environment/vegetation/driftwood.tscn" id="driftwood"]
+
 [ext_resource type="PackedScene" path="res://assets/map/LS_DL_BCH_PALM.glb" id="e1"]
 
 [ext_resource type="PackedScene" path="res://assets/map/LS_ROCK.glb" id="e2"]
@@ -345,3 +348,20 @@ scale = Vector3(0.95,0.95,0.95)
 position = Vector3(3,-0.05,-5.7)
 rotation = Vector3(0.00000,-0.60000,0.00000)
 scale = Vector3(0.8,0.8,0.8)
+
+[node name="ShallowFish" parent="." instance=ExtResource("fish")]
+position = Vector3(11.15,-0.015,-0.85)
+scale = Vector3(1.05,1.05,1.05)
+swim_radius = Vector2(0.35,0.42)
+phase = 2.4
+swim_speed = 0.38
+
+[node name="NorthDriftwood" parent="." instance=ExtResource("driftwood")]
+position = Vector3(2.8,-0.18,-5.15)
+rotation = Vector3(0,-0.9,0)
+scale = Vector3(0.7,0.7,0.7)
+
+[node name="SouthDriftwood" parent="." instance=ExtResource("driftwood")]
+position = Vector3(2.55,-0.18,5.42)
+rotation = Vector3(0,0.85,0)
+scale = Vector3(0.65,0.65,0.65)

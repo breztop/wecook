@@ -9,7 +9,7 @@
 
 [ext_resource type="Shader" path="res://levels/level_27/visuals/sand.gdshader" id="e2"]
 
-[ext_resource type="Shader" path="res://levels/level_27/visuals/tide.gdshader" id="e3"]
+[ext_resource type="Shader" path="res://assets/shaders/map_sea.gdshader" id="e3"]
 
 [ext_resource type="PackedScene" path="res://levels/level_27/visuals/kitchen_deck.tscn" id="e4"]
 
@@ -58,6 +58,7 @@ size = Vector2(75,60)
 [sub_resource type="ShaderMaterial" id="WaterMat"]
 resource_local_to_scene = true
 shader = ExtResource("e3")
+shader_parameter/tidal_beach = true
 shader_parameter/tide = 0.0
 
 [sub_resource type="PlaneMesh" id="WaterPlane"]
@@ -206,7 +207,7 @@ station_id = &"crab_1"
 crate_item = 237
 
 [node name="Crab2" parent="World/Stations" instance=ExtResource("pickup")]
-position = Vector3(8.8,0.0,-0.65)
+position = Vector3(8.0,0.0,-0.65)
 station_id = &"crab_2"
 crate_item = 237
 

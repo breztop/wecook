@@ -2,6 +2,8 @@ extends "res://kitchen/rules/kitchen_order_state.gd"
 
 ## Public state facade: stations, hands, interaction and inventory orchestration.
 const FoodRules := preload("res://kitchen/rules/kitchen_food_rules.gd")
+# Optional level-authority timing for a depleted live-catch station. Never serialized.
+var catch_refill_step: Callable
 
 static func _catch_point(stock: Item, epoch: int) -> Vector3:
 	if epoch < 0 or stock == Item.DIRTY_CLAM:
@@ -873,6 +875,8 @@ func _use_plate_rack(actor_id: int, slot: Slot, held: Item) -> void:
 
 
 func _advance_station(slot: Slot, step: float) -> void:
+	if slot.kind == Kind.CATCH and slot.item == Item.EMPTY and catch_refill_step.is_valid():
+		step = catch_refill_step.call(slot, elapsed-step, elapsed)
 	if slot.kind != Kind.SINK:
 		if FoodRules.advance_food(slot, step, rules):
 			food_burned += 1

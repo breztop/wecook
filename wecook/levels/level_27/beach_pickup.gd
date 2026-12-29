@@ -19,6 +19,8 @@ func _ready() -> void:
 		if child != item_view and child != title and child != status and child != selection and child != meter and child != trim and child is MeshInstance3D:
 			child.hide()
 func set_submerged(value: bool) -> void:
+	if submerged == value:
+		return
 	submerged = value
 	visible = not value
 func horizontal_offset(from: Vector3) -> Vector3:
