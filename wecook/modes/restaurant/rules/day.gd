@@ -187,6 +187,28 @@ static func patience(s):
 	return base * (1.25 if s.events.has("calm") or policy == "day_comfort" else 1.0) + [0, 5, 10, 4, 0, 0, 6, 12][s.theme]
 
 
+# The new day restores the full clean-plate stock and the original
+# appliances (pots, pans, mixing bowls, pizza trays). Cold storage may keep
+# loose ingredients, but cannot create a second copy of a restored vessel.
+# Use canonical item classes, not the restaurant's list of sellable dishes.
+static func keeps_overnight(item: String) -> bool:
+	var id := Menu.item_id(item)
+	var state = Menu.State
+	var food = state.FoodRules
+	if id == state.Item.EMPTY or id == state.Item.DIRTY_PLATES or id in state.PLATE_MASK:
+		return false
+	if id in state.POTS or id in state.SKILLETS or id in state.BURNT or id == state.Item.BURNT_TRAY:
+		return false
+	if food.bowl(id) or food.on_tray(id):
+		return false
+	# Cooked pizza and batter outcomes still represent food on their
+	# original tray/bowl, although the output ID differs from the input.
+	var original = state.COOKED.find_key(id)
+	if original != null and (food.on_tray(original) or food.bowl(original)):
+		return false
+	return true
+
+
 static func next_day(s):
 	s.day += 1
 	s.phase = "prep"
@@ -197,9 +219,9 @@ static func next_day(s):
 	s.guests.clear()
 	s.reserved_table = -1
 	for m in s.stations:
-		if m.kind != "cold" or m.item in Menu.PRICES or m.item in ["dirty", "plate"]:
+		if m.kind != "cold" or not keeps_overnight(m.item):
 			m.item = preload("res://modes/restaurant/rules/cooking.gd").initial_item(m.kind)
-			m.units = 0
+		m.units = 0
 		m.time = 0.0
 		m.guest = -1
 		m.erase("fire")

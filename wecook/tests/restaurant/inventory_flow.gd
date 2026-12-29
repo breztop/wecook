@@ -150,9 +150,55 @@ func cookware():
 	var snapshot := [src.duplicate(),dst.duplicate(),s.stock]
 	check(not Cook.transfer(s,src,dst) and snapshot==[src,dst,s.stock],"blocked logistics unchanged")
 
+func overnight():
+	var r := Rules.new(2,"career",2,0,0,913)
+	var s := r.s
+	s.phase = "open"
+	s.stations.clear()
+	for kind in ["rack","redfruit","board","cold","cold","cold","stove","sink","trash"]:
+		s.stations.append(r.machine(kind,Vector2i(s.stations.size(),0)))
+	# Actual shared tomato portion (not a listed restaurant dish) into a plate.
+	act(r,0,1)
+	act(r,0,2)
+	process(r,"board",Menu.rules(2).chop_time)
+	act(r,0,0)
+	act(r,0,2)
+	check(s.hands[0]==Menu.key(I.TOMATO_DISH) and not Menu.PRICES.has(s.hands[0]),"actual intermediate plated tomato")
+	act(r,0,3)
+	# The cold cabinet keeps loose food; it must not keep a second pot
+	# when the stove restores its original pot tomorrow.
+	act(r,1,1)
+	act(r,1,4)
+	act(r,1,6)
+	check(s.hands[1]=="pot","actual pot removed from stove")
+	act(r,1,5)
+	check(s.stations[5].item=="pot" and s.stations[6].item=="","pot in freezer")
+	s.phase = "summary"
+	Rules.Day.next_day(s)
+	check(s.stations[3].item=="" and s.stations[5].item=="","clear plated and vessel items overnight")
+	check(s.stations[4].item==Menu.key(I.TOMATO) and s.stations[6].item=="pot","loose food survives and stove restores pot")
+	balanced(s,"next day no refrigerated extra plate")
+	for id in State.PLATE_MASK:
+		check(not Rules.Day.keeps_overnight(Menu.key(id)),"canonical plate is returned: "+Menu.key(id))
+	for id in State.POTS + State.SKILLETS + State.TRAYS.keys() + State.CONTENTS.keys() + State.MIX.values() + [I.HOT_PIZZA,I.HOT_SALAMI_PIZZA,I.BURNT_TRAY,I.DIRTY_PLATES]:
+		check(not Rules.Day.keeps_overnight(Menu.key(id)),"canonical vessel is returned: "+Menu.key(id))
+	for id in [I.TOMATO,I.CUT_TOMATO,I.LETTUCE,I.CUCUMBER,I.CUT_FISH,I.BEEF,I.RAW_PORK_BAO]:
+		check(Rules.Day.keeps_overnight(Menu.key(id)),"loose food remains: "+Menu.key(id))
+	# Refrigerated ingredients do not retain stale fire/processing metadata.
+	s.stations[4].time = 9.0
+	s.stations[4].units = 3
+	s.stations[4].guest = 4
+	s.stations[4].fire = true
+	s.stations[4].cooldown = .3
+	Rules.Day.next_day(s)
+	var cold: Dictionary = s.stations[4]
+	check(cold.item==Menu.key(I.TOMATO) and cold.time==0.0 and cold.units==0 and cold.guest==-1 and not cold.has("fire") and not cold.has("cooldown"),"only refrigerated food state is preserved")
+	balanced(s,"second day no accumulated vessels")
+
 func run():
 	kitchen()
 	full_service()
 	cookware()
+	overnight()
 	print("Restaurant inventory: %d checks, %d failures"%[checks,errors])
 	quit(int(errors!=0))
