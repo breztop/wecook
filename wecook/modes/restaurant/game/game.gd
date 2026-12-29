@@ -318,6 +318,7 @@ func screen():
 	dirty = true
 	wash_lock.fill(-1)
 	work_target.clear()
+	clean_time.clear()
 	rules.workers.fill(-1)
 	if not s.paused and s.phase == "prep":
 		save_prep()
@@ -569,13 +570,24 @@ func drive(p: int, dir: Vector2, work: bool, dt: float):
 	var cell = Map.grid(chef.position)
 	var floor_dirty = cell in rules.s.spills
 	chef.drive(Vector3(dir.x, 0, dir.y) * (.6 if floor_dirty else 1.0), dt, true)
-	if floor_dirty and work:
-		clean_time[p] = clean_time.get(p, 0.0) + dt
-		if clean_time[p] >= 1.5:
+	# A spill is its own work target. Never accumulate progress across
+	# different cells, or clean a station at the same time.
+	cell = Map.grid(chef.position)
+	if work and rules.s.phase == "open" and rules.s.hands[p] == "" and cell in rules.s.spills:
+		var previous: Dictionary = clean_time.get(p,{})
+		var progress: float = previous.get("time",0.0) if previous.get("cell") == cell else 0.0
+		progress = minf(1.5,progress+dt)
+		clean_time[p] = {"cell":cell,"time":progress}
+		wash_lock[p] = -2
+		rules.workers[p] = -1
+		chef.washing = true
+		chef.work_time = progress
+		if progress >= 1.5 and owner():
 			rules.s.spills.erase(cell)
 			clean_time.erase(p)
-	else:
-		clean_time.erase(p)
+			dirty = true
+		return
+	clean_time.erase(p)
 	var id: int = room.aim(p, rules.s).id
 	var washing := false
 	var preferred: int = work_target.get(p,-1)
@@ -694,6 +706,11 @@ func context(p: int) -> Dictionary:
 				hint += " · " + tr(instruction)
 		if hand.is_empty() and station.kind in Menu.sources:
 			key = station.kind
+	if s.phase == "open" and hand.is_empty() and Map.grid(room.chefs[p].position) in s.spills:
+		hint = tr("地面污渍 · 按住工作清理")
+		var progress: Dictionary = clean_time.get(p,{})
+		if progress.get("cell") == Map.grid(room.chefs[p].position):
+			hint += " %d%%" % int(100*progress.time/1.5)
 	var item: int = preload("res://modes/restaurant/world/kitchen_item_view.gd").shared_food(key)
 	var texture: Texture2D = preload("res://ui/ingredient_icons.gd").for_item(item)
 	return {"held":held,"hint":hint,"icon":texture,"preview":hand.is_empty(),"player":p+1}

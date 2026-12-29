@@ -78,6 +78,7 @@ const NAMES = {
 	"m_washer": "Washer"
 }
 const UI = {
+	"地面污渍 · 按住工作清理": "Spill · Hold work to clean",
 	"面向空地按拿放，按旋转调整方向。": "Face an empty tile and tap Use; Rotate changes direction.",
 	"将料理送到已点餐的顾客面前。": "Deliver the dish to the guest who ordered it.",
 	"取走做好的料理，送给顾客。": "Pick up the finished dish and serve it.",

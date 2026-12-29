@@ -26,7 +26,10 @@ var font = SystemFont.new()
 const Layout = preload("res://modes/restaurant/building/layout.gd")
 var home = true
 var spills = Node3D.new()
-var last_spills = []
+var spill_nodes := {}
+const SpillArt = preload("res://assets/restaurant/stage/spill.gdshader")
+var spill_mesh := PlaneMesh.new()
+var spill_material := ShaderMaterial.new()
 var stage: Node3D
 var stage_key := Vector2i(-1, -1)
 var previews = []
@@ -148,6 +151,8 @@ func _ready():
 	barrier(self, Vector3(0, -.2, 0), Vector3(16, .4, 11))
 	add_child(zone)
 	add_child(spills)
+	spill_mesh.size = Vector2(.98,.90)
+	spill_material.shader = SpillArt
 	for i in 4:
 		var chef = Cook.instantiate()
 		chef.get_node("Avatar/HandAnchor").set_script(View)
@@ -409,12 +414,22 @@ func draw(s: Dictionary, dt: float):
 	if stage_key != next_stage:
 		stage_key = next_stage
 		stage.configure(s.layout, s.theme)
-	if last_spills != s.spills:
-		last_spills = s.spills.duplicate()
-		for node in spills.get_children():
-			node.queue_free()
-		for cell in s.spills:
-			box(spills, Map.world(cell) + Vector3.UP * .013, Vector3(.8, .023, .59), "935534")
+	# Preserve the other decals when one tile is cleaned. One mesh and
+	# material serve all spills; no collision or texture assets.
+	for cell in spill_nodes.keys():
+		if not s.spills.has(cell):
+			spill_nodes[cell].queue_free()
+			spill_nodes.erase(cell)
+	for cell in s.spills:
+		if not spill_nodes.has(cell):
+			var puddle := MeshInstance3D.new()
+			puddle.mesh = spill_mesh
+			puddle.material_override = spill_material
+			puddle.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			puddle.position = Map.world(cell) + Vector3.UP * .018
+			puddle.rotation.y = float(posmod(cell.x*17+cell.y*29,8))*PI/4.0
+			spills.add_child(puddle)
+			spill_nodes[cell] = puddle
 	if revision != s.revision:
 		rebuild(s)
 	for i in 4:
