@@ -1,0 +1,357 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kitchen/world/kitchen.gd" id="kitchen"]
+[ext_resource type="PackedScene" path="res://actors/cook.tscn" id="cook"]
+[ext_resource type="PackedScene" path="res://assets/shared/architecture/checkerboard_floor.tscn" id="floor"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_PROP_BARREL.glb" id="barrel"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_PROP_CRATE.glb" id="crate"]
+[ext_resource type="PackedScene" path="res://levels/level_01/art/dinghy.tscn" id="boat"]
+[ext_resource type="PackedScene" path="res://assets/shared/architecture/harbour_mooring_post.tscn" id="post"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_CS_SHOP_A.glb" id="shop"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_CS_SHOP_B.glb" id="shop_b"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_DL_BCH_PALM.glb" id="palm"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_CS_LANTERN_STRING.glb" id="lantern"]
+[ext_resource type="PackedScene" path="res://assets/furniture/furnishings/FU_PLANT.glb" id="plant"]
+[ext_resource type="Shader" path="res://assets/shaders/sea.gdshader" id="water"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.09,0.22,0.29,1)
+ambient_light_source = 2
+ambient_light_color = Color(0.93,0.95,1,1)
+ambient_light_energy = 0.48
+
+[sub_resource type="BoxShape3D" id="floor_shape"]
+size = Vector3(8.26,0.3,5.9)
+
+[sub_resource type="BoxMesh" id="unit"]
+
+[sub_resource type="StandardMaterial3D" id="base"]
+albedo_color = Color(0.10,0.25,0.32,1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="even"]
+albedo_color = Color(0.72,0.59,0.44,1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="odd"]
+albedo_color = Color(0.66,0.54,0.38,1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="trim"]
+albedo_color = Color(0.03,0.48,0.47,1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="grass"]
+albedo_color = Color(0.54,0.66,0.35,1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="path"]
+albedo_color = Color(0.76,0.66,0.52,1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="cream"]
+albedo_color = Color(0.94,0.89,0.72,1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.20,0.15,0.11,1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="paint"]
+albedo_color = Color(0.87,0.44,0.16,1)
+roughness = 0.82
+
+[sub_resource type="ShaderMaterial" id="sea"]
+shader = ExtResource("water")
+
+[node name="Workshop" type="Node3D"]
+script = ExtResource("kitchen")
+bounds = Vector2(4.13,2.95)
+
+[node name="World" type="Node3D" parent="."]
+
+[node name="Environment" type="WorldEnvironment" parent="World"]
+environment = SubResource("env")
+
+[node name="Lighting" type="Node3D" parent="World"]
+
+[node name="Key" type="DirectionalLight3D" parent="World/Lighting"]
+rotation = Vector3(-1.03,-0.71,0)
+light_energy = 0.53
+shadow_enabled = true
+shadow_opacity = 0.76
+directional_shadow_max_distance = 34.0
+
+[node name="Rim" type="DirectionalLight3D" parent="World/Lighting"]
+rotation = Vector3(-0.47,2.47,0)
+light_energy = 0.18
+
+[node name="Camera" type="Camera3D" parent="World"]
+position = Vector3(0,13.1,9.5)
+rotation = Vector3(-0.94,0,0)
+fov = 32.5
+current = true
+
+[node name="Spawn" type="Marker3D" parent="World"]
+position = Vector3(-1.77,0.025,0.59)
+
+[node name="Spawn2" type="Marker3D" parent="World"]
+position = Vector3(1.77,0.025,0.59)
+
+[node name="Structure" type="StaticBody3D" parent="World"]
+
+[node name="Collision" type="CollisionShape3D" parent="World/Structure"]
+position = Vector3(0,-0.15,0)
+shape = SubResource("floor_shape")
+
+[node name="Foundation" type="MeshInstance3D" parent="World/Structure"]
+position = Vector3(0,-0.32,0)
+scale = Vector3(8.62,0.5,6.26)
+mesh = SubResource("unit")
+material_override = SubResource("base")
+
+[node name="Tiles" parent="World/Structure" instance=ExtResource("floor")]
+columns = 7
+rows = 5
+first_center = Vector3(-3.54,-0.056,-2.36)
+tile_scale = Vector3(1.163,0.112,1.163)
+tile_mesh = SubResource("unit")
+even_material = SubResource("even")
+odd_material = SubResource("odd")
+
+[node name="Decor" type="Node3D" parent="World"]
+
+[node name="Sea" type="MeshInstance3D" parent="World/Decor"]
+position = Vector3(0,-0.79,0)
+scale = Vector3(48,0.12,48)
+mesh = SubResource("unit")
+material_override = SubResource("sea")
+
+[node name="NorthPier" type="MeshInstance3D" parent="World/Decor"]
+position = Vector3(0,-0.38,-4.0)
+scale = Vector3(13,0.58,2.0)
+mesh = SubResource("unit")
+material_override = SubResource("base")
+
+[node name="NorthPierTop" type="MeshInstance3D" parent="World/Decor"]
+position = Vector3(0,-0.06,-4.0)
+scale = Vector3(13,0.11,2.0)
+mesh = SubResource("unit")
+material_override = SubResource("odd")
+
+[node name="DockWallm4_38" type="MeshInstance3D" parent="World/Decor"]
+position = Vector3(-4.38,0.11,0)
+scale = Vector3(0.28,0.38,6.18)
+mesh = SubResource("unit")
+material_override = SubResource("trim")
+
+[node name="DockWall4_38" type="MeshInstance3D" parent="World/Decor"]
+position = Vector3(4.38,0.11,0)
+scale = Vector3(0.28,0.38,6.18)
+mesh = SubResource("unit")
+material_override = SubResource("trim")
+
+[node name="SouthBeam" type="MeshInstance3D" parent="World/Decor"]
+position = Vector3(0,-0.19,3.12)
+scale = Vector3(8.7,0.36,0.29)
+mesh = SubResource("unit")
+material_override = SubResource("trim")
+
+[node name="Mooring0" parent="World/Decor" instance=ExtResource("post")]
+position = Vector3(-4.36,-0.04,3.09)
+scale = Vector3(0.78,0.78,0.78)
+rotation = Vector3(0,0,0)
+
+[node name="Mooring1" parent="World/Decor" instance=ExtResource("post")]
+position = Vector3(-2.35,-0.04,3.09)
+scale = Vector3(0.78,0.78,0.78)
+rotation = Vector3(0,0,0)
+
+[node name="Mooring2" parent="World/Decor" instance=ExtResource("post")]
+position = Vector3(0,-0.04,3.09)
+scale = Vector3(0.78,0.78,0.78)
+rotation = Vector3(0,0,0)
+
+[node name="Mooring3" parent="World/Decor" instance=ExtResource("post")]
+position = Vector3(2.35,-0.04,3.09)
+scale = Vector3(0.78,0.78,0.78)
+rotation = Vector3(0,0,0)
+
+[node name="Mooring4" parent="World/Decor" instance=ExtResource("post")]
+position = Vector3(4.36,-0.04,3.09)
+scale = Vector3(0.78,0.78,0.78)
+rotation = Vector3(0,0,0)
+
+[node name="HarborProp0" parent="World/Decor" instance=ExtResource("boat")]
+position = Vector3(-5.7,-0.69,1.3)
+scale = Vector3(0.72,0.72,0.72)
+rotation = Vector3(0,1.6,0)
+
+[node name="HarborProp1" parent="World/Decor" instance=ExtResource("boat")]
+position = Vector3(6.1,-0.68,-0.5)
+scale = Vector3(0.82,0.82,0.82)
+rotation = Vector3(0,-0.6,0)
+
+[node name="HarborProp2" parent="World/Decor" instance=ExtResource("crate")]
+position = Vector3(-5,-0.01,-3.8)
+scale = Vector3(0.75,0.75,0.75)
+rotation = Vector3(0,0.2,0)
+
+[node name="HarborProp3" parent="World/Decor" instance=ExtResource("barrel")]
+position = Vector3(-4.35,-0.01,-3.8)
+scale = Vector3(0.83,0.83,0.83)
+rotation = Vector3(0,0,0)
+
+[node name="HarborProp4" parent="World/Decor" instance=ExtResource("crate")]
+position = Vector3(5.05,-0.01,-3.8)
+scale = Vector3(0.86,0.86,0.86)
+rotation = Vector3(0,-0.1,0)
+
+[node name="HarborProp5" parent="World/Decor" instance=ExtResource("shop")]
+position = Vector3(-3.55,-0.04,-5.02)
+scale = Vector3(1.08,1.08,1.08)
+rotation = Vector3(0,-1.570796,0)
+
+[node name="HarborProp6" parent="World/Decor" instance=ExtResource("shop_b")]
+position = Vector3(3.5,-0.04,-5.08)
+scale = Vector3(1.05,1.05,1.05)
+rotation = Vector3(0,-1.570796,0)
+
+[node name="HarborProp7" parent="World/Decor" instance=ExtResource("lantern")]
+position = Vector3(0,1.8,-3.62)
+scale = Vector3(0.85,0.85,0.85)
+rotation = Vector3(0,0,0)
+
+[node name="HarborProp8" parent="World/Decor" instance=ExtResource("palm")]
+position = Vector3(6,-0.06,-4.6)
+scale = Vector3(1.0,1.0,1.0)
+rotation = Vector3(0,0,0)
+
+[node name="HarborProp9" parent="World/Decor" instance=ExtResource("plant")]
+position = Vector3(-4.36,-0.04,-2.85)
+scale = Vector3(0.84,0.84,0.84)
+rotation = Vector3(0,0,0)
+
+
+[node name="CargoJettyWest" type="MeshInstance3D" parent="World/Decor"]
+position = Vector3(-3.14, -0.32, 3.77)
+scale = Vector3(2.0, 0.44, 1.55)
+mesh = SubResource("unit")
+material_override = SubResource("base")
+
+[node name="CargoDeckWest" type="MeshInstance3D" parent="World/Decor"]
+position = Vector3(-3.14, -0.06, 3.77)
+scale = Vector3(2.0, 0.12, 1.55)
+mesh = SubResource("unit")
+material_override = SubResource("odd")
+
+[node name="WestPlank0" type="MeshInstance3D" parent="World/Decor"]
+position = Vector3(-3.87, 0.008, 3.77)
+scale = Vector3(0.025, 0.013, 1.53)
+mesh = SubResource("unit")
+material_override = SubResource("base")
+
+[node name="WestPlank1" type="MeshInstance3D" parent="World/Decor"]
+position = Vector3(-3.38, 0.008, 3.77)
+scale = Vector3(0.025, 0.013, 1.53)
+mesh = SubResource("unit")
+material_override = SubResource("base")
+
+[node name="WestPlank2" type="MeshInstance3D" parent="World/Decor"]
+position = Vector3(-2.89, 0.008, 3.77)
+scale = Vector3(0.025, 0.013, 1.53)
+mesh = SubResource("unit")
+material_override = SubResource("base")
+
+[node name="WestPlank3" type="MeshInstance3D" parent="World/Decor"]
+position = Vector3(-2.4000000000000004, 0.008, 3.77)
+scale = Vector3(0.025, 0.013, 1.53)
+mesh = SubResource("unit")
+material_override = SubResource("base")
+
+[node name="WestCargoCrate" parent="World/Decor" instance=ExtResource("crate")]
+position = Vector3(-3.5100000000000002, -0.01, 3.78)
+scale = Vector3(0.64, 0.64, 0.64)
+rotation = Vector3(0,0.17,0)
+
+[node name="WestCargoBarrel" parent="World/Decor" instance=ExtResource("barrel")]
+position = Vector3(-2.79, -0.01, 3.95)
+scale = Vector3(0.75, 0.75, 0.75)
+rotation = Vector3(0,-0.1,0)
+
+[node name="WestFarPost" parent="World/Decor" instance=ExtResource("post")]
+position = Vector3(-3.14, -0.03, 4.42)
+scale = Vector3(0.72, 0.72, 0.72)
+rotation = Vector3(0,0,0)
+
+[node name="CargoJettyEast" type="MeshInstance3D" parent="World/Decor"]
+position = Vector3(3.14, -0.32, 3.77)
+scale = Vector3(2.0, 0.44, 1.55)
+mesh = SubResource("unit")
+material_override = SubResource("base")
+
+[node name="CargoDeckEast" type="MeshInstance3D" parent="World/Decor"]
+position = Vector3(3.14, -0.06, 3.77)
+scale = Vector3(2.0, 0.12, 1.55)
+mesh = SubResource("unit")
+material_override = SubResource("odd")
+
+[node name="EastPlank0" type="MeshInstance3D" parent="World/Decor"]
+position = Vector3(2.41, 0.008, 3.77)
+scale = Vector3(0.025, 0.013, 1.53)
+mesh = SubResource("unit")
+material_override = SubResource("base")
+
+[node name="EastPlank1" type="MeshInstance3D" parent="World/Decor"]
+position = Vector3(2.9000000000000004, 0.008, 3.77)
+scale = Vector3(0.025, 0.013, 1.53)
+mesh = SubResource("unit")
+material_override = SubResource("base")
+
+[node name="EastPlank2" type="MeshInstance3D" parent="World/Decor"]
+position = Vector3(3.39, 0.008, 3.77)
+scale = Vector3(0.025, 0.013, 1.53)
+mesh = SubResource("unit")
+material_override = SubResource("base")
+
+[node name="EastPlank3" type="MeshInstance3D" parent="World/Decor"]
+position = Vector3(3.88, 0.008, 3.77)
+scale = Vector3(0.025, 0.013, 1.53)
+mesh = SubResource("unit")
+material_override = SubResource("base")
+
+[node name="EastCargoCrate" parent="World/Decor" instance=ExtResource("crate")]
+position = Vector3(2.77, -0.01, 3.78)
+scale = Vector3(0.64, 0.64, 0.64)
+rotation = Vector3(0,0.17,0)
+
+[node name="EastCargoBarrel" parent="World/Decor" instance=ExtResource("barrel")]
+position = Vector3(3.49, -0.01, 3.95)
+scale = Vector3(0.75, 0.75, 0.75)
+rotation = Vector3(0,-0.1,0)
+
+[node name="EastFarPost" parent="World/Decor" instance=ExtResource("post")]
+position = Vector3(3.14, -0.03, 4.42)
+scale = Vector3(0.72, 0.72, 0.72)
+rotation = Vector3(0,0,0)
+
+[node name="WashAreaFloorMark" type="MeshInstance3D" parent="World/Decor"]
+position = Vector3(2.12, 0.005, -1.12)
+scale = Vector3(2.31, 0.016, 0.055)
+mesh = SubResource("unit")
+material_override = SubResource("trim")
+
+[node name="HandoffFloorMark" type="MeshInstance3D" parent="World/Decor"]
+position = Vector3(0, 0.005, 0.72)
+scale = Vector3(1.12, 0.016, 0.06)
+mesh = SubResource("unit")
+material_override = SubResource("trim")
+
+[node name="Stations" type="Node3D" parent="World"]
+
+[node name="Cook" parent="World" instance=ExtResource("cook")]
+cook_number = 1
+
+[node name="Cook2" parent="World" instance=ExtResource("cook")]
+cook_number = 2
