@@ -1,6 +1,7 @@
 extends Control
 
 const Catalog := preload("res://levels/catalog.gd")
+const WorldOrder := preload("res://levels/world_order.gd")
 
 const CARD := preload("res://ui/order_card.tscn")
 const LIMIT := preload("res://kitchen/rules/kitchen_level.gd").DISPLAY_ORDER_LIMIT
@@ -117,7 +118,7 @@ func _safe_layout() -> void:
 func display(view: View, level := 0, connection := "") -> void:
 	if _level != level:
 		_level = level
-		top.get_node("LevelBadge/Level").text = "%02d" % (level + 1)
+		top.get_node("LevelBadge/Level").text = "%02d" % WorldOrder.display_number(level)
 		top.get_node("LevelBadge/Shift").text = tr(Catalog.NAMES[level])
 	top.get_node("Link").text = connection
 	bottom.get_node("TimeBadge/Time").text = view.clock

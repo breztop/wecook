@@ -20,6 +20,7 @@ const PAUSE_SCENE := "res://ui/pause_menu.tscn"
 const PRACTICE_RESULT_SCENE := "res://ui/practice_result.tscn"
 const SHIFT_RESULT_SCENE := "res://ui/shift_result.tscn"
 const Catalog := preload("res://levels/catalog.gd")
+const WorldOrder := preload("res://levels/world_order.gd")
 const LocalModes := preload("res://modes/local_mode_catalog.gd")
 const DuelRules := preload("res://modes/versus/versus_match.gd")
 var local_activity: Node
@@ -816,7 +817,7 @@ func _load_level(index: int) -> void:
 func _select_level(index: int) -> void:
 	_load_level(index)
 	if page is MapPage:
-		page.park(index)
+		page.park(WorldOrder.stop_for_id(index) if page.district == &"adventure" else index)
 	var error := _active_rules.validation_error() if _active_rules != null else "Assign a level resource."
 	_level_valid = error.is_empty()
 	if not _level_valid and page is Home:

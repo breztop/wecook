@@ -392,14 +392,14 @@ func refresh(progress, animate := -1) -> void:
 	vehicle.closed.clear()
 	for i in road_gates:
 		var group := vehicle.span_groups[i]
-		var opened: bool = progress.available(Progress.GROUPS[group])
+		var opened: bool = progress.available_stop(Progress.GROUPS[group])
 		road_gates[i].visible = not opened
 		if not opened:
 			vehicle.closed.append(i)
 	for i in flags.size():
-		flags[i].visible = progress.available(i)
+		flags[i].visible = progress.available_stop(i)
 		locks[i].visible = not flags[i].visible
-		var earned: int = progress.stars[i]
+		var earned: int = progress.stars_at(i)
 		for slot in 3:
 			var star := labels[i].get_child(slot) as Sprite3D
 			star.visible = earned > 0

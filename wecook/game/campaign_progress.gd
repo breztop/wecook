@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Order := preload("res://levels/world_order.gd")
+
 var level_count := preload("res://levels/catalog.gd").NAMES.size()
 # Zero-based boundaries. The first ten levels still use the four switches.
 const GROUPS := [10, 14, 20, 26, 32, 38, 44]
@@ -9,7 +11,7 @@ var stars := PackedInt32Array()
 var scores := PackedInt32Array()
 var all_levels := false
 var gates := 0
-var last := 0
+var last := Order.level_id(0)
 var path := ""
 
 
@@ -67,33 +69,49 @@ func save() -> void:
 
 func total() -> int:
 	var n := 0
-	for value in stars:
-		n += value
+	for id in Order.IDS:
+		n += stars[id]
 	return n
 
 
 func can_open(g: int) -> bool:
-	return stars[g * 2 + 1] > 0 and total() >= COST[g]
+	return stars_at(g * 2 + 1) > 0 and total() >= COST[g]
 
 
 static func group_of(index: int) -> int:
 	return GROUPS.bsearch(index, false) - 1
 
 
-func missing_level(index: int) -> int:
+func missing_stop(index: int) -> int:
 	var group := group_of(index)
 	var first: int = 9 if group == 0 else GROUPS[group - 1]
 	for previous in range(first, GROUPS[group]):
-		if stars[previous] == 0:
+		if stars_at(previous) == 0:
 			return previous
 	return -1
 
 
-func available(i: int) -> bool:
-	if all_levels or i == 0 or stars[i] > 0:
+func stars_at(stop: int) -> int:
+	var id := Order.level_id(stop)
+	return stars[id] if id >= 0 else 0
+
+
+func scores_at(stop: int) -> int:
+	var id := Order.level_id(stop)
+	return scores[id] if id >= 0 else 0
+
+
+func available(id: int) -> bool:
+	return available_stop(Order.stop_for_id(id))
+
+
+func available_stop(i: int) -> bool:
+	if i not in range(Order.IDS.size()):
+		return false
+	if all_levels or i == 0 or stars_at(i) > 0:
 		return true
 	if i >= 10:
-		return missing_level(i) == -1
+		return missing_stop(i) == -1
 	if i % 2 == 0:
 		return bool(gates & (1 << (i / 2 - 1)))
-	return stars[i - 1] > 0 and (i != 9 or total() >= COST[4])
+	return stars_at(i - 1) > 0 and (i != 9 or total() >= COST[4])

@@ -1,6 +1,6 @@
 # WeCook 文档入口
 
-当前源码版本为 [0.9.30](releases/0.9.30.md)，兼容协议 29，使用 Godot 4.8。合作世界共 44 关。街角小馆支持 1–4 人经营，可选 10 天或 20 天利润挑战、长期经营和种子开局。双人对抗包括刺身竞速和街市攻防。当前采用测试存档模式。
+当前源码版本为 [0.9.32](releases/0.9.32.md)，兼容协议 29，使用 Godot 4.8。合作世界共 44 关。街角小馆支持 1–4 人经营，可选 10 天或 20 天利润挑战、长期经营和种子开局。双人对抗包括刺身竞速和街市攻防。当前采用测试存档模式。
 
 ## 工作区目录
 
@@ -9,7 +9,7 @@
 | 版本号、兼容协议与升版检查 | [版本号规范](releases/README.md) |
 | 安装、启动、导出与操作 | [项目README](../README.md) |
 | 代码架构、联机和交互 | [架构](architecture/README.md)、[新增联机玩法](architecture/README.md#新增联机玩法)、[联机](network/README.md) |
-| 新关卡、站点、模型、检查 | [接入指南](level_integration.md) |
+| 新关卡、站点、模型、检查 | [接入指南](level_integration.md)、[战役排序与教学](design/campaign_order.md) |
 | 现有食材、菜谱、厨具、关卡 | [CSV清单](data/README.md) |
 | 素材路径、模型来源、维护 | [素材索引](assets/README.md) |
 | 候选料理、食材、设备与素材复用设计 | [设计与素材规划](design/README.md) |

@@ -1,5 +1,7 @@
 extends RefCounted
 
+## Stable scene IDs: append new levels, never reorder names to change the map.
+## Display order is maintained independently in world_order.gd.
 const NAMES := [
 	"Sashimi Street",
 	"Canal Sushi",

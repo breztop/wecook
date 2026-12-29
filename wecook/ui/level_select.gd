@@ -1,6 +1,7 @@
 extends Control
 
 const Catalog := preload("res://levels/catalog.gd")
+const Order := preload("res://levels/world_order.gd")
 const Layout := preload("res://ui/map_layout.gd")
 const Progress := preload("res://game/campaign_progress.gd")
 const Saves := preload("res://game/save_policy.gd")
@@ -77,7 +78,7 @@ func _ready() -> void:
 	$Back.pressed.connect(cancelled.emit)
 	$Overview.pressed.connect(_toggle)
 	$Reset.visible = not guest
-	$Reset.pressed.connect(func(): park(progress.last if district == &"adventure" else 0))
+	$Reset.pressed.connect(func(): park(_saved_stop() if district == &"adventure" else 0))
 	$Briefing/CoOp.visible = not testing
 	$Briefing/Solo.visible = testing
 	$Briefing/Practice.visible = testing
@@ -89,9 +90,9 @@ func _ready() -> void:
 		list.name = "LevelPicker"
 		list.position = Vector2(510, 22)
 		list.size = Vector2(224, 56)
-		for title in Catalog.NAMES:
-			list.add_item(tr(title))
-		list.select(progress.last)
+		for id in Order.IDS:
+			list.add_item(tr(Catalog.NAMES[id]))
+		list.select(_saved_stop())
 		list.item_selected.connect(park)
 		add_child(list)
 	if mobile and not guest:
@@ -102,7 +103,7 @@ func _ready() -> void:
 	route.remote = guest
 	if district == &"adventure":
 		route.refresh(progress)
-		park(progress.last)
+		park(_saved_stop())
 	else:
 		park(start_stop)
 
@@ -130,9 +131,17 @@ func _configure_arena_duration() -> void:
 		record.size = Vector2(196,52)
 
 
+func _saved_stop() -> int:
+	return maxi(0, Order.stop_for_id(progress.last))
+
+
+func _preview_id() -> int:
+	return Order.level_id(selected) if district == &"adventure" else selected
+
+
 func _update_briefing() -> void:
 	$Briefing.visible = selected >= 0 and not route.overview
-	if route.overview or preview.index != selected:
+	if route.overview or preview.index != _preview_id():
 		_parked_seconds = 0.0
 		preview.show_level(-1)
 
@@ -149,11 +158,11 @@ func _update_parked_preview(delta: float) -> void:
 		preview.show_level(-1)
 		return
 	_parked_seconds += delta
-	if _parked_seconds >= PARK_SECONDS and preview.index != selected:
+	if _parked_seconds >= PARK_SECONDS and preview.index != _preview_id():
 		if district == &"arena":
 			preview.show_arena(selected)
 		else:
-			preview.show_level(selected)
+			preview.show_level(_preview_id())
 
 
 func _nearest_stop() -> int:
@@ -190,7 +199,7 @@ func park(i: int) -> void:
 
 func _count() -> int:
 	if district == &"adventure":
-		return Catalog.NAMES.size()
+		return Order.IDS.size()
 	return District.ARENA_STOPS.size() if district == &"arena" else District.SHOPS.size()
 
 
@@ -214,7 +223,7 @@ func select_level(i: int) -> void:
 	$Briefing/Previous.visible = i >= 9
 	$Briefing/Next.visible = i >= 9
 	$Briefing/Previous.disabled = guest or i <= 9
-	$Briefing/Next.disabled = guest or i >= Catalog.NAMES.size()-1
+	$Briefing/Next.disabled = guest or i >= _count()-1
 	$Briefing.size.y = 564 if i >= 9 else 500
 	if i >= 0 and has_node("LevelPicker"):
 		$LevelPicker.select(i)
@@ -245,8 +254,8 @@ func select_level(i: int) -> void:
 		$Briefing/CoOp.disabled = guest or not supported
 		$Briefing/CoOp.text = tr("Waiting for host" if guest else ("Enter kitchen" if supported else "Requires 2 players"))
 		return
-	$Briefing/Name.text = "%02d   %s" % [i + 1, tr(Catalog.NAMES[i])]
-	var rules = Catalog.rules(i)
+	$Briefing/Name.text = "%02d   %s" % [i + 1, tr(Catalog.NAMES[Order.level_id(i)])]
+	var rules = Catalog.rules(Order.level_id(i))
 	valid = rules != null and rules.validation_error().is_empty()
 	if valid and not testing:
 		rules = rules.resolved(2)
@@ -256,28 +265,28 @@ func select_level(i: int) -> void:
 		details.text = "★ %d    ★★ %d    ★★★ %d" % [s.x, s.y, s.z]
 	else:
 		details.text = "Level configuration error."
-	record.text = tr("Best   %d") % progress.scores[i] + "    " + "★".repeat(progress.stars[i])
-	if not progress.available(i) and valid and i < 10 and i % 2 == 0:
+	record.text = tr("Best   %d") % progress.scores_at(i) + "    " + "★".repeat(progress.stars_at(i))
+	if not progress.available_stop(i) and valid and i < 10 and i % 2 == 0:
 		var g := i / 2 - 1
 		record.text = (
 			tr("Drive onto the switch")
 			if progress.can_open(g)
 			else tr("Need %d more stars") % maxi(0, Progress.COST[g] - progress.total())
 		)
-		if not progress.stars[i - 1]:
+		if not progress.stars_at(i - 1):
 			record.text = tr("Clear %02d") % i
-	elif i >= 10 and not progress.available(i) and valid:
-		record.text = tr("Clear %02d") % (progress.missing_level(i) + 1)
-	elif not progress.available(i) and valid:
+	elif i >= 10 and not progress.available_stop(i) and valid:
+		record.text = tr("Clear %02d") % (progress.missing_stop(i) + 1)
+	elif not progress.available_stop(i) and valid:
 		record.text = (
 			tr("Clear %02d") % i
-			if progress.stars[i - 1] == 0
+			if progress.stars_at(i - 1) == 0
 			else tr("Need %d more stars") % (Progress.COST[4] - progress.total())
 		)
 	var supported := can_start()
-	$Briefing/CoOp.disabled = guest or not valid or not progress.available(i) or not supported
+	$Briefing/CoOp.disabled = guest or not valid or not progress.available_stop(i) or not supported
 	$Briefing/CoOp.text = (
-		"Waiting for host" if guest else ("Requires 2 players" if not supported else ("Enter kitchen" if progress.available(i) else "Locked"))
+		"Waiting for host" if guest else ("Requires 2 players" if not supported else ("Enter kitchen" if progress.available_stop(i) else "Locked"))
 	)
 	$Briefing/Solo.disabled = not valid
 	$Briefing/Practice.disabled = not valid
@@ -296,9 +305,9 @@ func _enter() -> void:
 		and valid
 		and route.reveal < 0
 		and not route.overview
-		and progress.available(selected)
+		and progress.available_stop(selected)
 	):
-		level_requested.emit(selected)
+		level_requested.emit(Order.level_id(selected))
 		start_requested.emit(not testing)
 
 
@@ -306,7 +315,7 @@ func _practice() -> void:
 	if district != &"adventure":
 		return
 	if testing and selected >= 0 and valid and not route.overview:
-		level_requested.emit(selected)
+		level_requested.emit(Order.level_id(selected))
 		practice_requested.emit()
 
 
@@ -319,7 +328,7 @@ func open_gate(g: int) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	$Total.text = "%s   ★ %02d / %d" % [status, progress.total(), Catalog.NAMES.size()*3]
+	$Total.text = "%s   ★ %02d / %d" % [status, progress.total(), Order.IDS.size()*3]
 	if district != &"adventure":
 		$Total.text = status
 	if guest:
@@ -349,7 +358,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			$Hint.text = (
 				tr("Clear %02d") % (g * 2 + 2)
-				if not progress.stars[g * 2 + 1]
+				if not progress.stars_at(g * 2 + 1)
 				else tr("Need %d more stars") % (Progress.COST[g] - progress.total())
 			)
 	if selected >= 0 and p.distance_to(route.stop(selected)) > 2.5:
