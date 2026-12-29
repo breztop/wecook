@@ -23,6 +23,7 @@ var _templates: Dictionary = {}
 var _linens: Dictionary = {}
 var _port_mesh: ArrayMesh
 var _port_material: StandardMaterial3D
+const TABLE_SETTING := preload("res://assets/restaurant/stage/components/table_setting.tscn")
 const LINEN := preload("res://assets/restaurant/stage/table_linen.gdshader")
 
 
@@ -170,7 +171,7 @@ func _detail(root: Node3D, size: Vector3, at: Vector3, color: String) -> void:
 	node.position = at
 	root.add_child(node)
 
-func dining_table(root: Node3D, theme_index: int) -> float:
+func dining_table(root: Node3D, theme_index: int, yaw := 0.0) -> float:
 	_fit(root, TABLE, Vector3(.98,.87,.98), Vector3.ZERO, 0)
 	# A small cloth/placemat is flush with the tabletop; no extra occupied cell.
 	var cloth := MeshInstance3D.new()
@@ -189,6 +190,10 @@ func dining_table(root: Node3D, theme_index: int) -> float:
 	cloth.material_override = _linens[theme_index]
 	cloth.position.y = .88
 	root.add_child(cloth)
+	var place_setting := TABLE_SETTING.instantiate() as Node3D
+	root.add_child(place_setting)
+	place_setting.position.y = .893
+	place_setting.rotation.y = yaw
 	return .89
 
 func dining_chair(root: Node3D, at: Vector3, yaw: float, theme_index: int) -> float:

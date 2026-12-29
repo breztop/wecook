@@ -24,6 +24,7 @@ func process(r,kind:String,time:float):
 	super.process(r,kind,time)
 	record(r)
 func run():
+	if "--render" in OS.get_cmdline_user_args(): TranslationServer.set_locale("zh_CN")
 	for ch in range(1,7):
 		for target in Course.menu(ch):
 			dish=target
@@ -60,6 +61,14 @@ func run():
 	var direct := Rules.Cooking.simulate(r.s,r.s.stations[find(r,"rack")],r.s.hands[0])
 	check(not direct.is_empty() and (direct.hand == dish or direct.item == dish),"shared rack actually supports direct plating")
 	check((Course.hint(r.s).contains("盘架") or Course.hint(r.s).contains("Plates")) and Course.hint(r.s).contains("装盘"),"guide directly to plate rack, not impossible second pickup: "+Course.hint(r.s))
+	if "--render" in OS.get_cmdline_user_args():
+		game.room.chefs[0].position=preload("res://modes/restaurant/levels/corner.gd").world(Vector2i(-1,-3))
+		game.room.chefs[0].face(Vector3.FORWARD)
+		game.room.draw(r.s,1)
+		game.ui.update(r.s,game.contexts())
+		await create_timer(.5).timeout
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("/tmp/restaurant_tutorial_direct_24.png")
 	use(r,"counter")
 	check(Course.hint(r.s).contains("装盘") and Course.hint(r.s).contains("取"),"already staged chopped leaf recommends plate")
 	r.use(1,find(r,"rack"))
@@ -72,5 +81,9 @@ func run():
 		await create_timer(.5).timeout
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("/tmp/restaurant_tutorial_24.png")
+	game.queue_free()
+	game=null
+	r=null
+	await process_frame
 	print("Tutorial guidance full recipe flow: %d checks, %d failures"%[checks,errors])
-	quit(int(errors>0))
+	quit.call_deferred(int(errors>0))

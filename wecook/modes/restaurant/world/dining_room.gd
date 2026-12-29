@@ -275,7 +275,7 @@ func _build_station(m: Dictionary, s: Dictionary, key: Array) -> Dictionary:
 		barrier(root, offset + Vector3.UP * .56, Vector3(1.09, 1.12, 1.09))
 		if kind == "pass": center = offset * .5
 	if kind == "table":
-		height = station_art.dining_table(root, s.theme)
+		height = station_art.dining_table(root, s.theme, m.rot * PI/2.0)
 		if not m.get("detached", false):
 			var seat = Map.world(Map.chair(m) - m.cell)
 			station_art.dining_chair(root, seat, m.rot * PI/2.0, s.theme)

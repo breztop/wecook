@@ -2522,3 +2522,27 @@ msgstr "组合配料 · 烤披萨"
 
 msgid "Restaurant management"
 msgstr "餐厅经营"
+
+msgid "Chopping board"
+msgstr "砧板"
+
+msgid "Range"
+msgstr "灶台"
+
+msgid "Soup pot"
+msgstr "汤锅"
+
+msgid "Grill"
+msgstr "烤架"
+
+msgid "Rinse"
+msgstr "清洗台"
+
+msgid "Mix"
+msgstr "混合"
+
+msgid "Roll"
+msgstr "擀面台"
+
+msgid "Form"
+msgstr "包制台"

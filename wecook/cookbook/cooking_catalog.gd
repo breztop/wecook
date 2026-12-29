@@ -50,7 +50,7 @@ func _group(item: int, mask: int) -> String:
 
 func name_of(item: int) -> String:
 	if item == I.TRAY_0:
-		return "Pizza tray"
+		return tr("Pizza tray")
 	if item in Food.CONTENTS or item in Food.TRAYS:
 		var bits: int = Food.CONTENTS.get(item,Food.TRAYS.get(item,0))
 		if bits:

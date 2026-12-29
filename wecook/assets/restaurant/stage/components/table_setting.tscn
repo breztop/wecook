@@ -1,0 +1,57 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/equipment/containers/K_CUP.glb" id="cup"]
+
+[sub_resource type="StandardMaterial3D" id="linen"]
+albedo_color = Color(0.93, 0.85, 0.69, 1)
+roughness = 0.94
+
+[sub_resource type="BoxMesh" id="napkin"]
+material = SubResource("linen")
+size = Vector3(0.1, 0.018, 0.17)
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.39, 0.24, 0.16, 1)
+roughness = 0.72
+
+[sub_resource type="BoxMesh" id="utensil"]
+material = SubResource("wood")
+size = Vector3(0.014, 0.012, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="band"]
+albedo_color = Color(0.63, 0.38, 0.22, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="stripe"]
+material = SubResource("band")
+size = Vector3(0.1, 0.002, 0.025)
+
+[node name="TableSetting" type="Node3D"]
+; Centre radius 0.30 is reserved for the actual shared dish and dirty plate.
+; This is decoration only. All six venues can instance the same resources.
+
+[node name="Cup" parent="." instance=ExtResource("cup")]
+position = Vector3(0.235, 0, -0.29)
+scale = Vector3(0.75, 0.75, 0.75)
+
+[node name="FoldedNapkin" type="MeshInstance3D" parent="."]
+position = Vector3(-0.36, 0.011, 0.015)
+mesh = SubResource("napkin")
+cast_shadow = 0
+
+[node name="NapkinBand" type="MeshInstance3D" parent="."]
+position = Vector3(-0.36, 0.021, 0.065)
+mesh = SubResource("stripe")
+cast_shadow = 0
+
+[node name="ChopstickA" type="MeshInstance3D" parent="."]
+position = Vector3(0.349, 0.008, 0.025)
+rotation_degrees = Vector3(0, 4, 0)
+mesh = SubResource("utensil")
+cast_shadow = 0
+
+[node name="ChopstickB" type="MeshInstance3D" parent="."]
+position = Vector3(0.379, 0.008, 0.025)
+rotation_degrees = Vector3(0, -4, 0)
+mesh = SubResource("utensil")
+cast_shadow = 0
