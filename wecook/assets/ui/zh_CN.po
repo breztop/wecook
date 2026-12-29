@@ -2429,3 +2429,36 @@ msgstr "障碍区域内有玩家"
 
 msgid "Clear the obstacle area first"
 msgstr "请先清空障碍区域"
+
+msgid "Test settings"
+msgstr "测试设置"
+
+msgid "Performance monitor"
+msgstr "性能监测"
+
+msgid "FPS, memory and frame times · upload every 30s"
+msgstr "帧率、内存、帧耗时 · 每30秒上报"
+
+msgid "Waiting for first upload"
+msgstr "等待首次上报"
+
+msgid "Uploaded"
+msgstr "已上报"
+
+msgid "Upload failed"
+msgstr "上报失败"
+
+msgid "General"
+msgstr "通用"
+
+msgid "Sound"
+msgstr "声音"
+
+msgid "Graphics"
+msgstr "画质"
+
+msgid "Network"
+msgstr "网络"
+
+msgid "Test"
+msgstr "测试"

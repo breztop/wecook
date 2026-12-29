@@ -15,10 +15,16 @@ func _run() -> void:
 		game.page.get_node("Briefing/" + action).pressed.emit()
 		await process_frame
 		if action == "Settings":
-			game.page._toggle()
-			game.page.advanced.get_node("TestFeatures").pressed.emit()
+			for caption in "通用声音画质网络测试":
+				assert(preload("res://assets/ui/fonts/Chinese.otf").has_char(caption.unicode_at(0)))
+			game.page.tabs.get_node("TestFeatures").pressed.emit()
 			await process_frame
 			assert(game.page.tests.is_visible_in_tree())
+			var monitor = game.page.tests.get_node("PerformanceMonitor")
+			assert(not monitor.button_pressed)
+			monitor.button_pressed = true
+			assert(game.page.performance_monitor)
+			monitor.button_pressed = false
 			assert(game.page.tests.size.x <= 520 and game.page.tests.size.y <= 552)
 			var unlock = game.page.tests.get_node("AllLevels")
 			unlock.button_pressed = true
@@ -31,19 +37,24 @@ func _run() -> void:
 			assert(tr("Play") == "Play")
 			game.page.general.get_node("Language").item_selected.emit(0)
 			assert(tr("Use") == "交互")
-			var tuning = game.page.tuning
-			var full_screen = tuning.get_child(1).get_child(2)
+			game.page.tabs.get_node("GraphicsTab").pressed.emit()
+			assert(game.page.graphics.visible)
+			var full_screen = game.page.graphics.get_node("Fullscreen")
 			full_screen.button_pressed = false
 			game._apply_options(game.page)
 			assert(root.content_scale_aspect == Window.CONTENT_SCALE_ASPECT_KEEP)
 			full_screen.button_pressed = true
 			game._apply_options(game.page)
 			assert(root.content_scale_aspect == Window.CONTENT_SCALE_ASPECT_EXPAND)
-			var slider: HSlider = tuning.get_child(0).get_child(1)
+			var slider: HSlider = game.page.graphics.get_node("ViewRow/View")
 			slider.value = 1.2
 			assert(is_equal_approx(game.page.zoom, 1.2) and is_equal_approx(game.page.zoom_local, 1.2))
-			tuning.get_child(0).get_child(2).item_selected.emit(0)
+			game.page.general.get_node("Sensitivity").item_selected.emit(0)
 			assert(game.page.sensitivity == 0)
+			game.page.tabs.get_node("SoundTab").pressed.emit()
+			assert(game.page.sound_page.visible)
+			game.page.tabs.get_node("NetworkTab").pressed.emit()
+			assert(game.page.network.visible)
 			game.page.field.text = "8.163.2.89:443"
 			assert(game.page._address() == "https://8.163.2.89:443")
 			game.page.field.text = "http://8.163.2.89"

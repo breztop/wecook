@@ -44,6 +44,30 @@ def route_label(report):
     return "WebRTC " + label.get(selected, "路径未知") + ("（强制中继测试）" if mode == "turn_only" else "")
 
 
+
+def monitor_rows(report):
+    events = report.get("Events") or report.get("events") or []
+    def get(event, key, default=0):
+        return event.get(key, event.get(key[0].lower() + key[1:], default))
+    if not any(get(e, "Result", "") == "monitor_v1" for e in events):
+        return False
+    print("性能测试窗口（非比赛结算）")
+    samples = {}
+    for event in events:
+        result = get(event, "Result", "")
+        if result in ("monitor_frame", "monitor_memory", "monitor_render"):
+            samples.setdefault(get(event, "Ms", 0), {})[result] = event
+    for ms, sample in sorted(samples.items()):
+        frame = sample.get("monitor_frame", {})
+        memory = sample.get("monitor_memory", {})
+        render = sample.get("monitor_render", {})
+        print(f"  {ms / 1000:5.1f}s  FPS {get(frame, 'Frame') / 100:.1f}  "
+              f"帧 {get(frame, 'Revision') / 1000:.2f}ms  "
+              f"RSS {get(memory, 'Frame')}MiB  ENG {get(memory, 'Revision')}MiB  "
+              f"VRAM {get(memory, 'Hand')}MiB  DC {get(render, 'Frame')}  "
+              f"图元 {get(render, 'Revision')}")
+    return True
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reports", nargs="+", type=Path)
@@ -52,6 +76,8 @@ def main():
     matches = {}
     for path in args.reports:
         report = json.loads(path.read_text())
+        if monitor_rows(report):
+            continue
         if not report.get("Performance"):
             print(f"{path.name} 缺少性能统计")
             continue

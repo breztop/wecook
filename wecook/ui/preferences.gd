@@ -11,7 +11,6 @@ var field: LineEdit
 var feedback: Label
 var audio
 var http: HTTPRequest
-var tuning: VBoxContainer
 var zoom := 1.0
 var zoom_local := 3.0
 var sensitivity := 1
@@ -20,9 +19,14 @@ var vibration := true
 var fullscreen := true
 var low_power := false
 var all_levels := false
+var performance_monitor := false
 var general: VBoxContainer
-var advanced: VBoxContainer
+var sound_page: VBoxContainer
+var graphics: VBoxContainer
+var network: VBoxContainer
 var tests: VBoxContainer
+var tabs: HBoxContainer
+var _tab_pages: Dictionary = {}
 
 
 func load_options(sound) -> void:
@@ -38,6 +42,7 @@ func load_options(sound) -> void:
 	fullscreen = cfg.get_value("game","fullscreen",true)
 	low_power = cfg.get_value("game", "low_power", false)
 	all_levels = cfg.get_value("game", "all_levels", false)
+	performance_monitor = cfg.get_value("game", "performance_monitor", false)
 	language = cfg.get_value("game", "language", "zh_CN")
 	server = cfg.get_value("game", "server", DEFAULT)
 	audio.muted = cfg.get_value("game", "muted", false)
@@ -81,6 +86,66 @@ func _page(panel: Panel, title: String) -> VBoxContainer:
 	return box
 
 
+func _settings_page(panel: Panel) -> VBoxContainer:
+	box = VBoxContainer.new()
+	box.position = Vector2(40, 154)
+	box.size = Vector2(520, 340)
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 15)
+	panel.add_child(box)
+	return box
+
+
+func _switch(title: String, key: String, node_name: String) -> CheckButton:
+	var toggle := CheckButton.new()
+	toggle.name = node_name
+	toggle.text = title
+	toggle.custom_minimum_size.y = 48
+	toggle.add_theme_font_size_override("font_size", 20)
+	toggle.add_theme_color_override("font_color", Color("392438"))
+	toggle.button_pressed = get(key)
+	toggle.toggled.connect(func(value): set(key, value))
+	box.add_child(toggle)
+	return toggle
+
+
+func _slider(caption: String, node_name: String, minimum: float, maximum: float, step: float, initial: float, callback: Callable) -> HSlider:
+	var row := HBoxContainer.new()
+	row.name = node_name + "Row"
+	row.add_theme_constant_override("separation", 12)
+	box.add_child(row)
+	var label := Label.new()
+	label.text = caption
+	label.custom_minimum_size.x = 106
+	label.add_theme_font_size_override("font_size", 20)
+	row.add_child(label)
+	var slider := HSlider.new()
+	slider.name = node_name
+	slider.min_value = minimum
+	slider.max_value = maximum
+	slider.step = step
+	slider.value = initial
+	slider.custom_minimum_size.y = 50
+	slider.size_flags_horizontal = SIZE_EXPAND_FILL
+	slider.value_changed.connect(callback)
+	row.add_child(slider)
+	return slider
+
+
+func _add_tab(title: String, node_name: String, target: VBoxContainer, group: ButtonGroup) -> void:
+	var button := Button.new()
+	button.name = node_name
+	button.text = title
+	button.theme_type_variation = &"Paper"
+	button.toggle_mode = true
+	button.button_group = group
+	button.size_flags_horizontal = SIZE_EXPAND_FILL
+	button.add_theme_font_size_override("font_size", 20)
+	button.pressed.connect(_show_page.bind(target))
+	tabs.add_child(button)
+	_tab_pages[button] = target
+
+
 func build(about: bool) -> void:
 	theme = preload("res://assets/ui/moon_dock_theme.tres")
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -91,151 +156,131 @@ func build(about: bool) -> void:
 	panel.position = Vector2(340, 54)
 	panel.size = Vector2(600, 612)
 	add_child(panel)
-	general = _page(panel, "" if about else "Settings")
 	if about:
+		general = _page(panel, "")
 		_label("wecook   " + str(ProjectSettings.get_setting("application/config/version"))).add_theme_font_size_override("font_size", 40)
 		_label("微风中的快乐").add_theme_font_override("font", preload("res://assets/ui/fonts/Author.otf"))
 		_label("Corner Grill   ·   街角小馆   /   Kit 1.3")
 		_button("brez.top", OS.shell_open.bind("https://brez.top/"))
 		_button("Bilibili", OS.shell_open.bind("https://space.bilibili.com/630698674"))
 		_button("Back", back.emit).theme_type_variation = &"Paper"
-	else:
-		field = LineEdit.new()
-		feedback = Label.new()
-		http = HTTPRequest.new()
-		var languages := OptionButton.new()
-		languages.name = "Language"
-		languages.add_item("语言 · 简体中文")
-		languages.add_item("Language · English")
-		languages.select(1 if language == "en" else 0)
-		languages.item_selected.connect(_language_changed)
-		languages.custom_minimum_size.y = 48
-		box.add_child(languages)
-		var sound := HBoxContainer.new()
-		sound.add_theme_constant_override("separation", 12)
-		box.add_child(sound)
-		var caption := Label.new()
-		caption.text = "Volume"
-		caption.add_theme_font_size_override("font_size", 20)
-		sound.add_child(caption)
-		var volume := HSlider.new()
-		volume.size_flags_horizontal = SIZE_EXPAND_FILL
-		volume.custom_minimum_size.y = 48
-		volume.value = audio.volume * 100
-		sound.add_child(volume)
-		var percent := Label.new()
-		percent.custom_minimum_size.x = 54
-		percent.text = "%d%%" % volume.value
-		percent.add_theme_font_size_override("font_size", 19)
-		sound.add_child(percent)
-		volume.value_changed.connect(func(v):
-			audio.adjust(v / 100.0)
-			percent.text = "%d%%" % v
-		)
-		var mute := CheckButton.new()
-		mute.text = "Mute"
-		mute.add_theme_font_size_override("font_size", 19)
-		mute.add_theme_color_override("font_color", Color("392438"))
-		mute.button_pressed = audio.muted
-		mute.toggled.connect(_mute)
-		sound.add_child(mute)
-		tuning = VBoxContainer.new()
-		tuning.add_theme_constant_override("separation", 10)
-		box.add_child(tuning)
-		var row := HBoxContainer.new()
-		tuning.add_child(row)
-		var view_caption := Label.new()
-		view_caption.text = "View"
-		view_caption.add_theme_font_size_override("font_size", 20)
-		row.add_child(view_caption)
-		var view := HSlider.new()
-		view.min_value = 0.0
-		view.max_value = 3.0
-		view.step = 0.1
-		view.value = zoom
-		view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		view.custom_minimum_size.y = 50
-		view.value_changed.connect(func(value):
-			zoom = value
-			zoom_local = value
-		)
-		row.add_child(view)
-		var options := OptionButton.new()
-		for title in ["Stick: Low", "Stick: Medium", "Stick: High"]:
-			options.add_item(tr(title))
-		options.select(sensitivity)
-		options.item_selected.connect(func(i): sensitivity = i)
-		options.custom_minimum_size = Vector2(210, 50)
-		row.add_child(options)
-		row = HBoxContainer.new()
-		tuning.add_child(row)
-		for key in ["vibration", "low_power", "fullscreen"]:
-			var toggle := CheckButton.new()
-			toggle.add_theme_color_override("font_color", Color("392438"))
-			toggle.add_theme_font_size_override("font_size", 19)
-			toggle.text = {"vibration":"Vibration","low_power":"30 FPS","fullscreen":"Full screen"}[key]
-			toggle.button_pressed = get(key)
-			toggle.toggled.connect(func(value): set(key, value))
-			toggle.custom_minimum_size = Vector2(164, 48)
-			row.add_child(toggle)
-		var margin_row := HBoxContainer.new()
-		tuning.add_child(margin_row)
-		var margin_caption := Label.new()
-		margin_caption.text = "UI margin"
-		margin_caption.add_theme_font_size_override("font_size", 20)
-		margin_row.add_child(margin_caption)
-		var margin_slider := HSlider.new()
-		margin_slider.name = "UiMargin"
-		margin_slider.min_value = 0
-		margin_slider.max_value = ScreenLayout.MAX_MARGIN
-		margin_slider.step = 4
-		margin_slider.value = ui_margin
-		margin_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		margin_slider.custom_minimum_size.y = 46
-		margin_row.add_child(margin_slider)
-		var margin_value := Label.new()
-		margin_value.custom_minimum_size.x = 54
-		margin_value.text = str(ui_margin)
-		margin_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		margin_row.add_child(margin_value)
-		margin_slider.value_changed.connect(func(value):
-			ui_margin = int(value)
-			margin_value.text = str(ui_margin)
-		)
-		_button("Advanced", _toggle).theme_type_variation = &"Paper"
-		_button("Save and return", _save)
+		return
 
-		advanced = _page(panel, "Advanced")
-		_button("Test features", func(): _show_page(tests)).name = "TestFeatures"
-		_label("Server IP")
-		field.text = server
-		field.custom_minimum_size.y = 52
-		box.add_child(field)
-		_button("Test connection", _test).theme_type_variation = &"Paper"
-		_button("Restore default", func(): field.text = DEFAULT).theme_type_variation = &"Paper"
-		box.add_child(feedback)
-		feedback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_button("Back", _toggle).theme_type_variation = &"Paper"
-		_button("Save and return", _save)
+	var heading := Label.new()
+	heading.text = "Settings"
+	heading.theme_type_variation = &"Display"
+	heading.add_theme_color_override("font_color", Color("087976"))
+	heading.add_theme_font_size_override("font_size", 34)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.position = Vector2(40, 20)
+	heading.size = Vector2(520, 48)
+	panel.add_child(heading)
+	tabs = HBoxContainer.new()
+	tabs.name = "SettingsTabs"
+	tabs.position = Vector2(40, 82)
+	tabs.size = Vector2(520, 54)
+	tabs.add_theme_constant_override("separation", 6)
+	panel.add_child(tabs)
+	var tab_group := ButtonGroup.new()
 
-		tests = _page(panel, "Test features")
-		var unlock := CheckButton.new()
-		unlock.name = "AllLevels"
-		unlock.text = "Play all levels"
-		unlock.custom_minimum_size.y = 56
-		unlock.add_theme_color_override("font_color", Color("392438"))
-		unlock.button_pressed = all_levels
-		unlock.toggled.connect(func(value): all_levels = value)
-		box.add_child(unlock)
-		_label("Choose any kitchen on the world map.")
-		_label("In multiplayer, the host chooses.")
-		_label("Test runs do not affect campaign progress.")
-		_button("Back", func(): _show_page(advanced)).theme_type_variation = &"Paper"
-		_button("Save and return", _save)
-		_show_page(general)
-		add_child(http)
-		http.timeout = 6
-		http.request_completed.connect(_tested)
+	general = _settings_page(panel)
+	_add_tab("General", "GeneralTab", general, tab_group)
+	var languages := OptionButton.new()
+	languages.name = "Language"
+	languages.add_item("语言 · 简体中文")
+	languages.add_item("Language · English")
+	languages.select(1 if language == "en" else 0)
+	languages.item_selected.connect(_language_changed)
+	languages.custom_minimum_size.y = 54
+	box.add_child(languages)
+	var options := OptionButton.new()
+	options.name = "Sensitivity"
+	for title in ["Stick: Low", "Stick: Medium", "Stick: High"]:
+		options.add_item(tr(title))
+	options.select(sensitivity)
+	options.item_selected.connect(func(i): sensitivity = i)
+	options.custom_minimum_size.y = 54
+	box.add_child(options)
+	_switch("Vibration", "vibration", "Vibration")
+
+	sound_page = _settings_page(panel)
+	_add_tab("Sound", "SoundTab", sound_page, tab_group)
+	var percent := Label.new()
+	percent.custom_minimum_size.x = 60
+	percent.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	percent.text = "%d%%" % (audio.volume * 100)
+	var volume := _slider("Volume", "Volume", 0, 100, 1, audio.volume * 100, func(value):
+		audio.adjust(value / 100.0)
+		percent.text = "%d%%" % value)
+	volume.get_parent().add_child(percent)
+	var mute := CheckButton.new()
+	mute.name = "Mute"
+	mute.text = "Mute"
+	mute.custom_minimum_size.y = 48
+	mute.button_pressed = audio.muted
+	mute.toggled.connect(_mute)
+	mute.add_theme_color_override("font_color", Color("392438"))
+	box.add_child(mute)
+
+	graphics = _settings_page(panel)
+	_add_tab("Graphics", "GraphicsTab", graphics, tab_group)
+	_slider("View", "View", 0, 3, 0.1, zoom, func(value):
+		zoom = value
+		zoom_local = value)
+	var margin_value := Label.new()
+	margin_value.custom_minimum_size.x = 60
+	margin_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	margin_value.text = str(ui_margin)
+	var margin_slider := _slider("UI margin", "UiMargin", 0, ScreenLayout.MAX_MARGIN, 4, ui_margin, func(value):
+		ui_margin = int(value)
+		margin_value.text = str(ui_margin))
+	margin_slider.get_parent().add_child(margin_value)
+	_switch("30 FPS", "low_power", "LowPower")
+	_switch("Full screen", "fullscreen", "Fullscreen")
+
+	network = _settings_page(panel)
+	_add_tab("Network", "NetworkTab", network, tab_group)
+	_label("Server IP")
+	field = LineEdit.new()
+	field.text = server
+	field.custom_minimum_size.y = 52
+	box.add_child(field)
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 10)
+	box.add_child(actions)
+	for action in ["Test connection", "Restore default"]:
+		var button := Button.new()
+		button.text = action
+		button.custom_minimum_size.y = 48
+		button.size_flags_horizontal = SIZE_EXPAND_FILL
+		button.theme_type_variation = &"Paper"
+		actions.add_child(button)
+		if action == "Test connection":
+			button.pressed.connect(_test)
+		else:
+			button.pressed.connect(func(): field.text = DEFAULT)
+	feedback = Label.new()
+	feedback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(feedback)
+	http = HTTPRequest.new()
+	add_child(http)
+	http.timeout = 6
+	http.request_completed.connect(_tested)
+
+	tests = _settings_page(panel)
+	_add_tab("Test", "TestFeatures", tests, tab_group)
+	_switch("Play all levels", "all_levels", "AllLevels")
+	_switch("Performance monitor", "performance_monitor", "PerformanceMonitor")
+	_label("FPS, memory and frame times · upload every 30s").add_theme_font_size_override("font_size", 18)
+	_label("Test runs do not affect campaign progress.").add_theme_font_size_override("font_size", 18)
+	var save := Button.new()
+	save.name = "SaveSettings"
+	save.text = "Save and return"
+	save.position = Vector2(40, 526)
+	save.size = Vector2(520, 56)
+	save.pressed.connect(_save)
+	panel.add_child(save)
+	_show_page(general)
 
 
 func _language_changed(index: int) -> void:
@@ -244,13 +289,11 @@ func _language_changed(index: int) -> void:
 
 
 func _show_page(target: VBoxContainer) -> void:
-	for page in [general, advanced, tests]:
-		page.visible = page == target
+	for tab in _tab_pages:
+		var selected: bool = _tab_pages[tab] == target
+		_tab_pages[tab].visible = selected
+		tab.set_pressed_no_signal(selected)
 	box = target
-
-
-func _toggle() -> void:
-	_show_page(advanced if box == general else general)
 
 
 func _mute(value: bool) -> void:
@@ -265,7 +308,7 @@ func _address() -> String:
 			parts[1].is_valid_int() and int(parts[1]) >= 1 and int(parts[1]) <= 65535)):
 		return "https://" + host
 	feedback.text = "Enter an IPv4 address and optional port."
-	_show_page(advanced)
+	_show_page(network)
 	return ""
 
 
@@ -287,7 +330,7 @@ func _save() -> void:
 	if base.is_empty():
 		return
 	var cfg := ConfigFile.new()
-	for key in ["zoom", "zoom_local", "sensitivity", "ui_margin", "vibration", "low_power", "fullscreen", "all_levels"]:
+	for key in ["zoom", "zoom_local", "sensitivity", "ui_margin", "vibration", "low_power", "fullscreen", "all_levels", "performance_monitor"]:
 		cfg.set_value("game", key, get(key))
 	cfg.set_value("game", "language", language)
 	cfg.set_value("game", "server", base)
@@ -296,5 +339,5 @@ func _save() -> void:
 	if cfg.save(FILE) == OK:
 		back.emit()
 	else:
-		_show_page(advanced)
+		_show_page(network)
 		feedback.text = "Could not save settings"

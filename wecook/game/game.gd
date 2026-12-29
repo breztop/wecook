@@ -38,6 +38,7 @@ var vibration := true
 var exit_prompt: Prompt
 var _hud_time := 0.0
 var server := Preferences.DEFAULT
+var performance_monitor := preload("res://game/performance_monitor.gd").new()
 var audio := preload("res://game/sound_stage.gd").new()
 var lan := Session.new()
 var kitchen: Kitchen
@@ -68,6 +69,7 @@ func _ready() -> void:
 	Controls.new().install_actions()
 	lan.name = "NetworkSession"
 	add_child(audio)
+	add_child(performance_monitor)
 	var prefs := Preferences.new()
 	prefs.load_options(audio)
 	_apply_options(prefs)
@@ -106,6 +108,7 @@ func _apply_options(prefs: Preferences) -> void:
 			campaign.all_levels = true
 			campaign.gates = 15
 	server = prefs.server
+	performance_monitor.configure(prefs.performance_monitor, server, _performance_context)
 	zoom = prefs.zoom
 	zoom_local = prefs.zoom_local
 	sensitivity = prefs.sensitivity
@@ -113,6 +116,21 @@ func _apply_options(prefs: Preferences) -> void:
 	vibration = prefs.vibration
 	if OS.has_feature("android"):
 		Engine.max_fps = 30 if prefs.low_power else 60
+
+
+func _performance_context() -> Dictionary:
+	var tag := "menu"
+	if page is MapPage:
+		tag = "map"
+	elif page and page.has_meta("restaurant"):
+		tag = "restaurant"
+	elif is_instance_valid(local_activity):
+		tag = "local"
+	elif is_instance_valid(kitchen):
+		tag = "duel" if _local_duel or (lan.active and lan.mode.id in [&"versus", &"versus_shared"]) else "kitchen"
+	return {"tag": tag, "level": _level_index + 1, "protocol": Session.VERSION,
+		"role": ("host" if lan.hosting else "guest") if lan.active else "local",
+		"mode": ("online" if lan.online else "lan") if lan.active else "practice"}
 
 
 func _confirm_leave() -> void:

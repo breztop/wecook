@@ -13,7 +13,7 @@ PIN 留空时房间公开，填写 1～12 位数字时仅能凭房间号和 PIN 
 
 启用房间日志的 bregame_relay 会在服务日志中输出 `wecook_room`。用 `journalctl --user -u bregame-relay -g wecook_room` 查看 create、join、reject、close。成功建房后用随机 session 关联同一房间，paired 只表示双方信令配对。拒绝事件仅记录请求类型、协议和服务端原因，不关联有效房间。此项需部署更新后的服务端。
 
-Settings → Advanced 接受 IPv4 地址及可选端口，默认 HTTPS 入口为 https://8.163.2.89 。
+Settings → Network 接受 IPv4 地址及可选端口，默认 HTTPS 入口为 https://8.163.2.89 。
 客户端通过 /relay/v1/rooms 获取公开房间，通过 WSS 的 /relay/v1/ws 与 bregame_relay 交换信令。
 NetLink 使用 WebRTC 直连，必要时使用服务端提供的临时 TURN 凭据。游戏状态仍由房主计算。
 更换服务器需为该 IP 配置匹配的可信证书及相同路径。
@@ -93,6 +93,20 @@ godot --headless --path wecook --script res://tests/match_performance_test.gd
 ```
 
 优先查同一时段房主长帧和发布间隔是否一起升高，再对照客机长帧、快照跳号和交互回执。只凭一次间隔不能判定网络或设备故障。
+
+### 测试设置：设备性能（默认关闭）
+
+设置首页顶部 → 测试分页，一次进入；勾选性能监测并保存。全游戏无交互遮挡的FPS、帧间隔、CPU主循环/物理耗时、RSS/引擎内存/显存、Draw Call和图元数读数每秒更新。RSS来自本进程的Linux/Android `/proc/self/status`，不可用时显示横杠；引擎内存并不等于进程RSS，CPU耗时不代表整机CPU占用率。
+
+开启后每5秒捕获一组读数，每30秒异步向设置的服务器原有 `/relay/v1/wecook/matches` 路径提交独立测试窗口。沿用已有JSON封包及snapshot数值字段，以 `monitor_v1` 标记区分正常结算，独立随机报告ID，分数和完成单数为0且不用于正式比赛。无新增API字段、设备ID、账号、房间号或输入内容；关闭即取消请求、丢弃未发送采样。网络失败不积攒、不补传，显示失败状态。未开启或无界面自动化运行不采集。
+
+| Result | Frame | Revision | Before | Hand | Seq |
+| --- | --- | --- | --- | --- | --- |
+| monitor_frame | FPS×100 | 平均帧间隔μs | 主循环耗时μs | 物理耗时μs | 最长帧间隔μs |
+| monitor_memory | RSS MiB | 引擎内存MiB | RSS峰值MiB | 显存MiB | 纹理MiB |
+| monitor_render | Draw Call | 渲染图元数 | 节点数 | 资源数 | 缓冲区MiB |
+
+`monitor_menu/map/kitchen/restaurant/local/duel` 标明采样窗口末尾场景。值0表示监测器无可用数值或真实零。使用 `scripts/analyze_match.py` 查看诊断窗口；服务端仍须通过实际部署验收，不能以HTTP本机模拟替代公网验证。
 
 ### 交互事件与延迟
 
