@@ -24,3 +24,30 @@ static func digits(text: String) -> String:
 			result += ch
 			if result.length() == 8: break
 	return result
+
+
+# Share the complete starting configuration, not just the random number.
+# The selected venue, cuisine, theme and run type also affect the result.
+static func run_code(seed: int, family: int, layout: int, theme: int, players: int, variant_index: int) -> String:
+	return "W1-%08d-%02d-%d-%d-%d-%d" % [normalize(seed),family,layout,theme,players,variant_index]
+
+
+static func parse_code(value: String, families: int, layouts: int, themes: int) -> Dictionary:
+	var text := value.strip_edges().to_upper()
+	var parts := text.split("-")
+	if parts.size() != 7 or parts[0] != "W1":
+		return {}
+	for part in parts.slice(1):
+		if part.is_empty() or not part.is_valid_int():
+			return {}
+	var seed := int(parts[1])
+	var family := int(parts[2])
+	var layout := int(parts[3])
+	var theme := int(parts[4])
+	var players := int(parts[5])
+	var variant_index := int(parts[6])
+	if seed < 0 or seed >= LIMIT or family < 0 or family >= families or layout < 0 or layout >= layouts or theme < 0 or theme >= themes or players not in [1,2,3,4] or variant_index not in [0,1,2,3]:
+		return {}
+	if text != run_code(seed,family,layout,theme,players,variant_index):
+		return {}
+	return {"seed":seed,"family":family,"layout":layout,"theme":theme,"players":players,"variant_index":variant_index}

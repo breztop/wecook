@@ -30,6 +30,7 @@ var theme_index = 0
 var layout_index = 0
 var tutorial_chapter := 1
 var seed_value = 1
+var seed_notice := ""
 const RUN_VARIANTS := ["timed", "timed", "endless", "seeded"]
 const RUN_LENGTHS := [10, 20, 12, 12]
 var run_variant := 3
@@ -468,6 +469,8 @@ func overlay(s: Dictionary, owner: bool):
 		var revenue: int = s.get("total_income", 0) + (s.income if open_account else 0)
 		var costs: int = s.get("total_cost", 0) + (s.cost if open_account else 0)
 		label(col, ("Total revenue $%d  Costs $%d\nProfit $%d" if english() else "累计收入 $%d    总成本 $%d\n累计净利 $%d") % [revenue, costs, revenue - costs], 18)
+		if s.get("variant", "standard") == "seeded":
+			label(col, ("Seed %08d" if english() else "种子 %08d") % s.seed, 15)
 		if s.get("accounting_start_day", 1) > 1:
 			label(col, ("Accounting from day %d" if english() else "账目自第 %d 天起累计") % s.accounting_start_day, 14)
 		if owner and s.phase == "won" and s.get("variant", "standard") == "timed":
@@ -551,7 +554,10 @@ func headquarters():
 	else:
 		pick(line, ["1 人", "2 人", "3 人", "4 人"], players - 1, func(i): players = i + 1)
 	pick(line, ["存档一", "存档二", "存档三"], slot - 1, func(i): slot = i + 1)
-	var seed_field = field(line, str(seed_value), "种子", 8)
+	line = row(col)
+	label(line, "种子", 17)
+	var seed_field = field(line, "%08d" % seed_value, "种子", 8)
+	seed_field.name = "SeedField"
 	seed_field.custom_minimum_size.x = 133
 	seed_field.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
 	seed_field.text_changed.connect(func(v):
@@ -561,13 +567,30 @@ func headquarters():
 			seed_field.caret_column = clean.length()
 		seed_value = int(clean)
 	)
-	button(
-		line,
-		"随机种子",
-		func():
-			seed_value = randi_range(1, 99999999)
-			seed_field.text = str(seed_value)
+	seed_field.focus_exited.connect(func(): seed_field.text = "%08d" % seed_value)
+	button(line, "随机种子", func():
+		seed_value = randi_range(0, Seed.LIMIT-1)
+		seed_field.text = "%08d" % seed_value
 	)
+	var copy_button = button(line, "复制开局码", func():
+		DisplayServer.clipboard_set(current_run_code())
+		seed_notice = "已复制开局码"
+		show_seed_notice()
+	)
+	copy_button.name = "CopyRunCode"
+	var paste_button = button(line, "粘贴开局码", func():
+		if import_run_code(DisplayServer.clipboard_get()):
+			seed_notice = "已载入开局码"
+			headquarters()
+		else:
+			seed_notice = "开局码无效或人数与房间不一致"
+			show_seed_notice()
+	)
+	paste_button.name = "PasteRunCode"
+	var notice = label(col, seed_notice if not seed_notice.is_empty() else "开局码含菜系、户型、装修、人数和玩法。", 15)
+	notice.name = "SeedNotice"
+	seed_notice = ""
+
 	label(col, "选择菜系、户型、装修和人数。三人及以上同屏需额外手柄。", 16)
 	line = row(col)
 	button(line, "新开分店", new_run, ORANGE)
@@ -595,6 +618,30 @@ func headquarters():
 	line = row(col)
 	button(line, "键盘设置", bindings)
 	button(line, "返回", home)
+
+
+func current_run_code() -> String:
+	return Seed.run_code(seed_value,family,layout_index,theme_index,players,run_variant)
+
+
+func import_run_code(value: String) -> bool:
+	var config := Seed.parse_code(value,Menu.Book.FAMILIES.size(),Layout.NAMES.size(),Layout.TITLES.size())
+	if config.is_empty() or (party_size > 0 and config.players != party_size):
+		return false
+	seed_value = config.seed
+	family = config.family
+	layout_index = config.layout
+	theme_index = config.theme
+	players = config.players
+	run_variant = config.variant_index
+	return true
+
+
+func show_seed_notice() -> void:
+	var notice := root.find_child("SeedNotice",true,false) as Label
+	if notice:
+		notice.text = tr(seed_notice)
+	seed_notice = ""
 
 
 func new_run():
