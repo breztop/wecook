@@ -70,22 +70,35 @@ func save() -> void:
 func total() -> int:
 	var n := 0
 	for id in Order.IDS:
-		n += stars[id]
+		if not Order.tutorial(id):
+			n += stars[id]
 	return n
 
 
+func gate_missing_stop(g: int) -> int:
+	var ordinary_stop := Order.stop_from_physical(g*2+1)
+	if stars_at(ordinary_stop) == 0:
+		return ordinary_stop
+	var tutorial_stop := Order.stop_from_physical(-g-1)
+	return tutorial_stop if tutorial_stop >= 0 and stars_at(tutorial_stop) == 0 else -1
+
+
 func can_open(g: int) -> bool:
-	return stars_at(g * 2 + 1) > 0 and total() >= COST[g]
+	return gate_missing_stop(g) == -1 and total() >= COST[g]
 
 
 static func group_of(index: int) -> int:
 	return GROUPS.bsearch(index, false) - 1
 
 
+static func display_group_of(index: int) -> int:
+	return Order.DISPLAY_GROUPS.bsearch(index, false)-1
+
+
 func missing_stop(index: int) -> int:
-	var group := group_of(index)
-	var first: int = 9 if group == 0 else GROUPS[group - 1]
-	for previous in range(first, GROUPS[group]):
+	var group := display_group_of(index)
+	var first: int = Order.stop_from_physical(9) if group == 0 else Order.DISPLAY_GROUPS[group - 1]
+	for previous in range(first, Order.DISPLAY_GROUPS[group]):
 		if stars_at(previous) == 0:
 			return previous
 	return -1
@@ -110,8 +123,11 @@ func available_stop(i: int) -> bool:
 		return false
 	if all_levels or i == 0 or stars_at(i) > 0:
 		return true
-	if i >= 10:
+	var physical := Order.physical_stop(i)
+	if physical >= 10:
 		return missing_stop(i) == -1
-	if i % 2 == 0:
-		return bool(gates & (1 << (i / 2 - 1)))
-	return stars_at(i - 1) > 0 and (i != 9 or total() >= COST[4])
+	if physical < 0:
+		return stars_at(i-1) > 0
+	if physical % 2 == 0:
+		return bool(gates & (1 << (physical / 2 - 1)))
+	return stars_at(i-1) > 0 and (physical != 9 or total() >= COST[4])

@@ -135,8 +135,7 @@ static func _arena(route) -> void:
 		# Both stops use the same flag/landing marker as campaign levels.
 		route.details.place(&"SwitchRim",p + Vector3.UP*.015,0,Vector3.ONE*.89)
 		var pole := p + Vector3(0,0,-1.55)
-		route._model("FLAG_BASE",pole,1.16)
-		route.flags.append(route._model("FLAG_NORMAL",pole,1.16))
+		route.flags.append(route._flag(pole))
 		route.labels.append(route._caption(p+Vector3(0,.26,1.55),"%02d"%(i+1)))
 	# Central hub, separated from the through road by garden edging.
 	var hub := Vector3(0,0,-7.6)

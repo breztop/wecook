@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Order := preload("res://levels/world_order.gd")
 const Progress := preload("res://game/campaign_progress.gd")
 enum Biome { HILLS, CANYON, BASIN, DESERT, SNOW, VOLCANO }
 
@@ -142,6 +143,11 @@ static func stop(i: int) -> Vector3:
 		return CENTERS[i / 2] + Vector3(4, 0, 0.7) * (-1 if i % 2 == 0 else 1)
 	var point: Vector2 = LANDINGS[i - 10]
 	return Vector3(point.x, 0, point.y)
+
+
+static func campaign_stop(index: int) -> Vector3:
+	var physical := Order.physical_stop(index)
+	return CENTERS[-physical-1] if physical < 0 else stop(physical)
 
 
 static func path(index: int) -> PackedVector3Array:

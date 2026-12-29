@@ -1,0 +1,241 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kitchen/world/kitchen.gd" id="kitchen"]
+[ext_resource type="PackedScene" path="res://actors/cook.tscn" id="cook"]
+[ext_resource type="PackedScene" path="res://assets/shared/architecture/checkerboard_floor.tscn" id="floor"]
+[ext_resource type="PackedScene" path="res://assets/furniture/furnishings/FU_PLANT.glb" id="plant"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_CS_LANTERN_STRING.glb" id="lantern"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_CS_SHOP_A.glb" id="shop"]
+
+[ext_resource type="PackedScene" path="res://assets/map/LS_PROP_BUSH.glb" id="bush"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_PROP_FLOWER.glb" id="flower"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_PROP_LAMP.glb" id="lamp"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_CS_BLOSSOM_TREE.glb" id="tree"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_DL_CMP_BENCH.glb" id="bench"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_PROP_FENCE.glb" id="fence"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.42,0.62,0.48,1)
+ambient_light_source = 2
+ambient_light_color = Color(0.93, 0.95, 1, 1)
+ambient_light_energy = 0.5
+
+[sub_resource type="BoxShape3D" id="floor_shape"]
+size = Vector3(10.62, 0.3, 8.26)
+
+[sub_resource type="BoxMesh" id="unit"]
+
+[sub_resource type="StandardMaterial3D" id="base"]
+albedo_color = Color(0.42,0.23,0.17,1)
+roughness = 0.86
+
+[sub_resource type="StandardMaterial3D" id="even"]
+albedo_color = Color(0.87,0.71,0.48,1)
+roughness = 0.86
+
+[sub_resource type="StandardMaterial3D" id="odd"]
+albedo_color = Color(0.74,0.54,0.32,1)
+roughness = 0.86
+
+[sub_resource type="StandardMaterial3D" id="trim"]
+albedo_color = Color(0.26,0.49,0.43,1)
+roughness = 0.76
+
+[sub_resource type="StandardMaterial3D" id="grass"]
+albedo_color = Color(0.54,0.66,0.35,1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="path"]
+albedo_color = Color(0.76,0.66,0.52,1)
+roughness = 0.94
+
+[node name="Workshop" type="Node3D"]
+script = ExtResource("kitchen")
+bounds = Vector2(5.31,4.13)
+
+[node name="World" type="Node3D" parent="."]
+
+[node name="Environment" type="WorldEnvironment" parent="World"]
+environment = SubResource("env")
+
+[node name="Lighting" type="Node3D" parent="World"]
+
+[node name="Key" type="DirectionalLight3D" parent="World/Lighting"]
+rotation = Vector3(-1.03,-0.71,0)
+light_energy = 0.53
+shadow_enabled = true
+shadow_opacity = 0.76
+directional_shadow_max_distance = 34.0
+
+[node name="Rim" type="DirectionalLight3D" parent="World/Lighting"]
+rotation = Vector3(-0.47,2.47,0)
+light_energy = 0.18
+
+[node name="Camera" type="Camera3D" parent="World"]
+position = Vector3(0,15.35,11.5)
+rotation = Vector3(-0.94,0,0)
+fov = 32.5
+current = true
+
+[node name="Spawn" type="Marker3D" parent="World"]
+position = Vector3(-1.77,0.025,0.59)
+
+[node name="Spawn2" type="Marker3D" parent="World"]
+position = Vector3(1.77,0.025,0.59)
+
+[node name="Structure" type="StaticBody3D" parent="World"]
+
+[node name="Collision" type="CollisionShape3D" parent="World/Structure"]
+position = Vector3(0,-0.15,0)
+shape = SubResource("floor_shape")
+
+[node name="Foundation" type="MeshInstance3D" parent="World/Structure"]
+position = Vector3(0,-0.32,0)
+scale = Vector3(10.98,0.5,8.62)
+mesh = SubResource("unit")
+material_override = SubResource("base")
+
+[node name="Tiles" parent="World/Structure" instance=ExtResource("floor")]
+columns = 9
+rows = 7
+first_center = Vector3(-4.72,-0.056,-3.54)
+tile_scale = Vector3(1.163,0.112,1.163)
+tile_mesh = SubResource("unit")
+even_material = SubResource("even")
+odd_material = SubResource("odd")
+
+[node name="Decor" type="Node3D" parent="World"]
+
+[node name="Garden" type="MeshInstance3D" parent="World/Decor"]
+position = Vector3(0,-0.73,-1.5)
+scale = Vector3(36,0.25,26)
+mesh = SubResource("unit")
+material_override = SubResource("grass")
+
+[node name="Courtyard" type="MeshInstance3D" parent="World/Decor"]
+position = Vector3(0,-0.58,0)
+scale = Vector3(13.9,0.08,11.7)
+mesh = SubResource("unit")
+material_override = SubResource("path")
+
+[node name="BackWall" type="MeshInstance3D" parent="World/Decor"]
+position = Vector3(0,0.52,-4.35)
+scale = Vector3(10.98,1.33,0.32)
+mesh = SubResource("unit")
+material_override = SubResource("trim")
+
+[node name="BackCap" type="MeshInstance3D" parent="World/Decor"]
+position = Vector3(0,1.22,-4.35)
+scale = Vector3(11.12,0.12,0.42)
+mesh = SubResource("unit")
+material_override = SubResource("base")
+
+[node name="ShopWest" parent="World/Decor" instance=ExtResource("shop")]
+position = Vector3(-4.1,-0.55,-6.35)
+scale = Vector3(1.22,1.22,1.22)
+
+[node name="ShopEast" parent="World/Decor" instance=ExtResource("shop")]
+position = Vector3(4.1,-0.55,-6.35)
+scale = Vector3(1.16,1.16,1.16)
+rotation = Vector3(0,0.12,0)
+
+[node name="Lanterns" parent="World/Decor" instance=ExtResource("lantern")]
+position = Vector3(0,2.05,-4.5)
+scale = Vector3(1.15,1.15,1.15)
+
+[node name="WestPlanter" parent="World/Decor" instance=ExtResource("plant")]
+position = Vector3(-5.65,-0.25,-2.2)
+scale = Vector3(1.5,1.5,1.5)
+
+[node name="EastPlanter" parent="World/Decor" instance=ExtResource("plant")]
+position = Vector3(5.65,-0.25,-2.2)
+scale = Vector3(1.3,1.3,1.3)
+
+[node name="GardenWest0" parent="World/Decor" instance=ExtResource("tree")]
+position = Vector3(-7.10,-0.53,-4.70)
+scale = Vector3(1.55,1.55,1.55)
+rotation = Vector3(0,-0.10,0)
+
+[node name="GardenWest1" parent="World/Decor" instance=ExtResource("bush")]
+position = Vector3(-6.90,-0.53,-0.80)
+scale = Vector3(1.25,1.25,1.25)
+rotation = Vector3(0,-0.20,0)
+
+[node name="GardenWest2" parent="World/Decor" instance=ExtResource("flower")]
+position = Vector3(-6.10,-0.53,3.50)
+scale = Vector3(0.95,0.95,0.95)
+rotation = Vector3(0,-0.20,0)
+
+[node name="GardenWest3" parent="World/Decor" instance=ExtResource("lamp")]
+position = Vector3(-6.15,-0.53,-3.70)
+scale = Vector3(0.95,0.95,0.95)
+rotation = Vector3(0,-0.00,0)
+
+[node name="GardenWest4" parent="World/Decor" instance=ExtResource("bench")]
+position = Vector3(-7.10,-0.53,1.50)
+scale = Vector3(0.9,0.9,0.9)
+rotation = Vector3(0,-1.57,0)
+
+[node name="GardenWest5" parent="World/Decor" instance=ExtResource("bush")]
+position = Vector3(-6.80,-0.53,4.80)
+scale = Vector3(1.15,1.15,1.15)
+rotation = Vector3(0,-0.50,0)
+
+[node name="GardenWest6" parent="World/Decor" instance=ExtResource("fence")]
+position = Vector3(-7.60,-0.53,3.60)
+scale = Vector3(1.05,1.05,1.05)
+rotation = Vector3(0,-1.57,0)
+
+[node name="GardenWest7" parent="World/Decor" instance=ExtResource("flower")]
+position = Vector3(-4.50,-0.53,5.70)
+scale = Vector3(1.05,1.05,1.05)
+rotation = Vector3(0,-0.45,0)
+
+[node name="GardenEast0" parent="World/Decor" instance=ExtResource("tree")]
+position = Vector3(7.10,-0.53,-4.70)
+scale = Vector3(1.55,1.55,1.55)
+rotation = Vector3(0,0.10,0)
+
+[node name="GardenEast1" parent="World/Decor" instance=ExtResource("bush")]
+position = Vector3(6.90,-0.53,-0.80)
+scale = Vector3(1.25,1.25,1.25)
+rotation = Vector3(0,0.20,0)
+
+[node name="GardenEast2" parent="World/Decor" instance=ExtResource("flower")]
+position = Vector3(6.10,-0.53,3.50)
+scale = Vector3(0.95,0.95,0.95)
+rotation = Vector3(0,0.20,0)
+
+[node name="GardenEast3" parent="World/Decor" instance=ExtResource("lamp")]
+position = Vector3(6.15,-0.53,-3.70)
+scale = Vector3(0.95,0.95,0.95)
+rotation = Vector3(0,0.00,0)
+
+[node name="GardenEast4" parent="World/Decor" instance=ExtResource("bench")]
+position = Vector3(7.10,-0.53,1.50)
+scale = Vector3(0.9,0.9,0.9)
+rotation = Vector3(0,1.57,0)
+
+[node name="GardenEast5" parent="World/Decor" instance=ExtResource("bush")]
+position = Vector3(6.80,-0.53,4.80)
+scale = Vector3(1.15,1.15,1.15)
+rotation = Vector3(0,0.50,0)
+
+[node name="GardenEast6" parent="World/Decor" instance=ExtResource("fence")]
+position = Vector3(7.60,-0.53,3.60)
+scale = Vector3(1.05,1.05,1.05)
+rotation = Vector3(0,1.57,0)
+
+[node name="GardenEast7" parent="World/Decor" instance=ExtResource("flower")]
+position = Vector3(4.50,-0.53,5.70)
+scale = Vector3(1.05,1.05,1.05)
+rotation = Vector3(0,0.45,0)
+
+[node name="Stations" type="Node3D" parent="World"]
+
+[node name="Cook" parent="World" instance=ExtResource("cook")]
+cook_number = 1
+
+[node name="Cook2" parent="World" instance=ExtResource("cook")]
+cook_number = 2

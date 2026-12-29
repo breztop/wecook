@@ -3,6 +3,7 @@ extends SceneTree
 # Invoked by scripts/render_levels.py. Keep the scene catalog and gameplay
 # setup in Godot so the command line tool never has to parse .tscn files.
 const Game := preload("res://game/game.gd")
+const Order := preload("res://levels/world_order.gd")
 const Catalog := preload("res://levels/catalog.gd")
 var game: Game
 
@@ -88,7 +89,7 @@ func _run() -> void:
 func _frame_world(index: int) -> void:
 	var map: Game.MapPage = game.page
 	map.route.overview = true
-	map.park(index)
+	map.park(Order.stop_for_id(index))
 	for child in map.get_children():
 		if child is Control:
 			child.hide()
@@ -102,9 +103,9 @@ func _frame_world(index: int) -> void:
 
 func _park(index: int) -> bool:
 	var map: Game.MapPage = game.page
-	map.park(index)
+	map.park(Order.stop_for_id(index))
 	map.route.van.rotation.y = map.route.heading
 	var preview := map.get_node("Briefing/Preview")
 	preview.show_level(index)
 	preview.render_now()
-	return map.selected == index and preview.texture != null and preview.kitchen.scene_file_path == Catalog.folder(index) + "kitchen.tscn"
+	return map.selected == Order.stop_for_id(index) and preview.texture != null and preview.kitchen.scene_file_path == Catalog.folder(index) + "kitchen.tscn"

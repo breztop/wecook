@@ -1,6 +1,7 @@
 extends "res://ui/diorama.gd"
 
 const Progress := preload("res://game/campaign_progress.gd")
+const Order := preload("res://levels/world_order.gd")
 const Layout := preload("res://ui/map_layout.gd")
 var _models: Dictionary[String, PackedScene] = {}
 var vehicle := preload("res://ui/map_vehicle.gd").new()
@@ -38,7 +39,7 @@ var lift := 0.0
 
 func stop(i: int) -> Vector3:
 	if district == &"adventure":
-		return Layout.stop(i)
+		return Layout.campaign_stop(i)
 	return preload("district.gd").arena_stop(i) if district == &"arena" else preload("district.gd").stop(i)
 
 
@@ -112,15 +113,20 @@ func _landmarks() -> void:
 		_bridge(bridges.size(), span.origin, span.basis.x)
 	for g in 4:
 		details.place(&"SwitchRim", Layout.pad(g))
-	for i in Layout.CENTERS.size() * 2 + Layout.LANDINGS.size():
-		var p := Layout.stop(i)
-		details.place(&"Landing", p, PI / 6 - vehicle.terrain.ANGLE)
+	for i in Order.IDS.size():
+		var p := Layout.campaign_stop(i)
+		var tutorial := Order.tutorial(Order.level_id(i))
+		if not tutorial:
+			details.place(&"Landing", p, PI / 6 - vehicle.terrain.ANGLE)
+		# Starter tutorials use the existing junction, no overlapping landing mesh.
 		var pole := p + Vector3(0, 0, -1.55)
-		_model("FLAG_BASE", pole, 1.16)
-		flags.append(_model("FLAG_NORMAL", pole, 1.16))
-		locks.append(_model("LOCK", pole + Vector3.UP * 1.43, 1.45))
+		flags.append(_flag(pole, tutorial))
+		locks.append(_model("LOCK", pole + Vector3.UP * (0.98 if tutorial else 1.43), 1.0 if tutorial else 1.45))
 		var number := _caption(p + Vector3(0, 0.15, 1.65), "%02d" % (i + 1))
 		labels.append(number)
+		if tutorial:
+			number.outline_modulate = Color("23494e")
+			number.modulate = Color("9ef4df")
 		for slot in 3:
 			_star(number, Vector2((slot - 1) * 0.54, -0.59 + 0.10 * absf(slot - 1)))
 	details.flush(self)
@@ -190,6 +196,46 @@ func _model(id: String, p: Vector3, factor: float, angle := 0.0) -> Node3D:
 	if not _models.has(id):
 		_models[id] = load("res://assets/map/LS_%s.glb" % id)
 	return prop(_models[id], p, factor, angle)
+
+
+# Only the cloth has fine overlapping surfaces in the imported flag. Use
+# a static single-volume cloth for the distant overview, and suppress its
+# tiny moving shadows (subpixel shadow/geometry aliasing on mobile).
+func _flag(pole: Vector3, tutorial := false) -> Node3D:
+	var factor := 0.78 if tutorial else 1.16
+	var base := _model("FLAG_BASE", pole, factor)
+	for child in base.find_children("*", "MeshInstance3D",true,false):
+		child.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var cloth := _model("FLAG_NORMAL", pole, factor)
+	for child in cloth.find_children("*", "MeshInstance3D", true, false):
+		var mesh := child as MeshInstance3D
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if tutorial:
+			for surface in mesh.mesh.get_surface_count():
+				var mat := mesh.mesh.surface_get_material(surface) as StandardMaterial3D
+				if mat and "red" in mat.resource_name.to_lower():
+					var mint := mat.duplicate() as StandardMaterial3D
+					mint.albedo_color = Color("51c9b6")
+					mesh.set_surface_override_material(surface, mint)
+	var marker := Node3D.new()
+	add_child(marker)
+	marker.position = pole
+	cloth.reparent(marker)
+	cloth.name = "Detail"
+	var solid := BoxMesh.new()
+	solid.size = Vector3(1.16,0.72,0.085)*factor
+	var distant := MeshInstance3D.new()
+	distant.name = "OverviewCloth"
+	distant.mesh = solid
+	var paint := StandardMaterial3D.new()
+	paint.albedo_color = Color("51c9b6" if tutorial else "f05a51")
+	paint.roughness = 0.88
+	distant.material_override = paint
+	distant.position = Vector3(0.62,1.61,0)*factor
+	distant.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	distant.hide()
+	marker.add_child(distant)
+	return marker
 
 
 func _on_return_road(p: Vector3, radius: float) -> bool:
@@ -392,7 +438,7 @@ func refresh(progress, animate := -1) -> void:
 	vehicle.closed.clear()
 	for i in road_gates:
 		var group := vehicle.span_groups[i]
-		var opened: bool = progress.available_stop(Progress.GROUPS[group])
+		var opened: bool = progress.available_stop(Order.stop_from_physical(Progress.GROUPS[group]))
 		road_gates[i].visible = not opened
 		if not opened:
 			vehicle.closed.append(i)
@@ -402,9 +448,9 @@ func refresh(progress, animate := -1) -> void:
 		var earned: int = progress.stars_at(i)
 		for slot in 3:
 			var star := labels[i].get_child(slot) as Sprite3D
-			star.visible = earned > 0
+			star.visible = earned > 0 and (not Order.tutorial(Order.level_id(i)) or slot == 1)
 			star.modulate = Color.WHITE if slot < earned else Color("59545f")
-		labels[i].modulate = Color("ffd854") if earned == 3 else Color.WHITE
+		labels[i].modulate = Color("9ef4df") if Order.tutorial(Order.level_id(i)) else (Color("ffd854") if earned == 3 else Color.WHITE)
 	for g in 4:
 		var opened := bool(progress.gates & (1 << g))
 		pads[g].position.y = 0.065 if opened else 0.13
@@ -456,11 +502,13 @@ func _camera(weight: float) -> void:
 	var normal_size := full_size if overview else 15.0
 	if lift > 0.0:
 		weight = 1.0
-	camera.size = lerpf(camera.size, lerpf(normal_size, full_size + 16, lift), weight)
+	var wanted_size := lerpf(normal_size, full_size + 16, lift)
+	camera.size = wanted_size if absf(camera.size-wanted_size)<.025 else lerpf(camera.size,wanted_size,weight)
 	look = look.lerp(box.get_center(),lift)
 	var distance := camera.size + 11
 	sun.directional_shadow_max_distance = distance + camera.size * 0.70
-	camera.position = camera.position.lerp(look + camera.basis.z * distance, weight)
+	var wanted_position := look + camera.basis.z * distance
+	camera.position = wanted_position if camera.position.distance_to(wanted_position)<.015 else camera.position.lerp(wanted_position,weight)
 
 
 func _process(delta: float) -> void:
@@ -487,7 +535,11 @@ func _process(delta: float) -> void:
 	for wheel in wheels:
 		wheel.rotation.z -= distance / 0.228
 	for i in flags.size():
-		flags[i].rotation.y = sin(clock * 4 + i) * 0.2
+		var marker := flags[i]
+		if marker.has_node("OverviewCloth"):
+			marker.get_node("Detail").visible = not overview
+			marker.get_node("OverviewCloth").visible = overview
+		# Fixed model at all zooms; never rotate a thin cloth around its pole.
 		var pulse := 1.4 + sin(clock * 5) * 0.08 if focus == i else 1.0
 		labels[i].scale = Vector3.ONE * (1.85 if overview else pulse)
 	_camera(1 - exp(-10 * delta))

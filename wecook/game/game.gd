@@ -1186,6 +1186,13 @@ func _refresh_hud() -> void:
 		for i in view.hints.size():
 			if "WASD" in view.hints[i] or "Arrows" in view.hints[i]:
 				view.hints[i] = "Move to a station and tap Use"
+	if WorldOrder.tutorial(_level_index) and not _local_duel:
+		if _level_index == 44 and kitchen.state.served == 0:
+			view.coach = tr("Serve twice using one plate")
+		elif _level_index == 45:
+			view.coach = tr("Boil pasta and make sauce")
+		elif _level_index == 46:
+			view.coach = tr("Throw and fry potatoes")
 	if _local_duel:
 		view.stars = ""
 		view.goals = ""

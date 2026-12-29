@@ -1,6 +1,6 @@
 # WeCook 多人联机
 
-当前兼容协议 29，见 `network/party_session.gd` 的 VERSION。房主权威，全员必须同版本。当改变载荷、工位或配方索引、Item 时评估兼容号。
+当前兼容协议 30，见 `network/party_session.gd` 的 VERSION。房主权威，全员必须同版本。协议30新增3个战役固定ID并更新地图停靠顺序，MAP进度载荷长度变化；协议29不能互通。当改变载荷、工位或配方索引、Item 时评估兼容号。
 
 ## 公网连接
 

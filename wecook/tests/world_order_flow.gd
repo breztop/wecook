@@ -18,8 +18,8 @@ func check(ok: bool, message: String) -> void:
 		push_error(message)
 
 func _run() -> void:
-	check(Order.IDS.size() == Layout.CENTERS.size()*2 + Layout.LANDINGS.size(), "one map stop per authored location")
-	check(Order.IDS.size() == Progress.GROUPS[-1], "last region boundary")
+	check(Order.IDS.size() == Layout.CENTERS.size()*2 + Layout.LANDINGS.size() + Order.TUTORIAL_IDS.size(), "one map stop per authored location")
+	check(Order.IDS.size() == Order.DISPLAY_GROUPS[-1], "last region boundary")
 	var seen := {}
 	for i in Order.IDS.size():
 		var id := Order.level_id(i)
@@ -39,7 +39,9 @@ func _run() -> void:
 	var saved := p.data()
 	var clone := Progress.new()
 	check(clone.apply(saved) and clone.data()==saved, "stable save and network data")
-	check(clone.stars_at(0)==3 and clone.scores_at(1)==567 and clone.can_open(0), "stars and gate follow ordered stops")
+	check(clone.stars_at(0)==3 and clone.scores_at(1)==567 and not clone.can_open(0), "stars follow levels and gate checks tutorial")
+	clone.stars[44]=3
+	check(clone.can_open(0) and clone.total()==5, "tutorial gates without extra ordinary stars")
 	var game: Game = load("res://game/game.tscn").instantiate()
 	game.campaign_path = ""
 	game.audio.silent = true

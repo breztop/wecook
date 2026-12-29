@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://levels/tutorial/room.tscn" id="base"]
+[ext_resource type="Resource" path="res://levels/level_47/level_47.tres" id="rules"]
+[ext_resource type="PackedScene" path="res://kitchen/components/stock/potato.tscn" id="stock_potato"]
+[ext_resource type="PackedScene" path="res://kitchen/components/board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://kitchen/components/bin.tscn" id="bin"]
+[ext_resource type="PackedScene" path="res://kitchen/components/counter.tscn" id="counter"]
+[ext_resource type="PackedScene" path="res://kitchen/components/fryer.tscn" id="fryer"]
+[ext_resource type="PackedScene" path="res://kitchen/components/plates.tscn" id="plates"]
+[ext_resource type="PackedScene" path="res://kitchen/components/pass.tscn" id="pass"]
+
+[node name="FryerWorkshop" instance=ExtResource("base")]
+level_rules = ExtResource("rules")
+
+[node name="Potato" parent="World/Stations" instance=ExtResource("stock_potato")]
+position = Vector3(-4.72,0,-2.36)
+station_id = &"potato"
+
+[node name="Prep" parent="World/Stations" instance=ExtResource("board")]
+position = Vector3(-4.72,0,0.00)
+station_id = &"prep"
+
+[node name="Waste" parent="World/Stations" instance=ExtResource("bin")]
+position = Vector3(-4.72,0,2.36)
+station_id = &"waste"
+
+[node name="Divider0" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(0.00,0,-3.54)
+station_id = &"divider0"
+
+[node name="Divider1" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(0.00,0,-2.36)
+station_id = &"divider1"
+
+[node name="Divider2" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(0.00,0,-1.18)
+station_id = &"divider2"
+
+[node name="Divider3" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(0.00,0,0.00)
+station_id = &"divider3"
+
+[node name="Divider4" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(0.00,0,1.18)
+station_id = &"divider4"
+
+[node name="Fryer" parent="World/Stations" instance=ExtResource("fryer")]
+position = Vector3(4.72,0,-2.36)
+station_id = &"fryer"
+
+[node name="Plates" parent="World/Stations" instance=ExtResource("plates")]
+position = Vector3(3.54,0,-3.54)
+station_id = &"plates"
+
+[node name="Hatch" parent="World/Stations" instance=ExtResource("pass")]
+position = Vector3(4.72,0,1.18)
+station_id = &"hatch"
+rotation = Vector3(0,-1.5707963267948966,0)
+station_label = "Serve"
+
+[node name="Work" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(2.36,0,-3.54)
+station_id = &"work"

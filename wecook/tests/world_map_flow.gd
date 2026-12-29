@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Layout := preload("res://ui/map_layout.gd")
+const Order := preload("res://levels/world_order.gd")
 const Progress := preload("res://game/campaign_progress.gd")
 var failures := 0
 
@@ -57,7 +58,7 @@ func _run() -> void:
 		var batch: MultiMeshInstance3D = route.get_node(id)
 		check(batch.multimesh.mesh.get_aabb().has_volume(), "detail mesh %s" % id)
 		check(batch.multimesh.instance_count > 0, "populated %s" % id)
-	check(route.get_node("Landing").multimesh.instance_count == map.Catalog.NAMES.size(), "one landing per flag")
+	check(route.get_node("Landing").multimesh.instance_count == Order.IDS.size()-Order.TUTORIAL_IDS.size(), "one landing per normal flag, tutorials reuse junctions")
 	check(route.van.has_node("CateringRack"), "van detail follows the vehicle")
 	check(
 		route.get_node("Clockhouse").material_override == route.details.paint,
@@ -107,18 +108,23 @@ func _run() -> void:
 	for obstacle in route.vehicle.obstacles:
 		check(not route.vehicle.clear_at(obstacle, 15), "building collision")
 	for g in 4:
-		var i := g * 2
-		check(progress.available(i) and not progress.available(i + 1), "region entry")
-		map.park(i + 1)
+		var i := Order.stop_from_physical(g*2)
+		var j := Order.stop_from_physical(g*2+1)
+		var a := Order.level_id(i)
+		var b := Order.level_id(j)
+		check(progress.available_stop(i) and not progress.available_stop(j), "region entry")
+		map.park(j)
 		map._enter()
 		check(game.kitchen == null, "locked flag")
-		progress.stars[i] = 1
-		progress.stars[i + 1] = 1
+		progress.stars[a] = 1
+		progress.stars[b] = 1
 		var low := Progress.new()
-		low.stars[i + 1] = 1
+		low.stars[b] = 1
 		check(not low.can_open(g), "low star gate")
-		progress.stars[i] = 3
-		progress.stars[i + 1] = 3
+		progress.stars[a] = 3
+		progress.stars[b] = 3
+		var tutorial := Order.stop_from_physical(-g-1)
+		if tutorial >= 0: progress.stars[Order.level_id(tutorial)] = 3
 		check(not route.vehicle.clear_at(Layout.middle(g), progress.gates), "closed crossing")
 		route.target = Layout.pad(g)
 		await physics_frame
@@ -134,7 +140,7 @@ func _run() -> void:
 	var restored := Progress.new()
 	restored.restore(game.campaign_path)
 	check(restored.gates == 15 and restored.total() == 24, "saved gates")
-	progress.stars[8] = 1
+	progress.stars[Order.level_id(Order.stop_from_physical(8))] = 1
 	check(progress.available(9), "finale")
 	var grouped := Progress.new()
 	for group in Progress.GROUPS.size() - 1:
@@ -152,7 +158,8 @@ func _run() -> void:
 	map._toggle()
 	check(preview.texture == null and preview.kitchen == null, "overview releases preview")
 	map._toggle()
-	for i in 10:
+	for i in Order.DISPLAY_GROUPS[0]:
+		var id := Order.level_id(i)
 		map.park(i)
 		if i == 0:
 			check(preview.loading_label.is_visible_in_tree(), "loading hint during parking delay")
@@ -166,13 +173,13 @@ func _run() -> void:
 		if preview.kitchen == null:
 			quit(1)
 			return
-		check(preview.kitchen.scene_file_path == map.Catalog.folder(i) + "kitchen.tscn", "current kitchen")
-		check(preview.cached_scene(i) != null and preview.cached_scene(i) == ResourceLoader.get_cached_ref(preview.kitchen.scene_file_path), "parked scene stays warm")
-		check(preview.cached_scene(i + 1) == null, "do not reuse another level")
+		check(preview.kitchen.scene_file_path == map.Catalog.folder(id) + "kitchen.tscn", "current kitchen")
+		check(preview.cached_scene(id) != null and preview.cached_scene(id) == ResourceLoader.get_cached_ref(preview.kitchen.scene_file_path), "parked scene stays warm")
+		check(preview.cached_scene(Order.level_id(i + 1)) == null, "do not reuse another level")
 		check(preview.viewport.find_world_3d() != root.find_world_3d(), "isolated preview world")
 		check(preview.viewport.get_camera_3d() == preview.kitchen.camera and root.get_camera_3d() == route.camera, "separate cameras")
 		check(not preview.kitchen.can_process() and game.kitchen == null, "no active gameplay")
-		if i == 4:
+		if id == 4:
 			var cook = preview.kitchen.cooks[1]
 			var start: Vector3 = cook.global_position
 			preview.kitchen.motion.seek(3.25)
@@ -180,7 +187,7 @@ func _run() -> void:
 		if preview.kitchen.motion:
 			await create_timer(0.15).timeout
 			check(preview.kitchen.motion.clock > 0 and preview.kitchen.state.elapsed == 0, "scenery only")
-		check(map.valid and route.vehicle.clear_at(Layout.stop(i), 15), "parking")
+		check(map.valid and route.vehicle.clear_at(Layout.campaign_stop(i), 15), "parking")
 	map._toggle()
 	check(preview.kitchen == null and preview.texture == null, "hide active preview")
 	map._toggle()
@@ -196,10 +203,10 @@ func _run() -> void:
 	map._update_parked_preview(0.1)
 	check(preview.index == -1, "ignore brief stops")
 	map._update_parked_preview(map.PARK_SECONDS)
-	check(preview.index == 3, "request only the parked kitchen")
+	check(preview.index == Order.level_id(3), "request only the parked kitchen")
 	route.vehicle.velocity = Vector3.RIGHT
 	map._update_parked_preview(0.01)
-	check(preview.index == -1 and preview.cached_scene(3) == null and preview.texture == null, "release on departure")
+	check(preview.index == -1 and preview.cached_scene(Order.level_id(3)) == null and preview.texture == null, "release on departure")
 	# Cancel between attaching the scene and drawing its first preview frame.
 	map.park(13)
 	var before := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
@@ -223,15 +230,15 @@ func _run() -> void:
 			if not route.vehicle.clear_at(point, 15):
 				check(false, "blocked road %d at %s" % [g, point])
 				break
-	map.park(9)
+	map.park(Order.DISPLAY_GROUPS[0]-1)
 	map.get_node("Briefing/Next").pressed.emit()
-	check(map.selected == 10 and route.labels[10].text == "11" and route.target == Layout.stop(10), "eleventh flag")
-	for index in range(10, map.Catalog.NAMES.size()):
+	check(map.selected == 13 and route.labels[13].text == "14" and route.target == Layout.campaign_stop(13), "fourteenth flag")
+	for index in range(Order.DISPLAY_GROUPS[0], Order.IDS.size()):
 		map.park(index)
-		check(route.vehicle.clear_at(Layout.stop(index), 15), "parking %d" % index)
-		check(route.labels[index].text == "%02d" % (index + 1) and route.target == Layout.stop(index), "map flag %d" % (index + 1))
-	check(route.labels[4].visible and route.labels[43].visible and map.get_node("Briefing/Next").disabled, "all flags on one map")
-	map.park(9)
+		check(route.vehicle.clear_at(Layout.campaign_stop(index), 15), "parking %d" % index)
+		check(route.labels[index].text == "%02d" % (index + 1) and route.target == Layout.campaign_stop(index), "map flag %d" % (index + 1))
+	check(route.labels[4].visible and route.labels[46].visible and map.get_node("Briefing/Next").disabled, "all flags on one map")
+	map.park(Order.stop_for_id(9))
 	var terrain_ref = weakref(grid)
 	var batch_ref = weakref(route.get_node("Landing").multimesh)
 	grid = null

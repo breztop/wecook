@@ -47,6 +47,9 @@ const NAMES := [
 	"Steam Banquet",
 	"Red Wall Kitchen",
 	"The Last Conveyor",
+	"Plate Workshop",
+	"Pasta Workshop",
+	"Fryer Workshop",
 ]
 
 

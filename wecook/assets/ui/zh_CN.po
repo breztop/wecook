@@ -2546,3 +2546,33 @@ msgstr "擀面台"
 
 msgid "Form"
 msgstr "包制台"
+
+msgid "Plate Workshop"
+msgstr "餐具体验"
+
+msgid "Pasta Workshop"
+msgstr "意面体验"
+
+msgid "Fryer Workshop"
+msgstr "油炸体验"
+
+msgid "50s · Training"
+msgstr "50秒 · 教学"
+
+msgid "Wash and reuse plates"
+msgstr "回收脏盘，再清洗使用"
+
+msgid "Boil pasta and make sauce"
+msgstr "煮意面，炒番茄酱"
+
+msgid "Throw and fry potatoes"
+msgstr "切土豆，投给队友油炸"
+
+msgid "Serve twice using one plate"
+msgstr "用同一个盘子上菜两次"
+
+msgid "Training"
+msgstr "教学"
+
+msgid "Completed"
+msgstr "已完成"

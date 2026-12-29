@@ -70,7 +70,7 @@ func _run() -> void:
 			print("HOST ", game.page.status.text, " ", game.page.server)
 			await game.lan.map_entered
 			await _frames(6)
-			_check(game.page.selected == selected and game.kitchen == null, "host world map")
+			_check(game.page.selected == preload("res://levels/world_order.gd").stop_for_id(selected) and game.kitchen == null, "host world map")
 			if not selected:
 				game.page.route.target = game.page.Layout.pad(0)
 				# Keep driving long enough for a retransmitted gate event to
@@ -154,7 +154,7 @@ func _run() -> void:
 			game.page.get_node("Dialog/Secondary").pressed.emit()
 		else:
 			await game.lan.map_entered
-		_check(game.lan.active and game.kitchen == null and game.page.selected == selected, "return to shared map")
+		_check(game.lan.active and game.kitchen == null and game.page.selected == preload("res://levels/world_order.gd").stop_for_id(selected), "return to shared map")
 		if level == 0 and not full and not "--report" in args:
 			if host:
 				game.page.park(1)
