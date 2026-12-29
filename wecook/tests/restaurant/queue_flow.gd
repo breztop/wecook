@@ -95,6 +95,7 @@ func run():
 	game.ui.update(crowded.s,[])
 	await process_frame
 	check(game.room.customers.size()==12,"real queue model count")
+	check(game.room.customers.all(func(c):return c.ticket==null),"no hidden dish meshes for twelve queued guests")
 	check(game.room.customers.filter(func(c):return not c.label.text.is_empty()).size()==1,"one non-overlapping oldest countdown")
 	check(game.ui.stats.text.contains("Closing") or game.ui.stats.text.contains("收尾"),"arrival sequence complete status")
 	game.queue_free()

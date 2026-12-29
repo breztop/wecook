@@ -20,6 +20,8 @@ const SHARED := {
 const TABLETOP := ["mixer", "belt", "left", "right", "drop", "split"]
 # Owned by one restaurant. Shared GLB/material resources are not copied.
 var _templates: Dictionary = {}
+var _linens: Dictionary = {}
+const LINEN := preload("res://assets/restaurant/stage/table_linen.gdshader")
 
 
 static func shared_kind(kind: String, model: String) -> String:
@@ -175,11 +177,14 @@ func dining_table(root: Node3D, theme_index: int) -> float:
 	disc.bottom_radius = .43
 	disc.height = .025
 	disc.radial_segments = 24
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(FURNITURE_TONES[theme_index]).lightened(.28)
-	mat.roughness = .95
+	if not _linens.has(theme_index):
+		var mat := ShaderMaterial.new()
+		mat.shader = LINEN
+		mat.set_shader_parameter("linen_tint",Color(FURNITURE_TONES[theme_index]))
+		_linens[theme_index] = mat
+	cloth.name = "Linen"
 	cloth.mesh = disc
-	cloth.material_override = mat
+	cloth.material_override = _linens[theme_index]
 	cloth.position.y = .88
 	root.add_child(cloth)
 	return .89

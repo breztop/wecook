@@ -12,12 +12,14 @@ func capture(name: String, game, world: Vector3):
 	if "--render" not in OS.get_cmdline_user_args(): return
 	# A close-up inspection camera only; actual scene, anchor, food and HUD.
 	game.ui.update(game.rules.s,game.contexts())
+	game.ui.root.hide()
 	game.room.camera.position = world + Vector3(0,8,9)
 	game.room.camera.rotation_degrees = Vector3(-42,0,0)
 	game.room.camera.size = 6.4
 	await create_timer(.65).timeout
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png("/tmp/restaurant_food_"+name+".png")
+	game.ui.root.show()
 
 func run():
 	var game = Game.instantiate()

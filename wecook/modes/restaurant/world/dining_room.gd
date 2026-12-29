@@ -11,6 +11,8 @@ const Stage = preload("res://assets/restaurant/stage/restaurant_stage.tscn")
 const ViewCamera = preload("res://modes/restaurant/world/dining_camera.gd")
 const StationArt = preload("res://modes/restaurant/world/station_art.gd")
 const PizzaOven = preload("res://kitchen/world/pizza_oven.gd")
+const Day = preload("res://modes/restaurant/rules/day.gd")
+var food_plan_key: Array = []
 var station_art := StationArt.new()
 var view_camera := ViewCamera.new()
 var camera = Camera3D.new()
@@ -172,7 +174,34 @@ func _visual_key(m: Dictionary, theme_index: int, family: int) -> Array:
 	return [m.kind, m.cell, m.rot, m.level, m.get("detached", false), theme_index if m.kind in ["chair", "table"] else -1, family == 3 if m.kind == "oven" else false]
 
 
+# Use the campaign's scoped cache for exactly the current cuisine and
+# installed sources; never keep food from every visited restaurant loaded.
+# A furniture revision without a changed food plan does not reload food.
+func _scope_food(s: Dictionary) -> void:
+	var stocks: Array[int] = []
+	for m in s.stations:
+		if m.kind in Menu.sources:
+			var id := Menu.item_id(m.kind)
+			if not stocks.has(id): stocks.append(id)
+	stocks.sort()
+	var dishes := Day.menu(s)
+	var key := [home,s.family,stocks,dishes]
+	if key == food_plan_key: return
+	food_plan_key = key
+	var rules := Menu.State.Rules.new()
+	for recipe in Menu.rules(s.family).recipes:
+		var dish_id = Menu.State.PLATE_MASK.find_key(recipe.components)
+		if dish_id != null and Menu.key(dish_id) in dishes:
+			rules.recipes.append(recipe)
+	View.begin_food_scope(get_instance_id(),View.visual_plan(stocks,rules,home))
+
+
+func _exit_tree() -> void:
+	View.end_food_scope(get_instance_id(),false,get_tree())
+
+
 func rebuild(s: Dictionary):
+	_scope_food(s)
 	var previous := {}
 	for visual in stations:
 		previous[visual.visual_key] = visual
@@ -463,12 +492,16 @@ func draw(s: Dictionary, dt: float):
 			var body = Guest.new(i)
 			add_child(body)
 			body.position = guest_world(g.pos)
-			var ticket = Ticket.new(g.dish)
-			body.add_child(ticket)
-			customers.append({"body": body, "label": caption(body, 2.0), "ticket": ticket})
+			customers.append({"body":body,"label":caption(body,2.0),"ticket":null,"dish":""})
 		var c = customers[i]
-		if c.get("dish", g.dish) != g.dish:
+		var waiting: bool = g.state == "wait"
+		# A real 3D dish order exists only while the guest is waiting for it.
+		# Queueing, walking, eating and leaving need no hidden food meshes.
+		if is_instance_valid(c.ticket) and (not waiting or c.dish != g.dish):
+			c.body.remove_child(c.ticket)
 			c.ticket.queue_free()
+			c.ticket = null
+		if waiting and not is_instance_valid(c.ticket):
 			c.ticket = Ticket.new(g.dish)
 			c.body.add_child(c.ticket)
 		c.dish = g.dish
@@ -490,8 +523,9 @@ func draw(s: Dictionary, dt: float):
 		if diff.length() > .01:
 			c.body.rotation.y = atan2(diff.x, diff.z)
 		c.body.pose(seated, g.state == "eat", dt, walking and not seated and g.state in ["enter", "leave", "queue"])
-		c.ticket.rotation.y = -c.body.rotation.y
-		c.ticket.show_order(g.state == "wait", g.left / g.limit)
+		if is_instance_valid(c.ticket):
+			c.ticket.rotation.y = -c.body.rotation.y
+			c.ticket.show_order(true,g.left/g.limit)
 		c.label.position.y = 2.96 if g.state == "wait" else 2.0
 		c.label.modulate = Color("ff875c") if g.left < 15 else Color("ffedaf")
 		match g.state:
