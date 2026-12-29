@@ -55,7 +55,9 @@ static func prepare(kitchen: Node3D, stations: Dictionary) -> Dictionary[int, Pa
 		21, 22, 23:
 			_small_shadows(world.get_node("Motion/Harbor"))
 		24, 25, 26:
-			_small_shadows(world.get_node("Motion/CoastalScenery"))
+			var coast := world.get_node("Motion/CoastalScenery") as Node3D
+			_small_shadows(coast)
+			Batch.batch_region(coast, 6.0, 3)
 		27:
 			_small_shadows(world.get_node("Scenery"))
 		_:

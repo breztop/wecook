@@ -132,7 +132,7 @@ radial_segments = 7
 [node name="CoastalShipyard" type="Node3D"]
 script = ExtResource("e6")
 mode = 4
-coast_rects = Array[Rect2]([Rect2(-8.26, -4.13, 4.72, 8.26), Rect2(-7.08, 4.13, 2.36, 1.18), Rect2(-2.36, -4.13, 4.72, 8.26), Rect2(3.5400000000000005, -4.13, 4.72, 7.08), Rect2(4.130000000000001, 2.95, 3.54, 1.18), Rect2(-3.54, -1.77, 1.18, 1.18), Rect2(2.3600000000000003, 0.59, 1.18, 1.18), Rect2(-1.77, 4.13, 3.54, 1.18), Rect2(-13.4, -9.4, 27.0, 3.2)])
+coast_rects = Array[Rect2]([Rect2(-8.26, -4.13, 4.72, 8.26), Rect2(-7.67, 4.13, 3.54, 2.36), Rect2(-2.36, -4.13, 4.72, 8.26), Rect2(3.5400000000000005, -4.13, 4.72, 7.08), Rect2(4.130000000000001, 2.95, 3.54, 1.18), Rect2(-3.54, -1.77, 1.18, 1.18), Rect2(2.3600000000000003, 0.59, 1.18, 1.18), Rect2(-1.77, 4.13, 3.54, 1.18), Rect2(-13.4, -9.4, 27.0, 3.2)])
 
 [node name="KitchenFishingVessel_1" parent="." instance=ExtResource("fishing_vessel_a")]
 position = Vector3(-5.9, -0.62, 0)
@@ -935,3 +935,18 @@ position = Vector3(-2.98, -0.72, 2.7)
 rotation = Vector3(0, -0.6, 0)
 scale = Vector3(1.0, 1.0, 1.0)
 phase = 1.058
+
+[node name="BowExtensionPilingLeft" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(-7.48,0,6.26)
+
+[node name="BowExtensionPilingRight" parent="." instance=ExtResource("coastal_piling")]
+position = Vector3(-4.32,0,6.26)
+
+[node name="OuterCargoCrate" parent="." instance=ExtResource("e1")]
+position = Vector3(12.8,0.25,4.15)
+rotation = Vector3(0,0.26,0)
+scale = Vector3(0.83,0.83,0.83)
+
+[node name="OuterCargoBarrel" parent="." instance=ExtResource("e2")]
+position = Vector3(13.12,0.21,4.85)
+scale = Vector3(0.64,0.64,0.64)

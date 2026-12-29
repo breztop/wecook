@@ -9,6 +9,8 @@ var currents: Array[Piece] = []
 var pieces: Array[Piece] = []
 @export var portals := PackedVector3Array()
 @export var water_gaps := false
+# Only authored, touching deck seams may opt into this floating-point tolerance.
+@export var deck_seam_tolerance := 0.0
 var clock := 0.0
 
 
@@ -55,6 +57,10 @@ func support(point: Vector3) -> Piece:
 	for deck in decks:
 		if deck.visible and deck.area().has_point(at):
 			return deck
+	if deck_seam_tolerance > 0.0:
+		for deck in decks:
+			if deck.visible and deck.area().grow(deck_seam_tolerance).has_point(at):
+				return deck
 	return null
 
 

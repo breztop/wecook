@@ -131,25 +131,25 @@ crate_item = 238
 
 [node name="Rinse" parent="World/Stations" instance=ExtResource("seafood_floor_rinse")]
 
-position = Vector3(-5.9,0,-1.18)
+position = Vector3(-5.9,0,1.18)
 
 station_id = &"rinse"
 
 [node name="Squid" parent="World/Stations" instance=ExtResource("stock_squid")]
 
-position = Vector3(-10.03,0,-0.59)
+position = Vector3(-10.03,0,1.18)
 
 station_id = &"squid"
 
 [node name="Shrimp" parent="World/Stations" instance=ExtResource("stock_shrimp")]
 
-position = Vector3(-8.85,0,-0.59)
+position = Vector3(-8.85,0,1.18)
 
 station_id = &"shrimp"
 
 [node name="BenchA" parent="World/Stations" instance=ExtResource("counter")]
 
-position = Vector3(-7.67,0,-0.59)
+position = Vector3(-7.67,0,1.18)
 
 station_id = &"bencha"
 
@@ -282,16 +282,17 @@ station_id = &"waste"
 script = ExtResource("motion")
 
 water_gaps = true
+deck_seam_tolerance = 0.0001
 
 [node name="CoastalScenery" parent="World/Motion" instance=ExtResource("scenery")]
 
 [node name="Dock0" type="Node3D" parent="World/Motion"]
 
-position = Vector3(-7.67,0,-2.36)
+position = Vector3(-7.67,0,-1.77)
 
 script = ExtResource("reef")
 
-tiles = Vector2i(5,5)
+tiles = Vector2i(5,6)
 
 paving = "oak"
 
@@ -327,6 +328,7 @@ position = Vector3(-4.13,0,-0.59)
 
 script = ExtResource("deck")
 detailed_planks = true
+route_guides = 1
 
 tiles = Vector2i(1,2)
 
@@ -340,6 +342,7 @@ position = Vector3(4.13,0,0.59)
 
 script = ExtResource("deck")
 detailed_planks = true
+route_guides = 1
 
 tiles = Vector2i(1,2)
 

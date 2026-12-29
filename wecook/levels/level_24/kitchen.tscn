@@ -239,6 +239,7 @@ station_id = &"waste"
 script = ExtResource("motion")
 
 water_gaps = true
+deck_seam_tolerance = 0.0001
 
 [node name="CoastalScenery" parent="World/Motion" instance=ExtResource("scenery")]
 

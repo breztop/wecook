@@ -144,13 +144,13 @@ station_id = &"prep2"
 
 [node name="BenchA" parent="World/Stations" instance=ExtResource("counter")]
 
-position = Vector3(-7.08,0,3.54)
+position = Vector3(-7.08,0,5.9)
 
 station_id = &"bencha"
 
 [node name="BenchB" parent="World/Stations" instance=ExtResource("counter")]
 
-position = Vector3(-5.9,0,4.72)
+position = Vector3(-5.9,0,5.9)
 
 station_id = &"benchb"
 
@@ -251,6 +251,7 @@ station_id = &"waste"
 script = ExtResource("motion")
 
 water_gaps = true
+deck_seam_tolerance = 0.0001
 
 [node name="CoastalScenery" parent="World/Motion" instance=ExtResource("scenery")]
 
@@ -269,12 +270,12 @@ style = 0
 
 [node name="Dock1" type="Node3D" parent="World/Motion"]
 
-position = Vector3(-5.9,0,4.72)
+position = Vector3(-5.9,0,5.31)
 
 script = ExtResource("deck")
 detailed_planks = true
 
-tiles = Vector2i(2,1)
+tiles = Vector2i(3,2)
 
 paving = "oak"
 
@@ -325,6 +326,7 @@ position = Vector3(-2.95,0,-1.18)
 
 script = ExtResource("deck")
 detailed_planks = true
+route_guides = 1
 
 tiles = Vector2i(1,1)
 
@@ -338,6 +340,7 @@ position = Vector3(2.95,0,1.18)
 
 script = ExtResource("deck")
 detailed_planks = true
+route_guides = 1
 
 tiles = Vector2i(1,1)
 
