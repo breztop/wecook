@@ -387,7 +387,7 @@ func _position_hud_sides() -> void:
 
 func update(s: Dictionary, contexts: Array):
 	if is_instance_valid(_tutorial):
-		var message := tr(Tutorial.hint(s))
+		var message := Tutorial.hint(s,true)
 		if _tutorial.text != message:
 			_tutorial.text = message
 			_position_hud_sides()

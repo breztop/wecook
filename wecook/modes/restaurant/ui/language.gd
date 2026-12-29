@@ -78,6 +78,19 @@ const NAMES = {
 	"m_washer": "Washer"
 }
 const UI = {
+	"取%s放砧板，按住工作。": "Take %s to the board and hold Work.",
+	"放入%s，留意加热进度。": "Load %s and watch the heat meter.",
+	"面向%s按拿放装盘。": "Face %s and tap Use to plate.",
+	"面向%s按拿放组合食材。": "Face %s and tap Use to combine.",
+	"先将手中物品放到空桌，空手按住工作。": "Set the item on a counter, then hold Work.",
+	"取%s，面向%s按拿放装盘。": "Take %s, then Use at %s to plate.",
+	"取%s，面向%s按拿放组合。": "Take %s, then Use at %s to combine.",
+	"取走%s，继续在%s处理。": "Take %s, then use %s.",
+	"先放手中食材到空桌，再取所需配料组合装盘。": "Set the ingredient down, then collect the other part.",
+	"取%s，按菜谱准备。": "Take %s and prepare it.",
+	"先清洗脏盘，再装盘。": "Wash dirty plates before plating.",
+	"取所需配料，按菜谱组合装盘。": "Collect and combine the ingredients from the recipe.",
+
 	"地面污渍 · 按住工作清理": "Spill · Hold work to clean",
 	"面向空地按拿放，按旋转调整方向。": "Face an empty tile and tap Use; Rotate changes direction.",
 	"将料理送到已点餐的顾客面前。": "Deliver the dish to the guest who ordered it.",
