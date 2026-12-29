@@ -23,6 +23,10 @@ var stations = []
 var customers = []
 var revision = -1
 var _aim_cache := {}
+var _flow_before: Array = []
+var _flow_clock := -1.0
+var _flow_round := -1
+var _has_automation := false
 var font = SystemFont.new()
 const Layout = preload("res://modes/restaurant/building/layout.gd")
 var home = true
@@ -239,6 +243,10 @@ func _exit_tree() -> void:
 
 func rebuild(s: Dictionary):
 	_aim_cache.clear()
+	_flow_before.clear()
+	_flow_clock = -1.0
+	_flow_round = -1
+	_has_automation = s.stations.any(func(m):return m.kind in Menu.Book.AUTO)
 	_scope_food(s)
 	var previous := {}
 	for visual in stations:
@@ -427,6 +435,23 @@ static func guest_world(pos: Vector2) -> Vector3:
 	return world
 
 
+# Both peers see the same authoritative item and cooldown state. Skip
+# missing/coalesced snapshots or unconfirmed handovers rather than predict.
+func _flow_arrivals(s: Dictionary) -> Dictionary:
+	var arrivals := {}
+	if not _has_automation or home or s.phase != "open" or s.paused:
+		_flow_before.clear()
+		_flow_clock = -1.0
+		return arrivals
+	var elapsed: float = s.elapsed
+	if _flow_round == s.round and _flow_clock >= 0.0 and elapsed > _flow_clock and elapsed-_flow_clock <= .32:
+		arrivals = Logistics.confirmed_visual_transfers(s,_flow_before)
+	_flow_before = Logistics.visual_sample(s)
+	_flow_clock = elapsed
+	_flow_round = s.round
+	return arrivals
+
+
 func draw(s: Dictionary, dt: float):
 	var queue_count: int = s.get("total",0)
 	if not home and s.phase == "prep":
@@ -454,6 +479,7 @@ func draw(s: Dictionary, dt: float):
 			spill_nodes[cell] = puddle
 	if revision != s.revision:
 		rebuild(s)
+	var arrivals := _flow_arrivals(s)
 	for i in 4:
 		var actor = chefs[i]
 		if i >= s.players or i in s.offline:
@@ -589,6 +615,11 @@ func draw(s: Dictionary, dt: float):
 			v.meter.scale.x = clampf(m.time / (Cooking.FIRE_WORK_TIME if burning else duration),.03,1.0)
 			v.meter.material_override.albedo_color = Color("#ff875c") if burning else Color("#8ef1d8")
 			v.meter.position.x = .54 * (v.meter.scale.x - 1)
+
+	for dst in arrivals:
+		var src: int = arrivals[dst]
+		var source: Vector3 = stations[src].root.to_global(stations[src].anchor)
+		stations[dst].item.glide_from(source,1.65,.14)
 
 	if customers.size() > s.guests.size():
 		clear_guests()

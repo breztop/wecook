@@ -120,19 +120,7 @@ func _play(key: StringName, period := 0.06) -> void:
 		last_sound[key] = clock + period
 
 
-# Animate the displayed meshes only after the host confirms a plate exchange.
-# The item anchors (interaction positions) never move.
-func _plate_glide(anchor: Node3D, source: Vector3) -> void:
-	var offset := (anchor.global_basis.inverse() * (source - anchor.global_position)).limit_length(.62)
-	for child in anchor.get_children():
-		if child is not Node3D:
-			continue
-		var end: Vector3 = child.position
-		child.position = end + offset + Vector3.UP * .08
-		var tween := child.create_tween()
-		tween.tween_property(child, "position", end, .16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-
-
+# Animate displayed meshes only after the host confirms a plate exchange.
 func _animate_plate_exchange(actor: int, held: int) -> bool:
 	var cook = kitchen.cooks[actor]
 	var nearest = null
@@ -147,8 +135,8 @@ func _animate_plate_exchange(actor: int, held: int) -> bool:
 			best = distance
 			nearest = station
 	if nearest != null:
-		_plate_glide(cook.hand_view, nearest.item_view.global_position)
-		_plate_glide(nearest.item_view, cook.hand_view.global_position)
+		cook.hand_view.glide_from(nearest.item_view.global_position)
+		nearest.item_view.glide_from(cook.hand_view.global_position)
 		return true
 	return false
 

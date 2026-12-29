@@ -147,6 +147,18 @@ func _pizza(item: State.Item) -> void:
 	model.get_node("Char").visible = item == Item.BURNT_TRAY
 
 
+# Presentation only: move newly displayed meshes from the confirmed
+# source, never the logical ItemAnchor or station interaction position.
+func glide_from(source: Vector3, max_distance := .62, seconds := .16) -> void:
+	var offset := (global_basis.inverse() * (source - global_position)).limit_length(max_distance)
+	for child in get_children():
+		if child is not Node3D: continue
+		var end: Vector3 = child.position
+		child.position = end + offset + Vector3.UP * .08
+		var tween := child.create_tween()
+		tween.tween_property(child,"position",end,seconds).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
 func show_item(item: State.Item, count := 1) -> void:
 	if item == _displayed and _count == count:
 		return
