@@ -51,7 +51,7 @@ func _run() -> void:
 	room.view_camera.set_view(3,3.0)
 	for i in 120:
 		room.view_camera.frame(room.camera,root.get_visible_rect().size,room.chefs,false,1.0/60.0)
-	var expected := Vector3(0,View.HEIGHT,View.HEIGHT/tan(deg_to_rad(-View.TILT)))
+	var expected: Vector3 = View.overview_frame(root.get_visible_rect().size,0,false).origin
 	check(room.camera.position.distance_to(expected)<.01,"smooth return to stable overview")
 	print("Restaurant view: %d checks, %d failures"%[checks,failures])
 	quit(int(failures > 0))

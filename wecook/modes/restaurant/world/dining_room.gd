@@ -401,7 +401,10 @@ static func guest_world(pos: Vector2) -> Vector3:
 
 
 func draw(s: Dictionary, dt: float):
-	view_camera.frame(camera, get_viewport().get_visible_rect().size, chefs, home, dt)
+	var queue_count: int = s.get("total",0)
+	if not home and s.phase == "prep":
+		queue_count = Day.count(s)
+	view_camera.frame(camera, get_viewport().get_visible_rect().size, chefs, home, dt, queue_count, s.mode=="quick")
 	var next_stage := Vector2i(s.layout, s.theme)
 	if stage_key != next_stage:
 		stage_key = next_stage
