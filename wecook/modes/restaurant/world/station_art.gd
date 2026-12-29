@@ -27,7 +27,7 @@ static func shared_kind(kind: String, model: String) -> String:
 	return "crate" if model == "CRATE" else SHARED.get(kind, "")
 
 
-func mount(root: Node3D, name: String, rotation_y: float, scale_y := 1.0) -> float:
+func mount(root: Node3D, name: String, rotation_y: float, scale_y := 1.0) -> Vector3:
 	if not _templates.has(name):
 		var countertop_appliance := {"mixer":State.Kind.MIXER, "oven":State.Kind.OVEN, "griddle":State.Kind.GRIDDLE}
 		var base := "counter" if name == "pizza_tray" or name in countertop_appliance else name
@@ -37,8 +37,8 @@ func mount(root: Node3D, name: String, rotation_y: float, scale_y := 1.0) -> flo
 		var anchor := fixture.get_node_or_null("ItemAnchor") as Node3D
 		if visual == null or anchor == null:
 			fixture.free()
-			return -1.0
-		var height := anchor.position.y
+			return Vector3.INF
+		var item_anchor := anchor.position
 		var kind: int = countertop_appliance.get(name, fixture.kind)
 		var floor_art: PackedScene = fixture.floor_fixture if fixture is FloorStation else null
 		fixture.remove_child(visual)
@@ -57,29 +57,34 @@ func mount(root: Node3D, name: String, rotation_y: float, scale_y := 1.0) -> flo
 		var packed := PackedScene.new()
 		if packed.pack(visual) != OK:
 			visual.free()
-			return -1.0
+			return Vector3.INF
 		visual.free()
-		_templates[name] = {"scene":packed, "height":height,"kind":kind,"floor":floor_art!=null}
+		_templates[name] = {"scene":packed, "anchor":item_anchor,"kind":kind,"floor":floor_art!=null}
 	var template: Dictionary = _templates[name]
 	var instance: Node3D = template.scene.instantiate()
 	instance.name = "CoopVisual"
 	instance.rotation.y += rotation_y
 	instance.scale.y *= scale_y
 	root.add_child(instance)
-	var height: float = template.height
+	var item_anchor: Vector3 = template.anchor
+	var resolved := false
 	if template.floor:
 		var machine := instance.get_node("SharedFloorMachine")
 		var anchor: Node3D = machine.find_child("FoodAnchor",true,false)
 		if anchor == null: anchor = machine.find_child("DirtyInputAnchor",true,false)
-		if anchor: height = root.to_local(anchor.global_position).y
+		if anchor:
+			item_anchor = root.to_local(anchor.global_position)
+			resolved = true
 	elif name == "pizza_tray":
 		Station.mount_tray_visual(instance)
-		height = .91
+		item_anchor.y = .91
 	elif template.kind in Station.APPLIANCES:
 		var mounted := Station.mount_appliance_visual(instance,template.kind)
-		height = mounted.height
+		item_anchor.y = mounted.height
 		var anchor: Node3D = mounted.machine.get_node_or_null("FoodAnchor")
-		if anchor: height = root.to_local(anchor.global_position).y
+		if anchor:
+			item_anchor = root.to_local(anchor.global_position)
+			resolved = true
 	if name == "crate":
 		Trim.open_crate(instance)
 	elif name in ["plates", "returns", "range", "pan", "fryer"]:
@@ -95,7 +100,11 @@ func mount(root: Node3D, name: String, rotation_y: float, scale_y := 1.0) -> flo
 				var kind: State.Kind = {"range":State.Kind.RANGE, "pan":State.Kind.PAN, "fryer":State.Kind.FRYER}[name]
 				garnish.dress(kind)
 				garnish.scale = Vector3(.72,.92,.99)
-	return height * scale_y if not template.floor else height
+	# Imported appliance anchors already resolve to the rotated station's
+	# coordinates. Generic ItemAnchor comes from the original station scene.
+	if resolved:
+		return item_anchor
+	return Vector3(item_anchor.x,item_anchor.y*scale_y,item_anchor.z).rotated(Vector3.UP,rotation_y)
 
 
 # The same cooperative crate trim and stock population, including the original

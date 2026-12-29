@@ -160,6 +160,7 @@ func show_item(item: State.Item, count := 1) -> void:
 		child.queue_free()
 	if item in [Item.DOUGH, Item.CUT_DOUGH] or item in BAKED or State.on_tray(item) or item == Item.BURNT_TRAY:
 		_pizza(item)
+		_stack_plates(item,count)
 		return
 	if item == Item.EMPTY or count == 0:
 		return
@@ -240,6 +241,10 @@ func show_item(item: State.Item, count := 1) -> void:
 			portion.scale.z *= 1.65
 		elif item == Item.WRAP:
 			portion.scale.y *= 0.25
+	_stack_plates(item,count)
+
+
+func _stack_plates(item: State.Item, count: int) -> void:
 	# Raise the whole top serving, including toppings, above the nested stack.
 	if count > 1:
 		const STEP := 0.074

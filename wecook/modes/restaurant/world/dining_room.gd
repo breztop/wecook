@@ -10,6 +10,7 @@ const Shadow = preload("res://kitchen/world/contact_shadow.gd")
 const Stage = preload("res://assets/restaurant/stage/restaurant_stage.tscn")
 const ViewCamera = preload("res://modes/restaurant/world/dining_camera.gd")
 const StationArt = preload("res://modes/restaurant/world/station_art.gd")
+const PizzaOven = preload("res://kitchen/world/pizza_oven.gd")
 var station_art := StationArt.new()
 var view_camera := ViewCamera.new()
 var camera = Camera3D.new()
@@ -167,8 +168,8 @@ func clear_guests():
 # Keep unchanged visual stations across purchases and layout revisions.
 # Signature covers every field read by the constructor; gameplay still owns
 # each station dictionary and its order.
-func _visual_key(m: Dictionary, theme_index: int) -> Array:
-	return [m.kind, m.cell, m.rot, m.level, m.get("detached", false), theme_index if m.kind in ["chair", "table"] else -1]
+func _visual_key(m: Dictionary, theme_index: int, family: int) -> Array:
+	return [m.kind, m.cell, m.rot, m.level, m.get("detached", false), theme_index if m.kind in ["chair", "table"] else -1, family == 3 if m.kind == "oven" else false]
 
 
 func rebuild(s: Dictionary):
@@ -177,7 +178,7 @@ func rebuild(s: Dictionary):
 		previous[visual.visual_key] = visual
 	var next := []
 	for m in s.stations:
-		var key := _visual_key(m, s.theme)
+		var key := _visual_key(m, s.theme, s.family)
 		if previous.has(key):
 			next.append(previous[key])
 			previous.erase(key)
@@ -200,6 +201,8 @@ func _build_station(m: Dictionary, s: Dictionary, key: Array) -> Dictionary:
 	if m.level > 1:
 		id += "_MK" + str(m.level)
 	var center = Vector3.ZERO
+	var item_anchor := Vector3.INF
+	var pizza_oven: Node3D
 	if kind in ["pass","sink"]:
 		var offset = Map.world(Map.blocks(m)[1] - m.cell)
 		barrier(root, offset + Vector3.UP * .56, Vector3(1.09, 1.12, 1.09))
@@ -215,11 +218,20 @@ func _build_station(m: Dictionary, s: Dictionary, key: Array) -> Dictionary:
 	elif kind in ["wall", "window", "door"]:
 		height = station_art.partition(root, kind, m.rot)
 	else:
-		var shared := StationArt.shared_kind(kind, id)
+		var pizza: bool = kind == "oven" and s.family == 3
+		var shared := "counter" if pizza else StationArt.shared_kind(kind, id)
 		if not shared.is_empty():
 			var anchor := station_art.mount(root, shared, m.rot * PI/2.0)
-			if anchor >= 0:
-				height = anchor
+			if anchor != Vector3.INF:
+				item_anchor = anchor
+				height = anchor.y
+				if pizza:
+					# Same hearth, chimney, fire and indicator as the campaign.
+					pizza_oven = PizzaOven.new()
+					root.add_child(pizza_oven)
+					pizza_oven.rotation.y = m.rot*PI/2.0
+					item_anchor = Vector3(0,1.01,.355).rotated(Vector3.UP,pizza_oven.rotation.y)
+					height = item_anchor.y
 				if kind == "pass":
 					var second := Node3D.new()
 					root.add_child(second)
@@ -237,7 +249,9 @@ func _build_station(m: Dictionary, s: Dictionary, key: Array) -> Dictionary:
 	barrier(root, Vector3.UP * .56, Vector3(1.09, 1.12, 1.09))
 	var item = View.new()
 	root.add_child(item)
-	item.position = center + Vector3.UP * height
+	item.position = center + (Vector3.UP*height if item_anchor == Vector3.INF else item_anchor)
+	item.oven = is_instance_valid(pizza_oven)
+	var base_anchor: Vector3 = item.position
 	var steam = null
 	if kind in ["grill","stove","fryer","steam","soup","seafood_grill","griddle"]:
 		steam = preload("res://assets/equipment/seafood/effects/seafood_process_effect.tscn").instantiate()
@@ -255,7 +269,7 @@ func _build_station(m: Dictionary, s: Dictionary, key: Array) -> Dictionary:
 	meter.material_override.albedo_color = Color("#8ef1d8")
 	meter.hide()
 	root.add_child(meter)
-	return {"root":root, "item":item, "steam":steam, "rinse":rinse, "knife":knife, "stream":stream, "last_time":0.0, "last_item":"", "work_age":INF, "meter":meter, "hint":"", "visual_key":key}
+	return {"root":root, "item":item, "anchor":base_anchor, "pizza_oven":pizza_oven, "steam":steam, "rinse":rinse, "knife":knife, "stream":stream, "last_time":0.0, "last_item":"", "work_age":INF, "meter":meter, "hint":"", "visual_key":key}
 
 
 func player_cells(s: Dictionary) -> Array:
@@ -390,6 +404,8 @@ func draw(s: Dictionary, dt: float):
 		v.last_item = m.item
 		var working: bool = not home and not s.paused and s.phase == "open" and v.work_age < .20 and duration > 0
 		var heating: bool = not home and not s.paused and s.phase == "open" and duration > 0
+		if is_instance_valid(v.pizza_oven):
+			v.pizza_oven.update_fire(Menu.item_id(m.item),s.elapsed,Menu.rules(s.family).bake_time+Menu.rules(s.family).burn_grace-m.time)
 		if is_instance_valid(v.steam):
 			v.steam.call("set_active",heating)
 		if is_instance_valid(v.knife):
@@ -424,8 +440,7 @@ func draw(s: Dictionary, dt: float):
 				v.item.get_child(0).call("set_carried",true)
 			if Cooking.kind_of(m.kind) == Menu.K.CATCH:
 				var offset := Menu.State.catch_offset(Cooking.slot_for(s,m)) * .28
-				v.item.position.x = offset.x
-				v.item.position.z = offset.z
+				v.item.position = v.anchor + offset.rotated(Vector3.UP,m.rot*PI/2.0)
 				if v.item.get_child_count() and v.item.get_child(0).has_method("set_carried"):
 					v.item.get_child(0).call("set_carried",true)
 		v.hint = tr(title)

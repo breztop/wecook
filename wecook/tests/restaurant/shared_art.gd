@@ -61,10 +61,10 @@ func _run() -> void:
 			continue
 		var parent := Node3D.new()
 		room.add_child(parent)
-		var height: float = room.station_art.mount(parent,"crate",0)
+		var anchor: Vector3 = room.station_art.mount(parent,"crate",0)
 		var stock = View.new()
 		parent.add_child(stock)
-		stock.position.y = height
+		stock.position = anchor
 		room.station_art.stock(parent,stock,key,0)
 		check(stock.get_child_count() > 0,"all source keys "+key)
 		parent.queue_free()
