@@ -17,10 +17,12 @@ const SHARED := {
 	"seafood_grill": "seafood_floor_grill", "rinse": "seafood_floor_rinse",
 	"bao_mix":"bao_mix","bao_proof":"bao_proof","bao_roll":"bao_roll","bao_form":"bao_form"
 }
-const TABLETOP := ["mixer", "belt", "left", "right", "drop", "split"]
+const TABLETOP := ["mixer", "belt", "left", "right", "drop", "split", "grab"]
 # Owned by one restaurant. Shared GLB/material resources are not copied.
 var _templates: Dictionary = {}
 var _linens: Dictionary = {}
+var _port_mesh: ArrayMesh
+var _port_material: StandardMaterial3D
 const LINEN := preload("res://assets/restaurant/stage/table_linen.gdshader")
 
 
@@ -224,6 +226,8 @@ func appliance(root: Node3D, kind: String, id: String, yaw: float) -> float:
 		size = Vector3(.98,.31,.88)
 		if kind == "mixer":
 			size = Vector3(.78,.54,.67)
+		elif kind == "grab":
+			size = Vector3(.82,.58,.72)
 	elif kind in ["washer","oven","cold","cleaner","portion","combine","grab"]:
 		size = Vector3(1.05,1.08,.99)
 	elif kind in ["research"]:
@@ -235,3 +239,32 @@ func appliance(root: Node3D, kind: String, id: String, yaw: float) -> float:
 	var scene: PackedScene = load(preload("visuals.gd").MODELS[id])
 	_fit(root,scene,size,Vector3.UP*base,yaw-PI/2.0)
 	return base + size.y + .015
+
+
+# Small shared, unlit port mesh. Its direction is the same vector used by
+# logistics, rather than relying on the imported model's decorative arrows.
+func automation_ports(root: Node3D, directions: Array[Vector2i], height: float) -> Array[MeshInstance3D]:
+	if _port_mesh == null:
+		var surface := SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for point in [Vector3(-.13,0,-.04),Vector3(.13,0,-.04),Vector3(0,0,.13),
+			Vector3(-.045,0,-.13),Vector3(.045,0,-.13),Vector3(.045,0,-.04),
+			Vector3(-.045,0,-.13),Vector3(.045,0,-.04),Vector3(-.045,0,-.04)]:
+			surface.add_vertex(point)
+		_port_mesh = surface.commit()
+		_port_material = StandardMaterial3D.new()
+		_port_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_port_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_port_material.albedo_color = Color("ffdc72")
+	var ports: Array[MeshInstance3D] = []
+	for direction in directions:
+		var arrow := MeshInstance3D.new()
+		arrow.name = "OutputPort%d" % ports.size()
+		arrow.mesh = _port_mesh
+		arrow.material_override = _port_material
+		arrow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		arrow.position = Vector3(direction.x*.42,height+.04,direction.y*.42)
+		arrow.rotation.y = atan2(direction.x,direction.y)
+		root.add_child(arrow)
+		ports.append(arrow)
+	return ports

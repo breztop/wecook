@@ -113,8 +113,16 @@ static func work(s,m) -> bool:
 
 # Automatic transfers perform the very same hand decisions, then commit only
 # if the destination can consume the item. No separate combination table.
+static func can_discard(s) -> bool:
+	return s.mode == "quick" or s.bin < 5
+
+
+static func record_discard(s) -> void:
+	if s.mode != "quick": s.bin += 1
+
+
 static func transfer_plan(s,src,dst) -> Array:
-	if dst.get("pickup",false): return []
+	if dst.get("pickup",false) or (dst.kind == "trash" and not can_discard(s)): return []
 	var a := simulate(s,src,"")
 	if a.is_empty() or a.hand == "": return []
 	var source_slot := slot_for(s,src)
@@ -135,6 +143,7 @@ static func transfer(s,src,dst) -> bool:
 	var delta: int = plan[1].stock - before
 	plan[1].stock = s.stock + delta
 	apply(s,dst,plan[1])
+	if dst.kind == "trash": record_discard(s)
 	return true
 
 

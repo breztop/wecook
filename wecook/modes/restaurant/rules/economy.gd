@@ -70,10 +70,7 @@ static func manage(s, cmd, arg, id, players):
 	if m.get("pickup", false):
 		return "固定外带窗口"
 	if cmd == "filter" and m.kind == "grab" and m.level > 1:
-		var filters = (
-			["", "meat", "plate", "dirty"]
-			+ Menu.family(s.family)
-		)
+		var filters := Menu.filter_choices(s)
 		m.filter = filters[(filters.find(m.get("filter", "")) + 1) % filters.size()]
 		return "不过滤" if m.filter == "" else Menu.ITEMS[m.filter][0]
 	if not Menu.SHOP.has(m.kind) or m.item != "":

@@ -98,6 +98,19 @@ static func required_for(dishes: Array) -> Array:
 	return keys
 
 
+# Programmable grabbers offer the ingredients, intermediates and plated foods
+# in the same canonical recipe graph; not a separate burger-centric list.
+static func filter_choices(s: Dictionary) -> Array[String]:
+	var choices: Array[String] = ["","plate","dirty"]
+	for dish in family(s.family):
+		for step in graph().plan(item_id(dish)):
+			var name := key(step.out)
+			if ITEMS.has(name) and not choices.has(name):
+				choices.append(name)
+		if not choices.has(dish): choices.append(dish)
+	return choices
+
+
 static func guide(id: String) -> String:
 	var steps := PackedStringArray()
 	for step in graph().plan(item_id(id)):

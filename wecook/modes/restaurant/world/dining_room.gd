@@ -12,6 +12,7 @@ const ViewCamera = preload("res://modes/restaurant/world/dining_camera.gd")
 const StationArt = preload("res://modes/restaurant/world/station_art.gd")
 const PizzaOven = preload("res://kitchen/world/pizza_oven.gd")
 const Day = preload("res://modes/restaurant/rules/day.gd")
+const Logistics = preload("res://modes/restaurant/automation/automation_system.gd")
 var food_plan_key: Array = []
 var station_art := StationArt.new()
 var view_camera := ViewCamera.new()
@@ -279,6 +280,13 @@ func _build_station(m: Dictionary, s: Dictionary, key: Array) -> Dictionary:
 	var item = View.new()
 	root.add_child(item)
 	item.position = center + (Vector3.UP*height if item_anchor == Vector3.INF else item_anchor)
+	# Existing grabber mesh has a lower claw, not a serving surface on
+	# its top; position the item near the actual output arm.
+	if kind == "grab":
+		item.position = Vector3(0,.90 if m.level==1 else .94,.30).rotated(Vector3.UP,m.rot*PI/2.0)
+	var ports: Array[MeshInstance3D] = []
+	if kind in Menu.Book.AUTO:
+		ports = station_art.automation_ports(root,Logistics.outputs(m),item.position.y)
 	item.oven = is_instance_valid(pizza_oven)
 	var base_anchor: Vector3 = item.position
 	var steam = null
@@ -298,7 +306,7 @@ func _build_station(m: Dictionary, s: Dictionary, key: Array) -> Dictionary:
 	meter.material_override.albedo_color = Color("#8ef1d8")
 	meter.hide()
 	root.add_child(meter)
-	return {"root":root, "item":item, "anchor":base_anchor, "pizza_oven":pizza_oven, "steam":steam, "rinse":rinse, "knife":knife, "stream":stream, "last_time":0.0, "last_item":"", "work_age":INF, "meter":meter, "hint":"", "visual_key":key}
+	return {"root":root, "item":item, "anchor":base_anchor, "ports":ports, "pizza_oven":pizza_oven, "steam":steam, "rinse":rinse, "knife":knife, "stream":stream, "last_time":0.0, "last_item":"", "work_age":INF, "meter":meter, "hint":"", "visual_key":key}
 
 
 func player_cells(s: Dictionary) -> Array:
@@ -454,6 +462,10 @@ func draw(s: Dictionary, dt: float):
 			title = "外带窗口"
 		elif m.kind == "table" and s.get("reserved_table", -1) == i:
 			title = tr("预约") + " %ds" % maxi(0, ceili(s.next))
+		if m.kind == "grab" and m.level > 1:
+			title += " · " + (tr("不过滤") if m.get("filter","") == "" else tr(Menu.ITEMS[m.filter][0]))
+		for port in v.ports:
+			port.visible = not home and s.phase == "prep"
 		if m.kind == "trash" and s.bin > 0:
 			title = "垃圾 %d/5" % s.bin
 		if not m.get("fire", false) and v.has("flame"):

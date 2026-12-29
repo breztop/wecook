@@ -161,11 +161,11 @@ func use(p: int, id: int) -> String:
 		if hand == "":
 			s.bin = 0
 			return "垃圾已清空"
-		if s.bin >= 5:
+		if not Cooking.can_discard(s):
 			return "请空手清空垃圾桶"
 		var result := Cooking.use(s,m,p)
-		if s.mode != "quick" and s.hands[p] != hand:
-			s.bin += 1
+		if s.hands[p] != hand:
+			Cooking.record_discard(s)
 		return result
 	if m.get("fire", false):
 		return "按住工作键灭火"
