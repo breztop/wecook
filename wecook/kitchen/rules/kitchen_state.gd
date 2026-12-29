@@ -217,7 +217,7 @@ enum HandAction {
 	REJECT, HOLD, CRIMP, BAO_TRANSFER, CATCH_TAKE, RINSE_PLACE, RINSE_TAKE,
 	DIRTY_TRANSFER, PLATE_SWAP, SPECIAL, MERGE_PLATES, COMBINE,
 	CRATE_TAKE, PREP_TRANSFER, STOVE_TRANSFER, SERVE, SURFACE_TAKE,
-	SURFACE_PLACE, DISCARD, RACK_TRANSFER
+	SURFACE_PLACE, DISCARD, RACK_TRANSFER, MOVE_PLATFORM
 }
 const COMBINE_SURFACES := [
 	Kind.RANGE, Kind.COUNTER, Kind.PREP, Kind.PLATES, Kind.DRAIN,
@@ -304,11 +304,29 @@ func _ordinary_action(slot: Slot, held: Item, id: StringName) -> HandAction:
 	return HandAction.REJECT
 
 
+# A signed shift-clock timestamp shares the ordinary station snapshot.
+# Zero = home; positive = travelling/docked; negative = returning/home.
+const PLATFORM_MOVE_TIME := 3.5
+
+
+static func platform_moving(command: float, seconds: float) -> bool:
+	return command != 0.0 and seconds < absf(command) - 1.0 + PLATFORM_MOVE_TIME
+
+
+static func platform_fraction(command: float, seconds: float) -> float:
+	if command == 0.0:
+		return 0.0
+	var f := smoothstep(0.0, 1.0, clampf((seconds - absf(command) + 1.0) / PLATFORM_MOVE_TIME, 0.0, 1.0))
+	return f if command > 0.0 else 1.0 - f
+
+
 func resolve_hand_plan(actor: int, id: StringName) -> Vector3i:
 	var slot: Slot = slots.get(id)
 	if slot == null:
 		return _decision(HandAction.REJECT)
 	var held := held_item(actor)
+	if slot.kind == Kind.PLATFORM_SWITCH:
+		return _decision(HandAction.REJECT if platform_moving(slot.timer, elapsed) else HandAction.MOVE_PLATFORM)
 	if slot.kind in BAO_KINDS:
 		return _decision(_bao_action(slot, held))
 	if slot.kind == Kind.CATCH:
@@ -368,6 +386,10 @@ func apply_hand(actor_id: int, station_id: StringName, action: HandAction, food 
 	var slot := slots[station_id]
 	var held := held_item(actor_id)
 	match action:
+		HandAction.MOVE_PLATFORM:
+			if slot.kind != Kind.PLATFORM_SWITCH or platform_moving(slot.timer, elapsed):
+				return HandAction.REJECT
+			slot.timer = (elapsed + 1.0) * (-1.0 if slot.timer > 0.0 else 1.0)
 		HandAction.HOLD, HandAction.CRIMP:
 			pass
 		HandAction.BAO_TRANSFER:
@@ -690,6 +712,8 @@ func action_hint(actor_id: int, station_id: StringName, resolved := -1) -> Strin
 		return ""
 	var held := held_item(actor_id)
 	var action: int = resolve_hand(actor_id, station_id) if resolved < 0 else resolved
+	if slot.kind == Kind.PLATFORM_SWITCH:
+		return "Platform moving" if platform_moving(slot.timer, elapsed) else "Move platform"
 	if slot.kind in BAO_KINDS:
 		return bao_hint(slot)
 	if slot.kind == Kind.CATCH:

@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kitchen/components/counter.tscn" id="counter"]
+[ext_resource type="Script" path="res://kitchen/world/platform_switch.gd" id="switch"]
+
+[node name="PlatformSwitch" instance=ExtResource("counter")]
+script = ExtResource("switch")
+kind = 27
+station_label = "Move platform"

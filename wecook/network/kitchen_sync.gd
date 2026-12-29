@@ -206,16 +206,6 @@ func apply(data: PackedByteArray, epoch: int, previous: int) -> int:
 	kitchen.shift_paused = bool(v[2])
 	s.phase = v[3] as State.Phase
 	s.elapsed = v[4] / 1000.0
-	if kitchen.motion:
-		var clock := kitchen.motion.clock
-		var drift := s.elapsed - clock
-		var next := s.elapsed if kitchen.shift_paused or absf(drift) > 0.15 else clock + drift * 0.18
-		for parcel in food.parcels.values():
-			if parcel.age >= Pass.TIME:
-				var deck := kitchen.motion.support(parcel.target)
-				if deck:
-					parcel.target += deck.offset(next) - deck.offset(s.elapsed)
-		kitchen.motion.seek(next)
 	kitchen.workers = v[5] & 3
 	cursor = 6
 	for field in COUNTERS:
@@ -232,6 +222,16 @@ func apply(data: PackedByteArray, epoch: int, previous: int) -> int:
 		revisions[id] = v[cursor + 3]
 		slot.stack = v[cursor + 4]
 		cursor += SLOT_FIELDS
+	if kitchen.motion:
+		var clock := kitchen.motion.clock
+		var drift := s.elapsed - clock
+		var next := s.elapsed if kitchen.shift_paused or absf(drift) > 0.15 else clock + drift * 0.18
+		for parcel in food.parcels.values():
+			if parcel.age >= Pass.TIME:
+				var deck := kitchen.motion.support(parcel.target)
+				if deck:
+					parcel.target += deck.offset(next) - deck.offset(s.elapsed)
+		kitchen.motion.seek(next)
 	s.dirty_hands.clear()
 	for actor in [1, 2]:
 		s.hands[actor] = v[cursor] as State.Item

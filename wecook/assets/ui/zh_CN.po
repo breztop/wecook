@@ -2576,3 +2576,9 @@ msgstr "教学"
 
 msgid "Completed"
 msgstr "已完成"
+
+msgid "Move platform"
+msgstr "移动平台"
+
+msgid "Platform moving"
+msgstr "平台移动中"
