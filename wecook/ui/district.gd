@@ -2,8 +2,9 @@ extends RefCounted
 
 const IDS := [&"adventure", &"restaurant", &"arena"]
 const TITLES := ["Co-op World", "Corner Grill", "Arena"]
-const SHOPS := ["Burger Express", "Headquarters", "Practice", "Corner", "Main Street",
-	"Courtyard", "Twin Kitchens", "Garden", "Downtown"]
+const Tutorial := preload("res://modes/restaurant/data/tutorial_course.gd")
+const SHOPS := Tutorial.NAMES + ["Headquarters","Practice","Downtown"]
+
 # Arena stops are a separate district index, not campaign level numbers.
 const ARENA_NAMES := ["Sashimi Duel", "Kitchen Clash"]
 const ARENA_STOPS := [Vector3(-8,0,0), Vector3(8,0,0)]

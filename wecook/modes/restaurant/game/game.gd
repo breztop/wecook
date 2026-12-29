@@ -1,4 +1,5 @@
 extends Node
+const Tutorial := preload("res://modes/restaurant/data/tutorial_course.gd")
 const Rules = preload("res://modes/restaurant/rules/restaurant.gd")
 const Menu = preload("res://modes/restaurant/data/menu.gd")
 const Map = preload("res://modes/restaurant/levels/corner.gd")
@@ -78,7 +79,8 @@ func _ready():
 		home()
 		return
 	room.reset(rules.s, true)
-	ui.layout_index = maxi(0, stop - 3)
+	ui.layout_index = 5 if stop == Tutorial.DOWNTOWN else 0
+	ui.tutorial_chapter = Tutorial.chapter(stop) if Tutorial.is_lesson(stop) else 1
 	if session:
 		ui.party_size = session.members.size()
 		ui.players = ui.party_size
@@ -93,12 +95,12 @@ func _ready():
 			ui.label(waiting, "Waiting for host")
 			ui.action(waiting, "退出房间", "leave")
 			return
-	if stop == 0:
+	if Tutorial.is_lesson(stop):
 		if party:
 			command("quick")
 		else:
 			ui.quick()
-	elif stop == 2:
+	elif stop == Tutorial.PRACTICE:
 		command("practice")
 	else:
 		ui.headquarters()
@@ -228,7 +230,7 @@ func owner() -> bool:
 
 
 func prepare_network():
-	begin(link.capacity, choice if link.host else {})
+	begin(link.capacity, choice if link.host else (Tutorial.options(stop) if embedded else {}))
 	playing = false
 
 
@@ -262,7 +264,8 @@ func begin(count: int, options: Dictionary = {}):
 		options.get("theme", 0),
 		options.get("seed", 1),
 		options.get("variant", "standard"),
-		options.get("days", 12)
+		options.get("days", 12),
+		options.get("chapter", 1)
 	)
 	if (
 		not resume.is_empty()
@@ -361,7 +364,7 @@ func command(cmd: String, arg := ""):
 	sound("button")
 	match cmd:
 		"quick":
-			launch(ui.players, {})
+			launch(ui.players, {"mode":"quick","chapter":ui.tutorial_chapter})
 		"touch":
 			local_action(0, arg)
 		"campaign", "practice":

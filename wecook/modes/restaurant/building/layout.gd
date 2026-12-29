@@ -31,10 +31,10 @@ static func machine(kind: String, cell: Vector2i, rot := 0) -> Dictionary:
 	}
 
 
-static func make(layout: int, family: int, seed_value: int) -> Array:
+static func make(layout: int, family: int, seed_value: int, lesson_dishes := []) -> Array:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
-	var keys = Menu.required(family) + ["counter", "counter", "rack", "sink", "trash"]
+	var keys = (Menu.required(family) if lesson_dishes.is_empty() else Menu.required_for(lesson_dishes)) + ["counter", "counter", "rack", "sink", "trash"]
 	# Seed selects the orientation and starting offset. Each placement is
 	# validated against all previously placed furniture and the four spawns.
 	# Dense menus may need interior positions, never inaccessible corner tiles.
@@ -71,7 +71,15 @@ static func make(layout: int, family: int, seed_value: int) -> Array:
 					break
 			if not added: break
 		if rows.size() == WALLS[plan].size() + SEATING[plan].size()*2 + keys.size():
-			ensure_pickup(rows,SPAWNS)
+			if lesson_dishes.is_empty():
+				ensure_pickup(rows,SPAWNS)
+			else:
+				for z in [3,4]:
+					for x in [-6,6,-5,5]:
+						var decor := machine("decor",Vector2i(x,z))
+						if Map.fits(rows,decor) and Map.accessible(rows+[decor],SPAWNS):
+							rows.append(decor)
+							return rows
 			return rows
 	return []
 

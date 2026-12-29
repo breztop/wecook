@@ -2483,3 +2483,42 @@ msgstr "选择符合房间人数的关卡。"
 
 msgid "Requires 2 players"
 msgstr "需要2名玩家"
+
+msgid "Salad Counter"
+msgstr "沙拉小店"
+
+msgid "Fresh Salads"
+msgstr "番茄沙拉"
+
+msgid "Fry Station"
+msgstr "金黄炸物"
+
+msgid "Burger Counter"
+msgstr "汉堡小店"
+
+msgid "Sushi Counter"
+msgstr "寿司小店"
+
+msgid "Pizza Kitchen"
+msgstr "披萨厨房"
+
+msgid "Place furniture · Chop and plate"
+msgstr "摆放家具 · 切菜装盘"
+
+msgid "Two ingredients · Plate assembly"
+msgstr "两种食材 · 组合装盘"
+
+msgid "Fry and watch the heat"
+msgstr "油炸 · 查看加热"
+
+msgid "Cook beef · Assemble burgers"
+msgstr "煎牛肉 · 组合汉堡"
+
+msgid "Boil rice · Roll sushi"
+msgstr "煮米饭 · 制作寿司"
+
+msgid "Assemble toppings · Bake pizza"
+msgstr "组合配料 · 烤披萨"
+
+msgid "Restaurant management"
+msgstr "餐厅经营"

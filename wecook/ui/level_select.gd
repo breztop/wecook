@@ -233,7 +233,7 @@ func select_level(i: int) -> void:
 		$Briefing.size.y = 564
 		if not arena:
 			preview.show_restaurant(i)
-		details.text = tr(["Separate kitchens","Shared kitchens · Interference"][i]) if arena else tr(["Three days","Twelve days","Practice"][i] if i < 3 else "Twelve days")
+		details.text = tr(["Separate kitchens","Shared kitchens · Interference"][i]) if arena else tr(District.Tutorial.brief(i))
 		var solo_duel := arena and i == 0 and testing and Saves.testing() and players == 1 and not guest
 		record.text = tr("Host chooses duration" if guest else "Match length") if arena else "1–4P"
 		$Briefing/Solo.visible = solo_duel

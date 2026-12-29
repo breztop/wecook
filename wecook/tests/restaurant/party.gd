@@ -9,6 +9,7 @@ func run():
 	var args = OS.get_cmdline_user_args()
 	var host = args[0] == "0"
 	var count = int(args[1])
+	var chapter := int(args[6]) if args.size() > 6 else 1
 	var game = load("res://game/game.tscn").instantiate()
 	root.add_child(game)
 	create_timer(40).timeout.connect(func(): quit(1))
@@ -43,7 +44,7 @@ func run():
 	assert(game.page.district == &"restaurant")
 	await create_timer(.45).timeout
 	if host:
-		game._visit(0)
+		game._visit(chapter-1)
 	while not game.page.has_meta("restaurant"):
 		await process_frame
 	var restaurant = game.page.get_child(0)
@@ -53,6 +54,7 @@ func run():
 		restaurant.command("advance")
 	await create_timer(1).timeout
 	assert(restaurant.rules.s.players == count)
+	assert(restaurant.rules.s.chapter == chapter)
 	assert(restaurant.rules.s.phase == "open")
 	if count > 2:
 		if args[0] == "1":

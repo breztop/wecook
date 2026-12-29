@@ -12,7 +12,7 @@ var customers = Service.new()
 var workers = []
 
 
-func _init(players := 1, mode := "quick", family := 0, layout := 0, theme := 0, seed_value := 1, variant := "standard", days := 12):
+func _init(players := 1, mode := "quick", family := 0, layout := 0, theme := 0, seed_value := 1, variant := "standard", days := 12, chapter := 1):
 	s = {
 		"phase": "prep",
 		"day": 1,
@@ -43,7 +43,7 @@ func _init(players := 1, mode := "quick", family := 0, layout := 0, theme := 0, 
 		)
 
 	resize_slots()
-	Day.start(s, mode, family, layout, theme, absi(seed_value), variant, days)
+	Day.start(s, mode, family, layout, theme, absi(seed_value), variant, days, chapter)
 
 
 func resize_slots():

@@ -76,22 +76,26 @@ static func rules(index: int) -> State.Rules:
 
 static func required(index: int) -> Array:
 	if not _required.has(index):
-		var keys := []
-		for id in Book.DISH_IDS[index]:
-			for step in graph().plan(id):
-				var machine
-				if step.verb == "Take":
-					machine = {I.PLATE:"rack",I.POT:"stove",I.SKILLET:"grill",I.BOWL:"mixer",I.TRAY_0:"tray"}.get(step.out, key(step.out))
-				elif step.verb == "Wrap & shape" or step.verb == "Shape":
-					machine = "bao_form"
-				elif step.verb == "Combine filling":
-					machine = "bao_mix"
-				else:
-					machine = Book.KINDS.find_key(step.get("kind",-1))
-				if machine != null and machine != "rack" and not machine in keys:
-					keys.append(machine)
-		_required[index] = keys
+		_required[index] = required_for(Book.DISH_IDS[index])
 	return _required[index].duplicate()
+
+
+static func required_for(dishes: Array) -> Array:
+	var keys := []
+	for id in dishes:
+		for step in graph().plan(id):
+			var machine
+			if step.verb == "Take":
+				machine = {I.PLATE:"rack",I.POT:"stove",I.SKILLET:"grill",I.BOWL:"mixer",I.TRAY_0:"tray"}.get(step.out, key(step.out))
+			elif step.verb == "Wrap & shape" or step.verb == "Shape":
+				machine = "bao_form"
+			elif step.verb == "Combine filling":
+				machine = "bao_mix"
+			else:
+				machine = Book.KINDS.find_key(step.get("kind",-1))
+			if machine != null and machine != "rack" and not machine in keys:
+				keys.append(machine)
+	return keys
 
 
 static func guide(id: String) -> String:

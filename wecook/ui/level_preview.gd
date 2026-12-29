@@ -57,8 +57,9 @@ var restaurant_preview: Node3D
 
 func show_restaurant(stop: int) -> void:
 	show_level(-1)
+	var opts = preload("res://modes/restaurant/data/tutorial_course.gd").options(stop)
 	var rules = load("res://modes/restaurant/rules/restaurant.gd").new(
-		2, "quick" if stop == 0 else "career", 0, maxi(stop-3,0), 0, 1)
+		2,opts.mode,0,opts.get("layout",0),0,1,"standard",12,opts.get("chapter",1))
 	restaurant_preview = load("res://modes/restaurant/world/dining_room.gd").new()
 	restaurant_preview.process_mode = Node.PROCESS_MODE_DISABLED
 	viewport.add_child(restaurant_preview)

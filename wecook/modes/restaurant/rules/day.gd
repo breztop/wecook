@@ -1,5 +1,6 @@
 extends Resource
 const Menu = preload("res://modes/restaurant/data/menu.gd")
+const Tutorial := preload("res://modes/restaurant/data/tutorial_course.gd")
 const Layout = preload("res://modes/restaurant/building/layout.gd")
 const REPEAT = {"grant": "社区补贴 · 领取 50 金币", "spares": "餐具赞助 · 获赠两只净盘", "stars": "口碑回暖 · 增加 1 点信誉"}
 const EVENTS = {
@@ -51,9 +52,10 @@ static func run_name(s: Dictionary) -> String:
 		_: return "十二日经营"
 
 
-static func start(s, mode, family, layout, theme, seed_value, variant := "standard", days := 12):
+static func start(s, mode, family, layout, theme, seed_value, variant := "standard", days := 12, chapter := 1):
 	if mode != "career" or variant not in ["standard", "timed", "endless", "seeded"]:
 		variant = "standard"
+	chapter = clampi(chapter,1,Tutorial.NAMES.size())
 	var limit := 12
 	if mode == "quick":
 		limit = 3
@@ -62,7 +64,8 @@ static func start(s, mode, family, layout, theme, seed_value, variant := "standa
 	s.merge(
 		{
 			"mode": mode,
-			"family": 2 if mode == "quick" else clampi(family,0,Menu.Book.FAMILIES.size()-1),
+			"family": Tutorial.FAMILY[chapter-1] if mode == "quick" else clampi(family,0,Menu.Book.FAMILIES.size()-1),
+			"chapter": chapter if mode == "quick" else 0,
 			"layout": layout,
 			"theme": theme,
 			"seed": seed_value,
@@ -92,7 +95,11 @@ static func start(s, mode, family, layout, theme, seed_value, variant := "standa
 			"reserved_table": -1
 		}
 	)
-	if mode != "quick":
+	if mode == "quick" and chapter > 1:
+		s.layout = chapter-1
+		s.theme = (chapter-1) % Layout.THEMES.size()
+		s.stations = Layout.make(s.layout,s.family,chapter*101,Tutorial.DISHES[chapter-1])
+	elif mode != "quick":
 		s.stations = Layout.make(layout, family, seed_value)
 		s.money = 80 if mode == "career" else 1000
 		s.stock = 6
@@ -149,15 +156,19 @@ static func finish(s):
 		s.pending = sample(s, pool, 3, 99)
 
 
+static func menu(s) -> Array:
+	return Tutorial.menu(s.chapter) if s.mode == "quick" else Menu.family(s.family)
+
+
 static func count(s):
 	if s.mode == "quick":
-		return 2
+		return Tutorial.CUSTOMERS[s.chapter-1][s.day-1]
 	return mini(32, 3 + s.day + (s.players - 1) * 2 + int(s.events.has("rush")) * 2 + int(s.get("daily", "") == "day_rush") * 2)
 
 
 static func interval(s):
 	if s.mode == "quick":
-		return 30.0
+		return Tutorial.INTERVAL[s.chapter-1]
 	var fraction = float(s.spawned) / s.total
 	var peak = (fraction > .2 and fraction < .42) or (fraction > .64 and fraction < .86)
 	return maxf(10, 28.0 - s.day * .75 - (s.players - 1) * 2) * (0.68 if peak else 1.0) * (.85 if s.get("daily", "") == "day_rush" else 1.0)
@@ -165,7 +176,7 @@ static func interval(s):
 
 static func patience(s):
 	if s.mode == "quick":
-		return 150.0
+		return Tutorial.PATIENCE[s.chapter-1]
 	var base = maxf(65, 112 - s.day * 2) - 10 * int(s.events.has("tips"))
 	for m in s.stations:
 		if m.kind == "decor":

@@ -17,6 +17,7 @@ var root = Control.new()
 var font: Font = UI_THEME.default_font
 var page = ""
 const Layout = preload("res://modes/restaurant/building/layout.gd")
+const Tutorial := preload("res://modes/restaurant/data/tutorial_course.gd")
 const Day = preload("res://modes/restaurant/rules/day.gd")
 const Economy = preload("res://modes/restaurant/rules/economy.gd")
 const Service = preload("res://modes/restaurant/customers/service.gd")
@@ -26,6 +27,7 @@ var players = 1
 var family = 0
 var theme_index = 0
 var layout_index = 0
+var tutorial_chapter := 1
 var seed_value = 1
 const RUN_VARIANTS := ["timed", "timed", "endless", "seeded"]
 const RUN_LENGTHS := [10, 20, 12, 12]
@@ -182,7 +184,9 @@ func home():
 func quick():
 	clear("quick", true)
 	var col = panel(Vector2.ZERO, 460, PAPER, Control.PRESET_CENTER)
-	label(col, "三日快玩", 28)
+	label(col, "%02d  %s" % [tutorial_chapter,tr(Tutorial.NAMES[tutorial_chapter-1])], 28)
+	label(col,tr(Tutorial.LESSONS[tutorial_chapter-1]),18)
+	label(col," / ".join(Tutorial.CUSTOMERS[tutorial_chapter-1].map(func(n): return str(n))) + "  ·  " + tr("Three days"),16)
 	if party_size:
 		players = party_size
 		label(col, "%dP" % players)
@@ -356,6 +360,10 @@ func update(s: Dictionary, contexts: Array):
 		var message := "面向花艺，点击交互拿起；面向空地，再点击交互放置。"
 		if s.phase == "prep":
 			if s.get("tutorial_placed",false): message = "家具放好后，点击开始营业。"
+		elif s.chapter > 1:
+			message = tr(Tutorial.LESSONS[s.chapter-1])
+			if s.hands.any(func(id): return id in Day.menu(s)): message = "将料理送到已点餐的顾客面前。"
+			elif "dirty" in s.hands or s.stations.any(func(m):return m.item=="dirty"): message = "收走脏盘，放入水槽，按住工作键清洗。"
 		else:
 			var salad := Menu.key(Menu.I.SALAD_DISH)
 			var leaf := Menu.key(Menu.I.CUT_LETTUCE)
@@ -508,9 +516,9 @@ func headquarters():
 		col,
 		(
 			(
-				"Best day %d   ·   Wins %d   ·   Menus %d/8"
+				"Best day %d   ·   Wins %d   ·   Menus %d/11"
 				if english()
-				else "最佳第 %d 天    ·    通关 %d 次    ·    已经营 %d / 8 种菜系"
+				else "最佳第 %d 天    ·    通关 %d 次    ·    已经营 %d / 11 种菜系"
 			)
 			% [store.profile.best, store.profile.wins, store.profile.menus.size()]
 		),
@@ -583,15 +591,15 @@ func guide(s):
 	clear("guide", true)
 	var col = panel(Vector2.ZERO, 760, PAPER, Control.PRESET_CENTER)
 	label(col, tr(Menu.Book.FAMILIES[s.family]) + "   /   " + tr("菜谱"), 26)
-	var ids = Menu.family(s.family)
+	var ids = Day.menu(s)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(0,380 if s.mode != "quick" else 130)
+	scroll.custom_minimum_size = Vector2(0,380 if s.mode != "quick" else 230)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	col.add_child(scroll)
 	var recipes := VBoxContainer.new()
 	recipes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(recipes)
-	for id in ids.slice(0, 1 if s.mode == "quick" else ids.size()):
+	for id in ids:
 		label(recipes, tr(Menu.ITEMS[id][0]) + "   $" + str(Menu.PRICES[id]), 18, INK, false)
 		var desc = label(recipes, Menu.guide(id), 16, INK, false)
 		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

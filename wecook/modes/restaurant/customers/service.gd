@@ -99,10 +99,10 @@ func arrive(s):
 	var size := _party_size(s)
 	var career: bool = s.mode != "quick"
 	var first = s.guests.size()
-	var family = Menu.family(s.family)
+	var family = Day.menu(s)
 	var type := _party_type(s, size)
 	for i in size:
-		var dish = Menu.key(Menu.I.SALAD_DISH) if not career else family[(s.spawned + s.day - 1) % mini(family.size(), s.day if s.mode == "career" else family.size())]
+		var dish = family[(s.spawned + s.day - 1) % family.size()] if not career else family[(s.spawned + s.day - 1) % mini(family.size(), s.day if s.mode == "career" else family.size())]
 		var courses = [dish]
 		s.guests.append(
 			{
