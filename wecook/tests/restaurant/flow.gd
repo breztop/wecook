@@ -53,6 +53,12 @@ func edge_cases():
 
 
 func geometry(ui):
+	if is_instance_valid(ui._tutorial):
+		var hint: Rect2 = ui._tutorial.get_rect()
+		check(ui.root.get_rect().grow(1).encloses(hint),"tutorial hint onscreen")
+		for edge_panel in [ui._hud_shop,ui._hud_right]:
+			if is_instance_valid(edge_panel):
+				check(not hint.intersects(edge_panel.get_rect()),"tutorial hint clear of side HUD")
 	for panel in ui.root.get_children():
 		if panel is PanelContainer:
 			var rect = panel.get_rect()

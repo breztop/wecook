@@ -78,13 +78,13 @@ const NAMES = {
 	"m_washer": "Washer"
 }
 const UI = {
-	"面向花艺，点击交互拿起；面向空地，再点击交互放置。": "Face the decoration, tap Use to pick it up, then face an empty tile and tap Use to place it.",
+	"面向花艺按拿放；面向空地再次按拿放。": "Use: pick up decoration, then place on empty tile.",
 	"家具放好后，点击开始营业。": "Once furniture is placed, select Open.",
-	"顾客入座后，面向餐桌点击交互点餐。": "When a guest is seated, face the table and tap Use to take the order.",
-	"拿取生菜，放在砧板上，按住工作键切菜。": "Take lettuce, place it on the board, and hold Work to chop.",
-	"拿净盘，靠近切好的生菜交互装盘。": "Take a clean plate, face the chopped lettuce and tap Use.",
+	"客人入座后，面向餐桌按拿放点餐。": "When a guest is seated, face the table and tap Use to take the order.",
+	"拿生菜放砧板，按住工作切菜。": "Take lettuce, place it on the board, and hold Work to chop.",
+	"拿净盘，面向切好的菜按拿放装盘。": "Take a clean plate, face the chopped lettuce and tap Use.",
 	"将沙拉送到已点餐的顾客面前。": "Deliver the salad to the guest who ordered it.",
-	"收走脏盘，放入水槽，按住工作键清洗。": "Collect the dirty plate, place it in the sink and hold Work.",
+	"收走脏盘放水槽，按住工作清洗。": "Collect the dirty plate, place it in the sink and hold Work.",
 	"厨房共用合作模式食谱与厨具，按菜谱步骤完成。": "Cook using the same recipes and stations as Co-op.",
 
 	"餐厅总部   /   经营模式": "Headquarters / Modes",

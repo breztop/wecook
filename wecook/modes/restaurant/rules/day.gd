@@ -1,4 +1,5 @@
 extends Resource
+const Seed := preload("res://modes/restaurant/data/restaurant_seed.gd")
 const Menu = preload("res://modes/restaurant/data/menu.gd")
 const Tutorial := preload("res://modes/restaurant/data/tutorial_course.gd")
 const Layout = preload("res://modes/restaurant/building/layout.gd")
@@ -68,7 +69,7 @@ static func start(s, mode, family, layout, theme, seed_value, variant := "standa
 			"chapter": chapter if mode == "quick" else 0,
 			"layout": layout,
 			"theme": theme,
-			"seed": seed_value,
+			"seed": Seed.normalize(seed_value),
 			"events": [],
 			"pending": [],
 			"offers": QUICK.duplicate(),
@@ -100,7 +101,7 @@ static func start(s, mode, family, layout, theme, seed_value, variant := "standa
 		s.theme = (chapter-1) % Layout.THEMES.size()
 		s.stations = Layout.make(s.layout,s.family,chapter*101,Tutorial.DISHES[chapter-1])
 	elif mode != "quick":
-		s.stations = Layout.make(layout, family, seed_value)
+		s.stations = Layout.make(layout, family, s.seed)
 		s.money = 80 if mode == "career" else 1000
 		s.stock = 6
 		s.plates = 6
@@ -109,9 +110,9 @@ static func start(s, mode, family, layout, theme, seed_value, variant := "standa
 
 
 static func sample(s, keys, count, salt):
-	var rng = RandomNumberGenerator.new()
-	rng.seed = s.seed + s.day * 1033 + salt * 37
+	var rng := Seed.stream(s.seed,Seed.DOMAIN_DAY,s.day,salt)
 	var remaining = keys.duplicate()
+	remaining.sort()
 	var out = []
 	while out.size() < count and remaining:
 		out.append(remaining.pop_at(rng.randi_range(0, remaining.size() - 1)))

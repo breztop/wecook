@@ -1,4 +1,5 @@
 extends CanvasLayer
+const Seed := preload("res://modes/restaurant/data/restaurant_seed.gd")
 const Language = preload("res://modes/restaurant/ui/language.gd")
 const Menu = preload("res://modes/restaurant/data/menu.gd")
 const INK = Color("273c40")
@@ -239,8 +240,10 @@ func hud(s: Dictionary, owner: bool, mode: String, actor := -1):
 	toast.add_theme_constant_override("outline_size", 4)
 	if s.mode == "quick":
 		_tutorial = label(root,"",18,Color.WHITE)
-		_tutorial.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-		_tutorial.position.y = 94
+		_tutorial.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+		_tutorial.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_tutorial.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_tutorial.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 		_tutorial.add_theme_color_override("font_outline_color", INK)
 		_tutorial.add_theme_constant_override("outline_size", 4)
 		_tutorial.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -321,7 +324,6 @@ func hud(s: Dictionary, owner: bool, mode: String, actor := -1):
 		for control in right.get_children():
 			if control is Button:
 				control.custom_minimum_size.y = 42
-		_position_hud_sides.call_deferred()
 		var touch = preload("res://modes/restaurant/ui/touch.gd").new()
 		controls.touch = touch
 		touch.prep = s.phase == "prep"
@@ -330,6 +332,7 @@ func hud(s: Dictionary, owner: bool, mode: String, actor := -1):
 		touch.sensitivity = clampi(preferences.get_value("game", "sensitivity", 1), 0, 2)
 		root.add_child(touch)
 		touch.pressed.connect(func(key): command.emit("touch", key))
+	_position_hud_sides.call_deferred()
 
 
 func _layout_status() -> void:
@@ -346,32 +349,43 @@ func _layout_status() -> void:
 
 func _position_hud_sides() -> void:
 	_layout_status()
-	if page != "hud" or not touch_enabled:
+	if page != "hud":
 		return
 	var safe := preload("res://ui/screen_layout.gd").safe_rect(root)
-	if is_instance_valid(_hud_shop):
-		_hud_shop.position = safe.position + Vector2(12, 60)
-	if is_instance_valid(_hud_right):
-		_hud_right.position = Vector2(safe.end.x - 12 - _hud_right.size.x, safe.position.y + 66)
+	if touch_enabled:
+		if is_instance_valid(_hud_shop):
+			_hud_shop.position = safe.position + Vector2(12, 60)
+		if is_instance_valid(_hud_right):
+			_hud_right.position = Vector2(safe.end.x - 12 - _hud_right.size.x, safe.position.y + 66)
+	if is_instance_valid(_tutorial):
+		var left := safe.position.x + 12.0
+		var right := safe.end.x - 12.0
+		if touch_enabled and is_instance_valid(_hud_shop):
+			left = maxf(left,_hud_shop.position.x+_hud_shop.size.x+8)
+		if touch_enabled and is_instance_valid(_hud_right):
+			right = minf(right,_hud_right.position.x-8)
+		var width := minf(650.0,maxf(150.0,right-left))
+		_tutorial.position = Vector2((left+right-width)*.5,safe.position.y+94)
+		_tutorial.size = Vector2(width,52.0)
 
 
 func update(s: Dictionary, contexts: Array):
 	if is_instance_valid(_tutorial):
-		var message := "面向花艺，点击交互拿起；面向空地，再点击交互放置。"
+		var message := "面向花艺按拿放；面向空地再次按拿放。"
 		if s.phase == "prep":
 			if s.get("tutorial_placed",false): message = "家具放好后，点击开始营业。"
 		elif s.chapter > 1:
 			message = tr(Tutorial.LESSONS[s.chapter-1])
 			if s.hands.any(func(id): return id in Day.menu(s)): message = "将料理送到已点餐的顾客面前。"
-			elif "dirty" in s.hands or s.stations.any(func(m):return m.item=="dirty"): message = "收走脏盘，放入水槽，按住工作键清洗。"
+			elif "dirty" in s.hands or s.stations.any(func(m):return m.item=="dirty"): message = "收走脏盘放水槽，按住工作清洗。"
 		else:
 			var salad := Menu.key(Menu.I.SALAD_DISH)
 			var leaf := Menu.key(Menu.I.CUT_LETTUCE)
 			if salad in s.hands: message = "将沙拉送到已点餐的顾客面前。"
-			elif "dirty" in s.hands or s.stations.any(func(m): return m.item == "dirty"): message = "收走脏盘，放入水槽，按住工作键清洗。"
-			elif leaf in s.hands or s.stations.any(func(m): return m.item == leaf): message = "拿净盘，靠近切好的生菜交互装盘。"
-			elif s.guests.any(func(g): return g.state == "wait"): message = "拿取生菜，放在砧板上，按住工作键切菜。"
-			else: message = "顾客入座后，面向餐桌点击交互点餐。"
+			elif "dirty" in s.hands or s.stations.any(func(m): return m.item == "dirty"): message = "收走脏盘放水槽，按住工作清洗。"
+			elif leaf in s.hands or s.stations.any(func(m): return m.item == leaf): message = "拿净盘，面向切好的菜按拿放装盘。"
+			elif s.guests.any(func(g): return g.state == "wait"): message = "拿生菜放砧板，按住工作切菜。"
+			else: message = "客人入座后，面向餐桌按拿放点餐。"
 		_tutorial.text = tr(message)
 
 	if page != "hud":
@@ -394,7 +408,7 @@ func update(s: Dictionary, contexts: Array):
 			else "到店 %d/%d · %s %ds" % [s.spawned, s.total, "预约" if s.get("reserved_table", -1) >= 0 else "下批", ceili(s.next)]
 		)
 	var day_label := str(s.day)
-	if s.get("variant", "standard") in ["timed", "seeded"]:
+	if s.mode == "quick" or s.get("variant", "standard") in ["timed", "seeded"]:
 		day_label = "%d/%d" % [s.day, s.limit]
 	if english():
 		stats.text = "Day %s · %s" % [day_label, "Prep" if s.phase == "prep" else "%d/%d · %s%ds" % [s.spawned, s.total, "Book " if s.get("reserved_table", -1) >= 0 else "", maxi(0, ceili(s.next))]]
@@ -539,7 +553,14 @@ func headquarters():
 	pick(line, ["存档一", "存档二", "存档三"], slot - 1, func(i): slot = i + 1)
 	var seed_field = field(line, str(seed_value), "种子", 8)
 	seed_field.custom_minimum_size.x = 133
-	seed_field.text_changed.connect(func(v): seed_value = clampi(int(v), 0, 99999999))
+	seed_field.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
+	seed_field.text_changed.connect(func(v):
+		var clean := Seed.digits(v)
+		if v != clean:
+			seed_field.text = clean
+			seed_field.caret_column = clean.length()
+		seed_value = int(clean)
+	)
 	button(
 		line,
 		"随机种子",

@@ -43,7 +43,7 @@ func _init(players := 1, mode := "quick", family := 0, layout := 0, theme := 0, 
 		)
 
 	resize_slots()
-	Day.start(s, mode, family, layout, theme, absi(seed_value), variant, days, chapter)
+	Day.start(s, mode, family, layout, theme, seed_value, variant, days, chapter)
 
 
 func resize_slots():

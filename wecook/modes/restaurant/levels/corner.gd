@@ -105,6 +105,10 @@ static func accessible(stations: Array, players: Array) -> bool:
 		if m.kind in ["wall", "window"]:
 			continue
 		for c in blocks(m):
-			if path(parent, c).is_empty():
-				return false
+			var reachable := false
+			for d in DIRECTIONS:
+				if parent.has(c+d):
+					reachable = true
+					break
+			if not reachable: return false
 	return true
