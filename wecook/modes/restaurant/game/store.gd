@@ -1,8 +1,8 @@
 extends RefCounted
 const Map = preload("res://modes/restaurant/levels/corner.gd")
 const Menu = preload("res://modes/restaurant/data/menu.gd")
-const VERSION = 5
-var base = "user://restaurant_v5/"
+const VERSION = 6
+var base = "user://restaurant_v6/"
 var profile = {"best": 0, "wins": 0, "menus": [], "themes": [], "timed_records": {}}
 
 

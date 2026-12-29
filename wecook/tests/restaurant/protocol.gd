@@ -68,17 +68,26 @@ func _init():
 		guest.send_input(Vector2.RIGHT, false)
 		host.publish(rules.s, [], false)
 	check(moves > 35 and moves < 45 and replica.phase == "open", "lossy updates")
-	for station in [0, 1, 2, 3]:
-		guest.request("use", "", rules.s.round, station, 0)
-	rules.tick(4.2)
-	for station in [1, 3, 6, 3, 3]:
-		guest.request("use", "", rules.s.round, station, 0)
+	# Protocol exercise follows the actual first lesson, not obsolete burger
+	# station IDs. Duplicated reliable frames must not repeat a take/place.
+	var leaf := station("lettuce")
+	var board := station("board")
+	var rack := station("rack")
+	for id in [leaf,board]:
+		guest.request("use", "", rules.s.round, id, 0)
+	rules.workers[1]=board
+	rules.tick(Rules.Menu.rules(2).chop_time+.01)
+	rules.workers[1]=-1
+	for id in [rack,board]:
+		guest.request("use", "", rules.s.round, id, 0)
 	host.publish(rules.s, [], true)
 	check(
-		notices == 9 and replica.hands[1] == "burger" and replica.stock == 3,
+		notices == 4 and replica.hands[1] == Rules.Menu.key(Rules.Menu.I.SALAD_DISH) and replica.stock == 3,
 		"command deduplication"
 	)
-	check(replica.stations[1].cell == Vector2i(-3, -4), "grid coordinates")
+	check(replica.stations[board].cell == rules.s.stations[board].cell, "grid coordinates")
+	var sink := station("sink")
+	check(Rules.Map.blocks(replica.stations[sink])==Rules.Map.blocks(rules.s.stations[sink]),"shared sink footprint")
 	check(ClassDB.class_exists("WebRTCPeerConnectionExtension"), "WebRTC extension API")
 	print(
 		"NetLink protocol: ",
@@ -100,6 +109,10 @@ func _init():
 	a.free()
 	b.free()
 	quit(int(failures > 0))
+
+
+func station(kind: String) -> int:
+	return rules.s.stations.find_custom(func(m):return m.kind==kind)
 
 
 func act(cmd, _arg, _epoch, id, _rev):

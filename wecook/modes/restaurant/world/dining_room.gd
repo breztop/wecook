@@ -200,10 +200,10 @@ func _build_station(m: Dictionary, s: Dictionary, key: Array) -> Dictionary:
 	if m.level > 1:
 		id += "_MK" + str(m.level)
 	var center = Vector3.ZERO
-	if kind == "pass":
+	if kind in ["pass","sink"]:
 		var offset = Map.world(Map.blocks(m)[1] - m.cell)
 		barrier(root, offset + Vector3.UP * .56, Vector3(1.09, 1.12, 1.09))
-		center = offset * .5
+		if kind == "pass": center = offset * .5
 	if kind == "table":
 		height = station_art.dining_table(root, s.theme)
 		if not m.get("detached", false):
@@ -283,7 +283,7 @@ func aim(p: int, s: Dictionary) -> Dictionary:
 	for i in s.stations.size():
 		var machine = s.stations[i]
 		var diff = Map.world(machine.cell) - chef.position
-		if machine.kind == "pass":
+		if machine.kind in ["pass","sink"]:
 			var other = Map.world(Map.blocks(machine)[1]) - chef.position
 			if other.length() < diff.length():
 				diff = other
@@ -332,7 +332,7 @@ func draw(s: Dictionary, dt: float):
 			preview.position = Map.world(target.cell) + Vector3.UP * .09
 			preview.rotation_degrees.y = 90 * proposal.rot
 			preview.get_child(1).visible = Map.blocks(proposal).size() == 2
-			if proposal.kind == "pass":
+			if proposal.kind in ["pass","sink"]:
 				preview.rotation_degrees.y += 90
 			var valid = Map.fits(s.stations, proposal, s.moving[i])
 			for cell in occupied_by_chefs(s):

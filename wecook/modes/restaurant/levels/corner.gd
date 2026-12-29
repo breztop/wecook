@@ -7,7 +7,7 @@ const DIRECTIONS = [Vector2i.DOWN, Vector2i.RIGHT, Vector2i.UP, Vector2i.LEFT]
 # Three-day tutorial: a single dish, accessible workspace, two tables.
 const INITIAL = [
 	["lettuce", -3, -4], ["board", -2, -4], ["counter", -1, -4],
-	["rack", 0, -4], ["sink", 1, -4], ["trash", 2, -4],
+	["rack", 0, -4], ["sink", 1, -4], ["trash", 3, -4],
 	["counter", -2, -1], ["counter", 2, -1],
 	["table", -3, 2, 3], ["table", 3, 2, 1], ["decor", -5, 3]
 ]
@@ -26,7 +26,7 @@ static func chair(m: Dictionary) -> Vector2i:
 
 
 static func blocks(m: Dictionary) -> Array:
-	if m.kind == "pass":
+	if m.kind in ["pass","sink"]:
 		return [m.cell, m.cell + DIRECTIONS[(m.rot + 1) % 4]]
 	return [m.cell, chair(m)] if m.kind == "table" and not m.get("detached", false) else [m.cell]
 

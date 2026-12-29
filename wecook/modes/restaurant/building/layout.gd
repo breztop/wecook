@@ -23,17 +23,17 @@ const SEATING = [
 # Each chapter introduces a spatial handoff without locking players to roles.
 const LESSON_ZONES = {
 	1: {"lettuce":Vector2i(-6,-3),"redfruit":Vector2i(-6,-2),"board":Vector2i(-5,-4),
-		"counter":[Vector2i(-4,-4),Vector2i(-4,-1)],"rack":Vector2i(0,-4),"sink":Vector2i(5,-4),"trash":Vector2i(6,-4)},
+		"counter":[Vector2i(-4,-4),Vector2i(-4,-1)],"rack":Vector2i(0,-4),"sink":Vector2i(4,-4),"trash":Vector2i(6,-4)},
 	2: {"potato":Vector2i(-5,-4),"board":Vector2i(-4,-4),"fryer":Vector2i(6,-3),
 		"counter":[Vector2i(0,-3),Vector2i(5,-4)],"rack":Vector2i(4,-4),"sink":Vector2i(-6,-1),"trash":Vector2i(-6,-3)},
 	3: {"raw":Vector2i(-6,-4),"board":Vector2i(-5,-4),"cheese":Vector2i(-4,-4),
 		"grill":Vector2i(5,-4),"bun":Vector2i(6,-4),
 		"counter":[Vector2i(-2,-3),Vector2i(2,-3)],"rack":Vector2i(6,-2),"sink":Vector2i(-6,-1),"trash":Vector2i(-6,-2)},
 	4: {"catch":Vector2i(-6,-3),"board":Vector2i(-5,-4),"rice":Vector2i(4,-4),"stove":Vector2i(5,-4),"nori":Vector2i(6,-4),
-		"counter":[Vector2i(-2,-1),Vector2i(2,-1)],"rack":Vector2i(6,-1),"sink":Vector2i(-6,-1),"trash":Vector2i(-5,-1)},
+		"counter":[Vector2i(-2,-1),Vector2i(2,-1)],"rack":Vector2i(6,-1),"sink":Vector2i(-6,-1),"trash":Vector2i(-4,-4)},
 	5: {"dough":Vector2i(-3,-4),"board":Vector2i(-5,-4),"cheese":Vector2i(-4,-4),
 		"redfruit":Vector2i(-6,-3),"link":Vector2i(-6,-2),"tray":Vector2i(0,-3),"oven":Vector2i(5,-4),
-		"counter":[Vector2i(-2,-3),Vector2i(2,-3)],"rack":Vector2i(6,-3),"sink":Vector2i(6,-1),"trash":Vector2i(4,-4)}
+		"counter":[Vector2i(-2,-3),Vector2i(2,-3)],"rack":Vector2i(6,-3),"sink":Vector2i(5,-1),"trash":Vector2i(4,-4)}
 }
 
 
@@ -74,6 +74,8 @@ static func _lesson(layout: int, keys: Array, flip: int) -> Array:
 			counts[key] = index+1
 			anchor = anchor[index]
 		var cell := Vector2i(anchor.x*flip,anchor.y)
+		# Mirror both cells, retaining the basin front orientation.
+		if key == "sink" and flip == -1: cell.x -= 1
 		var m := machine(key,cell)
 		if cell in SPAWNS or not Map.fits(rows,m): return []
 		rows.append(m)
@@ -139,12 +141,15 @@ static func make(layout: int, family: int, seed_value: int, lesson_dishes := [])
 			var added := false
 			for cell in cells:
 				if cell in SPAWNS: continue
-				var m := machine(key,cell)
-				if Map.fits(rows,m) and Map.accessible(rows + [m],SPAWNS):
-					rows.append(m)
-					cells.erase(cell)
-					added = true
-					break
+				# Multi-cell stations try orientations before abandoning a location.
+				for rot in ([0,1,2,3] if key == "sink" else [0]):
+					var m := machine(key,cell,rot)
+					if Map.fits(rows,m) and Map.accessible(rows + [m],SPAWNS):
+						rows.append(m)
+						for occupied in Map.blocks(m): cells.erase(occupied)
+						added = true
+						break
+				if added: break
 			if not added: break
 		if rows.size() == WALLS[plan].size() + SEATING[plan].size()*2 + keys.size():
 			if lesson_dishes.is_empty():

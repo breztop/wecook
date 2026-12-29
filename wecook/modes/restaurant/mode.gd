@@ -5,7 +5,7 @@ func _init() -> void:
 	super()
 	title = "Corner Grill"
 	max_players = 4
-	version = 3 # Six tutorial stops replace old restaurant stop meanings
+	version = 4 # Sink now occupies the same two cells as its shared visual
 
 
 func visit(stop: int) -> void:
