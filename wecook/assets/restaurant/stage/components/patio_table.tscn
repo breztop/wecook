@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/furniture/furnishings/FU_TABLE_ROUND.glb" id="asset1"]
+[ext_resource type="PackedScene" path="res://assets/furniture/furnishings/FU_CHAIR.glb" id="asset2"]
+[ext_resource type="PackedScene" path="res://assets/cafe/decor/parts/cup_stack.tscn" id="asset3"]
+
+[node name="PatioTable" type="Node3D"]
+
+[node name="Table" parent="." instance=ExtResource("asset1")]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1.7, 2.5, 1.7)
+
+[node name="ChairLeft" parent="." instance=ExtResource("asset2")]
+position = Vector3(-0.9, 0, 0)
+rotation_degrees = Vector3(0, 90, 0)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="ChairRight" parent="." instance=ExtResource("asset2")]
+position = Vector3(0.9, 0, 0)
+rotation_degrees = Vector3(0, -90, 0)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="Cups" parent="." instance=ExtResource("asset3")]
+position = Vector3(0, 0.85, 0)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1.1, 1.1, 1.1)

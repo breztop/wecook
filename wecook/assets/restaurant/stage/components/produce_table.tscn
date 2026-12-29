@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/furniture/furnishings/FU_TABLE_LONG.glb" id="asset1"]
+[ext_resource type="PackedScene" path="res://assets/cafe/decor/parts/orange_fruit_bin.tscn" id="asset2"]
+[ext_resource type="PackedScene" path="res://assets/cafe/decor/parts/berry_fruit_bin.tscn" id="asset3"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_PROP_CRATE.glb" id="asset4"]
+
+[node name="ProduceTable" type="Node3D"]
+
+[node name="Table" parent="." instance=ExtResource("asset1")]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1.95, 2.35, 1.7)
+
+[node name="Oranges" parent="." instance=ExtResource("asset2")]
+position = Vector3(-0.6, 0.8, 0)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="Berries" parent="." instance=ExtResource("asset3")]
+position = Vector3(0.3, 0.8, 0)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="Crate" parent="." instance=ExtResource("asset4")]
+position = Vector3(1.54, 0, 0.04)
+rotation_degrees = Vector3(0, -12, 0)
+scale = Vector3(1.05, 1.05, 1.05)

@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/restaurant/stage/components/produce_table.tscn" id="asset1"]
+[ext_resource type="PackedScene" path="res://assets/restaurant/stage/components/flower_border.tscn" id="asset2"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_PROP_FENCE.glb" id="asset3"]
+[ext_resource type="PackedScene" path="res://assets/furniture/furnishings/FU_LAMP.glb" id="asset4"]
+
+[node name="StorefrontTerrace" type="Node3D"]
+
+[node name="FarmProduce" parent="." instance=ExtResource("asset1")]
+position = Vector3(-4.65, -0.095, 6.58)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Garden" parent="." instance=ExtResource("asset2")]
+position = Vector3(4.7, -0.095, 6.52)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="FenceWest" parent="." instance=ExtResource("asset3")]
+position = Vector3(-7.15, -0.095, 6.65)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(0.8, 0.8, 0.8)
+
+[node name="Lamp" parent="." instance=ExtResource("asset4")]
+position = Vector3(7.05, -0.095, 6.55)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1.1, 1.1, 1.1)

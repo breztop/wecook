@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/map/LS_PROP_BUSH.glb" id="asset1"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_PROP_FLOWER.glb" id="asset2"]
+
+[sub_resource type="StandardMaterial3D" id="edge"]
+albedo_color = Color(0.51, 0.38, 0.25, 1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="bed"]
+material = SubResource("edge")
+size = Vector3(3.2, 0.18, 1.0)
+
+[sub_resource type="StandardMaterial3D" id="soil"]
+albedo_color = Color(0.34, 0.48, 0.25, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="soil_mesh"]
+material = SubResource("soil")
+size = Vector3(2.98, 0.04, 0.81)
+
+[node name="FlowerBorder" type="Node3D"]
+
+[node name="BushWest" parent="." instance=ExtResource("asset1")]
+position = Vector3(-1.06, 0.22, 0)
+rotation_degrees = Vector3(0, 36, 0)
+scale = Vector3(0.68, 0.68, 0.68)
+
+[node name="FlowersA" parent="." instance=ExtResource("asset2")]
+position = Vector3(-0.44, 0.22, 0)
+rotation_degrees = Vector3(0, 20, 0)
+scale = Vector3(1.25, 1.25, 1.25)
+
+[node name="FlowersB" parent="." instance=ExtResource("asset2")]
+position = Vector3(0.28, 0.22, 0)
+rotation_degrees = Vector3(0, 100, 0)
+scale = Vector3(1.3, 1.3, 1.3)
+
+[node name="BushEast" parent="." instance=ExtResource("asset1")]
+position = Vector3(1.06, 0.22, 0)
+rotation_degrees = Vector3(0, -37, 0)
+scale = Vector3(0.75, 0.75, 0.75)
+
+[node name="Bed" type="MeshInstance3D" parent="."]
+mesh = SubResource("bed")
+position = Vector3(0, 0.09, 0)
+
+[node name="Soil" type="MeshInstance3D" parent="."]
+mesh = SubResource("soil_mesh")
+position = Vector3(0, 0.20, 0)

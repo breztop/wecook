@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/restaurant/stage/components/patio_table.tscn" id="asset1"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_DL_BCH_UMBRELLA.glb" id="asset2"]
+[ext_resource type="PackedScene" path="res://assets/restaurant/stage/components/flower_box.tscn" id="asset3"]
+
+[node name="StorefrontTerrace" type="Node3D"]
+
+[node name="ParasolWest" parent="." instance=ExtResource("asset2")]
+position = Vector3(-4.75, -0.095, 6.6)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(0.76, 0.76, 0.76)
+
+[node name="PatioEast" parent="." instance=ExtResource("asset1")]
+position = Vector3(4.75, -0.095, 6.6)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="FlowersWest" parent="." instance=ExtResource("asset3")]
+position = Vector3(-7, -0.095, 6.5)
+rotation_degrees = Vector3(0, 25, 0)
+scale = Vector3(1.25, 1.25, 1.25)
+
+[node name="FlowersEast" parent="." instance=ExtResource("asset3")]
+position = Vector3(7, -0.095, 6.5)
+rotation_degrees = Vector3(0, -25, 0)
+scale = Vector3(1.25, 1.25, 1.25)

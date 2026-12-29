@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/map/LS_PROP_CRATE.glb" id="asset1"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_PROP_BARREL.glb" id="asset2"]
+
+[node name="CargoCorner" type="Node3D"]
+
+[node name="CargoA" parent="." instance=ExtResource("asset1")]
+position = Vector3(-0.9, 0, 0)
+rotation_degrees = Vector3(0, 4, 0)
+scale = Vector3(1.4, 1.4, 1.4)
+
+[node name="CargoB" parent="." instance=ExtResource("asset1")]
+position = Vector3(0, 0, 0.08)
+rotation_degrees = Vector3(0, -7, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="CargoTop" parent="." instance=ExtResource("asset1")]
+position = Vector3(-0.9, 0.81, 0)
+rotation_degrees = Vector3(0, 21, 0)
+scale = Vector3(0.86, 0.86, 0.86)
+
+[node name="Barrel" parent="." instance=ExtResource("asset2")]
+position = Vector3(1.0, 0, 0)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1.2, 1.2, 1.2)

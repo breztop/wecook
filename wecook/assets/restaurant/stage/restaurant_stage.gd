@@ -3,7 +3,14 @@ extends Node3D
 ## a common shell, with no physics, gameplay, network or editable furniture.
 const SURFACE := preload("res://assets/restaurant/stage/surface.gdshader")
 const StaticBatch := preload("res://kitchen/world/static_mesh_batch.gd")
-const TERRACE := preload("res://assets/restaurant/stage/components/storefront_terrace.tscn")
+const TERRACES := [
+	preload("res://assets/restaurant/stage/components/storefront_terrace.tscn"),
+	preload("res://assets/restaurant/stage/components/terrace_country.tscn"),
+	preload("res://assets/restaurant/stage/components/terrace_courtyard.tscn"),
+	preload("res://assets/restaurant/stage/components/terrace_market.tscn"),
+	preload("res://assets/restaurant/stage/components/terrace_garden.tscn"),
+	preload("res://assets/restaurant/stage/components/terrace_city.tscn"),
+]
 const GARDEN_ROW := preload("res://assets/restaurant/stage/components/garden_row.tscn")
 const RUG := preload("res://assets/furniture/furnishings/FU_RUG.glb")
 const VENUES := [
@@ -115,11 +122,14 @@ func configure(layout: int, theme: int) -> void:
 				_box(Vector3(x,.33,-5.19),Vector3(1.45,.20,.08),"9d947d")
 			_garden_bed(-11,2.7,2.1,5.3,"a19579","81965e")
 			_garden_bed(11,-.5,2.1,4.7,"a19579","829764")
+			_floor(Vector3(-10.5,-.365,-3.1),Vector2(3.2,4.1),2,"a89875","c4b999","968663")
+			_floor(Vector3(10.5,-.365,3.2),Vector2(3.2,4.1),2,"a89875","c4b999","968663")
 		2:
 			# Harbour courtyard with turquoise stone mosaics and a sunken fountain.
 			_garden_bed(10.2,1.2,2.4,2.4,"91aab0","5d9db5")
 			_box(Vector3(10.2,.24,1.2),Vector3(.35,.65,.35),"bec1b4")
 			_box(Vector3(10.2,.60,1.2),Vector3(.78,.13,.78),"bec1b4")
+			_floor(Vector3(-10.7,-.365,2.0),Vector2(3.6,5.8),0,"c3d6d3","8fb4b6","adc3c2")
 		3:
 			# Industrial kitchen: metal lintels and exposed masonry at the rear.
 			for x in range(-7,8):
@@ -127,22 +137,25 @@ func configure(layout: int, theme: int) -> void:
 			_box(Vector3(0,1.88,-5.35),Vector3(15.8,.10,.33),"6e8081")
 			_awning(-5,-5.68,3.8,"7d9195","a8b0a7")
 			_awning(5,-5.68,3.8,"7d9195","a8b0a7")
+			_floor(Vector3(-10.2,-.365,-.6),Vector2(3.3,9.2),1,"9d8976","b19a7f","726253")
 		4:
 			# Formal garden court. Curated beds, stone curb and pergola.
 			for d in [-1,1]:
 				_garden_bed(d*10.5,-.9,2.4,5.8,"aaa086","80975c")
 				_garden_bed(d*10.5,4.8,2.4,2.0,"aaa086","8ba66c")
 			_awning(0,-5.68,3.8,"7b9a77","d6c8ab")
+			_floor(Vector3(-10.4,-.365,5.05),Vector2(3.1,2.0),2,"c6b69c","b39e84","988b78")
 		5:
 			# High-street city venue: dark upright pilasters and long marquee.
 			for x in [-7.6,-4.95,0,4.95,7.6]:
 				_box(Vector3(x,1.28,-5.18),Vector3(.18,1.65,.19),"69747f")
 				_box(Vector3(x,2.08,-5.18),Vector3(.27,.13,.29),"d2bda2")
 			_awning(0,-5.68,7.5,"596d83","d1bd95")
+			_floor(Vector3(-10.6,-.365,2.0),Vector2(3.5,5.6),0,"d0c4b0","b2b7bc","a59c91")
 	# Art for each location is an editable TSCN using actual existing models.
 	var exterior := (VENUES[clampi(layout,0,5)] as PackedScene).instantiate()
 	art.add_child(exterior)
-	exterior.add_child(TERRACE.instantiate())
+	exterior.add_child(TERRACES[current_layout].instantiate())
 	if current_layout in [1,4]:
 		var beds := [Vector3(-11,.004,2.7),Vector3(11,.004,-.5)] if current_layout == 1 else [Vector3(-10.5,.004,-.9),Vector3(10.5,.004,-.9)]
 		for at in beds:
