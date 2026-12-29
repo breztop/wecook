@@ -707,7 +707,7 @@ func context(p: int) -> Dictionary:
 		elif station.get("fire",false):
 			hint = name_text + " · " + tr("按住工作键灭火") + " %d%%" % int(100*clampf(station.time/Rules.Cooking.FIRE_WORK_TIME,0.0,1.0))
 		else:
-			var instruction := Rules.Cooking.hint(s,station,hand)
+			var instruction := Rules.Cooking.hint(s,station,hand,s.hand_units[p],s.hand_heat[p])
 			if not instruction.is_empty():
 				hint += " · " + tr(instruction)
 		if hand.is_empty() and station.kind in Menu.sources:

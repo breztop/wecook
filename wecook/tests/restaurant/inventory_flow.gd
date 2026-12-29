@@ -150,6 +150,48 @@ func cookware():
 	var snapshot := [src.duplicate(),dst.duplicate(),s.stock]
 	check(not Cook.transfer(s,src,dst) and snapshot==[src,dst,s.stock],"blocked logistics unchanged")
 
+func washer_cycle():
+	var r := Rules.new(2,"practice",2)
+	var s := r.s
+	s.phase = "open"
+	s.stations.clear()
+	for kind in ["return","washer","lettuce","board","rack","counter"]:
+		s.stations.append(r.machine(kind,Vector2i(s.stations.size(),0)))
+	var washer: Dictionary = s.stations[1]
+	# One dirty plate from a previous service: all remaining stock is clean.
+	s.stations[0].item = "dirty"
+	s.stations[0].units = 1
+	s.stock -= 1
+	act(r,0,0)
+	act(r,0,1)
+	check(washer.item=="dirty" and s.hands[0]=="","single dirty plate inserted")
+	check(not Cook.work(s,washer),"automatic washer needs no work input")
+	Cook.tick(s,[],Menu.rules(2).wash_time+.01)
+	check(washer.item=="plate","automatic wash completes")
+	balanced(s,"washer ready")
+	# A finished washer is a collection point, never a preparation counter.
+	act(r,1,2)
+	act(r,1,3)
+	process(r,"board",Menu.rules(2).chop_time)
+	act(r,1,3)
+	var before := s.duplicate(true)
+	check(Cook.simulate(s,washer,s.hands[1]).is_empty(),"cannot assemble a dish on finished washer")
+	act(r,1,1)
+	check(s==before,"invalid hand leaves washer and food untouched")
+	check(Cook.hint(s,washer,s.hands[1])=="请空手取走净盘","accurate occupied-hand prompt")
+	act(r,0,1)
+	check(s.hands[0]=="plate" and washer.item=="","empty hand retrieves clean output")
+	act(r,0,4)
+	check(s.stock==s.plates,"automatic wash returns to rack")
+	check(Cook.hint(s,washer,"dirty")=="放入一个脏盘","empty washer prompt")
+	check(Cook.hint(s,washer,"dirty",2)=="洗碗机一次只洗一个脏盘","multi-plate rejection explains limit")
+	# The completed output is also eligible for existing automation transfer.
+	washer.item="plate"
+	s.stock-=1
+	check(Cook.transfer(s,washer,s.stations[4]),"grabber uses canonical clean output transfer")
+	balanced(s,"automated washer output")
+	check(s.stock==s.plates and washer.item=="","one output consumed once")
+
 func overnight():
 	var r := Rules.new(2,"career",2,0,0,913)
 	var s := r.s
@@ -199,6 +241,7 @@ func run():
 	kitchen()
 	full_service()
 	cookware()
+	washer_cycle()
 	overnight()
 	print("Restaurant inventory: %d checks, %d failures"%[checks,errors])
 	quit(int(errors!=0))

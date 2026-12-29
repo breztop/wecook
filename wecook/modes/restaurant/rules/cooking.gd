@@ -54,7 +54,13 @@ static func kernel(s) -> State:
 static func simulate(s,m,hand: String,heat := 0.0,units := 1) -> Dictionary:
 	if kind_of(m.kind) < 0 or m.get("fire",false) or m.get("pickup",false):
 		return {}
-	if m.kind == "washer" and hand == "dirty" and (m.item != "" or units > 1):
+	# The automatic washer has exactly one input and one output. Its
+	# finished plate uses the shared counter pickup operation, but must
+	# never become a prep surface or a second dirty-plate input.
+	if m.kind == "washer" and not (
+		(m.item == "" and hand == "dirty" and units == 1)
+		or (m.item == "plate" and hand == "")
+	):
 		return {}
 	var core := kernel(s)
 	var slot := slot_for(s,m)
@@ -87,7 +93,7 @@ static func apply(s,m,result):
 static func use(s,m,p: int) -> String:
 	var result := simulate(s,m,s.hands[p],s.hand_heat[p],s.hand_units[p])
 	if result.is_empty():
-		return hint(s,m,s.hands[p])
+		return hint(s,m,s.hands[p],s.hand_units[p],s.hand_heat[p])
 	var had: String = s.hands[p]
 	apply(s,m,result)
 	s.hands[p] = result.hand
@@ -96,17 +102,25 @@ static func use(s,m,p: int) -> String:
 	return "拿取" if had == "" else "放下"
 
 
-static func hint(s,m,hand: String) -> String:
+static func hint(s,m,hand: String,units := 1,heat := 0.0) -> String:
+	if m.kind == "washer":
+		if m.item == "plate":
+			return "取走净盘" if hand == "" else "请空手取走净盘"
+		if m.item == "dirty":
+			return "自动清洗中"
+		return "洗碗机一次只洗一个脏盘" if hand == "dirty" and units > 1 else "放入一个脏盘"
 	if kind_of(m.kind) < 0: return ""
 	var core := kernel(s)
 	slot_for(s,m)
 	core.hands[1] = Menu.item_id(hand)
+	core.dirty_hands[1] = maxi(1,units) if hand == "dirty" else 0
+	core.pot_times[1] = heat
 	return core.action_hint(1,&"surface")
 
 
 static func work(s,m) -> bool:
 	if m.get("fire",false): return true
-	if kind_of(m.kind) < 0: return false
+	if m.kind == "washer" or kind_of(m.kind) < 0: return false
 	var core := kernel(s)
 	slot_for(s,m)
 	core.hands[1] = I.EMPTY

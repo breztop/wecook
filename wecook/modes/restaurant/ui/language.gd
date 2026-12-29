@@ -78,6 +78,11 @@ const NAMES = {
 	"m_washer": "Washer"
 }
 const UI = {
+	"取走净盘": "Collect the clean plate",
+	"请空手取走净盘": "Free your hands to collect the clean plate",
+	"自动清洗中": "Washing automatically",
+	"放入一个脏盘": "Load one dirty plate",
+	"洗碗机一次只洗一个脏盘": "The washer accepts one dirty plate at a time",
 	"起火 · 灭火": "Fire · Extinguish",
 	"取%s放砧板，按住工作。": "Take %s to the board and hold Work.",
 	"放入%s，留意加热进度。": "Load %s and watch the heat meter.",
