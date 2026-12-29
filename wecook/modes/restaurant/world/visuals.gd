@@ -30,7 +30,7 @@ const MODELS = {
 	"MENU_BOARD": "res://assets/restaurant/PU_MENU_BOARD.glb",
 	"MIXER": "res://assets/equipment/appliances/K_STAND_MIXER.glb",
 	"OVEN": "res://assets/equipment/appliances/K_OVEN.glb",
-	"PLANT_A": "res://assets/restaurant/PU_PLANT_A.glb",
+	"PLANT_A": "res://assets/furniture/furnishings/FU_PLANT.glb",
 	"PLANT_B": "res://assets/restaurant/PU_PLANT_B.glb",
 	"PLATE_RETURN": "res://assets/equipment/appliances/K_PLATE_RETURN.glb",
 	"PORTIONER": "res://assets/restaurant/PU_PORTIONER.glb",

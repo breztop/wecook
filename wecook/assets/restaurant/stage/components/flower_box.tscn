@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/map/LS_PROP_FLOWER.glb" id="flower"]
+
+[sub_resource type="StandardMaterial3D" id="ceramic"]
+albedo_color = Color(0.68, 0.40, 0.26, 1)
+roughness = 0.86
+
+[sub_resource type="StandardMaterial3D" id="soil"]
+albedo_color = Color(0.25, 0.17, 0.12, 1)
+roughness = 0.96
+
+[sub_resource type="BoxMesh" id="base"]
+material = SubResource("ceramic")
+size = Vector3(0.64, 0.13, 0.42)
+
+[sub_resource type="BoxMesh" id="soil_mesh"]
+material = SubResource("soil")
+size = Vector3(0.56, 0.02, 0.34)
+
+[node name="FlowerBox" type="Node3D"]
+
+[node name="CeramicPlanter" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.065, 0)
+mesh = SubResource("base")
+
+[node name="Soil" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.137, 0)
+mesh = SubResource("soil_mesh")
+
+[node name="Flowers" parent="." instance=ExtResource("flower")]
+position = Vector3(0, 0.147, 0)

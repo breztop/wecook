@@ -78,7 +78,16 @@ const NAMES = {
 	"m_washer": "Washer"
 }
 const UI = {
-	"面向花艺按拿放；面向空地再次按拿放。": "Use: pick up decoration, then place on empty tile.",
+	"面向空地按拿放，按旋转调整方向。": "Face an empty tile and tap Use; Rotate changes direction.",
+	"将料理送到已点餐的顾客面前。": "Deliver the dish to the guest who ordered it.",
+	"取走做好的料理，送给顾客。": "Pick up the finished dish and serve it.",
+	"对着砧板按住工作键切菜。": "Face the board and hold Work to chop.",
+	"留意加热进度，食物熟了再取。": "Watch the cooking meter; collect when ready.",
+	"将食材放到砧板，按住工作切菜。": "Place the ingredient on the board and hold Work.",
+	"将食材放入对应厨具，留意加热进度。": "Load the correct appliance and watch the cooking meter.",
+	"用拿放将食材组合到净盘上。": "Use to combine the ingredients on a clean plate.",
+	"按菜谱组合食材，再继续加工。": "Combine the recipe ingredients, then continue cooking.",
+	"面向花艺按拿放，面向空地再次按拿放。": "Use: pick up decoration, then place on empty tile.",
 	"家具放好后，点击开始营业。": "Once furniture is placed, select Open.",
 	"客人入座后，面向餐桌按拿放点餐。": "When a guest is seated, face the table and tap Use to take the order.",
 	"拿生菜放砧板，按住工作切菜。": "Take lettuce, place it on the board, and hold Work to chop.",

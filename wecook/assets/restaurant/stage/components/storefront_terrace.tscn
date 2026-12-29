@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/furniture/furnishings/FU_BENCH.glb" id="bench"]
+[ext_resource type="PackedScene" path="res://assets/furniture/furnishings/FU_PLANT.glb" id="plant"]
+[ext_resource type="PackedScene" path="res://assets/furniture/furnishings/FU_LAMP.glb" id="lamp"]
+[ext_resource type="PackedScene" path="res://assets/restaurant/stage/components/flower_box.tscn" id="flower"]
+
+[node name="StorefrontTerrace" type="Node3D"]
+
+; All props stand on the exterior foundation, beyond z=5.54.
+; Keep the central customer approach and the side access visually clear.
+[node name="WestBench" parent="." instance=ExtResource("bench")]
+position = Vector3(-4.9, -0.095, 6.58)
+rotation_degrees = Vector3(0, 180, 0)
+scale = Vector3(1.7, 1.7, 1.7)
+
+[node name="WestPlanter" parent="." instance=ExtResource("plant")]
+position = Vector3(-6.35, -0.095, 6.56)
+scale = Vector3(1.55, 1.55, 1.55)
+
+[node name="WestLamp" parent="." instance=ExtResource("lamp")]
+position = Vector3(-7.36, -0.095, 6.3)
+scale = Vector3(1.1, 1.1, 1.1)
+
+[node name="EastBench" parent="." instance=ExtResource("bench")]
+position = Vector3(5.08, -0.095, 6.54)
+rotation_degrees = Vector3(0, 180, 0)
+scale = Vector3(1.7, 1.7, 1.7)
+
+[node name="EastPlanter" parent="." instance=ExtResource("plant")]
+position = Vector3(6.52, -0.095, 6.54)
+rotation_degrees = Vector3(0, 27, 0)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="EastLamp" parent="." instance=ExtResource("lamp")]
+position = Vector3(7.45, -0.095, 6.24)
+scale = Vector3(1.05, 1.05, 1.05)
+
+[node name="FlowersWest" parent="." instance=ExtResource("flower")]
+position = Vector3(-3.55, -0.095, 6.65)
+rotation_degrees = Vector3(0, 35, 0)
+scale = Vector3(1.25, 1.25, 1.25)
+
+[node name="FlowersEast" parent="." instance=ExtResource("flower")]
+position = Vector3(3.62, -0.095, 6.67)
+rotation_degrees = Vector3(0, -28, 0)
+scale = Vector3(1.2, 1.2, 1.2)

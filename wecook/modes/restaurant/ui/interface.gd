@@ -51,6 +51,7 @@ var status_strip: Control
 var until = 0
 var settings = ConfigFile.new()
 var _tutorial: Label
+var _tutorial_panel: Panel
 var _hud_shop: Control
 var _hud_right: Control
 
@@ -84,6 +85,7 @@ func clear(name_page: String, dim := false):
 		controls.touch = null
 	page = name_page
 	_tutorial = null
+	_tutorial_panel = null
 	_hud_shop = null
 	_hud_right = null
 	status_cards.clear()
@@ -239,13 +241,16 @@ func hud(s: Dictionary, owner: bool, mode: String, actor := -1):
 	toast.add_theme_color_override("font_outline_color", INK)
 	toast.add_theme_constant_override("outline_size", 4)
 	if s.mode == "quick":
-		_tutorial = label(root,"",18,Color.WHITE)
+		# Existing paper-ticket palette, without an interactive control.
+		_tutorial_panel = Panel.new()
+		_tutorial_panel.theme_type_variation = &"Ticket"
+		_tutorial_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(_tutorial_panel)
+		_tutorial = label(_tutorial_panel,"",20,INK)
 		_tutorial.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 		_tutorial.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_tutorial.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_tutorial.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-		_tutorial.add_theme_color_override("font_outline_color", INK)
-		_tutorial.add_theme_constant_override("outline_size", 4)
+		_tutorial.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		_tutorial.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var safe := preload("res://ui/screen_layout.gd").safe_rect(root)
 	var upper_left := safe.position + Vector2(12, 60)
@@ -364,29 +369,23 @@ func _position_hud_sides() -> void:
 			left = maxf(left,_hud_shop.position.x+_hud_shop.size.x+8)
 		if touch_enabled and is_instance_valid(_hud_right):
 			right = minf(right,_hud_right.position.x-8)
-		var width := minf(650.0,maxf(150.0,right-left))
-		_tutorial.position = Vector2((left+right-width)*.5,safe.position.y+94)
-		_tutorial.size = Vector2(width,52.0)
+		var available := maxf(150.0,right-left)
+		var desired := font.get_string_size(_tutorial.text,HORIZONTAL_ALIGNMENT_LEFT,-1,20).x + 42.0
+		var width := minf(minf(650.0,available),maxf(200.0,desired))
+		var height := 54.0 if desired > width else 38.0
+		_tutorial_panel.position = Vector2((left+right-width)*.5,safe.position.y+94)
+		_tutorial_panel.size = Vector2(width,height)
+		_tutorial.position = Vector2(14,2)
+		_tutorial.size = Vector2(width-28,height-4)
 
 
 func update(s: Dictionary, contexts: Array):
 	if is_instance_valid(_tutorial):
-		var message := "面向花艺按拿放；面向空地再次按拿放。"
-		if s.phase == "prep":
-			if s.get("tutorial_placed",false): message = "家具放好后，点击开始营业。"
-		elif s.chapter > 1:
-			message = tr(Tutorial.LESSONS[s.chapter-1])
-			if s.hands.any(func(id): return id in Day.menu(s)): message = "将料理送到已点餐的顾客面前。"
-			elif "dirty" in s.hands or s.stations.any(func(m):return m.item=="dirty"): message = "收走脏盘放水槽，按住工作清洗。"
-		else:
-			var salad := Menu.key(Menu.I.SALAD_DISH)
-			var leaf := Menu.key(Menu.I.CUT_LETTUCE)
-			if salad in s.hands: message = "将沙拉送到已点餐的顾客面前。"
-			elif "dirty" in s.hands or s.stations.any(func(m): return m.item == "dirty"): message = "收走脏盘放水槽，按住工作清洗。"
-			elif leaf in s.hands or s.stations.any(func(m): return m.item == leaf): message = "拿净盘，面向切好的菜按拿放装盘。"
-			elif s.guests.any(func(g): return g.state == "wait"): message = "拿生菜放砧板，按住工作切菜。"
-			else: message = "客人入座后，面向餐桌按拿放点餐。"
-		_tutorial.text = tr(message)
+		var message := tr(Tutorial.hint(s))
+		if _tutorial.text != message:
+			_tutorial.text = message
+			_position_hud_sides()
+			_position_hud_sides.call_deferred()
 
 	if page != "hud":
 		return

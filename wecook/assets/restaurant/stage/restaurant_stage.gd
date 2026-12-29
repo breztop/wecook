@@ -3,6 +3,9 @@ extends Node3D
 ## a common shell, with no physics, gameplay, network or editable furniture.
 const SURFACE := preload("res://assets/restaurant/stage/surface.gdshader")
 const StaticBatch := preload("res://kitchen/world/static_mesh_batch.gd")
+const TERRACE := preload("res://assets/restaurant/stage/components/storefront_terrace.tscn")
+const GARDEN_ROW := preload("res://assets/restaurant/stage/components/garden_row.tscn")
+const RUG := preload("res://assets/furniture/furnishings/FU_RUG.glb")
 const VENUES := [
 	preload("res://assets/restaurant/stage/venues/venue_1.tscn"),
 	preload("res://assets/restaurant/stage/venues/venue_2.tscn"),
@@ -86,7 +89,19 @@ func configure(layout: int, theme: int) -> void:
 	_floor(Vector3(0,-.373,8.4),Vector2(30,1.9),2,p[6],p[7],"968a79")
 	_floor(Vector3(0,-.374,10.6),Vector2(35,2.5),3,"707e7c","616f6e","667570")
 	# Entry mat sits flush with the floor. Low edge trim cannot obstruct.
-	_floor(Vector3(0,.008,4.96),Vector2(2.06,.84),3,wood,wood,wood)
+	var rug := RUG.instantiate() as Node3D
+	rug.name = "EntryRug"
+	art.add_child(rug)
+	rug.position = Vector3(0,.009,4.96)
+	rug.scale = Vector3(1.78,1.0,.72)
+	# Preserve the shared patterned rug, but match this restaurant's trim.
+	for mesh in rug.find_children("*","MeshInstance3D",true,false):
+		for surface in mesh.mesh.get_surface_count():
+			var source := mesh.get_active_material(surface) as StandardMaterial3D
+			if not source: continue
+			var fabric := source.duplicate() as StandardMaterial3D
+			fabric.albedo_color = Color(wood).darkened(.12) if source.resource_name.contains("Blue") else Color("e8c8a0")
+			mesh.set_surface_override_material(surface,fabric)
 	# Distinct structural details are part of the architecture, not loose props.
 	match current_layout:
 		0:
@@ -127,6 +142,14 @@ func configure(layout: int, theme: int) -> void:
 	# Art for each location is an editable TSCN using actual existing models.
 	var exterior := (VENUES[clampi(layout,0,5)] as PackedScene).instantiate()
 	art.add_child(exterior)
+	exterior.add_child(TERRACE.instantiate())
+	if current_layout in [1,4]:
+		var beds := [Vector3(-11,.004,2.7),Vector3(11,.004,-.5)] if current_layout == 1 else [Vector3(-10.5,.004,-.9),Vector3(10.5,.004,-.9)]
+		for at in beds:
+			var row := GARDEN_ROW.instantiate() as Node3D
+			exterior.add_child(row)
+			row.position = at
+	# Batch the exterior and reused static components as one region.
 	StaticBatch.batch_region(exterior,6.0,2,true)
 	_flush()
 

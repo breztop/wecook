@@ -211,7 +211,7 @@ func appliance(root: Node3D, kind: String, id: String, yaw: float) -> float:
 	elif kind in ["research"]:
 		size = Vector3(1.04,.91,1.04)
 	elif kind == "decor":
-		size = Vector3(.69,.78,.69)
+		size = Vector3(.60,.88,.60)
 	# Source GLBs have their working side along +X. Turn it into +Z
 	# (towards the aisle in the default rear worktop row).
 	var scene: PackedScene = load(preload("visuals.gd").MODELS[id])

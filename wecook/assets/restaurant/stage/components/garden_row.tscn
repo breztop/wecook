@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/map/LS_PROP_BUSH.glb" id="bush"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_PROP_FLOWER.glb" id="flower"]
+
+[node name="GardenRow" type="Node3D"]
+
+[node name="ShrubNorth" parent="." instance=ExtResource("bush")]
+position = Vector3(0, 0, -1.55)
+rotation_degrees = Vector3(0, 44, 0)
+scale = Vector3(0.91, 0.91, 0.91)
+
+[node name="FlowersNorth" parent="." instance=ExtResource("flower")]
+position = Vector3(-0.55, 0, -0.6)
+rotation_degrees = Vector3(0, 33, 0)
+scale = Vector3(1.4, 1.4, 1.4)
+
+[node name="FlowersMid" parent="." instance=ExtResource("flower")]
+position = Vector3(0.46, 0, -0.2)
+rotation_degrees = Vector3(0, 113, 0)
+scale = Vector3(1.3, 1.3, 1.3)
+
+[node name="FlowersSouth" parent="." instance=ExtResource("flower")]
+position = Vector3(-0.32, 0, 0.7)
+rotation_degrees = Vector3(0, -32, 0)
+scale = Vector3(1.35, 1.35, 1.35)
+
+[node name="ShrubSouth" parent="." instance=ExtResource("bush")]
+position = Vector3(0.1, 0, 1.58)
+rotation_degrees = Vector3(0, -68, 0)
+scale = Vector3(0.94, 0.94, 0.94)

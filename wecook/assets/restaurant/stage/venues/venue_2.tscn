@@ -16,14 +16,14 @@
 [node name="Venue2" type="Node3D"]
 
 [node name="Cottage1" parent="." instance=ExtResource("cottage")]
-position = Vector3(-10.55, -0.23, -8.6)
-rotation_degrees = Vector3(0, 28, 0)
-scale = Vector3(1.23, 1.23, 1.23)
+position = Vector3(-8.5, -0.23, -7.95)
+rotation_degrees = Vector3(0, -75, 0)
+scale = Vector3(1.0, 1.0, 1.0)
 
 [node name="Farm2" parent="." instance=ExtResource("farm")]
-position = Vector3(6.8, -0.23, -8.2)
-rotation_degrees = Vector3(0, 0, 0)
-scale = Vector3(1.21, 1.21, 1.21)
+position = Vector3(6.5, -0.23, -7.9)
+rotation_degrees = Vector3(0, -90, 0)
+scale = Vector3(1.10, 1.10, 1.10)
 
 [node name="Windmill3" parent="." instance=ExtResource("windmill")]
 position = Vector3(12.2, -0.23, -9.6)
@@ -84,3 +84,8 @@ scale = Vector3(1.0, 1.0, 1.0)
 position = Vector3(10.7, -0.23, -0.4)
 rotation_degrees = Vector3(0, -15, 0)
 scale = Vector3(1.05, 1.05, 1.05)
+
+[node name="SmallCottage" parent="." instance=ExtResource("cottage")]
+position = Vector3(-2.8, -0.23, -8.55)
+rotation_degrees = Vector3(0, -99, 0)
+scale = Vector3(0.86, 0.86, 0.86)

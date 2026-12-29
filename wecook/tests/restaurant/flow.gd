@@ -54,7 +54,8 @@ func edge_cases():
 
 func geometry(ui):
 	if is_instance_valid(ui._tutorial):
-		var hint: Rect2 = ui._tutorial.get_rect()
+		var hint: Rect2 = ui._tutorial_panel.get_rect()
+		check(ui._tutorial_panel.get_global_rect().encloses(ui._tutorial.get_global_rect()),"hint text inside paper ticket")
 		check(ui.root.get_rect().grow(1).encloses(hint),"tutorial hint onscreen")
 		for edge_panel in [ui._hud_shop,ui._hud_right]:
 			if is_instance_valid(edge_panel):

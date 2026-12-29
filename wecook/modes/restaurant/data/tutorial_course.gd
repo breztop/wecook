@@ -36,3 +36,59 @@ static func menu(ch: int) -> Array:
 
 static func brief(stop: int) -> String:
 	return LESSONS[stop] if is_lesson(stop) else ("Practice" if stop == PRACTICE else "Restaurant management")
+
+# Display-only suggestions. Dish steps come from the same cookbook plan as
+# the kitchen and guide; no additional recipe or processing table.
+static func hint(s: Dictionary) -> String:
+	if s.phase == "prep":
+		if s.moving.any(func(id):return id >= 0):
+			return "面向空地按拿放，按旋转调整方向。"
+		if s.get("tutorial_placed",false) or s.day > 1:
+			return "家具放好后，点击开始营业。"
+		return "面向花艺按拿放，面向空地再次按拿放。"
+	var dishes := menu(s.chapter)
+	if s.hands.any(func(id):return id in dishes):
+		return "将料理送到已点餐的顾客面前。"
+	if s.stations.any(func(m):return m.kind != "table" and m.item in dishes):
+		return "取走做好的料理，送给顾客。"
+	var waiting: Array = s.guests.filter(func(g):return g.state == "wait")
+	var dirty: bool = s.stations.any(func(m):return m.item == "dirty")
+	if "dirty" in s.hands or (dirty and (waiting.is_empty() or s.stock <= 1)):
+		return "收走脏盘放水槽，按住工作清洗。"
+	if waiting.is_empty():
+		return "客人入座后，面向餐桌按拿放点餐。"
+	if s.chapter == 1:
+		var leaf := Menu.key(I.CUT_LETTUCE)
+		if leaf in s.hands or s.stations.any(func(m):return m.item == leaf):
+			return "拿净盘，面向切好的菜按拿放装盘。"
+		return "拿生菜放砧板，按住工作切菜。"
+	var plan := Menu.graph().plan(Menu.item_id(waiting[0].dish))
+	# If something is already loaded, guide that operation first.
+	for m in s.stations:
+		if m.kind not in Menu.Book.KINDS or m.item == "":
+			continue
+		for step in plan:
+			if step.get("kind",-1) != Menu.Book.KINDS[m.kind] or step.get("loaded",-1) != Menu.item_id(m.item):
+				continue
+			if step.verb == "Chop":
+				return "对着砧板按住工作键切菜。"
+			if step.seconds > 0:
+				return "留意加热进度，食物熟了再取。"
+	# Match a held component to its next canonical action, not a second set of
+	# restaurant-specific assembly recipes.
+	for key in s.hands:
+		if key == "":
+			continue
+		var item := Menu.item_id(key)
+		for step in plan:
+			if not item in step.inputs:
+				continue
+			if step.verb == "Chop":
+				return "将食材放到砧板，按住工作切菜。"
+			if step.verb in ["Deep fry","Pan fry","Boil","Bake"]:
+				return "将食材放入对应厨具，留意加热进度。"
+			if step.verb in ["Plate","Combine plates"]:
+				return "用拿放将食材组合到净盘上。"
+			if step.verb == "Combine":
+				return "按菜谱组合食材，再继续加工。"
+	return LESSONS[s.chapter-1]
