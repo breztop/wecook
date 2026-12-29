@@ -49,6 +49,12 @@ func _test_sushi(index: int) -> void:
 		),
 		"practice served"
 	)
+	if "--smoke" in OS.get_cmdline_user_args():
+		print("Cooperative level 01 first real sushi: %d failures" % failures)
+		game.queue_free()
+		await process_frame
+		quit(int(failures != 0))
+		return
 	await _press(&"start_shift")
 	_check(not kitchen.state.practice and kitchen.state.phase == State.Phase.RUNNING, "new shift")
 	_check(not kitchen.try_interact(1, &"hatch") and not kitchen.try_interact(2, &"prep"), "actor and range")

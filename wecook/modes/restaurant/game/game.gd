@@ -182,6 +182,8 @@ func sound(id: String):
 
 func departed(i):
 	var s = rules.s
+	if i < 0 or i >= s.players or i in s.offline:
+		return
 	s.offline.append(i)
 	s.moving[i] = -1
 	rules.workers[i] = -1
@@ -191,6 +193,10 @@ func departed(i):
 	s.hand_units[i] = 0
 	s.hand_heat[i] = 0.0
 	remote.erase(i)
+	work_target.erase(i)
+	clean_time.erase(i)
+	wash_lock[i] = -1
+	pending_use[i] = 0
 	dirty = true
 	ui.notify("P%d 已离开" % (i + 1))
 
@@ -518,6 +524,8 @@ func remote_action(cmd, arg, epoch, id, revision):
 
 func act(p, cmd, arg, requested_id := -1):
 	var s = rules.s
+	if p < 0 or p >= s.players or p in s.offline:
+		return
 	if s.paused or s.phase not in ["open", "prep"]:
 		return
 	var actor = room.chefs[p]
@@ -663,7 +671,7 @@ func guest_step(dt: float):
 	drive(link.local_slot, dir, work, dt)
 	if goal.size() == rules.s.players:
 		for i in rules.s.players:
-			if i == link.local_slot:
+			if i == link.local_slot or i in rules.s.offline:
 				continue
 			var other = room.chefs[i]
 			other.position = other.position.lerp(goal[i][0], minf(dt * 22, 1))

@@ -187,7 +187,7 @@ func reset(s: Dictionary, preview: bool):
 	revision = -1
 	for i in 4:
 		var actor = chefs[i]
-		actor.visible = i < s.players or (home and i < 2)
+		_set_chef_present(actor, (i < s.players and i not in s.offline) or (home and i < 2))
 		actor.position = Vector3(-2 + i * 4, 0, 1) if home else Map.world(Layout.SPAWNS[i])
 		actor.face(Vector3.BACK if home else Vector3.FORWARD)
 		actor.cooldown = 0.0
@@ -354,10 +354,26 @@ func _build_station(m: Dictionary, s: Dictionary, key: Array) -> Dictionary:
 	return {"root":root, "item":item, "anchor":base_anchor, "ports":ports, "pizza_oven":pizza_oven, "steam":steam, "rinse":rinse, "knife":knife, "stream":stream, "last_time":0.0, "last_item":"", "work_age":INF, "meter":meter, "hint":"", "visual_key":key}
 
 
+# Hidden/unused seats must not reserve physical space or retain held visuals.
+func _set_chef_present(actor, present: bool) -> void:
+	if actor.visible != present:
+		actor.visible = present
+	var layer := 2 if present else 0
+	if actor.collision_layer != layer:
+		actor.collision_layer = layer
+	if not present:
+		actor.velocity = Vector3.ZERO
+		actor.dash_left = 0.0
+		actor.washing = false
+		actor.work_time = -1
+		actor.hand_view.display("")
+
+
 func player_cells(s: Dictionary) -> Array:
 	var cells = []
 	for i in s.players:
-		cells.append(Map.grid(chefs[i].position))
+		if i not in s.get("offline", []):
+			cells.append(Map.grid(chefs[i].position))
 	return cells
 
 
@@ -365,6 +381,8 @@ func player_cells(s: Dictionary) -> Array:
 func occupied_by_chefs(s: Dictionary) -> Array:
 	var cells = player_cells(s)
 	for i in s.players:
+		if i in s.get("offline", []):
+			continue
 		for offset in [Vector3.RIGHT, Vector3.LEFT, Vector3.BACK, Vector3.FORWARD]:
 			cells.append(Map.grid(chefs[i].position + offset * .28))
 	return cells
@@ -485,8 +503,9 @@ func draw(s: Dictionary, dt: float):
 		if i >= s.players or i in s.offline:
 			marks[i].hide()
 			previews[i].hide()
-			actor.visible = home and i < 2
+			_set_chef_present(actor, home and i < 2)
 			continue
+		_set_chef_present(actor, true)
 		actor.hand_view.display(s.hands[i],s.hand_units[i])
 		actor.celebrating = s.phase == "won"
 		var target = aim(i, s)
