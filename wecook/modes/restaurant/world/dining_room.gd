@@ -523,11 +523,23 @@ func draw(s: Dictionary, dt: float):
 			v.rinse.call("set_washing",working)
 			var anchor = v.rinse.get_node("CleanOutputAnchor" if Menu.item_id(item) in Menu.State.RINSE_MAP.values() else "DirtyInputAnchor")
 			v.item.position = v.root.to_local(anchor.global_position)
-		if m.get("fire", false):
+		var burning: bool = m.get("fire",false)
+		if burning:
 			if not v.has("flame"):
-				v.flame = View.model("FAULT_FIRE", v.root, Vector3.UP * 1.08, 1.65)
-			v.flame.scale = Vector3.ONE * (1.42 + .22 * sin(m.time * 6))
-			title = "起火！按住工作键"
+				v.flame = View.model("FAULT_FIRE", v.root, v.anchor + Vector3.UP * .075, 1.65)
+				v.flame_base = v.flame.scale
+				var smoke = preload("res://assets/equipment/seafood/effects/seafood_process_effect.tscn").instantiate()
+				smoke.effect_type = 3
+				smoke.position = v.anchor + Vector3.UP * .49
+				v.root.add_child(smoke)
+				v.fire_smoke = smoke
+			var extinguished := clampf(m.time/Cooking.FIRE_WORK_TIME,0.0,1.0)
+			# Flame moves even before anyone holds Work. The host's actual
+			# suppression timer controls size, not the cosmetic animation.
+			var flicker: float = s.elapsed*16.0 + i
+			v.flame.scale = v.flame_base * Vector3(1.0+.07*sin(flicker*.73),(.99+.15*sin(flicker))*(1.0-.58*extinguished),1.0+.06*cos(flicker))
+			v.fire_smoke.set_active(not home and not s.paused and s.phase == "open")
+			title = tr("起火 · 灭火") + " %d%%" % int(100*extinguished)
 		if m.get("pickup", false):
 			title = "外带窗口"
 		elif m.kind == "table" and s.get("reserved_table", -1) == i:
@@ -547,8 +559,13 @@ func draw(s: Dictionary, dt: float):
 		if m.kind == "trash" and s.bin > 0:
 			title = "垃圾 %d/5" % s.bin
 		if not m.get("fire", false) and v.has("flame"):
+			v.flame.hide()
 			v.flame.queue_free()
+			v.fire_smoke.set_active(false)
+			v.fire_smoke.queue_free()
 			v.erase("flame")
+			v.erase("flame_base")
+			v.erase("fire_smoke")
 		if s.moving.has(i):
 			title = "P%d 搬运" % (s.moving.find(i) + 1)
 		if m.kind == "rack":
@@ -563,14 +580,14 @@ func draw(s: Dictionary, dt: float):
 				if v.item.get_child_count() and v.item.get_child(0).has_method("set_carried"):
 					v.item.get_child(0).call("set_carried",true)
 		v.hint = tr(title)
-		var processing := duration > 0
+		var processing := duration > 0 or burning
 		var garnish = v.root.get_node_or_null("CoopVisual/CoopTrim")
 		if garnish and garnish.burner:
 			garnish.burner.visible = heating or (not home and not s.paused and s.phase == "open" and (Menu.item_id(m.item) in Menu.State.FULL_POTS or Menu.item_id(m.item) in Menu.State.HOT))
 		v.meter.visible = processing
 		if processing:
-			v.meter.scale.x = clampf(m.time / duration,.03,1.0)
-			v.meter.material_override.albedo_color = Color("#8ef1d8")
+			v.meter.scale.x = clampf(m.time / (Cooking.FIRE_WORK_TIME if burning else duration),.03,1.0)
+			v.meter.material_override.albedo_color = Color("#ff875c") if burning else Color("#8ef1d8")
 			v.meter.position.x = .54 * (v.meter.scale.x - 1)
 
 	if customers.size() > s.guests.size():

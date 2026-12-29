@@ -7,6 +7,8 @@ const State := Menu.State
 const Food := State.FoodRules
 const I := State.Item
 const K := State.Kind
+const FIRE_IGNITION_TIME := 10.0
+const FIRE_WORK_TIME := 2.0
 const HEAT = ["oven","grill","stove","fryer","steam","griddle","soup","seafood_grill"]
 static var _kernels := {}
 static var _slot := State.Slot.new(K.COUNTER,I.EMPTY)
@@ -163,7 +165,7 @@ static func tick(s, workers, dt):
 		if m.get("fire",false):
 			if workers.has(i):
 				m.time += dt
-				if m.time >= 2:
+				if m.time >= FIRE_WORK_TIME:
 					m.fire = false
 					m.time = 0.0
 			continue
@@ -188,7 +190,7 @@ static func tick(s, workers, dt):
 			continue
 		if m.kind in HEAT and slot.item in State.BURNT:
 			m.time += dt
-			if s.mode != "quick" and m.time >= 10:
+			if s.mode != "quick" and m.time >= FIRE_IGNITION_TIME:
 				m.fire = true
 				m.time = 0.0
 			continue

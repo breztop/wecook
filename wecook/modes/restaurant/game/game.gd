@@ -156,12 +156,10 @@ func update_audio(s):
 	if DisplayServer.get_name() == "headless" or s.paused or s.phase != "open":
 		return
 	if not cooking_sound.playing and frame % 30 == 0:
-		var cue = ""
+		var cue = "alarm" if s.stations.any(func(m):return m.get("fire",false)) else ""
 		for i in s.stations.size():
+			if cue == "alarm": break
 			var m = s.stations[i]
-			if m.get("fire", false):
-				cue = "alarm"
-				break
 			if i in rules.workers and m.kind == "board":
 				cue = "chop"
 				break
@@ -699,7 +697,7 @@ func context(p: int) -> Dictionary:
 			if s.mode != "quick" and Menu.SHOP.has(station.kind) and station.item == "" and not station.get("pickup",false) and s.stations.any(func(m):return m.kind=="research"):
 				hint += " · " + (("Copy $%d" if ui.english() else "复制 $%d") % Rules.Economy.copy_price(s,station))
 		elif station.get("fire",false):
-			hint = name_text + " · " + tr("按住工作键灭火")
+			hint = name_text + " · " + tr("按住工作键灭火") + " %d%%" % int(100*clampf(station.time/Rules.Cooking.FIRE_WORK_TIME,0.0,1.0))
 		else:
 			var instruction := Rules.Cooking.hint(s,station,hand)
 			if not instruction.is_empty():

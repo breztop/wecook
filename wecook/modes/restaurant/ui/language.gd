@@ -78,6 +78,7 @@ const NAMES = {
 	"m_washer": "Washer"
 }
 const UI = {
+	"起火 · 灭火": "Fire · Extinguish",
 	"取%s放砧板，按住工作。": "Take %s to the board and hold Work.",
 	"放入%s，留意加热进度。": "Load %s and watch the heat meter.",
 	"面向%s按拿放装盘。": "Face %s and tap Use to plate.",
