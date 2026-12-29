@@ -18,6 +18,69 @@ const SEATING = [
 	[-4, -3, 3, 4], [-5, -4, -3, -2], [-2, -1, 1, 2], [-5, -4, 4, 5], [-4, -3, 2, 3], [2, 3, 4, 5]
 ]
 
+# Fixed teaching work zones, mirrored as a unit by the layout seed. The
+# cookbook still decides which devices are necessary; these are only anchors.
+# Each chapter introduces a spatial handoff without locking players to roles.
+const LESSON_ZONES = {
+	1: {"lettuce":Vector2i(-6,-3),"redfruit":Vector2i(-6,-2),"board":Vector2i(-5,-4),
+		"counter":[Vector2i(-4,-4),Vector2i(-4,-1)],"rack":Vector2i(0,-4),"sink":Vector2i(5,-4),"trash":Vector2i(6,-4)},
+	2: {"potato":Vector2i(-5,-4),"board":Vector2i(-4,-4),"fryer":Vector2i(6,-3),
+		"counter":[Vector2i(0,-3),Vector2i(5,-4)],"rack":Vector2i(4,-4),"sink":Vector2i(-6,-1),"trash":Vector2i(-6,-3)},
+	3: {"raw":Vector2i(-6,-4),"board":Vector2i(-5,-4),"cheese":Vector2i(-4,-4),
+		"grill":Vector2i(5,-4),"bun":Vector2i(6,-4),
+		"counter":[Vector2i(-2,-3),Vector2i(2,-3)],"rack":Vector2i(6,-2),"sink":Vector2i(-6,-1),"trash":Vector2i(-6,-2)},
+	4: {"catch":Vector2i(-6,-3),"board":Vector2i(-5,-4),"rice":Vector2i(4,-4),"stove":Vector2i(5,-4),"nori":Vector2i(6,-4),
+		"counter":[Vector2i(-2,-1),Vector2i(2,-1)],"rack":Vector2i(6,-1),"sink":Vector2i(-6,-1),"trash":Vector2i(-5,-1)},
+	5: {"dough":Vector2i(-3,-4),"board":Vector2i(-5,-4),"cheese":Vector2i(-4,-4),
+		"redfruit":Vector2i(-6,-3),"link":Vector2i(-6,-2),"tray":Vector2i(0,-3),"oven":Vector2i(5,-4),
+		"counter":[Vector2i(-2,-3),Vector2i(2,-3)],"rack":Vector2i(6,-3),"sink":Vector2i(6,-1),"trash":Vector2i(4,-4)}
+}
+
+
+static func _shell(layout: int, flip: int) -> Array:
+	var rows := []
+	for x in WALLS[layout]:
+		rows.append(machine("window" if absi(x) == 4 else "wall",Vector2i(x * flip,0)))
+	for x in SEATING[layout]:
+		var table := machine("table",Vector2i(x * flip,2))
+		table.detached = true
+		rows.append(table)
+		rows.append(machine("chair",table.cell + Vector2i.DOWN,2))
+	return rows
+
+
+static func _lesson_decor(rows: Array) -> void:
+	for z in [3,4]:
+		for x in [-6,6,-5,5]:
+			var decor := machine("decor",Vector2i(x,z))
+			if Map.fits(rows,decor) and Map.accessible(rows+[decor],SPAWNS):
+				rows.append(decor)
+				return
+
+
+static func _lesson(layout: int, keys: Array, flip: int) -> Array:
+	# If a future recipe changes its necessary appliances, the normal layout
+	# allocator can still provide all required devices rather than drop one.
+	var zone: Dictionary = LESSON_ZONES.get(layout,{})
+	if zone.is_empty(): return []
+	var rows := _shell(layout,flip)
+	var counts := {}
+	for key in keys:
+		if not zone.has(key): return []
+		var anchor = zone[key]
+		if anchor is Array:
+			var index: int = counts.get(key,0)
+			if index >= anchor.size(): return []
+			counts[key] = index+1
+			anchor = anchor[index]
+		var cell := Vector2i(anchor.x*flip,anchor.y)
+		var m := machine(key,cell)
+		if cell in SPAWNS or not Map.fits(rows,m): return []
+		rows.append(m)
+	if not Map.accessible(rows,SPAWNS): return []
+	_lesson_decor(rows)
+	return rows
+
 
 static func machine(kind: String, cell: Vector2i, rot := 0) -> Dictionary:
 	return {
@@ -45,20 +108,16 @@ static func make(layout: int, family: int, seed_value: int, lesson_dishes := [])
 	if layout not in range(WALLS.size()): return []
 	var rng := Seed.stream(seed_value,Seed.DOMAIN_LAYOUT,layout,family)
 	var keys = (Menu.required(family) if lesson_dishes.is_empty() else Menu.required_for(lesson_dishes)) + ["counter", "counter", "rack", "sink", "trash"]
+	if not lesson_dishes.is_empty():
+		var lesson := _lesson(layout,keys,1 if rng.randi_range(0,1) else -1)
+		if not lesson.is_empty(): return lesson
 	# Keep the requested venue, including its walls and seats, on every attempt.
 	# A few safe seeded candidate orders give variation; final two attempts use
 	# known rear-first traversal in each orientation instead of changing venue.
 	for attempt in 10:
 		var plan = layout
 		var flip = (1 if rng.randi_range(0,1) else -1) if attempt < 8 else (1 if attempt == 8 else -1)
-		var rows := []
-		for x in WALLS[plan]:
-			rows.append(machine("window" if absi(x) == 4 else "wall",Vector2i(x * flip,0)))
-		for x in SEATING[plan]:
-			var table := machine("table",Vector2i(x * flip,2))
-			table.detached = true
-			rows.append(table)
-			rows.append(machine("chair",table.cell + Vector2i.DOWN,2))
+		var rows := _shell(plan,flip)
 		var cells: Array[Vector2i] = []
 		var offset := rng.randi_range(0,12) if attempt < 8 else 0
 		for i in range(13):
@@ -91,12 +150,7 @@ static func make(layout: int, family: int, seed_value: int, lesson_dishes := [])
 			if lesson_dishes.is_empty():
 				if not ensure_pickup(rows,SPAWNS): continue
 			else:
-				for z in [3,4]:
-					for x in [-6,6,-5,5]:
-						var decor := machine("decor",Vector2i(x,z))
-						if Map.fits(rows,decor) and Map.accessible(rows+[decor],SPAWNS):
-							rows.append(decor)
-							return rows
+				_lesson_decor(rows)
 			return rows
 	return []
 
