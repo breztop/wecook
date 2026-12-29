@@ -23,6 +23,8 @@ func _init(players := 1, mode := "quick", family := 0, layout := 0, theme := 0, 
 		"missed": 0,
 		"income": 0,
 		"hands": ["", ""],
+		"hand_heat": [0.0,0.0],
+		"hand_units": [0,0],
 		"moving": [-1, -1],
 		"stations": [],
 		"guests": [],
@@ -49,6 +51,10 @@ func resize_slots():
 	workers.fill(-1)
 	s.hands.resize(s.players)
 	s.hands.fill("")
+	s.hand_heat.resize(s.players)
+	s.hand_heat.fill(0.0)
+	s.hand_units.resize(s.players)
+	s.hand_units.fill(0)
 	s.moving.resize(s.players)
 	s.moving.fill(-1)
 
@@ -72,7 +78,7 @@ func advance(players: Array) -> String:
 		return "请先放好家具"
 	if not Map.accessible(s.stations, players):
 		return "请留出通往桌椅、设备和入口的通道"
-	# Migrate older prep saves only if the existing layout has a safe spot.
+	# Ensure a pickup window only when the current layout has a safe spot.
 	if s.mode != "quick" and Layout.ensure_pickup(s.stations, players):
 		s.revision += 1
 	customers.prepare(s)
@@ -93,11 +99,6 @@ func choose(key, players):
 		s.daily = key
 		s.pending.clear()
 		return true
-	if (
-		key in ["extra", "starter", "sweet"]
-		and not Economy.place(s, "drink" if key == "extra" else key, players)
-	):
-		return false
 	if key == "credit":
 		s.money += 65
 	if key == "grant":
@@ -143,6 +144,7 @@ func arrange(p: int, id: int, cell: Vector2i, rotate: bool, players: Array) -> S
 	s.stations[i] = m
 	if not rotate:
 		s.moving[p] = -1
+		if s.mode == "quick": s.tutorial_placed = true
 	s.revision += 1
 	return "已旋转" if rotate else "已放置"
 
@@ -158,28 +160,15 @@ func use(p: int, id: int) -> String:
 		if hand == "":
 			s.bin = 0
 			return "垃圾已清空"
-		if hand in ["dirty", "plate"]:
-			return "请保留餐盘"
 		if s.bin >= 5:
 			return "请空手清空垃圾桶"
-		if s.mode != "quick":
+		var result := Cooking.use(s,m,p)
+		if s.mode != "quick" and s.hands[p] != hand:
 			s.bin += 1
-		s.hands[p] = "dirty" if hand in Menu.PRICES else ""
-		return "已丢弃"
+		return result
 	if m.get("fire", false):
 		return "按住工作键灭火"
-	if hand == "":
-		var item = Cooking.output(s, m)
-		if item == "":
-			return ""
-		s.hands[p] = item
-		Cooking.extract(s, m)
-		return "拿取"
-	if not Cooking.accepts(m, hand):
-		return "不能这样组合"
-	Cooking.put(s, m, hand)
-	s.hands[p] = ""
-	return "放下"
+	return Cooking.use(s,m,p)
 
 
 func tick(dt: float):

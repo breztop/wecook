@@ -102,17 +102,8 @@ func arrive(s):
 	var family = Menu.family(s.family)
 	var type := _party_type(s, size)
 	for i in size:
-		var dish = "deluxe" if s.day > 1 and s.spawned % 2 == 1 else "burger"
-		if career:
-			dish = family[(s.spawned + s.day - 1) % mini(5, s.day if s.mode == "career" else 5)]
-		var courses = []
-		if s.events.has("starter") and s.spawned % 3 == 0:
-			courses.append("starter")
-		courses.append(dish)
-		if s.events.has("extra") and s.spawned % 2 == 0:
-			courses.append("juice")
-		if s.events.has("sweet") and s.spawned % 3 == 1:
-			courses.append("sweet")
+		var dish = Menu.key(Menu.I.SALAD_DISH) if not career else family[(s.spawned + s.day - 1) % mini(family.size(), s.day if s.mode == "career" else family.size())]
+		var courses = [dish]
 		s.guests.append(
 			{
 				"state": "queue",
@@ -212,6 +203,8 @@ func seat(s, g, blocked_group := -1):
 func order(s, m, p):
 	if m.item == "dirty" and s.hands[p] == "":
 		s.hands[p] = "dirty"
+		s.hand_units[p] = 1
+		s.hand_heat[p] = 0.0
 		m.item = ""
 		return "收盘"
 	if m.guest < 0:
@@ -227,6 +220,8 @@ func order(s, m, p):
 	if g.state != "wait" or g.dish != s.hands[p]:
 		return "请核对订单"
 	s.hands[p] = ""
+	s.hand_units[p] = 0
+	s.hand_heat[p] = 0.0
 	g.fast = g.left > g.limit * .65
 	if g.dish == g.main:
 		if g.get("pickup", -1) >= 0:
@@ -235,8 +230,6 @@ func order(s, m, p):
 			s.stock += 1
 		else:
 			m.item = g.dish
-	else:
-		g.extras += {"juice": 8, "starter": 6, "sweet": 9}[g.dish]
 	if g.courses:
 		g.dish = g.courses.pop_front()
 		g.left = g.limit if g.dish == g.main else 50.0

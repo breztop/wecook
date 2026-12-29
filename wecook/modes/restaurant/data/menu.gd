@@ -1,162 +1,103 @@
 extends Resource
+## Read-only restaurant projection of the canonical cookbook and Item IDs.
 const Book = preload("kitchen_book.gd")
-
-static var PRICES = {"burger": 10, "deluxe": 15}
-static var RECIPES = {
-	"bun+meat": "stack",
-	"cheese+stack": "melt",
-	"plate+stack": "burger",
-	"melt+plate": "deluxe",
-	"burger+cheese": "deluxe"
-}
-static var ITEMS = {
-	"raw": ["生肉", "ING_CHUNK_BEEF_RAW"],
-	"meat": ["熟肉", "ING_CHUNK_BEEF_COOK"],
-	"burnt": ["焦肉", "ING_CHUNK_BEEF_BURN"],
-	"bun": ["面包", "RAW_BUN"],
-	"cheese": ["芝士", "RAW_CHEESE"],
-	"plate": ["净盘", "PLATE"],
-	"dirty": ["脏盘", "PLATE_DIRTY"],
-	"stack": ["汉堡胚", "BURGER_ASSEMBLY_1"],
-	"melt": ["芝士胚", "BURGER_ASSEMBLY_2"],
-	"burger": ["汉堡", "DISH_BURGER_BASIC_BURGER"],
-	"deluxe": ["芝士汉堡", "DISH_BURGER_CHEESEBURGER"]
-}
+const State := Book.State
+const I := State.Item
+const K := State.Kind
+const Graph := preload("res://cookbook/cooking_catalog.gd")
+# Preserve existing storage/room keys where their canonical food is unchanged.
+const ALIASES = {I.EMPTY:"", I.BEEF:"raw", I.HOT_BEEF:"meat", I.BURGER_DISH:"burger",
+	I.CHEESEBURGER_DISH:"deluxe", I.GREEN_BURGER_DISH:"green", I.GARDEN_BURGER_DISH:"full",
+	I.DIRTY_PLATES:"dirty", I.BUN:"bun", I.CHEESE:"cheese", I.LETTUCE:"lettuce",
+	I.TOMATO:"redfruit", I.CUCUMBER:"greenfruit", I.CARROT:"root", I.CHICKEN:"hen",
+	I.MUSHROOM:"cap", I.FISH:"catch", I.EGG:"shell", I.SAUSAGE:"link", I.PASTA:"noodles"}
+static var ITEMS := {}
+static var PRICES := {}
+static var sources := []
 static var MACHINES = {
-	"raw": ["肉箱", "CRATE"],
-	"bun": ["面包箱", "CRATE"],
-	"cheese": ["芝士箱", "CRATE"],
-	"counter": ["备餐台", "COUNTER"],
-	"grill": ["烤架", "GRILL"],
-	"rack": ["盘架", "COUNTER"],
-	"sink": ["水槽", "SINK"],
-	"trash": ["垃圾桶", "TRASH"],
-	"washer": ["洗碗机", "DISHWASHER"],
-	"table": ["餐桌", "TABLE_ROUND"]
+	"counter":["备餐台","COUNTER"], "grill":["Pan","GRILL"], "rack":["盘架","COUNTER"],
+	"sink":["水槽","SINK"], "trash":["垃圾桶","TRASH"], "washer":["洗碗机","DISHWASHER"],
+	"table":["餐桌","TABLE_ROUND"]
 }
-static var SHOP = {"counter": 15, "grill": 25, "plates": 20, "washer": 40}
-const COOK = 4.0
-const BURN = 6.0
-const WASH = 3.0
-const AUTO = 2.0
-const COUNTS = [[4, 6, 8], [6, 9, 12]]
-const INTERVAL = [25, 20, 16]
-const PATIENCE = [90, 80, 70]
-
-static var processes = {
-	"oven": {"base": "crust"}, "sink": {"dirty": "plate"}, "washer": {"dirty": "plate"}
-}
-static var sources = ["bun", "cheese", "starter", "sweet"]
-static var origins = {
-	"crust": ["oven", "base"], "medium_meat": ["grill", "raw"], "well_meat": ["grill", "raw"]
-}
-static var components = {}
-static var parts = {}
-static var plated = {}
+static var SHOP = {"counter":15, "grill":25, "plates":20, "washer":40, "table":22}
+static var _graph: Graph
+static var _rules := {}
+static var _required := {}
 
 
 static func _static_init():
-	MACHINES.merge({"starter": ["前菜台", "CABINET"], "sweet": ["甜品台", "CABINET"]})
-	ITEMS.merge(
-		{
-			"starter": ["迷你沙拉", "SALAD_GREEN"],
-			"sweet": ["小蛋糕", "CAKE_SLICE"],
-			"base": ["揉好面团", "ING_DOUGH_DOUGH_CUT"],
-			"crust": ["烤饼底", "ING_DOUGH_DOUGH_COOK"],
-			"medium_meat": ["五分熟", "ING_CHUNK_BEEF_COOK"],
-			"well_meat": ["全熟", "ING_CHUNK_BEEF_COOK"],
-			"juice": ["果汁", "CUP_JUICE"]
-		}
-	)
+	for id in range(1, State.ITEM_NAMES.size()):
+		ITEMS[key(id)] = [State.ITEM_NAMES[id], id]
+	for raw in State.RAW:
+		if raw == I.BAO_KNEADED:
+			break
+		var name := key(raw)
+		sources.append(name)
+		MACHINES[name] = [State.ITEM_NAMES[raw], "CRATE"]
 	for kind in Book.MACHINES:
 		var spec = Book.MACHINES[kind]
 		MACHINES[kind] = spec.slice(0, 2)
 		if spec[2] > 0:
 			SHOP[kind] = spec[2]
-	SHOP.table = 22
-	for spec in Book.SUPPLIES:
-		var key = spec[0]
-		sources.append(key)
-		MACHINES[key] = [spec[1] + "箱", "CRATE"]
-		ITEMS[key] = [spec[1], "ING_" + spec[2] + "_RAW"]
-		for edge in spec.slice(3):
-			processes.get_or_add(edge[0], {})[key] = edge[1]
-			origins[edge[1]] = [edge[0], key]
-			ITEMS[edge[1]] = [
-				edge[2], "ING_" + spec[2] + ("_CUT" if edge[0] in ["board", "mixer"] else "_COOK")
-			]
-	for row in Book.DISHES:
-		var id = row[0]
-		var list = Array(row[3].split(" "))
-		components[id] = list
-		ITEMS[id] = [row[1], row[2]]
-		PRICES.get_or_add(id, 10 + list.size() * 3)
-		plated[signature(list)] = id
-		# Register each viable partial assembly, including alternative orders.
-		for mask in range(1, 1 << list.size()):
-			var subset = []
-			for i in list.size():
-				if mask & (1 << i):
-					subset.append(list[i])
-			if subset.size() < 2:
-				continue
-			var sig = signature(subset)
-			var key = {"bun+meat": "stack", "bun+cheese+meat": "melt"}.get(sig, sig)
-			parts[key] = subset
-			var labels = []
-			for part in subset:
-				labels.append(ITEMS[part][0])
-			ITEMS.get_or_add(key, ["+".join(labels), ITEMS[subset[0]][1]])
-	for a in parts:
-		for b in parts[a]:
-			var other = parts[a].duplicate()
-			other.erase(b)
-			var left = signature(other)
-			left = {"bun+meat": "stack", "bun+cheese+meat": "melt"}.get(left, left)
-			RECIPES[signature([left, b])] = a
-	for sig in plated:
-		var key = {"bun+meat": "stack", "bun+cheese+meat": "melt"}.get(sig, sig)
-		RECIPES[signature([key, "plate"])] = plated[sig]
+	for group in Book.DISH_IDS:
+		for id in group:
+			PRICES[key(id)] = 13
+	PRICES.burger = 10
+	PRICES.deluxe = 15
 
 
-static func signature(list: Array) -> String:
-	var copy = list.duplicate()
-	copy.sort()
-	return "+".join(copy)
+static func key(id: int) -> String:
+	return ALIASES.get(id, str(State.Item.keys()[id]).to_lower())
+
+
+static func item_id(name: String) -> State.Item:
+	return ITEMS.get(name,[null,I.EMPTY])[1]
 
 
 static func family(index: int) -> Array:
-	var ids = []
-	for row in Book.DISHES.slice(index * 5, index * 5 + 5):
-		ids.append(row[0])
-	return ids
+	return Book.DISH_IDS[clampi(index,0,Book.DISH_IDS.size()-1)].map(func(id): return key(id))
+
+
+static func graph() -> Graph:
+	if _graph == null:
+		_graph = Graph.new()
+	return _graph
+
+
+static func rules(index: int) -> State.Rules:
+	if not _rules.has(index):
+		var result := State.Rules.new()
+		for recipe in graph().rules.recipes:
+			if State.PLATE_MASK.find_key(recipe.components) in Book.DISH_IDS[index]:
+				result.recipes.append(recipe)
+		_rules[index] = result
+	return _rules[index]
 
 
 static func required(index: int) -> Array:
-	var keys = []
-	for dish in family(index):
-		for part in components[dish]:
-			var key = part
-			while origins.has(key):
-				var machine = origins[key][0]
-				if not keys.has(machine):
+	if not _required.has(index):
+		var keys := []
+		for id in Book.DISH_IDS[index]:
+			for step in graph().plan(id):
+				var machine
+				if step.verb == "Take":
+					machine = {I.PLATE:"rack",I.POT:"stove",I.SKILLET:"grill",I.BOWL:"mixer",I.TRAY_0:"tray"}.get(step.out, key(step.out))
+				elif step.verb == "Wrap & shape" or step.verb == "Shape":
+					machine = "bao_form"
+				elif step.verb == "Combine filling":
+					machine = "bao_mix"
+				else:
+					machine = Book.KINDS.find_key(step.get("kind",-1))
+				if machine != null and machine != "rack" and not machine in keys:
 					keys.append(machine)
-				key = origins[key][1]
-			if not keys.has(key):
-				keys.append(key)
-	return keys
+		_required[index] = keys
+	return _required[index].duplicate()
 
 
 static func guide(id: String) -> String:
-	var text = []
-	for ingredient in components[id]:
-		var key = ingredient
-		var route = []
-		while origins.has(key):
-			route.push_front(MACHINES[origins[key][0]][0])
-			key = origins[key][1]
-		route.push_front(ITEMS[key][0])
-		if ingredient in ["medium_meat", "well_meat"]:
-			route.append(ITEMS[ingredient][0])
-		text.append("→".join(route.map(func(part): return TranslationServer.translate(part))))
-	return " + ".join(text)
+	var steps := PackedStringArray()
+	for step in graph().plan(item_id(id)):
+		if step.verb == "Take" and step.out in [I.PLATE,I.POT,I.SKILLET,I.BOWL,I.TRAY_0]:
+			continue
+		steps.append(TranslationServer.translate(step.verb) + " " + graph().name_of(step.out))
+	return " → ".join(steps)

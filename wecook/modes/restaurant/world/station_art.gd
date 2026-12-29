@@ -5,11 +5,16 @@ const State := preload("res://kitchen/rules/kitchen_state.gd")
 const Item := State.Item
 const Trim := preload("res://kitchen/world/station_trim.gd")
 const ItemView := preload("res://kitchen/world/kitchen_item_view.gd")
+const Station := preload("res://kitchen/world/kitchen_station.gd")
+const FloorStation := preload("res://kitchen/components/seafood_floor_fixture.gd")
 const COMPONENTS := "res://kitchen/components/"
 const SHARED := {
 	"board": "board", "counter": "counter", "rack": "plates",
 	"stove": "range", "fryer": "fryer", "sink": "sink",
-	"trash": "bin", "return": "returns", "pass": "pass", "grill": "pan"
+	"trash": "bin", "return": "returns", "pass": "pass", "grill": "pan",
+	"tray": "pizza_tray", "steam": "seafood_floor_steam", "soup": "seafood_floor_soup",
+	"seafood_grill": "seafood_floor_grill", "rinse": "seafood_floor_rinse",
+	"bao_mix":"bao_mix","bao_proof":"bao_proof","bao_roll":"bao_roll","bao_form":"bao_form"
 }
 const TABLETOP := ["mixer", "belt", "left", "right", "drop", "split"]
 # Owned by one restaurant. Shared GLB/material resources are not copied.
@@ -22,7 +27,7 @@ static func shared_kind(kind: String, model: String) -> String:
 
 func mount(root: Node3D, name: String, rotation_y: float, scale_y := 1.0) -> float:
 	if not _templates.has(name):
-		var scene := load(COMPONENTS + name + ".tscn") as PackedScene
+		var scene := load(COMPONENTS + ("counter" if name == "pizza_tray" else name) + ".tscn") as PackedScene
 		var fixture := scene.instantiate()
 		var visual := fixture.get_node_or_null("Visual") as Node3D
 		var anchor := fixture.get_node_or_null("ItemAnchor") as Node3D
@@ -30,7 +35,15 @@ func mount(root: Node3D, name: String, rotation_y: float, scale_y := 1.0) -> flo
 			fixture.free()
 			return -1.0
 		var height := anchor.position.y
+		var kind: int = fixture.kind
+		var floor_art: PackedScene = fixture.floor_fixture if fixture is FloorStation else null
 		fixture.remove_child(visual)
+		if floor_art:
+			for child in visual.get_children(): child.free()
+			var machine: Node3D = floor_art.instantiate()
+			machine.name = "SharedFloorMachine"
+			visual.add_child(machine)
+			machine.owner = visual
 		fixture.free()
 		# Keep imported nested scenes instanced. Reassign only the visual
 		# nodes that were owned by the temporary outer station.
@@ -42,13 +55,27 @@ func mount(root: Node3D, name: String, rotation_y: float, scale_y := 1.0) -> flo
 			visual.free()
 			return -1.0
 		visual.free()
-		_templates[name] = {"scene":packed, "height":height}
+		_templates[name] = {"scene":packed, "height":height,"kind":kind,"floor":floor_art!=null}
 	var template: Dictionary = _templates[name]
 	var instance: Node3D = template.scene.instantiate()
 	instance.name = "CoopVisual"
 	instance.rotation.y += rotation_y
 	instance.scale.y *= scale_y
 	root.add_child(instance)
+	var height: float = template.height
+	if template.floor:
+		var machine := instance.get_node("SharedFloorMachine")
+		var anchor: Node3D = machine.find_child("FoodAnchor",true,false)
+		if anchor == null: anchor = machine.find_child("DirtyInputAnchor",true,false)
+		if anchor: height = root.to_local(anchor.global_position).y
+	elif name == "pizza_tray":
+		Station.mount_tray_visual(instance)
+		height = .91
+	elif template.kind in Station.APPLIANCES:
+		var mounted := Station.mount_appliance_visual(instance,template.kind)
+		height = mounted.height
+		var anchor: Node3D = mounted.machine.get_node_or_null("FoodAnchor")
+		if anchor: height = root.to_local(anchor.global_position).y
 	if name == "crate":
 		Trim.open_crate(instance)
 	elif name in ["plates", "returns", "range", "pan", "fryer"]:
@@ -64,7 +91,7 @@ func mount(root: Node3D, name: String, rotation_y: float, scale_y := 1.0) -> flo
 				var kind: State.Kind = {"range":State.Kind.RANGE, "pan":State.Kind.PAN, "fryer":State.Kind.FRYER}[name]
 				garnish.dress(kind)
 				garnish.scale = Vector3(.72,.92,.99)
-	return template.height * scale_y
+	return height * scale_y if not template.floor else height
 
 
 # The same cooperative crate trim and stock population, including the original
@@ -76,13 +103,9 @@ func stock(root: Node3D, view, key: String, yaw: float) -> void:
 	trim.rotation.y = yaw
 	view.rotation.y = yaw
 	var food_id: int = view.shared_food(key)
-	if food_id != Item.EMPTY:
-		trim.market(food_id)
-		view.show_stock(food_id)
-	else:
-		var scene: PackedScene = load(view.Paths.MODELS[view.Menu.ITEMS[key][1]])
-		trim.market(Item.EMPTY, scene)
-		view._fill_stock(scene)
+	trim.market(food_id)
+	view.show_stock(food_id)
+
 
 # All functional furniture is bounded to its own existing 1.2 m grid cell.
 # Use measured full transformed bounds, not one imported mesh's local AABB.
@@ -183,9 +206,9 @@ func appliance(root: Node3D, kind: String, id: String, yaw: float) -> float:
 		size = Vector3(.98,.31,.88)
 		if kind == "mixer":
 			size = Vector3(.78,.54,.67)
-	elif kind in ["washer","oven","cold","drink","cleaner","portion","combine","grab"]:
+	elif kind in ["washer","oven","cold","cleaner","portion","combine","grab"]:
 		size = Vector3(1.05,1.08,.99)
-	elif kind in ["starter","sweet","research"]:
+	elif kind in ["research"]:
 		size = Vector3(1.04,.91,1.04)
 	elif kind == "decor":
 		size = Vector3(.69,.78,.69)

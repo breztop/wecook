@@ -25,30 +25,27 @@ static func step(s):
 				continue
 			src = at.get(m.cell - direction, -1)
 		else:
-			if m.kind == "combine" and m.item not in Menu.PRICES and not Menu.parts.has(m.item):
+			if m.kind == "combine" and m.item not in Menu.PRICES:
 				continue
 			var turn = {"left": 1, "right": 3, "split": 1 if m.get("side", false) else 3}.get(
 				m.kind, 0
 			)
 			dst = at.get(m.cell + Map.DIRECTIONS[(m.rot + turn) % 4], -1)
-			if m.kind == "split" and (dst < 0 or not Cook.accepts(s.stations[dst], m.item)):
+			if m.kind == "split" and (dst < 0 or Cook.transfer_plan(s,m,s.stations[dst]).is_empty()):
 				dst = at.get(m.cell + Map.DIRECTIONS[(m.rot + 4 - turn) % 4], -1)
 		if src < 0 or dst < 0 or src == dst or locked.has(src) or locked.has(dst):
 			continue
 		var a = s.stations[src]
 		var b = s.stations[dst]
-		var item = Cook.output(s, a, true)
-		if b.get("filter", "") != "" and b.filter != item:
-			continue
-		if not Cook.accepts(b, item):
+		if Cook.transfer_plan(s,a,b).is_empty():
 			continue
 		locked[src] = true
 		locked[dst] = true
-		jobs.append([a, b, item, m])
+		jobs.append([a,b,m])
 	for job in jobs:
-		Cook.extract(s, job[0])
-		Cook.put(s, job[1], job[2])
-		var m = job[3]
+		if not Cook.transfer(s,job[0],job[1]):
+			continue
+		var m = job[2]
 		m.cooldown = maxi(0, 3 - m.level)
 		if m.kind == "split":
 			m.side = not m.get("side", false)

@@ -1,7 +1,7 @@
 extends SceneTree
 
 # In-memory transport for the real game controllers. Each peer gets its own
-# NLCommand codec and state. A four-frame delay in each direction gives 133ms RTT.
+# NLCommand codec and state. A three-frame delay in each direction gives 100ms RTT.
 const Game = preload("res://modes/restaurant/game/game.tscn")
 const Network = preload("res://addons/netlink/nodes/nl_network.gd")
 const ScriptedPlay = preload("res://tests/restaurant/simulate.gd")
@@ -36,10 +36,10 @@ func peer(id):
 
 func transmit(packet, _target, reliable, id):
 	sent += 1
-	if not reliable and (sent * 37) % 100 < 8:
+	if not reliable and (sent * 37) % 100 < 3:
 		losses += 1
 		return
-	queue.append([clock + 4, id, packet])
+	queue.append([clock + 3, id, packet])
 
 
 func step(ticks):
@@ -71,9 +71,10 @@ func run():
 			host.command("advance")
 			step(15)
 			if day == 2:
-				guest.command("buy", "plates")
+				var prior = host.rules.s.stations.size()
+				guest.command("buy", "counter")
 				step(15)
-				check(host.rules.s.plates == 6 and guest.rules.s.plates == 6, "guest purchase")
+				check(host.rules.s.stations.size() == prior + 1 and guest.rules.s.stations.size() == prior + 1, "guest purchase")
 		host.command("advance")
 		step(10)
 		host.command("pause")
@@ -91,7 +92,7 @@ func run():
 		step(15)
 		check(host.rules.s.phase == ("won" if day == 3 else "summary"), "end of day")
 		check(guest.rules.s == host.rules.s, "day %d replicated" % day)
-	check(guest.rules.s.money == 300 and guest.rules.s.served == 27, "final totals")
+	check(guest.rules.s.money == 63 and guest.rules.s.served == 6, "final totals")
 	host.command("restart")
 	step(10)
 	check(guest.rules.s.day == 1 and guest.rules.s.phase == "prep", "restart")

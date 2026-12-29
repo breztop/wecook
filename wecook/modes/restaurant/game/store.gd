@@ -1,8 +1,8 @@
 extends RefCounted
 const Map = preload("res://modes/restaurant/levels/corner.gd")
 const Menu = preload("res://modes/restaurant/data/menu.gd")
-const VERSION = 3
-var base = "user://restaurant/"
+const VERSION = 4
+var base = "user://restaurant_v4/"
 var profile = {"best": 0, "wins": 0, "menus": [], "themes": [], "timed_records": {}}
 
 
@@ -44,13 +44,11 @@ func load_file(path):
 	var record = bytes_to_var(file.get_buffer(length))
 	if (
 		not record is Dictionary
-		or record.get("version") not in [1, 2, VERSION]
+		or record.get("version") != VERSION
 		or not record.get("data") is Dictionary
 	):
 		return {}
 	var data = record.data
-	if record.version == 1:
-		data.get_or_add("offline", [])
 	return data
 
 
@@ -77,15 +75,6 @@ func read(key):
 					and m.get("cell") is Vector2i
 				)
 		):
-			# Older saves had no accounting ledger; begin honest totals from
-			# their current prep day, never reconstruct unknown prior earnings.
-			data.get_or_add("variant", "endless" if data.get("endless", false) else "standard")
-			data.get_or_add("daily", "")
-			data.get_or_add("total_income", 0)
-			data.get_or_add("total_cost", 0)
-			data.get_or_add("total_tips", 0)
-			data.get_or_add("accounted_day", data.day - 1)
-			data.get_or_add("accounting_start_day", data.day)
 			return data
 	return {}
 

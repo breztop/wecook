@@ -1,57 +1,53 @@
 extends SceneTree
 const Rules = preload("res://modes/restaurant/rules/restaurant.gd")
-var errors = 0
-var state
+const Menu = Rules.Menu
+const Cook = Rules.Cooking
+var errors := 0
 
-
-func _init():
-	state = Rules.new(1, "practice").s
-	for trial in ["stack", "burger", "bisque"]:
-		run_line(trial)
-	print("Production lines: ", errors, " failures")
-	quit(int(errors > 0))
-
-
-func add(kind, x, y, rot = 1):
-	var machine = Rules.Layout.machine(kind, Vector2i(x, y), rot)
-	state.stations.append(machine)
-	return machine
-
-
-func run_line(dish):
-	state.stations = []
-	state.stock = 6
-	if dish == "bisque":
-		add("redfruit", -4, 0)
-		add("grab", -3, 0)
-		add("stove", -2, 0)
-		add("portion", -1, 0)
-	else:
-		add("raw", -6, 0)
-		add("grab", -5, 0)
-		add("grill", -4, 0)
-		add("grab", -3, 0)
-		add("combine", -2, 0)
-		add("bun", -2, -2, 0)
-		add("grab", -2, -1, 0)
-		add("belt", -1, 0)
-	if dish != "stack":
-		add("combine", 0, 0)
-		add("rack", 0, -2, 0)
-		add("grab", 0, -1, 0)
-	var end = add("counter", 0 if dish == "stack" else 1, 0)
-	var count = 0
-	for i in 250:
-		Rules.Cooking.tick(state, [], .2)
+func _initialize(): run.call_deferred()
+func check(ok: bool, why: String):
+	if not ok:
+		errors += 1
+		push_error(why)
+func add(state,kind,x,y,rot:=1) -> Dictionary:
+	var m = Rules.Layout.machine(kind,Vector2i(x,y),rot)
+	state.stations.append(m)
+	return m
+func run():
+	var r := Rules.new(1,"practice",2)
+	var state := r.s
+	state.phase="open"
+	state.stations.clear()
+	var board := add(state,"board",-2,0)
+	add(state,"grab",-1,0)
+	var combo := add(state,"combine",0,0)
+	var end := add(state,"counter",1,0)
+	board.item = Menu.key(Menu.I.LETTUCE)
+	combo.item = "plate"
+	r.workers[0]=0
+	Cook.tick(state,r.workers,Menu.rules(2).chop_time+.01)
+	r.workers[0]=-1
+	for i in 20:
 		Rules.Automation.step(state)
-		if end.item != "":
-			if end.item != dish:
-				printerr("Unexpected ", end.item, " for ", dish)
-				errors += 1
-				return
-			Rules.Cooking.extract(state, end)
-			count += 1
-			if count == 4:
-				return
-	errors += 1
-	printerr("Production stalled on ", dish, " at ", count)
+	check(end.item == Menu.key(Menu.I.SALAD_DISH),"automation uses canonical plate assembly")
+	state.stations.clear()
+	var ret := add(state,"return",0,0)
+	add(state,"grab",1,0)
+	add(state,"washer",2,0)
+	add(state,"grab",3,0)
+	add(state,"rack",4,0)
+	ret.item = "dirty"
+	ret.units = 1
+	state.stock = 0
+	for i in 50:
+		Cook.tick(state,[],.2)
+		Rules.Automation.step(state)
+	check(state.stock==1,"shared wash and transport")
+	state.stations.clear()
+	for i in 4:
+		add(state,"belt",[0,1,1,0][i],[0,0,1,1][i],[1,0,3,2][i])
+	state.stations[0].item="plate"
+	for i in 30: Rules.Automation.step(state)
+	check(state.stations.filter(func(m):return m.item=="plate").size()==1,"no duplicated plate in transport ring")
+	print("Shared production lines: ",errors," failures")
+	quit(int(errors!=0))

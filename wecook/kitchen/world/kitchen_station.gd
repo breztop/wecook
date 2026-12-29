@@ -60,18 +60,33 @@ const Oven := preload("res://kitchen/world/pizza_oven.gd")
 var oven: Oven
 
 
+# The dynamic restaurant mounts the same appliance art on a movable counter.
+static func mount_appliance_visual(visual: Node3D, kind: State.Kind) -> Dictionary:
+	var machine := load(APPLIANCES[kind]).instantiate() as Node3D
+	visual.add_child(machine)
+	var bounds := ItemView.model_bounds(machine)
+	var factor := 0.98 / bounds.size[bounds.size.max_axis_index()]
+	machine.scale *= factor
+	machine.position = Vector3.UP * 0.84 - Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z) * factor
+	return {"machine": machine, "height": 0.86 + factor * bounds.size.y}
+
+
+static func mount_tray_visual(parent: Node3D) -> void:
+	var board := preload("res://kitchen/world/stage_art.gd").new()
+	parent.add_child(board)
+	board.box(Vector3(0,.86,0),Vector3(.98,.07,.98),"d78940")
+	board.ring(Vector3(0,.9,0),.438,.014,"ffdf9c")
+	for i in 12:
+		board.orb(Vector3(.393*sin(i*2.4),.901,.39*cos(i*2.4)),Vector3(.065,.009,.04),"fff4d6")
+
+
 func _ready() -> void:
 	# Lazy scene children: inherited station scenes may replace the base script
 	# before entering the tree. Eager Node.new() allocations become orphaned.
 	meter = MeshInstance3D.new()
 	trim = Trim.new()
 	if kind == State.Kind.PIZZA_TRAY:
-		var board := preload("res://kitchen/world/stage_art.gd").new()
-		add_child(board)
-		board.box(Vector3(0,.86,0),Vector3(.98,.07,.98),"d78940")
-		board.ring(Vector3(0,.9,0),.438,.014,"ffdf9c")
-		for i in 12:
-			board.orb(Vector3(.393*sin(i*2.4),.901,.39*cos(i*2.4)),Vector3(.065,.009,.04),"fff4d6")
+		mount_tray_visual(self)
 		item_view.position.y = .91
 	elif kind == State.Kind.OVEN and pizza_oven:
 		oven = Oven.new()
@@ -81,15 +96,11 @@ func _ready() -> void:
 		status.position.y = 1.98
 		title.position.y = 2.21
 	elif kind in APPLIANCES:
-		var machine: Node3D = load(APPLIANCES[kind]).instantiate()
+		var appliance := mount_appliance_visual($Visual,kind)
+		var machine: Node3D = appliance.machine
 		if kind == State.Kind.BAO_CRIMP:
 			crimp_machine = machine
-		$Visual.add_child(machine)
-		var box := ItemView.model_bounds(machine)
-		var factor := 0.98 / box.size[box.size.max_axis_index()]
-		machine.scale *= factor
-		machine.position = Vector3.UP * 0.84 - Vector3(box.get_center().x, box.position.y, box.get_center().z) * factor
-		item_view.position.y = 0.86 + factor * box.size.y
+		item_view.position.y = appliance.height
 		if kind == State.Kind.CATCH:
 			capture_machine = machine
 			item_view.position = to_local(machine.get_node("FoodAnchor").global_position)

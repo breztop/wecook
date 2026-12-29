@@ -17,69 +17,11 @@ func check(ok, title: String):
 		printerr("FAIL: ", title)
 
 
-func count_plates(s: Dictionary):
-	var count = s.stock
-	for m in s.stations:
-		count += int(m.item in ["plate", "dirty", "burger", "deluxe"])
-	for hand in s.hands:
-		count += int(hand in ["plate", "dirty", "burger", "deluxe"])
-	return count
-
-
-func simulate(players):
-	var rules = Rules.new(players)
-	var s = rules.s
-	var spots = [Vector2i(0, -2)]
-	for day in range(1, 4):
-		if day > 1:
-			check(rules.advance(spots) == "准备开店", "next day")
-			check(rules.buy("plates" if day == 3 else "washer", spots) == "已购买", "purchase")
-		check(rules.advance(spots) == "开始营业", "start")
-		var n = 0
-		while s.phase == "open" and n < 1600:
-			n += 1
-			rules.tick(.5)
-			for g in s.guests:
-				if g.state != "order":
-					continue
-				var p = s.served % players
-				var table = g.table
-				check(rules.use(p, table) == "已点餐", "order")
-				check(rules.use(p, table) == "请核对订单", "reject wrong dish")
-				for id in [0, 1, 2, 3]:
-					rules.use(p, id)
-				rules.tick(4.1)
-				rules.use(p, 1)
-				rules.use(p, 3)
-				if g.dish == "deluxe":
-					rules.use(p, 4)
-					rules.use(p, 3)
-				for id in [6, 3, 3]:
-					rules.use(p, id)
-				check(s.hands[p] == g.dish, "assembled")
-				check(rules.use(p, table) == "上菜", "serve")
-				rules.tick(5.1)
-				check(rules.use(p, table) == "收盘", "collect")
-				var sink = 7 if day == 1 else s.stations.size() - 1
-				rules.use(p, sink)
-				rules.workers = [7, 7]
-				rules.tick(1.6)
-				check(s.stations[sink].item == "dirty", "work not doubled")
-				rules.tick(1.5)
-				rules.use(p, sink)
-				rules.use(p, 6)
-				check(s.stock == s.plates and count_plates(s) == s.plates, "plates conserved")
-		check(s.phase == ("won" if day == 3 else "summary"), "day %d complete" % day)
-		check(s.rep == 3 and s.spawned == s.total, "reputation")
-	check(s.served == (18 if players == 1 else 27), "served")
-	print("days: ", players, " player(s), ", s.served, " served, $", s.money)
-
-
 func edge_cases():
 	var rules = Rules.new(2)
 	var s = rules.s
 	var spot = [Vector2i(0, -2)]
-	check(rules.buy("grill", spot) == "金币不足", "budget")
+	check(rules.buy("counter", spot) == "金币不足", "budget")
 	rules.arrange(0, 0, Vector2i.ZERO, false, spot)
 	check(rules.advance(spot) == "请先放好家具", "moving lock")
 	check(rules.arrange(1, 0, Vector2i.ZERO, false, spot) == "请面向空闲设备", "double move")
@@ -91,22 +33,23 @@ func edge_cases():
 		blocked.append(rules.machine("counter", cell))
 	check(not Map.accessible(blocked, spot), "blocked door")
 	rules.advance(spot)
-	rules.use(0, 0)
-	rules.use(0, 1)
+	rules.use(0,0)
+	rules.use(0,1)
 	s.paused = true
+	rules.workers[0] = 1
 	rules.tick(11)
-	check(s.stations[1].item == "raw", "pause")
+	check(s.stations[1].item == "lettuce", "pause")
 	s.paused = false
-	rules.tick(11)
-	check(s.stations[1].item == "burnt", "burn")
-	rules.use(0, 1)
-	rules.use(1, 1)
-	check(s.hands == ["burnt", ""], "single pickup")
-	rules.use(0, 8)
-	check(s.hands[0] == "", "trash")
+	rules.tick(5)
+	check(s.stations[1].item == Rules.Menu.key(Rules.Menu.I.CUT_LETTUCE),"shared chop")
+	rules.use(0,1)
+	rules.use(1,1)
+	check(s.hands == [Rules.Menu.key(Rules.Menu.I.CUT_LETTUCE),""],"single pickup")
+	rules.use(0,5)
+	check(s.hands[0]=="","trash")
 	for i in 500:
 		rules.tick(.5)
-	check(s.phase == "lost", "timeout")
+	check(s.phase == "summary" and s.missed == 2, "tutorial day records missed customers")
 
 
 func geometry(ui):
@@ -119,8 +62,7 @@ func geometry(ui):
 
 func run():
 	root.size = Vector2i(1280, 720)
-	simulate(1)
-	simulate(2)
+	# The three-day tutorial is exercised through shared_cooking.gd.
 	edge_cases()
 	var game = preload("res://modes/restaurant/game/game.tscn").instantiate()
 	root.add_child(game)
@@ -142,10 +84,10 @@ func run():
 	await process_frame
 	geometry(game.ui)
 	var chef = game.room.chefs[0]
-	chef.position = Map.world(Vector2(-4, -3))
+	chef.position = Map.world(Vector2(-3, -3))
 	chef.face(Vector3.FORWARD)
 	game.local_action(0, "use")
-	check(game.rules.s.hands[0] == "raw", "facing")
+	check(game.rules.s.hands[0] == "lettuce", "facing")
 	for i in 35:
 		await physics_frame
 		game.drive(0, Vector2.UP, false, 1.0 / 60)
@@ -167,7 +109,7 @@ func run():
 	net.state_received.connect(func(data): replica.append(data))
 	net.receive(1, packet)
 	net.receive(1, Net.encode([15, game.rules.s, game.motion(), 2]))
-	check(replica.size() == 1 and replica[0][1].hands[0] == "raw", "snapshot ordering")
+	check(replica.size() == 1 and replica[0][1].hands[0] == "lettuce", "snapshot ordering")
 	net.playing = false
 	game.home()
 	await process_frame

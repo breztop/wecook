@@ -12,22 +12,12 @@ static func install(locale):
 		english.locale = "en"
 		for text in UI:
 			english.add_message(text, UI[text])
-		for key in Menu.ITEMS:
-			var display = key.replace("_", " ").capitalize()
-			if "+" not in key:
-				english.add_message(Menu.ITEMS[key][0], NAMES.get(key, display))
 		for key in Menu.MACHINES:
-			var text = key.capitalize()
-			if key in Menu.sources:
-				text = NAMES.get(key, text) + " bin"
-			english.add_message(Menu.MACHINES[key][0], NAMES.get("m_" + key, text))
-		for i in DISHES.size():
-			english.add_message(Menu.Book.DISHES[i][1], DISHES[i])
-		for i in 8:
-			english.add_message(
-				Menu.Book.FAMILIES[i],
-				["Burgers", "Steak", "Salad", "Pizza", "Fish", "Soup", "Breakfast", "Pasta"][i]
-			)
+			if key in Menu.sources or Menu.MACHINES[key][0].to_utf8_buffer().size() == Menu.MACHINES[key][0].length(): continue
+			english.add_message(Menu.MACHINES[key][0], NAMES.get("m_" + key, key.capitalize()))
+		for i in Menu.Book.FAMILIES.size():
+			english.add_message(Menu.Book.FAMILIES[i], Menu.Book.FAMILY_EN[i])
+		for i in Layout.TITLES.size():
 			english.add_message(Layout.TITLES[i], Layout.THEMES[i].capitalize())
 		for i in 6:
 			english.add_message(
@@ -54,53 +44,8 @@ const PERKS = {
 	"tips": "Press · +$4 per meal, 10s less patience",
 	"regular": "Loyalty · +$18 on first sale",
 	"clean": "Cleaning · $5 per day, no spills",
-	"starter": "Salad starter · free stand, +$6",
-	"sweet": "Dessert · free stand, +$9",
-	"extra": "Juice · free dispenser, +$8",
 	"credit": "Grant · receive $65 now"
 }
-const DISHES = [
-	"Burger",
-	"Cheeseburger",
-	"Green burger",
-	"House burger",
-	"Double burger",
-	"Rare steak",
-	"Medium steak",
-	"Well done",
-	"Onion steak",
-	"Steak & fries",
-	"Lettuce salad",
-	"Tomato salad",
-	"Crisp salad",
-	"Garden salad",
-	"Onion salad",
-	"Margherita",
-	"Olive pizza",
-	"Salami pizza",
-	"Chicken pizza",
-	"Mushroom pizza",
-	"Grilled fish",
-	"Fish & chips",
-	"Fried fish",
-	"Steamed fish",
-	"Double shrimp",
-	"Tomato soup",
-	"Onion soup",
-	"Mushroom soup",
-	"Beef soup",
-	"Country soup",
-	"Bacon & egg",
-	"Sausage plate",
-	"Sausage & beans",
-	"Brunch",
-	"Full breakfast",
-	"Pomodoro",
-	"Beef pasta",
-	"Mushroom pasta",
-	"Shrimp pasta",
-	"Coastal pasta"
-]
 const NAMES = {
 	"raw": "Beef",
 	"catch": "Fresh fish",
@@ -133,6 +78,15 @@ const NAMES = {
 	"m_washer": "Washer"
 }
 const UI = {
+	"面向花艺，点击交互拿起；面向空地，再点击交互放置。": "Face the decoration, tap Use to pick it up, then face an empty tile and tap Use to place it.",
+	"家具放好后，点击开始营业。": "Once furniture is placed, select Open.",
+	"顾客入座后，面向餐桌点击交互点餐。": "When a guest is seated, face the table and tap Use to take the order.",
+	"拿取生菜，放在砧板上，按住工作键切菜。": "Take lettuce, place it on the board, and hold Work to chop.",
+	"拿净盘，靠近切好的生菜交互装盘。": "Take a clean plate, face the chopped lettuce and tap Use.",
+	"将沙拉送到已点餐的顾客面前。": "Deliver the salad to the guest who ordered it.",
+	"收走脏盘，放入水槽，按住工作键清洗。": "Collect the dirty plate, place it in the sink and hold Work.",
+	"厨房共用合作模式食谱与厨具，按菜谱步骤完成。": "Cook using the same recipes and stations as Co-op.",
+
 	"餐厅总部   /   经营模式": "Headquarters / Modes",
 	"长期经营继承奖励，限时和种子挑战从同一基础开店。": "Long-term inherits rewards. Timed and seeded runs start fairly.",
 	"10日限时": "10-day timed",
@@ -159,7 +113,7 @@ const UI = {
 	"按住工作键灭火":"Hold Work to extinguish", "按住工作键":"Hold Work",
 	"●   营业准备中    /    EST. 2026": "●   OPENING SOON    /    EST. 2026",
 	"街 角 小 馆": "DINER CO-OP",
-	"十二日经营    ·    八大菜系": "12 days   ·   8 menus",
+	"十二日经营    ·    十一大菜系": "12 days   ·   11 menus",
 	"餐厅总部   /   继续经营": "Headquarters  /  Continue",
 	"三日快玩   ·   单人": "Quick play   ·   Solo",
 	"三日快玩   ·   双人同屏": "Quick play   ·   Local duo",
@@ -259,10 +213,6 @@ const UI = {
 	"工作": "Work",
 	"冲刺": "Dash",
 	"旋转": "Turn",
-	"砧板按住工作键，其余设备自动工作。备餐台合并后最后加入净盘。":
-	"Hold Work at the board. Combine ingredients on a counter, then add a plate.",
-	"牛排出炉后每 2 秒增加一档熟度。营业时查看菜谱，时间照常流逝。":
-	"Steaks cook a stage every 2s after rare. The clock runs while viewing this page.",
 	"研究台支持升级、复制和折扣。面向目标后在准备界面使用。":
 	"Buy a research desk, then face a machine to upgrade or copy it.",
 	"抓取臂从背后取物并沿箭头投放，组合器等配料齐再输出。":

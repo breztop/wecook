@@ -1,6 +1,7 @@
 extends Node3D
 const Map = preload("res://modes/restaurant/levels/corner.gd")
 const Menu = preload("res://modes/restaurant/data/menu.gd")
+const Cooking = preload("res://modes/restaurant/rules/cooking.gd")
 const View = preload("kitchen_item_view.gd")
 const Ticket = preload("ticket.gd")
 const Guest = preload("res://modes/restaurant/customers/guest.gd")
@@ -345,49 +346,23 @@ func draw(s: Dictionary, dt: float):
 		elif m.kind == "rack":
 			item = "plates" if s.stock > 0 else ""
 			title = tr("净盘") + " ×" + str(s.stock)
-		elif m.kind == "grill":
-			v.steam.visible = item in ["meat", "burnt"]
+		else:
+			title = Menu.MACHINES[m.kind][0] if item == "" else Menu.ITEMS[item][0]
+		var duration := Cooking.processing(s,m) if not home else 0.0
+		if duration > 0:
+			title = "%s %d%%" % [tr(Menu.MACHINES[m.kind][0]), int(100 * m.time / duration)]
+		if m.kind == "grill" and is_instance_valid(v.steam):
+			v.steam.visible = duration > 0
 			v.steam.position.y = 1.32 + .08 * sin(m.time * 5)
-			match item:
-				"raw":
-					title = "煎制 %d%%" % int(m.time / Menu.COOK * 100)
-				"meat":
-					title = "熟！%.1f" % (Menu.BURN - m.time)
-				"burnt":
-					title = "焦了"
-				_:
-					title = "烤架"
-		elif item == "dirty" and m.kind in ["washer", "sink"]:
-			title = "清洗 %d%%" % int(100 * m.time / (Menu.AUTO if m.kind == "washer" else Menu.WASH))
-		elif m.kind in ["washer", "sink", "trash"]:
-			title = Menu.MACHINES[m.kind][0]
-		if m.kind in Menu.Book.MACHINES and m.kind not in ["wall", "window", "chair", "decor"]:
-			title = Menu.MACHINES[m.kind][0]
-			if m.level > 1:
-				title += " " + str(m.level)
-			if m.item != "":
-				title = Menu.ITEMS[m.item][0]
-				if m.units > 1:
-					title += " ×" + str(m.units)
-		if m.kind == "grill" and item != "" and item not in ["raw", "burnt"]:
-			title = Menu.ITEMS[item][0]
-		if Menu.processes.get(m.kind, {}).has(item):
-			title = (
-				"%s %d%%" % [Menu.MACHINES[m.kind][0], int(m.time * 100 / Menu.Book.TIMES[m.kind])]
-			)
 		if m.get("fire", false):
 			if not v.has("flame"):
 				v.flame = View.model("FAULT_FIRE", v.root, Vector3.UP * 1.08, 1.65)
 			v.flame.scale = Vector3.ONE * (1.42 + .22 * sin(m.time * 6))
 			title = "起火！按住工作键"
-		if m.kind in ["starter", "sweet"]:
-			title = Menu.ITEMS[m.kind][0]
 		if m.get("pickup", false):
 			title = "外带窗口"
 		elif m.kind == "table" and s.get("reserved_table", -1) == i:
 			title = tr("预约") + " %ds" % maxi(0, ceili(s.next))
-		if m.kind == "drink" and m.time > 0:
-			title = "补充 %.1f" % m.time
 		if m.kind == "trash" and s.bin > 0:
 			title = "垃圾 %d/5" % s.bin
 		if not m.get("fire", false) and v.has("flame"):
@@ -400,24 +375,14 @@ func draw(s: Dictionary, dt: float):
 		elif Menu.MACHINES[m.kind][1] != "CRATE":
 			v.item.display(item)
 		v.hint = tr(title)
-		var processing: bool = not home and Menu.processes.get(m.kind, {}).has(m.item)
-		var duration: float = Menu.Book.TIMES.get(m.kind, Menu.COOK)
-		if m.kind == "grill" and m.item == "raw":
-			processing = not home
+		var processing := duration > 0
 		var garnish = v.root.get_node_or_null("CoopVisual/CoopTrim")
 		if garnish and garnish.burner:
 			garnish.burner.visible = processing
-		var ready: bool = m.kind == "grill" and m.item == "meat"
-		if ready:
-			processing = not home
-			duration = Menu.BURN - Menu.COOK
-		if m.kind in ["sink","washer"] and m.item == "dirty":
-			processing = not home and m.time > 0
-			duration = Menu.AUTO if m.kind == "washer" else Menu.WASH
 		v.meter.visible = processing
 		if processing:
-			v.meter.scale.x = clampf((Menu.BURN - m.time if ready else m.time) / maxf(.01,duration),.03,1.0)
-			v.meter.material_override.albedo_color = Color("#ff9d91") if ready else Color("#8ef1d8")
+			v.meter.scale.x = clampf(m.time / duration,.03,1.0)
+			v.meter.material_override.albedo_color = Color("#8ef1d8")
 			v.meter.position.x = .54 * (v.meter.scale.x - 1)
 
 	if customers.size() > s.guests.size():

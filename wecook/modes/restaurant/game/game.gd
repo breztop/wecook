@@ -184,9 +184,11 @@ func departed(i):
 	s.offline.append(i)
 	s.moving[i] = -1
 	rules.workers[i] = -1
-	if s.hands[i] in Menu.PRICES or s.hands[i] in ["plate", "dirty"]:
-		s.stock += 1
+	if Menu.item_id(s.hands[i]) in Menu.State.PLATE_MASK or s.hands[i] == "dirty":
+		s.stock += maxi(1,s.hand_units[i]) if s.hands[i] == "dirty" else 1
 	s.hands[i] = ""
+	s.hand_units[i] = 0
+	s.hand_heat[i] = 0.0
 	remote.erase(i)
 	dirty = true
 	ui.notify("P%d 已离开" % (i + 1))
@@ -560,7 +562,7 @@ func drive(p: int, dir: Vector2, work: bool, dt: float):
 		wash_lock[p] = -1
 	elif wash_lock[p] != -2:
 		var m = rules.s.stations[id] if id >= 0 else {}
-		if id >= 0 and Rules.Cooking.work(m) and wash_lock[p] in [-1, id]:
+		if id >= 0 and rules.s.hands[p] == "" and Rules.Cooking.work(rules.s,m) and wash_lock[p] in [-1, id]:
 			wash_lock[p] = id
 			washing = true
 		elif wash_lock[p] >= 0:
@@ -654,8 +656,10 @@ func context(p: int) -> Dictionary:
 			hint += " · " + tr("移动家具")
 		elif station.get("fire",false):
 			hint = name_text + " · " + tr("按住工作键灭火")
-		elif station.kind in ["board","sink"]:
-			hint += " · " + tr("按住工作键")
+		else:
+			var instruction := Rules.Cooking.hint(s,station,hand)
+			if not instruction.is_empty():
+				hint += " · " + tr(instruction)
 		if hand.is_empty() and station.kind in Menu.sources:
 			key = station.kind
 	var item: int = preload("res://modes/restaurant/world/kitchen_item_view.gd").shared_food(key)

@@ -4,22 +4,12 @@ const PITCH = 1.2
 const DOOR = Vector2i(0, 4)
 const BOUNDS = Rect2i(-6, -4, 13, 9)
 const DIRECTIONS = [Vector2i.DOWN, Vector2i.RIGHT, Vector2i.UP, Vector2i.LEFT]
+# Three-day tutorial: a single dish, accessible workspace, two tables.
 const INITIAL = [
-	["raw", -4, -4],
-	["grill", -3, -4],
-	["bun", -2, -4],
-	["counter", -1, -4],
-	["cheese", 0, -4],
-	["counter", 1, -4],
-	["rack", 2, -4],
-	["sink", 3, -4],
-	["trash", 4, -4],
-	["counter", -2, -1],
-	["counter", -1, -1],
-	["counter", 1, -1],
-	["counter", 2, -1],
-	["table", -3, 2, 3],
-	["table", 3, 2, 1]
+	["lettuce", -3, -4], ["board", -2, -4], ["counter", -1, -4],
+	["rack", 0, -4], ["sink", 1, -4], ["trash", 2, -4],
+	["counter", -2, -1], ["counter", 2, -1],
+	["table", -3, 2, 3], ["table", 3, 2, 1], ["decor", -5, 3]
 ]
 
 

@@ -71,7 +71,7 @@ static func manage(s, cmd, arg, id, players):
 		return "固定外带窗口"
 	if cmd == "filter" and m.kind == "grab" and m.level > 1:
 		var filters = (
-			["", "meat", "plate", "dirty", "burger", "deluxe", "medium_meat", "well_meat"]
+			["", "meat", "plate", "dirty"]
 			+ Menu.family(s.family)
 		)
 		m.filter = filters[(filters.find(m.get("filter", "")) + 1) % filters.size()]
@@ -80,7 +80,7 @@ static func manage(s, cmd, arg, id, players):
 		return "该设备无法操作"
 	if cmd == "sell":
 		if (
-			m.kind in Menu.required(s.family) + ["counter", "table", "chair", "drink"]
+			m.kind in Menu.required(s.family) + ["counter", "table", "chair"]
 			and s.stations.filter(func(x): return x.kind == m.kind).size() <= 1
 		):
 			return "保留最后一件必要设备"

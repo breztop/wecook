@@ -18,7 +18,7 @@ func _run() -> void:
 	root.add_child(game)
 	await process_frame
 	var room = game.room
-	for family in 8:
+	for family in Menu.Book.FAMILIES.size():
 		game.begin(2,{"mode":"practice","family":family,"seed":1})
 		await process_frame
 		var s = game.rules.s

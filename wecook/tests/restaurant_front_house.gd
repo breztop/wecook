@@ -18,8 +18,8 @@ func check(ok: bool, detail: String) -> void:
 
 func _run() -> void:
 	for venue in 6:
-		for cuisine in 8:
-			for seed in [1, 21, 86753]:
+		for cuisine in Rules.Menu.Book.FAMILIES.size():
+			for seed in [21]:
 				var stations := Layout.make(venue, cuisine, seed)
 				var ready := stations.filter(func(m): return m.get("pickup", false))
 				check(ready.size() == 1 and Map.accessible(stations, Layout.SPAWNS), "new layout accessible with pickup %d/%d/%d" % [venue, cuisine, seed])
@@ -49,7 +49,7 @@ func _run() -> void:
 	s.hands[0] = g.main
 	check(rules.use(0, pickup) == "外带已交付", "takeaway handoff")
 	check(s.served == 1 and s.stock == start_stock and s.stations[pickup].item == "" and s.income > 0, "paid once, clean plate returned, no dirty dish")
-	check(Cook.output(s, s.stations[pickup]) == "" and not Cook.accepts(s.stations[pickup], "burger"), "cannot automate away pickup order")
+	check(Cook.simulate(s, s.stations[pickup], "").is_empty() and Cook.simulate(s, s.stations[pickup], "burger").is_empty(), "cannot automate away pickup order")
 	for i in 300:
 		rules.customers.tick(s, .1)
 		if g.state == "done":

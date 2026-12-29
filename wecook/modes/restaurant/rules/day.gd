@@ -9,12 +9,9 @@ const EVENTS = {
 	"tips": "美食专栏 · 每单 +4，耐心 -10 秒",
 	"regular": "熟客卡 · 每天第一单额外 +18",
 	"clean": "保洁合同 · 无污渍，每天收取 5 金币",
-	"starter": "迎宾沙拉 · 加送前菜台，部分订单加收 $6",
-	"sweet": "饭后甜点 · 加送甜品台，部分订单加收 $9",
-	"extra": "果汁加点 · 加送饮料机，饮品每杯 +8",
 	"credit": "开店补助 · 立即获得 65 金币"
 }
-const QUICK = ["counter", "grill", "plates", "washer"]
+const QUICK = ["counter", "decor"]
 # A timed restaurant chooses one temporary policy for tomorrow, rather than
 # accumulating permanent upgrades every day until all the choices disappear.
 const DAILY = {
@@ -65,7 +62,7 @@ static func start(s, mode, family, layout, theme, seed_value, variant := "standa
 	s.merge(
 		{
 			"mode": mode,
-			"family": family,
+			"family": 2 if mode == "quick" else clampi(family,0,Menu.Book.FAMILIES.size()-1),
 			"layout": layout,
 			"theme": theme,
 			"seed": seed_value,
@@ -154,17 +151,13 @@ static func finish(s):
 
 static func count(s):
 	if s.mode == "quick":
-		return (
-			Menu.COUNTS[s.players - 1][s.day - 1]
-			if s.players <= 2
-			else [6, 9, 12][s.day - 1] + (s.players - 2) * 2
-		)
+		return 2
 	return mini(32, 3 + s.day + (s.players - 1) * 2 + int(s.events.has("rush")) * 2 + int(s.get("daily", "") == "day_rush") * 2)
 
 
 static func interval(s):
 	if s.mode == "quick":
-		return float(Menu.INTERVAL[s.day - 1])
+		return 30.0
 	var fraction = float(s.spawned) / s.total
 	var peak = (fraction > .2 and fraction < .42) or (fraction > .64 and fraction < .86)
 	return maxf(10, 28.0 - s.day * .75 - (s.players - 1) * 2) * (0.68 if peak else 1.0) * (.85 if s.get("daily", "") == "day_rush" else 1.0)
@@ -172,7 +165,7 @@ static func interval(s):
 
 static func patience(s):
 	if s.mode == "quick":
-		return float(Menu.PATIENCE[s.day - 1])
+		return 150.0
 	var base = maxf(65, 112 - s.day * 2) - 10 * int(s.events.has("tips"))
 	for m in s.stations:
 		if m.kind == "decor":
@@ -187,11 +180,13 @@ static func next_day(s):
 	s.phase = "prep"
 	s.stock = s.plates
 	s.hands.fill("")
+	s.hand_heat.fill(0.0)
+	s.hand_units.fill(0)
 	s.guests.clear()
 	s.reserved_table = -1
 	for m in s.stations:
 		if m.kind != "cold" or m.item in Menu.PRICES or m.item in ["dirty", "plate"]:
-			m.item = ""
+			m.item = preload("res://modes/restaurant/rules/cooking.gd").initial_item(m.kind)
 			m.units = 0
 		m.time = 0.0
 		m.guest = -1

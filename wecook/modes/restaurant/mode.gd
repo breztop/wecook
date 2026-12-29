@@ -5,6 +5,7 @@ func _init() -> void:
 	super()
 	title = "Corner Grill"
 	max_players = 4
+	version = 2 # shared kitchen item/recipe state, no old restaurant schema compatibility
 
 
 func visit(stop: int) -> void:

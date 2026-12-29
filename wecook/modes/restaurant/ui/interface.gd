@@ -47,6 +47,7 @@ var status_cards: Array[Panel] = []
 var status_strip: Control
 var until = 0
 var settings = ConfigFile.new()
+var _tutorial: Label
 var _hud_shop: Control
 var _hud_right: Control
 
@@ -79,6 +80,7 @@ func clear(name_page: String, dim := false):
 	if controls:
 		controls.touch = null
 	page = name_page
+	_tutorial = null
 	_hud_shop = null
 	_hud_right = null
 	status_cards.clear()
@@ -231,6 +233,13 @@ func hud(s: Dictionary, owner: bool, mode: String, actor := -1):
 	toast.position.y = 65
 	toast.add_theme_color_override("font_outline_color", INK)
 	toast.add_theme_constant_override("outline_size", 4)
+	if s.mode == "quick":
+		_tutorial = label(root,"",18,Color.WHITE)
+		_tutorial.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+		_tutorial.position.y = 94
+		_tutorial.add_theme_color_override("font_outline_color", INK)
+		_tutorial.add_theme_constant_override("outline_size", 4)
+		_tutorial.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var safe := preload("res://ui/screen_layout.gd").safe_rect(root)
 	var upper_left := safe.position + Vector2(12, 60)
 	var upper_right := Vector2(safe.end.x - root.size.x - 12, safe.position.y + 66)
@@ -343,6 +352,20 @@ func _position_hud_sides() -> void:
 
 
 func update(s: Dictionary, contexts: Array):
+	if is_instance_valid(_tutorial):
+		var message := "面向花艺，点击交互拿起；面向空地，再点击交互放置。"
+		if s.phase == "prep":
+			if s.get("tutorial_placed",false): message = "家具放好后，点击开始营业。"
+		else:
+			var salad := Menu.key(Menu.I.SALAD_DISH)
+			var leaf := Menu.key(Menu.I.CUT_LETTUCE)
+			if salad in s.hands: message = "将沙拉送到已点餐的顾客面前。"
+			elif "dirty" in s.hands or s.stations.any(func(m): return m.item == "dirty"): message = "收走脏盘，放入水槽，按住工作键清洗。"
+			elif leaf in s.hands or s.stations.any(func(m): return m.item == leaf): message = "拿净盘，靠近切好的生菜交互装盘。"
+			elif s.guests.any(func(g): return g.state == "wait"): message = "拿取生菜，放在砧板上，按住工作键切菜。"
+			else: message = "顾客入座后，面向餐桌点击交互点餐。"
+		_tutorial.text = tr(message)
+
 	if page != "hud":
 		return
 	var progress = "准备开店"
@@ -561,12 +584,18 @@ func guide(s):
 	var col = panel(Vector2.ZERO, 760, PAPER, Control.PRESET_CENTER)
 	label(col, tr(Menu.Book.FAMILIES[s.family]) + "   /   " + tr("菜谱"), 26)
 	var ids = Menu.family(s.family)
-	for id in ids.slice(0, 2 if s.mode == "quick" else 5):
-		label(col, tr(Menu.ITEMS[id][0]) + "   $" + str(Menu.PRICES[id]), 18, INK, false)
-		var desc = label(col, Menu.guide(id), 16, INK, false)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(0,380 if s.mode != "quick" else 130)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	col.add_child(scroll)
+	var recipes := VBoxContainer.new()
+	recipes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(recipes)
+	for id in ids.slice(0, 1 if s.mode == "quick" else ids.size()):
+		label(recipes, tr(Menu.ITEMS[id][0]) + "   $" + str(Menu.PRICES[id]), 18, INK, false)
+		var desc = label(recipes, Menu.guide(id), 16, INK, false)
 		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label(col, "砧板按住工作键，其余设备自动工作。备餐台合并后最后加入净盘。", 16)
-	label(col, "牛排出炉后每 2 秒增加一档熟度。营业时查看菜谱，时间照常流逝。", 15)
+	label(col, "厨房共用合作模式食谱与厨具，按菜谱步骤完成。", 16)
 	action(col, "返回餐厅", "back")
 
 
