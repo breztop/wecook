@@ -1,9 +1,9 @@
 extends "res://levels/shared/chapter_deck.gd"
 
-const IRX:=2.95
-const IRZ:=2.36
-const ORX:=10.03
-const ORZ:=9.44
+const IRX:=2.80
+const IRZ:=2.20
+const ORX:=10.18
+const ORZ:=9.60
 const FONT:=preload("res://assets/ui/fonts/LilitaOne-Regular.ttf")
 @export_range(0,2) var phase_index := 0
 @export var draw_railway := true
@@ -38,20 +38,33 @@ func _ready()->void:
 	deck_sign=Label3D.new();deck_sign.font=FONT;deck_sign.font_size=72;deck_sign.outline_size=10;deck_sign.pixel_size=.006;deck_sign.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 	deck_sign.position=Vector3(0,.34,0);art.add_child(deck_sign)
 
-# A single flat route: one complete ring plus half-turn on each side,
-# connecting only at the NW entry and SE exit. Rails are shared by repeated
-# traversals, while the authority clock deterministically selects the branch.
+# The two rings join through open, horizontal switch corridors. The side
+# islands are shifted away from these crossings. No rotation, underground
+# teleport or collision penetration is needed; preserve the shared clock.
 func _build_route()->void:
-	var inner:PackedVector3Array=_ring_points(IRX,IRZ,1.0)
-	var outer:PackedVector3Array=_ring_points(ORX,ORZ,3.0)
-	var half_inner: int = (inner.size()-1)/2
-	var half_outer: int = (outer.size()-1)/2
+	var inner_path := _inner_points()
+	var outer_path := _outer_points()
+	var inner:PackedVector3Array = inner_path.points
+	var outer:PackedVector3Array = outer_path.points
 	for p in inner:_append(p,0)
-	for i in range(1,half_inner+1):_append(inner[i],0)
-	_switch(inner[half_inner],outer[half_outer],1)
-	for i in range(half_outer+1,outer.size()):_append(outer[i],2)
+	for i in range(1,inner_path.branch+1):_append(inner[i],0)
+	# SE: clockwise inner right lane heads south, bends east through the
+	# corridor, then joins the outer right lane with a southward tangent.
+	var south_in:Vector3=inner[inner_path.branch]
+	var south_out:Vector3=outer[0]
+	var first:=Vector3(3.74,0,2.28)
+	var last:=Vector3(ORX-.95,0,2.28)
+	_curve(south_in,south_in+Vector3.BACK*1.30,first-Vector3.RIGHT*1.09,first,0.0,1)
+	_line(first,last,1)
+	_curve(last,last+Vector3.RIGHT*.55,south_out-Vector3.BACK*.55,south_out,0.0,1)
 	for i in range(1,outer.size()):_append(outer[i],2)
-	_switch(outer[0],inner[0],3)
+	for i in range(1,outer_path.branch+1):_append(outer[i],2)
+	# NW: turn from upward motion into the top lane, through the clear gap.
+	var north_out:Vector3=outer[outer_path.branch]
+	var north_in:Vector3=inner[0]
+	var corner:=Vector3(-ORX+.95,0,-IRZ)
+	_curve(north_out,north_out+Vector3.FORWARD*.77,corner-Vector3.RIGHT*.82,corner,0.0,3)
+	_line(corner,north_in,3)
 	# Smooth the speed profile over spatial distance. The exact same curve is
 	# evaluated by host and replica against the existing deterministic clock.
 	distances.append(0.0)
@@ -85,28 +98,46 @@ func _build_route()->void:
 		total+=(distances[i]-distances[i-1])/maxf(.1,(speeds[i]+speeds[i-1])*.5)
 		times.append(total)
 
-func _ring_points(rx:float,rz:float,r:float)->PackedVector3Array:
-	# Four corners, with NW/SE diagonal midpoints as exact branch nodes.
+func _inner_points()->Dictionary:
 	var old_points:=points
 	var old_sections:=sections
 	points=PackedVector3Array();sections=PackedInt32Array()
-	_arc(-rx+r,-rz+r,r,PI*1.25,PI*1.5,0)
-	_line(points[-1],Vector3(rx-r,0,-rz),0)
-	_arc(rx-r,-rz+r,r,-PI/2,0,0)
-	_line(points[-1],Vector3(rx,0,rz-r),0)
-	_arc(rx-r,rz-r,r,0,PI/4,0)
-	var first:=points.duplicate()
-	# Preserve exactly symmetric point counts for precise diagonal junction.
-	for i in range(1,first.size()):_append(-first[i],0)
+	var r:=1.0
+	_append(Vector3(-IRX+r,0,-IRZ),0)
+	_line(points[-1],Vector3(IRX-r,0,-IRZ),0)
+	_arc(IRX-r,-IRZ+r,r,-PI/2,0,0)
+	_line(points[-1],Vector3(IRX,0,IRZ-r),0)
+	var branch:=points.size()-1
+	_arc(IRX-r,IRZ-r,r,0,PI/2,0)
+	_line(points[-1],Vector3(-IRX+r,0,IRZ),0)
+	_arc(-IRX+r,IRZ-r,r,PI/2,PI,0)
+	_line(points[-1],Vector3(-IRX,0,-IRZ+r),0)
+	_arc(-IRX+r,-IRZ+r,r,PI,PI*1.5,0)
 	var result:=points
 	points=old_points;sections=old_sections
-	return result
+	return {"points":result,"branch":branch}
 
-func _switch(a:Vector3,b:Vector3,section:int)->void:
-	# Gentle tangent turn through the empty diagonal gap, no slope or crossing.
-	var tangent:=Vector3(-1,0,1).normalized() if section==1 else Vector3(1,0,-1).normalized()
-	var length:=a.distance_to(b)
-	_curve(a,a+tangent*length*.22,b-tangent*length*.22,b,0.0,section)
+func _outer_points()->Dictionary:
+	var old_points:=points
+	var old_sections:=sections
+	points=PackedVector3Array();sections=PackedInt32Array()
+	var r:=3.0
+	var south_east_radius:=1.0
+	_append(Vector3(ORX,0,3.12),0)
+	_line(points[-1],Vector3(ORX,0,ORZ-south_east_radius),0)
+	_arc(ORX-south_east_radius,ORZ-south_east_radius,south_east_radius,0,PI/2,0)
+	_line(points[-1],Vector3(-ORX+r,0,ORZ),0)
+	_arc(-ORX+r,ORZ-r,r,PI/2,PI,0)
+	_line(points[-1],Vector3(-ORX,0,-1.30),0)
+	var branch:=points.size()-1
+	_line(points[-1],Vector3(-ORX,0,-ORZ+r),0)
+	_arc(-ORX+r,-ORZ+r,r,PI,PI*1.5,0)
+	_line(points[-1],Vector3(ORX-r,0,-ORZ),0)
+	_arc(ORX-r,-ORZ+r,r,-PI/2,0,0)
+	_line(points[-1],Vector3(ORX,0,3.12),0)
+	var result:=points
+	points=old_points;sections=old_sections
+	return {"points":result,"branch":branch}
 
 func _dock_lane(p:Vector3)->bool:
 	var x:float=absf(p.x);var z:float=absf(p.z)

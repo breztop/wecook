@@ -15,3 +15,23 @@ func _dress()->void:
 			for sign_z in [-1,1]:
 				var at:Vector3=deck.position+Vector3(sign_x*(span.x*.5-.14),-.12,sign_z*(span.y*.5-.14))
 				trim.box(at,Vector3(.28,.37,.28),"a27b56")
+				# New pillars follow the actual deck footprint, not the obsolete
+				# wider baked island borders. All sit below the platform.
+				var foot:Vector3=deck.position+Vector3(sign_x*(span.x*.5-.42),-2.84,sign_z*(span.y*.5-.42))
+				trim.box(foot,Vector3(.66,.32,.66),"ad7d4e")
+				trim.box(foot+Vector3.UP*.93,Vector3(.44,1.65,.44),"9f6e45")
+				trim.box(foot+Vector3.UP*1.67,Vector3(.57,.13,.57),"c69c67")
+	trim.batch_details(0.0)
+
+# A chef's feet can span the narrow, visible dock clearance. Only the
+# overlap of a nearby car and island's small safety margins is walkable;
+# distant track, open abyss and the diagonal switches remain unsupported.
+func support(point:Vector3)->Piece:
+	var physical:=super.support(point)
+	if physical != null:return physical
+	var at:=Vector2(point.x,point.z)
+	for moving in carts:
+		if not moving.area().grow(.20).has_point(at):continue
+		for dock in [$North,$East,$South,$West]:
+			if dock.area().grow(.20).has_point(at):return moving
+	return null
