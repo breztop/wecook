@@ -137,6 +137,23 @@ static func heat_time(slot: Slot, rules: Rules) -> float:
 	return rules.boil_time if slot.kind in [Kind.RANGE, Kind.SOUP] else rules.cook_time
 
 
+# Pure duration for progress presentation and automation readiness.
+static func processing_duration(slot: Slot, rules: Rules) -> float:
+	if slot.kind == Kind.SINK: return rules.wash_time if slot.stack else 0.0
+	if slot.kind == Kind.PREP and slot.item in CHOPPABLE: return rules.chop_time
+	if slot.kind == Kind.RINSE and slot.item in RINSE_MAP: return RINSE_TIME
+	if slot.kind == Kind.MIXER and slot.item in MIX: return rules.mix_time
+	if slot.kind == Kind.PAN and slot.item in FRYING or slot.kind == Kind.FRYER and slot.item in FRY_FOOD: return rules.cook_time
+	if slot.kind == Kind.RANGE and slot.item in BOILING: return rules.boil_time
+	if slot.item in COOKED and APPLIANCE.get(slot.item) == slot.kind: return heat_time(slot,rules)
+	if slot.kind == Kind.BAO_MIX and slot.item in BAO_MIX_OUTPUT: return rules.mix_time
+	if slot.kind == Kind.BAO_PROOF and slot.item == Item.BAO_KNEADED: return BAO_PROOF_TIME
+	if slot.kind == Kind.BAO_ROLL and slot.item == Item.BAO_PROOFED: return BAO_ROLL_TIME
+	if slot.kind == Kind.BAO_FORM and (slot.item in BAO_RAW or slot.item == Item.BAO_PROOFED) and slot.timer < BAO_FORM_TIME: return BAO_FORM_TIME
+	return 0.0
+
+
+
 static func merge_plates(a: Item, b: Item, rules: Rules) -> Item:
 	var left: int = PLATE_MASK.get(a, 0)
 	var right: int = PLATE_MASK.get(b, 0)

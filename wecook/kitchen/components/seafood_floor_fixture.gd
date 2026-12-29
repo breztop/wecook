@@ -46,5 +46,5 @@ func render_slot(state: State, focus_mask: int, smooth := false) -> void:
 	var slot := state.slots[station_id]
 	# Actual raw-to-cooked phase only. No idle, ready or burnt smoke,
 	# and no new authority, timer or protocol fields.
-	var processing: bool = not _preview and state.phase == State.Phase.RUNNING and State.COOKED.has(slot.item) and State.APPLIANCE.get(slot.item) == kind
+	var processing: bool = not _preview and state.phase == State.Phase.RUNNING and State.FoodRules.processing_duration(slot,state.rules) > 0
 	process_fx.call("set_active",processing)

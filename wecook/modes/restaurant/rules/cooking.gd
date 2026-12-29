@@ -139,21 +139,7 @@ static func transfer(s,src,dst) -> bool:
 
 
 static func processing(s,m) -> float:
-	var slot := slot_for(s,m)
-	var rules := Menu.rules(s.family)
-	if slot.kind == K.SINK: return rules.wash_time if slot.stack else 0.0
-	if slot.kind == K.PREP and slot.item in State.CHOPPABLE: return rules.chop_time
-	if slot.kind == K.RINSE and slot.item in State.RINSE_MAP: return State.RINSE_TIME
-	if slot.kind == K.MIXER and slot.item in State.MIX: return rules.mix_time
-	if slot.kind == K.PAN and slot.item in State.FRYING or slot.kind == K.FRYER and slot.item in State.FRY_FOOD: return rules.cook_time
-	if slot.kind == K.RANGE and slot.item in State.BOILING: return rules.boil_time
-	if slot.item in State.COOKED and State.APPLIANCE.get(slot.item) == slot.kind: return Food.heat_time(slot,rules)
-	if slot.kind == K.BAO_MIX and slot.item in State.BAO_MIX_OUTPUT: return rules.mix_time
-	if slot.kind == K.BAO_PROOF and slot.item == I.BAO_KNEADED: return State.BAO_PROOF_TIME
-	if slot.kind == K.BAO_ROLL and slot.item == I.BAO_PROOFED: return State.BAO_ROLL_TIME
-	if slot.kind == K.BAO_FORM and slot.item in State.BAO_RAW + [I.BAO_PROOFED] and slot.timer < State.BAO_FORM_TIME: return State.BAO_FORM_TIME
-	return 0.0
-
+	return Food.processing_duration(slot_for(s,m),Menu.rules(s.family))
 
 static func tick(s, workers, dt):
 	var rules := Menu.rules(s.family)

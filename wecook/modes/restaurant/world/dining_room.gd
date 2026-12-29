@@ -239,8 +239,15 @@ func _build_station(m: Dictionary, s: Dictionary, key: Array) -> Dictionary:
 	root.add_child(item)
 	item.position = center + Vector3.UP * height
 	var steam = null
-	if kind == "grill":
-		steam = View.model("FX_STEAM_PUFF", root, Vector3(.34, 1.29, 0), 1.55)
+	if kind in ["grill","stove","fryer","steam","soup","seafood_grill","griddle"]:
+		steam = preload("res://assets/equipment/seafood/effects/seafood_process_effect.tscn").instantiate()
+		steam.effect_type = 0 if kind in ["stove","steam","soup"] else 1
+		steam.position = item.position + Vector3.UP*.055
+		root.add_child(steam)
+	var rinse = root.find_child("RinseAppliance",true,false) if kind == "rinse" else null
+	var knife = root.find_child("K_CUTTING_BOARD_knife",true,false) if kind == "board" else null
+	var stream = root.find_child("WaterStream",true,false) if kind == "sink" else null
+	if stream: stream.hide()
 	if id == "CRATE":
 		station_art.stock(root, item, kind, m.rot * PI/2.0)
 	var meter := MeshInstance3D.new()
@@ -248,7 +255,7 @@ func _build_station(m: Dictionary, s: Dictionary, key: Array) -> Dictionary:
 	meter.material_override.albedo_color = Color("#8ef1d8")
 	meter.hide()
 	root.add_child(meter)
-	return {"root":root, "item":item, "steam":steam, "meter":meter, "hint":"", "visual_key":key}
+	return {"root":root, "item":item, "steam":steam, "rinse":rinse, "knife":knife, "stream":stream, "last_time":0.0, "last_item":"", "work_age":INF, "meter":meter, "hint":"", "visual_key":key}
 
 
 func player_cells(s: Dictionary) -> Array:
@@ -352,9 +359,26 @@ func draw(s: Dictionary, dt: float):
 		var duration := Cooking.processing(s,m) if not home else 0.0
 		if duration > 0:
 			title = "%s %d%%" % [tr(Menu.MACHINES[m.kind][0]), int(100 * m.time / duration)]
-		if m.kind == "grill" and is_instance_valid(v.steam):
-			v.steam.visible = duration > 0
-			v.steam.position.y = 1.32 + .08 * sin(m.time * 5)
+		# Replicated station time indicates actual work. Brief hysteresis bridges
+		# the 20 Hz guest snapshots, but released work stops animating.
+		if m.time > v.last_time or (m.item != v.last_item and m.time > 0):
+			v.work_age = 0.0
+		else:
+			v.work_age += dt
+		v.last_time = m.time
+		v.last_item = m.item
+		var working: bool = not home and not s.paused and s.phase == "open" and v.work_age < .20 and duration > 0
+		var heating: bool = not home and not s.paused and s.phase == "open" and duration > 0
+		if is_instance_valid(v.steam):
+			v.steam.call("set_active",heating)
+		if is_instance_valid(v.knife):
+			v.knife.rotation.z = -absf(sin(m.time*13.0))*.52 if working else 0.0
+		if is_instance_valid(v.stream):
+			v.stream.visible = working
+		if is_instance_valid(v.rinse):
+			v.rinse.call("set_washing",working)
+			var anchor = v.rinse.get_node("CleanOutputAnchor" if Menu.item_id(item) in Menu.State.RINSE_MAP.values() else "DirtyInputAnchor")
+			v.item.position = v.root.to_local(anchor.global_position)
 		if m.get("fire", false):
 			if not v.has("flame"):
 				v.flame = View.model("FAULT_FIRE", v.root, Vector3.UP * 1.08, 1.65)
@@ -375,6 +399,8 @@ func draw(s: Dictionary, dt: float):
 			v.item.display_plates(s.stock,m.item)
 		elif Menu.MACHINES[m.kind][1] != "CRATE":
 			v.item.display(item,m.units)
+			if m.kind == "rinse" and v.item.get_child_count() and v.item.get_child(0).has_method("set_carried"):
+				v.item.get_child(0).call("set_carried",true)
 			if Cooking.kind_of(m.kind) == Menu.K.CATCH:
 				var offset := Menu.State.catch_offset(Cooking.slot_for(s,m)) * .28
 				v.item.position.x = offset.x
@@ -385,7 +411,7 @@ func draw(s: Dictionary, dt: float):
 		var processing := duration > 0
 		var garnish = v.root.get_node_or_null("CoopVisual/CoopTrim")
 		if garnish and garnish.burner:
-			garnish.burner.visible = processing
+			garnish.burner.visible = heating or (not home and not s.paused and s.phase == "open" and (Menu.item_id(m.item) in Menu.State.FULL_POTS or Menu.item_id(m.item) in Menu.State.HOT))
 		v.meter.visible = processing
 		if processing:
 			v.meter.scale.x = clampf(m.time / duration,.03,1.0)

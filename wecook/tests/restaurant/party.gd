@@ -12,7 +12,7 @@ func run():
 	var chapter := int(args[6]) if args.size() > 6 else 1
 	var game = load("res://game/game.tscn").instantiate()
 	root.add_child(game)
-	create_timer(40).timeout.connect(func(): quit(1))
+	create_timer(100 if "--cook" in args else 40).timeout.connect(func(): quit(1))
 	var online = args[3] != "lan"
 	game._open_lobby("", false, online)
 	if not host:
@@ -56,6 +56,12 @@ func run():
 	assert(restaurant.rules.s.players == count)
 	assert(restaurant.rules.s.chapter == chapter)
 	assert(restaurant.rules.s.phase == "open")
+	if "--cook" in args:
+		var meal := preload("res://tests/restaurant/party_meal.gd").new(self,restaurant)
+		if not await meal.cook():
+			quit(1)
+			return
+		await create_timer(.9).timeout
 	if count > 2:
 		if args[0] == "1":
 			game._show_home()
