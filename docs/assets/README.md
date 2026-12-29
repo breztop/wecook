@@ -29,7 +29,7 @@
 
 ## 装饰复用
 
-**唯一装饰索引：[wecook_map_models.csv](../data/wecook_map_models.csv)**（367个实际GLB/TSCN；地图旧ID可按文件名检索）。按中文名称、分类筛选；不要遍历整个模型目录或打开完整大场景。示例：`rg '浮标|共享/海岸|桌面' docs/data/wecook_map_models.csv`。索引字段解释见[data/README.md](../data/README.md#装饰资源索引)，旧选关说明见[历史入口](map/docs/README.md)。
+**唯一装饰索引：[wecook_map_models.csv](../data/wecook_map_models.csv)**（369个实际GLB/TSCN；地图旧ID可按文件名检索）。按中文名称、分类筛选；不要遍历整个模型目录或打开完整大场景。示例：`rg '浮标|共享/海岸|桌面' docs/data/wecook_map_models.csv`。索引字段解释见[data/README.md](../data/README.md#装饰资源索引)，旧选关说明见[历史入口](map/docs/README.md)。
 
 - 优先使用共享的建筑、海岸、沙漠、空中、桌面组件；共享环境库 `assets/shared/environment/` 内的水面动景（船、浮标、鱼群、莲叶、芦苇）、植被（低模芦苇和漂木）、街道花槽可直接实例化；关卡目录的城墙和其他独立视觉TSCN也可实例化，不复制节点或网格。水、粒子、运动父节点及运行时脚本保持独立。14关威尼斯城市组合有既有合批；不可将内部动态景物直接并入静态批次。
 - 桌面阻挡使用 `assets/shared/table_decor/occupied_counter.tscn` 或两个装饰桌变体（有碰撞、`food_blocker`、无ItemAnchor、非工位）。独立 `*_prop.tscn` 为纯视觉摆件，不提供碰撞和放置规则。

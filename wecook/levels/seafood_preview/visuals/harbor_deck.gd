@@ -2,9 +2,16 @@ extends "res://levels/shared/chapter_deck.gd"
 const StaticBatch := preload("res://kitchen/world/static_mesh_batch.gd")
 const PLANK_SHADER := preload("res://assets/shared/coastal/harbour_planks.gdshader")
 @export var detailed_planks := false
+@export_enum("None","Along X","Along Z") var route_guides := 0
+const GUIDE := preload("res://assets/shared/coastal/bridge_edge_guides.tscn")
 
 func _ready() -> void:
 	super._ready()
+	if route_guides:
+		var guides := GUIDE.instantiate() as Node3D
+		art.add_child(guides)
+		guides.rotation.y = PI * .5 if route_guides == 1 else 0.0
+		guides.scale = Vector3(extent.y / 1.18, 1, extent.x / 1.18) if route_guides == 1 else Vector3(extent.x / 1.18, 1, extent.y / 1.18)
 	StaticBatch.batch_region(art, 4.0)
 
 # Narrow staggered timber planks, worn in the footpath. Functional deck remains collision-compatible.

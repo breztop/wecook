@@ -5,6 +5,9 @@
 
 [ext_resource type="PackedScene" path="res://levels/level_28/gold_market_stall.tscn" id="dock_stall"]
 
+[ext_resource type="PackedScene" path="res://assets/shared/environment/vegetation/driftwood.tscn" id="driftwood"]
+[ext_resource type="PackedScene" path="res://assets/shared/environment/vegetation/reed_patch_low.tscn" id="reed"]
+
 [sub_resource type="StandardMaterial3D" id="mat0"]
 albedo_color = Color(0.435294,0.521569,0.505882,1)
 roughness = 0.88
@@ -138,3 +141,28 @@ scale = Vector3(0.65, 0.65, 0.65)
 position = Vector3(-20.0,0,7.1)
 rotation = Vector3(0,1.57,0)
 scale = Vector3(0.70,0.70,0.70)
+
+[node name="BeachDriftwood0" parent="." instance=ExtResource("driftwood")]
+position = Vector3(-19.6, -0.52, -9.1)
+rotation = Vector3(0, 0.9, 0)
+scale = Vector3(0.9,0.9,0.9)
+
+[node name="BeachDriftwood1" parent="." instance=ExtResource("driftwood")]
+position = Vector3(-19.55, -0.52, -4.9)
+rotation = Vector3(0, -0.64, 0)
+scale = Vector3(0.9,0.9,0.9)
+
+[node name="BeachReeds0" parent="." instance=ExtResource("reed")]
+position = Vector3(-19.66, -0.57, -10.5)
+rotation = Vector3(0, 0.0, 0)
+scale = Vector3(0.8,0.8,0.8)
+
+[node name="BeachReeds1" parent="." instance=ExtResource("reed")]
+position = Vector3(-19.75, -0.57, -7.4)
+rotation = Vector3(0, 1.7, 0)
+scale = Vector3(0.8,0.8,0.8)
+
+[node name="BeachReeds2" parent="." instance=ExtResource("reed")]
+position = Vector3(-19.6, -0.57, -3.9)
+rotation = Vector3(0, 3.4, 0)
+scale = Vector3(0.8,0.8,0.8)

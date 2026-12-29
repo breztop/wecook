@@ -668,6 +668,7 @@ position = Vector3(-7.67,0,-7.08)
 
 script = ExtResource("oak_deck")
 detailed_planks = true
+route_guides = 1
 
 tiles = Vector2i(2,2)
 
@@ -681,6 +682,7 @@ position = Vector3(-7.67,0,7.08)
 
 script = ExtResource("oak_deck")
 detailed_planks = true
+route_guides = 1
 
 tiles = Vector2i(2,2)
 
@@ -694,6 +696,7 @@ position = Vector3(-14.16,0,0)
 
 script = ExtResource("oak_deck")
 detailed_planks = true
+route_guides = 2
 
 tiles = Vector2i(2,4)
 
@@ -707,6 +710,7 @@ position = Vector3(0,0,0)
 
 script = ExtResource("oak_deck")
 detailed_planks = true
+route_guides = 2
 
 tiles = Vector2i(2,2)
 
@@ -720,6 +724,7 @@ position = Vector3(7.67,0,-7.08)
 
 script = ExtResource("oak_deck")
 detailed_planks = true
+route_guides = 1
 
 tiles = Vector2i(2,2)
 
@@ -733,6 +738,7 @@ position = Vector3(7.67,0,7.08)
 
 script = ExtResource("oak_deck")
 detailed_planks = true
+route_guides = 1
 
 tiles = Vector2i(2,2)
 
@@ -746,6 +752,7 @@ position = Vector3(14.16,0,0)
 
 script = ExtResource("oak_deck")
 detailed_planks = true
+route_guides = 2
 
 tiles = Vector2i(2,4)
 

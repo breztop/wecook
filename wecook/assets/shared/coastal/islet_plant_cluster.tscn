@@ -1,0 +1,32 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/map/LS_DL_BCH_PALM.glb" id="palm"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_PROP_BUSH.glb" id="bush"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_ROCK.glb" id="rock"]
+[ext_resource type="PackedScene" path="res://assets/shared/environment/vegetation/driftwood.tscn" id="wood"]
+
+[node name="IsletPlantCluster" type="Node3D"]
+
+[node name="Palm" parent="." instance=ExtResource("palm")]
+position = Vector3(-0.48,0,0.15)
+rotation = Vector3(0,-0.35,0)
+scale = Vector3(0.93,0.93,0.93)
+
+[node name="BushA" parent="." instance=ExtResource("bush")]
+position = Vector3(0.58,0,0.46)
+scale = Vector3(0.92,0.92,0.92)
+
+[node name="BushB" parent="." instance=ExtResource("bush")]
+position = Vector3(-0.65,0,-0.78)
+rotation = Vector3(0,1.2,0)
+scale = Vector3(0.64,0.64,0.64)
+
+[node name="Stone" parent="." instance=ExtResource("rock")]
+position = Vector3(0.63,0,-0.53)
+rotation = Vector3(0,0.9,0)
+scale = Vector3(0.70,0.70,0.70)
+
+[node name="Driftwood" parent="." instance=ExtResource("wood")]
+position = Vector3(0.03,0,1.02)
+rotation = Vector3(0,1.04,0)
+scale = Vector3(0.68,0.68,0.68)

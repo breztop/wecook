@@ -1,0 +1,85 @@
+[gd_scene load_steps=4 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Trim"]
+albedo_color = Color(0.34,0.22,0.14,1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Brass"]
+albedo_color = Color(0.90,0.67,0.29,1)
+roughness = 0.65
+metallic = 0.25
+
+[sub_resource type="BoxMesh" id="Box"]
+size = Vector3(1,1,1)
+
+[node name="BridgeEdgeGuides" type="Node3D"]
+
+[node name="LeftEdge" type="MeshInstance3D" parent="."]
+position = Vector3(-1.11,-0.025,0)
+scale = Vector3(0.12,0.11,2.36)
+mesh = SubResource("Box")
+material_override = SubResource("Trim")
+cast_shadow = 0
+
+[node name="RightEdge" type="MeshInstance3D" parent="."]
+position = Vector3(1.11,-0.025,0)
+scale = Vector3(0.12,0.11,2.36)
+mesh = SubResource("Box")
+material_override = SubResource("Trim")
+cast_shadow = 0
+
+[node name="Piling0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.11, -0.38, -0.91)
+scale = Vector3(0.17,0.80,0.17)
+mesh = SubResource("Box")
+material_override = SubResource("Trim")
+cast_shadow = 0
+
+[node name="Cap0" type="MeshInstance3D" parent="."]
+position = Vector3(-1.11, 0.04, -0.91)
+scale = Vector3(0.19,0.025,0.22)
+mesh = SubResource("Box")
+material_override = SubResource("Brass")
+cast_shadow = 0
+
+[node name="Piling1" type="MeshInstance3D" parent="."]
+position = Vector3(-1.11, -0.38, 0.91)
+scale = Vector3(0.17,0.80,0.17)
+mesh = SubResource("Box")
+material_override = SubResource("Trim")
+cast_shadow = 0
+
+[node name="Cap1" type="MeshInstance3D" parent="."]
+position = Vector3(-1.11, 0.04, 0.91)
+scale = Vector3(0.19,0.025,0.22)
+mesh = SubResource("Box")
+material_override = SubResource("Brass")
+cast_shadow = 0
+
+[node name="Piling2" type="MeshInstance3D" parent="."]
+position = Vector3(1.11, -0.38, -0.91)
+scale = Vector3(0.17,0.80,0.17)
+mesh = SubResource("Box")
+material_override = SubResource("Trim")
+cast_shadow = 0
+
+[node name="Cap2" type="MeshInstance3D" parent="."]
+position = Vector3(1.11, 0.04, -0.91)
+scale = Vector3(0.19,0.025,0.22)
+mesh = SubResource("Box")
+material_override = SubResource("Brass")
+cast_shadow = 0
+
+[node name="Piling3" type="MeshInstance3D" parent="."]
+position = Vector3(1.11, -0.38, 0.91)
+scale = Vector3(0.17,0.80,0.17)
+mesh = SubResource("Box")
+material_override = SubResource("Trim")
+cast_shadow = 0
+
+[node name="Cap3" type="MeshInstance3D" parent="."]
+position = Vector3(1.11, 0.04, 0.91)
+scale = Vector3(0.19,0.025,0.22)
+mesh = SubResource("Box")
+material_override = SubResource("Brass")
+cast_shadow = 0

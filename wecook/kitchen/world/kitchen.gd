@@ -242,7 +242,14 @@ func _camera_target() -> Vector3:
 	var cook := cooks[follow_actor]
 	var at := cook.position + cook.velocity.slide(Vector3.UP).limit_length(5.2)*0.04
 	var limit := (bounds - Vector2(2.18,1.34)).max(Vector2.ZERO)
-	return _overview + Vector3(clampf(at.x,-limit.x,limit.x),0,clampf(at.z,-limit.y,limit.y)) * clampf(FULL_VIEW - zoom_index, 0.0, 1.0)
+	# The authored overview may already be offset (e.g. the two phases
+	# of level 28). Pan from its floor intersection, not world origin.
+	var look := -camera.basis.z
+	var center := _overview
+	if absf(look.y) > .001:
+		center += look * (-_overview.y / look.y)
+	var target := Vector3(clampf(at.x,-limit.x,limit.x),0,clampf(at.z,-limit.y,limit.y))
+	return _overview + (target-center).slide(Vector3.UP) * clampf(FULL_VIEW - zoom_index, 0.0, 1.0)
 
 
 # Calculate the framing against the authored overview, not the previous frame.

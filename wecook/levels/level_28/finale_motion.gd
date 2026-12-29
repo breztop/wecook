@@ -1,4 +1,5 @@
 extends "res://kitchen/world/room_motion.gd"
+const StaticBatch := preload("res://kitchen/world/static_mesh_batch.gd")
 const WARN_AT := 175.0
 const TRANSFER_START := 178.0
 const MENU_AT := 180.0
@@ -7,6 +8,7 @@ var left_decks: Array[Deck] = []
 var right_decks: Array[Deck] = []
 var left_fixtures := {}
 var right_fixtures := {}
+var _rendered_stage := -1
 @onready var kitchen = $"../.."
 @onready var warning_lights: Node3D = $WarningLights
 @onready var left_art: Node3D = $LeftScenery
@@ -24,6 +26,11 @@ func bind(stations: Dictionary) -> void:
 			left_fixtures[station] = station.position
 		elif station.is_in_group("finale_right_fixture"):
 			right_fixtures[station] = station.position
+	# Batch only the rigid scenery regions independently. Animated boats,
+	# floating buoys and fish have scripts and remain separate by design.
+	StaticBatch.batch_region($FinaleHarbour,6.0,3,true)
+	StaticBatch.batch_region(left_art,5.0,2,true)
+	StaticBatch.batch_region(right_art,5.0,2,true)
 	super.bind(stations)
 
 func is_transitioning() -> bool:
@@ -37,11 +44,19 @@ func is_left(point: Vector3) -> bool:
 
 func support(point: Vector3) -> Piece:
 	var deck := super.support(point)
-	if deck in left_decks and clock >= TRANSFER_END:
-		return null
-	if deck in right_decks and clock < TRANSFER_END:
-		return null
-	return deck
+	if deck and _active_deck(deck):
+		return deck
+	# The authored bridge edges share coordinates, but independently computed
+	# float bounds can leave an infinitesimal unsupported seam. Only expand
+	# visible, active deck footprints; submerged islands stay non-walkable.
+	var at := Vector2(point.x,point.z)
+	for candidate in decks:
+		if _active_deck(candidate) and candidate.area().grow(.0001).has_point(at):
+			return candidate
+	return null
+
+func _active_deck(deck: Piece) -> bool:
+	return deck.visible and not (deck in left_decks and clock >= TRANSFER_END) and not (deck in right_decks and clock < TRANSFER_END)
 
 func height(point: Vector3) -> float:
 	# Visual elevation only: left cooks travel down with the sinking platform
@@ -56,8 +71,15 @@ func height(point: Vector3) -> float:
 
 func seek(seconds: float) -> void:
 	super.seek(seconds)
-	var progress := smoothstep(TRANSFER_START,TRANSFER_END,seconds)
 	var changing := is_transitioning()
+	var stage := 1 if changing else (2 if seconds >= TRANSFER_END else 0)
+	warning_lights.visible = seconds >= WARN_AT and seconds < TRANSFER_START and fmod(seconds,0.5)<0.25
+	# Static phases do not need per-frame writes for dozens of fixtures or
+	# repeated overview fitting. Only the four-second animation interpolates.
+	if stage == _rendered_stage and not changing:
+		return
+	_rendered_stage = stage
+	var progress := smoothstep(TRANSFER_START,TRANSFER_END,seconds)
 	var outgoing := seconds < TRANSFER_END
 	var incoming := seconds >= TRANSFER_START
 	var left_y := -2.5*progress
@@ -82,7 +104,6 @@ func seek(seconds: float) -> void:
 	left_art.position.y = left_y
 	right_art.visible = incoming
 	right_art.position.y = right_y
-	warning_lights.visible = seconds >= WARN_AT and seconds < TRANSFER_START and fmod(seconds,0.5)<0.25
 	if kitchen.has_method("frame_tide"):
 		kitchen.frame_tide(progress)
 

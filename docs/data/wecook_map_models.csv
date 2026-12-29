@@ -366,3 +366,5 @@
 共享/植被,低模芦苇丛,res://assets/shared/environment/vegetation/reed_patch_low.tscn,静态,3032,0.912×0.897×0.368,-0.012,204,水岸静态远近景；根节点原点在底部；适合合批
 共享/植被,漂木,res://assets/shared/environment/vegetation/driftwood.tscn,静态,1451,0.540×0.457×1.498,-0.05,140,河岸/湿地；纯视觉；可旋转和缩放
 共享/街道,花槽底座,res://assets/shared/environment/urban/planter_box.tscn,静态,1676,0.9×0.33×0.66,0,72,复用现有花/灌木，纯视觉；底部原点
+共享/海岸,桥边导向木条,res://assets/shared/coastal/bridge_edge_guides.tscn,静态,2450,2.41×0.833×2.36,-0.78,120,桥边不阻挡通行，沿桥方向旋转缩放，随父甲板移动
+共享/海岸,离岸小岛植被组合,res://assets/shared/coastal/islet_plant_cluster.tscn,静态,1189,2.514×2.033×2.922,-0.034,1520,现有棕榈、灌木、岩石、漂木组合；只用于非可行走小岛
