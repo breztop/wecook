@@ -1,10 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://kitchen/world/kitchen.gd" id="session"]
-[ext_resource type="Script" path="res://levels/shared/shift_motion.gd" id="controller"]
+[ext_resource type="Script" path="res://levels/level_19/traffic_motion.gd" id="controller"]
 [ext_resource type="Script" path="res://levels/shared/chapter_deck.gd" id="deck"]
-[ext_resource type="Script" path="res://kitchen/world/stage_device.gd" id="device"]
-[ext_resource type="Script" path="res://kitchen/world/stage_scenery.gd" id="scenery"]
+[ext_resource type="Script" path="res://levels/level_19/traffic_lane.gd" id="device"]
+[ext_resource type="Script" path="res://levels/level_19/street_scenery.gd" id="scenery"]
 [ext_resource type="Script" path="res://kitchen/world/motion_piece.gd" id="motion"]
 [ext_resource type="Resource" path="res://levels/level_19/level_19.tres" id="rules"]
 [ext_resource type="PackedScene" path="res://actors/cook.tscn" id="cook"]
@@ -219,8 +219,9 @@ tiles = Vector2i(6, 8)
 style = 0
 
 [node name="Device0" type="Node3D" parent="World/Motion"]
-position = Vector3(-1.18, 0, 0.59)
+position = Vector3(-1.48, 0, 0.59)
 script = ExtResource("device")
+direction = 1.0
 mode = 3
 device = 4
 extent = Vector2(1.08, 2.8)
@@ -228,8 +229,9 @@ period = 10.0
 delay = 0
 
 [node name="Device1" type="Node3D" parent="World/Motion"]
-position = Vector3(1.18, 0, 0.59)
+position = Vector3(1.48, 0, 0.59)
 script = ExtResource("device")
+direction = -1.0
 mode = 3
 device = 4
 extent = Vector2(1.08, 2.8)
