@@ -39,6 +39,9 @@ var binding = []
 var progress_bar
 var touch_enabled = OS.has_feature("mobile") or "--touch" in OS.get_cmdline_user_args()
 var market_status
+var market_feedback := ""
+var market_scroll: ScrollContainer
+var market_offers: Array = []
 var ambience = .5
 var status: Label
 var stats: Label
@@ -431,9 +434,10 @@ func update(s: Dictionary, contexts: Array):
 
 func notify(message: String):
 	if page == "market" and is_instance_valid(market_status):
-		market_status.text = message
+		market_feedback = tr(message)
+		market_status.text = market_feedback
 	if page == "hud" and message != "":
-		toast.text = message
+		toast.text = tr(message)
 		until = Time.get_ticks_msec() + 1900
 
 
@@ -464,7 +468,7 @@ func overlay(s: Dictionary, owner: bool):
 		20
 	)
 	if s.mode == "career":
-		label(col, ("Tips $%d  Cost $%d  Net $%d" if english() else "小费 $%d    采购 $%d    净收入 $%d") % [s.tips, s.cost, s.income - s.cost], 16)
+		label(col, ("Tips $%d  Net spend $%d  Profit $%d" if english() else "小费 $%d    净支出 $%d    净收入 $%d") % [s.tips, s.cost, s.income - s.cost], 16)
 		var open_account: bool = s.get("accounted_day", 0) < s.day
 		var revenue: int = s.get("total_income", 0) + (s.income if open_account else 0)
 		var costs: int = s.get("total_cost", 0) + (s.cost if open_account else 0)
@@ -676,6 +680,12 @@ func guide(s):
 
 
 func market(s):
+	# A purchase/discount/host reply can rebuild the market. Preserve the
+	# latest feedback and the user's position while the offer list is the same.
+	var same_page: bool = page == "market"
+	var offset := market_scroll.scroll_vertical if same_page and is_instance_valid(market_scroll) and market_offers == s.offers else 0
+	if not same_page: market_feedback = ""
+	market_offers = s.offers.duplicate()
 	clear("market", true)
 	var col = panel(Vector2.ZERO, 730, PAPER, Control.PRESET_CENTER)
 	label(
@@ -687,6 +697,7 @@ func market(s):
 		24
 	)
 	var scroll = ScrollContainer.new()
+	market_scroll = scroll
 	scroll.custom_minimum_size.y = 304
 	col.add_child(scroll)
 	var cards = VBoxContainer.new()
@@ -704,8 +715,9 @@ func market(s):
 	action(tools, "刷新 $5", "refresh")
 	action(tools, "更换主题 $10", "theme")
 	action(tools, "研究折扣 $15", "discount")
-	label(col, "研究台支持升级、复制和折扣。面向目标后在准备界面使用。", 16)
-	market_status = label(col, "抓取臂从背后取物并沿箭头投放，组合器等配料齐再输出。", 16)
+	label(col, "升级需研究台；复制含材料费及15金币，面向目标操作。", 16)
+	market_status = label(col, "抓取臂从背后取物并沿箭头投放，组合器等配料齐再输出。" if market_feedback.is_empty() else market_feedback, 16)
+	market_scroll.set_deferred("scroll_vertical",offset)
 	action(col, "返回餐厅", "back", "", ORANGE)
 
 

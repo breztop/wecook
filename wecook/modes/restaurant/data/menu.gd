@@ -19,7 +19,7 @@ static var MACHINES = {
 	"sink":["水槽","SINK"], "trash":["垃圾桶","TRASH"], "washer":["洗碗机","DISHWASHER"],
 	"table":["餐桌","TABLE_ROUND"]
 }
-static var SHOP = {"counter":15, "grill":25, "plates":20, "washer":40, "table":22}
+static var SHOP = {"counter":15, "grill":25, "plates":20, "sink":28, "washer":40, "table":22}
 static var _graph: Graph
 static var _rules := {}
 static var _required := {}

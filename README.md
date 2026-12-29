@@ -2,7 +2,7 @@
 
 原创厨房游戏，包含合作世界的 44 关、街角小馆经营和双人对抗。另有独立厨艺挑战、自由厨房和布局编辑器。支持本地游玩及 2–4 人组队，房主负责推进游戏。
 
-当前源码 **0.9.16 / 联机兼容协议 29 / Godot 4.8**。测试模式重启清除战役进度，保留设置。饮料美术库已入仓，尚未接入食谱和关卡。
+当前源码 **0.9.17 / 联机兼容协议 29 / Godot 4.8**。测试模式重启清除战役进度，保留设置。饮料美术库已入仓，尚未接入食谱和关卡。
 
 ## 启动
 
@@ -27,7 +27,7 @@ python3 scripts/sync_netlink.py
 
 ## 版本更新
 
-[0.9.16 自动化方向与过滤](docs/releases/0.9.16.md) · [0.9.15 食物资源与前厅](docs/releases/0.9.15.md) · [0.9.14 公共厨具与食物锚点](docs/releases/0.9.14.md) · [0.9.13 种子开局码](docs/releases/0.9.13.md) · [0.9.12 统一订单与经营验证](docs/releases/0.9.12.md) · [0.9.11 前厅队列与联机交互](docs/releases/0.9.11.md) · [0.9.10 六场馆差异化门廊](docs/releases/0.9.10.md) · [0.9.9 水槽占格与交互](docs/releases/0.9.9.md) · [0.9.8 教学关功能分区](docs/releases/0.9.8.md) · [0.9.7 公共加工动效与双人验证](docs/releases/0.9.7.md) · [0.9.6 海鲜及设备复用](docs/releases/0.9.6.md) · [0.9.5 教学提示与餐厅装饰](docs/releases/0.9.5.md) · [0.9.4 餐具流转](docs/releases/0.9.4.md) · [0.9.3 弹窗修复](docs/releases/0.9.3.md) · [0.9.2 种子与教学提示](docs/releases/0.9.2.md) · [0.9.1 六关教学](docs/releases/0.9.1.md) · [0.9.0 上菜共享厨房与入门关](docs/releases/0.9.0.md) · [0.8.2 统一房间入口](docs/releases/0.8.2.md) · [0.8.1 分页设置与性能监测](docs/releases/0.8.1.md) · [0.8.0 双人对抗与小馆经营](docs/releases/0.8.0.md)。联机兼容协议仍是 29。
+[0.9.17 经营交易与市场](docs/releases/0.9.17.md) · [0.9.16 自动化方向与过滤](docs/releases/0.9.16.md) · [0.9.15 食物资源与前厅](docs/releases/0.9.15.md) · [0.9.14 公共厨具与食物锚点](docs/releases/0.9.14.md) · [0.9.13 种子开局码](docs/releases/0.9.13.md) · [0.9.12 统一订单与经营验证](docs/releases/0.9.12.md) · [0.9.11 前厅队列与联机交互](docs/releases/0.9.11.md) · [0.9.10 六场馆差异化门廊](docs/releases/0.9.10.md) · [0.9.9 水槽占格与交互](docs/releases/0.9.9.md) · [0.9.8 教学关功能分区](docs/releases/0.9.8.md) · [0.9.7 公共加工动效与双人验证](docs/releases/0.9.7.md) · [0.9.6 海鲜及设备复用](docs/releases/0.9.6.md) · [0.9.5 教学提示与餐厅装饰](docs/releases/0.9.5.md) · [0.9.4 餐具流转](docs/releases/0.9.4.md) · [0.9.3 弹窗修复](docs/releases/0.9.3.md) · [0.9.2 种子与教学提示](docs/releases/0.9.2.md) · [0.9.1 六关教学](docs/releases/0.9.1.md) · [0.9.0 上菜共享厨房与入门关](docs/releases/0.9.0.md) · [0.8.2 统一房间入口](docs/releases/0.8.2.md) · [0.8.1 分页设置与性能监测](docs/releases/0.8.1.md) · [0.8.0 双人对抗与小馆经营](docs/releases/0.8.0.md)。联机兼容协议仍是 29。
 
 [0.7.3 餐厅美术、个人视角与性能维护](docs/releases/0.7.3.md) · [0.7.2 房间列表人数显示修正](docs/releases/0.7.2.md) · [0.7.1 镜头、分区地图与游戏内UI修复](docs/releases/0.7.1.md) · [0.7.0 本地厨艺挑战、自由厨房与统一UI](docs/releases/0.7.0.md) · [0.6.1 版本维护](docs/releases/0.6.1.md) · [版本号规范](docs/releases/README.md)
 
@@ -46,7 +46,7 @@ bash scripts/export_android.sh
 ./dist/upload.sh --build-only
 ```
 
-第一条生成 `dist/wecook-0.9.16.apk` 和对应的 SHA-256 校验文件，第二条生成 Android 与 Windows 双端包。升级版本时同步工程设置与导出预设。实际发布请在明确授权后使用 `dist/upload.sh`。
+第一条生成 `dist/wecook-0.9.17.apk` 和对应的 SHA-256 校验文件，第二条生成 Android 与 Windows 双端包。升级版本时同步工程设置与导出预设。实际发布请在明确授权后使用 `dist/upload.sh`。
 
 ## 渲染关卡
 

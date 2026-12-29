@@ -37,7 +37,7 @@ func run():
 			check(r.s.stations == again.s.stations and r.s.offers == again.s.offers and Rules.Day.menu(r.s) == Rules.Day.menu(again.s),"same seed and configuration")
 			check(r.s.seed == seed and r.s.variant == opts.variant and r.s.layout == 3 and r.s.theme == 4,"exact option mapping")
 	var previous: String = ui.current_run_code()
-	for malformed in ["", "W1-1-02-3-4-2-3","W2-00000001-02-3-4-2-3","W1-00000001-99-3-4-2-3","W1-00000001-02-9-4-2-3","W1-00000001-02-3-9-2-3","W1-00000001-02-3-4-0-3","W1-00000001-02-3-4-2-9"]:
+	for malformed in ["", "W2-1-02-3-4-2-3","W1-00000001-02-3-4-2-3","W2-00000001-99-3-4-2-3","W2-00000001-02-9-4-2-3","W2-00000001-02-3-9-2-3","W2-00000001-02-3-4-0-3","W2-00000001-02-3-4-2-9"]:
 		check(not ui.import_run_code(malformed) and ui.current_run_code() == previous,"invalid code leaves options unchanged")
 	ui.party_size = 2
 	check(not ui.import_run_code(Seed.run_code(8,2,3,4,4,3)),"cannot change room player count")

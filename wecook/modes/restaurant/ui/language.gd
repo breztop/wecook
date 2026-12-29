@@ -229,8 +229,19 @@ const UI = {
 	"工作": "Work",
 	"冲刺": "Dash",
 	"旋转": "Turn",
-	"研究台支持升级、复制和折扣。面向目标后在准备界面使用。":
-	"Buy a research desk, then face a machine to upgrade or copy it.",
+	"升级需研究台；复制含材料费及15金币，面向目标操作。":
+	"Research desk required. Copy costs parts plus $15.",
+	"保留最后一件必要设备": "Keep the last essential appliance",
+	"保留至少一件洗盘设备": "Keep at least one washing appliance",
+	"研究完成": "Research complete",
+	"已购买": "Purchased",
+	"已回收": "Sold",
+	"金币不足": "Insufficient funds",
+	"请先购买研究台": "Purchase a research desk first",
+	"折扣已达上限": "Discount limit reached",
+	"研究需要 15 金币": "Research costs $15",
+	"不过滤": "No filter",
+	"保留至少一个可用座位": "Keep at least one usable seat",
 	"抓取臂从背后取物并沿箭头投放，组合器等配料齐再输出。":
 	"Grabbers pull from behind and place in front. Combiners wait for ingredients."
 }

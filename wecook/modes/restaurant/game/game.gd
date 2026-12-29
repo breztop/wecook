@@ -684,6 +684,8 @@ func context(p: int) -> Dictionary:
 			hint += " · " + current
 		if s.phase == "prep":
 			hint += " · " + tr("移动家具")
+			if s.mode != "quick" and Menu.SHOP.has(station.kind) and station.item == "" and not station.get("pickup",false) and s.stations.any(func(m):return m.kind=="research"):
+				hint += " · " + (("Copy $%d" if ui.english() else "复制 $%d") % Rules.Economy.copy_price(s,station))
 		elif station.get("fire",false):
 			hint = name_text + " · " + tr("按住工作键灭火")
 		else:

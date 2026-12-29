@@ -2,6 +2,7 @@ extends RefCounted
 ## Versioned deterministic seed for new development runs. Separate streams avoid
 ## global RNG state and changes to decor accidentally changing tomorrow's shop.
 const LIMIT := 100000000
+const CODE_PREFIX := "W2" # Catalogue/operating-policy revision
 const DOMAIN_LAYOUT := 101
 const DOMAIN_DAY := 211
 
@@ -29,13 +30,13 @@ static func digits(text: String) -> String:
 # Share the complete starting configuration, not just the random number.
 # The selected venue, cuisine, theme and run type also affect the result.
 static func run_code(seed: int, family: int, layout: int, theme: int, players: int, variant_index: int) -> String:
-	return "W1-%08d-%02d-%d-%d-%d-%d" % [normalize(seed),family,layout,theme,players,variant_index]
+	return "%s-%08d-%02d-%d-%d-%d-%d" % [CODE_PREFIX,normalize(seed),family,layout,theme,players,variant_index]
 
 
 static func parse_code(value: String, families: int, layouts: int, themes: int) -> Dictionary:
 	var text := value.strip_edges().to_upper()
 	var parts := text.split("-")
-	if parts.size() != 7 or parts[0] != "W1":
+	if parts.size() != 7 or parts[0] != CODE_PREFIX:
 		return {}
 	for part in parts.slice(1):
 		if part.is_empty() or not part.is_valid_int():
