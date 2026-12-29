@@ -368,3 +368,4 @@
 共享/街道,花槽底座,res://assets/shared/environment/urban/planter_box.tscn,静态,1676,0.9×0.33×0.66,0,72,复用现有花/灌木，纯视觉；底部原点
 共享/海岸,桥边导向木条,res://assets/shared/coastal/bridge_edge_guides.tscn,静态,2450,2.41×0.833×2.36,-0.78,120,桥边不阻挡通行，沿桥方向旋转缩放，随父甲板移动
 共享/海岸,离岸小岛植被组合,res://assets/shared/coastal/islet_plant_cluster.tscn,静态,1189,2.514×2.033×2.922,-0.034,1520,现有棕榈、灌木、岩石、漂木组合；只用于非可行走小岛
+关卡/城堡建筑,宴会城墙庭院,res://assets/shared/environment/urban/banquet_courtyard.tscn,静态,8404,30.710×6.100×21.178,-1.305,33916,共享城堡城墙塔楼旗帜花盆；视觉层无玩法碰撞

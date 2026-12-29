@@ -115,11 +115,11 @@ func _dress() -> void:
 		landscape.bank.hide()
 		landscape.water.position.y = -0.82
 		landscape.water.material_override = trim.paint("463735")
-	if landscape.theme == 6 and has_node("Floor0") and $Floor0.get("paving") == "rift":
+	if landscape.theme == 6 and not landscape.natural_water and has_node("Floor0") and $Floor0.get("paving") == "rift":
 		landscape.water.material_override.set_shader_parameter("tint", Color("68db62"))
 	var rear := -bounds.y - 1.75
 	# Keep the decorative skyline clear of the outer row on larger maps.
-	if landscape.theme in [3, 4, 7]:
+	if landscape.theme in [3, 4, 7] and not landscape.architecture:
 		landscape.bank.position.z = minf(0, rear + 6.5)
 	if landscape.theme == 1:
 		for child in landscape.sky.get_children():
@@ -135,6 +135,8 @@ func _dress() -> void:
 				trim.prop(preload("res://assets/map/LS_MN_HEADFRAME.glb"), p, 4.8)
 				trim.prop(preload("res://assets/map/LS_MN_CART.glb"), p + Vector3.BACK * 4.6, 1.9)
 			4:
+				if landscape.architecture:
+					continue
 				trim.prop(preload("res://assets/map/LS_CASTLE_TURRET.glb"), p, 4.6)
 				for i in 4:
 					var at := Vector3(side * (bounds.x + 0.7), 0.62, (i - 1.5) * bounds.y * 0.54)

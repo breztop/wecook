@@ -15,14 +15,9 @@ func shoreline_x(z: float, seconds: float) -> float:
 	return lerpf(9.3,4.2,tidal_fraction(seconds))+.52*sin(z*.78)+.2*cos(z*1.8)
 func bind(stations: Dictionary) -> void:
 	var state: State = get_parent().get_parent().state
-	var noise := FastNoiseLite.new()
-	noise.frequency = .056
-	noise.seed = 371
-	var waves := noise.get_seamless_image(128,128)
-	waves.generate_mipmaps()
 	water.material_override = water.material_override.duplicate()
 	sand.material_override = sand.material_override.duplicate()
-	water.material_override.set_shader_parameter("waves",ImageTexture.create_from_image(waves))
+	water.material_override.set_shader_parameter("waves",preload("res://levels/shared/coastal_water.gd").wave_texture())
 	for station in stations.values():
 		if station.has_method("set_submerged"):
 			pickups.append(station)

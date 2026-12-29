@@ -6,6 +6,7 @@ extends "res://kitchen/world/campaign_deck.gd"
 @export var sweep := false
 @export var step_bridge := false
 @export var grille := Vector2.ZERO
+@export var relay_trim := false
 
 const COLORS := {
 	"stone": ["82779b", "746c8f"],
@@ -14,12 +15,22 @@ const COLORS := {
 	"sushi": ["adb4d9", "b9c1e1"],
 	"rift": ["442f46", "533547"],
 	"keep": ["475448", "37443c"],
+	"relay": ["9b7652", "b38e5f"],
 	"bistro": ["f2ddb9", "9c9786"],
 }
 
 
 func _ready() -> void:
 	super._ready()
+	if relay_trim:
+		# Reusable low inlays read as moving deck edges, never new colliders.
+		for side in [-1,1]:
+			art.box(Vector3(0,.035,side*(extent.y-.11)),Vector3(extent.x*2-.16,.035,.11),"cba773")
+			art.box(Vector3(side*(extent.x-.11),.035,0),Vector3(.11,.035,extent.y*2-.18),"cba773")
+			for end in [-1,1]:
+				var at:=Vector3(side*(extent.x-.20),.07,end*(extent.y-.20))
+				art.box(at,Vector3(.25,.13,.25),"695344")
+				art.box(at+Vector3.UP*.08,Vector3(.19,.035,.19),"f4c86a")
 	if step_bridge:
 		for child in art.get_children():
 			child.free()
@@ -57,7 +68,7 @@ func _tiles() -> void:
 	var batch := surface.multimesh
 	var origin := ((Vector2(position.x, position.z) - extent) / PITCH + Vector2.ONE * 0.001).floor()
 	var palette: Array = COLORS[paving]
-	if style == 8:
+	if style == 8 and paving != "relay":
 		palette = ["bf474b", "d75852"]
 	elif style == 3 and paving == "bistro":
 		palette = ["ffdbbd", "bd5247"]

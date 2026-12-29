@@ -79,10 +79,17 @@ static func _late_scenery(world: Node, number: int) -> void:
 			# Each tide branch still moves/hides as its original parent.
 			for name in ["FinaleHarbour", "LeftScenery", "RightScenery"]:
 				Batch.batch_region(world.get_node("Motion/" + name), 6.0, 3)
-		29, 30, 36:
+		29, 30:
 			# Keep river water, clouds, lights and moving floors unchanged.
 			var scenery = world.get_node("Motion/Scenery")
 			Batch.batch_region(scenery.bank, 4.0, 3)
+		36:
+			var scenery = world.get_node("Motion/Scenery")
+			Batch.batch_region(scenery.bank, 12.0, 2, true)
+		32:
+			var landscape = world.get_node("Motion/Scenery")
+			Batch.batch_region(landscape.art, 8.0, 2, true)
+			# The water shader and moving decks are excluded by material or subtree.
 		31, 34:
 			# The generated clouds are separate children and move every tick.
 			# Only the authored skyline is static.

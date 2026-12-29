@@ -4,11 +4,15 @@ const Art := preload("res://kitchen/world/stage_art.gd")
 @export_enum("Night market","Sky","Rapids","Mine","Keep","Street","Swamp","Flood","Crash") var theme := 0
 @export var change_at := 0.0
 @export var spread := 10.0
+@export var architecture: PackedScene
+@export var natural_water := false
+@export var natural_coast: Array[Rect2] = []
 var art := Art.new()
 var water: MeshInstance3D
 var bank := Art.new()
 var sky := Art.new()
 var cloud_rows: Array[Node3D] = []
+var water_life: Array[Node3D] = []
 
 
 func _ready() -> void:
@@ -17,7 +21,10 @@ func _ready() -> void:
 	add_child(sky)
 	var colors := ["352338","7ac8ff","0f969f","321b32","165562","665675","648528","167d91","76bdf9"]
 	water = art.box(Vector3(0,-2,0),Vector3(95,0.2,95),colors[theme])
-	if theme in [2,4,6,7]:
+	if natural_water:
+		water.material_override = preload("res://levels/shared/coastal_water.gd").material_for(natural_coast)
+		water.position.y = -0.82
+	elif theme in [2,4,6,7]:
 		var shader := Shader.new()
 		shader.code = """
 shader_type spatial;
@@ -66,7 +73,9 @@ void fragment(){
 				bank.lamp(Vector3(x,1.9,j),"ff922e",5.0)
 			bank.box(Vector3(x,1.24,0),Vector3(0.42,0.22,10.8),"c38340")
 		bank.prop(preload("res://assets/map/LS_MN_ENTRANCE.glb"),Vector3(0,0.5,-6.8),4.3)
-	if theme == 4:
+	if architecture:
+		bank.add_child(architecture.instantiate())
+	elif theme == 4:
 		for i in range(-8,9):
 			var x: float = i*1.18
 			bank.box(Vector3(x,0.7,-6.0),Vector3(1.16,3.9,0.72),"5e5074" if i%2 else "514568")
@@ -84,6 +93,16 @@ void fragment(){
 	if theme==2:
 		art.add_child(preload("res://levels/shared/rapids.tscn").instantiate())
 	if theme in [2,6,7]:
+		if theme == 6 and natural_water:
+			# A low sculpted reed bank supports the existing trees at the outer
+			# edge instead of leaving them floating on the water.
+			for side in [-1,1]:
+				for i in 3:
+					art.orb(Vector3(side*(spread+.38),-.63,-6.0+i*5.6),Vector3(4.1,1.1,6.8),"789084")
+			var boat:=preload("res://assets/shared/environment/water_life/boat.tscn").instantiate() as Node3D
+			boat.position=Vector3(-1.7,-.63,7.55);boat.rotation.y=.55;add_child(boat);water_life.append(boat)
+			var school:=preload("res://assets/shared/environment/water_life/fish_school.tscn").instantiate() as Node3D
+			school.position=Vector3(-4.5,-.70,-5.2);add_child(school);water_life.append(school)
 		for side in [-1,1]:
 			for i in 10:
 				var at := Vector3(side*(spread+sin(i*4.0)),0.1,i*1.62-7)
@@ -124,7 +143,9 @@ func _arch(x: float, z: float) -> void:
 
 
 func seek(seconds: float) -> void:
-	if water.material_override is ShaderMaterial:
+	for object in water_life:
+		object.seek(seconds)
+	if water.material_override is ShaderMaterial and not natural_water:
 		water.material_override.set_shader_parameter("clock",seconds)
 	if theme==7:
 		var flood := smoothstep(change_at-6,change_at,seconds)
