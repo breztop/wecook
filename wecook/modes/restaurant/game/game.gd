@@ -588,7 +588,7 @@ func drive(p: int, dir: Vector2, work: bool, dt: float):
 			dirty = true
 		return
 	clean_time.erase(p)
-	var id: int = room.aim(p, rules.s).id
+	var id: int = room.aim(p, rules.s).id if work else -1
 	var washing := false
 	var preferred: int = work_target.get(p,-1)
 	if preferred >= 0 and not room.can_reach(p,preferred,rules.s):
@@ -759,7 +759,7 @@ func _physics_process(dt):
 		link.publish(s, motion(), dirty)
 		dirty = false
 	room.draw(s, dt if not s.paused else 0.0)
-	ui.update(s, contexts())
+	ui.update(s, contexts() if ui.page == "hud" else [])
 	if is_instance_valid(controls.touch):
 		var local_chef = room.chefs[0 if owner() else link.local_slot]
 		controls.touch.set_dash_cooldown(local_chef.cooldown / local_chef.COOLDOWN)

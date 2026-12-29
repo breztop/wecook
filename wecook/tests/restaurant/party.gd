@@ -1,4 +1,5 @@
 extends SceneTree
+const MapPage = preload("res://ui/level_select.gd")
 
 
 func _initialize():
@@ -34,14 +35,17 @@ func run():
 	assert(lan.members.size() == count)
 	if count == 2:
 		if host:
+			while not game.page is MapPage or game._flying:
+				await process_frame
 			game._travel(&"restaurant")
-		await lan.map_entered
-		while game._flying:
+		# A slow guest can already have received the next activity by the
+		# time the map flight completes. Accept that real destination too.
+		while not (game.page is MapPage and game.page.district == &"restaurant" and not game._flying) and not game.page.has_meta("restaurant"):
 			await process_frame
 	else:
 		assert(not lan.switch_mode(&"versus"))
 		assert(not lan.switch_mode(&"adventure"))
-	assert(game.page.district == &"restaurant")
+	assert(game.page.has_meta("restaurant") or (game.page is MapPage and game.page.district == &"restaurant"))
 	await create_timer(.45).timeout
 	if host:
 		game._visit(chapter-1)
@@ -75,14 +79,13 @@ func run():
 	if host:
 		await create_timer(.5).timeout
 		restaurant.command("leave")
-	if not host:
-		await lan.map_entered
+	while not game.page is MapPage or game.page.district != &"restaurant" or game._flying:
+		await process_frame
 	assert(lan.active and game.page.district == &"restaurant")
 	if count == 2:
 		if host:
 			game._travel(&"arena")
-		await lan.map_entered
-		while game._flying:
+		while not game.page is MapPage or game.page.district != &"arena" or game._flying:
 			await process_frame
 		assert(game.page.district == &"arena")
 	await create_timer(.25 if host else .65).timeout

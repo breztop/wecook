@@ -22,6 +22,7 @@ var marks = []
 var stations = []
 var customers = []
 var revision = -1
+var _aim_cache := {}
 var font = SystemFont.new()
 const Layout = preload("res://modes/restaurant/building/layout.gd")
 var home = true
@@ -237,6 +238,7 @@ func _exit_tree() -> void:
 
 
 func rebuild(s: Dictionary):
+	_aim_cache.clear()
 	_scope_food(s)
 	var previous := {}
 	for visual in stations:
@@ -380,7 +382,23 @@ func can_reach(p: int, id: int, s: Dictionary) -> bool:
 	return diff.length() < 1.88 and diff.normalized().dot(chef.facing) > .35
 
 
+# Movement, highlighting and the HUD frequently query the same pose.
+# Station placement has a monotonic layout revision; a rebuild clears all
+# cached queries. Keep the returned value independent of caller overrides.
 func aim(p: int, s: Dictionary) -> Dictionary:
+	var chef = chefs[p]
+	var moving: int = s.moving[p] if p < s.players else -1
+	if revision < 0 or revision != s.get("revision",-1):
+		return _scan_aim(p,s)
+	var cached: Dictionary = _aim_cache.get(p,{})
+	if not cached.is_empty() and cached.pos == chef.position and cached.dir == chef.facing and cached.moving == moving and cached.active == (p < s.players):
+		return cached.result.duplicate()
+	var result := _scan_aim(p,s)
+	_aim_cache[p] = {"pos":chef.position,"dir":chef.facing,"moving":moving,"active":p < s.players,"result":result}
+	return result.duplicate()
+
+
+func _scan_aim(p: int, s: Dictionary) -> Dictionary:
 	var chef = chefs[p]
 	var dir = chef.facing
 	var cell = Map.grid(chef.position + dir * 1.08)
@@ -388,9 +406,13 @@ func aim(p: int, s: Dictionary) -> Dictionary:
 	var score = INF
 	for i in s.stations.size():
 		var diff := _target_diff(chef.position,s.stations[i])
-		var dot = diff.normalized().dot(dir)
-		var rank = diff.length() - .85 * dot
-		if dot > .44 and diff.length() < 1.73 and rank < score:
+		var length_sq := diff.length_squared()
+		if length_sq >= 1.73*1.73 or length_sq <= 0.0:
+			continue
+		var distance := sqrt(length_sq)
+		var dot: float = diff.dot(dir)/distance
+		var rank := distance - .85 * dot
+		if dot > .44 and rank < score:
 			score = rank
 			best = i
 	if best >= 0 and p < s.players and s.moving[p] < 0:

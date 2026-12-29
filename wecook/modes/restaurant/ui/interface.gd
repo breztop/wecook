@@ -51,6 +51,7 @@ var queue_summary: Label
 var balance: Label
 var toast: Label
 var status_cards: Array[Panel] = []
+var _status_cache := {}
 var status_strip: Control
 var until = 0
 var settings = ConfigFile.new()
@@ -93,6 +94,7 @@ func clear(name_page: String, dim := false):
 	_hud_shop = null
 	_hud_right = null
 	status_cards.clear()
+	_status_cache.clear()
 	status_strip = null
 	queue_summary = null
 	for node in root.get_children():
@@ -427,7 +429,9 @@ func update(s: Dictionary, contexts: Array):
 	for i in mini(status_cards.size(), contexts.size()):
 		var card := status_cards[i]
 		var data: Dictionary = contexts[i]
-		card.call("display_status", data.held, data.hint, data.icon, data.preview)
+		if _status_cache.get(i,{}) != data:
+			card.call("display_status", data.held, data.hint, data.icon, data.preview)
+			_status_cache[i] = data.duplicate()
 	if Time.get_ticks_msec() > until:
 		toast.text = ""
 
