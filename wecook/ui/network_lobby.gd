@@ -10,6 +10,7 @@ signal enter_requested
 signal switch_requested(want_online: bool)
 var room: Session
 var join_other: Button
+var help_prompt: Prompt
 
 @onready var address: LineEdit = $Card/Address
 @onready var port: LineEdit = $Card/Port
@@ -37,12 +38,16 @@ func _ready() -> void:
 
 
 func _help() -> void:
+	if is_instance_valid(help_prompt) and help_prompt.visible:
+		return
 	var dialog := Prompt.new()
+	help_prompt = dialog
+	dialog.dismiss_on_outside = true
 	var message := tr("Choose 2–4 players before hosting. Corner Grill supports four. Co-op and duels require two.") + "\n\n" + (
 		tr("Leave PIN blank for a public room.") if online else tr("Enter the host IP and UDP port.")
 	)
 	add_child(dialog)
-	dialog.configure(tr($Heading.text), message, tr("Back"))
+	dialog.configure(tr($Heading.text), message, tr("Close"))
 	dialog.confirmed.connect(dialog.queue_free)
 	dialog.canceled.connect(dialog.queue_free)
 	dialog.open()

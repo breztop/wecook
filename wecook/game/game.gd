@@ -160,7 +160,7 @@ func _leave_confirmed() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if is_instance_valid(exit_prompt) and exit_prompt.visible:
+	if _active_prompt() != null or int(get_tree().root.get_meta(&"modal_cancel_frame", -10)) >= Engine.get_process_frames() - 1:
 		return
 	if _flying or (page and page.has_meta("restaurant")) or is_instance_valid(local_activity):
 		return
@@ -354,9 +354,23 @@ func _options(about: bool) -> void:
 	prefs.back.connect(_show_home)
 
 
+func _active_prompt() -> Prompt:
+	var prompts := get_tree().get_nodes_in_group(&"game_modal_prompt")
+	for i in range(prompts.size() - 1, -1, -1):
+		var prompt := prompts[i] as Prompt
+		if is_instance_valid(prompt) and prompt.is_visible_in_tree():
+			return prompt
+	return null
+
+
 func _notification(what: int) -> void:
 	if not is_node_ready():
 		return
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		var prompt := _active_prompt()
+		if prompt != null:
+			prompt._cancel_prompt()
+			return
 	if is_instance_valid(local_activity):
 		if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 			local_activity.request_back()

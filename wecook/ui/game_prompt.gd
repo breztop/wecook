@@ -1,6 +1,6 @@
-extends Window
-## A shared, borderless game dialog. Window exclusivity provides modal
-## input isolation; callers retain ownership of their actions and cancellation.
+extends Control
+## A shared game dialog in the existing game viewport. The fullscreen
+## shade blocks pointer input to the page; callers own their actions.
 
 signal confirmed
 signal canceled
@@ -11,23 +11,23 @@ var _message := ""
 var _ok := ""
 var _back := ""
 var _danger := false
+var dismiss_on_outside := false
 var _body := Label.new()
 var _title := Label.new()
 var _accept := Button.new()
 var _cancel := Button.new()
 var _plate := Panel.new()
 var _veil: CanvasLayer
+var _shade: ColorRect
+var _prior_focus: Control
+var _margin: MarginContainer
 
 
 func _init() -> void:
-	visible = false
-	transient = true
-	exclusive = true
-	borderless = true
-	unresizable = true
+	hide()
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	theme = CARD
-	transparent_bg = true
-	close_requested.connect(_cancel_prompt)
+	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
 func configure(heading: String, message: String, ok: String, back := "", danger := false) -> void:
@@ -39,20 +39,28 @@ func configure(heading: String, message: String, ok: String, back := "", danger 
 
 
 func _ready() -> void:
+	add_to_group(&"game_modal_prompt")
 	_veil = CanvasLayer.new()
 	_veil.layer = 90
 	_veil.visible = false
-	get_tree().root.add_child(_veil)
-	var shade := ColorRect.new()
-	shade.color = Color(0.10, 0.16, 0.17, 0.38)
-	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_veil.add_child(shade)
+	add_child(_veil)
+	_shade = ColorRect.new()
+	_shade.theme = CARD
+	_shade.color = Color(0.10, 0.16, 0.17, 0.38)
+	_shade.mouse_filter = Control.MOUSE_FILTER_STOP
+	_veil.add_child(_shade)
+	_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_shade.gui_input.connect(_shade_input)
 	visibility_changed.connect(func(): _veil.visible = visible)
 	_plate.theme_type_variation = &"DialogPanel"
-	_plate.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(_plate)
+	_plate.mouse_filter = Control.MOUSE_FILTER_STOP
+	_shade.add_child(_plate)
+	_plate.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	resized.connect(_fit_card)
+	get_viewport().size_changed.connect(_fit_card)
 	var margin := MarginContainer.new()
+	_margin = margin
+	margin.minimum_size_changed.connect(_fit_card.call_deferred)
 	_plate.add_child(margin)
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for key in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
@@ -97,22 +105,55 @@ func open() -> void:
 	_cancel.text = _back
 	_cancel.visible = not _back.is_empty()
 	_accept.theme_type_variation = &"Berry" if _danger else &""
-	# Embedded window coordinates follow the game's viewport, not the
-	# physical Android display. Fit longer help copy without small text.
-	var viewport_size := get_tree().root.get_visible_rect().size
-	var width := mini(640, maxi(300, int(viewport_size.x) - 64))
-	var height := mini(370 if _message.length() > 85 else 294, maxi(220, int(viewport_size.y) - 48))
-	popup_centered(Vector2i(width, height))
+	_prior_focus = get_viewport().gui_get_focus_owner()
+	show()
+	_fit_card()
+	_fit_card.call_deferred()
+	for button in [_cancel, _accept]:
+		var other := _accept if button == _cancel or not _cancel.visible else _cancel
+		for property in ["focus_next", "focus_previous", "focus_neighbor_left", "focus_neighbor_right", "focus_neighbor_top", "focus_neighbor_bottom"]:
+			button.set(property, button.get_path_to(other))
 	if _cancel.visible:
 		_cancel.grab_focus()
 	else:
 		_accept.grab_focus()
 
 
+func _fit_card() -> void:
+	if not is_inside_tree() or not is_instance_valid(_margin):
+		return
+	var viewport_size := get_viewport().get_visible_rect().size
+	var width := minf(640, maxf(300, viewport_size.x - 64))
+	var height := minf(maxf(330, _margin.get_combined_minimum_size().y + 12), maxf(220, viewport_size.y - 48))
+	_plate.offset_left = -width / 2.0
+	_plate.offset_right = width / 2.0
+	_plate.offset_top = -height / 2.0
+	_plate.offset_bottom = height / 2.0
+
+
+func _shade_input(event: InputEvent) -> void:
+	if not visible:
+		return
+	_shade.accept_event()
+	if not dismiss_on_outside:
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+		_cancel_prompt()
+	elif event is InputEventScreenTouch and not event.pressed:
+		_cancel_prompt()
+
+
+func _restore_focus() -> void:
+	if is_instance_valid(_prior_focus) and _prior_focus.is_visible_in_tree():
+		_prior_focus.grab_focus()
+	_prior_focus = null
+
+
 func _confirm_prompt() -> void:
 	if not visible:
 		return
 	hide()
+	_restore_focus()
 	confirmed.emit()
 
 
@@ -120,21 +161,14 @@ func _cancel_prompt() -> void:
 	if not visible:
 		return
 	hide()
+	_restore_focus()
 	canceled.emit()
 
 
 func _input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed("ui_cancel"):
-		set_input_as_handled()
+		get_viewport().set_input_as_handled()
+		# Escape is also bound to the gameplay pause action. Consume it for
+		# the modal before the game's next physics tick.
+		get_tree().root.set_meta(&"modal_cancel_frame", Engine.get_process_frames())
 		_cancel_prompt()
-
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST and visible:
-		_cancel_prompt()
-
-
-func _exit_tree() -> void:
-	if is_instance_valid(_veil):
-		_veil.hide()
-		_veil.queue_free()
