@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://levels/shared/shift_motion.gd" id="controller"]
 [ext_resource type="Script" path="res://levels/shared/chapter_deck.gd" id="deck"]
 [ext_resource type="Script" path="res://kitchen/world/stage_device.gd" id="device"]
-[ext_resource type="Script" path="res://kitchen/world/stage_scenery.gd" id="scenery"]
+[ext_resource type="Script" path="res://levels/level_17/rapids_scenery.gd" id="scenery"]
 [ext_resource type="Script" path="res://kitchen/world/motion_piece.gd" id="motion"]
 [ext_resource type="Resource" path="res://levels/level_17/level_17.tres" id="rules"]
 [ext_resource type="PackedScene" path="res://actors/cook.tscn" id="cook"]
@@ -55,9 +55,9 @@ rotation = Vector3(-0.48,2.41,0)
 light_energy = 0.16
 
 [node name="Camera" type="Camera3D" parent="World"]
-position = Vector3(0, 19.7458, 12.7515)
+position = Vector3(0, 21.35, 13.78)
 rotation = Vector3(-1.01, 0, 0)
-fov = 32.5
+fov = 33.5
 current = true
 
 [node name="Spawn" type="Marker3D" parent="World"]
