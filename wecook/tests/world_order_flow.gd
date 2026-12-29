@@ -27,6 +27,15 @@ func _run() -> void:
 		seen[id] = true
 		check(Order.stop_for_id(id) == i and Order.display_number(id) == i+1, "bidirectional mapping")
 		check(ResourceLoader.exists(Catalog.folder(id)+"kitchen.tscn"), "stable scene exists")
+	check(Order.stop_for_id(19) == 21 and Order.stop_for_id(18) == 22, "raft before traffic; stable original level IDs")
+	check(Order.physical_stop(21) == 18 and Order.physical_stop(22) == 19, "same route and stop positions")
+	var swapped := Progress.new()
+	swapped.stars[19] = 2
+	swapped.scores[19] = 819
+	swapped.stars[18] = 3
+	swapped.scores[18] = 918
+	check(swapped.stars_at(21) == 2 and swapped.scores_at(21) == 819, "raft records stay with level 20")
+	check(swapped.stars_at(22) == 3 and swapped.scores_at(22) == 918, "traffic records stay with level 19")
 	var first := Order.level_id(0)
 	var second := Order.level_id(1)
 	var p := Progress.new()
