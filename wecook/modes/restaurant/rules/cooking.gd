@@ -9,6 +9,7 @@ const I := State.Item
 const K := State.Kind
 const FIRE_IGNITION_TIME := 10.0
 const FIRE_WORK_TIME := 2.0
+const CLEAN_TIME := 3.0
 const HEAT = ["oven","grill","stove","fryer","steam","griddle","soup","seafood_grill"]
 static var _kernels := {}
 static var _slot := State.Slot.new(K.COUNTER,I.EMPTY)
@@ -103,6 +104,8 @@ static func use(s,m,p: int) -> String:
 
 
 static func hint(s,m,hand: String,units := 1,heat := 0.0) -> String:
+	if m.kind == "cleaner":
+		return cleaner_status(s,m)
 	if m.kind == "washer":
 		if m.item == "plate":
 			return "取走净盘" if hand == "" else "请空手取走净盘"
@@ -163,19 +166,53 @@ static func transfer(s,src,dst) -> bool:
 	return true
 
 
+static func cleaner_status(s,m) -> String:
+	if s.spills.is_empty():return "地面干净"
+	if m.time>0.0:return "自动清扫中"
+	return "等待清扫"
+
 static func processing(s,m) -> float:
+	if m.kind=="cleaner":return CLEAN_TIME if m.time>0.0 and not s.spills.is_empty() else 0.0
 	return Food.processing_duration(slot_for(s,m),Menu.rules(s.family))
 
-static func tick(s, workers, dt):
+# A cleaner performs one complete three-second cycle on one real puddle.
+# The host keeps the assigned cells privately; clients already receive
+# station.time and spills, so the wire format remains exactly the same.
+static func clean_spills(s,dt:float,targets:Dictionary)->void:
+	if s.spills.is_empty() and targets.is_empty():return
+	var cleaners:Array[int]=[]
+	var claimed:Dictionary={}
+	for i in s.stations.size():
+		var m:Dictionary=s.stations[i]
+		if m.kind!="cleaner":continue
+		cleaners.append(i)
+		var cell=targets.get(i,null)
+		if cell==null or not s.spills.has(cell) or claimed.has(cell):
+			targets.erase(i)
+			m.time=0.0
+		else:claimed[cell]=i
+	for i in cleaners:
+		var m:Dictionary=s.stations[i]
+		if not targets.has(i):
+			for cell in s.spills:
+				if claimed.has(cell):continue
+				targets[i]=cell
+				claimed[cell]=i
+				break
+		if not targets.has(i):continue
+		m.time+=dt
+		if m.time>=CLEAN_TIME:
+			s.spills.erase(targets[i])
+			targets.erase(i)
+			m.time=0.0
+
+
+static func tick(s, workers, dt, cleaner_targets := {}):
+	clean_spills(s,dt,cleaner_targets)
 	var rules := Menu.rules(s.family)
 	var factor := 1.25 if "oven" in s.events or s.get("daily","") == "day_fuel" else 1.0
 	for i in s.stations.size():
 		var m = s.stations[i]
-		if m.kind == "cleaner" and s.spills:
-			m.time += dt
-			if m.time >= 3:
-				s.spills.pop_front()
-				m.time = 0.0
 		if m.get("fire",false):
 			if workers.has(i):
 				m.time += dt

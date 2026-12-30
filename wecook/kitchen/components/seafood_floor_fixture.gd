@@ -4,6 +4,9 @@ extends "res://kitchen/world/kitchen_station.gd"
 @export var item_scale:=1.0
 @export var live_display:PackedScene
 @export var live_display_scale:=3.4
+# Authored shoreline pools can keep the normal focus color while replacing
+# the opaque full-floor highlight with a narrow noninteractive perimeter.
+@export var outline_focus := false
 const ProcessFX := preload("res://assets/equipment/seafood/effects/seafood_process_effect.tscn")
 var process_fx: CPUParticles3D
 func _ready()->void:
@@ -16,6 +19,10 @@ func _ready()->void:
 		capture_machine=fixture
 		item_view.position=to_local(fixture.get_node("FoodAnchor").global_position)
 		item_view.scale=Vector3.ONE*item_scale
+		if outline_focus:
+			selection.mesh=pool_focus_outline(reach_size)
+			selection.position.y=.49 # above the authored .43m pool rim
+			selection.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	elif kind==State.Kind.RINSE:
 		rinse_machine=fixture.get_node("RinseAppliance")
 		rinse_dirty_anchor=to_local(rinse_machine.get_node("DirtyInputAnchor").global_position)
@@ -42,9 +49,28 @@ func _ready()->void:
 
 func render_slot(state: State, focus_mask: int, smooth := false) -> void:
 	super.render_slot(state, focus_mask, smooth)
+	# The catch status already says "Catch seafood"/"Waiting for seafood".
+	# Do not stack an identical title over the live item on these pools.
+	if outline_focus and kind==State.Kind.CATCH:title.hide()
 	if process_fx == null:return
 	var slot := state.slots[station_id]
 	# Actual raw-to-cooked phase only. No idle, ready or burnt smoke,
 	# and no new authority, timer or protocol fields.
 	var processing: bool = not _preview and state.phase == State.Phase.RUNNING and State.FoodRules.processing_duration(slot,state.rules) > 0
 	process_fx.call("set_active",processing)
+
+static func pool_focus_outline(footprint:Vector2)->ArrayMesh:
+	# Four narrow opaque bars in a single mesh, no new physics shape.
+	# The center remains completely transparent to the authored pool art.
+	var outer:=footprint+Vector2.ONE*.10
+	var width:=.060
+	var tool:=SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for side in [-1.0,1.0]:
+		var horizontal:=BoxMesh.new()
+		horizontal.size=Vector3(outer.x,.018,width)
+		tool.append_from(horizontal,0,Transform3D(Basis.IDENTITY,Vector3(0,0,side*(outer.y-width)*.5)))
+		var vertical:=BoxMesh.new()
+		vertical.size=Vector3(width,.018,outer.y-2.0*width)
+		tool.append_from(vertical,0,Transform3D(Basis.IDENTITY,Vector3(side*(outer.x-width)*.5,0,0)))
+	return tool.commit()

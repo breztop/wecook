@@ -1,0 +1,38 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://kitchen/rules/kitchen_level.gd" id="rules"]
+[ext_resource type="Script" path="res://kitchen/rules/kitchen_recipe.gd" id="recipe"]
+
+[sub_resource type="Resource" id="fries"]
+script = ExtResource("recipe")
+title = "Fries"
+ingredients = "Potato"
+components = 2048
+points = 110
+
+[sub_resource type="Resource" id="nuggets"]
+script = ExtResource("recipe")
+title = "Nuggets"
+ingredients = "Chicken"
+components = 4096
+points = 110
+
+[sub_resource type="Resource" id="combo"]
+script = ExtResource("recipe")
+title = "Chicken & fries"
+ingredients = "Chicken + potato"
+components = 6144
+points = 165
+
+[resource]
+script = ExtResource("rules")
+auto_plates = true
+plate_stock = 2
+duration = 180.0
+ticket_lifetime = 65.0
+duel_interval = 18
+duel_ticket_lifetime = 65.0
+minimum_deliveries = 1
+star_scores = Vector3i(110,220,430)
+recipes = Array[ExtResource("recipe")]([SubResource("fries"),SubResource("nuggets"),SubResource("combo")])
+order_schedule = Array[Vector2i]([Vector2i(0,0),Vector2i(18,1),Vector2i(36,2)])

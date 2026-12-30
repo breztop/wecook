@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="inlay"]
+albedo_color = Color(0.26,0.40,0.40,1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="stripe"]
+size = Vector3(0.31,0.008,0.065)
+material = SubResource("inlay")
+
+[node name="CrimpApproachMarkers" type="Node3D"]
+
+[node name="North0_0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.11,0.038,-1.62)
+rotation = Vector3(0.0,-0.72,0.0)
+mesh = SubResource("stripe")
+cast_shadow = 0
+
+[node name="North0_2" type="MeshInstance3D" parent="."]
+position = Vector3(0.11,0.038,-1.62)
+rotation = Vector3(0.0,0.72,0.0)
+mesh = SubResource("stripe")
+cast_shadow = 0
+
+[node name="North1_0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.11,0.038,-1.84)
+rotation = Vector3(0.0,-0.72,0.0)
+mesh = SubResource("stripe")
+cast_shadow = 0
+
+[node name="North1_2" type="MeshInstance3D" parent="."]
+position = Vector3(0.11,0.038,-1.84)
+rotation = Vector3(0.0,0.72,0.0)
+mesh = SubResource("stripe")
+cast_shadow = 0
+
+[node name="South0_0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.11,0.038,1.16)
+rotation = Vector3(0.0,0.72,0.0)
+mesh = SubResource("stripe")
+cast_shadow = 0
+
+[node name="South0_2" type="MeshInstance3D" parent="."]
+position = Vector3(0.11,0.038,1.16)
+rotation = Vector3(0.0,-0.72,0.0)
+mesh = SubResource("stripe")
+cast_shadow = 0
+
+[node name="South1_0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.11,0.038,1.38)
+rotation = Vector3(0.0,0.72,0.0)
+mesh = SubResource("stripe")
+cast_shadow = 0
+
+[node name="South1_2" type="MeshInstance3D" parent="."]
+position = Vector3(0.11,0.038,1.38)
+rotation = Vector3(0.0,-0.72,0.0)
+mesh = SubResource("stripe")
+cast_shadow = 0

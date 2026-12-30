@@ -1,28 +1,59 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://assets/furniture/furnishings/FU_TABLE_LONG.glb" id="asset1"]
-[ext_resource type="PackedScene" path="res://assets/cafe/decor/parts/orange_fruit_bin.tscn" id="asset2"]
-[ext_resource type="PackedScene" path="res://assets/cafe/decor/parts/berry_fruit_bin.tscn" id="asset3"]
-[ext_resource type="PackedScene" path="res://assets/map/LS_PROP_CRATE.glb" id="asset4"]
+[ext_resource type="PackedScene" path="res://assets/furniture/furnishings/FU_TABLE_LONG.glb" id="table"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_PROP_CRATE.glb" id="crate"]
+[ext_resource type="PackedScene" path="res://assets/ingredients/bulb/F_BULB_TOMATO_RAW.glb" id="tomato"]
+[ext_resource type="PackedScene" path="res://assets/ingredients/leaf/F_LEAF_LETTUCE_RAW.glb" id="lettuce"]
 
 [node name="ProduceTable" type="Node3D"]
 
-[node name="Table" parent="." instance=ExtResource("asset1")]
-position = Vector3(0, 0, 0)
-rotation_degrees = Vector3(0, 0, 0)
-scale = Vector3(1.95, 2.35, 1.7)
+[node name="Table" parent="." instance=ExtResource("table")]
+scale = Vector3(1.95,2.35,1.7)
 
-[node name="Oranges" parent="." instance=ExtResource("asset2")]
-position = Vector3(-0.6, 0.8, 0)
-rotation_degrees = Vector3(0, 0, 0)
-scale = Vector3(1.5, 1.5, 1.5)
+[node name="TomatoCrate" parent="." instance=ExtResource("crate")]
+position = Vector3(-0.53,0.80,0)
+scale = Vector3(0.86,0.34,0.86)
 
-[node name="Berries" parent="." instance=ExtResource("asset3")]
-position = Vector3(0.3, 0.8, 0)
-rotation_degrees = Vector3(0, 0, 0)
-scale = Vector3(1.5, 1.5, 1.5)
+[node name="LettuceCrate" parent="." instance=ExtResource("crate")]
+position = Vector3(0.40,0.80,0)
+scale = Vector3(0.86,0.34,0.86)
 
-[node name="Crate" parent="." instance=ExtResource("asset4")]
-position = Vector3(1.54, 0, 0.04)
-rotation_degrees = Vector3(0, -12, 0)
-scale = Vector3(1.05, 1.05, 1.05)
+[node name="Tomato1" parent="." instance=ExtResource("tomato")]
+position = Vector3(-0.66,0.95,-0.13)
+rotation = Vector3(0,0.00,0)
+scale = Vector3(1.5,1.5,1.5)
+
+[node name="Tomato2" parent="." instance=ExtResource("tomato")]
+position = Vector3(-0.40,0.95,-0.13)
+rotation = Vector3(0,0.80,0)
+scale = Vector3(1.5,1.5,1.5)
+
+[node name="Tomato3" parent="." instance=ExtResource("tomato")]
+position = Vector3(-0.66,0.95,0.13)
+rotation = Vector3(0,1.60,0)
+scale = Vector3(1.5,1.5,1.5)
+
+[node name="Tomato4" parent="." instance=ExtResource("tomato")]
+position = Vector3(-0.40,0.95,0.13)
+rotation = Vector3(0,2.40,0)
+scale = Vector3(1.5,1.5,1.5)
+
+[node name="Lettuce1" parent="." instance=ExtResource("lettuce")]
+position = Vector3(0.28,0.99,-0.1)
+rotation = Vector3(0,0.00,0)
+scale = Vector3(1.9,1.9,1.9)
+
+[node name="Lettuce2" parent="." instance=ExtResource("lettuce")]
+position = Vector3(0.52,0.99,-0.1)
+rotation = Vector3(0,1.15,0)
+scale = Vector3(1.9,1.9,1.9)
+
+[node name="Lettuce3" parent="." instance=ExtResource("lettuce")]
+position = Vector3(0.40,0.99,0.13)
+rotation = Vector3(0,2.30,0)
+scale = Vector3(1.9,1.9,1.9)
+
+[node name="Crate" parent="." instance=ExtResource("crate")]
+position = Vector3(1.54,0,0.04)
+rotation_degrees = Vector3(0,-12,0)
+scale = Vector3(1.05,1.05,1.05)

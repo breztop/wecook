@@ -21,7 +21,7 @@ BUILD = ROOT / "build"
 
 def options():
     parser = argparse.ArgumentParser(description="渲染 WeCook 关卡开局全景，默认导出所有关卡。")
-    parser.add_argument("--level", type=int, metavar="N", help="仅导出第 N 关，从 1 开始")
+    parser.add_argument("--level", type=int, metavar="N", help="仅导出地图显示编号第 N 关，从 1 开始")
     parser.add_argument("--resolution", default="1920x1080", metavar="WxH", help="输出分辨率，默认 1920x1080")
     parser.add_argument("-j", "--jobs", type=int, default=4, help="并行 Godot 进程数，默认 4，设为 1 可串行运行")
     mode = parser.add_mutually_exclusive_group()

@@ -1,30 +1,275 @@
 [gd_scene format=3]
-[ext_resource type="PackedScene" path="res://assets/equipment/bao/form_visual.tscn" id="base"]
-[sub_resource type="BoxMesh" id="pad"]
-size = Vector3(0.28,0.05,0.11)
-[sub_resource type="StandardMaterial3D" id="red"]
-albedo_color = Color(0.74,0.25,0.12,1)
-roughness = 0.75
+
+[ext_resource type="Script" path="res://assets/equipment/bao/crimp_visual.gd" id="art"]
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.53, 0.28, 0.13, 1)
+roughness = 0.78
+
+[sub_resource type="StandardMaterial3D" id="brass"]
+albedo_color = Color(0.83, 0.58, 0.29, 1)
+roughness = 0.78
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.22, 0.29, 0.3, 1)
+roughness = 0.78
+
+[sub_resource type="StandardMaterial3D" id="mold"]
+albedo_color = Color(0.39, 0.46, 0.45, 1)
+roughness = 0.78
+
+[sub_resource type="StandardMaterial3D" id="well"]
+albedo_color = Color(0.36, 0.29, 0.2, 1)
+roughness = 0.78
+
+[sub_resource type="StandardMaterial3D" id="handle"]
+albedo_color = Color(0.80, 0.21, 0.12, 1)
+roughness = 0.78
+
+[sub_resource type="StandardMaterial3D" id="gold"]
+albedo_color = Color(0.95, 0.64, 0.18, 1)
+roughness = 0.78
+
 [sub_resource type="StandardMaterial3D" id="green"]
-albedo_color = Color(0.19,0.86,0.37,1)
+albedo_color = Color(0.2, 0.89, 0.39, 1)
+roughness = 0.78
 emission_enabled = true
-emission = Color(0.04,0.30,0.08,1)
-[node name="CrimpVisual" instance=ExtResource("base")]
-[node name="NorthPad" type="MeshInstance3D" parent="."]
-position = Vector3(0,0.13,-0.39)
-mesh = SubResource("pad")
-material_override = SubResource("red")
-[node name="SouthPad" type="MeshInstance3D" parent="."]
-position = Vector3(0,0.13,0.39)
-mesh = SubResource("pad")
-material_override = SubResource("red")
-[node name="NorthDone" type="MeshInstance3D" parent="."]
-position = Vector3(0,0.16,-0.39)
-mesh = SubResource("pad")
-material_override = SubResource("green")
+emission = Color(0.05,0.35,0.11,1)
+
+[sub_resource type="BoxMesh" id="box"]
+
+[sub_resource type="CylinderMesh" id="cylinder"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 24
+
+[node name="CrimpVisual" type="Node3D"]
+script = ExtResource("art")
+
+[node name="Base" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.04, 0)
+scale = Vector3(0.94, 0.08, 0.88)
+mesh = SubResource("box")
+material_override = SubResource("wood")
+
+[node name="Top" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.087, 0)
+scale = Vector3(0.89, 0.018, 0.83)
+mesh = SubResource("box")
+material_override = SubResource("dark")
+
+[node name="MoldRing" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.11, 0)
+scale = Vector3(0.62, 0.045, 0.62)
+mesh = SubResource("cylinder")
+material_override = SubResource("brass")
+
+[node name="MoldCenter" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.136, 0)
+scale = Vector3(0.48, 0.012, 0.48)
+mesh = SubResource("cylinder")
+material_override = SubResource("mold")
+
+[node name="Crease0" type="MeshInstance3D" parent="."]
+position = Vector3(0.0, 0.138, 0.275)
+scale = Vector3(0.033, 0.016, 0.065)
+mesh = SubResource("box")
+material_override = SubResource("well")
+rotation = Vector3(0, 0.0, 0)
+
+[node name="Crease1" type="MeshInstance3D" parent="."]
+position = Vector3(0.1375, 0.138, 0.2382)
+scale = Vector3(0.033, 0.016, 0.065)
+mesh = SubResource("box")
+material_override = SubResource("well")
+rotation = Vector3(0, 0.5236, 0)
+
+[node name="Crease2" type="MeshInstance3D" parent="."]
+position = Vector3(0.2382, 0.138, 0.1375)
+scale = Vector3(0.033, 0.016, 0.065)
+mesh = SubResource("box")
+material_override = SubResource("well")
+rotation = Vector3(0, 1.0472, 0)
+
+[node name="Crease3" type="MeshInstance3D" parent="."]
+position = Vector3(0.275, 0.138, 0.0)
+scale = Vector3(0.033, 0.016, 0.065)
+mesh = SubResource("box")
+material_override = SubResource("well")
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Crease4" type="MeshInstance3D" parent="."]
+position = Vector3(0.2382, 0.138, -0.1375)
+scale = Vector3(0.033, 0.016, 0.065)
+mesh = SubResource("box")
+material_override = SubResource("well")
+rotation = Vector3(0, 2.0944, 0)
+
+[node name="Crease5" type="MeshInstance3D" parent="."]
+position = Vector3(0.1375, 0.138, -0.2382)
+scale = Vector3(0.033, 0.016, 0.065)
+mesh = SubResource("box")
+material_override = SubResource("well")
+rotation = Vector3(0, 2.618, 0)
+
+[node name="Crease6" type="MeshInstance3D" parent="."]
+position = Vector3(0.0, 0.138, -0.275)
+scale = Vector3(0.033, 0.016, 0.065)
+mesh = SubResource("box")
+material_override = SubResource("well")
+rotation = Vector3(0, 3.1416, 0)
+
+[node name="Crease7" type="MeshInstance3D" parent="."]
+position = Vector3(-0.1375, 0.138, -0.2382)
+scale = Vector3(0.033, 0.016, 0.065)
+mesh = SubResource("box")
+material_override = SubResource("well")
+rotation = Vector3(0, 3.6652, 0)
+
+[node name="Crease8" type="MeshInstance3D" parent="."]
+position = Vector3(-0.2382, 0.138, -0.1375)
+scale = Vector3(0.033, 0.016, 0.065)
+mesh = SubResource("box")
+material_override = SubResource("well")
+rotation = Vector3(0, 4.1888, 0)
+
+[node name="Crease9" type="MeshInstance3D" parent="."]
+position = Vector3(-0.275, 0.138, -0.0)
+scale = Vector3(0.033, 0.016, 0.065)
+mesh = SubResource("box")
+material_override = SubResource("well")
+rotation = Vector3(0, 4.7124, 0)
+
+[node name="Crease10" type="MeshInstance3D" parent="."]
+position = Vector3(-0.2382, 0.138, 0.1375)
+scale = Vector3(0.033, 0.016, 0.065)
+mesh = SubResource("box")
+material_override = SubResource("well")
+rotation = Vector3(0, 5.236, 0)
+
+[node name="Crease11" type="MeshInstance3D" parent="."]
+position = Vector3(-0.1375, 0.138, 0.2382)
+scale = Vector3(0.033, 0.016, 0.065)
+mesh = SubResource("box")
+material_override = SubResource("well")
+rotation = Vector3(0, 5.7596, 0)
+
+[node name="NorthHinge" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.134, -0.335)
+scale = Vector3(0.57, 0.067, 0.082)
+mesh = SubResource("box")
+material_override = SubResource("brass")
+
+[node name="NorthLever" type="Node3D" parent="."]
+position = Vector3(0,0.168,-0.335)
+
+[node name="Arm0" type="MeshInstance3D" parent="NorthLever"]
+position = Vector3(-0.205, 0.04, -0.03)
+scale = Vector3(0.065, 0.075, 0.135)
+mesh = SubResource("box")
+material_override = SubResource("dark")
+rotation = Vector3(-0.3, 0, 0)
+
+[node name="Arm1" type="MeshInstance3D" parent="NorthLever"]
+position = Vector3(0.205, 0.04, -0.03)
+scale = Vector3(0.065, 0.075, 0.135)
+mesh = SubResource("box")
+material_override = SubResource("dark")
+rotation = Vector3(-0.3, 0, 0)
+
+[node name="Grip" type="MeshInstance3D" parent="NorthLever"]
+position = Vector3(0, 0.083, -0.074)
+scale = Vector3(0.55, 0.075, 0.087)
+mesh = SubResource("box")
+material_override = SubResource("handle")
+
+[node name="SouthHinge" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.134, 0.335)
+scale = Vector3(0.57, 0.067, 0.082)
+mesh = SubResource("box")
+material_override = SubResource("brass")
+
+[node name="SouthLever" type="Node3D" parent="."]
+position = Vector3(0,0.168,0.335)
+
+[node name="Arm0" type="MeshInstance3D" parent="SouthLever"]
+position = Vector3(-0.205, 0.04, 0.03)
+scale = Vector3(0.065, 0.075, 0.135)
+mesh = SubResource("box")
+material_override = SubResource("dark")
+rotation = Vector3(0.3, 0, 0)
+
+[node name="Arm1" type="MeshInstance3D" parent="SouthLever"]
+position = Vector3(0.205, 0.04, 0.03)
+scale = Vector3(0.065, 0.075, 0.135)
+mesh = SubResource("box")
+material_override = SubResource("dark")
+rotation = Vector3(0.3, 0, 0)
+
+[node name="Grip" type="MeshInstance3D" parent="SouthLever"]
+position = Vector3(0, 0.083, 0.074)
+scale = Vector3(0.55, 0.075, 0.087)
+mesh = SubResource("box")
+material_override = SubResource("handle")
+
+[node name="NorthPad" type="Node3D" parent="."]
+
+[node name="Lamp0" type="MeshInstance3D" parent="NorthPad"]
+position = Vector3(-0.35,0.158,-0.335)
+scale = Vector3(0.13,0.025,0.12)
+mesh = SubResource("box")
+material_override = SubResource("gold")
+
+[node name="Lamp1" type="MeshInstance3D" parent="NorthPad"]
+position = Vector3(0.35,0.158,-0.335)
+scale = Vector3(0.13,0.025,0.12)
+mesh = SubResource("box")
+material_override = SubResource("gold")
+
+[node name="NorthDone" type="Node3D" parent="."]
 visible = false
-[node name="SouthDone" type="MeshInstance3D" parent="."]
-position = Vector3(0,0.16,0.39)
-mesh = SubResource("pad")
+
+[node name="Lamp0" type="MeshInstance3D" parent="NorthDone"]
+position = Vector3(-0.35,0.177,-0.335)
+scale = Vector3(0.13,0.025,0.12)
+mesh = SubResource("box")
 material_override = SubResource("green")
+
+[node name="Lamp1" type="MeshInstance3D" parent="NorthDone"]
+position = Vector3(0.35,0.177,-0.335)
+scale = Vector3(0.13,0.025,0.12)
+mesh = SubResource("box")
+material_override = SubResource("green")
+
+[node name="SouthPad" type="Node3D" parent="."]
+
+[node name="Lamp0" type="MeshInstance3D" parent="SouthPad"]
+position = Vector3(-0.35,0.158,0.335)
+scale = Vector3(0.13,0.025,0.12)
+mesh = SubResource("box")
+material_override = SubResource("gold")
+
+[node name="Lamp1" type="MeshInstance3D" parent="SouthPad"]
+position = Vector3(0.35,0.158,0.335)
+scale = Vector3(0.13,0.025,0.12)
+mesh = SubResource("box")
+material_override = SubResource("gold")
+
+[node name="SouthDone" type="Node3D" parent="."]
 visible = false
+
+[node name="Lamp0" type="MeshInstance3D" parent="SouthDone"]
+position = Vector3(-0.35,0.177,0.335)
+scale = Vector3(0.13,0.025,0.12)
+mesh = SubResource("box")
+material_override = SubResource("green")
+
+[node name="Lamp1" type="MeshInstance3D" parent="SouthDone"]
+position = Vector3(0.35,0.177,0.335)
+scale = Vector3(0.13,0.025,0.12)
+mesh = SubResource("box")
+material_override = SubResource("green")
+
+[node name="FoodAnchor" type="Marker3D" parent="."]
+position = Vector3(0,0.149,0)

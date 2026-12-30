@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/shared/furniture/cleaner_cart.tscn" id="cart"]
+
+[sub_resource type="BoxShape3D" id="block"]
+size = Vector3(1.02, 0.91, 0.86)
+
+[node name="CleanerCartDecor" type="StaticBody3D" groups=["food_blocker"]]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.455, -0.025)
+shape = SubResource("block")
+
+[node name="Cart" parent="." instance=ExtResource("cart")]

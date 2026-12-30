@@ -13,6 +13,7 @@ const StationArt = preload("res://modes/restaurant/world/station_art.gd")
 const PizzaOven = preload("res://kitchen/world/pizza_oven.gd")
 const Day = preload("res://modes/restaurant/rules/day.gd")
 const Logistics = preload("res://modes/restaurant/automation/automation_system.gd")
+const Tutorial := preload("res://modes/restaurant/data/tutorial_course.gd")
 var food_plan_key: Array = []
 var station_art := StationArt.new()
 var view_camera := ViewCamera.new()
@@ -21,8 +22,19 @@ var chefs = []
 var marks = []
 var stations = []
 var customers = []
+# QA/performance monitor: number of station presentations actually refreshed.
+var last_station_updates := 0
 var revision = -1
 var _aim_cache := {}
+enum Placement { BLOCKED, SERVICE_BLOCKED, READY }
+const PLACEMENT_COLORS := [Color("ff604ca0"),Color("ffc867b5"),Color("58ecac99")]
+var _placement_cache := {}
+var _service_route_cache := {}
+var _split_cache := {}
+var splitter_plan_evaluations:=0
+var _split_layout_key:Array=[]
+var _split_at:Dictionary={}
+var placement_evaluations := 0
 var _flow_before: Array = []
 var _flow_clock := -1.0
 var _flow_round := -1
@@ -38,6 +50,10 @@ var spill_material := ShaderMaterial.new()
 var stage: Node3D
 var stage_key := Vector2i(-1, -1)
 var previews = []
+var opening_decor_guide: Node3D
+var opening_destination_guide: Node3D
+var opening_service_guide: Node3D
+var _opening_destination_cache := {}
 var zone = Node3D.new()
 
 
@@ -204,8 +220,37 @@ func reset(s: Dictionary, preview: bool):
 
 func clear_guests():
 	for c in customers:
-		c.body.queue_free()
+		_retire_guest(c)
 	customers.clear()
+
+
+# An order's stable array index remains available to network snapshots, but
+# departed guests do not retain an invisible character, ticket, or label.
+func _retire_guest(c: Dictionary) -> void:
+	if is_instance_valid(c.get("body")):
+		remove_child(c.body)
+		c.body.queue_free()
+	c.body = null
+	c.label = null
+	c.ticket = null
+	c.dish = ""
+
+
+func _guest_view(index: int, g: Dictionary) -> Dictionary:
+	while customers.size() <= index:
+		customers.append({"body":null,"label":null,"ticket":null,"dish":""})
+	var c: Dictionary = customers[index]
+	if g.state == "done":
+		if is_instance_valid(c.body):_retire_guest(c)
+		return c
+	if not is_instance_valid(c.body):
+		var body := Guest.instantiate()
+		add_child(body)
+		body.setup(index)
+		body.position = guest_world(g.pos)
+		c.body = body
+		c.label = caption(body,2.0)
+	return c
 
 
 # Keep unchanged visual stations across purchases and layout revisions.
@@ -243,6 +288,12 @@ func _exit_tree() -> void:
 
 func rebuild(s: Dictionary):
 	_aim_cache.clear()
+	_placement_cache.clear()
+	_opening_destination_cache.clear()
+	_service_route_cache.clear()
+	_split_cache.clear()
+	_split_layout_key.clear()
+	_split_at.clear()
 	_flow_before.clear()
 	_flow_clock = -1.0
 	_flow_round = -1
@@ -332,6 +383,12 @@ func _build_station(m: Dictionary, s: Dictionary, key: Array) -> Dictionary:
 	var ports: Array[MeshInstance3D] = []
 	if kind in Menu.Book.AUTO:
 		ports = station_art.automation_ports(root,Logistics.outputs(m),item.position.y)
+		if kind=="split":
+			# Keep both arrowheads visible beside a carried plate, rather
+			# than hiding the preference under the actual food mesh.
+			for port in ports:
+				var direction:=port.basis.z
+				port.position=direction*.50+Vector3.UP*(item.position.y+.14)
 	item.oven = is_instance_valid(pizza_oven)
 	var base_anchor: Vector3 = item.position
 	var steam = null
@@ -351,7 +408,9 @@ func _build_station(m: Dictionary, s: Dictionary, key: Array) -> Dictionary:
 	meter.material_override.albedo_color = Color("#8ef1d8")
 	meter.hide()
 	root.add_child(meter)
-	return {"root":root, "item":item, "anchor":base_anchor, "ports":ports, "pizza_oven":pizza_oven, "steam":steam, "rinse":rinse, "knife":knife, "stream":stream, "last_time":0.0, "last_item":"", "work_age":INF, "meter":meter, "hint":"", "visual_key":key}
+	return {"root":root, "item":item, "anchor":base_anchor, "ports":ports, "pizza_oven":pizza_oven, "steam":steam, "rinse":rinse, "knife":knife, "stream":stream, "last_time":0.0, "last_item":"", "work_age":INF, "meter":meter, "cleaner_lamp":root.find_child("CleaningActive",true,false) if kind=="cleaner" else null, "hint":"", "visual_key":key,
+		"draw_key":[], "catch":Cooking.kind_of(kind) == Menu.K.CATCH,
+		"garnish":root.get_node_or_null("CoopVisual/CoopTrim")}
 
 
 # Hidden/unused seats must not reserve physical space or retain held visuals.
@@ -386,6 +445,59 @@ func occupied_by_chefs(s: Dictionary) -> Array:
 		for offset in [Vector3.RIGHT, Vector3.LEFT, Vector3.BACK, Vector3.FORWARD]:
 			cells.append(Map.grid(chefs[i].position + offset * .28))
 	return cells
+
+# The current layout uses the same cached flood-fill for tutorial and
+# status feedback. Chef cell changes (not sub-cell movement) invalidate it.
+func service_route_clear(s:Dictionary) -> bool:
+	var players:=player_cells(s)
+	var key:Array=[s.round,s.revision,players]
+	if _service_route_cache.get("key",[])==key:return _service_route_cache["clear"]
+	var clear:=Map.accessible(s.stations,players)
+	_service_route_cache={"key":key,"clear":clear}
+	return clear
+
+# A legal prep placement can still block a service route. Distinguish
+# that temporary state from a physically illegal placement, using the
+# SAME route check that advance() performs. Cache by cell/layout, not frame.
+func placement_state(p:int,s:Dictionary,cell:Vector2i) -> int:
+	var held:int=s.moving[p]
+	if held<0 or held>=s.stations.size():return Placement.BLOCKED
+	var proposal:Dictionary=s.stations[held].duplicate()
+	proposal.cell=cell
+	var occupied:=occupied_by_chefs(s)
+	var players:=player_cells(s)
+	var key: Array=[s.round,s.revision,held,cell,proposal.rot,occupied,players]
+	var cached:Dictionary=_placement_cache.get(p,{})
+	if cached.get("key",[])==key:return cached.status
+	placement_evaluations+=1
+	var status:=Placement.BLOCKED
+	var footprint:=Map.blocks(proposal)
+	if Map.fits(s.stations,proposal,held) and not occupied.any(func(at):return footprint.has(at)):
+		var proposed:Array=s.stations.duplicate()
+		proposed[held]=proposal
+		status=Placement.READY if Map.accessible(proposed,players) else Placement.SERVICE_BLOCKED
+	_placement_cache[p]={"key":key,"status":status}
+	return status
+
+# Only the focused splitters need a read-only plan in the HUD. Reuse
+# the occupancy for this layout; evaluate only when local inputs change.
+func split_feedback(id:int,s:Dictionary) -> String:
+	var layout_key:Array=[s.round,s.revision]
+	if _split_layout_key!=layout_key:
+		_split_layout_key=layout_key
+		_split_at=Map.occupied(s.stations)
+		_split_cache.clear()
+	var m:Dictionary=s.stations[id]
+	var key:Array=[s.family,s.mode,s.stock,s.bin,m.duplicate()]
+	for direction in Logistics.outputs(m):
+		var next:int=_split_at.get(m.cell+direction,-1)
+		key.append(s.stations[next].duplicate() if next>=0 else null)
+	var cached:Dictionary=_split_cache.get(id,{})
+	if cached.get("key",[])==key:return cached.status
+	splitter_plan_evaluations+=1
+	var status:=Logistics.splitter_feedback(s,id,_split_at)
+	_split_cache[id]={"key":key,"status":status}
+	return status
 
 # Both local selection and authoritative validation use this same footprint.
 # For dual-cell counters and sinks, approach either side of the real model.
@@ -470,7 +582,164 @@ func _flow_arrivals(s: Dictionary) -> Dictionary:
 	return arrivals
 
 
+# First lesson guidance follows the actual movable flower, never the
+# fixed seed cell. The normal placement preview and optional safe destination
+# are both visual-only; they never restrict the choice of a legal cell.
+func _draw_opening_guide(s: Dictionary) -> void:
+	var shown: bool = not home and s.mode == "quick" and s.chapter == 1 and s.day == 1 and s.phase == "prep" and not s.get("tutorial_placed",false)
+	var decor := -1
+	var held := -1
+	if shown:
+		for id in s.moving:
+			if id >= 0 and s.stations[id].kind == "decor":
+				held = id
+				break
+	_draw_opening_destination(s,held)
+	if shown:
+		for i in s.stations.size():
+			if s.stations[i].kind == "decor" and not s.moving.has(i):
+				decor = i
+				break
+	shown = shown and decor >= 0
+	if not shown:
+		if is_instance_valid(opening_decor_guide): opening_decor_guide.hide()
+		return
+	if not is_instance_valid(opening_decor_guide):
+		opening_decor_guide = Node3D.new()
+		opening_decor_guide.name = "OpeningDecorGuide"
+		add_child(opening_decor_guide)
+		# Same four-edge interaction vocabulary already used by the chef
+		# focus, but gold, non-interactive, and only for the active lesson.
+		for edge in [-1,1]:
+			for spec in [[Vector3(.57*edge,.025,0),Vector3(.07,.05,1.18)],
+				[Vector3(0,.025,.57*edge),Vector3(1.18,.05,.07)]]:
+				var strip:=box(opening_decor_guide,spec[0],spec[1],"#ffd36b")
+				strip.material_override.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+				strip.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var text := caption(opening_decor_guide,1.16,Color("#ffdf8d"))
+		text.name = "GuideLabel"
+		text.font_size = 42
+		text.pixel_size = .009
+		text.outline_size = 8
+	var label: Label3D = opening_decor_guide.get_node("GuideLabel")
+	var title := "Decor" if TranslationServer.get_locale().begins_with("en") else "花艺"
+	if label.text != title: label.text = title
+	opening_decor_guide.position = Map.world(s.stations[decor].cell)
+	opening_decor_guide.show()
+
+
+# Prefer a nearby side-wall location. Re-evaluate only when the layout or
+# relevant chef occupancy changes; never displace a chef or obstruct service.
+func _opening_destination(s:Dictionary,held:int) -> Variant:
+	var original:Vector2i=s.stations[held].cell
+	var occupied:=occupied_by_chefs(s)
+	var players:=player_cells(s)
+	var key:Array=[s.round,s.revision,held,original,s.stations[held].rot,occupied,players]
+	if _opening_destination_cache.get("key",[])==key:return _opening_destination_cache.get("cell")
+	var chosen:Variant=null
+	var candidate:Dictionary=s.stations[held].duplicate()
+	for cell in [original+Vector2i.UP,original+Vector2i.DOWN,original+Vector2i.LEFT,original+Vector2i.RIGHT]:
+		candidate.cell=cell
+		if not Map.fits(s.stations,candidate,held) or occupied.has(cell):continue
+		var staged:Array=s.stations.duplicate()
+		staged[held]=candidate
+		if Map.accessible(staged,players):
+			chosen=cell
+			break
+	_opening_destination_cache={"key":key,"cell":chosen}
+	return chosen
+
+
+func _draw_opening_destination(s:Dictionary,held:int) -> void:
+	var cell:Variant=_opening_destination(s,held) if held>=0 else null
+	if cell==null:
+		if is_instance_valid(opening_destination_guide):opening_destination_guide.hide()
+		return
+	if not is_instance_valid(opening_destination_guide):
+		opening_destination_guide=Node3D.new()
+		opening_destination_guide.name="OpeningDestinationGuide"
+		add_child(opening_destination_guide)
+		# Four dotted corners make the suggested tile distinct from the solid
+		# red/amber/green placement preview, including for color-blind players.
+		for x in [-1,1]:
+			for z in [-1,1]:
+				for spec in [[Vector3(x*.37,.03,z*.52),Vector3(.35,.04,.06)],
+					[Vector3(x*.52,.03,z*.37),Vector3(.06,.04,.35)]]:
+					var strip:=box(opening_destination_guide,spec[0],spec[1],"#76e4dc")
+					strip.material_override.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+					strip.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var text:=caption(opening_destination_guide,.75,Color("#bffaf1"))
+		text.name="GuideLabel"
+		text.font_size=40
+		text.pixel_size=.008
+		text.outline_size=8
+	var label:Label3D=opening_destination_guide.get_node("GuideLabel")
+	var title:=tr("Suggested spot")
+	if label.text!=title:label.text=title
+	opening_destination_guide.position=Map.world(cell)
+	opening_destination_guide.show()
+
+
+# One reused visual marker for the actionable lesson decision. The second
+# lesson only shows recipe/order ambiguity rather than every basic step.
+# Existing normal focus/placement previews remain unchanged. Floor corners
+# intentionally stay outside the furniture footprint; no gameplay collision.
+func _draw_opening_service(s:Dictionary)->void:
+	var plan:Dictionary={} if home else Tutorial.service_step(s)
+	var target:int=plan.get("target",-1)
+	if target<0 or target>=s.stations.size():
+		if is_instance_valid(opening_service_guide):opening_service_guide.hide()
+		return
+	if not is_instance_valid(opening_service_guide):
+		opening_service_guide=Node3D.new()
+		opening_service_guide.name="OpeningServiceGuide"
+		add_child(opening_service_guide)
+		var material:=StandardMaterial3D.new()
+		material.albedo_color=Color("#ffd36b")
+		material.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+		var mesh:=BoxMesh.new()
+		mesh.size=Vector3(.30,.045,.065)
+		mesh.material=material
+		# Four corner pairs in a single draw submission.
+		var batch:=MultiMesh.new()
+		batch.transform_format=MultiMesh.TRANSFORM_3D
+		batch.mesh=mesh
+		batch.instance_count=8
+		var id:=0
+		for x in [-1,1]:
+			for z in [-1,1]:
+				batch.set_instance_transform(id,Transform3D(Basis.IDENTITY,Vector3(x*.49,.045,z*.65)));id+=1
+				batch.set_instance_transform(id,Transform3D(Basis(Vector3.UP,PI/2),Vector3(x*.65,.045,z*.49)));id+=1
+		var display:=MultiMeshInstance3D.new()
+		display.multimesh=batch
+		display.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		opening_service_guide.add_child(display)
+		var pointer:=MeshInstance3D.new()
+		var arrow:=CylinderMesh.new()
+		arrow.top_radius=.13;arrow.bottom_radius=0.0;arrow.height=.22
+		arrow.radial_segments=8;arrow.rings=1
+		arrow.material=material
+		pointer.mesh=arrow
+		pointer.position=Vector3(0,1.31,.51)
+		pointer.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		opening_service_guide.add_child(pointer)
+	var cells:=Map.blocks(s.stations[target])
+	var center:Vector2=Vector2(cells[0])
+	if cells.size()>1:center=(center+Vector2(cells[1]))*.5
+	opening_service_guide.position=Map.world(center)
+	# The floor guide can span a two-tile sink without moving its pointer
+	# outside the real station footprint.
+	var display:MultiMeshInstance3D=opening_service_guide.get_child(0)
+	var material:StandardMaterial3D=display.multimesh.mesh.material
+	var tint:=Color("#ff786a") if plan.get("urgent",false) else Color("#ffd36b")
+	if material.albedo_color!=tint:material.albedo_color=tint
+	display.scale=Vector3(2,1,1) if cells.size()>1 and cells[0].x!=cells[1].x else (Vector3(1,1,2) if cells.size()>1 else Vector3.ONE)
+	opening_service_guide.show()
+
+
 func draw(s: Dictionary, dt: float):
+	_draw_opening_guide(s)
+	_draw_opening_service(s)
 	var queue_count: int = s.get("total",0)
 	if not home and s.phase == "prep":
 		queue_count = Day.count(s)
@@ -498,6 +767,7 @@ func draw(s: Dictionary, dt: float):
 	if revision != s.revision:
 		rebuild(s)
 	var arrivals := _flow_arrivals(s)
+	var focused_split:Dictionary={}
 	for i in 4:
 		var actor = chefs[i]
 		if i >= s.players or i in s.offline:
@@ -509,6 +779,7 @@ func draw(s: Dictionary, dt: float):
 		actor.hand_view.display(s.hands[i],s.hand_units[i])
 		actor.celebrating = s.phase == "won"
 		var target = aim(i, s)
+		if target.id>=0 and s.stations[target.id].kind=="split":focused_split[target.id]=true
 		marks[i].visible = not home and i < s.players and (target.id >= 0 or s.moving[i] >= 0)
 		marks[i].position = Map.world(target.cell)
 		var preview = previews[i]
@@ -521,23 +792,42 @@ func draw(s: Dictionary, dt: float):
 			preview.get_child(1).visible = Map.blocks(proposal).size() == 2
 			if proposal.kind in ["pass","sink"]:
 				preview.rotation_degrees.y += 90
-			var valid = Map.fits(s.stations, proposal, s.moving[i])
-			for cell in occupied_by_chefs(s):
-				if Map.blocks(proposal).has(cell):
-					valid = false
+			var tint:Color=PLACEMENT_COLORS[placement_state(i,s,target.cell)]
 			for tile in preview.get_children():
-				tile.material_override.albedo_color = (
-					Color("58ecac99") if valid else Color("ff604ca0")
-				)
+				if tile.material_override.albedo_color!=tint:
+					tile.material_override.albedo_color=tint
+	last_station_updates = 0
+	var locale := TranslationServer.get_locale()
 	for i in stations.size():
 		var v = stations[i]
 		var m = s.stations[i]
+		if m.kind=="split":
+			var preferred:Vector2i=Logistics.outputs(m)[0]
+			for port in v.ports:
+				var port_dir:=Vector2i(roundi(port.basis.z.x),roundi(port.basis.z.z))
+				port.visible=not home and (s.phase=="prep" or (s.phase=="open" and focused_split.has(i)))
+				var material=station_art._port_material if port_dir==preferred else station_art._port_alternate_material
+				if port.material_override!=material:port.material_override=material
+		# Quiescent furniture and empty workstations keep the last presentation.
+		# Work hysteresis, timers, moving previews, guest countdowns, catch
+		# animation, active ovens and fire still refresh on every visual tick.
+		# No gameplay state is cached or modified, including on replica peers.
+		var moving: int = s.moving.find(i)
+		var burning: bool = m.get("fire",false)
+		var live: bool = v.work_age < .20 or burning or v.has("flame") or v.catch or m.kind in ["rinse","table"] or m.get("pickup",false)
+		if is_instance_valid(v.pizza_oven) and m.item not in ["",Menu.key(Menu.I.TRAY_0)]:live = true
+		var key: Array = [s.round,s.family,s.phase,s.paused,home,locale,m.item,m.units,m.time,moving,burning,
+			s.stock if m.kind == "rack" else 0,s.bin if m.kind == "trash" else 0,m.get("filter","") if m.kind == "grab" else "",s.spills.size() if m.kind=="cleaner" else 0]
+		if not live and key == v.draw_key:
+			continue
+		v.draw_key = key
+		last_station_updates += 1
 		var item = m.item
 		var title = ""
 		if m.kind in Menu.sources and Menu.MACHINES[m.kind][1] == "CRATE":
 			item = m.kind
 			title = Menu.ITEMS[item][0]
-		elif Cooking.kind_of(m.kind) == Menu.K.CATCH:
+		elif v.catch:
 			title = Menu.ITEMS[m.kind][0] if item != "" else tr("等待补充")
 		elif m.kind == "rack":
 			title = tr("净盘") + " ×" + str(s.stock) if item == "" else Menu.ITEMS[item][0]
@@ -568,7 +858,12 @@ func draw(s: Dictionary, dt: float):
 			v.rinse.call("set_washing",working)
 			var anchor = v.rinse.get_node("CleanOutputAnchor" if Menu.item_id(item) in Menu.State.RINSE_MAP.values() else "DirtyInputAnchor")
 			v.item.position = v.root.to_local(anchor.global_position)
-		var burning: bool = m.get("fire",false)
+		if m.kind=="cleaner":
+			if duration>0.0:
+				title=tr("自动清扫中")+" %d%%"%int(100*clampf(m.time/duration,0,1))
+			else:title=tr(Cooking.cleaner_status(s,m))
+			if is_instance_valid(v.cleaner_lamp):
+				v.cleaner_lamp.visible=heating
 		if burning:
 			if not v.has("flame"):
 				v.flame = View.model("FAULT_FIRE", v.root, v.anchor + Vector3.UP * .075, 1.65)
@@ -599,8 +894,9 @@ func draw(s: Dictionary, dt: float):
 					"ready": title = tr("已上菜")
 		if m.kind == "grab" and m.level > 1:
 			title += " · " + (tr("不过滤") if m.get("filter","") == "" else tr(Menu.ITEMS[m.filter][0]))
-		for port in v.ports:
-			port.visible = not home and s.phase == "prep"
+		if m.kind!="split":
+			for port in v.ports:
+				port.visible = not home and s.phase == "prep"
 		if m.kind == "trash" and s.bin > 0:
 			title = "垃圾 %d/5" % s.bin
 		if not m.get("fire", false) and v.has("flame"):
@@ -611,28 +907,36 @@ func draw(s: Dictionary, dt: float):
 			v.erase("flame")
 			v.erase("flame_base")
 			v.erase("fire_smoke")
-		if s.moving.has(i):
-			title = "P%d 搬运" % (s.moving.find(i) + 1)
+		if moving >= 0:
+			title = "P%d 搬运" % (moving + 1)
 		if m.kind == "rack":
 			v.item.display_plates(s.stock,m.item)
 		elif Menu.MACHINES[m.kind][1] != "CRATE":
 			v.item.display(item,m.units)
 			if m.kind == "rinse" and v.item.get_child_count() and v.item.get_child(0).has_method("set_carried"):
 				v.item.get_child(0).call("set_carried",true)
-			if Cooking.kind_of(m.kind) == Menu.K.CATCH:
+			if v.catch:
 				var offset := Menu.State.catch_offset(Cooking.slot_for(s,m)) * .28
 				v.item.position = v.anchor + offset.rotated(Vector3.UP,m.rot*PI/2.0)
 				if v.item.get_child_count() and v.item.get_child(0).has_method("set_carried"):
 					v.item.get_child(0).call("set_carried",true)
 		v.hint = tr(title)
-		var processing := duration > 0 or burning
-		var garnish = v.root.get_node_or_null("CoopVisual/CoopTrim")
+		var ready_window:float=Tutorial.FryLesson.remaining(s,m)
+		var ready_meter:bool=not home and ready_window>=0.0
+		var processing := duration > 0 or burning or ready_meter
+		var garnish = v.garnish
 		if garnish and garnish.burner:
 			garnish.burner.visible = heating or (not home and not s.paused and s.phase == "open" and (Menu.item_id(m.item) in Menu.State.FULL_POTS or Menu.item_id(m.item) in Menu.State.HOT))
 		v.meter.visible = processing
 		if processing:
-			v.meter.scale.x = clampf(m.time / (Cooking.FIRE_WORK_TIME if burning else duration),.03,1.0)
-			v.meter.material_override.albedo_color = Color("#ff875c") if burning else Color("#8ef1d8")
+			if ready_meter:
+				# The same progress mesh now shrinks during the real safe
+				# serving window. No extra geometry, timer or collision.
+				v.meter.scale.x=clampf(ready_window/Menu.rules(s.family).burn_grace,.03,1.0)
+				v.meter.material_override.albedo_color=Color("#ff786a") if ready_window<=4.0 else Color("#ffd36b")
+			else:
+				v.meter.scale.x = clampf(m.time / (Cooking.FIRE_WORK_TIME if burning else duration),.03,1.0)
+				v.meter.material_override.albedo_color = Color("#ff875c") if burning else Color("#8ef1d8")
 			v.meter.position.x = .54 * (v.meter.scale.x - 1)
 
 	for dst in arrivals:
@@ -645,13 +949,9 @@ func draw(s: Dictionary, dt: float):
 	var queue_leader: int = s.guests.find_custom(func(g):return g.state == "queue")
 	for i in s.guests.size():
 		var g = s.guests[i]
-		if customers.size() <= i:
-			var body = Guest.instantiate()
-			add_child(body)
-			body.setup(i)
-			body.position = guest_world(g.pos)
-			customers.append({"body":body,"label":caption(body,2.0),"ticket":null,"dish":""})
-		var c = customers[i]
+		var c := _guest_view(i,g)
+		if g.state == "done":
+			continue
 		var waiting: bool = g.state == "wait"
 		# A real 3D dish order exists only while the guest is waiting for it.
 		# Queueing, walking, eating and leaving need no hidden food meshes.
@@ -663,9 +963,6 @@ func draw(s: Dictionary, dt: float):
 			c.ticket = Ticket.new(g.dish)
 			c.body.add_child(c.ticket)
 		c.dish = g.dish
-		c.body.visible = g.state != "done"
-		if not c.body.visible:
-			continue
 		var pickup: int = g.get("pickup", -1)
 		var seated = pickup < 0 and g.state in ["order", "wait", "ready", "eat"]
 		var dest = guest_world(g.pos)

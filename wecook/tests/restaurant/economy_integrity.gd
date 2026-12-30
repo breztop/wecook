@@ -122,6 +122,71 @@ func run():
 		await create_timer(.55).timeout
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("/tmp/restaurant_market_17.png")
+	# Real career market: the normal 11/12 offers fit a two-column
+	# landscape panel without scrolling. Exercise both localizations.
+	game.command("back")
+	game.begin(2,{"mode":"career","family":2,"variant":"seeded","seed":42})
+	game.set_physics_process(false)
+	for locale in ["zh_CN","en"]:
+		game.ui.Language.install(locale)
+		for size in [Vector2i(1280,720),Vector2i(844,390)]:
+			root.size=size
+			game.command("shop")
+			await process_frame
+			await process_frame
+			var grid:GridContainer=game.ui.root.find_child("MarketOffers",true,false)
+			var scroll:ScrollContainer=game.ui.market_scroll
+			check(grid.columns==2 and grid.get_child_count()==game.rules.s.offers.size(),"two-column canonical offer list")
+			var visible_rect:=scroll.get_global_rect().grow(1)
+			for line in grid.get_children():
+				var purchase:Button=line.get_node("Purchase")
+				var reserve:Button=line.get_node("Reserve")
+				check(visible_rect.encloses(line.get_global_rect()),"all career offers in view: "+str(line.name))
+				check(purchase.size.y>=58 and reserve.size.y>=58 and not purchase.get_global_rect().intersects(reserve.get_global_rect()),"larger separate touch targets")
+			for panel in game.ui.root.get_children():
+				if panel is PanelContainer:check(game.ui.root.get_rect().grow(1).encloses(panel.get_rect()),"market within landscape screen")
+			game.command("back")
+	game.command("shop")
+	await process_frame
+	var old_money:int=game.rules.s.money
+	var offer:Control=game.ui.root.find_child("Offer_counter",true,false)
+	offer.get_node("Reserve").pressed.emit()
+	await process_frame
+	await process_frame
+	check(game.rules.s.hold=="counter" and game.ui.market_status.text==game.ui.tr("已更新保留项"),"real reserve action from second layout")
+	offer=game.ui.root.find_child("Offer_counter",true,false)
+	var actual_price:int=E.price(game.rules.s,"counter")
+	offer.get_node("Purchase").pressed.emit()
+	await process_frame
+	check(game.rules.s.money==old_money-actual_price and game.ui.market_status.text==game.ui.tr("已购买"),"real purchase from rebuilt grid")
+	game.command("back")
+	# Day-three quick lesson offered five devices, but only four shortcuts
+	# were reachable. Exercise the actual HUD and purchase path in both
+	# control configurations using an isolated day-three UI fixture.
+	for touch in [false,true]:
+		game.begin(2,{"mode":"quick","chapter":6})
+		game.set_physics_process(false)
+		Rules.Day.next_day(game.rules.s)
+		Rules.Day.next_day(game.rules.s)
+		game.ui.touch_enabled=touch
+		game.rules.s.money=1000
+		game.refresh_screen()
+		await process_frame
+		await process_frame
+		var all_equipment:Button=game.ui.root.find_child("ShopAllOffers",true,false)
+		check(all_equipment!=null and game.rules.s.offers.has("washer"),"lesson six day three exposes all equipment")
+		all_equipment.pressed.emit()
+		await process_frame
+		await process_frame
+		var washer:Control=game.ui.root.find_child("Offer_washer",true,false)
+		check(washer!=null and washer.get_node_or_null("Reserve")==null,"lesson-only shop shows every valid purchase without unsupported operations")
+		var washer_count:int=game.rules.s.stations.filter(func(m):return m.kind=="washer").size()
+		var old_cash:int=game.rules.s.money
+		var washer_price:int=E.price(game.rules.s,"washer")
+		washer.get_node("Purchase").pressed.emit()
+		await process_frame
+		check(game.rules.s.money==old_cash-washer_price and game.rules.s.stations.filter(func(m):return m.kind=="washer").size()==washer_count+1,"lesson six real UI buys washer")
+		game.command("back")
 	# The new net ledger and seed offer catalogue are not compatible with
 	# previous development runs. A version-6 fixture must stay untouched.
 	var Store = preload("res://modes/restaurant/game/store.gd")

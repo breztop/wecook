@@ -34,15 +34,18 @@ func update_actions(world, actor: int) -> void:
 	if ground:
 		next = "Take"
 	elif id != &"":
-		match state.slots[id].kind:
-			State.Kind.PREP:
-				next = "Chop" if held == State.Item.EMPTY and state.slots[id].item in State.CHOPPABLE else ("Take" if held == State.Item.EMPTY else "Place")
-			State.Kind.STOVE, State.Kind.RANGE, State.Kind.PAN, State.Kind.FRYER:
-				next = "Plate" if held in State.PLATE_ITEMS else ("Take" if held == State.Item.EMPTY else "Cook")
-			State.Kind.SINK: next = "Place" if held == State.Item.DIRTY_PLATES else "Wash"
-			State.Kind.HATCH: next = "Serve"
-			State.Kind.TRASH: next = "Discard"
-			_: next = "Take" if held == State.Item.EMPTY else "Place"
+		var custom:=state.touch_action_label(actor,id)
+		if not custom.is_empty():next=custom
+		else:
+			match state.slots[id].kind:
+				State.Kind.PREP:
+					next = "Chop" if held == State.Item.EMPTY and state.slots[id].item in State.CHOPPABLE else ("Take" if held == State.Item.EMPTY else "Place")
+				State.Kind.STOVE, State.Kind.RANGE, State.Kind.PAN, State.Kind.FRYER:
+					next = "Plate" if held in State.PLATE_ITEMS else ("Take" if held == State.Item.EMPTY else "Cook")
+				State.Kind.SINK: next = "Place" if held == State.Item.DIRTY_PLATES else "Wash"
+				State.Kind.HATCH: next = "Serve"
+				State.Kind.TRASH: next = "Discard"
+				_: next = "Take" if held == State.Item.EMPTY else "Place"
 	var throwable := held in State.RAW or held in State.CHOPPED
 	var remaining: float = world.cooks[actor].cooldown / world.cooks[actor].COOLDOWN
 	if cooldown > 0 and remaining <= 0:

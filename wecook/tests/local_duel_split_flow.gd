@@ -54,6 +54,9 @@ func _run() -> void:
 	await _make_sushi(0)
 	_check(left.state.served == 1 and left.state.score > 0, "P1 actual sashimi service")
 	_check(right.state.served == 0 and right.state.score == 0, "P2 result isolated")
+	duel._update_hud()
+	_check(duel.served_labels[0].text == tr("Served %d") % 1 and duel.served_labels[1].text == tr("Served %d") % 0, "actual served counts displayed")
+	_check(duel.lead_label.text == "P1  +%d" % left.state.score, "visible local lead")
 	_check(absf(left.state.elapsed-right.state.elapsed) < 0.00001, "common clock")
 	duel.toggle_pause()
 	var elapsed := left.state.elapsed
@@ -62,6 +65,7 @@ func _run() -> void:
 	duel.toggle_pause()
 	duel.restart()
 	_check(left.state.elapsed == 0 and right.state.elapsed == 0, "restart resets both sides")
+	_check(duel.served_labels[0].text == tr("Served %d") % 0 and duel.served_labels[1].text == tr("Served %d") % 0 and duel.lead_label.text == tr("Tied"),"all progress resets for restart")
 	_check(left.follow_actor == 1 and right.follow_actor == 1, "restart maintains independent follow")
 	_check(game.campaign.stars == campaign_stars, "no campaign records")
 	var left_ref: WeakRef = weakref(left)

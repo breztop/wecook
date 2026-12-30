@@ -16,6 +16,9 @@ var help: String
 var directory: String
 var hello_suffix := PackedByteArray()
 var entry_level := -1 # Set for modes that load a kitchen immediately.
+# Optional registry-owned overrides for arenas; never accept a peer path.
+var kitchen_scene_path := ""
+var kitchen_rules_override: Kitchen.State.Rules
 var min_players := 2
 var max_players := 2
 var team_size := 2

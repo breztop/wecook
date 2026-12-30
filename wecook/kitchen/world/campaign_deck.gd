@@ -55,8 +55,9 @@ func _ready() -> void:
 					art.box(Vector3(x,0,sign_z*(extent.y-0.09)),Vector3(1.1,0.06,0.095),"ffcb60")
 		7:
 			art.box(Vector3.ZERO,Vector3(size.x,0.04,size.z),"535062")
-			for i in 7:
-				art.box(Vector3((i-3)*size.x/8,0.035,0),Vector3(size.x/14,0.025,2.2),"fff7d1")
+			for crossing in road_crosswalks():
+				for i in 7:
+					art.box(Vector3((i-3)*size.x/8,0.035,crossing.x),Vector3(size.x/14,0.025,crossing.y),"fff7d1")
 			for sign_x in [-1,1]:
 				art.box(Vector3(sign_x*(extent.x-0.17),0.03,0),Vector3(0.08,0.025,size.z),"ffbe41")
 				for i in 3:
@@ -66,6 +67,11 @@ func _ready() -> void:
 	if style == 3 or style == 4:
 		for side in [-1,1]:
 			art.box(Vector3(0,0.006,side*(extent.y-0.08)),Vector3(size.x,0.045,0.13),edges[style])
+
+
+# Override only when the authored kitchen has different pedestrian access.
+func road_crosswalks() -> PackedVector2Array:
+	return PackedVector2Array([Vector2(0,2.2)])
 
 
 func _tiles() -> void:

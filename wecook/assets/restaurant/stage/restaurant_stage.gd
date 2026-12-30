@@ -3,6 +3,9 @@ extends Node3D
 ## a common shell, with no physics, gameplay, network or editable furniture.
 const SURFACE := preload("res://assets/restaurant/stage/surface.gdshader")
 const StaticBatch := preload("res://kitchen/world/static_mesh_batch.gd")
+# Static market exterior has lightweight repeated beams and awnings.
+# Use one measured cell policy per venue; retain local culling elsewhere.
+const VENUE_BATCH_CELL := [10.0,10.0,10.0,10.0,6.0,6.0,6.0,6.0,6.0]
 const TERRACES := [
 	preload("res://assets/restaurant/stage/components/storefront_terrace.tscn"),
 	preload("res://assets/restaurant/stage/components/terrace_country.tscn"),
@@ -10,6 +13,9 @@ const TERRACES := [
 	preload("res://assets/restaurant/stage/components/terrace_market.tscn"),
 	preload("res://assets/restaurant/stage/components/terrace_garden.tscn"),
 	preload("res://assets/restaurant/stage/components/terrace_city.tscn"),
+	preload("res://assets/restaurant/stage/components/terrace_market.tscn"),
+	preload("res://assets/restaurant/stage/components/terrace_courtyard.tscn"),
+	preload("res://assets/restaurant/stage/components/terrace_market.tscn"),
 ]
 const FLOWER_BORDER := preload("res://assets/restaurant/stage/components/flower_border.tscn")
 const GARDEN_ROW := preload("res://assets/restaurant/stage/components/garden_row.tscn")
@@ -21,6 +27,9 @@ const VENUES := [
 	preload("res://assets/restaurant/stage/venues/venue_4.tscn"),
 	preload("res://assets/restaurant/stage/venues/venue_5.tscn"),
 	preload("res://assets/restaurant/stage/venues/venue_6.tscn"),
+	preload("res://assets/restaurant/stage/venues/venue_3.tscn"),
+	preload("res://assets/restaurant/stage/venues/venue_4.tscn"),
+	preload("res://assets/restaurant/stage/venues/venue_9.tscn"),
 ]
 # Exterior, trim, kitchen floor, dining floor, pavement, garden/road.
 const PALETTES := [
@@ -30,6 +39,9 @@ const PALETTES := [
 	["d6b18e","915d4a","e0d9c7","b6b7ae","b38265","96684b","b2a99b","92928b","6c7d79"],
 	["ded4b5","5d9273","e8e4d4","b6cec0","c8aa80","ad916b","c5bba1","aeb29a","729357"],
 	["cabdb7","5b6076","e5e1de","bbc7c6","aa8d78","927460","b9b7b4","9faaa9","697d81"],
+	["e6c8a4","99694c","e4e6d4","bdcdb8","c99769","997453","cabba1","b2a28b","748966"],
+	["e9cca1","a3553e","eddcbd","d1c3aa","c59062","a97959","c9b49a","ae9b82","7a9660"],
+	["d4e2dc","376f77","e5eee8","b4d5d1","bb9973","9f7d5b","c1d0ca","a8bcb5","6d9c9e"],
 ]
 var parts: Dictionary = {}
 var art: Node3D
@@ -42,13 +54,13 @@ func configure(layout: int, theme: int) -> void:
 	art = Node3D.new()
 	art.name = "VenueArt"
 	add_child(art)
-	current_layout = clampi(layout,0,5)
+	current_layout = clampi(layout,0,VENUES.size()-1)
 	var p: Array = PALETTES[current_layout]
-	var wood: String = p[1] if theme == 0 else ["527d77","876445","6f8f9c","915d4a","735d4c","746481","b09065","ad727d"][clampi(theme,0,7)]
+	var wood: String = p[1] if theme == 0 or (current_layout == 7 and theme == 7) or current_layout==8 else ["527d77","876445","6f8f9c","915d4a","735d4c","746481","b09065","ad727d"][clampi(theme,0,7)]
 	# Dark continuous ground, pavement, raised solid building base.
 	_box(Vector3(0,-.52,0),Vector3(64,.24,54),p[8])
 	_floor(Vector3(0,-.385,0),Vector2(64,54),3,p[8],p[8],"667467")
-	if current_layout in [0,2,3,5]:
+	if current_layout in [0,2,3,5,6,7,8]:
 		_floor(Vector3(0,-.371,0),Vector2(30,21),2,p[6],p[7],"8d877a")
 	_box(Vector3(0,-.24,0),Vector3(21.2,.28,15.4),"9e8e78")
 	_floor(Vector3(0,-.095,0),Vector2(21.2,15.4),2,p[6],p[7],"82786b")
@@ -161,8 +173,17 @@ func configure(layout: int, theme: int) -> void:
 				_box(Vector3(x,2.08,-5.18),Vector3(.27,.13,.29),"d2bda2")
 			_awning(0,-5.68,7.5,"596d83","d1bd95")
 			_floor(Vector3(-10.6,-.365,2.0),Vector2(3.5,5.6),0,"d0c4b0","b2b7bc","a59c91")
+		6:
+			_awning(0,-5.68,6.2,"ad6e50","e8d5b5")
+			for x in [-10.5,10.5]:
+				_garden_bed(x,2.1,2.4,4.5,"b9a48e","71965d")
+		8:
+			_awning(-4.8,-5.68,4.2,"4e8690","e0eadc")
+			_awning(4.8,-5.68,4.2,"4e8690","e0eadc")
+			_floor(Vector3(12.8,-.350,0),Vector2(4.2,10.5),3,"478795","347984","478795")
+			_floor(Vector3(10.1,-.340,0),Vector2(1.5,9.5),1,"bc9470","a98b72","705e4d")
 	# Art for each location is an editable TSCN using actual existing models.
-	var exterior := (VENUES[clampi(layout,0,5)] as PackedScene).instantiate()
+	var exterior := (VENUES[clampi(layout,0,VENUES.size()-1)] as PackedScene).instantiate()
 	art.add_child(exterior)
 	exterior.add_child(TERRACES[current_layout].instantiate())
 	# Reuse the same planted border from the storefront; outside both the
@@ -180,7 +201,7 @@ func configure(layout: int, theme: int) -> void:
 			exterior.add_child(row)
 			row.position = at
 	# Batch the exterior and reused static components as one region.
-	StaticBatch.batch_region(exterior,6.0,2,true)
+	StaticBatch.batch_region(exterior,VENUE_BATCH_CELL[current_layout],2,true)
 	_flush()
 
 func _floor(pos: Vector3,size: Vector2,kind: int,a: String,b: String,grout: String) -> MeshInstance3D:

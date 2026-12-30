@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/shared/coastal/harbour_stall_a.tscn" id="west"]
+[ext_resource type="PackedScene" path="res://assets/shared/coastal/harbour_stall_d.tscn" id="east"]
+[ext_resource type="PackedScene" path="res://assets/shared/coastal/fishing_vessel_a.tscn" id="vessel"]
+[ext_resource type="PackedScene" path="res://assets/shared/coastal/dock_piling.tscn" id="piling"]
+[ext_resource type="PackedScene" path="res://assets/shared/table_decor/cargo_crate_prop.tscn" id="crate"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_PROP_LAMP.glb" id="lamp"]
+[ext_resource type="PackedScene" path="res://assets/furniture/furnishings/FU_MENU_BOARD.glb" id="menu"]
+
+[node name="HarbourVenue" type="Node3D"]
+[node name="MarketWest" parent="." instance=ExtResource("west")]
+position = Vector3(-9.5, -0.23, -7.8)
+rotation_degrees = Vector3(0, 18, 0)
+[node name="MarketEast" parent="." instance=ExtResource("east")]
+position = Vector3(9.5, -0.23, -7.8)
+rotation_degrees = Vector3(0, -18, 0)
+[node name="Vessel" parent="." instance=ExtResource("vessel")]
+position = Vector3(12.5, -0.4, 0.3)
+scale = Vector3(0.44, 0.44, 0.44)
+rotation_degrees = Vector3(0, 5, 0)
+[node name="PilingNorth" parent="." instance=ExtResource("piling")]
+position = Vector3(11, 0.5, -3.2)
+[node name="PilingSouth" parent="." instance=ExtResource("piling")]
+position = Vector3(11, 0.5, 3.2)
+[node name="CrateWest" parent="." instance=ExtResource("crate")]
+position = Vector3(-10.2, -0.2, -2.1)
+[node name="CrateWestII" parent="." instance=ExtResource("crate")]
+position = Vector3(-10.8, -0.2, -0.6)
+rotation_degrees = Vector3(0, 18, 0)
+scale = Vector3(0.83, 0.83, 0.83)
+[node name="CrateEast" parent="." instance=ExtResource("crate")]
+position = Vector3(9.3, -0.2, 3.7)
+[node name="Lamp" parent="." instance=ExtResource("lamp")]
+position = Vector3(-10, -0.23, 3.6)
+scale = Vector3(0.85, 0.85, 0.85)
+[node name="Menu" parent="." instance=ExtResource("menu")]
+position = Vector3(2.1, -0.23, 6.1)
+rotation_degrees = Vector3(0, -12, 0)
+scale = Vector3(1.6, 1.6, 1.6)

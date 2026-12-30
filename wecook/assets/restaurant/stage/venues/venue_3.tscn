@@ -2,8 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://levels/level_14/visuals/venice/house_aqua.tscn" id="house2"]
 [ext_resource type="PackedScene" path="res://levels/level_14/visuals/venice/house_peach.tscn" id="house"]
-[ext_resource type="PackedScene" path="res://assets/shared/architecture/bao_house_tea.tscn" id="tea"]
-[ext_resource type="PackedScene" path="res://assets/shared/coastal/harbour_stall_d.tscn" id="stall2"]
+[ext_resource type="PackedScene" path="res://assets/shared/coastal/harbour_stall_b.tscn" id="tea"]
 [ext_resource type="PackedScene" path="res://assets/map/LS_DL_CMP_BENCH.glb" id="bench"]
 [ext_resource type="PackedScene" path="res://assets/map/LS_DL_BCH_UMBRELLA.glb" id="umbrella"]
 [ext_resource type="PackedScene" path="res://assets/furniture/furnishings/FU_PLANT.glb" id="plant"]
@@ -11,22 +10,22 @@
 [ext_resource type="PackedScene" path="res://assets/map/LS_PROP_BUSH.glb" id="bush"]
 [ext_resource type="PackedScene" path="res://assets/map/LS_PROP_FLOWER.glb" id="flower"]
 [ext_resource type="PackedScene" path="res://assets/furniture/furnishings/FU_MENU_BOARD.glb" id="menu"]
-[ext_resource type="PackedScene" path="res://assets/cafe/decor/venues/outdoor_harbour_bar_decor.tscn" id="side_landmark"]
+[ext_resource type="PackedScene" path="res://assets/shared/coastal/harbour_stall_c.tscn" id="side_landmark"]
 
 [node name="Venue3" type="Node3D"]
 
-[node name="House21" parent="." instance=ExtResource("house2")]
-position = Vector3(-10, 0.45000000000000007, -7.9)
+[node name="ShopWest" parent="." instance=ExtResource("house2")]
+position = Vector3(-10, 0.45, -7.9)
 rotation_degrees = Vector3(0, 20, 0)
 scale = Vector3(0.96, 0.96, 0.96)
 
-[node name="House2" parent="." instance=ExtResource("house")]
-position = Vector3(10, 0.45000000000000007, -7.9)
+[node name="ShopEast" parent="." instance=ExtResource("house")]
+position = Vector3(10, 0.45, -7.9)
 rotation_degrees = Vector3(0, -20, 0)
 scale = Vector3(0.96, 0.96, 0.96)
 
-[node name="Tea3" parent="." instance=ExtResource("tea")]
-position = Vector3(0, -0.23, -8.8)
+[node name="Market3" parent="." instance=ExtResource("tea")]
+position = Vector3(0, -0.23, -7.8)
 rotation_degrees = Vector3(0, 0, 0)
 scale = Vector3(1.0, 1.0, 1.0)
 
@@ -70,6 +69,12 @@ position = Vector3(2.1, -0.23, 6.1)
 rotation_degrees = Vector3(0, -12, 0)
 scale = Vector3(1.65, 1.65, 1.65)
 
+[node name="HarbourEast" parent="." instance=ExtResource("bush")]
+position = Vector3(6.6,-0.23,-7.0)
+scale = Vector3(1.35,1.35,1.35)
+[node name="HarbourWest" parent="." instance=ExtResource("bush")]
+position = Vector3(-6.6,-0.23,-7.0)
+scale = Vector3(1.35,1.35,1.35)
 [node name="LocalStorefront" parent="." instance=ExtResource("side_landmark")]
 position = Vector3(-11.0, -0.23, -1.2)
 rotation_degrees = Vector3(0, 12, 0)

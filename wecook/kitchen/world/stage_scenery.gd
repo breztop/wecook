@@ -49,7 +49,7 @@ void fragment(){
 		paint.set_shader_parameter("tint",Color(colors[theme]))
 		water.material_override = paint
 		water.position.y = -0.82
-	if theme in [0,5,8]:
+	if theme in [0,5,8] and not architecture:
 		bank.add_child(preload("res://levels/shared/night_market.tscn").instantiate())
 	if theme in [1,8]:
 		var district := preload("res://levels/shared/skyline.tscn").instantiate() as Node3D
@@ -141,7 +141,7 @@ void fragment(){
 			else:
 				for i in 24:
 					art.orb(Vector3(side*(spread-1.8-0.7*sin(i*3.7)),-0.69,i*0.55-6.7),Vector3(0.52,0.08,0.4),"a0ddd7")
-	if theme in [0,5,8]:
+	if theme in [0,5,8] and not architecture:
 		for side in [-1,1]:
 			for i in 4:
 				bank.lamp(Vector3(side*(spread-1.2),1.1,-4.6+i*3.7),"fc5780")

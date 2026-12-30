@@ -3,14 +3,15 @@ extends RefCounted
 const IDS := [&"adventure", &"restaurant", &"arena"]
 const TITLES := ["Co-op World", "Corner Grill", "Arena"]
 const Tutorial := preload("res://modes/restaurant/data/tutorial_course.gd")
-const SHOPS := Tutorial.NAMES + ["Headquarters","Practice","Downtown"]
+const SHOPS := Tutorial.BASE_NAMES + ["Headquarters","Practice","Downtown"] + Tutorial.EXTRA_NAMES
 
 # Arena stops are a separate district index, not campaign level numbers.
-const ARENA_NAMES := ["Sashimi Duel", "Kitchen Clash"]
-const ARENA_STOPS := [Vector3(-8,0,0), Vector3(8,0,0)]
-const ARENA_EXTENT := Vector3(19,0,13)
+const Arena := preload("res://modes/versus/arena_catalog.gd")
+const ARENA_NAMES := Arena.NAMES
+const ARENA_STOPS := [Vector3(-8,0,0), Vector3(8,0,0), Vector3(0,0,7.4), Vector3(8,0,7.4), Vector3(-8,0,7.4), Vector3(0,0,0), Vector3(8,0,14.0)]
+const ARENA_EXTENT := Vector3(19,0,19)
 const BUILDINGS := ["CS_RAMEN_STALL","Clockhouse","CS_SUSHI_CART","CS_SHOP_A",
-	"CS_SHOP_B","Bakery","NoodleBar","Orchard","CS_SHOP_B"]
+	"CS_SHOP_B","Bakery","NoodleBar","Orchard","CS_SHOP_B","CS_RAMEN_STALL","Bakery","CS_SUSHI_CART"]
 
 
 static func stop(i: int) -> Vector3:
@@ -22,7 +23,7 @@ static func arena_stop(i: int) -> Vector3:
 
 
 static func build(route, arena: bool) -> void:
-	var extent := ARENA_EXTENT if arena else Vector3(17,0,15)
+	var extent := ARENA_EXTENT if arena else Vector3(17,0, maxf(15.0, (ceili(SHOPS.size()/3.0)-2)*9.0+6.0))
 	route.vehicle.limit = extent
 	route.vehicle.terrain.configure_district(&"arena" if arena else &"restaurant", extent)
 	route._lighting()
@@ -63,8 +64,8 @@ static func _coastal_gardens(route, extent: Vector3, arena: bool) -> void:
 
 
 static func _restaurants(route) -> void:
-	route.add_child(preload("res://ui/map_roads.gd").new().build_district(route.details))
-	for row in [-1,0,1]:
+	route.add_child(preload("res://ui/map_roads.gd").new().build_district(route.details,SHOPS.size()))
+	for row in range(-1,ceili(SHOPS.size()/3.0)-1):
 		for side in [-1,1]:
 			var corner := Vector3(side*5,0,row*9-3)
 			route._model("CS_LANTERN_STRING",corner,1.2)
@@ -85,7 +86,7 @@ static func _restaurants(route) -> void:
 		for side in [-1,1]:
 			var front := shop + Vector3(side * 1.25,-.01,1.68)
 			route.details.place(&"Planter",front,0,Vector3.ONE*.45)
-		route._caption(p+Vector3(0,.26,1.55),"%02d"%(i+1))
+		route._caption(p+Vector3(0,.26,1.55 if Tutorial.is_lesson(i) else -1.55),"%02d"%Tutorial.chapter(i) if Tutorial.is_lesson(i) else ["HQ","P","D"][i-Tutorial.HEADQUARTERS])
 		route.details.place(&"SwitchRim",p + Vector3.UP * .015,0,Vector3.ONE * .89)
 	# Low peripheral town furniture stays outside the driving limit.
 	for side in [-1,1]:
@@ -99,12 +100,27 @@ static func _restaurants(route) -> void:
 		route.details.place(&"Beacon",beacon,0,Vector3.ONE*.69)
 
 
-# Two authored venues on one connected seaside road loop. Reuse the normal
+# Three authored venues on one connected seaside road loop. Reuse the normal
 # van, parking circles, road mesh and batched scenery kit of the co-op map.
 static func _arena(route) -> void:
 	route.add_child(preload("res://ui/map_roads.gd").new().build_arena(route.details, ARENA_STOPS))
 	for i in ARENA_STOPS.size():
 		var p := arena_stop(i)
+		if i == 2:
+			_heat_venue(route,p)
+			continue
+		if i == 3:
+			_fry_venue(route,p)
+			continue
+		if i==4:
+			_bao_venue(route,p)
+			continue
+		if i==5:
+			_pizza_venue(route,p)
+			continue
+		if i==6:
+			_seafood_venue(route,p)
+			continue
 		var court := p + Vector3(0,0,-5.25)
 		route.block(court + Vector3.DOWN * .08,Vector3(12.2,.18,6.3),"d9b27e" if i == 0 else "b6c4bc")
 		route.block(court + Vector3(0,.015,-2.6),Vector3(12.1,.04,.24),"b98b60" if i == 0 else "7895a3")
@@ -132,7 +148,7 @@ static func _arena(route) -> void:
 		else:
 			route._model("FG_LIGHT_ARCH",court+Vector3(0,0,1.05),1.25)
 			route.details.place(&"Bunting",court + Vector3(0,0,-2.1),0,Vector3.ONE*.70)
-		# Both stops use the same flag/landing marker as campaign levels.
+		# All stops use the same flag/landing marker as campaign levels.
 		route.details.place(&"SwitchRim",p + Vector3.UP*.015,0,Vector3.ONE*.89)
 		var pole := p + Vector3(0,0,-1.55)
 		route.flags.append(route._flag(pole))
@@ -149,8 +165,8 @@ static func _arena(route) -> void:
 		route._model("FG_BALLOON_CART",p,.85)
 		route.vehicle.reserve(p,1.1)
 		# Matching picnic gardens along the rear loop: clear of road and stops.
-		for x in [3.5,12.4]:
-			var garden := Vector3(side*x,0,10.45)
+		for x in [12.4]:
+			var garden := Vector3(side*x,0,11.8 if side>0 else 11.9)
 			route.details.place(&"PetalTree",garden,side*.32,Vector3.ONE*.94)
 			route.details.contact(garden,1.65,1.55)
 			route.vehicle.reserve(garden,.95)
@@ -188,6 +204,74 @@ static func _arena(route) -> void:
 	_crowd_batches(route,crowd)
 
 
+# The south venue fronts the already connected road; no separate driving map.
+static func _heat_venue(route,p:Vector3)->void:
+	var court:=p+Vector3(0,0,4.35)
+	route.block(court+Vector3.DOWN*.08,Vector3(11.5,.18,5.6),"c5ad78")
+	route.details.contact(court,11.1,5.2)
+	route.block(court+Vector3(0,.22,.75),Vector3(.18,.44,3.0),"dace9b")
+	for side in [-1,1]:
+		var shop:=court+Vector3(side*2.65,0,.6)
+		route.details.place(&"Planter",shop+Vector3(side*1.95,0,-1.35),PI,Vector3.ONE*.65)
+		route._model("CS_RAMEN_STALL",shop,.89,PI)
+		route.vehicle.reserve(shop,2.05)
+		var lamp:=p+Vector3(side*3.4,0,2.05)
+		route._model("PROP_LAMP",lamp,.82)
+		route.vehicle.reserve(lamp,.48)
+		route.block(shop+Vector3(0,.12,-1.9),Vector3(3.7,.20,.22),"d76357" if side<0 else "538dcc")
+	route.details.place(&"SwitchRim",p+Vector3.UP*.015,0,Vector3.ONE*.89)
+	route.flags.append(route._flag(p+Vector3(0,0,1.6)))
+	route.labels.append(route._caption(p+Vector3(0,.26,-1.55),"03"))
+
+
+# Eastern lower plaza: existing south road and a separate compact food court.
+static func _fry_venue(route,p:Vector3)->void:
+	var court:=p+Vector3(4.2,0,0)
+	route.block(court+Vector3.DOWN*.08,Vector3(4.2,.18,5.8),"dcb88b")
+	route.details.contact(court,3.8,5.5)
+	route.block(court+Vector3(0,.22,0),Vector3(3.6,.44,.16),"e8d5b5")
+	for side in [-1,1]:
+		var shop:=court+Vector3(.25,0,side*1.55)
+		route._model("FG_POPCORN_CART",shop,1.02,-PI/2)
+		route.vehicle.reserve(shop,1.2)
+		route.block(shop+Vector3(-1.35,.1,0),Vector3(.22,.20,2.5),"d76357" if side<0 else "538dcc")
+		route.details.place(&"Planter",shop+Vector3(.95,0,side*.7),0,Vector3.ONE*.5)
+	route.details.place(&"SwitchRim",p+Vector3.UP*.015,0,Vector3.ONE*.89)
+	route.flags.append(route._flag(p+Vector3(1.55,0,0)))
+	route.labels.append(route._caption(p+Vector3(-1.55,.26,0),"04"))
+
+
+# Southwest twin steamer stalls stand outside the existing loop.
+static func _bao_venue(route,p:Vector3)->void:
+	var court:=p+Vector3(-4.2,0,0)
+	route.block(court+Vector3.DOWN*.08,Vector3(4.2,.18,5.8),"e5c798")
+	route.details.contact(court,3.8,5.5)
+	route.block(court+Vector3(0,.22,0),Vector3(3.6,.44,.16),"dfb25e")
+	for side in [-1,1]:
+		var shop:=court+Vector3(-.25,0,side*1.55)
+		route._model("CS_RAMEN_STALL",shop,.78,PI/2)
+		route.vehicle.reserve(shop,1.35)
+		route.block(shop+Vector3(1.35,.1,0),Vector3(.22,.20,2.5),"d76357" if side<0 else "538dcc")
+	route.details.place(&"SwitchRim",p+Vector3.UP*.015,0,Vector3.ONE*.89)
+	route.flags.append(route._flag(p+Vector3(-1.55,0,0)))
+	route.labels.append(route._caption(p+Vector3(1.55,.26,0),"05"))
+
+
+# Sixth stop uses the existing central north junction and shared storefronts.
+static func _pizza_venue(route,p:Vector3)->void:
+	var court:=p+Vector3(0,0,-3.8)
+	route.block(court+Vector3.DOWN*.08,Vector3(4.9,.18,3.4),"d7a477")
+	route.details.contact(court,4.6,3.1)
+	for side in [-1,1]:
+		var shop:=court+Vector3(side*1.55,0,-.05)
+		route._model("CS_SHOP_A",shop,.68)
+		route.vehicle.reserve(shop,1.28)
+		route.block(shop+Vector3(0,.10,1.1),Vector3(2.55,.20,.16),"d76357" if side<0 else "538dcc")
+	route.details.place(&"SwitchRim",p+Vector3.UP*.015,0,Vector3.ONE*.89)
+	route.flags.append(route._flag(p+Vector3(0,0,-1.55)))
+	route.labels.append(route._caption(p+Vector3(0,.26,1.55),"06"))
+
+
 # The audience is static decoration, not simulated NPCs. Four solid-color
 # batches replace 144 separate sphere nodes from the old district.
 static func _crowd_part(crowd: Dictionary, p: Vector3, size: Vector3, color: String) -> void:
@@ -215,3 +299,17 @@ static func _crowd_batches(route, crowd: Dictionary) -> void:
 		node.name = "StandCrowd_" + color
 		node.multimesh = instances
 		route.add_child(node)
+
+# Seventh venue fronts a new south-eastern pier spur; all old stops stay put.
+static func _seafood_venue(route,p:Vector3)->void:
+	var court:=p+Vector3(0,0,3.6)
+	route.block(court+Vector3.DOWN*.08,Vector3(5.4,.18,3.8),"9fb7af")
+	route.details.contact(court,5.1,3.5)
+	for side in [-1,1]:
+		var shop:=court+Vector3(side*1.45,0,.1)
+		route._model("CS_SUSHI_CART",shop,.80,PI)
+		route.vehicle.reserve(shop,1.25)
+		route.block(shop+Vector3(0,.10,-1.15),Vector3(2.5,.20,.16),"d76357" if side<0 else "538dcc")
+	route.details.place(&"SwitchRim",p+Vector3.UP*.015,0,Vector3.ONE*.89)
+	route.flags.append(route._flag(p+Vector3(0,0,1.55)))
+	route.labels.append(route._caption(p+Vector3(0,.26,-1.55),"07"))

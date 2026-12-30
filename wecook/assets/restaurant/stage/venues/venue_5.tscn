@@ -1,32 +1,32 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://assets/shared/architecture/bao_house_tea.tscn" id="tea"]
-[ext_resource type="PackedScene" path="res://assets/shared/architecture/bao_house_flour.tscn" id="flour"]
+[ext_resource type="PackedScene" path="res://assets/shared/architecture/sushi_house_fish.tscn" id="shop_a"]
+[ext_resource type="PackedScene" path="res://assets/shared/architecture/sushi_house_tea.tscn" id="shop_b"]
 [ext_resource type="PackedScene" path="res://assets/map/LS_PINE.glb" id="pine"]
 [ext_resource type="PackedScene" path="res://assets/map/LS_PROP_BUSH.glb" id="bush"]
 [ext_resource type="PackedScene" path="res://assets/map/LS_DL_CMP_BENCH.glb" id="bench"]
 [ext_resource type="PackedScene" path="res://assets/map/LS_PROP_FLOWER.glb" id="flower"]
 [ext_resource type="PackedScene" path="res://assets/map/LS_PROP_LAMP.glb" id="lamp"]
-[ext_resource type="PackedScene" path="res://assets/cafe/decor/venues/coffee_corner_decor.tscn" id="side_landmark"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_CS_SUSHI_CART.glb" id="side_landmark"]
 
 [node name="Venue5" type="Node3D"]
 
-[node name="Tea1" parent="." instance=ExtResource("tea")]
-position = Vector3(-7.9, -0.23, -8.1)
+[node name="ShopWest" parent="." instance=ExtResource("shop_a")]
+position = Vector3(-7.9, -0.23, -7.8)
 rotation_degrees = Vector3(0, 0, 0)
-scale = Vector3(1.15, 1.15, 1.15)
+scale = Vector3(1.08, 0.83, 1.08)
 
-[node name="Flour2" parent="." instance=ExtResource("flour")]
-position = Vector3(7.9, -0.23, -8.1)
+[node name="ShopEast" parent="." instance=ExtResource("shop_b")]
+position = Vector3(7.9, -0.23, -7.8)
 rotation_degrees = Vector3(0, 0, 0)
-scale = Vector3(1.06, 1.06, 1.06)
+scale = Vector3(1.05, 0.86, 1.05)
 
-[node name="Pine3" parent="." instance=ExtResource("pine")]
+[node name="PineWest" parent="." instance=ExtResource("pine")]
 position = Vector3(-11.7, -0.23, -5.7)
 rotation_degrees = Vector3(0, 0, 0)
 scale = Vector3(1.1, 1.1, 1.1)
 
-[node name="Pine4" parent="." instance=ExtResource("pine")]
+[node name="PineEast" parent="." instance=ExtResource("pine")]
 position = Vector3(11.6, -0.23, -4.8)
 rotation_degrees = Vector3(0, 0, 0)
 scale = Vector3(1.25, 1.25, 1.25)
@@ -82,6 +82,6 @@ rotation_degrees = Vector3(0, 0, 0)
 scale = Vector3(0.85, 0.85, 0.85)
 
 [node name="LocalStorefront" parent="." instance=ExtResource("side_landmark")]
-position = Vector3(-10.8, -0.23, 0.0)
-rotation_degrees = Vector3(0, 15, 0)
+position = Vector3(-10.8, -0.23, -0.15)
+rotation_degrees = Vector3(0, 90, 0)
 scale = Vector3(1.15, 1.15, 1.15)

@@ -21,6 +21,26 @@ static func can_move(s, src: int, dst: int, locked: Dictionary) -> bool:
 	return src >= 0 and dst >= 0 and src != dst and not locked.has(src) and not locked.has(dst) and not Cook.transfer_plan(s,s.stations[src],s.stations[dst]).is_empty()
 
 
+# Return the exact output cell direction (not the destination anchor).
+# A two-cell sink may be contacted on its non-anchor tile.
+static func choose_output(s,at:Dictionary,src:int,m:Dictionary,locked:Dictionary) -> Array:
+	for direction in outputs(m):
+		var dst:int=at.get(m.cell+direction,-1)
+		if can_move(s,src,dst,locked):
+			return [dst,direction]
+	return []
+
+
+# Read-only splitter guidance follows the same hand plan and port order.
+# Actual transfers still reserve non-overlapping jobs at the authority.
+static func splitter_feedback(s,index:int,at:Dictionary) -> String:
+	var m:Dictionary=s.stations[index]
+	if m.item=="":return "wait"
+	var plan:=choose_output(s,at,index,m,{})
+	if plan.is_empty():return "blocked"
+	return "ready" if plan[1]==outputs(m)[0] else "fallback"
+
+
 # Read from a single state, then commit non-overlapping pairs. Even in a ring
 # each item advances at most one cell in a logistics tick. The commit rechecks
 # the public hand plan, because multiple racks share one finite plate count.
@@ -37,6 +57,7 @@ static func step(s):
 			continue
 		var src: int = i
 		var dst: int = i
+		var used_port:=Vector2i.ZERO
 		if m.item == "":
 			if m.kind not in ["grab", "portion"]:
 				continue
@@ -45,16 +66,13 @@ static func step(s):
 		else:
 			if m.kind == "combine" and m.item not in Menu.PRICES:
 				continue
-			dst = -1
-			for direction in outputs(m):
-				var candidate: int = at.get(m.cell+direction,-1)
-				if can_move(s,src,candidate,locked):
-					dst = candidate
-					break
-			if dst < 0: continue
+			var plan:=choose_output(s,at,src,m,locked)
+			if plan.is_empty():continue
+			dst=plan[0]
+			used_port=plan[1]
 		locked[src] = true
 		locked[dst] = true
-		jobs.append([s.stations[src],s.stations[dst],m])
+		jobs.append([s.stations[src],s.stations[dst],m,used_port])
 	for job in jobs:
 		if not Cook.transfer(s,job[0],job[1]):
 			continue
@@ -62,7 +80,7 @@ static func step(s):
 		m.cooldown = maxi(0, 3 - m.level)
 		if m.kind == "split":
 			# Choose the opposite of the port actually used, including fallback.
-			m.side = job[1].cell - m.cell == Map.DIRECTIONS[(m.rot+3)%4]
+			m.side = job[3] == Map.DIRECTIONS[(m.rot+3)%4]
 
 
 static func tick(s, dt):

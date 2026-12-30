@@ -38,6 +38,17 @@ func _world() -> Shared:
 	return kitchen
 
 
+func pad_clear(host:Shared,point:Vector3)->bool:
+	var q:=PhysicsShapeQueryParameters3D.new()
+	var capsule:=CapsuleShape3D.new()
+	capsule.radius=.29
+	capsule.height=1.13
+	q.shape=capsule
+	q.collision_mask=1
+	q.transform=Transform3D(Basis.IDENTITY,point+Vector3(0,.59,0))
+	return host.get_world_3d().direct_space_state.intersect_shape(q,1).is_empty()
+
+
 func _run() -> void:
 	var host:=_world()
 	var guest:=_world()
@@ -51,6 +62,8 @@ func _run() -> void:
 			var b:=host.stations[other].position
 			check(is_equal_approx(a.x,-b.x) and is_equal_approx(a.z,b.z),"Mirrored fixture "+String(id))
 	check(s.orders.size()==1,"Initial order released")
+	for obstacle in host.obstacles:
+		check(pad_clear(host,obstacle.position),"open pad is traversable on either side")
 	for team in [1,2]:
 		var prefix: String = "a_" if team==1 else "b_"
 		s.interact(team,StringName(prefix+"fish"))
@@ -83,11 +96,51 @@ func _run() -> void:
 	check(host.cooks[1].position.x>2.4,"Physical player crosses the open promenade")
 	host.cooks[1].position=host.stations[&"b_switch"].position+Vector3(0,0,1.1)
 	host.cooks[2].position=host.obstacles[1].position
+	host.refresh_world()
+	check(host.markers[1].text.ends_with(tr("Area busy")) and host.obstacle_blocker(2)==1,"real occupied pad is not ready")
+	check(not s.can_use(1,&"b_switch") and s.action_hint(1,&"b_switch")=="A player is in the obstacle area","world-aware shared hand plan rejects real cook occupancy")
+	s.interact(1,&"b_switch")
+	check(s.slots[&"b_switch"].timer==0,"direct state action also refuses real occupied pad")
 	check(host.try_interact_result(1,&"b_switch")==Shared.UseResult.REJECTED,"Cannot spawn obstacle onto another player")
-	host.cooks[2].position=host.spawns[2].position
+	var origin:=host.obstacles[1].position
+	host.cooks[2].position=origin+Vector3(.75,0,.75)
+	check(host.obstacle_blocker(2)==1 and host.try_interact_result(1,&"b_switch")==Shared.UseResult.REJECTED,"rounded corner overlap rejected")
+	# Real ingredient launch ending on the open pad: prevent a crate
+	# from appearing over a parcel even if the cook has moved away.
+	s.interact(2,&"b_fish")
+	var launched:=false
+	for dir in [Vector2.RIGHT,Vector2.LEFT,Vector2.UP,Vector2.DOWN]:
+		var from:Vector3=origin-Vector3(dir.x,0,dir.y)*4.5
+		if not pad_clear(host,from):continue
+		host.cooks[2].position=from
+		var parcel=host.flight.aim_path(2,dir)
+		if parcel.valid and parcel.station==&"" and parcel.target.distance_to(origin)<.05:
+			launched=host.flight.launch(2,dir)
+			break
+	check(launched,"real throw aimed at pad")
+	if launched:
+		for i in 30:host.advance_work(1.0/60,{})
+		host.refresh_world()
+		check(host.obstacle_blocker(2)==2 and host.markers[1].text.ends_with(tr("Area busy")),"actual landed ingredient blocks crate spawn")
+		check(not s.can_use(1,&"b_switch") and s.action_hint(1,&"b_switch")=="Clear the obstacle area first","shared hand eligibility and prompt reject actual parcel occupancy")
+		s.interact(1,&"b_switch")
+		check(s.slots[&"b_switch"].timer==0,"direct state action cannot spawn on actual landed food")
+		check(host.try_interact_result(1,&"b_switch")==Shared.UseResult.REJECTED,"occupied by food rejection")
+		host.cooks[2].position=origin
+		check(host.flight.pick(2,host.flight.nearby(2)),"actual pickup clears parcel")
+		s.interact(2,&"b_bin")
+	host.cooks[2].position=origin+Vector3(.99,0,0)
+	host.refresh_world()
+	check(host.obstacle_blocker(2)==0 and host.markers[1].text.ends_with(tr("Ready")),"safe adjacent chef does not falsely block pad")
 	check(host.try_interact_result(1,&"b_switch")==Shared.UseResult.APPLIED,"Visiting rival triggers bounded obstruction")
 	host.refresh_world()
 	check(host.obstacles[1].collision_layer==1 and host.obstacles[1].visible,"Physical obstacle is visible and collidable")
+	await physics_frame
+	var pad:=host.obstacles[1].position
+	check(not pad_clear(host,pad),"active crate blocks real chef capsule")
+	check(pad_clear(host,host.cooks[2].position),"safe adjacent chef does not overlap activated box")
+	for offset in [-1.65,1.65]:
+		check(pad_clear(host,pad+Vector3(0,0,offset)),"active crate leaves two clear bypasses")
 	check(host.try_interact_result(1,&"b_switch")==Shared.UseResult.REJECTED,"Switch cannot be spammed")
 	var host_replica:=Replica.new(host)
 	var guest_replica:=Replica.new(guest)
@@ -108,6 +161,8 @@ func _run() -> void:
 	host.advance_work(4.2,{})
 	host.refresh_world()
 	check(not s.blocked(2) and not host.obstacles[1].visible,"Obstacle self-clears in four seconds")
+	await physics_frame
+	check(pad_clear(host,pad),"expired crate returns safe crossing")
 	s.select_team(2)
 	packet=host_replica.snapshot(1,2)
 	s.select_team(1)

@@ -111,7 +111,7 @@ func _ready() -> void:
 			item_view.position = rinse_dirty_anchor
 		elif (kind in State.BAO_KINDS or kind in [State.Kind.SOUP, State.Kind.SEAFOOD_GRILL]) and machine.has_node("FoodAnchor"):
 			item_view.position = to_local(machine.get_node("FoodAnchor").global_position)
-		status.position.y = item_view.position.y + 0.46
+		status.position.y = item_view.position.y + (0.73 if kind == State.Kind.BAO_CRIMP else 0.46)
 	_preview = get_viewport().has_meta("kitchen_preview")
 	add_child(trim)
 	if kind == State.Kind.HATCH:
@@ -248,8 +248,7 @@ func render_slot(state: State, focus_mask: int, smooth := false) -> void:
 			progress = state.bao_progress(slot)
 			if crimp_machine != null:
 				var bits := int(slot.timer) if slot.item in State.BAO_RAW else 0
-				crimp_machine.get_node("NorthDone").visible = (bits & 1) != 0
-				crimp_machine.get_node("SouthDone").visible = (bits & 2) != 0
+				crimp_machine.call("present_bits",bits)
 			text = tr(state.bao_hint(slot)) if slot.item != State.Item.EMPTY or selection.visible else " "
 			color = GOLD if progress > 0.0 and progress < 1.0 else MINT
 		State.Kind.RINSE:
@@ -325,10 +324,11 @@ func render_slot(state: State, focus_mask: int, smooth := false) -> void:
 			elif slot.item in [State.Item.BURNT, State.Item.BURNT_TRAY, State.Item.BAO_BURNT]:
 				text = tr("BURNT")
 				color = PINK
-	var interpolate := smooth and meter.visible and progress > 0 and absf(progress - _progress) < 0.25
+	var show_meter := progress > 0 and kind != State.Kind.BAO_CRIMP
+	var interpolate := smooth and meter.visible and show_meter and absf(progress - _progress) < 0.25
 	_progress = progress
 	set_process(interpolate)
-	meter.visible = progress > 0
+	meter.visible = show_meter
 	if meter.visible:
 		if not interpolate:
 			meter.scale.x = progress

@@ -113,8 +113,8 @@ func carry(cook: CharacterBody3D, before: Vector3, delta: float, can_fall := fal
 	cook.velocity.y = 0
 	for i in portal_count():
 		var gate := portals[i]
-		if at.distance_to(gate) < 0.58 and before.distance_to(gate) >= 0.58:
-			at = portals[i ^ 1]
+		if at.distance_to(gate) < 0.58 and before.distance_to(gate) >= 0.58 and portal_entry_allowed(cook,i):
+			at = portal_arrival(cook,i,before,at)
 			break
 	cook.position = at
 	return false
@@ -135,9 +135,24 @@ func advance(food: Pass, seconds: float, free: Callable, replica := false) -> vo
 	seek(seconds)
 
 
+# Optional authored presentation hint. Never participates in authority or collision.
+func landing_risk(_point: Vector3, _station: StringName) -> bool:
+	return false
+
+
 func throw_distance(_start: Vector3, _direction: Vector3, distance: float) -> float:
 	return distance
 
 
 func portal_count() -> int:
 	return portals.size()
+
+
+# The default portal semantics are unchanged. Authored portal encounters
+# may reserve a collision-safe arrival without changing any network fields.
+func portal_entry_allowed(_cook: CharacterBody3D,_index:int) -> bool:
+	return true
+
+
+func portal_arrival(_cook: CharacterBody3D,index:int,_before:Vector3,_at:Vector3) -> Vector3:
+	return portals[index ^ 1]

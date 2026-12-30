@@ -35,8 +35,11 @@ func _run() -> void:
 		check(route.prepare_next(), "district prebuilt off-tree")
 		root.add_child(route)
 		var terrain = route.vehicle.terrain
-		check(route.vehicle.limit.is_equal_approx(District.ARENA_EXTENT if id == &"arena" else Vector3(17,0,15)), "district vehicle limit")
-		check(route.vehicle.obstacles.size() == (39 if id == &"arena" else 18), "authored obstacle count")
+		check(route.vehicle.limit.is_equal_approx(District.ARENA_EXTENT if id == &"arena" else Vector3(17,0,24)), "district vehicle limit")
+		print("DISTRICT OBSTACLES ",id," ",route.vehicle.obstacles.size())
+		# Baseline .152 has 45 arena and 24 restaurant reservations;
+		# the new seafood court adds exactly two, outside the driving spur.
+		check(route.vehicle.obstacles.size() == (47 if id == &"arena" else 24), "authored obstacle count")
 		check(route.details.instances.is_empty(), "shared detail batches flushed")
 		check(route.has_node("Meadow") and route.has_node("Scree"), "coastal decoration")
 		check(is_equal_approx(route.camera.environment.ambient_light_energy, .235 * .86), "co-op ambient lighting")
@@ -62,15 +65,17 @@ func _run() -> void:
 			check(route.vehicle.clear_at(p,0), "reachable parking")
 			check(terrain.floor_at(p) == 0, "terrain under parking")
 		if id == &"arena":
-			check(route.has_node("Streets") and route.get_node("Landing").multimesh.instance_count == 2, "two arena landings and connected street network")
-			check(route.flags.size() == 2 and route.labels.size() == 2, "both stop markers")
-			check(route.labels[0].text == "01" and route.labels[1].text == "02", "numbered flags")
+			check(route.has_node("Streets") and route.get_node("Landing").multimesh.instance_count == District.ARENA_STOPS.size(), "all arena landings and connected street network")
+			check(route.flags.size() == District.ARENA_STOPS.size() and route.labels.size() == District.ARENA_STOPS.size(), "all arena stop markers")
+			for index in route.labels.size():check(route.labels[index].text=="%02d"%(index+1),"numbered flags")
 			for sample in range(-8,9):
 				check(route.vehicle.clear_at(Vector3(sample,0,0),0), "clear arena through road")
 				check(route.vehicle.clear_at(Vector3(sample,0,7.4),0), "clear arena loop")
 			for x in [-8,0,8]:
 				for z in 8:
 					check(route.vehicle.clear_at(Vector3(x,0,z),0), "clear arena loop cross road")
+			for z in range(8,15):
+				check(route.vehicle.clear_at(Vector3(8,0,z),0), "clear southeast arena spur")
 			var crowd := 0
 			var batches := 0
 			for child in route.get_children():
@@ -79,7 +84,7 @@ func _run() -> void:
 					crowd += child.multimesh.instance_count
 			check(batches == 4 and crowd == 144,"arena audience batched")
 		else:
-			check(route.has_node("Streets") and route.get_node("Landing").multimesh.instance_count == 9, "restaurant street network")
+			check(route.has_node("Streets") and route.get_node("Landing").multimesh.instance_count == District.SHOPS.size(), "restaurant street network")
 		route.queue_free()
 		await process_frame
 	check(meshes[0] != meshes[1] and coasts[0] != coasts[1], "district caches independent")

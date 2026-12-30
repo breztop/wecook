@@ -23,6 +23,7 @@ var _templates: Dictionary = {}
 var _linens: Dictionary = {}
 var _port_mesh: ArrayMesh
 var _port_material: StandardMaterial3D
+var _port_alternate_material: StandardMaterial3D
 const TABLE_SETTING := preload("res://assets/restaurant/stage/components/table_setting.tscn")
 const LINEN := preload("res://assets/restaurant/stage/table_linen.gdshader")
 
@@ -129,7 +130,7 @@ func stock(root: Node3D, view, key: String, yaw: float) -> void:
 # Use measured full transformed bounds, not one imported mesh's local AABB.
 const TABLE := preload("res://assets/furniture/furnishings/FU_TABLE_ROUND.glb")
 const CHAIR := preload("res://assets/furniture/furnishings/FU_CHAIR.glb")
-const FURNITURE_TONES := ["b47748", "9b6e43", "7b746c", "a05f3e", "629780", "535d79", "b17b45", "b67572"]
+const FURNITURE_TONES := ["b47748", "9b6e43", "7b746c", "a05f3e", "629780", "535d79", "b17b45", "b67572", "4c8f94"]
 
 func _bounds(node: Node3D) -> AABB:
 	var result := AABB()
@@ -242,7 +243,7 @@ func appliance(root: Node3D, kind: String, id: String, yaw: float) -> float:
 	# Source GLBs have their working side along +X. Turn it into +Z
 	# (towards the aisle in the default rear worktop row).
 	var scene: PackedScene = load(preload("visuals.gd").MODELS[id])
-	_fit(root,scene,size,Vector3.UP*base,yaw-PI/2.0)
+	_fit(root,scene,size,Vector3.UP*base,yaw if kind=="cleaner" else yaw-PI/2.0)
 	return base + size.y + .015
 
 
@@ -261,6 +262,8 @@ func automation_ports(root: Node3D, directions: Array[Vector2i], height: float) 
 		_port_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		_port_material.cull_mode = BaseMaterial3D.CULL_DISABLED
 		_port_material.albedo_color = Color("ffdc72")
+		_port_alternate_material=_port_material.duplicate()
+		_port_alternate_material.albedo_color=Color("74dfef")
 	var ports: Array[MeshInstance3D] = []
 	for direction in directions:
 		var arrow := MeshInstance3D.new()

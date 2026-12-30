@@ -4,10 +4,321 @@ const Duel := preload("res://modes/versus/mode.gd")
 const Match := Duel.Match
 
 
+func _sashimi_feedback(token:String)->void:
+	game._refresh_hud()
+	var panel:Control=game.hud.bottom.get_node("Feedback")
+	var label:Label=panel.get_node("Coach")
+	_check(panel.visible and label.text.contains(token),"real LAN sashimi feedback "+token)
+	_check(not panel.get_global_rect().intersects(game.hud.players[0].get_global_rect()),"LAN feedback clear of held item")
+
+
+# Real keyboard route and regular press (touch in --touch) over the
+# service-side staging counters. The second cooked plate is retrieved
+# with an actual empty-plate exchange, preserving the spare container.
+func _make_staged_sashimi(recipe:int)->void:
+	var fish:=recipe==0
+	var stock:=&"fish" if fish else &"shrimp"
+	var board:=&"prep" if fish else &"prep_3"
+	var surface:=&"work_8" if fish else &"work_11"
+	var dish:=State.Item.FISH_PLATE if fish else State.Item.SHRIMP_PLATE
+	var title:="Fish sashimi" if fish else "Shrimp sashimi"
+	if fish:
+		# Both real auto-return plates are staged as blanks, so the rack
+		# is genuinely empty. Recover one and finish the actual cut board.
+		await _sushi_visit(&"plates");await _sushi_visit(&"work_8")
+		await _sushi_visit(&"plates");await _sushi_visit(&"work_11")
+		_check(kitchen.state.clean_plates==0 and kitchen.state.slots[&"work_8"].item==State.Item.PLATE and kitchen.state.slots[&"work_11"].item==State.Item.PLATE,"both actual staged blank plates")
+		await _sushi_visit(stock)
+		await _sushi_visit(board,ceili(kitchen.state.rules.chop_time*60)+6)
+		_sashimi_feedback(tr("Take staged clean plate"))
+		await _sushi_visit(surface)
+		_sashimi_feedback(tr("Plate sliced fish"))
+		_check(kitchen.state.resolve_hand_plan(1,board).y==State.FoodOp.COMBINE_HAND,"real clean plate onto cut board")
+		await _sushi_visit(board)
+		_check(kitchen.state.held_item(1)==dish,"actual fish made from board")
+		await _sushi_visit(surface)
+	else:
+		# The first served plate returned to the rack; leave it there.
+		# Combine shrimp straight onto the other real blank still staged
+		# on the counter. Do not repeat the old extra swap route during
+		# a timed ticket: the original 8/32 window must remain meaningful.
+		_check(kitchen.state.clean_plates==1 and kitchen.state.slots[surface].item==State.Item.PLATE,"real spare counter plate and one automatically returned plate")
+		await _sushi_visit(stock)
+		await _sushi_visit(board,ceili(kitchen.state.rules.chop_time*60)+6)
+		await _use(board,1,driver)
+		_sashimi_feedback(tr("Use staged clean plate"))
+		_check(kitchen.state.resolve_hand_plan(1,surface).y==State.FoodOp.COMBINE_SURFACE,"actual sliced shrimp onto counter plate")
+		await _sushi_visit(surface)
+	_check(kitchen.state.held_item(1)==State.Item.EMPTY and kitchen.state.slots[surface].item==dish,"actual staged plate")
+	_sashimi_feedback(tr("Take staged %s")%tr(title))
+	await _sushi_visit(surface)
+	_check(kitchen.state.held_item(1)==dish and kitchen.state.slots[surface].item==State.Item.EMPTY,"actual staged dish recovered without loss")
+	_sashimi_feedback(tr("Serve the finished dish"))
+	await _sushi_visit(&"hatch" if fish else &"hatch_2")
+	if not fish:
+		_check(kitchen.state.clean_plates==2 and kitchen.state.food_discarded==0,"actual automatic plates restored, no waste")
+	print("SASHIMI PREP LAN ",title," score ",kitchen.state.score," elapsed ",kitchen.state.elapsed)
+
+
+func _heat_ledger(token:String="") -> void:
+	game._refresh_hud()
+	var panel:Control=game.hud.bottom.get_node("Feedback")
+	var label:Label=panel.get_node("Coach")
+	var expected:=tr("Clean %d/%d · Return %d · Sink %d")%[kitchen.state.clean_plates,kitchen.state.rules.plate_stock,kitchen.state.awaiting_pickup,kitchen.state.in_sink]
+	_check(panel.visible and label.text.begins_with(expected),"real LAN local plate counts")
+	_check(not panel.get_global_rect().intersects(game.hud.players[0].get_global_rect()),"LAN plate feedback clear of held item")
+	if not token.is_empty():_check(label.text.contains(tr(token)),"LAN plate action "+token)
+	var names:=[tr("N pot"),tr("W pot"),tr("E pot")]
+	var ids:=[&"stove",&"stove_2",&"stove_3"]
+	for i in ids.size():
+		var slot:State.Slot=kitchen.state.slots[ids[i]]
+		var summary: String
+		match slot.item:
+			State.Item.POT:summary=tr("idle")
+			State.Item.POT_RAW:summary=tr("cook %ds")%maxi(0,ceili(kitchen.state.heat_time(slot)-slot.timer))
+			State.Item.POT_READY:summary=tr("hot %ds")%maxi(0,ceili(kitchen.state.heat_time(slot)+kitchen.state.rules.burn_grace-slot.timer))
+			State.Item.POT_BURNT:summary=tr("burnt")
+			_:summary=tr("off")
+		_check(label.text.contains(names[i]+" "+summary),"real LAN local rice timer "+str(ids[i]))
+
+
+func _fry_feedback(token:String)->void:
+	game._refresh_hud()
+	var panel:Control=game.hud.bottom.get_node("Feedback")
+	var label:Label=panel.get_node("Coach")
+	_check(panel.visible and label.text.contains(tr(token)),"true LAN fryer feedback "+token)
+	_check(not panel.get_global_rect().intersects(game.hud.players[0].get_global_rect()),"LAN fryer feedback clear of hand")
+
+
+func _bao_feedback(token:String="")->void:
+	game._refresh_hud()
+	var panel:Control=game.hud.bottom.get_node("Feedback")
+	var label:Label=panel.get_node("Coach")
+	_check(panel.visible and not panel.get_global_rect().intersects(game.hud.players[0].get_global_rect()),"real LAN bao feedback clear of held item")
+	if not token.is_empty():_check(label.text.contains(token),"real LAN bao feedback "+token)
+	var proof:=PackedStringArray()
+	var steam:=PackedStringArray()
+	for id in [&"proof1",&"proof2"]:
+		var slot:State.Slot=kitchen.state.slots[id]
+		match slot.item:
+			State.Item.BAO_KNEADED:proof.append(tr("proof %ds")%maxi(0,ceili(State.BAO_PROOF_TIME-slot.timer)))
+			State.Item.BAO_PROOFED:proof.append(tr("risen"))
+			_:proof.append(tr("idle"))
+	for id in [&"steam",&"steam_2"]:
+		var slot:State.Slot=kitchen.state.slots[id]
+		if slot.item in State.BAO_RAW:
+			steam.append(tr("steam %ds")%maxi(0,ceili(kitchen.state.heat_time(slot)-slot.timer)))
+		elif slot.item in State.BAO_HOT:
+			steam.append(tr("ready %ds left")%maxi(0,ceili(kitchen.state.heat_time(slot)+kitchen.state.rules.burn_grace-slot.timer)))
+		elif slot.item in State.BURNT:steam.append(tr("burnt"))
+		else:steam.append(tr("idle"))
+	_check(label.text.contains(tr("Proof 1 %s · 2 %s")%[proof[0],proof[1]]) and label.text.contains(tr("Steam 1 %s · 2 %s")%[steam[0],steam[1]]),"real LAN two proof and steam clocks")
+
+
+func _pizza_feedback(token:String="")->void:
+	game._refresh_hud()
+	var panel:Control=game.hud.bottom.get_node("Feedback")
+	var label:Label=panel.get_node("Coach")
+	var expected:=tr("Clean %d/%d · Return %d · Sink %d")%[kitchen.state.clean_plates,kitchen.state.rules.plate_stock,kitchen.state.awaiting_pickup,kitchen.state.in_sink]
+	_check(panel.visible and label.text.begins_with(expected) and not panel.get_global_rect().intersects(game.hud.players[0].get_global_rect()),"actual LAN pizza inventory and HUD")
+	if not token.is_empty():_check(label.text.contains(token),"actual pizza advice "+token)
+	var ovens:=PackedStringArray()
+	for id in [&"oven",&"oven_2"]:
+		var slot:State.Slot=kitchen.state.slots[id]
+		if slot.item==State.Item.TRAY_0:ovens.append(tr("tray inside"))
+		elif slot.item==State.Item.BURNT_TRAY:ovens.append(tr("burnt"))
+		elif slot.item in [State.Item.BASE_7,State.Item.BASE_15,State.Item.BASE_23]:
+			ovens.append(tr("bake %ds")%maxi(0,ceili(kitchen.state.heat_time(slot)-slot.timer)))
+		elif slot.item in [State.Item.HOT_PIZZA,State.Item.HOT_SALAMI_PIZZA,State.Item.HOT_CHICKEN_PIZZA]:
+			ovens.append(tr("ready %ds left")%maxi(0,ceili(kitchen.state.heat_time(slot)+kitchen.state.rules.burn_grace-slot.timer)))
+		else:ovens.append(tr("idle"))
+	_check(label.text.contains(tr("Oven 1 %s · 2 %s")%[ovens[0],ovens[1]]),"actual LAN two oven clocks")
+
+
+func _make_pizza(recipe:int)->void:
+	var tray:=&"tray_2" if recipe==1 else &"tray"
+	var oven:=&"oven_2" if recipe==1 else &"oven"
+	var extra:=&"sausage" if recipe==1 else &"chicken" if recipe==2 else &""
+	var toppings:=[&"dough",&"tomato",&"cheese"] if recipe==0 else [extra,&"cheese",&"dough",&"tomato"]
+	for stock in toppings:
+		var board:=&"prep_2" if stock in [&"sausage",&"chicken"] else &"prep"
+		await _sushi_visit(stock)
+		await _sushi_visit(board,ceili(kitchen.state.rules.chop_time*60)+6)
+		await _use(board,1,driver)
+		_pizza_feedback(tr("Add topping to tray"))
+		await _sushi_visit(tray)
+	await _sushi_visit(tray)
+	_check(kitchen.state.held_item(1)==[State.Item.BASE_7,State.Item.BASE_15,State.Item.BASE_23][recipe],"real pizza assembled")
+	_pizza_feedback(tr("Load a complete pizza tray"))
+	if recipe==1:
+		await _sushi_visit(&"bench_3")
+		_check(kitchen.state.slots[&"bench_3"].item==State.Item.BASE_15,"real complete second tray safely staged")
+		_pizza_feedback(tr("Take staged pizza tray"))
+		await _sushi_visit(&"bench_3")
+	await _sushi_visit(oven)
+	_pizza_feedback()
+	if recipe==0:
+		# If the next ticket is released while the first pizza genuinely bakes,
+		# the advice should reflect the uncovered meat recipe, not first pizza.
+		while kitchen.state.elapsed<32.05 and kitchen.state.slots[oven].item==State.Item.BASE_7:await process_frame
+		if kitchen.state.slots[oven].item==State.Item.BASE_7:
+			_pizza_feedback(tr("Next tray: %s")%tr("Salami pizza"))
+	await _sushi_visit(&"drain" if kitchen.state.drained_plates>0 else &"plates")
+	while kitchen.state.slots[oven].item not in [State.Item.HOT_PIZZA,State.Item.HOT_SALAMI_PIZZA,State.Item.HOT_CHICKEN_PIZZA] and kitchen.state.phase==State.Phase.RUNNING:
+		await process_frame
+	_pizza_feedback(tr("Plate the baked pizza"))
+	await _sushi_visit(oven)
+	var dish:State.Item=[State.Item.PIZZA_DISH,State.Item.SALAMI_PIZZA_DISH,State.Item.CHICKEN_PIZZA_DISH][recipe]
+	_check(kitchen.state.held_item(1)==dish and kitchen.state.slots[oven].item==State.Item.TRAY_0,"actual baked and plated pizza")
+	while kitchen.state.matching_order(dish)<0 and kitchen.state.phase==State.Phase.RUNNING:await process_frame
+	_pizza_feedback(tr("Serve the finished dish"))
+	if recipe==0:
+		await _sushi_visit(&"bench")
+		_check(kitchen.state.slots[&"bench"].item==dish,"real matching plated pizza safely staged")
+		_pizza_feedback(tr("Take staged %s")%tr("Pizza"))
+		await _sushi_visit(oven)
+		await _sushi_visit(&"bench_2")
+		_check(kitchen.state.slots[&"bench_2"].item==State.Item.TRAY_0,"real empty tray temporarily staged")
+		await _sushi_visit(&"bench")
+		_pizza_feedback(tr("Serve the finished dish"))
+		await _sushi_visit(&"hatch")
+		_pizza_feedback(tr("Return tray from counter"))
+		await _sushi_visit(&"bench_2")
+	else:
+		await _sushi_visit(&"hatch")
+		await _sushi_visit(oven)
+	_pizza_feedback(tr("Return the empty tray"))
+	await _sushi_visit(tray)
+	_check(kitchen.state.slots[tray].item==State.Item.TRAY_0 and kitchen.state.slots[oven].item==State.Item.EMPTY,"actual oven tray returned")
+	print("PIZZA PIPELINE LAN dish ",recipe," served ",kitchen.state.served," score ",kitchen.state.score," elapsed ",kitchen.state.elapsed)
+
+
+# Seafood floor pools span 2x2 tiles, so route along the clear main aisle
+# and approach the actual reach footprint; never use the 1x1 grid shortcut.
+func _sea_visit(id:StringName,hold:=0.0)->void:
+	var station=kitchen.stations[id]
+	var signz:=1.0 if station.position.z<0 else -1.0
+	var target:Vector3=station.position+Vector3(0,0,signz*(station.reach_size.y*.5+.43))
+	var cook=kitchen.cooks[1]
+	var north_lane:float=-1.20
+	var south_lane:float=1.95
+	var from_south:bool=cook.position.z>1.5
+	var to_south:bool=station.position.z>1.5
+	var start_lane:=south_lane if from_south else north_lane
+	var end_lane:=south_lane if to_south else north_lane
+	await _go(Vector2(cook.position.x,start_lane),1)
+	if from_south!=to_south:
+		# Cross west of the center clean rack; same-side travel does not
+		# cross the rack or unnecessarily leave the current aisle.
+		await _go(Vector2(2.95,start_lane),1)
+		await _go(Vector2(2.95,end_lane),1)
+	await _go(Vector2(target.x,end_lane),1)
+	await _go(Vector2(target.x,target.z),1)
+	if kitchen.focused.get(1)!=id:
+		await _press(&"move_forward" if signz>0 else &"move_back",4)
+	_check(kitchen.focused.get(1)==id,"seafood focus "+str(id))
+	_check(not kitchen.fallen(1) and kitchen.flight._clear(cook.position),"seafood real supported walk")
+	var slot=kitchen.state.slots[id]
+	var hand:=kitchen.state.held_item(1)
+	var item:int=slot.item
+	var timer:float=slot.timer
+	var washed_before:int=kitchen.state.plates_washed
+	_press_station(true)
+	await create_timer(maxf(.12,hold+.12)).timeout
+	_press_station(false)
+	await create_timer(.10).timeout
+	_check(kitchen.state.held_item(1)!=hand or slot.item!=item or slot.timer>timer+.01 or kitchen.state.plates_washed>washed_before,"seafood real action "+str(id))
+
+
+func _sea_feedback(token:String="")->void:
+	game._refresh_hud()
+	var panel:Control=game.hud.bottom.get_node("Feedback")
+	var label:Label=panel.get_node("Coach")
+	var expected:=tr("Clean %d/%d · Return %d · Sink %d")%[kitchen.state.clean_plates,kitchen.state.rules.plate_stock,kitchen.state.awaiting_pickup,kitchen.state.in_sink]
+	_check(panel.visible and label.text.begins_with(expected) and not panel.get_global_rect().intersects(game.hud.players[0].get_global_rect()),"actual LAN seafood plate and two steamer HUD")
+	if not token.is_empty():_check(label.text.contains(token),"actual seafood advice "+token)
+	var status:=PackedStringArray()
+	for id in [&"steam",&"steam_2"]:
+		var slot:State.Slot=kitchen.state.slots[id]
+		if slot.item in [State.Item.CUT_CRAB,State.Item.LOBSTER_RAW]:status.append(tr("steam %ds")%maxi(0,ceili(kitchen.state.heat_time(slot)-slot.timer)))
+		elif slot.item in [State.Item.HOT_STEAMED_CRAB,State.Item.HOT_STEAMED_LOBSTER]:status.append(tr("ready %ds left")%maxi(0,ceili(kitchen.state.heat_time(slot)+kitchen.state.rules.burn_grace-slot.timer)))
+		elif slot.item==State.Item.BURNT:status.append(tr("burnt"))
+		else:status.append(tr("idle"))
+	_check(label.text.contains(tr("Steam 1 %s · 2 %s")%[status[0],status[1]]),"real independent two steamer timers")
+
+
+func _sea_load(crab:bool,id:StringName)->void:
+	await _sea_visit(&"catch_crab" if crab else &"catch_lobster")
+	_check(kitchen.state.held_item(1)==(State.Item.DIRTY_CRAB if crab else State.Item.DIRTY_LOBSTER),"actual catch dirty seafood")
+	_sea_feedback(tr("Rinse seafood"))
+	await _sea_visit(&"rinse")
+	_sea_feedback(tr("Wait for seafood rinse"))
+	await _sea_visit(&"rinse",State.RINSE_TIME)
+	var hot_a:bool=kitchen.state.slots[&"steam"].item in [State.Item.HOT_STEAMED_CRAB,State.Item.HOT_STEAMED_LOBSTER]
+	var hot_b:bool=kitchen.state.slots[&"steam_2"].item in [State.Item.HOT_STEAMED_CRAB,State.Item.HOT_STEAMED_LOBSTER]
+	# Unlike the immediate local fixture actions, real walking can let
+	# the first cooker become hot during the second rinse; hot rescue is
+	# correctly advised ahead of taking the already-safe rinsed seafood.
+	_sea_feedback(tr("Take plate for hot seafood") if hot_a or hot_b else tr("Take rinsed seafood"))
+	await _sea_visit(&"rinse")
+	_check(kitchen.state.held_item(1)==(State.Item.CRAB if crab else State.Item.LOBSTER_RAW),"actual clean seafood")
+	if crab:
+		_sea_feedback(tr("Chop the clean crab"))
+		await _sea_visit(&"prep",kitchen.state.rules.chop_time)
+		await _sea_visit(&"prep")
+		_check(kitchen.state.held_item(1)==State.Item.CUT_CRAB,"actual clean crab chopped")
+	else:_check(kitchen.state.can_use(1,id),"actual cleaned lobster needs no chop")
+	_sea_feedback(tr("Steam the prepared seafood"))
+	await _sea_visit(id)
+	_sea_feedback()
+
+
+func _sea_first()->void:
+	var first:=&"steam" if host else &"steam_2"
+	var second:=&"steam_2" if host else &"steam"
+	await _sea_load(true,first)
+	await _sea_load(false,second)
+	await _sea_visit(&"plates")
+	while kitchen.state.slots[second].item==State.Item.LOBSTER_RAW and kitchen.state.phase==State.Phase.RUNNING:await process_frame
+	_check(kitchen.state.slots[first].item==State.Item.HOT_STEAMED_CRAB and kitchen.state.slots[second].item==State.Item.HOT_STEAMED_LOBSTER,"actual dual hot seafood")
+	_sea_feedback(tr("Plate steamer %d first")%(1 if host else 2))
+	await _sea_visit(first)
+	_check(kitchen.state.held_item(1)==State.Item.STEAMED_CRAB_DISH,"actual plated crab")
+	_sea_feedback(tr("Serve the finished dish"))
+	await _sea_visit(&"hatch")
+	print("SEAFOOD LAN crab ",kitchen.state.score," elapsed ",kitchen.state.elapsed)
+
+
+func _sea_second()->void:
+	var second:=&"steam_2" if host else &"steam"
+	await _sea_visit(&"plates")
+	_sea_feedback(tr("Plate the hot seafood"))
+	await _sea_visit(second)
+	_check(kitchen.state.held_item(1)==State.Item.STEAMED_LOBSTER_DISH,"actual plated lobster")
+	while kitchen.state.matching_order(State.Item.STEAMED_LOBSTER_DISH)<0 and kitchen.state.phase==State.Phase.RUNNING:await process_frame
+	_sea_feedback(tr("Serve the finished dish"))
+	await _sea_visit(&"hatch")
+	_check(kitchen.state.served==2 and kitchen.state.score==280 and kitchen.state.clean_plates==1 and kitchen.state.awaiting_pickup==2,"real two seafood dishes consume two plates")
+	await _sea_visit(&"returns")
+	_sea_feedback(tr("Bring dirty plates to the sink"))
+	await _sea_visit(&"sink")
+	await _sea_visit(&"sink",kitchen.state.rules.wash_time*2)
+	_check(kitchen.state.plates_washed==2 and kitchen.state.clean_plates==3 and kitchen.state.drained_plates==2,"actual two rinsed dish plates restored")
+	await _sea_visit(&"drain")
+	await _sea_visit(&"plates")
+	_check(kitchen.state.held_item(1)==State.Item.EMPTY and kitchen.state.clean_plates==3,"real drained clean plate back on rack")
+	print("SEAFOOD LAN lobster+wash ",kitchen.state.score," elapsed ",kitchen.state.elapsed)
+
+
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	host = args[0] == "host"
 	var full := "--full-duel" in args
+	var heat := "--heat" in args
+	var fry := "--fry" in args
+	var bao := "--bao" in args
+	var pizza := "--pizza" in args
+	var seafood := "--seafood" in args
 	var online := "--online" in args
 	var seconds := 600
 	for arg in args:
@@ -16,16 +327,17 @@ func _run() -> void:
 	assert(Match.valid_duration(seconds))
 	game = load("res://game/game.tscn").instantiate()
 	game.campaign_path = ""
+	game.lan.match_log.enabled=false
 	game.lan.relay_test = "--relay" in args
 	game.record_path = "user://duel_test.cfg"
 	root.add_child(game)
-	var watchdog := create_timer(seconds + 50 if full else 85)
+	var watchdog := create_timer(seconds + 50 if full else 220 if pizza else 145 if seafood else 190 if bao else 130 if fry else 115 if heat else 85)
 	watchdog.timeout.connect(func(): push_error("Duel timed out"); quit(1))
 	game.lan.disconnected.connect(func(message): print("DISCONNECT ", message))
 	if not host:
 		TranslationServer.set_locale("en")
 		await create_timer(2.5 if online else 0.75).timeout
-	game._open_lobby()
+	game._open_lobby("",false,online)
 	var lobby: Game.Lobby = game.page
 	lobby.set_online(online)
 	lobby.address.text = args[1] if online else "127.0.0.1"
@@ -35,13 +347,23 @@ func _run() -> void:
 	else:
 		lobby.join.pressed.emit()
 	await game.lan.map_entered
+	var stop := 6 if seafood else 5 if pizza else 4 if bao else 3 if fry else 2 if heat else 0
+	var mode_id := &"versus_seafood" if seafood else &"versus_pizza" if pizza else &"versus_bao" if bao else &"versus_fry" if fry else &"versus_heat" if heat else &"versus"
 	if host:
-		game.lan.switch_mode(&"versus")
-	await game.lan.mode_entered
+		_check(game.lan.switch_mode(&"arena"),"enter arena district")
+	while game.lan.mode_id != &"arena" or not game.page is Game.MapPage or game.page.district != &"arena" or game._flying or game._preparing:
+		await process_frame
+	if host:
+		game.page.park(stop)
+		game._visit(stop)
+	while game.lan.mode_id != mode_id:
+		await process_frame
 	var duel := game.lan.mode as Duel
-	await duel.room_opened
+	if duel.phase != Duel.Phase.ROOM:
+		await duel.room_opened
 	await process_frame
 	kitchen = game.kitchen
+	_check(kitchen.scene_file_path==Duel.Arena.SCENES[stop],"both peers use registered actual venue")
 	_check(game.page is Duel.PanelPage and kitchen.shift_paused, "waiting room")
 	_check(kitchen.actor_ids == [1] and not kitchen.co_op, "solo seat")
 	_check(duel.independent_local and game.lan.players.is_empty() and not kitchen.flight.replica, "no opponent actor or state replication")
@@ -60,8 +382,14 @@ func _run() -> void:
 			await process_frame
 	game.page.ready_button.pressed.emit()
 	await game.lan.started
-	_check(kitchen.state.rules.duration == seconds and kitchen.state.rules.order_schedule.size() == Match.ticket_count(seconds), "shared selected schedule")
+	_check(kitchen.state.rules.duration == seconds and kitchen.state.rules.order_schedule.size() == Match.ticket_count(seconds,24 if seafood else 32 if pizza else 30 if bao else 18 if fry else 14 if heat else Match.INTERVAL), "shared selected schedule")
 	_check(not duel.set_duration(300), "duration locked while playing")
+	if heat:_heat_ledger()
+	if fry:_fry_feedback("Empty fryer")
+	if bao:_bao_feedback(tr("idle"))
+	if pizza:_pizza_feedback(tr("idle"))
+	if seafood:_sea_feedback(tr("idle"))
+	if not (heat or fry or bao or pizza or seafood):_sashimi_feedback(tr("Streak %d")%0)
 	var sender: int = game.lan.guest if host else 1
 	var score_before := duel.opponent_score
 	var hand_before := kitchen.state.held_item(1)
@@ -73,27 +401,166 @@ func _run() -> void:
 	game._pause()
 	_check(not kitchen.shift_paused and not game.page.get_node("Dialog/Room").visible, "personal menu does not pause race")
 	game._pause()
-	await _make_sushi(0)
-	_check(kitchen.state.served == 1 and kitchen.state.score == 100, "actual locally simulated sashimi")
-	while kitchen.state.elapsed < 35:
+	if seafood:await _sea_first()
+	elif pizza:await _make_pizza(0)
+	elif bao:await _make_bao(false)
+	elif fry:await _make_fry(0)
+	elif heat:
+		# Cook the first rice while the other plate makes real sashimi.
+		await _sushi_visit(&"rice")
+		await _sushi_visit(&"stove")
+		await _make_sushi(0)
+	else:await _make_staged_sashimi(0)
+	_check(kitchen.state.served == 1 and kitchen.state.score == (120 if seafood else 185 if pizza else 105 if bao else 110 if fry else 100), "actual locally simulated first dish")
+	var expected_served := 1
+	var expected_score := 120 if seafood else 185 if pizza else 105 if bao else 110 if fry else 100
+	if not (heat or fry or bao or pizza or seafood):
+		_sashimi_feedback(tr("Streak %d")%1)
+		while kitchen.state.elapsed<8:await process_frame
+		await _make_staged_sashimi(1)
+		expected_served=2
+		expected_score=215
+		_check(kitchen.state.served==2 and kitchen.state.score==expected_score,"actual fish and shrimp with streak bonus")
+		_sashimi_feedback(tr("Streak %d")%2)
+	if seafood:
+		_check(kitchen.scene_file_path.ends_with("/seafood_arena/kitchen.tscn") and kitchen.state.rules.ticket_lifetime==90 and not kitchen.state.rules.auto_plates,"actual seventh seafood arena")
+		await _sea_second()
+		expected_served=2
+		expected_score=280
+	if bao:
+		while kitchen.state.elapsed<30:await process_frame
+		await _make_bao(true)
+		expected_served=2
+		expected_score=255
+		_check(kitchen.state.served==2 and kitchen.state.score==expected_score,"actual mantou and pork bao")
+	if fry:
+		_check(kitchen.scene_file_path.ends_with("/fry_arena/kitchen.tscn") and kitchen.state.rules.ticket_lifetime==65 and kitchen.state.rules.auto_plates,"actual independent fry arena")
+		while kitchen.state.elapsed < 18:await process_frame
+		await _make_fry(1)
+		_check(kitchen.state.served==2 and kitchen.state.score==235,"real nuggets served")
+		while kitchen.state.elapsed < 36:await process_frame
+		await _make_fry(2)
+		expected_served=3
+		expected_score=430
+		_check(kitchen.state.served==3 and kitchen.state.score==expected_score,"real dual-fryer combo")
+	if pizza:
+		_check(kitchen.scene_file_path.ends_with("/pizza_arena/kitchen.tscn") and kitchen.state.rules.ticket_lifetime==110 and not kitchen.state.rules.auto_plates and kitchen.state.clean_plates==1,"actual independent pizza arena and first plate consumed")
+		while kitchen.state.elapsed<32:await process_frame
+		await _make_pizza(1)
+		_check(kitchen.state.served==2 and kitchen.state.score==400 and kitchen.state.clean_plates==0 and kitchen.state.awaiting_pickup==2,"actual second pizza and both finite plates exhausted")
+		_pizza_feedback(tr("Collect dirty plates at the return"))
+		await _sushi_visit(&"returns")
+		_pizza_feedback(tr("Bring dirty plates to the sink"))
+		await _sushi_visit(&"sink")
+		_pizza_feedback(tr("Wash a plate at the sink"))
+		await _sushi_visit(&"sink",ceili(kitchen.state.rules.wash_time*2*60)+10)
+		_check(kitchen.state.plates_washed==2 and kitchen.state.drained_plates==2,"two real dirty plates washed")
+		_pizza_feedback(tr("Take a plate beside the sink"))
+		while kitchen.state.elapsed<64:await process_frame
+		await _make_pizza(2)
+		expected_served=3
+		expected_score=635
+		_check(kitchen.state.served==3 and kitchen.state.score==635 and kitchen.state.plates_washed==2 and kitchen.state.clean_plates==1,"actual three pizzas, washed plate and real tray returns")
+	if heat:
+		_heat_ledger()
+		_check(kitchen.scene_file_path.ends_with("/heat_arena/kitchen.tscn") and kitchen.state.rules.ticket_lifetime==48 and kitchen.state.clean_plates==1,"actual heat arena and finite plate ledger")
+		# Second plate is a genuine fish/nori half dish. Prepare it while
+		# the first rice is cooking, then save that very pot off heat on
+		# the shorter north staging table and recover the same plate.
+		await _sushi_visit(&"fish")
+		await _sushi_visit(&"prep",ceili(kitchen.state.rules.chop_time*60)+6)
+		await _use(&"prep",1,driver)
+		await _sushi_visit(&"plates")
+		await _sushi_visit(&"nori")
+		_check(kitchen.state.held_item(1)==State.Item.FISH_NORI,"actual second half dish")
+		await _sushi_visit(&"work_4")
+		_check(kitchen.state.slots[&"work_4"].item==State.Item.FISH_NORI and kitchen.state.clean_plates==0,"actual second finite plate staged")
+		while kitchen.state.slots[&"stove"].item==State.Item.POT_RAW:await process_frame
+		_check(kitchen.state.slots[&"stove"].item==State.Item.POT_READY,"actual parallel rice still hot")
+		await _sushi_visit(&"stove")
+		_check(kitchen.state.held_item(1)==State.Item.POT_READY,"actual hot pot carried")
+		_heat_ledger("Pour rice into staged plate")
+		await _sushi_visit(&"work_2")
+		var saved_timer:float=kitchen.state.slots[&"work_2"].timer
+		_check(kitchen.state.slots[&"work_2"].item==State.Item.POT_READY and kitchen.state.slots[&"stove"].item==State.Item.EMPTY,"saved pot physically off stove")
+		while kitchen.state.elapsed<14:await process_frame
+		_heat_ledger("Take staged sushi base")
+		await _sushi_visit(&"work_4")
+		_check(kitchen.state.held_item(1)==State.Item.FISH_NORI and is_equal_approx(kitchen.state.slots[&"work_2"].timer,saved_timer),"same staged half dish and stable pot clock")
+		_heat_ledger("Add rice from staged pot")
+		await _sushi_visit(&"work_2")
+		_check(kitchen.state.held_item(1)==State.Item.FISH_ROLL and kitchen.state.slots[&"work_2"].item==State.Item.POT,"exact saved rice completes sushi, empty pot preserved")
+		await _sushi_visit(&"work_4")
+		_heat_ledger(tr("Take staged %s")%tr("Fish sushi"))
+		await _sushi_visit(&"work_4")
+		_heat_ledger("Serve the finished dish")
+		await _sushi_visit(&"hatch")
+		_check(kitchen.state.served==2 and kitchen.state.score==255 and kitchen.state.held_item(1)==State.Item.EMPTY and kitchen.state.clean_plates==0,"real staged mixed menu consumes both plates")
+		print("HEAT STAGING LAN ", "host" if host else "guest"," both dishes ",kitchen.state.score," elapsed ",kitchen.state.elapsed)
+		_heat_ledger("Collect dirty plates at the return")
+		await _sushi_visit(&"returns")
+		_heat_ledger("Bring dirty plates to the sink")
+		await _sushi_visit(&"sink")
+		_heat_ledger("Wash a plate at the sink")
+		await _sushi_visit(&"sink",ceili(kitchen.state.rules.wash_time*2*60)+10)
+		_check(kitchen.state.plates_washed==2 and kitchen.state.drained_plates==2,"actual two dirty plates washed")
+		_heat_ledger("Take a plate beside the sink")
+		await _sushi_visit(&"work_2")
+		_heat_ledger("Return the empty pot")
+		await _sushi_visit(&"stove")
+		_check(kitchen.state.slots[&"stove"].item==State.Item.POT and kitchen.state.slots[&"work_2"].item==State.Item.EMPTY,"real staged pot returns without duplication")
+		while kitchen.state.elapsed<28:await process_frame
+		await _make_sushi(0)
+		expected_served=3
+		expected_score=385
+		_check(kitchen.state.served==3 and kitchen.state.score==expected_score,"recycled plate serves third actual recipe")
+		print("HEAT STAGING LAN ", "host" if host else "guest"," third dish ",kitchen.state.score," elapsed ",kitchen.state.elapsed)
+
+	while kitchen.state.elapsed < (82 if seafood else 160 if pizza else 105 if bao else 80 if fry else 65 if heat else 44):
 		await process_frame
-	_check(duel.opponent_score == 100 and duel.opponent_served == 1 and duel.score_bar.theirs.text == "100", "rival score/progress only")
+	if heat:
+		while duel.opponent_served<expected_served and kitchen.state.elapsed<70:await process_frame
+	if not (heat or fry or bao or pizza or seafood):
+		# The next ticket can expire at 16+32=48 seconds. Remote
+		# counters and their HUD refresh arrive on separate frames,
+		# so allow the existing progress heartbeats until 46s only.
+		while kitchen.state.elapsed<46 and (duel.opponent_score!=expected_score or duel.opponent_served!=expected_served or duel.score_bar.theirs.text!=str(expected_score)):
+			await process_frame
+		print("SASHIMI PUBLIC VERIFIED ",kitchen.state.elapsed," data ",duel.opponent_score,"/",duel.opponent_served," hud ",duel.score_bar.theirs.text," missed ",kitchen.state.missed," penalty ",kitchen.state.late_deductions," streak ",kitchen.state.streak)
+		_check(kitchen.state.missed==0 and kitchen.state.late_deductions==0 and kitchen.state.streak==2,"actual two on-time dishes and streak before next expiry")
+	if seafood:
+		# The remote tally and local HUD refresh run on different frames.
+		# Allow at most three existing 0.5s progress heartbeats, before
+		# the first possible ticket expiry; assert the same exact display.
+		while kitchen.state.elapsed < 83.5 and (duel.opponent_score != expected_score or duel.opponent_served != expected_served or duel.score_bar.theirs.text != str(expected_score)):
+			print("SEAFOOD PUBLIC WAIT ",kitchen.state.elapsed," data ",duel.opponent_score,"/",duel.opponent_served," hud ",duel.score_bar.theirs.text)
+			await process_frame
+		print("SEAFOOD PUBLIC VERIFIED ",kitchen.state.elapsed," data ",duel.opponent_score,"/",duel.opponent_served," hud ",duel.score_bar.theirs.text)
+	_check(duel.opponent_score == expected_score and duel.opponent_served == expected_served and duel.score_bar.theirs.text == str(expected_score), "rival score/progress only")
+	_check(duel.score_bar.mine_orders.text == tr("Served %d") % expected_served and duel.score_bar.rival_orders.text == tr("Served %d") % expected_served, "actual public served counts")
+	_check(duel.score_bar.gap.text == tr("Tied"), "actual simultaneous visible score gap")
 	_check(not game.hud.bottom.get_node("ScoreBadge").visible, "no campaign goals")
 	print("SCORE RACE ", "host" if host else "guest", " elapsed ", kitchen.state.elapsed, " static MiB ", Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576)
 	if not full:
 		# Both processes advance toward the same selected deadline without
 		# repeating the physics loop for 5/10/15 minutes.
-		duel.start_tick -= (seconds - 37) * Engine.physics_ticks_per_second
+		duel.start_tick -= (seconds - (84 if seafood else 162 if pizza else 107 if bao else 82 if fry else 67 if heat else 48)) * Engine.physics_ticks_per_second
 	await game.lan.finished
 	_check(is_equal_approx(kitchen.state.elapsed, float(seconds)) and duel.round_data.winner() == 0, "selected bell and common result")
 	var totals: PackedInt32Array = duel.round_data.totals
-	_check(totals.size() == 2 * Match.Stat.COUNT and totals[Match.Stat.SERVED] == 1 and totals[Match.Stat.COUNT + Match.Stat.SERVED] == 1, "both final service tallies")
+	_check(totals.size() == 2 * Match.Stat.COUNT and totals[Match.Stat.SERVED] == expected_served and totals[Match.Stat.COUNT + Match.Stat.SERVED] == expected_served, "both final service tallies")
 	_check(game.page is Duel.PanelPage and not FileAccess.file_exists(game.record_path), "no campaign record")
 	if host:
 		game.page.back_to_room.emit()
 	game.page.ready_button.pressed.emit()
 	await game.lan.started
 	_check(kitchen.state.served == 0 and duel.opponent_score == 0 and duel.opponent_served == 0, "rematch")
+	if heat:_heat_ledger()
+	if fry:_fry_feedback("Empty fryer")
+	if bao:_bao_feedback(tr("idle"))
+	if pizza:_pizza_feedback(tr("idle"))
+	if seafood:_sea_feedback(tr("idle"))
+	if not (heat or fry or bao or pizza or seafood):_sashimi_feedback(tr("Streak %d")%0)
 	if not host:
 		await create_timer(0.4).timeout
 		duel.forfeit()
@@ -108,9 +575,185 @@ func _run() -> void:
 	await game.lan.finished
 	_check(duel.round_data.winner() == 2 and duel.round_data.forfeited == 1, "host forfeit")
 	if host:
+		_check(game.lan.switch_mode(&"arena"),"return from race to same district")
+	while game.lan.mode_id != &"arena" or not game.page is Game.MapPage or game.page.district != &"arena" or game._flying or game._preparing:
+		await process_frame
+	if host:
+		_check(game.page.selected==stop,"venue parking retained")
+	await create_timer(.8).timeout
+	if host:
 		game._show_home()
 	else:
-		await game.lan.disconnected
+		while game.lan.active:
+			await process_frame
 	await _frames(3)
 	print("LAN tests: %d failures" % failures)
 	quit(int(failures != 0))
+
+
+# Check the live heat hint inside the same real movement/interaction
+# routine used to make the mixed menu on both independent LAN peers.
+func _sushi_visit(id: StringName, frames := 1) -> void:
+	await super._sushi_visit(id,frames)
+	if game.lan.mode_id!=&"versus_heat":return
+	if id==&"rice" and kitchen.state.held_item(1)==State.Item.RICE:
+		_heat_ledger("Fill an empty rice pot")
+	elif id==&"stove":
+		if kitchen.state.slots[id].item==State.Item.POT_RAW:
+			_heat_ledger()
+		elif kitchen.state.held_item(1)==State.Item.FISH_ROLL:
+			_heat_ledger("Serve the finished dish")
+
+
+func _load_fry(source:StringName,board:StringName,fryer:StringName)->void:
+	await _sushi_visit(source)
+	await _sushi_visit(board,ceili(kitchen.state.rules.chop_time*60)+6)
+	await _use(board,1,driver)
+	await _sushi_visit(fryer)
+	_fry_feedback("Potato cooking" if source==&"potato" else "Chicken cooking")
+
+func _make_fry(recipe:int)->void:
+	if recipe==2:
+		# Both actual kitchens use both fryers, but opposite load order
+		# proves the earliest hot timer determines the collection side.
+		var first:=&"fryer" if host else &"fryer_2"
+		var second:=&"fryer_2" if host else &"fryer"
+		if host:
+			await _load_fry(&"potato",&"prep",first)
+			await _load_fry(&"chicken",&"prep_2",second)
+		else:
+			await _load_fry(&"chicken",&"prep_2",first)
+			await _load_fry(&"potato",&"prep",second)
+		await _sushi_visit(&"plates")
+		while kitchen.state.slots[second].item in [State.Item.CUT_POTATO,State.Item.CUT_CHICKEN] and kitchen.state.phase==State.Phase.RUNNING:await process_frame
+		_check(kitchen.state.slots[first].item in State.HOT and kitchen.state.slots[second].item in State.HOT and kitchen.state.can_use(1,first) and kitchen.state.can_use(1,second),"both actual hot fryers legally collectable")
+		_fry_feedback("Collect north fryer first" if host else "Collect south fryer first")
+		print("FRY CLOCK LAN ", "host" if host else "guest"," first ",first," left ",kitchen.state.heat_time(kitchen.state.slots[first])+kitchen.state.rules.burn_grace-kitchen.state.slots[first].timer)
+		await _sushi_visit(first)
+		var first_dish:=State.Item.FRIES_DISH if host else State.Item.NUGGETS_DISH
+		var second_dish:=State.Item.NUGGETS_DISH if host else State.Item.FRIES_DISH
+		_check(kitchen.state.held_item(1)==first_dish,"actual earlier hot batch collected")
+		await _sushi_visit(&"lesson_bench")
+		_check(kitchen.state.slots[&"lesson_bench"].item==first_dish and kitchen.state.held_item(1)==State.Item.EMPTY,"real LAN earlier side staged")
+		await _sushi_visit(&"plates")
+		await _sushi_visit(second)
+		_check(kitchen.state.held_item(1)==second_dish and kitchen.state.can_use(1,&"lesson_bench"),"actual later batch and compatible staged counterpart")
+		_fry_feedback("Merge the staged plate" if kitchen.state.matching_order(second_dish)<0 else "Earlier combo · merge staged plate")
+		await _sushi_visit(&"lesson_bench")
+		_check(kitchen.state.held_item(1)==State.Item.COMBO_DISH and kitchen.state.slots[&"lesson_bench"].item==State.Item.PLATE,"real canonical merge leaves empty plate")
+	else:
+		var fryer:=&"fryer" if recipe==0 else &"fryer_2"
+		if recipe==0:await _load_fry(&"potato",&"prep",fryer)
+		else:await _load_fry(&"chicken",&"prep_2",fryer)
+		await _sushi_visit(&"plates")
+		while kitchen.state.slots[fryer].item in [State.Item.CUT_POTATO,State.Item.CUT_CHICKEN] and kitchen.state.phase==State.Phase.RUNNING:await process_frame
+		await _sushi_visit(fryer)
+	_fry_feedback("Serve the finished dish")
+	await _sushi_visit(&"hatch")
+	if recipe==2:
+		await _sushi_visit(&"lesson_bench")
+		await _sushi_visit(&"plates")
+		_check(kitchen.state.clean_plates==2,"real LAN restored both automatic plates")
+	_fry_feedback("Empty fryer")
+
+
+# Route via the actual connected centre lane of the L-shaped venue.
+# All walks are keyboard inputs, including the dough wing's real seam;
+# interactions use the same touch/keyboard path as the original LAN test.
+func _bao_visit(id:StringName,hold:=0.0)->void:
+	var station=kitchen.stations[id]
+	var signz:=1.0 if station.position.z<0 else -1.0
+	var target:Vector3=station.position+Vector3(0,0,signz*(station.reach_size.y*.5+.42))
+	var cook=kitchen.cooks[1]
+	await _go(Vector2(cook.position.x,-.65),1)
+	await _go(Vector2(target.x,-.65),1)
+	await _go(Vector2(target.x,target.z),1)
+	if kitchen.focused.get(1)!=id:
+		await _press(&"move_forward" if signz>0 else &"move_back",4)
+	_check(kitchen.focused.get(1)==id,"bao focus "+str(id))
+	_check(not kitchen.fallen(1) and kitchen.motion.support(cook.position)!=null,"bao real supported walk")
+	var slot=kitchen.state.slots[id]
+	var hand:=kitchen.state.held_item(1)
+	var item:int=slot.item
+	var timer:float=slot.timer
+	_press_station(true)
+	await create_timer(maxf(.12,hold+.12)).timeout
+	_press_station(false)
+	await create_timer(.10).timeout
+	_check(kitchen.state.held_item(1)!=hand or slot.item!=item or slot.timer>timer+.01,"bao real action "+str(id))
+
+func _bao_prepare_dough(proof:StringName)->void:
+	await _bao_visit(&"flour")
+	_bao_feedback(tr("Load flour at mixer"))
+	await _bao_visit(&"mix",kitchen.state.rules.mix_time)
+	_bao_feedback(tr("Take dough to proof"))
+	await _bao_visit(&"mix")
+	_bao_feedback(tr("Add kneaded dough"))
+	await _bao_visit(proof)
+	_bao_feedback()
+
+
+func _make_bao(pork:bool)->void:
+	var steam:=&"steam_2" if pork else &"steam"
+	if not pork:
+		# Two genuinely independent dough pieces proof while the player
+		# works; reserve the second for the next real ticket.
+		await _bao_prepare_dough(&"proof1")
+		await _bao_prepare_dough(&"proof2")
+		_check(kitchen.state.slots[&"proof1"].item in [State.Item.BAO_KNEADED,State.Item.BAO_PROOFED] and kitchen.state.slots[&"proof2"].item in [State.Item.BAO_KNEADED,State.Item.BAO_PROOFED],"real two proof racks concurrently occupied")
+		while kitchen.state.slots[&"proof1"].item!=State.Item.BAO_PROOFED:await process_frame
+		_bao_feedback(tr("risen"))
+		await _bao_visit(&"proof1")
+		_bao_feedback(tr("Form mantou from dough"))
+	else:
+		_check(kitchen.state.slots[&"bench_2"].item==State.Item.BAO_PROOFED,"same staged risen dough retained")
+		_bao_feedback(tr("Take staged risen dough"))
+		await _bao_visit(&"bench_2")
+		_bao_feedback(tr("Roll wrapper for pork"))
+		await _bao_visit(&"roll",State.BAO_ROLL_TIME)
+		await _bao_visit(&"roll")
+		await _bao_visit(&"bench_2")
+		_check(kitchen.state.slots[&"bench_2"].item==State.Item.BAO_WRAPPER,"actual wrapper staged")
+		_bao_feedback(tr("Take staged wrapper"))
+		await _bao_visit(&"bench_2")
+	await _bao_visit(&"form")
+	if pork:
+		await _bao_visit(&"pork")
+		await _bao_visit(&"prep",kitchen.state.rules.chop_time)
+		await _bao_visit(&"prep")
+		await _bao_visit(&"form")
+		var form:State.Slot=kitchen.state.slots[&"form"]
+		_check(form.item==State.Item.RAW_PORK_BAO and kitchen.state.resolve_hand(1,&"form")==State.HandAction.HOLD,"LAN raw pork ID not collectable before shaping")
+		_bao_feedback(tr("Hold to form %ds")%ceili(State.BAO_FORM_TIME-form.timer))
+		await _bao_visit(&"form",.8)
+		_check(form.item==State.Item.RAW_PORK_BAO and form.timer>0 and form.timer<State.BAO_FORM_TIME and kitchen.state.resolve_hand(1,&"form")==State.HandAction.HOLD,"LAN same raw item still requires shaping")
+		_bao_feedback(tr("Hold to form %ds")%ceili(State.BAO_FORM_TIME-form.timer))
+		await _bao_visit(&"form",State.BAO_FORM_TIME-form.timer)
+		_check(form.item==State.Item.RAW_PORK_BAO and kitchen.state.resolve_hand(1,&"form")==State.HandAction.BAO_TRANSFER,"LAN same raw item collect action after real shape timer")
+	else:
+		await _bao_visit(&"form",State.BAO_FORM_TIME)
+	_bao_feedback(tr("Shaped bun ready · take it"))
+	await _bao_visit(&"form")
+	_check(kitchen.state.held_item(1)==(State.Item.RAW_PORK_BAO if pork else State.Item.RAW_MANTOU),"actual formed bun")
+	_bao_feedback(tr("Load an empty steamer"))
+	await _bao_visit(steam)
+	_bao_feedback()
+	if not pork:
+		# First dish remains committed in the steamer, so the second
+		# risen dough is for pork rather than duplicating that mantou.
+		while kitchen.state.elapsed<30 or kitchen.state.slots[&"proof2"].item!=State.Item.BAO_PROOFED:await process_frame
+		await _bao_visit(&"proof2")
+		_check(kitchen.state.slots[&"steam"].item in [State.Item.RAW_MANTOU,State.Item.HOT_MANTOU] and kitchen.state.matching_order(State.Item.MANTOU_DISH)>=0,"first actual order still pending but its mantou is already committed")
+		_bao_feedback(tr("Roll wrapper for pork"))
+		await _bao_visit(&"bench_2")
+		_check(kitchen.state.slots[&"bench_2"].item==State.Item.BAO_PROOFED,"actual second risen dough staged while first remains in steam")
+	await _bao_visit(&"plates")
+	while kitchen.state.slots[steam].item not in [State.Item.HOT_MANTOU,State.Item.HOT_PORK_BAO] and kitchen.state.phase==State.Phase.RUNNING:
+		await process_frame
+	_bao_feedback(tr("Plate the hot bun"))
+	await _bao_visit(steam)
+	_check(kitchen.state.held_item(1)==(State.Item.PORK_BAO_DISH if pork else State.Item.MANTOU_DISH),"actual plated bun")
+	_bao_feedback(tr("Serve the finished dish"))
+	await _bao_visit(&"hatch")
+	_check(kitchen.state.clean_plates==4,"real automatic plates return")
+	print("BAO PIPELINE LAN ","host" if host else "guest"," served ",kitchen.state.served," score ",kitchen.state.score," elapsed ",kitchen.state.elapsed)

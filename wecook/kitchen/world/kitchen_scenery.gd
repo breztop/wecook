@@ -29,11 +29,16 @@ static func prepare(kitchen: Node3D, stations: Dictionary) -> Dictionary[int, Pa
 				var region := world.get_node_or_null(branch) as Node3D
 				if region:
 					_small_shadows(region)
-					Batch.batch_region(region, 4.0)
+					# The wider static pier batches repeated building faces;
+					# station bodies and animated food remain outside the batch.
+					if folder in ["level_01", "level_45"]:
+						Batch.batch_region(region, 6.0, 3, true)
+					else:
+						Batch.batch_region(region, 4.0)
 		4:
 			var market := world.get_node("Motion/Scenery")
 			_small_shadows(market)
-			market.batch_details(4.0)
+			market.batch_details(8.0)
 		5, 6:
 			for branch in ["Landscape", "Props", "Foreground", "Silhouette"]:
 				_small_shadows(world.get_node(branch))
@@ -49,13 +54,29 @@ static func prepare(kitchen: Node3D, stations: Dictionary) -> Dictionary[int, Pa
 				if stripe is MeshInstance3D and stripe.mesh is BoxMesh and stripe.scale.y < 0.03:
 					stripe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			road.batch_details(6.0)
+		11:
+			var gorge := world.get_node("Motion/Scenery")
+			# Apply the existing small-prop shadow policy before grouping.
+			_small_shadows(gorge)
+			gorge.art.batch_details(4.0)
+		13:
+			var canal := world.get_node("Motion/Scenery")
+			_small_shadows(canal)
+			# Older published canal scenes keep the default small-shadow policy.
+			if canal.has_method("batch_fixed"):
+				canal.batch_fixed()
 		10, 12, 17, 18, 20:
 			var scenery := world.get_node("Motion/Scenery")
 			_small_shadows(scenery)
 			scenery.bank.batch_details(4.0)
 			scenery.art.batch_details(3.0)
-		21, 22, 23:
+		21:
 			_small_shadows(world.get_node("Motion/Harbor"))
+		22, 23:
+			var harbor = world.get_node("Motion/Harbor")
+			_small_shadows(harbor)
+			# Animated boats, buoys and fish are children outside the static art.
+			Batch.batch_region(harbor.art, 6.0, 3, true)
 		24, 25, 26:
 			var coast := world.get_node("Motion/CoastalScenery") as Node3D
 			_small_shadows(coast)
@@ -98,8 +119,10 @@ static func _late_scenery(world: Node, number: int) -> void:
 			for child in world.get_node("Motion/Scenery").sky.get_children():
 				if child.scene_file_path == "res://levels/shared/skyline.tscn":
 					Batch.batch_region(child, 6.0, 3)
-		37, 38, 39, 40, 41, 42:
+		37:
 			Batch.batch_region(world.get_node("Motion/BakeryStreet"), 6.0, 3)
+		38, 39, 40, 41, 42:
+			Batch.batch_region(world.get_node("Motion/BakeryStreet"), 12.0, 2, true)
 
 
 static func _small_shadows(region: Node) -> void:

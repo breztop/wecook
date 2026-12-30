@@ -195,7 +195,18 @@ func quick():
 	var col = panel(Vector2.ZERO, 460, PAPER, Control.PRESET_CENTER)
 	label(col, "%02d  %s" % [tutorial_chapter,tr(Tutorial.NAMES[tutorial_chapter-1])], 28)
 	label(col,tr(Tutorial.LESSONS[tutorial_chapter-1]),18)
-	label(col," / ".join(Tutorial.CUSTOMERS[tutorial_chapter-1].map(func(n): return str(n))) + "  ·  " + tr("Three days"),16)
+	var days: int=Tutorial.CUSTOMERS[tutorial_chapter-1].size()
+	if tutorial_chapter==1:
+		label(col,"2 guests/day · 3 days · 6 salads" if english() else "每天2客 · 共3天 · 6份沙拉",16)
+	else:
+		label(col," / ".join(Tutorial.CUSTOMERS[tutorial_chapter-1].map(func(n): return str(n))) + "  ·  " + (("%d days" if english() else "%d天") % days),16)
+	if tutorial_chapter==6:label(col,"~20 min · 3 pizzas · groups & takeaway" if english() else "约20分 · 三种披萨 · 团体与外带",16)
+	if tutorial_chapter==9:label(col,"~18 min · crab & lobster · two steamers" if english() else "约18分 · 螃蟹与龙虾 · 双蒸笼",16)
+	if store and store.profile.get("lesson_records",{}) is Dictionary:
+		var record:Dictionary=store.profile.get("lesson_records",{}).get(str(Tutorial.stop_for_chapter(tutorial_chapter)),{})
+		if not record.is_empty():
+			var total:=Tutorial.total_customers(tutorial_chapter)
+			label(col,("Completed · %d/%d" if english() else "已完成 · %d/%d")%[record.served,total],16)
 	if party_size:
 		players = party_size
 		label(col, "%dP" % players)
@@ -226,7 +237,10 @@ func hud(s: Dictionary, owner: bool, mode: String, actor := -1):
 	top_cards.add_theme_constant_override("separation", 8)
 	top_cards.position.y = 10
 	stats = _hud_ticket(top_cards, 226, &"Ticket", 19)
-	balance = _hud_ticket(top_cards, 112, &"Honey", 21)
+	# The beginner cannot purchase equipment; its scarce clean plates
+	# matter for the next action, not its cash balance.
+	var opening:bool=s.mode=="quick" and s.chapter==1
+	balance = _hud_ticket(top_cards, 112, &"Honey", 18 if opening else 21)
 	reputation = _hud_ticket(top_cards, 108, &"Ticket", 18)
 	served_count = _hud_ticket(top_cards, 110, &"Ticket", 18)
 	status_strip = Control.new()
@@ -269,17 +283,24 @@ func hud(s: Dictionary, owner: bool, mode: String, actor := -1):
 			Control.PRESET_TOP_LEFT if touch_enabled else Control.PRESET_CENTER_LEFT
 		)
 		_hud_shop = shop.get_parent()
-		label(shop, "设备商店", 19)
+		# The first lesson is only moving one decor and serving two guests
+		# per day; player purchase choices start in the next lesson.
+		var first_lesson:bool=s.mode=="quick" and s.get("chapter",1)==1
+		label(shop, "准备营业" if first_lesson else "设备商店", 19)
 		var offers = shop
-		if touch_enabled:
+		if touch_enabled and not first_lesson:
 			offers = GridContainer.new()
 			offers.columns = 2
 			offers.add_theme_constant_override("h_separation", 8)
 			offers.add_theme_constant_override("v_separation", 8)
 			shop.add_child(offers)
-		for key in s.offers.slice(0, 2 if touch_enabled and s.mode != "quick" else 4):
+		var shortcut_count := 2 if touch_enabled and s.mode != "quick" else 4
+		for key in ([] if first_lesson else s.offers.slice(0, shortcut_count)):
 			var title = "净盘 ×2" if key == "plates" else Menu.MACHINES[key][0]
 			action(offers, "%s   $%d" % [tr(title), Economy.price(s, key)], "buy", key, SUN)
+		if not first_lesson and s.mode == "quick" and s.offers.size() > shortcut_count:
+			var all_offers:Button = action(shop, "全部设备", "shop")
+			all_offers.name = "ShopAllOffers"
 		if s.mode != "quick":
 			action(shop, "采购 / 研究", "shop")
 			var manage = row(shop) if touch_enabled else shop
@@ -312,9 +333,9 @@ func hud(s: Dictionary, owner: bool, mode: String, actor := -1):
 			view_changed.emit(value)
 		)
 	if not touch_enabled:
-		label(right, "WASD 移动\nE 拿放 / 点餐\n空格 洗盘\nShift 冲刺", 15)
+		label(right, "WASD 移动\nE 拿放 / 点餐\n空格 工作\nShift 冲刺", 15)
 	if not touch_enabled and mode.begins_with("同屏"):
-		label(right, "P2  方向键\n/ 拿放   0 洗盘\n. 旋转", 15)
+		label(right, "P2  方向键\n/ 拿放   0 工作\n. 旋转", 15)
 	if s.phase == "prep":
 		if not touch_enabled:
 			label(right, "Q 旋转家具", 15)
@@ -359,6 +380,7 @@ func _layout_status() -> void:
 
 
 func _position_hud_sides() -> void:
+	if not is_instance_valid(root) or not root.is_inside_tree():return
 	_layout_status()
 	if page != "hud":
 		return
@@ -388,6 +410,8 @@ func _position_hud_sides() -> void:
 func update(s: Dictionary, contexts: Array):
 	if is_instance_valid(_tutorial):
 		var message := Tutorial.hint(s,true)
+		if s.phase=="prep" and contexts.any(func(c):return c.get("route_blocked",false)):
+			message=tr("通道受阻 · 营业前调整")
 		if _tutorial.text != message:
 			_tutorial.text = message
 			_position_hud_sides()
@@ -413,19 +437,30 @@ func update(s: Dictionary, contexts: Array):
 			else "到店 %d/%d · %s %ds" % [s.spawned, s.total, "预约" if s.get("reserved_table", -1) >= 0 else "下批", ceili(s.next)]
 		)
 	var day_label := str(s.day)
+	var opening:bool=s.mode=="quick" and s.chapter==1
 	if s.mode == "quick" or s.get("variant", "standard") in ["timed", "seeded"]:
 		day_label = "%d/%d" % [s.day, s.limit]
 	if english():
 		var day_progress := "Prep" if s.phase == "prep" else ("Closing" if s.spawned >= s.total else "%d/%d · %s%ds" % [s.spawned,s.total,"Book " if s.get("reserved_table",-1)>=0 else "",maxi(0,ceili(s.next))])
 		stats.text = "Day %s · %s" % [day_label,day_progress]
-		balance.text = "$%d" % s.money
 		reputation.text = "Rep %d" % s.rep
-		served_count.text = "Served %d" % s.served
+		if not opening:
+			balance.text = "$%d" % s.money
+			served_count.text = "Served %d" % s.served
 	else:
 		stats.text = "第%s天 · %s" % [day_label, progress]
-		balance.text = "$%d" % s.money
 		reputation.text = "信誉 %d" % s.rep
-		served_count.text = "已服务 %d" % s.served
+		if not opening:
+			balance.text = "$%d" % s.money
+			served_count.text = "已服务 %d" % s.served
+	# Use the same number of tickets; no extra small-screen clutter.
+	if opening:
+		var total:=Tutorial.total_customers(1)
+		balance.text=("Plates %d/%d" if english() else "净盘 %d/%d")%[s.stock,s.plates]
+		var ink:=Color("b94937") if s.stock<=0 else INK
+		if balance.get_theme_color("font_color")!=ink:
+			balance.add_theme_color_override("font_color",ink)
+		served_count.text=("Served %d/%d" if english() else "已服务 %d/%d")%[s.served,total]
 	for i in mini(status_cards.size(), contexts.size()):
 		var card := status_cards[i]
 		var data: Dictionary = contexts[i]
@@ -453,6 +488,7 @@ func overlay(s: Dictionary, owner: bool):
 		if s.paused
 		else {"won": "三日挑战成功", "lost": "信誉耗尽", "summary": "今日打烊"}.get(s.phase, "准备中")
 	)
+	if s.phase == "won" and Day.finale(s):title="Five-day challenge complete" if english() else "五日挑战成功"
 	if s.phase == "won" and s.mode == "career":
 		match s.get("variant", "standard"):
 			"timed": title = "限时经营结束"
@@ -471,6 +507,8 @@ func overlay(s: Dictionary, owner: bool):
 		),
 		20
 	)
+	if s.mode=="quick" and s.chapter==1:
+		label(col,("Course progress: %d/%d guests" if english() else "课程进度：%d/%d位顾客")%[s.served,Tutorial.total_customers(1)],18)
 	if s.mode == "career":
 		label(col, ("Tips $%d  Net spend $%d  Profit $%d" if english() else "小费 $%d    净支出 $%d    净收入 $%d") % [s.tips, s.cost, s.income - s.cost], 16)
 		var open_account: bool = s.get("accounted_day", 0) < s.day
@@ -667,7 +705,7 @@ func guide(s):
 	clear("guide", true)
 	var col = panel(Vector2.ZERO, 760, PAPER, Control.PRESET_CENTER)
 	label(col, tr(Menu.Book.FAMILIES[s.family]) + "   /   " + tr("菜谱"), 26)
-	var ids = Day.menu(s)
+	var ids = Day.arrival_menu(s) if s.mode == "quick" else Day.menu(s)
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(0,380 if s.mode != "quick" else 230)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -691,36 +729,56 @@ func market(s):
 	if not same_page: market_feedback = ""
 	market_offers = s.offers.duplicate()
 	clear("market", true)
-	var col = panel(Vector2.ZERO, 730, PAPER, Control.PRESET_CENTER)
+	# Use the landscape width for two columns of larger touch targets.
+	# Keep a scroll area for the longer practice catalogue.
+	var safe := preload("res://ui/screen_layout.gd").safe_rect(root)
+	var columns := 2 if safe.size.x >= 1000.0 else 1
+	var col = panel(Vector2.ZERO, minf(1180.0 if columns == 2 else 730.0, safe.size.x-32.0), PAPER, Control.PRESET_CENTER)
 	label(
 		col,
 		(
 			("Market   /   $%d    ·    %s" if english() else "每日采购   /   $%d    ·    %s")
 			% [s.money, tr(Layout.TITLES[s.theme])]
 		),
-		24
+		26
 	)
 	var scroll = ScrollContainer.new()
+	scroll.name = "MarketOfferScroll"
 	market_scroll = scroll
-	scroll.custom_minimum_size.y = 304
+	scroll.custom_minimum_size.y = clampf(ceilf(float(s.offers.size())/columns)*64.0+6.0,140.0,390.0)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	col.add_child(scroll)
-	var cards = VBoxContainer.new()
+	var cards = GridContainer.new()
+	cards.name = "MarketOffers"
+	cards.columns = columns
+	cards.add_theme_constant_override("h_separation", 22)
+	cards.add_theme_constant_override("v_separation", 6)
 	cards.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(cards)
 	for key in s.offers:
 		var line = row(cards)
+		line.name = "Offer_" + str(key)
+		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var name_text = "净盘 ×2" if key == "plates" else Menu.MACHINES[key][0]
-		label(line, name_text, 18, INK, false).custom_minimum_size.x = 260
-		action(
+		var title := label(line, name_text, 20, INK, false)
+		title.custom_minimum_size.x = 166
+		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var purchase: Button = action(
 			line, ("Buy $%d" if english() else "购买  $%d") % Economy.price(s, key), "buy", key, SUN
 		)
-		action(line, "取消保留" if s.hold == key else "留到明天", "hold", key)
-	var tools = row(col)
-	action(tools, "刷新 $5", "refresh")
-	action(tools, "更换主题 $10", "theme")
-	action(tools, "研究折扣 $15", "discount")
-	label(col, "升级需研究台；复制含材料费及15金币，面向目标操作。", 16)
-	market_status = label(col, "抓取臂从背后取物并沿箭头投放，组合器等配料齐再输出。" if market_feedback.is_empty() else market_feedback, 16)
+		purchase.name = "Purchase"
+		purchase.custom_minimum_size.y = 58
+		if s.mode != "quick":
+			var reserve: Button = action(line, "取消保留" if s.hold == key else "留到明天", "hold", key)
+			reserve.name = "Reserve"
+			reserve.custom_minimum_size.y = 58
+	if s.mode != "quick":
+		var tools = row(col)
+		action(tools, "刷新 $5", "refresh")
+		action(tools, "更换主题 $10", "theme")
+		action(tools, "研究折扣 $15", "discount")
+		label(col, "升级需研究台；复制含材料费及15金币，面向目标操作。", 16)
+	market_status = label(col, ("" if s.mode == "quick" else "抓取臂从背后取物并沿箭头投放，组合器等配料齐再输出。") if market_feedback.is_empty() else market_feedback, 16)
 	market_scroll.set_deferred("scroll_vertical",offset)
 	action(col, "返回餐厅", "back", "", ORANGE)
 

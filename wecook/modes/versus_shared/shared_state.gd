@@ -11,6 +11,9 @@ const LEDGER_FIELDS := ["score", "served", "last_dish", "missed", "unserved",
 	"streak", "best_streak", "late_deductions", "served_by_recipe", "orders", "_next_order"]
 var view_team := 1
 var accounts: Array[OrderLedger] = []
+# Bound by each actual shared world, on host and replica alike. It is
+# local geometry-derived availability, not another synchronized field.
+var switch_occupancy: Callable
 
 
 func _init(level_rules: Rules) -> void:
@@ -84,11 +87,21 @@ func blocked(team: int) -> bool:
 	return slots[SWITCHES[team - 1]].timer > COOLDOWN - ACTIVE_FOR + 0.0001 if slots.has(SWITCHES[team - 1]) else false
 
 
+func _blocked_by(team:int)->int:
+	return int(switch_occupancy.call(team)) if switch_occupancy.is_valid() else 0
+
+
 func _switch_allowed(actor: int, id: StringName) -> bool:
 	if phase != Phase.RUNNING or not hands.has(actor) or held_item(actor) != Item.EMPTY:
 		return false
 	var team := team_of(id)
-	return blocked(team) if actor == team else slots[id].timer <= 0.001
+	if actor == team:return blocked(team)
+	return slots[id].timer <= 0.001 and _blocked_by(team)==0
+
+
+func touch_action_label(actor:int,id:StringName)->String:
+	if id not in SWITCHES:return ""
+	return "Clear" if team_of(id)==actor else "Block"
 
 
 func _team_order(actor: int, item: Item) -> int:
@@ -116,7 +129,10 @@ func action_hint(actor_id: int, station_id: StringName, resolved := -1) -> Strin
 			return "Free your hands first"
 		if team == actor_id:
 			return "Clear obstacle" if blocked(team) else "Your interference switch"
-		return "Drop temporary obstacle" if _switch_allowed(actor_id, station_id) else "Switch recharging"
+		if slots[station_id].timer>0.001:return "Switch recharging"
+		var occupied:=_blocked_by(team)
+		if occupied!=0:return "A player is in the obstacle area" if occupied==1 else "Clear the obstacle area first"
+		return "Drop temporary obstacle"
 	if team_of(station_id) != actor_id:
 		return "Rival equipment"
 	if slots[station_id].kind == Kind.HATCH:

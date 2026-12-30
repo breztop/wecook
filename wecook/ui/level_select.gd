@@ -73,8 +73,8 @@ func _ready() -> void:
 	if district == &"arena":
 		_configure_arena_duration()
 	controls.install_actions()
-	$Briefing/Previous.pressed.connect(func(): park(selected-1))
-	$Briefing/Next.pressed.connect(func(): park(selected+1))
+	$Briefing/Previous.pressed.connect(func(): _cycle_stop(-1))
+	$Briefing/Next.pressed.connect(func(): _cycle_stop(1))
 	$Back.pressed.connect(cancelled.emit)
 	$Overview.pressed.connect(_toggle)
 	$Reset.visible = not guest
@@ -216,6 +216,15 @@ func refresh_room() -> void:
 	select_level(selected)
 
 
+func _cycle_stop(delta:int)->void:
+	if district!=&"restaurant":
+		park(selected+delta)
+		return
+	var stops:=District.Tutorial.ordered_stops()
+	var index:=stops.find(selected)+delta
+	if index in range(stops.size()):park(stops[index])
+
+
 func select_level(i: int) -> void:
 	if i < -1 or i >= _count():
 		return
@@ -234,15 +243,15 @@ func select_level(i: int) -> void:
 		return
 	if district != &"adventure":
 		var arena := district == &"arena"
-		$Briefing/Name.text = "%02d   %s" % [i+1,tr(District.ARENA_NAMES[i])] if arena else tr(District.SHOPS[i])
+		$Briefing/Name.text = "%02d   %s" % [i+1,tr(District.ARENA_NAMES[i])] if arena else ("%02d   %s"%[District.Tutorial.chapter(i),tr(District.SHOPS[i])] if District.Tutorial.is_lesson(i) else tr(District.SHOPS[i]))
 		$Briefing/Previous.visible = true
 		$Briefing/Next.visible = true
 		$Briefing/Previous.disabled = guest or i == 0
-		$Briefing/Next.disabled = guest or i == _count()-1
+		$Briefing/Next.disabled = guest or (i == District.Tutorial.DOWNTOWN if not arena else i == _count()-1)
 		$Briefing.size.y = 564
 		if not arena:
 			preview.show_restaurant(i)
-		details.text = tr(["Separate kitchens","Shared kitchens · Interference"][i]) if arena else tr(District.Tutorial.brief(i))
+		details.text = tr(District.Arena.BRIEFS[i]) if arena else tr(District.Tutorial.brief(i))
 		var solo_duel := arena and i == 0 and testing and Saves.testing() and players == 1 and not guest
 		record.text = tr("Host chooses duration" if guest else "Match length") if arena else "1–4P"
 		$Briefing/Solo.visible = solo_duel

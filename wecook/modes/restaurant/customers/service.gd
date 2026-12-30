@@ -12,12 +12,20 @@ var groups = []
 var routes = {}
 var pickup_station := -1
 var pickup_path: Array = []
+var seat_paths := {}
+var queue_targets := {}
+const ENTRY_SPACING := .65
+const ENTRY_SPACING_SQ := ENTRY_SPACING * ENTRY_SPACING
 
 
 func prepare(s):
 	seats = Layout.seats(s.stations)
 	groups = Layout.clusters(s.stations, seats)
 	routes = Map.routes(s.stations)
+	seat_paths.clear()
+	queue_targets.clear()
+	for table in seats:
+		seat_paths[table] = Map.path(routes, seats[table])
 	pickup_station = -1
 	pickup_path.clear()
 	for i in s.stations.size():
@@ -38,7 +46,11 @@ func _party_size(s) -> int:
 		capacity = maxi(capacity, group.size())
 	var size = 1
 	var career = s.mode != "quick"
-	if career and s.day >= 2:
+	if Day.finale(s) and s.day >= 4:
+		# Small parties arrive alongside individual orders; keep an explicit
+		# 2-seat maximum to avoid an artificial four-seat deadlock in the lesson.
+		size=mini(mini(s.total-s.spawned,capacity),2 if (s.spawned+s.day)%3==0 else 1)
+	elif career and s.day >= 2:
 		size = mini(
 			mini(s.total - s.spawned, capacity), 1 + (s.day + s.spawned + s.seed) % mini(s.day, 4)
 		)
@@ -48,6 +60,9 @@ func _party_size(s) -> int:
 func _party_type(s, size: int) -> String:
 	var career: bool = s.mode != "quick"
 	var type: String = "家庭" if size > 1 else (TYPES[(s.day + s.spawned) % 6] if career else "散客")
+	if Day.finale(s) and size==1 and s.day>=3:
+		var kinds := ["散客","外带","常客","美食家"] if s.day==3 else ["外带","常客","急客","美食家","预约","散客"]
+		type=kinds[(s.day+s.spawned)%kinds.size()]
 	# A legacy/full floor plan without a pickup counter has no takeout route.
 	return "散客" if type == "外带" and pickup_station < 0 else type
 
@@ -57,7 +72,7 @@ func _station(g: Dictionary) -> int:
 
 
 func _route(g: Dictionary) -> Array:
-	return pickup_path if int(g.get("pickup", -1)) >= 0 else Map.path(routes, seats[g.table])
+	return pickup_path if int(g.get("pickup", -1)) >= 0 else seat_paths[g.table]
 
 
 func _available(s, index: int) -> bool:
@@ -105,14 +120,6 @@ static func queue_slot(index: int) -> Vector2:
 	return Vector2(x,6.9+floorf((index-2)/9.0)*.9)
 
 
-static func _queue_goal(pos: Vector2, target: Vector2) -> Vector2:
-	# Turning onto the center lane before coming closer to the entrance
-	# prevents a diagonal path across a bench, crate or flower bed.
-	if target.y < 6.5 and absf(pos.x) > .01:
-		return Vector2(0,pos.y)
-	return target
-
-
 static func _enter(g: Dictionary) -> void:
 	g.state = "enter"
 	# Negative steps belong to the exterior approach, not the interior path.
@@ -124,10 +131,27 @@ func arrive(s):
 	var size := _party_size(s)
 	var career: bool = s.mode != "quick"
 	var first = s.guests.size()
-	var family = Day.menu(s)
+	var family = Day.arrival_menu(s)
 	var type := _party_type(s, size)
-	var queued: int = s.guests.filter(func(g):return g.state=="queue").size()
+	# A reserved guest may still occupy an exterior queue slot until its
+	# turn through the entrance. Do not spawn a new guest on that model.
+	var outside: Array = []
+	for guest in s.guests:
+		if guest.state == "queue" or (guest.state == "enter" and guest.step < 0):
+			outside.append(guest.pos)
+	# Append behind existing guests, then choose an unoccupied spot. A new
+	# arrival must not jump into a front slot while the queue is compressing.
+	var slot := outside.size()
+	for index in queue_targets:
+		if index<s.guests.size() and s.guests[index].state=="queue":
+			outside.append(queue_slot(queue_targets[index]))
 	for i in size:
+		while outside.any(func(pos):return Vector2(pos).distance_to(queue_slot(slot))<.8):
+			slot += 1
+		var spawn_pos := queue_slot(slot)
+		queue_targets[s.guests.size()]=slot
+		outside.append(spawn_pos)
+		slot += 1
 		var dish = family[(s.spawned + s.day - 1) % family.size()] if not career else family[(s.spawned + s.day - 1) % mini(family.size(), s.day if s.mode == "career" else family.size())]
 		s.guests.append(
 			{
@@ -136,7 +160,7 @@ func arrive(s):
 				"table": -1,
 				"pickup": pickup_station if type == "外带" else -1,
 				"left": QUEUE_PATIENCE,
-				"pos": queue_slot(queued+i),
+				"pos": spawn_pos,
 				"step": 0,
 				"first": first,
 				"size": size,
@@ -286,13 +310,13 @@ func miss(s, g):
 func pay(s, m, g):
 	var pickup: bool = g.get("pickup", -1) >= 0
 	var tip = 0
-	if s.mode != "quick":
+	if s.mode != "quick" or Day.finale(s):
 		tip = {"美食家": 4, "常客": 2, "预约": 3}.get(g.type, 1) + int(g.get("fast", false)) * 2
 		tip += int("tips" in s.events) * 4 + int("rush" in s.events) * 3
 		if "regular" in s.events and s.income == 0:
 			tip += 18
-		if not pickup and not "clean" in s.events and s.get("daily", "") != "day_clean" and s.served % 2 == 0:
-			var tile = Map.path(routes, seats[g.table])
+		if (not Day.finale(s) or s.day>=4) and not pickup and not "clean" in s.events and s.get("daily", "") != "day_clean" and s.served % 2 == 0:
+			var tile: Array = seat_paths[g.table]
 			if tile.size() >= 2 and not s.spills.has(tile[-2]):
 				s.spills.append(tile[-2])
 	var payment = Menu.PRICES[g.dish] + tip + Day.daily_payout(s)
@@ -305,6 +329,97 @@ func pay(s, m, g):
 	g.state = "leave"
 
 
+# Each sidewalk row has a single lateral merge into the central lane.
+# Guests already on the lane follow one another at a safe distance, so
+# independent parties can enter in a pipeline instead of merging models.
+# No new snapshot field: priority is derived from existing step and pos.
+static func entrance_merges(guests: Array) -> Dictionary:
+	var rows := {}
+	for i in guests.size():
+		var g: Dictionary = guests[i]
+		if g.state != "enter" or g.step != -2: continue
+		var row := roundi(g.pos.y*100)
+		if not rows.has(row) or absf(g.pos.x)<absf(guests[rows[row]].pos.x):
+			rows[row]=i
+	return rows
+
+
+static func entrance_move(guests: Array, index: int, goal: Vector2, dt: float) -> Vector2:
+	var g: Dictionary = guests[index]
+	var pos: Vector2 = g.pos
+	var next := pos.move_toward(goal,dt*2.6)
+	if next==pos:return pos
+	for j in guests.size():
+		if j==index:continue
+		var other: Dictionary=guests[j]
+		if other.state!="enter":continue
+		var their_pos:Vector2=other.pos
+		# A guest must not move closer than the visual body spacing. Guests
+		# moving away or already on diverging branches never block each other.
+		var separation:=next.distance_squared_to(their_pos)
+		if separation<ENTRY_SPACING_SQ and separation<pos.distance_squared_to(their_pos):
+			# Only the designated row merge yields to side guests. A person
+			# in the centre lane cannot be blocked by someone behind them.
+			if g.step==-1 and their_pos.y>pos.y:continue
+			return pos
+	return next
+
+
+# Compress empty queue spots only when the proposed motion cannot crowd
+# another waiting model. Seating never depends on this cosmetic distance.
+static func queue_move(guests: Array, index: int, goal: Vector2, dt: float) -> Vector2:
+	var pos: Vector2 = guests[index].pos
+	var next := pos.move_toward(goal,dt*2.6)
+	if next==pos:return pos # Stationary line has no pairwise work.
+	for j in guests.size():
+		if j==index or guests[j].state!="queue":continue
+		var other:Vector2=guests[j].pos
+		var separation:=next.distance_squared_to(other)
+		if separation<ENTRY_SPACING_SQ and separation<pos.distance_squared_to(other):
+			return pos
+	return next
+
+
+# Compact by moving to a neighbouring vacant square instead of assigning
+# every waiting guest a different row/side at once. Queue seat allocation is
+# still driven by arrival order. Claims are visual-only authority state and
+# never add network fields; actual positions already replicate.
+static func earlier_queue_slots(slot:int)->Array[int]:
+	var out:Array[int]=[]
+	if slot<=0:return out
+	if slot<=2:return [slot-1]
+	var local: int=(slot-2)%9
+	if slot>=11:out.append(slot-9) # Same column one row nearer the entrance.
+	if local>0:out.append(slot-local if local<=2 else slot-2)
+	return out
+
+
+func queue_claims(s) -> Dictionary:
+	var occupied := {}
+	for index in queue_targets.keys():
+		if index>=s.guests.size() or s.guests[index].state!="queue":
+			queue_targets.erase(index)
+		else:
+			occupied[queue_targets[index]]=index
+	return occupied
+
+
+func advance_queue(s,index:int,claims:Dictionary,dt:float)->void:
+	var g:Dictionary=s.guests[index]
+	if not queue_targets.has(index):return
+	var slot:int=queue_targets[index]
+	var goal:=queue_slot(slot)
+	if g.pos.is_equal_approx(goal):
+		for earlier in earlier_queue_slots(slot):
+			if claims.has(earlier):continue
+			claims.erase(slot)
+			claims[earlier]=index
+			queue_targets[index]=earlier
+			goal=queue_slot(earlier)
+			break
+	g.pos=queue_move(s.guests,index,goal,dt)
+
+
 func tick(s, dt):
 	s.elapsed += dt
 	s.next -= dt
@@ -312,8 +427,10 @@ func tick(s, dt):
 	if s.spawned < s.total and s.next <= 0:
 		arrive(s)
 	var done = 0
-	var queue = 0
 	var protected_group := -1
+	var merges := entrance_merges(s.guests)
+	var claims:=queue_claims(s)
+	var exterior_busy:bool=s.guests.any(func(g):return g.state=="enter" and g.step<0)
 	for i in s.guests.size():
 		var g = s.guests[i]
 		if s.rep <= 0:
@@ -329,8 +446,8 @@ func tick(s, dt):
 					# older blocked group gets priority, without a persistent lock.
 					protected_group = reserve_group(s, g)
 			if g.state == "queue":
-				g.pos = g.pos.move_toward(_queue_goal(g.pos,queue_slot(queue)),dt*2.6)
-				queue += 1
+				if not exterior_busy:
+					advance_queue(s,i,claims,dt)
 				g.left -= dt
 				if g.left <= 0 and s.mode != "practice":
 					miss(s, g)
@@ -338,17 +455,16 @@ func tick(s, dt):
 		var m = s.stations[_station(g)]
 		if g.state in ["enter", "leave"]:
 			var path: Array = _route(g)
-			# Members walking to the same party avoid merging into one model,
-			# including while approaching from the sidewalk.
-			if g.state == "enter" and i > g.first:
-				var previous: Dictionary = s.guests[i-1]
-				if previous.state == "enter" and g.pos.distance_to(previous.pos)<.65:
-					continue
 			if g.step < 0:
 				if g.state == "enter":
+					exterior_busy=true
+					if g.step==-2:
+						var row:=roundi(g.pos.y*100)
+						if not merges.has(row):merges[row]=i
+						if merges[row]!=i:continue
 					# Walk the central approach from the queue, avoiding terrace furniture.
 					var exterior_goal := Vector2(0,g.pos.y) if g.step == -2 else Vector2(0,5)
-					g.pos = g.pos.move_toward(exterior_goal,dt*2.6)
+					g.pos = entrance_move(s.guests,i,exterior_goal,dt)
 					if g.pos == exterior_goal: g.step += 1
 				else:
 					# Exit on the right-hand side of the entrance, not through the line.
@@ -359,13 +475,13 @@ func tick(s, dt):
 						m.guest = -1
 				continue
 			var goal = Vector2(path[g.step])
-			g.pos = g.pos.move_toward(goal, dt * 2.6)
+			g.pos = entrance_move(s.guests,i,goal,dt) if g.state=="enter" else g.pos.move_toward(goal,dt*2.6)
 			if g.pos == goal:
 				g.step += 1 if g.state == "enter" else -1
 				if g.step >= path.size():
 					g.step = path.size() - 1
 					g.state = "order"
-					g.left = 65.0
+					g.left = (105.0-4.0*s.day) if Day.finale(s) else 65.0
 			continue
 		if g.state == "ready" or (s.mode == "practice" and g.state != "eat"):
 			continue
@@ -379,6 +495,7 @@ func tick(s, dt):
 		if s.mode == "practice":
 			s.spawned = 0
 			s.guests.clear()
+			queue_targets.clear()
 			s.next = 0
 		else:
 			Day.finish(s)

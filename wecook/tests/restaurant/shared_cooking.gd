@@ -118,7 +118,7 @@ func run():
 			check(not dishes.has(id),"duplicate canonical recipe")
 			dishes[id] = true
 			check(State.PLATE_MASK.has(id) and not Menu.graph().plan(id).is_empty(),"missing canonical graph")
-		for layout in 6:
+		for layout in Rules.Layout.NAMES.size():
 			var stations = Rules.Layout.make(layout,i,101)
 			check(not stations.is_empty(),"layout %d/%d" % [i,layout])
 			for key in required:

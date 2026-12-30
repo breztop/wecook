@@ -1,0 +1,31 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://kitchen/rules/kitchen_level.gd" id="rules"]
+[ext_resource type="Script" path="res://kitchen/rules/kitchen_recipe.gd" id="recipe"]
+
+[sub_resource type="Resource" id="fish"]
+script = ExtResource("recipe")
+title = "Fish sashimi"
+ingredients = "Sliced fish"
+components = 4
+points = 100
+
+[sub_resource type="Resource" id="sushi"]
+script = ExtResource("recipe")
+title = "Fish sushi"
+ingredients = "Fish + rice + nori"
+components = 100
+points = 140
+
+[resource]
+script = ExtResource("rules")
+auto_plates = false
+plate_stock = 2
+duration = 160.0
+ticket_lifetime = 60.0
+duel_interval = 14
+duel_ticket_lifetime = 48.0
+minimum_deliveries = 1
+star_scores = Vector3i(100, 200, 300)
+recipes = Array[ExtResource("recipe")]([SubResource("fish"), SubResource("sushi")])
+order_schedule = Array[Vector2i]([Vector2i(0, 0), Vector2i(14, 1), Vector2i(28, 0), Vector2i(42, 1)])

@@ -17,6 +17,10 @@
 
 [ext_resource type="PackedScene" path="res://assets/shared/architecture/checkerboard_floor.tscn" id="checkerboard"]
 
+[ext_resource type="PackedScene" path="res://assets/shared/table_decor/cargo_crate_counter.tscn" id="cargo_decor"]
+[ext_resource type="PackedScene" path="res://assets/shared/table_decor/fishing_basket_counter.tscn" id="basket_decor"]
+[ext_resource type="PackedScene" path="res://assets/shared/furniture/cleaner_cart_decor.tscn" id="cleaner_decor"]
+
 [sub_resource type="Environment" id="world"]
 background_mode = 1
 background_color = Color(0.09, 0.22, 0.29, 1)
@@ -243,9 +247,8 @@ material_override = SubResource("e74f3d")
 
 [node name="Stations" type="Node3D" parent="World"]
 
-[node name="Work" parent="World/Stations" instance=ExtResource("counter")]
+[node name="WorkDecor" parent="World/Stations" instance=ExtResource("cargo_decor")]
 position = Vector3(-7.08, 0, -4.13)
-station_id = &"work"
 
 [node name="Work2" parent="World/Stations" instance=ExtResource("counter")]
 position = Vector3(-5.9, 0, -4.13)
@@ -287,9 +290,8 @@ station_id = &"work_10"
 position = Vector3(5.9, 0, -4.13)
 station_id = &"work_11"
 
-[node name="Work12" parent="World/Stations" instance=ExtResource("counter")]
+[node name="Work12Decor" parent="World/Stations" instance=ExtResource("basket_decor")]
 position = Vector3(7.08, 0, -4.13)
-station_id = &"work_12"
 
 [node name="Work13" parent="World/Stations" instance=ExtResource("counter")]
 position = Vector3(-7.08, 0, -2.95)
@@ -315,9 +317,8 @@ station_id = &"work_15"
 position = Vector3(-7.08, 0, 2.95)
 station_id = &"work_16"
 
-[node name="Work17" parent="World/Stations" instance=ExtResource("counter")]
+[node name="Work17Decor" parent="World/Stations" instance=ExtResource("basket_decor")]
 position = Vector3(-7.08, 0, 4.13)
-station_id = &"work_17"
 
 [node name="Hatch" parent="World/Stations" instance=ExtResource("pass")]
 position = Vector3(7.08, 0, -2.95)
@@ -349,20 +350,19 @@ station_id = &"work_18"
 position = Vector3(7.08, 0, 2.95)
 station_id = &"work_19"
 
-[node name="Work20" parent="World/Stations" instance=ExtResource("counter")]
+[node name="Work20Decor" parent="World/Stations" instance=ExtResource("cargo_decor")]
 position = Vector3(7.08, 0, 4.13)
-station_id = &"work_20"
 
 [node name="Work21" parent="World/Stations" instance=ExtResource("counter")]
 position = Vector3(-3.54, 0, -0.59)
 station_id = &"work_21"
 
 [node name="Work22" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-2.36, 0, -0.59)
+position = Vector3(-5.9, 0, 4.13)
 station_id = &"work_22"
 
 [node name="Work23" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(2.36, 0, -0.59)
+position = Vector3(4.72, 0, 4.13)
 station_id = &"work_23"
 
 [node name="Work24" parent="World/Stations" instance=ExtResource("counter")]
@@ -370,7 +370,7 @@ position = Vector3(3.54, 0, -0.59)
 station_id = &"work_24"
 
 [node name="Prep" parent="World/Stations" instance=ExtResource("board")]
-position = Vector3(-5.9, 0, 4.13)
+position = Vector3(-2.36, 0, -0.59)
 station_id = &"prep"
 
 [node name="Prep2" parent="World/Stations" instance=ExtResource("board")]
@@ -378,12 +378,15 @@ position = Vector3(-4.72, 0, 4.13)
 station_id = &"prep_2"
 
 [node name="Prep3" parent="World/Stations" instance=ExtResource("board")]
-position = Vector3(4.72, 0, 4.13)
+position = Vector3(2.36, 0, -0.59)
 station_id = &"prep_3"
 
 [node name="Prep4" parent="World/Stations" instance=ExtResource("board")]
 position = Vector3(5.9, 0, 4.13)
 station_id = &"prep_4"
+
+[node name="CleanerCartDecor" parent="World/Stations" instance=ExtResource("cleaner_decor")]
+position = Vector3(0, 0, -4.13)
 
 [node name="Interior" parent="World" instance=ExtResource("market")]
 

@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://kitchen/world/room_motion.gd" id="motion"]
 [ext_resource type="Script" path="res://levels/shared/chapter_deck.gd" id="deck"]
 [ext_resource type="Resource" path="res://levels/level_38/level_38.tres" id="rules"]
-[ext_resource type="PackedScene" path="res://levels/bao_shop/bao_market_scenery.tscn" id="scenery"]
+[ext_resource type="PackedScene" path="res://assets/shared/architecture/bao_entry_plaza.tscn" id="scenery"]
 [ext_resource type="PackedScene" path="res://actors/cook.tscn" id="cook"]
 [ext_resource type="PackedScene" path="res://kitchen/components/stock/flour.tscn" id="flour"]
 [ext_resource type="PackedScene" path="res://kitchen/components/bao_mix.tscn" id="mix"]
@@ -89,7 +89,7 @@ position = Vector3(3.54,0,-2.36)
 station_id = &"prep"
 
 [node name="Pickup" parent="World/Stations" instance=ExtResource("bench")]
-position = Vector3(4.72,0,-2.36)
+position = Vector3(3.54,0,2.36)
 station_id = &"bench_3"
 
 [node name="Waste" parent="World/Stations" instance=ExtResource("waste")]
@@ -121,8 +121,9 @@ station_label = "Serve"
 
 [node name="Motion" type="Node3D" parent="World"]
 script = ExtResource("motion")
+deck_seam_tolerance = 0.0001
 [node name="BakeryStreet" parent="World/Motion" instance=ExtResource("scenery")]
-position = Vector3(0,0,-1.25)
+position = Vector3(0,0,0)
 [node name="MainDeck" type="Node3D" parent="World/Motion"]
 script = ExtResource("deck")
 tiles = Vector2i(11,5)

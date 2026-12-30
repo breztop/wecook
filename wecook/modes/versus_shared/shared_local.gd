@@ -104,6 +104,7 @@ func _frame_side(i: int) -> void:
 	hud.bottom.position.y=rect.size.y/scale_factor-91
 	hud.players[i].position.x=442
 	hud.get_node("Toast").position.y=160
+	_align_race_overlay(i)
 
 
 func _camera_spot(i: int) -> Vector3:
@@ -178,15 +179,23 @@ func _update_hud() -> void:
 		view.score=""
 		view.stars=""
 		view.goals=""
+		var tactical:=shared_world.clash_status(i+1)
+		view.race_status=tactical.text;view.race_urgent=tactical.urgent;view.race_font_max=28
 		huds[i].display(view,0)
+		_align_race_overlay(i)
 		huds[i].players[1-i].hide()
 		huds[i].bottom.get_node("ScoreBadge").hide()
-		huds[i].bottom.get_node("Feedback").hide()
+		huds[i].show_race_status(view,i+1)
 		if i<pads.size():
 			pads[i].update_actions(shared_world,i+1)
 		scores[i].text="P%d  %d"%[i+1,s.score]
+		served_labels[i].text=tr("Served %d") % s.served
 		timer.text=view.clock
+		timer.modulate=Color("#ff8777") if duration_seconds-s.elapsed<=30 else Color.WHITE
 	s.select_team(1)
+	var gap: int = s.team_stats(1)[0]-s.team_stats(2)[0]
+	lead_label.text=tr("Tied") if gap==0 else "P%d  +%d" % [1 if gap>0 else 2,absi(gap)]
+	lead_label.modulate=Color("#fff0c9") if gap>0 else Color("#d4f1ff") if gap<0 else Color.WHITE
 
 
 func _finish() -> void:

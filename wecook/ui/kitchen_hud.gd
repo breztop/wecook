@@ -33,6 +33,10 @@ class View:
 	var finished: bool
 	var elapsed: float
 	var coach: String
+	var lesson_tip := ""
+	var race_status := ""
+	var race_font_max := 24
+	var race_urgent := false
 	var held: Array[String] = []
 	var ingredients: Array[Array] = []
 	var icons: Array[Texture2D] = []
@@ -53,6 +57,8 @@ var _ghosts: Array[Panel] = []
 @onready var bubble: Panel = $Layout/Bottom/ScoreBadge/Goal
 var bubble_timer := Timer.new()
 var _level := -1
+var _race_text := ""
+var _race_font_max:=24
 @onready var top := $Layout/Top
 @onready var orders := $Layout/Orders
 @onready var empty := $Layout/Orders/Empty
@@ -162,12 +168,73 @@ func display(view: View, level := 0, connection := "") -> void:
 	$Toast.visible = view.elapsed < _feedback_until
 	$Toast.position.y = 109 + 15 * clampf((_feedback_until - view.elapsed - 1.38) / 0.22, 0, 1)
 	bottom.get_node("Feedback").visible = view.held.size() == 1
-	bottom.get_node("Feedback/Coach").text = view.coach
+	bottom.get_node("Feedback/Coach").text = view.race_status if not view.race_status.is_empty() else view.coach
+	var lesson := $Layout/LessonCoach
+	lesson.visible = not view.lesson_tip.is_empty()
+	if lesson.visible and lesson.get_node("Text").text != view.lesson_tip:
+		lesson.get_node("Text").text = view.lesson_tip
 	for i in players.size():
 		var panel := players[i]
 		panel.visible = i < view.held.size()
 		if panel.visible:
 			panel.call("display_status", view.held[i], view.hints[i], view.icons[i], view.preview_icons[i], view.ingredients[i])
+
+
+# Independent races use the same bottom feedback panel for live
+# local inventory or appliance state, never the rival's state.
+func show_race_status(view: View, actor := 1) -> void:
+	var panel:Control=bottom.get_node("Feedback")
+	panel.visible=not view.race_status.is_empty()
+	var label:Label=panel.get_node("Coach")
+	if panel.visible:
+		players[clampi(actor-1,0,players.size()-1)].position.x=247
+		# Layout only when the actual inventory/action changes; don't
+		# rewrite the coach text twice or resize it on each HUD tick.
+		if _race_text!=view.race_status or _race_font_max!=view.race_font_max:
+			_race_text=view.race_status
+			_race_font_max=view.race_font_max
+			var font:=label.get_theme_font("font")
+			var limit:=view.race_font_max
+			var larger:=limit>24
+			# This compact two-line race gets slightly more vertical room,
+			# anchored to the same bottom edge. Other race panels remain
+			# the old dimensions and font-size limits.
+			panel.position.y=-26.0 if larger else 0.0
+			panel.size=Vector2(300,96) if larger else Vector2(394,70)
+			label.autowrap_mode=TextServer.AUTOWRAP_OFF if larger else TextServer.AUTOWRAP_WORD
+			label.size=Vector2(272,92) if larger else Vector2(366,66)
+			var lines:=view.race_status.split("\n")
+			var width:=1.0
+			for line in lines:
+				width=maxf(width,font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,limit).x)
+			var chosen:=clampi(floori(float(limit)*(label.size.x-6)/width),16,limit)
+			# Larger text for the race's compact two-line advice only when
+			# the real font metrics still fit its existing panel.
+			while larger and chosen>16 and font.get_height(chosen)*lines.size()+label.get_theme_constant("line_spacing")*(lines.size()-1)>label.size.y-2:
+				chosen-=1
+			label.add_theme_font_size_override("font_size",chosen)
+			if larger:
+				# Shaped CJK/fallback lines can exceed Font.get_height even
+				# when its estimate fits. Measure the actual Label minimum
+				# at each size; keep the shared fixed panel clear of touch.
+				var minimum:=label.get_minimum_size()
+				while chosen>16 and (minimum.x>270.0 or minimum.y>90.0):
+					chosen-=1
+					label.add_theme_font_size_override("font_size",chosen)
+					minimum=label.get_minimum_size()
+				label.size=Vector2(272,92)
+			else:
+				label.size=Vector2(366,66)
+		label.modulate=Color("#ffd785") if view.race_urgent else Color.WHITE
+	elif not _race_text.is_empty():
+		_race_text=""
+		_race_font_max=24
+		panel.position.y=0.0
+		panel.size=Vector2(394,70)
+		label.autowrap_mode=TextServer.AUTOWRAP_WORD
+		label.size=Vector2(366,66)
+		label.add_theme_font_size_override("font_size",15)
+		label.modulate=Color.WHITE
 
 
 func _input(event: InputEvent) -> void:

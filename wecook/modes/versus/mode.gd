@@ -1,5 +1,6 @@
 extends "res://modes/versus/versus_session.gd"
 
+const Arena := preload("res://modes/versus/arena_catalog.gd")
 const PanelPage := preload("res://modes/versus/versus_panel.gd")
 const ScoreBar := preload("res://modes/versus/versus_hud.gd")
 var score_bar: ScoreBar
@@ -11,9 +12,10 @@ func _init() -> void:
 	lan_title = "LAN 1v1"
 	help = "Same orders, separate kitchens. Score the most points."
 	directory = "wecook-1v1"
-	version = 2 # Score-only reports are incompatible with the former kitchen snapshots.
+	version = 3 # New paired north service counter: reject earlier race layouts, same wire schema.
 	hello_suffix = PackedByteArray([version])
 	entry_level = 0
+	kitchen_scene_path = Arena.SCENES[0]
 	team_size = 1
 	room_controls = false
 	custom_result = true
@@ -35,6 +37,8 @@ func update_hud(view) -> void:
 	game.hud.bottom.get_node("ScoreBadge").hide()
 	game.hud.bottom.get_node("Feedback").hide()
 	score_bar.display(view, opponent_score, duration_seconds, opponent_served)
+	if game.lan.mode.id==&"versus":
+		game.hud.show_race_status(view)
 
 
 func _panel(results := false) -> void:

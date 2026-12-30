@@ -1,0 +1,34 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://kitchen/rules/kitchen_level.gd" id="rules"]
+[ext_resource type="Script" path="res://kitchen/rules/kitchen_recipe.gd" id="recipe"]
+
+[sub_resource type="Resource" id="crab"]
+script = ExtResource("recipe")
+title = "Steamed crab"
+ingredients = "Crab"
+components = 8589934592
+points = 120
+
+[sub_resource type="Resource" id="lobster"]
+script = ExtResource("recipe")
+title = "Steamed lobster"
+ingredients = "Lobster"
+components = 17179869184
+points = 145
+
+[resource]
+script = ExtResource("rules")
+plate_stock = 3
+auto_plates = false
+duration = 300.0
+chop_time = 3.6
+steam_time = 8.0
+ticket_lifetime = 90.0
+duel_interval = 24
+duel_ticket_lifetime = 90.0
+burn_grace = 24.0
+minimum_deliveries = 1
+star_scores = Vector3i(120,280,465)
+recipes = Array[ExtResource("recipe")]([SubResource("crab"),SubResource("lobster")])
+order_schedule = Array[Vector2i]([Vector2i(0,0),Vector2i(24,1),Vector2i(48,0),Vector2i(72,1)])

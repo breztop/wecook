@@ -11,6 +11,7 @@ const HUDScene := preload("res://ui/gameplay_hud.tscn")
 const HUD := preload("res://ui/kitchen_hud.gd")
 # Authored layout properties support other local arenas without duplicating gameplay.
 @export var level_index := 0
+@export var kitchen_scene: PackedScene
 @export var duration_seconds := Match.DURATION
 @export var scenery: PackedScene
 @export var half_view_width := 22.6
@@ -35,6 +36,8 @@ var round_data := Match.new()
 var countdown_ticks := 0
 var timer: Label
 var scores: Array[Label] = []
+var served_labels: Array[Label] = []
+var lead_label: Label
 var menu: Control
 var exit_prompt: Prompt
 var audio: Node
@@ -73,8 +76,11 @@ func _ready() -> void:
 	top.add_theme_constant_override("separation",10)
 	add_child(top)
 	scores.append(_badge(top,"P1  0",Color("#fff0c9"),200))
+	served_labels.append(scores[0].get_parent().get_node("Detail"))
 	timer = _badge(top,"%02d:00" % (duration_seconds / 60),Color.WHITE,142)
+	lead_label = timer.get_parent().get_node("Detail")
 	scores.append(_badge(top,"P2  0",Color("#d4f1ff"),200))
+	served_labels.append(scores[1].get_parent().get_node("Detail"))
 	var button := Button.new()
 	button.text = tr("Menu")
 	button.focus_mode=FOCUS_NONE
@@ -89,15 +95,25 @@ func _ready() -> void:
 func _badge(parent: Control,text: String,color: Color,width: float) -> Label:
 	var panel := PanelContainer.new()
 	panel.theme_type_variation = &"Chip"
-	panel.custom_minimum_size=Vector2(width,52)
+	panel.custom_minimum_size=Vector2(width,70)
 	parent.add_child(panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation",0)
+	column.alignment=BoxContainer.ALIGNMENT_CENTER
+	panel.add_child(column)
 	var label := Label.new()
 	label.text=text
 	label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	label.theme_type_variation = &"Display"
 	label.add_theme_font_size_override("font_size",30)
 	label.add_theme_color_override("font_color",color)
-	panel.add_child(label)
+	column.add_child(label)
+	var detail := Label.new()
+	detail.name="Detail"
+	detail.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	detail.add_theme_font_size_override("font_size",16)
+	detail.add_theme_color_override("font_color",color)
+	column.add_child(detail)
 	return label
 
 func _create_side(i: int,device: int) -> void:
@@ -115,8 +131,9 @@ func _create_side(i: int,device: int) -> void:
 	vp.msaa_3d=Viewport.MSAA_DISABLED
 	holder.add_child(vp)
 	views.append(vp)
-	var world := (load(Catalog.folder(level_index)+"kitchen.tscn") as PackedScene).instantiate() as Kitchen
-	world.level_rules=Match.rules_for(Catalog.rules(level_index),duration_seconds)
+	var scene := kitchen_scene if kitchen_scene else load(Catalog.folder(level_index)+"kitchen.tscn") as PackedScene
+	var world := scene.instantiate() as Kitchen
+	world.level_rules=Match.rules_for(world.level_rules if kitchen_scene else Catalog.rules(level_index),duration_seconds)
 	var source:=Controls.new()
 	source.side=i+1
 	source.device=device
@@ -221,11 +238,29 @@ func _frame_side(i: int) -> void:
 	logical.position=Vector2((rect.size.x-1280*f)*.5,0)
 	hud.orders.position.y=132/f
 	hud.bottom.position.y=rect.size.y/f-91
-	hud.players[0].position.x=442
+	hud.players[0].position.x=247 if not world.level_rules.auto_plates and world.level_rules.plate_stock>0 else 442
 	hud.players[0].get_node("Player").text="P%d"%(i+1)
 	if i==1:
 		hud.players[0].get_node("Player").add_theme_color_override("font_color",Color("#527da8"))
 	hud.get_node("Toast").position.y=160
+	_align_race_overlay(i)
+
+# The shared header lives in the main viewport, while each order/feedback
+# layer is in a scaled SubViewport. Reserve its *actual* screen height.
+func _align_race_overlay(i: int) -> void:
+	var header := get_node_or_null("MatchHeader") as Control
+	var hud := huds[i]
+	var logical := hud.get_node("Layout") as Control
+	var ratio: float = panes[i].size.y / maxf(1.0,views[i].get_visible_rect().size.y)
+	if header == null or ratio <= .01 or logical.scale.y <= .01: return
+	var clearance := (header.position.y + maxf(70.0,header.size.y) + 12.0) / ratio
+	var order_y := maxf(132.0,(clearance-logical.position.y)/logical.scale.y)
+	if not is_equal_approx(hud.orders.position.y,order_y):hud.orders.position.y=order_y
+	# HUD.display animates this toast's y; constrain it below the tickets
+	# rather than allowing it to pass under either score chip.
+	var toast := hud.get_node("Toast") as Control
+	toast.position.y = maxf(toast.position.y, clearance + 58.0/ratio)
+
 
 func _set_blocked(value: bool) -> void:
 	for world in kitchens:
@@ -282,7 +317,7 @@ func _update_hud() -> void:
 		return
 	for i in 2:
 		var world := kitchens[i]
-		var view := presenters[i].hud_view(world.state,world.focused,world.shift_paused,false,1)
+		var view := presenters[i].hud_view(world.state,world.focused,world.shift_paused,false,1,true)
 		view.score=""
 		view.stars=""
 		view.goals=""
@@ -291,13 +326,19 @@ func _update_hud() -> void:
 		if mobile and ("WASD" in view.hints[0] or "Arrows" in view.hints[0]):
 			view.hints[0]=tr("Move to a station and tap Use")
 		huds[i].display(view,level_index)
+		_align_race_overlay(i)
 		huds[i].bottom.get_node("ScoreBadge").hide()
-		huds[i].bottom.get_node("Feedback").hide()
+		huds[i].show_race_status(view)
 		if i<pads.size():
 			pads[i].update_actions(world,1)
 		scores[i].text="P%d  %d"%[i+1,world.state.score]
+		served_labels[i].text=tr("Served %d") % world.state.served
 		if i==0:
 			timer.text=view.clock
+			timer.modulate=Color("#ff8777") if duration_seconds-world.state.elapsed<=30 else Color.WHITE
+	var delta: int = kitchens[0].state.score-kitchens[1].state.score
+	lead_label.text=tr("Tied") if delta==0 else "P%d  +%d" % [1 if delta>0 else 2,absi(delta)]
+	lead_label.modulate=Color("#fff0c9") if delta>0 else Color("#d4f1ff") if delta<0 else Color.WHITE
 
 func _finish() -> void:
 	phase=Phase.RESULTS

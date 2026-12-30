@@ -5,6 +5,7 @@ const MODELS = {
 	"CABINET": "res://assets/restaurant/PU_CABINET.glb",
 	"CHAIR": "res://assets/restaurant/PU_CHAIR.glb",
 	"CLOCK": "res://assets/restaurant/PU_CLOCK.glb",
+	"CLEANER": "res://assets/shared/furniture/cleaner_cart.tscn",
 	"COMBINER": "res://assets/restaurant/PU_COMBINER.glb",
 	"COMBINER_MK2": "res://assets/restaurant/PU_COMBINER_MK2.glb",
 	"COMBINER_MK3": "res://assets/restaurant/PU_COMBINER_MK3.glb",

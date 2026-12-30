@@ -20,9 +20,16 @@ func _run() -> void:
 	var page := MapScene.instantiate() as Map
 	page.district = &"arena"
 	page.get_node("Route").district = &"arena"
+	# A room mode switch prepares the district before attaching it to the
+	# SceneTree. Flag cloth must keep its authored local scale and origin.
+	var off_tree_route = page.get_node("Route")
+	check(off_tree_route.prepare_next() and off_tree_route.flags.size()==District.Arena.NAMES.size(),"off-tree arena construction")
+	for marker in off_tree_route.flags:
+		var cloth = marker.get_node("Detail")
+		check(cloth.position.is_zero_approx() and cloth.scale.is_equal_approx(Vector3.ONE*1.16),"flag cloth local transform retained before attaching")
 	root.add_child(page)
 	page.set_physics_process(false)
-	check(page._count() == 2 and page.selected == 0, "exactly two arena venues")
+	check(page._count() == 7 and page.selected == 0, "seven actual arena venues")
 	check(page.route.target == District.arena_stop(0), "van starts at first stop")
 	check(page.arena_duration == 300 and page.duration_picker.item_count == 3, "5/10/15 minutes")
 	for i in Map.ARENA_DURATIONS.size():
@@ -47,10 +54,26 @@ func _run() -> void:
 	page.visit.connect(func(i): visited.append(i))
 	page._enter()
 	check(visited.size() == 1 and visited[0] == 1, "unified selection emits second level")
+	# Reach third venue on the existing real south road, via its junction.
+	page.select_level(-1)
+	for i in 180:
+		page.route.drive(Vector2.DOWN,1.0/60.0,0)
+		if page.route.target.z >= District.arena_stop(2).z - .18:break
+	page.route.vehicle.velocity=Vector3.ZERO
+	for i in 180:
+		page.route.drive(Vector2.LEFT,1.0/60.0,0)
+		if page.route.target.x<=.18:break
+	page.route.vehicle.velocity=Vector3.ZERO
+	check(page._nearest_stop()==2,"van physically reaches third venue")
+	page.select_level(2);page._update_parked_preview(Map.PARK_SECONDS)
+	check(page.preview.index==2 and page.preview._wanted==District.Arena.SCENES[2],"third preview matches actual registry")
+	page._enter()
+	check(visited==[1,2],"third arena emits its real index")
+
 	page._toggle()
 	check(page.route.overview and not page.get_node("Briefing").visible and page.preview.index == -1,"whole island map and preview cleanup")
 	page._toggle()
-	check(page.arena_duration == 900 and page.selected == 1, "duration and selection retained")
+	check(page.arena_duration == 900 and page.selected == 2, "duration and selection retained")
 	page.queue_free()
 	await process_frame
 

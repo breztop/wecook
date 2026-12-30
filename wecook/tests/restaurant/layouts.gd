@@ -24,5 +24,18 @@ func _init():
 			errors += 1
 			if errors < 10:
 				print("bad layout ", layout, " / ", family, " / ", seed_value)
-	print("66 additional layouts: ", errors, " failures")
+	# New teaching venues also appear in the career allocator. Check them
+	# against every family and both seeded orientations.
+	var cases:=66
+	for layout in range(6,Layout.NAMES.size()):
+		for family in Menu.Book.FAMILIES.size():
+			for seed_value in [0,1,101,808]:
+				cases+=1
+				var stations=Layout.make(layout,family,seed_value)
+				var cells:=0
+				for station in stations:cells+=Map.blocks(station).size()
+				if stations.is_empty() or not Map.accessible(stations,Layout.SPAWNS) or Layout.seats(stations).size()!=4 or Map.occupied(stations).size()!=cells:
+					errors+=1
+					if errors<10:print("bad appended layout ",layout," / ",family," / ",seed_value)
+	print(cases," additional layouts: ", errors, " failures")
 	quit(int(errors > 0))

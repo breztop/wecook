@@ -51,10 +51,12 @@ func prepare(r, dish: String):
 			if id == I.FISH_ROLL:
 				use(r,"nori")
 				use(r,"stove")
-		I.PIZZA_DISH,I.SALAMI_PIZZA_DISH:
+		I.PIZZA_DISH,I.SALAMI_PIZZA_DISH,I.CHICKEN_PIZZA_DISH:
 			var ingredients := ["dough","redfruit","cheese"]
 			if id == I.SALAMI_PIZZA_DISH:
 				ingredients.append("link")
+			elif id == I.CHICKEN_PIZZA_DISH:
+				ingredients.append("hen")
 			for raw in ingredients:
 				cut(r,raw)
 				use(r,"board")
@@ -64,11 +66,45 @@ func prepare(r, dish: String):
 			process(r,"oven",Menu.rules(r.s.family).bake_time)
 			use(r,"rack")
 			use(r,"oven")
+		I.TOMATO_PASTA_DISH,I.BEEF_PASTA_DISH,I.MUSHROOM_PASTA_DISH:
+			var source: String = "raw" if id==I.BEEF_PASTA_DISH else "cap" if id==I.MUSHROOM_PASTA_DISH else "redfruit"
+			use(r,"noodles");use(r,"stove");process(r,"stove",Menu.rules(r.s.family).boil_time)
+			cut(r,source);use(r,"board");use(r,"grill");process(r,"grill",Menu.rules(r.s.family).cook_time)
+			use(r,"rack");use(r,"stove");use(r,"grill")
+
+		I.MANTOU_DISH,I.PORK_BAO_DISH:
+			use(r,"flour");use(r,"bao_mix");process(r,"bao_mix",Menu.rules(r.s.family).mix_time);use(r,"bao_mix")
+			use(r,"bao_proof");process(r,"bao_proof",Menu.State.BAO_PROOF_TIME);use(r,"bao_proof")
+			if id==I.PORK_BAO_DISH:
+				use(r,"bao_roll");process(r,"bao_roll",Menu.State.BAO_ROLL_TIME);use(r,"bao_roll");use(r,"bao_form")
+				cut(r,"pork");use(r,"board");use(r,"bao_form")
+			else:use(r,"bao_form")
+			process(r,"bao_form",Menu.State.BAO_FORM_TIME);use(r,"bao_form")
+			use(r,"steam");process(r,"steam",Menu.rules(r.s.family).steam_time);use(r,"rack");use(r,"steam")
+
+		I.STEAMED_CRAB_DISH,I.STEAMED_LOBSTER_DISH:
+			use(r,"dirty_crab" if id==I.STEAMED_CRAB_DISH else "dirty_lobster")
+			use(r,"rinse");process(r,"rinse",Menu.State.FoodRules.RINSE_TIME);use(r,"rinse")
+			if id==I.STEAMED_CRAB_DISH:
+				use(r,"board");process(r,"board",Menu.rules(r.s.family).chop_time);use(r,"board")
+			use(r,"steam");process(r,"steam",Menu.rules(r.s.family).steam_time);use(r,"rack");use(r,"steam")
 
 func run():
-	check(District.SHOPS.size()==9,"6 lessons plus management stops")
-	for stop in 6:
-		var opt := Course.options(stop)
+	check(District.SHOPS.size()==Course.NAMES.size()+3,"all lessons plus stable management stops")
+	for ch in Course.DAILY:
+		var spec:Dictionary=Course.DAILY[ch]
+		var count:int=Course.CUSTOMERS[ch-1].size()
+		for key in ["menu","interval","patience","prep"]:
+			check(spec[key].size()==count,"all daily fields match course length")
+		if spec.has("solo_interval"):check(spec.solo_interval.size()==count and spec.solo_interval.all(func(x):return x>0),"positive solo spacing")
+		var prior:=0
+		for day in range(1,count+1):
+			var size:int=Course.daily_value(ch,day,"menu",0)
+			check(size>=prior and size<=Course.DISHES[ch-1].size(),"daily menu contains canonical available dishes")
+			check(Course.daily_value(ch,day,"interval",0.0)>0 and Course.daily_value(ch,day,"patience",0.0)>0,"positive service timing")
+			prior=size
+	for stop in Course.NAMES.size():
+		var opt := Course.options(Course.stop_for_chapter(stop+1))
 		var r := Rules.new(2,opt.mode,0,0,0,1,"standard",12,opt.chapter)
 		var s := r.s
 		check(s.chapter==stop+1 and Rules.Day.menu(s)==Course.menu(stop+1),"course selection")

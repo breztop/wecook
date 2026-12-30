@@ -1,0 +1,120 @@
+extends "service_guide.gd"
+## Lesson 3: actual timed oil state, staged plates and urgent service.
+## A single read-only decision feeds the existing shared marker/banner;
+## the ordinary potato prep continues to use the shared tutorial graph.
+static var _fry_key:Array=[]
+static var _fry_result:Dictionary={}
+
+static func remaining(s:Dictionary,m:Dictionary)->float:
+	if s.mode!="quick" or s.chapter!=3 or s.phase!="open" or s.paused:return -1.0
+	if m.kind!="fryer" or Menu.item_id(m.item)!=I.HOT_POTATO:return -1.0
+	var rules:=Menu.rules(s.family)
+	# The real shared heat controller retains total elapsed heat time
+	# when changing CUT_POTATO to HOT_POTATO. Do not restart this timer.
+	return maxf(0.0,rules.cook_time+rules.burn_grace-m.time)
+
+static func _deadline_guest(s:Dictionary)->Dictionary:
+	var first:Dictionary={}
+	for g in s.guests:
+		if g.state=="wait" and (first.is_empty() or g.left<first.left):first=g
+	return first
+
+static func _timed(target:int,message:String,seconds:int)->Dictionary:
+	var plan:=_guide(target,message)
+	plan.args=[seconds]
+	plan.urgent=seconds<=4
+	return plan
+
+static func _stage(s:Dictionary,item:String)->int:
+	return _place(s,["counter"],item)
+
+static func _choose_fry(s:Dictionary)->Dictionary:
+	var hands:=_active_hands(s)
+	var free:bool=hands.has("")
+	var waits:Array=s.guests.filter(func(g):return g.state=="wait")
+	var first:=_deadline_guest(s)
+	var plate:=Menu.key(I.PLATE)
+	var cut:=Menu.key(I.CUT_POTATO)
+	var raw:=Menu.key(I.POTATO)
+	var fries:=Menu.key(I.FRIES_DISH)
+	var fryer:=_find(s,["fryer"],func(m):return not m.get("fire",false))
+	if fryer<0:return {}
+	var appliance:Dictionary=s.stations[fryer]
+	var item:=Menu.item_id(appliance.item)
+	var window:=remaining(s,appliance)
+	var seconds:=maxi(1,ceili(window))
+	# If one cook already has a plated dish and another can rescue
+	# a nearly burnt batch, show the urgent rescue first. Otherwise
+	# assign the real least-time-remaining guest without guessing.
+	if not first.is_empty() and hands.has(fries) and not (window>=0.0 and seconds<=4 and hands.has(plate)):
+		return _guide(first.table,"薯条已装盘，先送剩余时间最少的顾客。" if waits.size()>1 else "薯条已装盘，送到标记餐桌。")
+	for held in hands:
+		if Menu.item_id(held) in Menu.State.BURNT:
+			var bin:=_find(s,["trash"],func(m):
+				var p:=Cooking.simulate(s,m,held)
+				return not p.is_empty() and p.hand=="")
+			if bin>=0:return _guide(bin,"将焦糊食物丢进垃圾桶，重新切土豆。")
+	if item in Menu.State.BURNT:
+		if free:
+			var pickup:=Cooking.simulate(s,appliance,"")
+			if not pickup.is_empty() and pickup.hand==appliance.item:
+				return _guide(fryer,"炸锅已烧焦，空手取出后丢弃。")
+		for held in [plate,cut,raw]:
+			if not hands.has(held):continue
+			var stage:=_stage(s,held)
+			if stage>=0:
+				return _guide(stage,"炸锅已烧焦，净盘先放空桌，再空手取出。" if held==plate else "炸锅已烧焦，土豆先放空桌，再空手取出。")
+	# Prefer an existing staged plate, not the rack. Useful even when
+	# the rack is exhausted; both are the same canonical hand action.
+	var staged_plate:=_take(s,["counter"],plate) if free else -1
+	if free and staged_plate<0:staged_plate=_take(s,["board"],plate)
+	var rack:=_take(s,["rack"],plate) if free else -1
+	if window>=0.0:
+		var finished:=Cooking.simulate(s,appliance,plate)
+		if not finished.is_empty() and finished.hand==fries:
+			if hands.has(plate):
+				return _timed(fryer,"薯条已炸好，%d秒内拿盘装盘。",seconds)
+			if staged_plate>=0:
+				return _timed(staged_plate,"薯条已炸好，%d秒内取砧板上的净盘。" if s.stations[staged_plate].kind=="board" else "薯条已炸好，%d秒内取空桌净盘。",seconds)
+			if rack>=0:
+				return _timed(rack,"薯条已炸好，%d秒内立即取净盘。",seconds)
+			for held in [cut,raw]:
+				if hands.has(held):
+					var stage:=_stage(s,held)
+					if stage>=0:return _timed(stage,"薯条已炸好，%d秒内装盘，土豆先放空桌。",seconds)
+			var hot_care:=_plate_care(s,hands,true)
+			if not hot_care.is_empty():return hot_care
+	if free and not first.is_empty():
+		var plated:=_take(s,["counter","board"],fries)
+		if plated>=0:return _guide(plated,"取已装盘薯条，送剩余时间最少的顾客。")
+	if first.is_empty() and hands.has(fries) and (s.spawned<s.total or s.guests.any(func(g):return g.state in ["order","enter","queue"])):
+		var stage:=_stage(s,fries)
+		if stage>=0:return _guide(stage,"薯条先放空桌，等顾客点餐。")
+	if item==I.CUT_POTATO and Cooking.processing(s,appliance)>0.0 and not waits.is_empty():
+		# Retain the proven pipeline advice, but take a real staged plate
+		# rather than duplicating it and using another from the rack.
+		if hands.has(cut):
+			var stage:=_stage(s,cut)
+			if stage>=0:return _guide(-1,"炸锅正在加热，下一份切好的土豆先放空桌。")
+		if not hands.has(plate):
+			if staged_plate>=0:return _guide(staged_plate,"油炸中，先取砧板上的净盘，熟了立即装盘。" if s.stations[staged_plate].kind=="board" else "油炸中，先取空桌净盘，熟了立即装盘。")
+			if rack>=0:return _guide(-1,"油炸中，先取净盘，熟了立即装盘。")
+		if s.players>1 and hands.has(plate) and free and (waits.size()>1 or s.guests.any(func(g):return g.state=="order")):
+			if not hands.has(raw) and not hands.has(cut) and not s.stations.any(func(m):return m!=appliance and m.item in [raw,cut]):
+				var source:=_take(s,["potato"],raw)
+				var board:=_place(s,["board"],raw)
+				if source>=0 and board>=0:return _guide(-1,"一人等薯条装盘，另一人先切下一份土豆。")
+	# Exact shared wash states, as in the prior two lessons.
+	return _plate_care(s,hands,waits.is_empty() or s.stock<=1)
+
+static func step(s:Dictionary)->Dictionary:
+	if s.mode!="quick" or s.chapter!=3 or s.phase!="open" or s.paused:return {}
+	var key:=_state_key(s)
+	var guest:=_deadline_guest(s)
+	key.append(guest.get("table",-1))
+	for m in s.stations:
+		if m.kind=="fryer":key.append(ceili(remaining(s,m)))
+	if key!=_fry_key:
+		_fry_key=key
+		_fry_result=_choose_fry(s)
+	return _fry_result

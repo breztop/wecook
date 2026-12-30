@@ -1,0 +1,143 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/shared/architecture/bao_house_flour.tscn" id="flour"]
+[ext_resource type="PackedScene" path="res://assets/shared/architecture/bao_house_main.tscn" id="main"]
+[ext_resource type="PackedScene" path="res://assets/shared/architecture/bao_house_tea.tscn" id="tea"]
+[ext_resource type="PackedScene" path="res://assets/shared/architecture/bao_lantern_span.tscn" id="lantern"]
+[ext_resource type="PackedScene" path="res://assets/shared/environment/urban/planter_box.tscn" id="planter"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_PROP_BUSH.glb" id="bush"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_PROP_FLOWER.glb" id="flower"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_PROP_CRATE.glb" id="crate"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_PROP_BARREL.glb" id="barrel"]
+[ext_resource type="PackedScene" path="res://assets/map/LS_DL_CMP_BENCH.glb" id="bench"]
+
+[sub_resource type="StandardMaterial3D" id="base"]
+albedo_color = Color(0.52,0.46,0.37,1)
+roughness = 0.91
+
+[sub_resource type="StandardMaterial3D" id="paving"]
+albedo_color = Color(0.73,0.61,0.44,1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="foundation"]
+size = Vector3(19.5,0.24,16.8)
+material = SubResource("base")
+
+[sub_resource type="BoxMesh" id="crosswalk"]
+size = Vector3(16.8,0.12,1.8)
+material = SubResource("paving")
+
+[sub_resource type="BoxMesh" id="sidewalk"]
+size = Vector3(1.6,0.12,11.4)
+material = SubResource("paving")
+
+[node name="BaoEntryPlaza" type="Node3D"]
+
+[node name="Foundation" type="MeshInstance3D" parent="."]
+position = Vector3(0,-0.54,-0.8)
+mesh = SubResource("foundation")
+
+[node name="RearPaving" type="MeshInstance3D" parent="."]
+position = Vector3(0,-0.36,-5.65)
+mesh = SubResource("crosswalk")
+
+[node name="FrontPaving" type="MeshInstance3D" parent="."]
+position = Vector3(0,-0.36,4.9)
+mesh = SubResource("crosswalk")
+
+[node name="SideWest" type="MeshInstance3D" parent="."]
+position = Vector3(-7.7,-0.36,-0.4)
+mesh = SubResource("sidewalk")
+
+[node name="SideEast" type="MeshInstance3D" parent="."]
+position = Vector3(7.7,-0.36,-0.4)
+mesh = SubResource("sidewalk")
+
+[node name="FlourShop" parent="." instance=ExtResource("flour")]
+position = Vector3(-5.15,-0.35,-7.0)
+scale = Vector3(0.92,0.79,0.89)
+
+[node name="BaoShop" parent="." instance=ExtResource("main")]
+position = Vector3(0,-0.35,-7.1)
+scale = Vector3(0.96,0.82,0.94)
+
+[node name="TeaShop" parent="." instance=ExtResource("tea")]
+position = Vector3(5.15,-0.35,-7.0)
+scale = Vector3(0.92,0.8,0.89)
+
+[node name="LanternEast" parent="." instance=ExtResource("lantern")]
+position = Vector3(7.8,-0.22,0.0)
+rotation = Vector3(0,1.5707963,0)
+scale = Vector3(0.8,0.8,0.8)
+
+[node name="LanternWest" parent="." instance=ExtResource("lantern")]
+position = Vector3(-7.8,-0.22,0.0)
+rotation = Vector3(0,1.5707963,0)
+scale = Vector3(0.8,0.8,0.8)
+
+[node name="MarketCrate" parent="." instance=ExtResource("crate")]
+position = Vector3(3.6,-0.21,-4.2)
+scale = Vector3(1.1,1.1,1.1)
+
+[node name="MarketBarrel" parent="." instance=ExtResource("barrel")]
+position = Vector3(4.4,-0.21,-4.55)
+scale = Vector3(0.85,0.85,0.85)
+
+[node name="MarketBench" parent="." instance=ExtResource("bench")]
+position = Vector3(0.8,-0.24,-4.35)
+scale = Vector3(0.86,0.86,0.86)
+
+[node name="FrontBench" parent="." instance=ExtResource("bench")]
+position = Vector3(0,-0.22,4.9)
+rotation = Vector3(0,3.1415927,0)
+scale = Vector3(0.85,0.85,0.85)
+
+[node name="FrontWestPlanter" parent="." instance=ExtResource("planter")]
+position = Vector3(-4.5,-0.22,4.9)
+scale = Vector3(1.1,0.85,0.9)
+[node name="FrontWestBush" parent="FrontWestPlanter" instance=ExtResource("bush")]
+position = Vector3(-0.12,0.3,0)
+scale = Vector3(0.62,0.72,0.62)
+[node name="FrontWestFlower" parent="FrontWestPlanter" instance=ExtResource("flower")]
+position = Vector3(0.25,0.3,0)
+scale = Vector3(0.85,0.85,0.85)
+
+[node name="FrontEastPlanter" parent="." instance=ExtResource("planter")]
+position = Vector3(4.5,-0.22,4.9)
+scale = Vector3(1.1,0.85,0.9)
+[node name="FrontEastBush" parent="FrontEastPlanter" instance=ExtResource("bush")]
+position = Vector3(-0.12,0.3,0)
+scale = Vector3(0.62,0.72,0.62)
+[node name="FrontEastFlower" parent="FrontEastPlanter" instance=ExtResource("flower")]
+position = Vector3(0.25,0.3,0)
+scale = Vector3(0.85,0.85,0.85)
+
+[node name="MarketPlanter" parent="." instance=ExtResource("planter")]
+position = Vector3(5.6,-0.22,-4.5)
+scale = Vector3(1.1,0.85,0.9)
+[node name="MarketBush" parent="MarketPlanter" instance=ExtResource("bush")]
+position = Vector3(-0.12,0.3,0)
+scale = Vector3(0.62,0.72,0.62)
+[node name="MarketFlower" parent="MarketPlanter" instance=ExtResource("flower")]
+position = Vector3(0.25,0.3,0)
+scale = Vector3(0.85,0.85,0.85)
+
+[node name="WestSidePlanter" parent="." instance=ExtResource("planter")]
+position = Vector3(-7.7,-0.22,-3.4)
+scale = Vector3(1.1,0.85,0.9)
+[node name="WestSideBush" parent="WestSidePlanter" instance=ExtResource("bush")]
+position = Vector3(-0.12,0.3,0)
+scale = Vector3(0.62,0.72,0.62)
+[node name="WestSideFlower" parent="WestSidePlanter" instance=ExtResource("flower")]
+position = Vector3(0.25,0.3,0)
+scale = Vector3(0.85,0.85,0.85)
+
+[node name="EastSidePlanter" parent="." instance=ExtResource("planter")]
+position = Vector3(7.7,-0.22,3.6)
+scale = Vector3(1.1,0.85,0.9)
+[node name="EastSideBush" parent="EastSidePlanter" instance=ExtResource("bush")]
+position = Vector3(-0.12,0.3,0)
+scale = Vector3(0.62,0.72,0.62)
+[node name="EastSideFlower" parent="EastSidePlanter" instance=ExtResource("flower")]
+position = Vector3(0.25,0.3,0)
+scale = Vector3(0.85,0.85,0.85)

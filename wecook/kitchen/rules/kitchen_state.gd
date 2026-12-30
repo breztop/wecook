@@ -704,6 +704,12 @@ func can_exchange_plate(slot: Slot, held: Item) -> bool:
 	return slot.kind == Kind.COUNTER and held == Item.PLATE and int(PLATE_MASK.get(slot.item, 0)) > 0
 
 
+# Optional mode-specific verb for a station whose kind is reused. All
+# ordinary equipment keeps the standard shared touch controller labels.
+func touch_action_label(_actor:int,_id:StringName)->String:
+	return ""
+
+
 func can_use(actor: int, id: StringName) -> bool:
 	return resolve_hand(actor, id) != HandAction.REJECT
 

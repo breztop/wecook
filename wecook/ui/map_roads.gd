@@ -56,27 +56,29 @@ func _finish() -> MeshInstance3D:
 
 # Same asphalt, edging and instanced kerbs as the co-op world. Split at
 # parking plazas and intersections so the road paint never z-fights.
-func build_district(details) -> MeshInstance3D:
+func build_district(details,stop_count:=9) -> MeshInstance3D:
 	strips.begin(Mesh.PRIMITIVE_TRIANGLES)
 	strips.set_normal(Vector3.UP)
-	for z in [-9, 0, 9]:
+	for row in ceili(stop_count/3.0):
+		var z:float=(row-1)*9.0
 		var last := -17.0
 		for x in [-10, -5, 0, 5, 10]:
 			var plaza := Vector3(x, 0, z)
 			_district_segment(details, Vector3(last, 0, z), plaza - Vector3.RIGHT * 1.45)
-			details.place(&"Landing" if x % 10 == 0 else &"Junction", plaza)
+			details.place(&"Landing" if x % 10 == 0 and row*3+(x+10)/10<stop_count else &"Junction", plaza)
 			last = x + 1.45
 		_district_segment(details, Vector3(last, 0, z), Vector3(17, 0, z))
 	for x in [-5, 5]:
 		var last := -14.0
-		for z in [-9, 0, 9]:
+		for row in ceili(stop_count/3.0):
+			var z:float=(row-1)*9.0
 			_district_segment(details, Vector3(x, 0, last), Vector3(x, 0, z - 1.45))
 			last = z + 1.45
-		_district_segment(details, Vector3(x, 0, last), Vector3(x, 0, 14))
+		_district_segment(details, Vector3(x, 0, last), Vector3(x, 0, (ceili(stop_count/3.0)-2)*9+5))
 	return _finish()
 
 
-# Two opposing venues linked by a loop and its central shortcut. As in
+# Arena venues linked by a loop and its central shortcut. As in
 # build_district, segments stop under landing/junction meshes to avoid seams.
 func build_arena(details, stops: Array) -> MeshInstance3D:
 	strips.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -87,12 +89,16 @@ func build_arena(details, stops: Array) -> MeshInstance3D:
 	for row in [0.0,7.4]:
 		for i in x_positions.size():
 			var p := Vector3(x_positions[i],0,row)
-			var landing: bool = row == 0.0 and i != 1
+			var landing: bool = (row == 0.0 and (i != 1 or stops.size()>5)) or (row == 7.4 and i == 1 and stops.size()>2) or (row == 7.4 and i == 2 and stops.size()>3) or (row == 7.4 and i == 0 and stops.size()>4)
 			details.place(&"Landing" if landing else &"Junction",p)
 			if i+1 < x_positions.size():
 				_district_segment(details,p+Vector3.RIGHT*1.45,Vector3(x_positions[i+1]-1.45,0,row))
 	for x in x_positions:
 		_district_segment(details,Vector3(x,0,1.45),Vector3(x,0,7.4-1.45))
+	if stops.size()>6:
+		var pier:Vector3=stops[6]
+		_district_segment(details,Vector3(pier.x,0,7.4+1.45),pier-Vector3.BACK*1.45)
+		details.place(&"Landing",pier)
 	return _finish()
 
 

@@ -3,10 +3,8 @@ extends TextureRect
 const Catalog := preload("res://levels/catalog.gd")
 const Kitchen := preload("res://kitchen/world/kitchen.gd")
 const FRAME_TIME := 1.0 / 8.0
-const ARENA_SCENES := [
-	"res://levels/level_01/kitchen.tscn",
-	"res://modes/versus/levels/shared_arena/kitchen.tscn",
-]
+const Arena := preload("res://modes/versus/arena_catalog.gd")
+const ARENA_SCENES := Arena.SCENES
 
 @onready var viewport: SubViewport = $KitchenView
 @onready var loading_label: Label = $Loading

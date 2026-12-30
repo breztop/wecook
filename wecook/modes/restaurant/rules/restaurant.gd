@@ -10,6 +10,7 @@ const Day = preload("day.gd")
 const Economy = preload("economy.gd")
 var customers = Service.new()
 var workers = []
+var cleaner_targets := {}
 
 
 func _init(players := 1, mode := "quick", family := 0, layout := 0, theme := 0, seed_value := 1, variant := "standard", days := 12, chapter := 1):
@@ -70,6 +71,7 @@ func advance(players: Array) -> String:
 		if s.pending:
 			return "先选择一项经营方向"
 		Day.next_day(s)
+		cleaner_targets.clear()
 		workers.fill(-1)
 		return "准备开店"
 	if s.phase != "prep":
@@ -79,13 +81,14 @@ func advance(players: Array) -> String:
 	if not Map.accessible(s.stations, players):
 		return "请留出通往桌椅、设备和入口的通道"
 	# Ensure a pickup window only when the current layout has a safe spot.
-	if s.mode != "quick" and Layout.ensure_pickup(s.stations, players):
+	if (s.mode != "quick" or Day.finale(s)) and Layout.ensure_pickup(s.stations, players):
 		s.revision += 1
 	customers.prepare(s)
 	if customers.seats.is_empty():
 		return "需要至少一把面朝餐桌的椅子"
 	s.total = Day.count(s)
 	s.phase = "open"
+	cleaner_targets.clear()
 	s.round += 1
 	return "开始营业"
 
@@ -142,10 +145,15 @@ func arrange(p: int, id: int, cell: Vector2i, rotate: bool, players: Array) -> S
 	for pos in players:
 		if Map.blocks(m).has(pos):
 			return "请先让开位置"
+	var previous_cell: Vector2i = s.stations[i].cell
 	s.stations[i] = m
 	if not rotate:
 		s.moving[p] = -1
-		if s.mode == "quick": s.tutorial_placed = true
+		if s.mode == "quick":
+			# Picking up a table or cancelling in place is not the opening
+			# lesson's flower placement. Later lessons keep existing behavior.
+			if s.chapter != 1 or (m.kind == "decor" and m.cell != previous_cell):
+				s.tutorial_placed = true
 	s.revision += 1
 	return "已旋转" if rotate else "已放置"
 
@@ -175,7 +183,7 @@ func use(p: int, id: int) -> String:
 func tick(dt: float):
 	if s.phase != "open" or s.paused:
 		return
-	Cooking.tick(s, workers, dt)
+	Cooking.tick(s, workers, dt, cleaner_targets)
 	if s.mode != "quick":
 		Automation.tick(s, dt)
 	customers.tick(s, dt)

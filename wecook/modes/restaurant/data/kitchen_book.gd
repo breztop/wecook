@@ -43,7 +43,7 @@ const MACHINES = {
 	"grab": ["抓取臂", "GRABBER", 20], "split": ["分流器", "SPLITTER", 22],
 	"combine": ["组合器", "COMBINER", 30], "portion": ["分料器", "PORTIONER", 18],
 	"cold": ["冷柜", "FREEZER", 24], "research": ["研究台", "CABINET", 20],
-	"cleaner": ["清扫站", "SHELF", 25], "decor": ["花艺", "PLANT_A", 12],
+	"cleaner": ["清扫站", "CLEANER", 25], "decor": ["花艺", "PLANT_A", 12],
 	"wall": ["隔墙", "WALL_LOW", 0], "chair": ["餐椅", "CHAIR", 6],
 	"window": ["窗口", "WINDOW_FRAME", 0], "pass": ["双格餐台", "SERVING_COUNTER", 20],
 	"return": ["收盘台", "PLATE_RETURN", 16], "door": ["门廊", "DOORFRAME", 0]

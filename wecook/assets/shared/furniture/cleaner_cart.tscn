@@ -1,0 +1,163 @@
+[gd_scene format=3]
+
+[sub_resource type="BoxMesh" id="Box"]
+size = Vector3(1,1,1)
+[sub_resource type="CylinderMesh" id="Cylinder"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 12
+rings = 1
+[sub_resource type="TorusMesh" id="BucketRing"]
+inner_radius = 0.165
+outer_radius = 0.216
+rings = 12
+ring_segments = 8
+[sub_resource type="StandardMaterial3D" id="Water"]
+albedo_color = Color(0.23,0.56,0.65,1)
+metallic = 0.15
+roughness = 0.38
+[sub_resource type="StandardMaterial3D" id="Steel"]
+albedo_color = Color(0.26,0.33,0.35,1)
+metallic = 0.3
+roughness = 0.52
+[sub_resource type="StandardMaterial3D" id="Rubber"]
+albedo_color = Color(0.16,0.19,0.21,1)
+roughness = 0.9
+[sub_resource type="StandardMaterial3D" id="Teal"]
+albedo_color = Color(0.29,0.63,0.59,1)
+roughness = 0.66
+[sub_resource type="StandardMaterial3D" id="Ivory"]
+albedo_color = Color(0.91,0.83,0.68,1)
+roughness = 0.85
+[sub_resource type="StandardMaterial3D" id="Amber"]
+albedo_color = Color(0.94,0.66,0.24,1)
+roughness = 0.75
+[sub_resource type="StandardMaterial3D" id="Lamp"]
+albedo_color = Color(0.19,0.83,0.64,1)
+emission_enabled = true
+emission = Color(0.18,0.64,0.46,1)
+emission_energy_multiplier = 0.45
+
+[node name="CleanerCart" type="Node3D"]
+[node name="Base" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.18,0)
+scale = Vector3(0.91,0.12,0.75)
+mesh = SubResource("Box")
+material_override = SubResource("Steel")
+[node name="CartBody" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.42,-0.05)
+scale = Vector3(0.84,0.42,0.64)
+mesh = SubResource("Box")
+material_override = SubResource("Teal")
+[node name="Tray" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.66,-0.05)
+scale = Vector3(0.88,0.08,0.69)
+mesh = SubResource("Box")
+material_override = SubResource("Steel")
+[node name="Bucket" type="MeshInstance3D" parent="."]
+position = Vector3(-0.19,0.77,0.02)
+scale = Vector3(0.39,0.27,0.39)
+mesh = SubResource("Cylinder")
+material_override = SubResource("Amber")
+[node name="BucketRim" type="MeshInstance3D" parent="."]
+position = Vector3(-0.19,0.91,0.02)
+mesh = SubResource("BucketRing")
+material_override = SubResource("Ivory")
+[node name="BucketWater" type="MeshInstance3D" parent="."]
+position = Vector3(-0.19,0.908,0.02)
+scale = Vector3(0.32,0.025,0.32)
+mesh = SubResource("Cylinder")
+material_override = SubResource("Water")
+[node name="Wringer" type="MeshInstance3D" parent="."]
+position = Vector3(0.22,0.76,0.02)
+scale = Vector3(0.29,0.18,0.31)
+mesh = SubResource("Box")
+material_override = SubResource("Ivory")
+[node name="WringerRib0" type="MeshInstance3D" parent="."]
+position = Vector3(0.125,0.861,0.02)
+scale = Vector3(0.035,0.025,0.25)
+mesh = SubResource("Box")
+material_override = SubResource("Steel")
+[node name="WringerRib1" type="MeshInstance3D" parent="."]
+position = Vector3(0.19,0.861,0.02)
+scale = Vector3(0.035,0.025,0.25)
+mesh = SubResource("Box")
+material_override = SubResource("Steel")
+[node name="WringerRib2" type="MeshInstance3D" parent="."]
+position = Vector3(0.255,0.861,0.02)
+scale = Vector3(0.035,0.025,0.25)
+mesh = SubResource("Box")
+material_override = SubResource("Steel")
+[node name="WringerRib3" type="MeshInstance3D" parent="."]
+position = Vector3(0.32,0.861,0.02)
+scale = Vector3(0.035,0.025,0.25)
+mesh = SubResource("Box")
+material_override = SubResource("Steel")
+[node name="MopHandle" type="MeshInstance3D" parent="."]
+position = Vector3(0.22,0.93,-0.18)
+rotation = Vector3(0,0,-0.32)
+scale = Vector3(0.045,0.46,0.045)
+mesh = SubResource("Cylinder")
+material_override = SubResource("Steel")
+[node name="MopPad" type="MeshInstance3D" parent="."]
+position = Vector3(0.33,0.72,-0.18)
+scale = Vector3(0.22,0.06,0.17)
+mesh = SubResource("Box")
+material_override = SubResource("Ivory")
+[node name="HandleLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-0.38,0.88,-0.31)
+scale = Vector3(0.045,0.48,0.045)
+mesh = SubResource("Cylinder")
+material_override = SubResource("Steel")
+[node name="HandleRight" type="MeshInstance3D" parent="."]
+position = Vector3(0.38,0.88,-0.31)
+scale = Vector3(0.045,0.48,0.045)
+mesh = SubResource("Cylinder")
+material_override = SubResource("Steel")
+[node name="HandleBar" type="MeshInstance3D" parent="."]
+position = Vector3(0,1.11,-0.31)
+rotation = Vector3(0,0,1.5707963)
+scale = Vector3(0.06,0.8,0.06)
+mesh = SubResource("Cylinder")
+material_override = SubResource("Rubber")
+[node name="FrontStripe" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.47,0.276)
+scale = Vector3(0.54,0.08,0.025)
+mesh = SubResource("Box")
+material_override = SubResource("Ivory")
+[node name="IndicatorBase" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.56,0.277)
+scale = Vector3(0.15,0.09,0.03)
+mesh = SubResource("Box")
+material_override = SubResource("Rubber")
+[node name="CleaningActive" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.56,0.295)
+scale = Vector3(0.09,0.046,0.02)
+mesh = SubResource("Box")
+material_override = SubResource("Lamp")
+visible = false
+[node name="Wheel0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.35,0.09,-0.29)
+rotation = Vector3(0,0,1.5707963)
+scale = Vector3(0.16,0.08,0.16)
+mesh = SubResource("Cylinder")
+material_override = SubResource("Rubber")
+[node name="Wheel1" type="MeshInstance3D" parent="."]
+position = Vector3(0.35,0.09,-0.29)
+rotation = Vector3(0,0,1.5707963)
+scale = Vector3(0.16,0.08,0.16)
+mesh = SubResource("Cylinder")
+material_override = SubResource("Rubber")
+[node name="Wheel2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.35,0.09,0.29)
+rotation = Vector3(0,0,1.5707963)
+scale = Vector3(0.16,0.08,0.16)
+mesh = SubResource("Cylinder")
+material_override = SubResource("Rubber")
+[node name="Wheel3" type="MeshInstance3D" parent="."]
+position = Vector3(0.35,0.09,0.29)
+rotation = Vector3(0,0,1.5707963)
+scale = Vector3(0.16,0.08,0.16)
+mesh = SubResource("Cylinder")
+material_override = SubResource("Rubber")

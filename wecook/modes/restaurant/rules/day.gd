@@ -59,7 +59,7 @@ static func start(s, mode, family, layout, theme, seed_value, variant := "standa
 	chapter = clampi(chapter,1,Tutorial.NAMES.size())
 	var limit := 12
 	if mode == "quick":
-		limit = 3
+		limit = Tutorial.CUSTOMERS[chapter-1].size()
 	elif variant == "timed":
 		limit = 20 if days == 20 else 10
 	s.merge(
@@ -100,6 +100,11 @@ static func start(s, mode, family, layout, theme, seed_value, variant := "standa
 		s.layout = chapter-1
 		s.theme = (chapter-1) % Layout.THEMES.size()
 		s.stations = Layout.make(s.layout,s.family,chapter*101,Tutorial.DISHES[chapter-1])
+		if chapter == 6:
+			s.rep = 4
+			s.stock = 6
+			s.plates = 6
+			refresh(s)
 	elif mode != "quick":
 		s.stations = Layout.make(layout, family, s.seed)
 		s.money = 80 if mode == "career" else 1000
@@ -119,8 +124,14 @@ static func sample(s, keys, count, salt):
 	return out
 
 
+static func finale(s: Dictionary) -> bool:
+	return s.mode == "quick" and s.get("chapter",0) == 6
+
+
 static func refresh(s):
 	if s.mode == "quick":
+		if finale(s):
+			s.offers = ["counter","decor","plates"] + (["table"] if s.day >= 2 else []) + (["washer"] if s.day >= 3 else [])
 		return
 	if s.mode == "practice":
 		s.offers = Menu.SHOP.keys()
@@ -161,6 +172,11 @@ static func menu(s) -> Array:
 	return Tutorial.menu(s.chapter) if s.mode == "quick" else Menu.family(s.family)
 
 
+static func arrival_menu(s) -> Array:
+	var full := menu(s)
+	return full.slice(0,int(Tutorial.daily_value(s.chapter,s.day,"menu",full.size()))) if s.mode == "quick" else full
+
+
 static func count(s):
 	if s.mode == "quick":
 		return Tutorial.CUSTOMERS[s.chapter-1][s.day-1]
@@ -169,7 +185,8 @@ static func count(s):
 
 static func interval(s):
 	if s.mode == "quick":
-		return Tutorial.INTERVAL[s.chapter-1]
+		var shared:float=Tutorial.daily_value(s.chapter,s.day,"interval",Tutorial.INTERVAL[s.chapter-1])
+		return Tutorial.daily_value(s.chapter,s.day,"solo_interval",shared) if s.players==1 else shared
 	var fraction = float(s.spawned) / s.total
 	var peak = (fraction > .2 and fraction < .42) or (fraction > .64 and fraction < .86)
 	return maxf(10, 28.0 - s.day * .75 - (s.players - 1) * 2) * (0.68 if peak else 1.0) * (.85 if s.get("daily", "") == "day_rush" else 1.0)
@@ -177,14 +194,19 @@ static func interval(s):
 
 static func patience(s):
 	if s.mode == "quick":
-		return Tutorial.PATIENCE[s.chapter-1]
+		var base:float = Tutorial.daily_value(s.chapter,s.day,"patience",Tutorial.PATIENCE[s.chapter-1])
+		# Only the final lesson includes the optional shop/patience upgrade.
+		if finale(s):
+			var extra := clampi(s.stations.filter(func(m):return m.kind == "decor").size()-1,0,2)
+			base += extra*5.0
+		return base
 	var base = maxf(65, 112 - s.day * 2) - 10 * int(s.events.has("tips"))
 	for m in s.stations:
 		if m.kind == "decor":
 			base += 5
 	var policy: String = s.get("daily", "")
 	base -= int({"day_rush": 10, "day_premium": 15}.get(policy, 0))
-	return base * (1.25 if s.events.has("calm") or policy == "day_comfort" else 1.0) + [0, 5, 10, 4, 0, 0, 6, 12][s.theme]
+	return base * (1.25 if s.events.has("calm") or policy == "day_comfort" else 1.0) + [0, 5, 10, 4, 0, 0, 6, 12, 0][s.theme]
 
 
 # The new day restores the full clean-plate stock and the original

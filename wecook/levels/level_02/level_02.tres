@@ -3,6 +3,17 @@
 [ext_resource type="Script" path="res://kitchen/rules/kitchen_level.gd" id="rules"]
 [ext_resource type="Script" path="res://kitchen/rules/kitchen_recipe.gd" id="recipe"]
 
+[ext_resource type="Script" path="res://kitchen/rules/difficulty.gd" id="difficulty"]
+
+[sub_resource type="Resource" id="duo"]
+script = ExtResource("difficulty")
+multipliers = Vector3(1.6, 1.68, 1.81)
+cap = 0.9
+expiry_penalty = 30
+reward_scale = 1.0
+combo_bonus = 15
+combo_limit = 4
+
 [sub_resource type="Resource" id="dish100"]
 script = ExtResource("recipe")
 title = "Fish sushi"
@@ -12,10 +23,11 @@ points = 140
 
 [resource]
 script = ExtResource("rules")
+duo = SubResource("duo")
 auto_plates = true
 plate_stock = 2
 duration = 160.0
 ticket_lifetime = 60.0
-star_scores = Vector3i(360, 600, 840)
+star_scores = Vector3i(360, 720, 1120)
 recipes = Array[ExtResource("recipe")]([SubResource("dish100")])
 order_schedule = Array[Vector2i]([Vector2i(0, 0), Vector2i(11, 0), Vector2i(22, 0), Vector2i(33, 0), Vector2i(44, 0), Vector2i(55, 0), Vector2i(65, 0), Vector2i(76, 0), Vector2i(87, 0), Vector2i(98, 0), Vector2i(109, 0), Vector2i(120, 0)])

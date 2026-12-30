@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://levels/level_01/kitchen.tscn" id="base"]
+
+[sub_resource type="StandardMaterial3D" id="arena_even"]
+albedo_color = Color(0.72, 0.83, 0.83, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="arena_odd"]
+albedo_color = Color(0.44, 0.65, 0.67, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="staging_accent"]
+albedo_color = Color(0.18, 0.54, 0.51, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="staging_band"]
+material = SubResource("staging_accent")
+size = Vector3(0.94, 0.018, 0.13)
+
+[node name="SashimiDuel" instance=ExtResource("base")]
+
+[node name="Tiles" parent="World/Structure" index="2"]
+even_material = SubResource("arena_even")
+odd_material = SubResource("arena_odd")
+
+[node name="StagingBand" type="MeshInstance3D" parent="World/Stations/Work8"]
+position = Vector3(0, 0.869, 0.43)
+mesh = SubResource("staging_band")
+
+[node name="Work9" parent="World/Stations" index="8"]
+position = Vector3(7.08, 0, -2.95)
+
+[node name="Work10" parent="World/Stations" index="9"]
+position = Vector3(7.08, 0, -1.77)
+
+[node name="StagingBand" type="MeshInstance3D" parent="World/Stations/Work11"]
+position = Vector3(0, 0.869, 0.43)
+mesh = SubResource("staging_band")
+
+[node name="Hatch" parent="World/Stations" index="19"]
+position = Vector3(3.54, 0, -4.13)
+rotation = Vector3(0, 0, 0)
+
+[node name="Hatch2" parent="World/Stations" index="20"]
+position = Vector3(4.72, 0, -4.13)
+rotation = Vector3(0, 0, 0)
+
+[node name="Fish" parent="World/Stations" index="14"]
+position = Vector3(-3.54, 0, -0.59)
+
+[node name="Work21" parent="World/Stations" index="26"]
+position = Vector3(-7.08, 0, -0.59)
+
+[node name="Plates" parent="World/Stations" index="21"]
+position = Vector3(3.54, 0, -0.59)
+
+[node name="Work24" parent="World/Stations" index="29"]
+position = Vector3(7.08, 0, -0.59)
+
+[editable path="World/Structure/Tiles"]

@@ -2,6 +2,8 @@ extends Resource
 
 const Recipe := preload("res://kitchen/rules/kitchen_recipe.gd")
 const DISPLAY_ORDER_LIMIT := 4
+const DEFAULT_DUEL_INTERVAL := 8
+const DEFAULT_DUEL_LIFETIME := 32.0
 
 const Difficulty := preload("res://kitchen/rules/difficulty.gd")
 @export var duo: Difficulty = preload("res://levels/shared/difficulty.tres")
@@ -44,6 +46,9 @@ func resolved(players: int):
 
 @export var duration := 165.0
 @export var ticket_lifetime := 47.0
+# Score-race pacing; existing venues retain their original 8s / 32s.
+@export var duel_interval := DEFAULT_DUEL_INTERVAL
+@export var duel_ticket_lifetime := DEFAULT_DUEL_LIFETIME
 @export var chop_time := 4.6
 @export var cook_time := 6.5
 @export var boil_time := 11.0
@@ -66,6 +71,8 @@ func resolved(players: int):
 
 
 func validation_error() -> String:
+	if duel_interval < 1 or duel_ticket_lifetime <= 0.0:
+		return "Race schedule timers must be positive."
 	if minf(minf(duration, ticket_lifetime), minf(chop_time, cook_time)) <= 0.0 \
 			or boil_time <= 0.0 or burn_grace <= 0.0 or wash_time <= 0.0:
 		return "Shift and station timers must be positive."

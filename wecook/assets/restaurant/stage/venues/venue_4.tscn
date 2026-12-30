@@ -5,28 +5,27 @@
 [ext_resource type="PackedScene" path="res://assets/shared/coastal/harbour_stall_b.tscn" id="stall"]
 [ext_resource type="PackedScene" path="res://assets/map/LS_PROP_CRATE.glb" id="crate"]
 [ext_resource type="PackedScene" path="res://assets/map/LS_PROP_BARREL.glb" id="barrel"]
-[ext_resource type="PackedScene" path="res://assets/map/LS_CS_VENDING.glb" id="vending"]
 [ext_resource type="PackedScene" path="res://assets/map/LS_PROP_LAMP.glb" id="lamp"]
 [ext_resource type="PackedScene" path="res://assets/map/LS_DL_CMP_BENCH.glb" id="bench"]
 [ext_resource type="PackedScene" path="res://assets/map/LS_PROP_BUSH.glb" id="bush"]
-[ext_resource type="PackedScene" path="res://assets/shared/architecture/bao_house_flour.tscn" id="side_landmark"]
+[ext_resource type="PackedScene" path="res://assets/shared/coastal/harbour_stall_c.tscn" id="side_landmark"]
 
 [node name="Venue4" type="Node3D"]
 
 [node name="Warehouse1" parent="." instance=ExtResource("warehouse")]
 position = Vector3(-10, -0.23, -7.8)
-rotation_degrees = Vector3(0, 18, 0)
-scale = Vector3(1.12, 1.12, 1.12)
+rotation_degrees = Vector3(0, 8, 0)
+scale = Vector3(1.04, 0.82, 1.04)
 
 [node name="Warehouse22" parent="." instance=ExtResource("warehouse2")]
-position = Vector3(-4.3, -0.23, -8.6)
+position = Vector3(-4.3, -0.23, -8.0)
 rotation_degrees = Vector3(0, 0, 0)
-scale = Vector3(1.1, 1.1, 1.1)
+scale = Vector3(1.02, 0.84, 1.02)
 
 [node name="Warehouse3" parent="." instance=ExtResource("warehouse")]
-position = Vector3(6.1, -0.23, -8.6)
+position = Vector3(6.1, -0.23, -8.0)
 rotation_degrees = Vector3(0, 0, 0)
-scale = Vector3(1.1, 1.1, 1.1)
+scale = Vector3(1.02, 0.84, 1.02)
 
 [node name="Stall4" parent="." instance=ExtResource("stall")]
 position = Vector3(10.7, -0.23, -5)
@@ -65,5 +64,5 @@ scale = Vector3(1.5, 1.5, 1.5)
 
 [node name="LocalStorefront" parent="." instance=ExtResource("side_landmark")]
 position = Vector3(10.7, -0.23, 0.6)
-rotation_degrees = Vector3(0, -18, 0)
-scale = Vector3(0.72, 0.72, 0.72)
+rotation_degrees = Vector3(0, -90, 0)
+scale = Vector3(0.82, 0.82, 0.82)

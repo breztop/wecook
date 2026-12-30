@@ -1,0 +1,30 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://kitchen/rules/kitchen_level.gd" id="rules"]
+[ext_resource type="Script" path="res://kitchen/rules/kitchen_recipe.gd" id="recipe"]
+[sub_resource type="Resource" id="dish0"]
+script = ExtResource("recipe")
+title = "Steamed mantou"
+ingredients = "Flour → knead → proof → shape → steam"
+components = 274877906944
+points = 105
+[sub_resource type="Resource" id="dish1"]
+script = ExtResource("recipe")
+title = "Pork bao"
+ingredients = "Flour + pork → proof, roll, fill, steam"
+components = 549755813888
+points = 135
+[resource]
+script = ExtResource("rules")
+duration = 210.0
+ticket_lifetime = 100.0
+duel_interval = 30
+duel_ticket_lifetime = 100.0
+plate_stock = 4
+auto_plates = true
+minimum_deliveries = 1
+mix_time = 4.0
+steam_time = 8.0
+burn_grace = 24.0
+star_scores = Vector3i(105, 240, 255)
+recipes = Array[ExtResource("recipe")]([SubResource("dish0"), SubResource("dish1")])
+order_schedule = Array[Vector2i]([Vector2i(0, 0), Vector2i(30, 1)])

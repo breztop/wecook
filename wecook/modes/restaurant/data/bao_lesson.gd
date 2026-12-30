@@ -1,0 +1,187 @@
+extends "service_guide.gd"
+## Last introductory course: one neutral dough can become either
+## requested bun. Reserve a waiting order for each already committed
+## wrapper/formed/steaming/plated item, not merely the first waiter.
+const Demand:=preload("res://kitchen/rules/bao_demand.gd")
+static var _bao_key:Array=[]
+static var _bao_result:Dictionary={}
+
+static func _ordered(s:Dictionary)->Array:
+	var waits:Array=s.guests.filter(func(g):return g.state=="wait")
+	waits.sort_custom(func(a,b):return a.left<b.left)
+	return waits
+
+static func _committed_dish(item:String,kind:String)->String:
+	return Menu.key(Demand.committed_dish(Menu.item_id(item),Cooking.kind_of(kind)))
+
+static func _uncovered(s:Dictionary,waits:Array)->Array:
+	var counts:Dictionary={}
+	for held in _active_hands(s):
+		var dish:=_committed_dish(held,"")
+		if dish!="":counts[dish]=counts.get(dish,0)+1
+	for m in s.stations:
+		if m.kind in ["table","wall","window","chair","decor"] or m.get("pickup",false):continue
+		var dish:=_committed_dish(m.item,m.kind)
+		if dish!="":counts[dish]=counts.get(dish,0)+1
+	var result:Array=[]
+	for guest in waits:
+		if counts.get(guest.dish,0)>0:counts[guest.dish]-=1
+		else:result.append(guest)
+	return result
+
+static func _place_on(s:Dictionary,kind:String,held:String)->int:
+	return _find(s,[kind],func(m):
+		var p:=Cooking.simulate(s,m,held)
+		return not p.is_empty() and p.hand!=held)
+
+static func _stage(s:Dictionary,held:String)->int:
+	return _place(s,["counter"],held)
+
+static func _ready_raw(s:Dictionary,waits:Array,raw_items:Array)->Dictionary:
+	for guest in waits:
+		for i in s.stations.size():
+			var m:Dictionary=s.stations[i]
+			if m.kind not in ["bao_form","counter"] or m.item not in raw_items:continue
+			if _committed_dish(m.item,m.kind)!=guest.dish:continue
+			var take:=Cooking.simulate(s,m,"")
+			if take.is_empty() or take.hand!=m.item:continue
+			if _place_on(s,"steam",take.hand)>=0:return _guide(i,"成形已完成，取走面点放入蒸笼。")
+			if m.kind=="bao_form" and _stage(s,take.hand)>=0:
+				return _guide(i,"成形已完成，先取面点放空桌等待蒸制。")
+	return {}
+
+static func _choose(s:Dictionary,waits:Array)->Dictionary:
+	var hands:=_active_hands(s)
+	var free:bool=hands.has("")
+	var plate:=Menu.key(I.PLATE)
+	var dough:=Menu.key(I.BAO_PROOFED)
+	var wrapper:=Menu.key(I.BAO_WRAPPER)
+	var cut:=Menu.key(I.CUT_PORK)
+	var burnt:=Menu.key(I.BAO_BURNT)
+	var pork:=Menu.key(I.PORK_BAO_DISH)
+	var raw_items:=[Menu.key(I.RAW_MANTOU),Menu.key(I.RAW_PORK_BAO)]
+	var steam_id:=_find(s,["steam"],func(m):return not m.get("fire",false))
+	if steam_id<0:return {}
+	var steam:Dictionary=s.stations[steam_id]
+	var uncovered:=_uncovered(s,waits)
+	var wants_pork:bool=not uncovered.is_empty() and uncovered[0].dish==pork
+	var form:=_find(s,["bao_form"],func(m):return not m.get("fire",false))
+	var staged_plate:=_take(s,["counter","board"],plate) if free else -1
+	var rack:=_take(s,["rack"],plate) if free else -1
+	# A burnt batch is discarded without losing the held plate.
+	if hands.has(burnt):
+		var bin:=_find(s,["trash"],func(m):
+			var p:=Cooking.simulate(s,m,burnt)
+			return not p.is_empty() and p.hand=="")
+		if bin>=0:return _guide(bin,"将烧焦面点丢进垃圾桶，再重新制作。")
+	if steam.item==burnt:
+		if free:
+			var take:=Cooking.simulate(s,steam,"")
+			if not take.is_empty() and take.hand==burnt:return _guide(steam_id,"蒸笼面点烧焦了，空手取走丢弃。")
+		for held in hands:
+			if held=="":continue
+			var stage:=_stage(s,held)
+			if stage>=0:return _guide(stage,"蒸笼面点烧焦了，手中物品先放空桌。")
+	for guest in waits:
+		if hands.has(guest.dish):
+			return _guide(guest.table,"肉包完成，送到已点餐的标记餐桌。" if guest.dish==pork else "馒头完成，送到已点餐的标记餐桌。")
+	if free:
+		for guest in waits:
+			var staged:=_take(s,["counter","board"],guest.dish)
+			if staged>=0:return _guide(staged,"取交接桌面点，送给对应顾客。")
+	var plated:=Cooking.simulate(s,steam,plate)
+	if not plated.is_empty() and Menu.item_id(plated.hand) in [I.MANTOU_DISH,I.PORK_BAO_DISH]:
+		if hands.has(plate):return _guide(steam_id,"手持净盘，面向蒸笼装盘。")
+		if staged_plate>=0:return _guide(staged_plate,"面点已蒸熟，取交接桌净盘装盘。")
+		if rack>=0:return _guide(rack,"面点已蒸熟，取净盘装盘。")
+	var care:=_plate_care(s,hands,false)
+	if not care.is_empty():return care
+	# Formed work comes first. While the only steamer is occupied,
+	# use a real empty counter rather than block the forming station.
+	for held in hands:
+		if held not in raw_items:continue
+		if _place_on(s,"steam",held)>=0:return _guide(steam_id,"将成形面点放蒸笼加热。")
+		var stage:=_stage(s,held)
+		if stage>=0:return _guide(stage,"蒸笼正在使用，成形面点先放空桌。")
+	# Commit neutral dough to the next uncovered real order, not to
+	# the first guest whose item is already in the steamer or pass.
+	if hands.has(dough):
+		if uncovered.is_empty() and free:
+			var ready:=_ready_raw(s,waits,raw_items)
+			if not ready.is_empty():return ready
+		if not uncovered.is_empty():
+			var kind:="bao_roll" if wants_pork else "bao_form"
+			var dest:=_place_on(s,kind,dough)
+			if dest>=0:return _guide(dest,"发酵面团放擀皮台，按住工作擀皮。" if wants_pork else "发酵面团放成形台，按住工作做馒头。")
+		var stage:=_stage(s,dough)
+		if stage>=0:return _guide(stage,"对应面点正在准备，面团先放空桌。" if uncovered.is_empty() else "成形设备正在使用，面团先放空桌。")
+		return _guide(-1,"对应面点正在准备，面团先保留。")
+	if hands.has(wrapper):
+		var dest:=_place_on(s,"bao_form",wrapper)
+		if dest>=0:return _guide(dest,"将擀好的皮放成形台，再加入切好的肉。")
+		var stage:=_stage(s,wrapper)
+		if stage>=0:return _guide(stage,"成形台正在使用，面皮先放空桌。")
+	if hands.has(cut):
+		var dest:=_place_on(s,"bao_form",cut)
+		if dest>=0:return _guide(dest,"将切好的肉加入成形台上的面皮。")
+		var stage:=_stage(s,cut)
+		if stage>=0:return _guide(stage,"切肉先放空桌，面皮做好再包馅。")
+	if free:
+		var ready:=_ready_raw(s,waits,raw_items)
+		if not ready.is_empty():return ready
+		if form>=0:
+			var f:Dictionary=s.stations[form]
+			if Cooking.work(s,f) and Cooking.processing(s,f)>0.0:
+				return _guide(form,"面点还未完成成形，空手按住工作。")
+			if f.item==wrapper:
+				var source:=_take(s,["counter","board"],cut)
+				if source>=0 and _place_on(s,"bao_form",cut)>=0:
+					return _guide(source,"取交接台或砧板上的切肉，加入面皮。")
+				if not hands.has(cut) and not hands.has(Menu.key(I.PORK)):
+					var raw:=_take(s,["pork"],Menu.key(I.PORK))
+					if raw>=0 and _place(s,["board"],Menu.key(I.PORK))>=0:
+						return _guide(raw,"面皮已就绪，先切猪肉填馅。")
+		# A previously staged neutral dough can be reclaimed for the next
+		# uncovered order without starting another flour batch.
+		if not uncovered.is_empty():
+			var dest:=_place_on(s,"bao_roll" if wants_pork else "bao_form",dough)
+			if dest>=0:
+				var source:=_take(s,["counter","bao_proof"],dough)
+				if source>=0:
+					return _guide(source,"发酵完成，取面团去擀皮台。" if wants_pork else "发酵完成，取面团去成形台。")
+		var roll_work:=_find(s,["bao_roll"],func(m):return Cooking.work(s,m) and Cooking.processing(s,m)>0.0)
+		if roll_work>=0:return _guide(roll_work,"空手按住工作键擀皮。")
+		var wrapper_source:=_take(s,["counter","bao_roll"],wrapper)
+		if wrapper_source>=0 and _place_on(s,"bao_form",wrapper)>=0:
+			return _guide(wrapper_source,"擀皮完成，取面皮放成形台。")
+		# Do not waste another rack plate when one is already staged.
+		if Cooking.processing(s,steam)>0.0 and not hands.has(plate):
+			if staged_plate>=0:return _guide(staged_plate,"蒸制中，先取交接桌净盘准备出笼。")
+			if rack>=0:return _guide(rack,"蒸制中，先取净盘准备出笼。")
+		var proofing:=_find(s,["bao_proof"],func(m):return m.item==Menu.key(I.BAO_KNEADED))
+		if proofing>=0 and wants_pork and not hands.has(cut) and _take(s,["counter","board"],cut)<0 and not hands.has(Menu.key(I.PORK)):
+			var source:=_take(s,["pork"],Menu.key(I.PORK))
+			if source>=0 and _place(s,["board"],Menu.key(I.PORK))>=0:
+				return _guide(source,"发酵时切猪肉，完成后放交接台。" if s.players==1 else "面团正发酵，另一位切肉放交接台。")
+	care=_plate_care(s,hands,waits.is_empty() or s.stock<=1)
+	if not care.is_empty():return care
+	if not waits.is_empty() and uncovered.is_empty():
+		if Cooking.processing(s,steam)>0.0:return _guide(-1,"蒸制中，留意进度避免烧焦。")
+		# A wrapper or an occupied work surface still needs the ordinary
+		# action advice above, but do not recommend another flour batch.
+		return _guide(-1,"对应面点正在准备，留意蒸制或洗盘。")
+	return {}
+
+static func step(s:Dictionary)->Dictionary:
+	if s.mode!="quick" or s.chapter!=8 or s.phase!="open" or s.paused:return {}
+	var waits:=_ordered(s)
+	var key:=_state_key(s)
+	for g in waits:key.append(g.table)
+	for m in s.stations:
+		# A filled bao retains RAW_PORK_BAO before and after shaping.
+		# Only recompute at the real completion boundary, not each frame.
+		if m.kind=="bao_form":key.append(m.time>=Menu.State.BAO_FORM_TIME)
+	if key!=_bao_key:
+		_bao_key=key
+		_bao_result=_choose(s,waits)
+	return _bao_result

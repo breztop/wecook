@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://kitchen/world/kitchen.gd" id="session"]
+[ext_resource type="Script" path="res://levels/level_22/sushi_market_kitchen.gd" id="session"]
 
 [ext_resource type="Script" path="res://kitchen/world/room_motion.gd" id="motion"]
 
@@ -39,7 +39,6 @@
 [ext_resource type="PackedScene" path="res://kitchen/components/stock/nori.tscn" id="stock_nori"]
 [ext_resource type="PackedScene" path="res://kitchen/components/range.tscn" id="range"]
 [ext_resource type="Script" path="res://levels/seafood_preview/visuals/harbor_deck.gd" id="wood"]
-[ext_resource type="Script" path="res://levels/shared/chapter_deck.gd" id="bridge"]
 [ext_resource type="PackedScene" path="res://kitchen/components/seafood_catch_pool.tscn" id="stock_pool"]
 [ext_resource type="PackedScene" path="res://kitchen/components/seafood_floor_rinse.tscn" id="floor_rinse"]
 [ext_resource type="PackedScene" path="res://assets/ingredients/live/fish_clean_portion.tscn" id="live_fish"]
@@ -85,12 +84,14 @@ position = Vector3(3.54,0.025,0.59)
 [node name="Fish" parent="World/Stations" instance=ExtResource("stock_pool")]
 position = Vector3(-6.49,0,-3.54)
 station_id = &"fish"
+outline_focus = true
 crate_item = 251
 station_label = "Catch seafood"
 
 [node name="Shrimp" parent="World/Stations" instance=ExtResource("stock_pool")]
 position = Vector3(-4.13,0,-3.54)
 station_id = &"shrimp"
+outline_focus = true
 crate_item = 252
 station_label = "Catch seafood"
 
@@ -105,7 +106,7 @@ station_id = &"cucumber"
 
 
 [node name="Prep" parent="World/Stations" instance=ExtResource("board")]
-position = Vector3(-5.9,0,2.95)
+position = Vector3(-1.18,0,-1.77)
 station_id = &"prep"
 
 [node name="Bench" parent="World/Stations" instance=ExtResource("counter")]
@@ -166,7 +167,7 @@ station_id = &"prep_right_bench"
 
 
 [node name="Assembly" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(1.18,0,4.13)
+position = Vector3(1.18,0,2.95)
 station_id = &"assembly"
 
 
@@ -181,13 +182,14 @@ station_id = &"outer_bench_6"
 
 
 [node name="CargoCrate" parent="World/Stations" instance=ExtResource("rope_deco")]
-position = Vector3(-3.54,0,2.95)
+position = Vector3(-5.9,0,2.95)
 
 [node name="FishingBasket" parent="World/Stations" instance=ExtResource("towel_deco")]
 position = Vector3(-2.36,0,2.95)
 
 [node name="Motion" type="Node3D" parent="World"]
 script = ExtResource("motion")
+deck_seam_tolerance = 0.0001
 [node name="Harbor" parent="World/Motion" instance=ExtResource("scenery")]
 [node name="PrepPier" type="Node3D" parent="World/Motion"]
 position = Vector3(-4.13,0,-0.59)
@@ -203,9 +205,11 @@ style = 0
 paving = "sushi"
 [node name="ExchangeBridge" type="Node3D" parent="World/Motion"]
 position = Vector3(0,0,0.59)
-script = ExtResource("bridge")
+script = ExtResource("wood")
 tiles = Vector2i(1,2)
-style = 6
+style = 0
+detailed_planks = true
+route_guides = 1
 [node name="Cook" parent="World" instance=ExtResource("cook")]
 cook_number = 1
 [node name="Cook2" parent="World" instance=ExtResource("cook")]

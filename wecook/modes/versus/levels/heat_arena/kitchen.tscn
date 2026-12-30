@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://levels/level_02/kitchen.tscn" id="base"]
+[ext_resource type="Resource" path="res://modes/versus/levels/heat_arena/rules.tres" id="rules"]
+[ext_resource type="PackedScene" path="res://kitchen/components/returns.tscn" id="returns"]
+[ext_resource type="PackedScene" path="res://kitchen/components/sink.tscn" id="sink"]
+[ext_resource type="PackedScene" path="res://assets/shared/furniture/cleaner_cart_decor.tscn" id="cleaner"]
+
+[sub_resource type="StandardMaterial3D" id="warm_tile"]
+albedo_color = Color(0.82, 0.67, 0.46, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="dark_tile"]
+albedo_color = Color(0.46, 0.59, 0.62, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="stage_accent"]
+albedo_color = Color(0.18, 0.53, 0.57, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="stage_band"]
+material = SubResource("stage_accent")
+size = Vector3(0.94, 0.018, 0.13)
+
+[node name="CanalHeatRace" instance=ExtResource("base")]
+level_rules = ExtResource("rules")
+
+[node name="Tiles" parent="World/Structure" index="2"]
+even_material = SubResource("warm_tile")
+odd_material = SubResource("dark_tile")
+
+[node name="StageBand" type="MeshInstance3D" parent="World/Stations/Work2"]
+position = Vector3(0, 0.869, 0.43)
+mesh = SubResource("stage_band")
+
+[node name="Prep" parent="World/Stations" index="2"]
+position = Vector3(-1.18, 0, -0.59)
+
+[node name="Work4" parent="World/Stations" index="6"]
+position = Vector3(1.18, 0, -0.59)
+
+[node name="StageBand" type="MeshInstance3D" parent="World/Stations/Work4"]
+position = Vector3(0, 0.869, 0.43)
+mesh = SubResource("stage_band")
+
+[node name="Nori" parent="World/Stations" index="13"]
+position = Vector3(1.18, 0, -4.13)
+
+[node name="Rice" parent="World/Stations" index="10"]
+position = Vector3(-3.54, 0, -4.13)
+
+[node name="Returns" parent="World/Stations" index="25" instance=ExtResource("returns")]
+position = Vector3(2.36, 0, -0.59)
+
+[node name="Sink" parent="World/Stations" index="26" instance=ExtResource("sink")]
+position = Vector3(3.54, 0, -0.59)
+
+[node name="CleanerCart" parent="World/Props" index="0" instance=ExtResource("cleaner")]
+position = Vector3(-7.6, -0.45, 1.1)
+
+[editable path="World/Structure/Tiles"]
+
+[editable path="World/Stations"]

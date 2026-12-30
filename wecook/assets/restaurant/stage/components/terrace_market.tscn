@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://assets/restaurant/stage/components/cargo_corner.tscn" id="asset1"]
 [ext_resource type="PackedScene" path="res://assets/furniture/furnishings/FU_BENCH.glb" id="asset2"]
-[ext_resource type="PackedScene" path="res://assets/map/LS_PROP_CRATE.glb" id="asset3"]
+[ext_resource type="PackedScene" path="res://assets/restaurant/stage/components/flower_box.tscn" id="asset3"]
 [ext_resource type="PackedScene" path="res://assets/furniture/furnishings/FU_LAMP.glb" id="asset4"]
 [ext_resource type="PackedScene" path="res://assets/map/LS_PROP_LAMP.glb" id="asset5"]
 
@@ -11,16 +11,16 @@
 [node name="SupplyDrop" parent="." instance=ExtResource("asset1")]
 position = Vector3(-4.9, -0.095, 6.58)
 rotation_degrees = Vector3(0, 0, 0)
-scale = Vector3(1, 1, 1)
+scale = Vector3(0.82, 0.82, 0.82)
 
 [node name="Bench" parent="." instance=ExtResource("asset2")]
 position = Vector3(4.95, -0.095, 6.62)
 rotation_degrees = Vector3(0, 180, 0)
 scale = Vector3(1.7, 1.7, 1.7)
 
-[node name="MarketCrate" parent="." instance=ExtResource("asset3")]
+[node name="FrontFlowerBox" parent="." instance=ExtResource("asset3")]
 position = Vector3(3.0, -0.095, 6.55)
-rotation_degrees = Vector3(0, 16, 0)
+rotation_degrees = Vector3(0, 0, 0)
 scale = Vector3(1.0, 1.0, 1.0)
 
 [node name="Lamp" parent="." instance=ExtResource("asset4")]

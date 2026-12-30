@@ -369,3 +369,5 @@
 共享/海岸,桥边导向木条,res://assets/shared/coastal/bridge_edge_guides.tscn,静态,2450,2.41×0.833×2.36,-0.78,120,桥边不阻挡通行，沿桥方向旋转缩放，随父甲板移动
 共享/海岸,离岸小岛植被组合,res://assets/shared/coastal/islet_plant_cluster.tscn,静态,1189,2.514×2.033×2.922,-0.034,1520,现有棕榈、灌木、岩石、漂木组合；只用于非可行走小岛
 关卡/城堡建筑,宴会城墙庭院,res://assets/shared/environment/urban/banquet_courtyard.tscn,静态,8404,30.710×6.100×21.178,-1.305,33916,共享城堡城墙塔楼旗帜花盆；视觉层无玩法碰撞
+共享/家具,清扫车视觉体,res://assets/shared/furniture/cleaner_cart.tscn,静态视觉/状态灯可由父级控制,5881,0.91×1.145×0.77,0.01,1056,小馆清扫工位与装饰共用Mesh/材质；默认灯灭，无碰撞及业务脚本；装饰用下方包装
+共享/家具,清扫车彩蛋装饰,res://assets/shared/furniture/cleaner_cart_decor.tscn,非工位/静态阻挡,460,0.91×1.145×0.77,0.01,1056,同一视觉体的包装，1.02×0.91×0.86碰撞，food_blocker，无交互/物品挂点；可用于三模式

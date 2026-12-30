@@ -27,6 +27,7 @@ var aim_axes := {1: Vector2.ZERO, 2: Vector2.ZERO}
 var views := {}
 var dots := {}
 var aiming := {1: false, 2: false}
+var water_risk := {1: false, 2: false}
 @onready var world := get_parent()
 @onready var edge := Vector3(world.bounds.x-0.32,0,world.bounds.y-0.32)
 
@@ -51,6 +52,7 @@ func reset() -> void:
 	aim_axes = {1: Vector2.ZERO, 2: Vector2.ZERO}
 	food = Pass.new()
 	aiming = {1: false, 2: false}
+	water_risk = {1:false,2:false}
 	for child in get_children():
 		child.queue_free()
 	views.clear()
@@ -359,6 +361,7 @@ func render() -> void:
 		view.get_child(0).position.y = pos.y
 		view.get_child(0).rotation.z = TAU * t
 	for actor: int in [1, 2]:
+		water_risk[actor]=false
 		var held: int = world.state.held_item(actor)
 		var show_arc: bool = aiming[actor] and _active(actor) and (held in State.RAW or held in State.CHOPPED)
 		if not dots.has(actor) and show_arc:
@@ -376,7 +379,11 @@ func render() -> void:
 				catchable = teammate.distance_to(near) < 0.60
 			dots[actor].visible = parcel.valid
 			var ring: MeshInstance3D = dots[actor].get_child(9)
-			ring.material_override.albedo_color = Color("#65ffba") if catchable else Color("#fff783")
+			# River risk is predictive presentation only; original flight and
+			# catch tests remain authoritative. Red wins over a possible catch.
+			var risk: bool = world.motion != null and world.motion.landing_risk(parcel.target,parcel.station)
+			water_risk[actor]=risk
+			ring.material_override.albedo_color = Color("#ff6659") if risk else Color("#65ffba") if catchable else Color("#fff783")
 			ring.scale = Vector3.ONE * (0.46 if catchable else 0.32)
 			for i in 10:
 				dots[actor].get_child(i).position = parcel.point((i + 1) * 0.1) + Vector3.UP * 0.05

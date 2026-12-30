@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://kitchen/world/kitchen.gd" id="session"]
+[ext_resource type="Script" path="res://levels/level_23/hot_harbor_kitchen.gd" id="session"]
 
 [ext_resource type="Script" path="res://kitchen/world/room_motion.gd" id="motion"]
 
@@ -79,11 +79,13 @@ position = Vector3(0.59,0.025,-0.59)
 [node name="CatchLobster" parent="World/Stations" instance=ExtResource("seafood_catch")]
 position = Vector3(-7.08,0,-2.36)
 station_id = &"catch_lobster"
+outline_focus = true
 crate_item = 236
 
 [node name="CatchClam" parent="World/Stations" instance=ExtResource("seafood_catch")]
 position = Vector3(-4.72,0,-2.36)
 station_id = &"catch_clam"
+outline_focus = true
 crate_item = 238
 
 [node name="Rinse" parent="World/Stations" instance=ExtResource("seafood_rinse")]
@@ -147,7 +149,7 @@ station_id = &"bench_4"
 
 
 [node name="Plates" parent="World/Stations" instance=ExtResource("plates")]
-position = Vector3(7.67,0,-0.59)
+position = Vector3(1.77,0,1.77)
 station_id = &"plates"
 
 
@@ -159,7 +161,7 @@ pass_style = 1
 station_label = "Serve"
 
 [node name="Bench5" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(1.77,0,1.77)
+position = Vector3(7.67,0,-0.59)
 station_id = &"bench_5"
 
 
@@ -180,6 +182,7 @@ rotation = Vector3(0,3.14159265,0)
 
 [node name="Motion" type="Node3D" parent="World"]
 script = ExtResource("motion")
+deck_seam_tolerance = 0.0001
 [node name="Harbor" parent="World/Motion" instance=ExtResource("scenery")]
 [node name="CatchTop" type="Node3D" parent="World/Motion"]
 position = Vector3(-5.31,0,-1.77)
@@ -201,6 +204,8 @@ script = ExtResource("wood")
 tiles = Vector2i(1,1)
 style = 0
 paving = "oak"
+detailed_planks = true
+route_guides = 1
 
 [node name="HotMain" type="Node3D" parent="World/Motion"]
 position = Vector3(1.18,0,-1.77)
@@ -220,6 +225,8 @@ script = ExtResource("wood")
 tiles = Vector2i(1,1)
 style = 0
 paving = "oak"
+detailed_planks = true
+route_guides = 1
 
 [node name="ServePier" type="Node3D" parent="World/Motion"]
 position = Vector3(7.08,0,1.18)

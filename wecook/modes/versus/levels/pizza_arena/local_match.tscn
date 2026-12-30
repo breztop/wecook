@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://modes/local_duel/local_duel_split.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://modes/versus/levels/pizza_arena/kitchen.tscn" id="kitchen"]
+
+[node name="LocalPizzaRace" instance=ExtResource("base")]
+level_index = 12
+split_zoom = 2.6
+kitchen_scene = ExtResource("kitchen")

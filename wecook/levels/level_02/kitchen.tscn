@@ -310,7 +310,7 @@ position = Vector3(-1.18, 0, -4.13)
 station_id = &"prep_3"
 
 [node name="Work3" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(0, 0, -4.13)
+position = Vector3(1.18, 0, 4.13)
 station_id = &"work_3"
 
 [node name="Work4" parent="World/Stations" instance=ExtResource("counter")]
@@ -376,7 +376,7 @@ position = Vector3(0, 0, 4.13)
 station_id = &"work_10"
 
 [node name="Stove" parent="World/Stations" instance=ExtResource("range")]
-position = Vector3(1.18, 0, 4.13)
+position = Vector3(0, 0, -4.13)
 station_id = &"stove"
 
 [node name="Stove2" parent="World/Stations" instance=ExtResource("range")]

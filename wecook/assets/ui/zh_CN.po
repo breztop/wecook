@@ -2280,6 +2280,12 @@ msgstr "总分"
 msgid "Orders served"
 msgstr "完成订单"
 
+msgid "Served %d"
+msgstr "完成 %d"
+
+msgid "Served —"
+msgstr "完成 —"
+
 msgid "Orders expired"
 msgstr "超时订单"
 
@@ -2369,6 +2375,9 @@ msgstr "餐厅大乱斗"
 
 msgid "Separate kitchens"
 msgstr "独立厨房 · 竞速"
+
+msgid "Separate kitchens · Balanced prep"
+msgstr "独立厨房 · 均衡备料"
 
 msgid "Shared kitchens · Interference"
 msgstr "共享厨房 · 干扰"
@@ -2517,8 +2526,8 @@ msgstr "煎牛肉 · 组合汉堡"
 msgid "Boil rice · Roll sushi"
 msgstr "煮米饭 · 制作寿司"
 
-msgid "Assemble toppings · Bake pizza"
-msgstr "组合配料 · 烤披萨"
+msgid "Five-day pizza service · Coordinate kitchen and tables"
+msgstr "五日披萨营业 · 厨房与前厅配合"
 
 msgid "Restaurant management"
 msgstr "餐厅经营"
@@ -2583,6 +2592,18 @@ msgstr "移动平台"
 msgid "Platform moving"
 msgstr "平台移动中"
 
+msgid "Rising tide"
+msgstr "涨潮"
+
+msgid "Falling tide"
+msgstr "退潮"
+
+msgid "Water in %ds"
+msgstr "%d秒后淹没"
+
+msgid "Open sites %d/%d"
+msgstr "可捕捞点 %d/%d"
+
 msgid "Chop shrimp · plate · serve"
 msgstr "切虾 · 装盘 · 上菜"
 
@@ -2594,3 +2615,961 @@ msgstr "煮面 · 切番茄煎酱 · 装盘组合"
 
 msgid "Chop potato · pass to fryer · plate and serve"
 msgstr "切土豆 · 交接到炸锅 · 装盘上菜"
+
+msgid "Clear"
+msgstr "清除"
+
+msgid "Recharge %ds"
+msgstr "冷却%d秒"
+
+msgid "Canal Heat Race"
+msgstr "运河热厨竞速"
+
+msgid "Two sushi dishes · Heat and wash"
+msgstr "两道寿司 · 加热与洗盘"
+
+msgid "Cook rice, slice fish and wash plates."
+msgstr "煮饭、切鱼、洗盘。"
+
+msgid "Serve the finished pasta"
+msgstr "完成意面 · 送到出餐口"
+
+msgid "Pass the pasta plate · add sauce"
+msgstr "交接意面盘 · 加入番茄酱"
+
+msgid "Add tomato sauce to the pasta plate"
+msgstr "给意面盘加入番茄酱"
+
+msgid "Discard burnt food · try again"
+msgstr "丢弃烧焦食物 · 重新加工"
+
+msgid "Take a plate · collect pasta and sauce"
+msgstr "取净盘 · 装入意面和番茄酱"
+
+msgid "Pasta heating · chop and fry tomato"
+msgstr "意面加热中 · 切番茄并炒制"
+
+msgid "Watch both pots · take a plate"
+msgstr "注意锅具进度 · 取净盘"
+
+msgid "Sauce heating · boil pasta"
+msgstr "番茄酱加热中 · 煮意面"
+
+msgid "Pasta Bistro"
+msgstr "意面小馆"
+
+msgid "Boil pasta · Three sauces · Share the pass"
+msgstr "煮意面 · 三种配料 · 中间交接"
+
+msgid "Fry Combo Race"
+msgstr "炸物组合竞速"
+
+msgid "Two fryers · Three fried dishes"
+msgstr "双炸锅 · 三种炸物"
+
+msgid "Prepare potato and chicken in parallel, then combine on one plate."
+msgstr "同时准备土豆和鸡肉，再装盘组合。"
+
+msgid "Serve the finished fries"
+msgstr "将薯条送到出餐口"
+
+msgid "Collect fries with a plate"
+msgstr "手持净盘 · 从炸锅装薯条"
+
+msgid "Take a plate · collect fries"
+msgstr "取净盘 · 装入炸好的薯条"
+
+msgid "Fries cooking · prepare a plate"
+msgstr "薯条油炸中 · 准备净盘"
+
+msgid "Collect chopped potato · load fryer"
+msgstr "从交接台取土豆 · 放入炸锅"
+
+msgid "Pass potato to fryer cook"
+msgstr "切好的土豆放交接台 · P2 取走油炸"
+
+msgid "Load chopped potato into fryer"
+msgstr "将切好的土豆放入炸锅"
+
+msgid "Finish chopping · take potato"
+msgstr "完成切配 · 取走土豆"
+
+msgid "Put potato on chopping board"
+msgstr "将土豆放上砧板"
+
+msgid "Chop potato · fry · plate · serve"
+msgstr "切土豆 · 油炸 · 装盘出餐"
+
+msgid "Suggested spot"
+msgstr "可摆放处"
+
+msgid "Separate kitchens · Short service route"
+msgstr "独立厨房 · 快速出餐"
+
+msgid "May land in water"
+msgstr "食材可能落水"
+
+msgid "Area busy"
+msgstr "区域占用"
+
+msgid "Clean %d/%d · Return %d · Sink %d"
+msgstr "净盘 %d/%d · 回收 %d · 水槽 %d"
+
+msgid "Serve the finished dish"
+msgstr "完成料理，送往出餐口"
+
+msgid "Use your plate to finish the dish"
+msgstr "用手中的盘子完成料理"
+
+msgid "Empty fryer"
+msgstr "空锅"
+
+msgid "Potato cooking"
+msgstr "土豆加热"
+
+msgid "Chicken cooking"
+msgstr "鸡肉加热"
+
+msgid "Fries ready"
+msgstr "薯条已熟"
+
+msgid "Nuggets ready"
+msgstr "炸鸡已熟"
+
+msgid "Add the other batch to this plate"
+msgstr "另一份装入同一盘"
+
+msgid "Cook chicken for combo"
+msgstr "炸鸡配组合餐"
+
+msgid "Cook potato for combo"
+msgstr "炸土豆配组合餐"
+
+msgid "Collect the ready batch"
+msgstr "取走已熟食物"
+
+msgid "Take a plate · collect ready food"
+msgstr "取盘装熟食"
+
+msgid "Prepare both for the combo"
+msgstr "准备两份组合餐"
+
+msgid "Airborne · serve salads and wash plates"
+msgstr "空中阶段 · 沙拉与洗盘"
+
+msgid "Landing in %ds · orders paused"
+msgstr "%d秒后降落 · 暂停订单"
+
+msgid "Street sushi · take food from moving belts"
+msgstr "街市寿司 · 传送带取料"
+
+msgid "Landing soon · finish salads"
+msgstr "即将降落 · 完成沙拉"
+
+msgid "Bao Steam Race"
+msgstr "包子蒸笼竞速"
+
+msgid "Two proof racks · Two steamed buns"
+msgstr "双发酵架 · 两种蒸面点"
+
+msgid "Knead, proof and steam mantou or filled pork bao."
+msgstr "揉面发酵，制作馒头与猪肉包。"
+
+msgid "Middle bridge · carry ingredients"
+msgstr "中部桥常开 · 搬运食材"
+
+msgid "Bridge returns in %ds · use freight"
+msgstr "%d秒后桥面恢复 · 食材交接"
+
+msgid "Bridge retracts in %ds"
+msgstr "%d秒后桥面收回"
+
+msgid "South bridge open · share freight"
+msgstr "桥面已开 · 食材交接"
+
+msgid "Streak %d"
+msgstr "连击%d"
+
+msgid "Next +%d"
+msgstr "下一单+%d"
+
+msgid "No matching order · stage it"
+msgstr "没有对应订单 · 暂放"
+
+msgid "Mine carts moving · keep clear"
+msgstr "矿车移动 · 小心矿车"
+
+msgid "Mine cart departing · keep clear"
+msgstr "矿车即将移动 · 小心"
+
+msgid "Mine carts stopped · collect supplies"
+msgstr "矿车停靠 · 取料交接"
+
+msgid "Clear %ds"
+msgstr "清除箱子 %d秒"
+
+msgid "Free hands %ds"
+msgstr "空手清除 %d秒"
+
+msgid "Place crate"
+msgstr "可放箱"
+
+msgid "Crate %ds"
+msgstr "箱子 %d秒"
+
+msgid "Free hands"
+msgstr "先放下物品"
+
+msgid "Own: %s"
+msgstr "我方：%s"
+
+msgid "Rival: %s"
+msgstr "对方：%s"
+
+msgid "Switch ready"
+msgstr "开关可用"
+
+msgid "Turntable divided · exchange supplies"
+msgstr "转轮分区 · 两侧传递"
+
+msgid "Turntable about to rotate · step clear"
+msgstr "转轮即将转动 · 小心转轮"
+
+msgid "Turntable rotating · stay clear"
+msgstr "转轮正在转动 · 小心转轮"
+
+msgid "Passage open · cross and exchange"
+msgstr "通道开放 · 可以通过"
+
+msgid "Steamed Bun Courtyard"
+msgstr "蒸包庭院"
+
+msgid "Knead and proof · Fill buns · Steam and serve"
+msgstr "和面发酵 · 包馅 · 蒸制上菜"
+
+msgid "Pork"
+msgstr "猪肉"
+
+msgid "Cut Pork"
+msgstr "切好的猪肉"
+
+msgid "Bao Kneaded"
+msgstr "已和面团"
+
+msgid "Bao Proofed"
+msgstr "发酵面团"
+
+msgid "Bao Wrapper"
+msgstr "包子皮"
+
+msgid "Raw Mantou"
+msgstr "生馒头"
+
+msgid "Hot Mantou"
+msgstr "蒸熟馒头"
+
+msgid "Mantou Dish"
+msgstr "馒头"
+
+msgid "Raw Pork Bao"
+msgstr "生猪肉包"
+
+msgid "Hot Pork Bao"
+msgstr "蒸熟猪肉包"
+
+msgid "Pork Bao Dish"
+msgstr "猪肉包"
+
+msgid "Bao Burnt"
+msgstr "烧焦面点"
+
+msgid "N pot"
+msgstr "上锅"
+
+msgid "W pot"
+msgstr "左锅"
+
+msgid "E pot"
+msgstr "右锅"
+
+msgid "idle"
+msgstr "空"
+
+msgid "cook %ds"
+msgstr "煮%d秒"
+
+msgid "hot %ds"
+msgstr "熟%d秒"
+
+msgid "burnt"
+msgstr "焦"
+
+msgid "off"
+msgstr "缺锅"
+
+msgid "Empty burnt pot at waste"
+msgstr "垃圾桶倒掉焦饭"
+
+msgid "Return the empty pot"
+msgstr "空锅放回灶台"
+
+msgid "Stage rice pot off heat"
+msgstr "暂放饭锅"
+
+msgid "Fill an empty rice pot"
+msgstr "给空锅加米"
+
+msgid "Add rice to this plate"
+msgstr "将熟米饭加入盘中"
+
+msgid "Lift hot rice off heat"
+msgstr "取锅离火"
+
+msgid "Take the burnt rice pot"
+msgstr "取走焦饭锅"
+
+msgid "Take plate · collect rice"
+msgstr "取盘装米饭"
+
+msgid "Slice fish while rice cooks"
+msgstr "煮饭时切鱼"
+
+msgid "Gate: quay to kitchen · %ds"
+msgstr "传送门：高台到中岛 · %d秒后换向"
+
+msgid "Gate: kitchen to quay · %ds"
+msgstr "传送门：中岛到高台 · %d秒后换向"
+
+msgid "Ferry at kitchen · cross or exchange"
+msgstr "平台到达中岛 · 可以交接"
+
+msgid "Ferry at bakehouse · cross or exchange"
+msgstr "平台到达烤房 · 可以交接"
+
+msgid "Ferry departing · wait for docking"
+msgstr "平台即将离开 · 等待停靠"
+
+msgid "Ferry moving · stay on the deck"
+msgstr "平台移动中 · 小心落水"
+
+msgid "Throw ingredients to kitchen · gate %ds"
+msgstr "向中岛投食材 · %d秒后换向"
+
+msgid "Take dough"
+msgstr "拿取面团"
+
+msgid "Take cheese"
+msgstr "拿取芝士"
+
+msgid "Take sausage"
+msgstr "拿取香肠"
+
+msgid "Pick up pizza base"
+msgstr "拿取披萨底"
+
+msgid "Earlier combo · merge staged plate"
+msgstr "先做组合单·合并暂放盘"
+
+msgid "Earlier combo · add ready side"
+msgstr "先做组合单·加入熟食"
+
+msgid "Merge the staged plate"
+msgstr "合并暂放盘"
+
+msgid "Other batch cooking · wait"
+msgstr "另一份正在炸·等待"
+
+msgid "Stage plate · free hands to cook"
+msgstr "先放盘·再备料"
+
+msgid "Wait for a matching ticket"
+msgstr "等待对应订单"
+
+msgid "Swap for a staged side"
+msgstr "换取暂放配菜"
+
+msgid "Collect staged side for combo"
+msgstr "取暂放配菜·做组合"
+
+msgid "Swap for a staged meal"
+msgstr "换取暂放成品"
+
+msgid "Collect a staged meal"
+msgstr "取暂放成品"
+
+msgid "Collect a clean plate from a counter"
+msgstr "取空桌上的净盘"
+
+msgid "Plates in use · retrieve a staged plate"
+msgstr "盘子用完·收回暂放盘"
+
+msgid "Left %ds to close"
+msgstr "左桥%d秒后收回"
+
+msgid "Right %ds to close"
+msgstr "右桥%d秒后收回"
+
+msgid "Left %ds to open"
+msgstr "左桥%d秒后恢复"
+
+msgid "Right %ds to open"
+msgstr "右桥%d秒后恢复"
+
+msgid "Closed bridge · throw ingredients · %ds to open"
+msgstr "桥收回 · 可直投食材 · %d秒后恢复"
+
+msgid "proof %ds"
+msgstr "发%d秒"
+
+msgid "risen"
+msgstr "发好"
+
+msgid "steam %ds"
+msgstr "蒸%d秒"
+
+msgid "ready %ds left"
+msgstr "熟剩%d秒"
+
+msgid "Proof 1 %s · 2 %s"
+msgstr "发酵1 %s · 2 %s"
+
+msgid "Steam 1 %s · 2 %s"
+msgstr "蒸笼1 %s · 2 %s"
+
+msgid "Plate the hot bun"
+msgstr "面点已熟·装盘"
+
+msgid "Steaming · keep plate ready"
+msgstr "正在蒸·拿好净盘"
+
+msgid "Load flour at mixer"
+msgstr "面粉放入和面台"
+
+msgid "Roll wrapper for pork"
+msgstr "擀皮准备包肉"
+
+msgid "Form mantou from dough"
+msgstr "面团放成形台做馒头"
+
+msgid "Chop pork on board"
+msgstr "猪肉放砧板切配"
+
+msgid "Fill wrapper with pork"
+msgstr "切肉加入面皮"
+
+msgid "Load an empty steamer"
+msgstr "面点放空蒸笼"
+
+msgid "Stage item · free hands"
+msgstr "暂放物品·空出手"
+
+msgid "Take plate for hot bun"
+msgstr "取净盘装熟面点"
+
+msgid "Hold to form %ds"
+msgstr "按住成形%d秒"
+
+msgid "Shaped bun ready · take it"
+msgstr "成形完成·取面点"
+
+msgid "Take prepared pork"
+msgstr "取切好的肉"
+
+msgid "Chop pork for wrapper"
+msgstr "面皮已好·切猪肉"
+
+msgid "Hold to roll %ds"
+msgstr "按住擀皮%d秒"
+
+msgid "Take wrapper to form"
+msgstr "取面皮放成形台"
+
+msgid "Hold to knead %ds"
+msgstr "按住和面%d秒"
+
+msgid "Take dough to proof"
+msgstr "取面团放发酵台"
+
+msgid "Roll risen dough"
+msgstr "发酵完成·去擀皮"
+
+msgid "Take risen dough for mantou"
+msgstr "发酵完成·做馒头"
+
+msgid "Prepare a clean plate"
+msgstr "准备净盘"
+
+msgid "Proofing · chop pork"
+msgstr "发酵中·先切猪肉"
+
+msgid "Proofing is automatic"
+msgstr "正在自动发酵"
+
+msgid "Take flour · knead dough"
+msgstr "取面粉·开始和面"
+
+msgid "Roll wrapper or form mantou"
+msgstr "可擀皮或做馒头"
+
+msgid "Take a formed bun to steam"
+msgstr "取成形面点去蒸"
+
+msgid "Take risen dough · choose bun"
+msgstr "取发好面团·选择面点"
+
+msgid "Cart gap · throw ingredients across"
+msgstr "矿车未停靠 · 可直投食材"
+
+msgid "North cart"
+msgstr "上侧矿车"
+
+msgid "South cart"
+msgstr "下侧矿车"
+
+msgid "%s · leave deck in %ds"
+msgstr "%s · %d秒内离开"
+
+msgid "%s · crosses for %ds"
+msgstr "%s · 还可通过%d秒"
+
+msgid "North dock in %ds"
+msgstr "上侧%d秒后停靠"
+
+msgid "South dock in %ds"
+msgstr "下侧%d秒后停靠"
+
+msgid "May land in ravine"
+msgstr "食材可能掉落"
+
+msgid "Pick up dough"
+msgstr "拿取面团"
+
+msgid "Pick up cheese"
+msgstr "拿取芝士"
+
+msgid "Pick up sausage"
+msgstr "拿取香肠"
+
+msgid "Pizza Oven Race"
+msgstr "披萨烤箱竞速"
+
+msgid "Two ovens · Return trays and wash plates"
+msgstr "双烤箱·回收烤盘与洗餐盘"
+
+msgid "Bake three pizzas, return both trays and wash plates."
+msgstr "烤制三种披萨，回收烤盘并清洗餐盘。"
+
+msgid "tray inside"
+msgstr "盘在炉"
+
+msgid "bake %ds"
+msgstr "烤%d秒"
+
+msgid "Oven 1 %s · 2 %s"
+msgstr "烤箱1 %s · 2 %s"
+
+msgid "Return the empty tray"
+msgstr "放回空烤盘"
+
+msgid "Plate the baked pizza"
+msgstr "披萨已熟·装盘"
+
+msgid "Take plate for hot pizza"
+msgstr "取净盘装披萨"
+
+msgid "Recover burnt tray"
+msgstr "取出烧焦烤盘"
+
+msgid "Take empty tray from oven"
+msgstr "从炉中取空烤盘"
+
+msgid "Load a complete pizza tray"
+msgstr "完成的烤盘放入烤箱"
+
+msgid "Add topping to tray"
+msgstr "配料加入烤盘"
+
+msgid "Complete tray · take to oven"
+msgstr "烤盘配好·取去烤"
+
+msgid "Prepare toppings on a tray"
+msgstr "备好烤盘配料"
+
+msgid "Upper bank"
+msgstr "上侧"
+
+msgid "Right bank"
+msgstr "右侧"
+
+msgid "Lower bank"
+msgstr "下侧"
+
+msgid "Left bank"
+msgstr "左侧"
+
+msgid "Cart %d · %s landing"
+msgstr "%d号车 · %s可下车"
+
+msgid "Cart %d · %s in %ds"
+msgstr "%d号车 · %s%d秒后到"
+
+msgid "%s · cart %d ready"
+msgstr "%s · %d号车可上"
+
+msgid "%s · cart %d leaving"
+msgstr "%s · %d号车将离开"
+
+msgid "%s · cart %d in %ds"
+msgstr "%s · %d号车%d秒后到"
+
+msgid "Take staged %s"
+msgstr "取台面%s"
+
+msgid "No clean plate · free one"
+msgstr "净盘已占·先空出一盘"
+
+msgid "Two lanes · left down, right up"
+msgstr "左下右上 · 双向通过"
+
+msgid "Single lane · take turns"
+msgstr "单通道 · 依次通过"
+
+msgid "No crossing · throw ingredients"
+msgstr "未对齐 · 可直投食材"
+
+msgid "Rafts separating · wait"
+msgstr "即将分开 · 等待"
+
+msgid "Next crossing in %ds"
+msgstr "%d秒后对接"
+
+msgid "Block"
+msgstr "放箱"
+
+msgid "Serve first %ds"
+msgstr "先出餐 %d秒"
+
+msgid "Incoming crates · clear right side"
+msgstr "食材柜将落下 · 右侧让开"
+
+msgid "Rice and wraps · lower right"
+msgstr "米饭与卷饼柜 · 右下方"
+
+msgid "Ready to board · one at a time"
+msgstr "单通道 · 依次通过"
+
+msgid "Lower bank in %ds"
+msgstr "%d秒后到下方"
+
+msgid "Upper bank in %ds"
+msgstr "%d秒后到上方"
+
+msgid "Docked below · switch to return"
+msgstr "已到下方 · 交互返回"
+
+msgid "Docked above · switch to cross"
+msgstr "已到上方 · 交互出发"
+
+msgid "Pour rice into staged plate"
+msgstr "台面餐盘加饭"
+
+msgid "Take staged sushi base"
+msgstr "取台面寿司半成品"
+
+msgid "Add rice from staged pot"
+msgstr "从台面饭锅装饭"
+
+msgid "Take plate for saved rice"
+msgstr "取净盘装台面饭"
+
+msgid "Return pot from counter"
+msgstr "取台面空锅归位"
+
+msgid "Opposite pads · release one"
+msgstr "方向相反 · 松开一个"
+
+msgid "Bank limit · choose another direction"
+msgstr "已到最远 · 换方向"
+
+msgid "Hold pad for half a second"
+msgstr "站上方向板 · 半秒开始"
+
+msgid "Diagonal motion · release to stop"
+msgstr "斜向移动 · 松开即停"
+
+msgid "Moving raft · release to stop"
+msgstr "正在移动 · 松开即停"
+
+msgid "Two banks in reach · use stations"
+msgstr "两侧可操作 · 使用设备"
+
+msgid "North bank in reach"
+msgstr "上侧可操作 · 食材区"
+
+msgid "East bank in reach"
+msgstr "右侧可操作 · 油炸区"
+
+msgid "South bank in reach"
+msgstr "下侧可操作 · 出餐区"
+
+msgid "West bank in reach"
+msgstr "左侧可操作 · 切配区"
+
+msgid "Stand on a direction pad"
+msgstr "站上方向板即可移动"
+
+msgid "One pad blocked · other moving"
+msgstr "一侧到最远 · 另一侧移动"
+
+msgid "N fryer"
+msgstr "上锅"
+
+msgid "S fryer"
+msgstr "下锅"
+
+msgid "Fryer %d"
+msgstr "炸锅%d"
+
+msgid "%ds left"
+msgstr "余%d秒"
+
+msgid "Collect north fryer first"
+msgstr "先取上锅"
+
+msgid "Collect south fryer first"
+msgstr "先取下锅"
+
+msgid "Collect %s first"
+msgstr "先取%s"
+
+msgid "Both directions clear · keep walking"
+msgstr "左右可通过 · 持续走"
+
+msgid "Right clear · keep walking"
+msgstr "右侧可通过 · 持续走"
+
+msgid "Left clear · keep walking"
+msgstr "左侧可通过 · 持续走"
+
+msgid "Wait in the middle"
+msgstr "在中间等待"
+
+msgid "Two lanes clear · keep walking"
+msgstr "双车道可通过 · 持续走"
+
+msgid "Crossing in %ds"
+msgstr "%d秒后可通过"
+
+msgid "Use the upper or lower crossing"
+msgstr "从上方或下方通过"
+
+msgid "Take staged risen dough"
+msgstr "取台面发好面团"
+
+msgid "Take staged wrapper"
+msgstr "取台面面皮"
+
+msgid "Take staged dough to proof"
+msgstr "取台面面团去发酵"
+
+msgid "Stage risen dough · wait"
+msgstr "发好面团暂放"
+
+msgid "Plate steamer 1 first"
+msgstr "先取蒸笼1"
+
+msgid "Plate steamer 2 first"
+msgstr "先取蒸笼2"
+
+msgid "Orders already in prep"
+msgstr "订单已在制作"
+
+msgid "Wash plates at the dish sink"
+msgstr "脏盘到洗碗台清洗"
+
+msgid "Rinse seafood at the blue basin"
+msgstr "海鲜先到清洗台"
+
+msgid "Rinse occupied · stage seafood"
+msgstr "清洗台正忙 · 暂放海鲜"
+
+msgid "Chop the clean crab"
+msgstr "切配已洗干净的蟹"
+
+msgid "Steam the prepared seafood"
+msgstr "将处理好的海鲜放蒸笼"
+
+msgid "Both steamers busy · stage seafood"
+msgstr "双蒸笼正忙 · 暂放海鲜"
+
+msgid "Keep the plate · seafood needs rinsing"
+msgstr "保留净盘 · 海鲜需要清洗"
+
+msgid "Clear burnt seafood · reuse steamer"
+msgstr "清除焦糊海鲜 · 再用蒸笼"
+
+msgid "Catch crab · rinse · chop · steam"
+msgstr "抓蟹 · 清洗 · 切配 · 蒸制"
+
+msgid "Wait for seafood rinse"
+msgstr "等待清洗台"
+
+msgid "Wait for a free steamer"
+msgstr "等待空蒸笼"
+
+
+msgid "Harbour Seafood Counter"
+msgstr "海鲜港湾"
+
+msgid "Rinse seafood · Two steamers · Share the pass"
+msgstr "清洗海鲜 · 双蒸笼 · 中间交接"
+
+msgid "Next tray: %s"
+msgstr "下一烤盘：%s"
+
+msgid "Plate oven %d first"
+msgstr "先取烤箱%d"
+
+msgid "Take staged clean plate"
+msgstr "取台面净盘"
+
+msgid "Return tray from counter"
+msgstr "归还台面烤盘"
+
+msgid "Take staged pizza tray"
+msgstr "取台面披萨烤盘"
+
+msgid "Combine the needed sliced food"
+msgstr "取对应切片组合"
+
+msgid "Need sliced cucumber for this order"
+msgstr "此订单还需要切好的黄瓜"
+
+msgid "Collect the matching sliced seafood"
+msgstr "取对应切好的海鲜"
+
+msgid "Add nori for this order"
+msgstr "此订单需要海苔"
+
+msgid "Rice cooking · keep plate ready"
+msgstr "米饭煮制中 · 准备净盘"
+
+msgid "Chop the clean ingredient"
+msgstr "切配已洗净的食材"
+
+msgid "Aim at right counter · throw"
+msgstr "瞄准右侧台面 · 投掷"
+
+msgid "Cross bridge to the handoff counter"
+msgstr "过桥到交接台"
+
+msgid "Plate the needed chopped food"
+msgstr "装盘对应切好的食材"
+
+msgid "Seafood needs rinsing · plates return automatically"
+msgstr "海鲜先清洗 · 餐盘自动回收"
+
+msgid "Wait for a free board"
+msgstr "等待空砧板"
+
+msgid "Wait for a free pot"
+msgstr "等待空锅"
+
+msgid "Seafood Steam Race"
+msgstr "海鲜蒸制竞速"
+
+msgid "Catch, rinse and steam two seafood dishes"
+msgstr "捕捞清洗·双蒸笼·两道海鲜"
+
+msgid "Catch and rinse crab or lobster, steam and wash plates."
+msgstr "捕捞清洗螃蟹和龙虾，蒸熟装盘出餐洗盘。"
+
+msgid "Plate steamer %d first"
+msgstr "先取蒸笼%d"
+
+msgid "Plate the hot seafood"
+msgstr "海鲜熟了·装盘"
+
+msgid "Take plate for hot seafood"
+msgstr "拿净盘装海鲜"
+
+msgid "Take rinsed seafood"
+msgstr "取清洗好的海鲜"
+
+msgid "Catch lobster · rinse · steam"
+msgstr "捕捞龙虾·清洗·蒸制"
+
+msgid "Take staged seafood"
+msgstr "取台面海鲜"
+
+msgid "Fish & cucumber sushi"
+msgstr "鱼肉黄瓜寿司"
+
+msgid "Fish + cucumber + rice + nori"
+msgstr "鱼 + 黄瓜 + 米饭 + 海苔"
+
+msgid "Grill 1"
+msgstr "烤盘1"
+
+msgid "Grill 2"
+msgstr "烤盘2"
+
+msgid "Chop squid before grilling"
+msgstr "鱿鱼先切再烤"
+
+msgid "Use %s for this seafood"
+msgstr "此海鲜使用%s"
+
+msgid "Stage seafood · cooker busy"
+msgstr "设备忙 · 暂放海鲜"
+
+msgid "Wait for the matching cooker"
+msgstr "等待对应空设备"
+
+msgid "Plate %s first"
+msgstr "先装盘%s"
+
+msgid "Seafood cooking · keep plate ready"
+msgstr "海鲜加工中 · 准备净盘"
+
+msgid "Wait for seafood to cook"
+msgstr "等待海鲜熟制"
+
+msgid "Remove burnt seafood · use waste bin"
+msgstr "取出焦海鲜 · 投入垃圾桶"
+
+msgid "Rinse or cut · cook · plates return automatically"
+msgstr "清洗或切配 · 加热 · 自动回盘"
+
+msgid "Carry squid by upper walkway · grill"
+msgstr "沿上方通道过桥 · 鱿鱼送烤盘"
+
+msgid "Plate sliced fish"
+msgstr "切鱼装盘"
+
+msgid "Plate sliced shrimp"
+msgstr "切虾装盘"
+
+msgid "Stage empty plate"
+msgstr "空盘先暂放"
+
+msgid "Use staged clean plate"
+msgstr "用台面净盘"
+
+msgid "Take sliced fish"
+msgstr "取切好的鱼"
+
+msgid "Take sliced shrimp"
+msgstr "取切好的虾"
+
+msgid "Finish slicing fish"
+msgstr "继续切鱼"
+
+msgid "Finish slicing shrimp"
+msgstr "继续切虾"
+
+msgid "Slice fish first"
+msgstr "先切鱼"
+
+msgid "Slice shrimp first"
+msgstr "先切虾"

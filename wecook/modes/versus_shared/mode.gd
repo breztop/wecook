@@ -14,7 +14,6 @@ signal seats_changed
 signal countdown_changed(seconds: int)
 signal duration_changed
 
-var kitchen_scene_path := "res://modes/versus/levels/shared_arena/kitchen.tscn"
 var arena_title := "Kitchen Clash"
 var arena_help := "Visit the rival market to place a temporary obstacle."
 var duration_seconds := Match.DURATION
@@ -39,6 +38,7 @@ func _init() -> void:
 	directory = "wecook-1v1-shared"
 	version = 1
 	entry_level = 0
+	kitchen_scene_path = "res://modes/versus/levels/shared_arena/kitchen.tscn"
 	team_size = 2
 	room_controls = false
 	custom_result = true
@@ -308,7 +308,12 @@ func setup_hud() -> void:
 
 func update_hud(view) -> void:
 	game.hud.bottom.get_node("ScoreBadge").hide()
-	game.hud.bottom.get_node("Feedback").hide()
+	var actor:int=session.local_actor()
+	var tactical:Dictionary=(session.world as Shared).clash_status(actor)
+	view.race_status=tactical.text;view.race_urgent=tactical.urgent;view.race_font_max=28
+	game.hud.bottom.get_node("Feedback/Coach").text=view.race_status
+	game.hud.players[2-actor].hide()
+	game.hud.show_race_status(view,actor)
 	score_bar.display(view,opponent_score,duration_seconds,opponent_served)
 
 

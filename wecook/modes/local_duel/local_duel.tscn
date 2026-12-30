@@ -4,6 +4,8 @@
 [ext_resource type="Theme" path="res://assets/ui/moon_dock_theme.tres" id="theme"]
 [ext_resource type="PackedScene" path="res://modes/local_duel/street_half.tscn" id="street"]
 
+[ext_resource type="PackedScene" path="res://modes/versus/levels/sashimi_arena/kitchen.tscn" id="arena"]
+
 [node name="LocalDuel" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -14,3 +16,4 @@ grow_vertical = 2
 theme = ExtResource("theme")
 script = ExtResource("script")
 scenery = ExtResource("street")
+kitchen_scene = ExtResource("arena")

@@ -1,5 +1,6 @@
 extends SceneTree
 const MapPage = preload("res://ui/level_select.gd")
+const Course = preload("res://modes/restaurant/data/tutorial_course.gd")
 
 
 func _initialize():
@@ -11,9 +12,10 @@ func run():
 	var host = args[0] == "0"
 	var count = int(args[1])
 	var chapter := int(args[6]) if args.size() > 6 else 1
+	var stop := Course.stop_for_chapter(chapter)
 	var game = load("res://game/game.tscn").instantiate()
 	root.add_child(game)
-	create_timer(100 if "--cook" in args else 40).timeout.connect(func(): quit(1))
+	create_timer((150 if chapter in [8,9] else 100) if "--cook" in args else 40).timeout.connect(func(): quit(1))
 	var online = args[3] != "lan"
 	game._open_lobby("", false, online)
 	if not host:
@@ -48,7 +50,8 @@ func run():
 	assert(game.page.has_meta("restaurant") or (game.page is MapPage and game.page.district == &"restaurant"))
 	await create_timer(.45).timeout
 	if host:
-		game._visit(chapter-1)
+		game.page.park(stop)
+		game._visit(stop)
 	while not game.page.has_meta("restaurant"):
 		await process_frame
 	var restaurant = game.page.get_child(0)
@@ -59,9 +62,19 @@ func run():
 	await create_timer(1).timeout
 	assert(restaurant.rules.s.players == count)
 	assert(restaurant.rules.s.chapter == chapter)
+	assert(restaurant.stop == stop)
 	assert(restaurant.rules.s.phase == "open")
 	if "--cook" in args:
-		var meal := preload("res://tests/restaurant/party_meal.gd").new(self,restaurant)
+		var meal:RefCounted
+		match chapter:
+			3:meal=preload("res://tests/restaurant/fries_party_meal.gd").new(self,restaurant)
+			4:meal=preload("res://tests/restaurant/burger_party_meal.gd").new(self,restaurant)
+			5:meal=preload("res://tests/restaurant/sushi_party_meal.gd").new(self,restaurant)
+			6:meal=preload("res://tests/restaurant/pizza_party_meal.gd").new(self,restaurant)
+			7:meal=preload("res://tests/restaurant/pasta_party_meal.gd").new(self,restaurant)
+			8:meal=preload("res://tests/restaurant/bao_party_meal.gd").new(self,restaurant)
+			9:meal=preload("res://tests/restaurant/seafood_party_meal.gd").new(self,restaurant)
+			_:meal=preload("res://tests/restaurant/party_meal.gd").new(self,restaurant)
 		if not await meal.cook():
 			quit(1)
 			return
@@ -82,6 +95,7 @@ func run():
 	while not game.page is MapPage or game.page.district != &"restaurant" or game._flying:
 		await process_frame
 	assert(lan.active and game.page.district == &"restaurant")
+	if host:assert(game.page.selected == stop)
 	if count == 2:
 		if host:
 			game._travel(&"arena")

@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://modes/local_duel/local_duel_split.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://modes/versus/levels/bao_arena/kitchen.tscn" id="kitchen"]
+
+[node name="LocalBaoRace" instance=ExtResource("base")]
+level_index = 37
+split_zoom = 2.6
+kitchen_scene = ExtResource("kitchen")

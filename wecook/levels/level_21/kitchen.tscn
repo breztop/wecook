@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://kitchen/world/kitchen.gd" id="session"]
+[ext_resource type="Script" path="res://levels/level_21/harbor_kitchen.gd" id="session"]
 
 [ext_resource type="Script" path="res://kitchen/world/room_motion.gd" id="motion"]
 
@@ -73,6 +73,7 @@ position = Vector3(2.36,0.025,0.9)
 [node name="CatchCrab" parent="World/Stations" instance=ExtResource("seafood_catch")]
 position = Vector3(-5.31,0,-2.95)
 station_id = &"catch_crab"
+outline_focus = true
 
 
 [node name="Rinse" parent="World/Stations" instance=ExtResource("seafood_rinse")]
@@ -103,7 +104,7 @@ kind = 16
 station_label = "Steam"
 
 [node name="Bench2" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(0,0,-2.95)
+position = Vector3(-3.54,0,2.95)
 station_id = &"bench_2"
 
 
@@ -129,24 +130,25 @@ station_label = "Serve"
 [node name="CatchLobster" parent="World/Stations" instance=ExtResource("seafood_catch")]
 position = Vector3(-2.95,0,-2.95)
 station_id = &"catch_lobster"
+outline_focus = true
 crate_item = 236
 
 [node name="Prep2" parent="World/Stations" instance=ExtResource("board")]
-position = Vector3(-3.54,0,2.95)
+position = Vector3(0,0,-2.95)
 station_id = &"prep_2"
 
 
 [node name="WasteRightBench" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(1.18,0,2.95)
+position = Vector3(-5.9,0,2.95)
 station_id = &"waste_right_bench"
 
 [node name="Waste" parent="World/Stations" instance=ExtResource("bin")]
-position = Vector3(-5.9,0,2.95)
+position = Vector3(1.18,0,2.95)
 station_id = &"waste"
 
 
 [node name="Bench4" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(2.36,0,2.95)
+position = Vector3(5.9,0,2.95)
 station_id = &"bench_4"
 
 

@@ -2,9 +2,9 @@ extends Resource
 const Map = preload("res://modes/restaurant/levels/corner.gd")
 const Seed := preload("res://modes/restaurant/data/restaurant_seed.gd")
 const Menu = preload("res://modes/restaurant/data/menu.gd")
-const NAMES = ["街角小店", "长街餐厅", "中庭餐厅", "双区厨房", "花园餐厅", "城市大店"]
-const THEMES = ["CITY", "COUNTRY", "ALPINE", "AUTUMN", "TURBO", "WITCH", "BANQUET", "ROMANTIC"]
-const TITLES = ["街角", "田园", "雪山", "金秋", "工业", "魔法", "宴会", "浪漫"]
+const NAMES = ["街角小店", "长街餐厅", "中庭餐厅", "双区厨房", "花园餐厅", "城市大店","意面小馆","蒸包庭院","海鲜港湾"]
+const THEMES = ["CITY", "COUNTRY", "ALPINE", "AUTUMN", "TURBO", "WITCH", "BANQUET", "ROMANTIC", "HARBOR"]
+const TITLES = ["街角", "田园", "雪山", "金秋", "工业", "魔法", "宴会", "浪漫", "海港"]
 const SPAWNS = [Vector2i(-1, -2), Vector2i(1, -2), Vector2i(-3, -2), Vector2i(3, -2)]
 const WALLS = [
 	[-5, -4, 4, 5],
@@ -12,10 +12,16 @@ const WALLS = [
 	[-6, -5, -1, 0, 1, 5, 6],
 	[-5, -4, -2, -1, 0, 1, 2, 4, 5],
 	[-6, -5, -4, 0, 4, 5, 6],
-	[-6, -3, 3, 6]
+	[-6, -3, 3, 6],
+	[-6,-3,0,3,6],
+	[-6,-4,-1,1,4,6],
+	[-6,-4,-1,1,4,6]
 ]
 const SEATING = [
-	[-4, -3, 3, 4], [-5, -4, -3, -2], [-2, -1, 1, 2], [-5, -4, 4, 5], [-4, -3, 2, 3], [2, 3, 4, 5]
+	[-4, -3, 3, 4], [-5, -4, -3, -2], [-2, -1, 1, 2], [-5, -4, 4, 5], [-4, -3, 2, 3], [2, 3, 4, 5],
+	[-5,-3,3,5],
+	[-5,-2,2,5],
+	[-5,-3,3,5]
 ]
 
 # Fixed teaching work zones, mirrored as a unit by the layout seed. The
@@ -23,17 +29,30 @@ const SEATING = [
 # Each chapter introduces a spatial handoff without locking players to roles.
 const LESSON_ZONES = {
 	1: {"lettuce":Vector2i(-6,-3),"redfruit":Vector2i(-6,-2),"board":Vector2i(-5,-4),
-		"counter":[Vector2i(-4,-4),Vector2i(-4,-1)],"rack":Vector2i(0,-4),"sink":Vector2i(4,-4),"trash":Vector2i(6,-4)},
-	2: {"potato":Vector2i(-5,-4),"board":Vector2i(-4,-4),"fryer":Vector2i(6,-3),
-		"counter":[Vector2i(0,-3),Vector2i(5,-4)],"rack":Vector2i(4,-4),"sink":Vector2i(-6,-1),"trash":Vector2i(-6,-3)},
-	3: {"raw":Vector2i(-6,-4),"board":Vector2i(-5,-4),"cheese":Vector2i(-4,-4),
-		"grill":Vector2i(5,-4),"bun":Vector2i(6,-4),
-		"counter":[Vector2i(-2,-3),Vector2i(2,-3)],"rack":Vector2i(6,-2),"sink":Vector2i(-6,-1),"trash":Vector2i(-6,-2)},
-	4: {"catch":Vector2i(-6,-3),"board":Vector2i(-5,-4),"rice":Vector2i(4,-4),"stove":Vector2i(5,-4),"nori":Vector2i(6,-4),
-		"counter":[Vector2i(-2,-1),Vector2i(2,-1)],"rack":Vector2i(6,-1),"sink":Vector2i(-6,-1),"trash":Vector2i(-4,-4)},
-	5: {"dough":Vector2i(-3,-4),"board":Vector2i(-5,-4),"cheese":Vector2i(-4,-4),
-		"redfruit":Vector2i(-6,-3),"link":Vector2i(-6,-2),"tray":Vector2i(0,-3),"oven":Vector2i(5,-4),
-		"counter":[Vector2i(-2,-3),Vector2i(2,-3)],"rack":Vector2i(6,-3),"sink":Vector2i(5,-1),"trash":Vector2i(4,-4)}
+		"counter":[Vector2i(-4,-4),Vector2i(-2,-1)],"rack":Vector2i(-3,-4),"sink":Vector2i(-2,-3),"trash":Vector2i(6,-4)},
+	2: {"potato":Vector2i(-5,-4),"board":Vector2i(-4,-4),"fryer":Vector2i(4,-3),
+		"counter":[Vector2i(0,-3),Vector2i(2,-2)],"rack":Vector2i(5,-4),"sink":Vector2i(-1,-1),"trash":Vector2i(6,-3)},
+	3: {"raw":Vector2i(-4,-4),"board":Vector2i(-3,-4),"cheese":Vector2i(-2,-4),
+		"grill":Vector2i(3,-3),"bun":Vector2i(4,-3),
+		"counter":[Vector2i(0,-3),Vector2i(2,-1)],"rack":Vector2i(4,-2),"sink":Vector2i(-5,-1),"trash":Vector2i(6,-4)},
+	4: {"catch":Vector2i(-4,-4),"board":Vector2i(-3,-4),"rice":Vector2i(2,-4),"stove":Vector2i(3,-3),"nori":Vector2i(4,-3),
+		"counter":[Vector2i(-1,-3),Vector2i(0,-3)],"rack":Vector2i(-2,-4),"sink":Vector2i(-5,-1),"trash":Vector2i(-6,-3)},
+	5: {"dough":[Vector2i(-3,-4),Vector2i(3,-4)],"board":[Vector2i(-4,-4),Vector2i(4,-4)],
+		"cheese":[Vector2i(-2,-4),Vector2i(2,-4)],"redfruit":[Vector2i(-1,-4),Vector2i(1,-4)],
+		"link":Vector2i(0,-4),"hen":Vector2i(0,-1),
+		"tray":[Vector2i(-5,-4),Vector2i(5,-4)],"oven":[Vector2i(-6,-4),Vector2i(6,-4)],
+		"counter":[Vector2i(-4,-2),Vector2i(4,-2)],"rack":[Vector2i(-6,-2),Vector2i(6,-2)],
+		"sink":Vector2i(-3,-1),"trash":Vector2i(-6,-1)},
+	6: {"noodles":Vector2i(-5,-4),"stove":Vector2i(-4,-4),"redfruit":Vector2i(2,-4),
+		"raw":Vector2i(3,-4),"cap":Vector2i(6,-4),"board":Vector2i(4,-4),"grill":Vector2i(5,-4),
+		"counter":[Vector2i(0,-3),Vector2i(4,-2)],"rack":Vector2i(-2,-4),"sink":Vector2i(-5,-1),"trash":Vector2i(6,-1)},
+	7: {"flour":Vector2i(-6,-4),"bao_mix":Vector2i(-5,-4),"bao_proof":Vector2i(-4,-4),
+		"bao_roll":Vector2i(-2,-4),"bao_form":Vector2i(-1,-4),"pork":Vector2i(2,-4),
+		"board":Vector2i(3,-4),"steam":Vector2i(5,-4),"counter":[Vector2i(0,-3),Vector2i(4,-3)],
+		"rack":Vector2i(6,-4),"sink":Vector2i(-5,-1),"trash":Vector2i(6,-2)},
+	8: {"dirty_crab":Vector2i(-6,-4),"dirty_lobster":Vector2i(-5,-4),"rinse":Vector2i(-4,-4),"board":Vector2i(-3,-4),
+		"steam":[Vector2i(3,-4),Vector2i(5,-4)],"counter":[Vector2i(0,-3),Vector2i(4,-2)],
+		"rack":Vector2i(6,-4),"sink":Vector2i(-2,-1),"trash":Vector2i(6,-2)}
 }
 
 
@@ -64,6 +83,14 @@ static func _lesson(layout: int, keys: Array, flip: int) -> Array:
 	var zone: Dictionary = LESSON_ZONES.get(layout,{})
 	if zone.is_empty(): return []
 	var rows := _shell(layout,flip)
+	if layout == 5 and "hen" in keys:
+		# Independent dining cluster for groups while the opposite cluster
+		# remains useful for single diners. Always use the canonical seats.
+		for x in [-4,-3]:
+			var table:=machine("table",Vector2i(x*flip,2))
+			table.detached=true
+			rows.append(table)
+			rows.append(machine("chair",table.cell+Vector2i.DOWN,2))
 	var counts := {}
 	for key in keys:
 		if not zone.has(key): return []
@@ -81,6 +108,8 @@ static func _lesson(layout: int, keys: Array, flip: int) -> Array:
 		rows.append(m)
 	if not Map.accessible(rows,SPAWNS): return []
 	_lesson_decor(rows)
+	# The finale has a fixed takeaway counter visible during preparation.
+	if layout == 5 and "hen" in keys and not ensure_pickup(rows,SPAWNS): return []
 	return rows
 
 
@@ -110,6 +139,10 @@ static func make(layout: int, family: int, seed_value: int, lesson_dishes := [])
 	if layout not in range(WALLS.size()): return []
 	var rng := Seed.stream(seed_value,Seed.DOMAIN_LAYOUT,layout,family)
 	var keys = (Menu.required(family) if lesson_dishes.is_empty() else Menu.required_for(lesson_dishes)) + ["counter", "counter", "rack", "sink", "trash"]
+	if layout == 8 and not lesson_dishes.is_empty() and Menu.I.STEAMED_CRAB_DISH in lesson_dishes:
+		keys.append("steam")
+	if layout == 5 and not lesson_dishes.is_empty() and Menu.I.CHICKEN_PIZZA_DISH in lesson_dishes:
+		keys.append_array(["board","tray","oven","dough","cheese","redfruit","rack"])
 	if not lesson_dishes.is_empty():
 		var lesson := _lesson(layout,keys,1 if rng.randi_range(0,1) else -1)
 		if not lesson.is_empty(): return lesson

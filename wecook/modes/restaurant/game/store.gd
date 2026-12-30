@@ -1,9 +1,10 @@
 extends RefCounted
 const Map = preload("res://modes/restaurant/levels/corner.gd")
 const Menu = preload("res://modes/restaurant/data/menu.gd")
+const Course = preload("res://modes/restaurant/data/tutorial_course.gd")
 const VERSION = 7
 var base = "user://restaurant_v7/"
-var profile = {"best": 0, "wins": 0, "menus": [], "themes": [], "timed_records": {}}
+var profile = {"best": 0, "wins": 0, "menus": [], "themes": [], "timed_records": {}, "lesson_records": {}}
 
 
 func _init(path := ""):
@@ -90,6 +91,19 @@ func save(slot, s, positions):
 
 
 func finish(s):
+	# Teaching courses are short standalone runs, not career save slots.
+	# Keep completed progress by stable wire/map stop, so appended
+	# lessons do not overwrite a previous course or management record.
+	if s.mode=="quick":
+		if s.phase!="won" or s.chapter<1 or s.chapter>Course.NAMES.size():return
+		var stop:=str(Course.stop_for_chapter(s.chapter))
+		if not profile.lesson_records is Dictionary:profile.lesson_records={}
+		var records:Dictionary=profile.lesson_records
+		var previous:Dictionary=records.get(stop,{})
+		if s.served>previous.get("served",-1):
+			records[stop]={"chapter":s.chapter,"days":s.day,"served":s.served}
+			write("profile",profile)
+		return
 	if s.mode != "career":
 		return
 	profile.best = maxi(profile.best, s.day)

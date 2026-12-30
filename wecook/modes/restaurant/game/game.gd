@@ -25,6 +25,7 @@ var frame = 0
 var goal = []
 var correction = Vector3.ZERO
 var history = {}
+var guest_idle_since := -1
 var wash_lock = [-1, -1]
 var work_target := {}
 var effects = AudioStreamPlayer.new()
@@ -299,6 +300,7 @@ func begin(count: int, options: Dictionary = {}):
 		rules.s.erase("positions")
 	resume = {}
 	history.clear()
+	guest_idle_since = -1
 	correction = Vector3.ZERO
 	goal = []
 	remote.clear()
@@ -545,6 +547,8 @@ func act(p, cmd, arg, requested_id := -1):
 	elif s.phase == "prep":
 		var cells = room.occupied_by_chefs(s)
 		msg = rules.arrange(p, target.id, target.cell, cmd == "rotate", cells)
+		if msg in ["已放置","已旋转"] and not room.service_route_clear(s):
+			msg="已旋转 · 通道受阻" if cmd=="rotate" else "已放置 · 通道受阻"
 	elif cmd == "use":
 		msg = rules.use(p, target.id)
 		work_target.erase(p)
@@ -640,34 +644,55 @@ func apply_frame(packet: Array):
 	if reset:
 		room.reset(s, false)
 		history.clear()
+		guest_idle_since = -1
 		correction = Vector3.ZERO
 		for i in s.players:
 			room.chefs[i].position = goal[i][0]
 			room.chefs[i].face(goal[i][1])
-	if history.has(packet[3]):
-		correction = goal[link.local_slot][0] - history[packet[3]]
-		for seq in history.keys():
-			if seq <= packet[3]:
-				history.erase(seq)
-	if goal[link.local_slot][0].distance_to(room.chefs[link.local_slot].position) > 1.8:
-		room.chefs[link.local_slot].position = goal[link.local_slot][0]
+	var local = room.chefs[link.local_slot]
+	var authoritative: Array = goal[link.local_slot]
+	# Once the host acknowledges a neutral movement input, reconcile the
+	# stopped cook against its present position, not another delayed
+	# prediction. Repeated idle snapshots must converge, not oscillate.
+	if guest_idle_since >= 0 and packet[3] >= guest_idle_since and local.dash_left <= 0 and authoritative[3] <= 0:
+		correction = authoritative[0] - local.position
+		local.face(authoritative[1])
+	elif history.has(packet[3]):
+		correction = authoritative[0] - history[packet[3]]
+	for seq in history.keys():
+		if seq <= packet[3]:
+			history.erase(seq)
+	if authoritative[0].distance_to(local.position) > 1.8:
+		local.position = authoritative[0]
 		correction = Vector3.ZERO
+		history.clear()
 	screen()
 	if updated and ui.page == "market":
 		ui.market(s)
 
 
-func guest_step(dt: float):
-	var dir = controls.direction(0)
-	var work = controls.work(0)
+func guest_step(dt: float, allow_local_input: bool):
+	var dir = controls.direction(0) if allow_local_input else Vector2.ZERO
+	var work = controls.work(0) if allow_local_input else false
+	if not dir.is_zero_approx():
+		guest_idle_since = -1
 	if frame % 2 == 0:
 		link.send_input(dir, work)
+		if dir.is_zero_approx() and guest_idle_since < 0:
+			guest_idle_since = link.sequence
 		history[link.sequence] = room.chefs[link.local_slot].position
 		history.erase(link.sequence - 90)
 	var actor = room.chefs[link.local_slot]
 	var step = correction * .28
+	var before: Vector3 = actor.position
 	actor.move_and_collide(step)
+	var applied: Vector3 = actor.position - before
 	correction -= step
+	# Pending predictions are in the corrected coordinate frame as well.
+	# Otherwise the next ACK measures a correction we already applied.
+	if not applied.is_zero_approx():
+		for seq in history:
+			history[seq] += applied
 	drive(link.local_slot, dir, work, dt)
 	if goal.size() == rules.s.players:
 		for i in rules.s.players:
@@ -710,8 +735,21 @@ func context(p: int) -> Dictionary:
 			var instruction := Rules.Cooking.hint(s,station,hand,s.hand_units[p],s.hand_heat[p])
 			if not instruction.is_empty():
 				hint += " · " + tr(instruction)
+		if s.phase=="open" and station.kind=="cleaner":
+			hint=name_text+" · "+tr(Rules.Cooking.cleaner_status(s,station))
+			if station.time>0.0 and not s.spills.is_empty():
+				hint+=" %d%%"%int(100*clampf(station.time/Rules.Cooking.CLEAN_TIME,0,1))
+		if s.phase=="open" and hand.is_empty() and station.kind=="split" and not station.get("fire",false):
+			var split_status:=room.split_feedback(id,s)
+			hint=tr({"wait":"等待货物 · 黄口优先","blocked":"出口受阻 · 清空下游","ready":"黄色优先口就绪","fallback":"黄口受阻 · 走蓝口"}[split_status])
 		if hand.is_empty() and station.kind in Menu.sources:
 			key = station.kind
+	if s.phase == "prep" and s.moving[p]>=0:
+		var target:Dictionary=room.aim(p,s)
+		var status:int=room.placement_state(p,s,target.cell)
+		held=tr("移动家具")
+		hint=tr(["此处无法摆放","通道受阻 · 营业前调整","可摆放 · 通道畅通"][status])
+		key=""
 	if s.phase == "open" and hand.is_empty() and Map.grid(room.chefs[p].position) in s.spills:
 		hint = tr("地面污渍 · 按住工作清理")
 		var progress: Dictionary = clean_time.get(p,{})
@@ -719,7 +757,7 @@ func context(p: int) -> Dictionary:
 			hint += " %d%%" % int(100*progress.time/1.5)
 	var item: int = preload("res://modes/restaurant/world/kitchen_item_view.gd").shared_food(key)
 	var texture: Texture2D = preload("res://ui/ingredient_icons.gd").for_item(item)
-	return {"held":held,"hint":hint,"icon":texture,"preview":hand.is_empty(),"player":p+1}
+	return {"held":held,"hint":hint,"icon":texture,"preview":hand.is_empty(),"player":p+1,"route_blocked":s.phase=="prep" and not room.service_route_clear(s)}
 
 
 func contexts() -> Array:
@@ -739,6 +777,12 @@ func _physics_process(dt):
 	frame += 1
 	var s = rules.s
 	if not s.paused and s.phase in ["open", "prep"]:
+		# Market/recipe panels are local overlays, not a room pause.
+		# Neutralize polled keyboard/gamepad input and stale queued use,
+		# while leaving the host clock and other peers running normally.
+		var allow_local_input: bool = ui.page == "hud"
+		if not allow_local_input:
+			pending_use.fill(0)
 		if owner():
 			for i in s.players:
 				if i in s.offline:
@@ -749,9 +793,9 @@ func _physics_process(dt):
 						move = [0, Vector2.ZERO, false]
 					drive(i, move[1], move[2], dt)
 				else:
-					drive(i, controls.direction(i), controls.work(i), dt)
+					drive(i, controls.direction(i) if allow_local_input else Vector2.ZERO, controls.work(i) if allow_local_input else false, dt)
 		else:
-			guest_step(dt)
+			guest_step(dt, allow_local_input)
 		for p in controls.count:
 			if pending_use[p] > 0 and room.chefs[p if owner() else link.local_slot].dash_left <= 0:
 				if pending_use[p] >= Time.get_ticks_msec():

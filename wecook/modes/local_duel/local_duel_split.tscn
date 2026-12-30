@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://modes/local_duel/local_duel.gd" id="script"]
 [ext_resource type="Theme" path="res://assets/ui/moon_dock_theme.tres" id="theme"]
 
+[ext_resource type="PackedScene" path="res://modes/versus/levels/sashimi_arena/kitchen.tscn" id="arena"]
+
 [node name="LocalDuelSplit" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -14,3 +16,4 @@ theme = ExtResource("theme")
 script = ExtResource("script")
 level_index = 0
 split_screen = true
+kitchen_scene = ExtResource("arena")

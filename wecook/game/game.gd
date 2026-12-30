@@ -1,5 +1,6 @@
 extends Node
 
+const ArenaCatalog := preload("res://modes/versus/arena_catalog.gd")
 const Preferences := preload("res://ui/preferences.gd")
 const Session := preload("res://network/network_session.gd")
 const Lobby := preload("res://ui/network_lobby.gd")
@@ -128,7 +129,7 @@ func _performance_context() -> Dictionary:
 	elif is_instance_valid(local_activity):
 		tag = "local"
 	elif is_instance_valid(kitchen):
-		tag = "duel" if _local_duel or (lan.active and lan.mode.id in [&"versus", &"versus_shared"]) else "kitchen"
+		tag = "duel" if _local_duel or (lan.active and lan.mode.id in ArenaCatalog.MODES) else "kitchen"
 	return {"tag": tag, "level": _level_index + 1, "protocol": Session.VERSION,
 		"role": ("host" if lan.hosting else "guest") if lan.active else "local",
 		"mode": ("online" if lan.online else "lan") if lan.active else "practice"}
@@ -532,10 +533,10 @@ func _visit(index: int) -> void:
 		return
 	_remember_stop()
 	if _district == &"arena":
-		if index not in [0, 1]:
+		if not ArenaCatalog.valid(index):
 			return
 		if lan.active:
-			lan.switch_mode(&"versus" if index == 0 else &"versus_shared", _arena_duration)
+			lan.switch_mode(ArenaCatalog.MODES[index], _arena_duration)
 		elif testing and Saves.testing() and index == 0:
 			_local_duel = true
 			_start_shift(false)
@@ -551,16 +552,12 @@ func _open_local_duel() -> void:
 	if _flying or _preparing or lan.active or _district != &"arena" or not page is MapPage or is_instance_valid(local_activity) or not lan.can_start(&"arena"):
 		return
 	var selected: int = page.selected
-	if selected not in [0, 1]:
+	if not ArenaCatalog.valid(selected):
 		return
 	_remember_stop()
 	_discard_prepared_map()
-	var activity: Node
-	if selected == 0:
-		activity = LocalModes.create(&"local_duel_split")
-	else:
-		var shared := load("res://modes/versus/levels/shared_arena/local_match.tscn") as PackedScene
-		activity = shared.instantiate() if shared else null
+	var scene := load(ArenaCatalog.LOCAL_SCENES[selected]) as PackedScene
+	var activity: Node = scene.instantiate() if scene else null
 	if activity == null:
 		return
 	local_activity = activity
@@ -581,6 +578,12 @@ func _local_duel_back(activity: Node) -> void:
 
 
 func _open_restaurant(index: int) -> void:
+	# A delayed guest may receive the host's venue entry before the
+	# district-flight animation completes. The activity wins over the
+	# cosmetic transition; the suspended _fly coroutine must not replace it.
+	if _flying:
+		_end_flight()
+	_district = &"restaurant"
 	var container := Control.new()
 	container.set_meta("restaurant", true)
 	container.set_meta("independent_layout", true)
@@ -714,7 +717,9 @@ func _can_enter_mode(mode: Session.Mode) -> bool:
 			return false
 		return true
 	# Check the actual configured level on both peers before removing the current page.
-	if mode.id == &"versus_shared" and not ResourceLoader.exists(str(mode.get("kitchen_scene_path"))):
+	if not mode.kitchen_scene_path.is_empty() and not ResourceLoader.exists(mode.kitchen_scene_path):
+		return false
+	if mode.kitchen_rules_override and not mode.kitchen_rules_override.validation_error().is_empty():
 		return false
 	return mode.entry_level == -1 or _valid_network_level(mode.entry_level, mode.team_size)
 
@@ -866,15 +871,17 @@ func _begin(local_co_op: bool, practice: bool) -> void:
 func _create_kitchen() -> void:
 	# Retain just the matching resource across map teardown, never its preview world.
 	var scene: PackedScene
-	if lan.active and lan.mode.id == &"versus_shared":
+	if lan.active and not lan.mode.kitchen_scene_path.is_empty():
 		scene = load(lan.mode.kitchen_scene_path) as PackedScene
-	elif page is MapPage and not _local_duel:
+	elif _local_duel:
+		scene = load(ArenaCatalog.SCENES[0]) as PackedScene
+	elif page is MapPage:
 		scene = page.preview.cached_scene(_level_index)
 	_set_page(null)
 	if scene == null:
 		scene = load(Catalog.folder(0 if _local_duel else _level_index) + "kitchen.tscn")
 	kitchen = scene.instantiate()
-	kitchen.level_rules = lan.mode.rules_for(_active_rules) if lan.active else _active_rules
+	kitchen.level_rules = lan.mode.rules_for(lan.mode.kitchen_rules_override if lan.mode.kitchen_rules_override else _active_rules) if lan.active else _active_rules
 	if _local_duel:
 		kitchen.level_rules = DuelRules.rules_for(_rules_for_level(0), _arena_duration)
 	kitchen.zoom_index = zoom
@@ -1169,7 +1176,7 @@ func _refresh_hud() -> void:
 		second_face.visible = kitchen.co_op
 		second_face.disabled = not _eligible(2)
 		face_button.text = "P1 :D" if kitchen.co_op else ":D"
-	var view := _presenter.hud_view(kitchen.state, kitchen.focused, kitchen.shift_paused, kitchen.co_op, actor)
+	var view := _presenter.hud_view(kitchen.state, kitchen.focused, kitchen.shift_paused, kitchen.co_op, actor, lan.active and lan.mode.id in [&"versus",&"versus_heat",&"versus_fry",&"versus_bao",&"versus_pizza",&"versus_seafood"])
 	if lan.active and lan.mode.id == &"versus_shared":
 		var active_order := kitchen.state.matching_order(kitchen.state.held_item(actor))
 		for i in view.tickets.size():
@@ -1177,6 +1184,8 @@ func _refresh_hud() -> void:
 	for id in kitchen.actor_ids:
 		if kitchen.flight.nearby(id):
 			view.hints[id - 1] = "Use   Pick up food"
+		elif kitchen.flight.water_risk.get(id,false):
+			view.hints[id - 1] = kitchen.motion.landing_warning() if kitchen.motion.has_method("landing_warning") else tr("May land in water")
 		elif kitchen.cooks[id].aiming:
 			view.hints[id - 1] = "Release to throw"
 	if lan.active and not lan.action_error().is_empty():
@@ -1189,10 +1198,15 @@ func _refresh_hud() -> void:
 	if WorldOrder.tutorial(_level_index) and not _local_duel:
 		if _level_index == 44:
 			view.coach = tr("Chop shrimp · plate · serve" if kitchen.state.served==0 else "Wash the plate · serve again")
+			view.lesson_tip = _presenter.plate_lesson_tip(kitchen.state)
 		elif _level_index == 45:
 			view.coach = tr("Boil pasta · chop and fry tomato · combine")
+			view.lesson_tip = _presenter.pasta_lesson_tip(kitchen.state, kitchen.co_op)
 		elif _level_index == 46:
 			view.coach = tr("Chop potato · pass to fryer · plate and serve")
+			view.lesson_tip = _presenter.fryer_lesson_tip(kitchen.state, kitchen.co_op)
+	if kitchen.has_method("phase_tip") and not _local_duel:
+		view.lesson_tip=kitchen.phase_tip()
 	if _local_duel:
 		view.stars = ""
 		view.goals = ""

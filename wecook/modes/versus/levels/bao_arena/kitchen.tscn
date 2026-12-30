@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://levels/level_38/kitchen.tscn" id="base"]
+[ext_resource type="Resource" path="res://modes/versus/levels/bao_arena/rules.tres" id="rules"]
+
+[node name="BaoSteamRace" instance=ExtResource("base")]
+level_rules = ExtResource("rules")
+
+[node name="Transfer" parent="World/Stations" index="5"]
+position = Vector3(-2.36, 0, 2.36)
+
+[node name="Form" parent="World/Stations" index="11"]
+position = Vector3(0, 0, -2.36)
+
+[editable path="World/Stations"]

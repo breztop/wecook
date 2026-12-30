@@ -48,6 +48,28 @@ text = ""
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="LessonCoach" type="Panel" parent="Layout"]
+visible = false
+offset_left = 455.0
+offset_top = 14.0
+offset_right = 845.0
+offset_bottom = 68.0
+mouse_filter = 2
+theme_type_variation = &"Honey"
+
+[node name="Text" type="Label" parent="Layout/LessonCoach"]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 2.0
+offset_right = 382.0
+offset_bottom = 52.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.2235, 0.1412, 0.2196, 1)
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
 [node name="Top" type="Control" parent="Layout"]
 offset_left = 899.0
 offset_top = 15.0
