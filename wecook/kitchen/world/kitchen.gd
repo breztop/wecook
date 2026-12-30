@@ -23,6 +23,7 @@ var flight := preload("res://kitchen/world/food_flight.gd").new()
 var state: State
 var controls := Controls.new()
 var stations: Dictionary[StringName, Station] = {}
+var _sink_pairs: Dictionary[StringName, StringName] = {}
 var portion_scenes: Dictionary[int, PackedScene] = {}
 var focused: Dictionary[int, StringName] = {}
 var _hold_targets: Dictionary[int, StringName] = {}
@@ -149,6 +150,7 @@ func _ready() -> void:
 	for unit in $World/Stations.get_children():
 		if unit is Station and unit.kind == State.Kind.SINK and unit.has_node("Drain"):
 			var drain := unit.get_node("Drain") as Station
+			_sink_pairs[unit.station_id] = drain.station_id
 			drain.reparent($World/Stations)
 			# Keep the distinct interaction ID/collider but move the complete
 			# wash unit together on any authored moving deck.
@@ -163,6 +165,7 @@ func _ready() -> void:
 			continue
 		stations[station.station_id] = station
 		station.item_view.models = item_models
+	_bind_sink_pairs()
 	if motion:
 		motion.bind(stations)
 	portion_scenes = preload("res://kitchen/world/kitchen_scenery.gd").prepare(self, stations)
@@ -174,6 +177,13 @@ func _ready() -> void:
 		cook.hand_view.portion_scenes = portion_scenes
 	_reset_cooks()
 	refresh_world()
+
+
+# State replacements by level-local subclasses retain the authored pair.
+func _bind_sink_pairs() -> void:
+	for sink_id in _sink_pairs:
+		if not state.register_sink_pair(sink_id, _sink_pairs[sink_id]):
+			push_error("Invalid sink/drain pair: %s" % sink_id)
 
 
 # Only the map preview calls this on a disabled, isolated kitchen.

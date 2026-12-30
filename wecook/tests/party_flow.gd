@@ -21,7 +21,7 @@ func _run() -> void:
 	else:
 		game.campaign.stars[0] = 2
 		game.campaign.scores[0] = 640
-	game._open_lobby()
+	game._open_lobby("", false, online)
 	var lobby: Game.Lobby = game.page
 	lobby.set_online(online)
 	lobby.address.text = args[1] if online else "127.0.0.1"

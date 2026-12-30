@@ -1,6 +1,9 @@
 extends Node
 
 const Kitchen := preload("res://kitchen/world/kitchen.gd")
+# Protocol 35: preserve the 2 mm step across maps wider than ±16 m.
+const POSITION_HALF_RANGE := 32.0
+const POSITION_TOLERANCE := 0.002
 
 # NetLink predicts the horizontal plane. CharacterBody3D still resolves the
 # actual walls, counters and other cook on every simulation step.
@@ -25,7 +28,7 @@ func setup(world: Kitchen, id: int, peer: int, is_host: bool) -> String:
 	sync.name = "Motion"
 	sync.owner_peer = peer
 	add_child(sync)
-	sync.add_vec2("pos", 16.0, 0.002).add_angle("yaw").add_vec2("speed", 12.0, 0.01).add_varint("round_id")
+	sync.add_vec2("pos", POSITION_HALF_RANGE, POSITION_TOLERANCE).add_angle("yaw").add_vec2("speed", 12.0, 0.01).add_varint("round_id")
 	sync.add_varint("dash_ms").add_varint("cooldown_ms").add_vec2("dash_axis", 1.1, 0.01).add_varint("impacts")
 	sync.configure_player_input(_read_axis, _simulate, &"pos", &"yaw", &"round_id")
 	world.respawned.connect(func(number):

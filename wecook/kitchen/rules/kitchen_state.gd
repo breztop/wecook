@@ -77,13 +77,18 @@ var food_burned := 0
 var food_discarded := 0
 const UNLIMITED_DISPLAY := 6
 var _racks: Array[Slot] = []
-var _drain: Slot
+var _drain: Slot # fallback for legacy unpaired rule fixtures
+var _drains: Array[Slot] = []
+var _sinks: Array[Slot] = []
+var _sink_outputs: Dictionary[Slot, Slot] = {}
 var _returns: Slot
-var _sink: Slot
 var dirty_hands: Dictionary[int, int] = {}
 var drained_plates: int:
 	get:
-		return _drain.stack if _drain else 0
+		var count := _drain.stack if _drains.is_empty() and _drain else 0
+		for slot in _drains:
+			count += slot.stack
+		return count
 var clean_plates: int:
 	get:
 		var count := drained_plates
@@ -95,7 +100,10 @@ var awaiting_pickup: int:
 		return _returns.stack if _returns else 0
 var in_sink: int:
 	get:
-		return _sink.stack if _sink else 0
+		var count := 0
+		for slot in _sinks:
+			count += slot.stack
+		return count
 var dirty_plates := 0
 var slots: Dictionary[StringName, Slot] = {}
 var pot_times: Dictionary[int,float] = {}
@@ -125,10 +133,22 @@ func register_station(id: StringName, kind: Kind, stock: Item) -> bool:
 			_fill_racks()
 		Kind.DRAIN:
 			_drain = slots[id]
+			_drains.append(slots[id])
 		Kind.RETURNS:
 			_returns = slots[id]
 		Kind.SINK:
-			_sink = slots[id]
+			_sinks.append(slots[id])
+	return true
+
+
+# Register authored sink/drain pairs after both stable station IDs exist.
+# The mapping is static geometry, not new serialized state.
+func register_sink_pair(sink_id: StringName, drain_id: StringName) -> bool:
+	var sink: Slot = slots.get(sink_id)
+	var drain: Slot = slots.get(drain_id)
+	if sink == null or drain == null or sink.kind != Kind.SINK or drain.kind != Kind.DRAIN:
+		return false
+	_sink_outputs[sink] = drain
 	return true
 
 
@@ -935,7 +955,9 @@ func _advance_station(slot: Slot, step: float) -> void:
 			slot.timer = slot.timer - rules.wash_time if slot.stack > 1 else 0.0
 			dirty_plates -= 1
 			slot.stack -= 1
-			var output := _drain if _drain else _racks[0]
+			var output: Slot = _sink_outputs.get(slot, _drain)
+			if output == null:
+				output = _racks[0]
 			output.stack += 1
 			plates_washed += 1
 

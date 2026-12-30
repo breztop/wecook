@@ -35,6 +35,7 @@ func _register_state() -> void:
 		var station: Station = stations[id]
 		if not state.register_station(id, station.kind, station.crate_item):
 			push_error("Invalid Free Kitchen station: %s" % id)
+	_bind_sink_pairs()
 
 
 func enter_edit() -> void:

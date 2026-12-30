@@ -33,6 +33,10 @@ func bind(stations: Dictionary) -> void:
 	StaticBatch.batch_region(right_art,5.0,2,true)
 	super.bind(stations)
 
+# Whole outgoing deck closes at its authored tide transition.
+func seconds_until_close(_point: Vector3, seconds: float) -> float:
+	return maxf(0.0, TRANSFER_START - seconds)
+
 func is_transitioning() -> bool:
 	return clock >= TRANSFER_START and clock < TRANSFER_END
 

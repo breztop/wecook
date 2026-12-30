@@ -14,6 +14,7 @@ func _ready() -> void:
 	state = FinaleState.new(level_rules)
 	for station in stations.values():
 		state.register_station(station.station_id, station.kind, station.crate_item)
+	_bind_sink_pairs()
 	state.reset(actor_ids)
 	refresh_world()
 

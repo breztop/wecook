@@ -4,7 +4,7 @@ extends Node
 const Modes := preload("res://modes/mode_catalog.gd")
 const Mode := Modes.Mode
 const RoomLog := preload("res://network/room_log.gd")
-const VERSION := 34
+const VERSION := 35
 # Preserve all protocol 27 IDs. MODE retains the original 1v1 command number.
 enum Message { HELLO = 101, LOAD, READY, START, UPDATE, BARRIER, USE, REJECT, ACTION, MAP, DRIVE, GATE, SIDES, MODE, SWITCH, ROSTER }
 enum Switch { OFFER, ACCEPT, REJECT, COMMIT, CANCEL }
@@ -201,9 +201,11 @@ func _hello(sender: int, data: PackedByteArray) -> void:
 		net.command().send(Message.REJECT, PackedByteArray([int(guest != 0)]), sender)
 		# Allow the reliable rejection to arrive before closing an unused slot.
 		var session: MultiplayerPeer = net.multiplayer.multiplayer_peer
-		await get_tree().create_timer(1.0).timeout
-		if active and hosting and net.multiplayer.multiplayer_peer == session and not members.has(sender):
-			net.kick(sender)
+		# NLCommand invokes handlers synchronously. Keep HELLO synchronous
+		# while allowing the reliable rejection to reach the old client.
+		get_tree().create_timer(1.0).timeout.connect(func():
+			if active and hosting and net.multiplayer.multiplayer_peer == session and not members.has(sender):
+				net.kick(sender), CONNECT_ONE_SHOT)
 		return
 	for slot in range(2, capacity + 1):
 		if not slot in members.values():

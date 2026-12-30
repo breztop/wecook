@@ -3658,6 +3658,9 @@ msgstr "装入空锅"
 msgid "Tidal Catch"
 msgstr "潮水捕捞"
 
+msgid "Seafood Finale"
+msgstr "海鲜盛宴"
+
 msgid "Knead"
 msgstr "和面"
 

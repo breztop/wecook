@@ -497,7 +497,7 @@ station_id = &"pot1"
 
 [node name="Pan1" parent="World/Stations" instance=ExtResource("pan")]
 
-position = Vector3(5.9,0,10.03)
+position = Vector3(1.18,0,10.03)
 
 station_id = &"pan1"
 

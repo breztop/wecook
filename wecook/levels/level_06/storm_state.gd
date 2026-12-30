@@ -90,24 +90,3 @@ func _refill_orders() -> void:
 func _finish_shift() -> void:
 	if elapsed >= rules.duration:
 		super._finish_shift()
-
-
-func _fill_racks() -> void:
-	# The street drain counts toward the HUD inventory but never receives
-	# starting dishes. All three start on the rack in the balloon.
-	var second := slots.get(&"street_drain") as Slot
-	if second:
-		_racks.erase(second)
-	super._fill_racks()
-	if second:
-		_racks.append(second)
-
-
-func _advance_station(slot: Slot, step: float) -> void:
-	# Each sink delivers to its own adjacent draining board.
-	if slot.kind == Kind.SINK and slot == slots[&"street_sink"]:
-		_drain = slots[&"street_drain"]
-		super._advance_station(slot, step)
-		_drain = slots[&"drain"]
-	else:
-		super._advance_station(slot, step)

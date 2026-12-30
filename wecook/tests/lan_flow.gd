@@ -53,8 +53,8 @@ func _run() -> void:
 		watchdog.start(50 if level == 0 and "--cook" in args else 31)
 		if not host:
 			await create_timer(2.5 if "--online" in args else 0.6).timeout
-		game._open_lobby()
 		var online := "--online" in args
+		game._open_lobby("", false, online)
 		game.page.set_online(online)
 		if online:
 			game.page.address.text = args[level + 1]
