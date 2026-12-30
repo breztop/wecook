@@ -55,9 +55,13 @@ func update_actions(world, actor: int) -> void:
 	var soonest := 3.0
 	for key in state.slots:
 		var slot := state.slots[key]
-		if slot.kind not in [State.Kind.STOVE, State.Kind.RANGE, State.Kind.PAN, State.Kind.FRYER] or (slot.item not in State.DISHES and slot.item not in State.FULL_POTS and slot.item not in State.HOT):
+		# Finished buns can burn while the following camera is across
+		# a bridge. Reuse the existing directional alert, not a new timer.
+		var hot_bao := slot.kind == State.Kind.STEAM and slot.item in State.BAO_HOT
+		if not hot_bao and (slot.kind not in [State.Kind.STOVE, State.Kind.RANGE, State.Kind.PAN, State.Kind.FRYER] or (slot.item not in State.DISHES and slot.item not in State.FULL_POTS and slot.item not in State.HOT)):
 			continue
 		var left := state.heat_time(slot) + state.rules.burn_grace - slot.timer
+		if hot_bao and left <= 0.0:continue
 		var screen: Vector2 = world.camera.unproject_position(world.stations[key].item_view.global_position)
 		if left <= soonest and not Rect2(Vector2(12,106),size-Vector2(24,200)).has_point(screen):
 			soonest = left

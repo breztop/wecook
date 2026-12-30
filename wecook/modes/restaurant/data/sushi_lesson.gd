@@ -40,6 +40,17 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 		for guest in waits:
 			var ready:=_take(s,["counter","board"],guest.dish)
 			if ready>=0:return _guide(ready,"取交接桌刺身，送给对应顾客。" if guest.dish==fish else "取交接桌寿司，送给对应顾客。")
+	# A completed plate can be exchanged directly with a clean plate
+	# on its counter. Prefer an empty-handed teammate above, otherwise
+	# check the same canonical transfer and retain the spare clean plate.
+	if hands.has(plate):
+		for guest in waits:
+			var exchange:=_find(s,["counter"],func(m):
+				if m.item!=guest.dish:return false
+				var p:=Cooking.simulate(s,m,plate)
+				return p.get("hand","")==guest.dish and p.get("item","")==plate)
+			if exchange>=0:
+				return _guide(exchange,"用净盘交换刺身，净盘保留再用。" if guest.dish==fish else "用净盘交换寿司，净盘保留再用。")
 	var care:=_plate_care(s,hands,false)
 	if not care.is_empty():return care
 	if waits.is_empty():return _plate_care(s,hands,true)

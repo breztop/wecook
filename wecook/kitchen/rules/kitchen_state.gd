@@ -734,7 +734,7 @@ func touch_action_label(actor:int,id:StringName)->String:
 	if slot.kind in [Kind.BAO_MIX,Kind.BAO_ROLL,Kind.BAO_FORM]:
 		if resolve_hand(actor,id)==HandAction.HOLD:
 			match slot.kind:
-				Kind.BAO_MIX:return "Knead"
+				Kind.BAO_MIX:return "Mix" if slot.item == Item.GREEN_FILL_UNMIXED else "Knead"
 				Kind.BAO_ROLL:return "Roll dough"
 				Kind.BAO_FORM:return "Shape"
 		return ""
@@ -799,6 +799,11 @@ func can_use(actor: int, id: StringName) -> bool:
 	return resolve_hand(actor, id) != HandAction.REJECT
 
 
+# Shared presentation scope for the finite auto-return two-bun kitchen.
+func _two_bun_auto_hint() -> bool:
+	return rules.auto_plates and rules.plate_stock > 0 and rules.recipes.size() == 2 and rules.recipes.any(func(r):return r.components == Recipe.MANTOU) and rules.recipes.any(func(r):return r.components == Recipe.PORK_BAO)
+
+
 func action_hint(actor_id: int, station_id: StringName, resolved := -1) -> String:
 	var slot: Slot = slots.get(station_id)
 	if slot == null:
@@ -808,12 +813,27 @@ func action_hint(actor_id: int, station_id: StringName, resolved := -1) -> Strin
 	if slot.kind == Kind.PLATFORM_SWITCH:
 		return "Platform moving" if platform_moving(slot.timer, elapsed) else "Move platform"
 	if slot.kind in BAO_KINDS:
-		# The introductory automatic-plate mantou recipe teaches the proof
-		# rack interaction. Do not advertise pickup or loading when its
-		# canonical action rejects the actual item in this chef's hand.
-		if slot.kind == Kind.BAO_PROOF and rules.auto_plates and rules.recipes.size() == 1 and rules.recipes[0].components == Recipe.MANTOU and held != Item.EMPTY and action == HandAction.REJECT:
-			return "Set down your held item first" if slot.item != Item.EMPTY else "Bring the right ingredient"
+		# A chef holding the matching chopped ingredient adds it, while
+		# an empty-handed chef can still recover the first ingredient.
+		if slot.kind == Kind.BAO_MIX and action == HandAction.BAO_TRANSFER and bao_pair(slot.item, held) == Item.GREEN_FILL_UNMIXED:
+			return "Add matching filling"
+		# Keep legitimate Bao work/transfer cues, but refuse to advertise
+		# an action the canonical resolver rejects for the held object.
+		# Preserve the original introductory proof-rack guard as well.
+		if held != Item.EMPTY and action == HandAction.REJECT:
+			var intro_proof := slot.kind == Kind.BAO_PROOF and rules.auto_plates and rules.recipes.size() == 1 and rules.recipes[0].components == Recipe.MANTOU
+			if intro_proof or _two_bun_auto_hint():
+				return "Set down your held item first" if slot.item != Item.EMPTY else "Bring the right ingredient"
 		return bao_hint(slot)
+	# The two-bun auto-return kitchen needs the real steamer stage, rather
+	# than a generic Prepare or an empty action hint at an active appliance.
+	if slot.kind == Kind.STEAM and _two_bun_auto_hint():
+		if slot.item == Item.EMPTY and held in BAO_RAW and action == HandAction.SPECIAL:
+			return "Load an empty steamer"
+		if slot.item in BAO_RAW and action == HandAction.REJECT and held in [Item.EMPTY, Item.PLATE]:
+			return "Steaming · keep plate ready"
+		if slot.item in BAO_HOT and held == Item.EMPTY and action == HandAction.REJECT and clean_plates > 0:
+			return "Take plate for hot bun"
 	if slot.kind == Kind.CATCH:
 		return "Catch seafood" if slot.item != Item.EMPTY else "Waiting for seafood"
 	if slot.kind == Kind.RINSE:
@@ -830,13 +850,17 @@ func action_hint(actor_id: int, station_id: StringName, resolved := -1) -> Strin
 		return "Take dirty plates" if slot.stack else "Dirty plate return"
 	if slot.kind == Kind.PIZZA_TRAY:
 		if not slot.item:
+			if held != Item.EMPTY and action == HandAction.REJECT:
+				return "Bring the right ingredient"
 			return "Place pizza tray"
 		if not held:
 			return "Take pizza tray"
 		return "Add topping" if action == HandAction.SPECIAL else "Check the toppings"
 	if slot.kind == Kind.OVEN:
 		if slot.item in [Item.TRAY_0, Item.BURNT_TRAY]:
-			return "Take pizza tray"
+			# Empty-handed chefs can recover the actual returned vessel;
+			# a full hand cannot take it until it is freed.
+			return "Set down your held item first" if action == HandAction.REJECT and held != Item.EMPTY else "Take pizza tray"
 		if slot.item in COOKED.values():
 			return "Add to plate" if held == Item.PLATE else "Bring a clean plate"
 		if slot.item == Item.BURNT:

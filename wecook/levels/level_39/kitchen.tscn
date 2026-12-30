@@ -138,6 +138,7 @@ position = Vector3(2.36,0,2.36)
 station_id = &"bench_3"
 [node name="Motion" type="Node3D" parent="World"]
 script = ExtResource("motion")
+deck_seam_tolerance = 0.0001
 [node name="BakeryStreet" parent="World/Motion" instance=ExtResource("scenery")]
 position = Vector3(0,0,-1.35)
 [node name="MainDeck" type="Node3D" parent="World/Motion"]

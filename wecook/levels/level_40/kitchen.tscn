@@ -141,6 +141,7 @@ position = Vector3(-3.54,0,2.36)
 station_id = &"mixfill"
 [node name="Motion" type="Node3D" parent="World"]
 script = ExtResource("motion")
+deck_seam_tolerance = 0.0001
 [node name="BakeryStreet" parent="World/Motion" instance=ExtResource("scenery")]
 position = Vector3(0,0,-1.35)
 [node name="DoughCourt" type="Node3D" parent="World/Motion"]

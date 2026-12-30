@@ -1,0 +1,58 @@
+extends "res://tests/world40_mantou_hint.gd"
+func check_pad(id:StringName,want:String)->void:
+	check(is_instance_valid(active_game.touch),"actual game touch pad")
+	if not is_instance_valid(active_game.touch):return
+	active_game._refresh_hud()
+	var pad=active_game.touch
+	print("GREEN MIX TOUCH canonical ",kitchen.state.touch_action_label(1,id)," actual ",pad.verb," localized ",pad._button_title(&"use_station")," active ",pad.available)
+	check(pad.available and pad.verb==want and pad._button_title(&"use_station")==tr(want),"actual localized touch button "+want)
+	check(pad.get_theme_default_font().get_string_size(tr(want),HORIZONTAL_ALIGNMENT_LEFT,-1,21).x<=108,"actual touch title fits")
+	for c in tr(want):check(pad.get_theme_default_font().has_char(c.unicode_at(0)),"actual touch glyph "+c)
+func chopped(id:StringName,expected:int)->void:
+	route_use(id,1);route_use(&"prep2",1,kitchen.state.rules.chop_time);route_use(&"prep2",1)
+	check(kitchen.state.held_item(1)==expected,"actual chopped "+id)
+func _run()->void:
+	var args:=OS.get_cmdline_user_args();directory="" if args.is_empty() or args[0].begins_with("--") else args[0]
+	TranslationServer.set_locale("zh_CN")
+	active_game=load("res://game/game.tscn").instantiate();active_game.campaign_path="";active_game.audio.silent=true;root.add_child(active_game);await process_frame
+	active_game._show_map(true);await process_frame;active_game.page.park(Order.stop_for_id(38));active_game._select_level(38);active_game._start_shift(false);kitchen=active_game.kitchen;kitchen.set_physics_process(false);await physics_frame
+	check(Order.stop_for_id(38)==41 and kitchen.state.rules.duration==240 and kitchen.state.rules.auto_plates and kitchen.state.rules.plate_stock==4 and kitchen.state.rules.order_schedule.size()==9 and kitchen.state.rules.recipes.size()==2 and kitchen.state.rules.minimum_deliveries==3 and kitchen.state.rules.star_scores==Vector3i(775,1120,1470),"original display42 rules")
+	regions[1]=reachable(kitchen,kitchen.spawns[1].position);collect_approaches(1)
+	kitchen.set_view(0);kitchen.set_zoom(3);kitchen.camera.position=kitchen._overview
+	route_use(&"flour",1);route_use(&"mix",1);check(face_actual(&"mix",1),"actual dough mixer focus");check(kitchen.state.resolve_hand(1,&"mix")==State.HandAction.HOLD,"actual dough HOLD");check_pad(&"mix","Knead")
+	route_use(&"mix",1,kitchen.state.rules.mix_time);route_use(&"mix",1)
+	check(kitchen.state.held_item(1)==Item.BAO_KNEADED,"actual normal knead remains")
+	route_use(&"proof1",1);kitchen.advance_work(State.BAO_PROOF_TIME+.02,{})
+	chopped(&"bok",Item.CUT_BOK_CHOY);route_use(&"mixfill",1)
+	check(face_actual(&"mixfill",1),"actual first chopped ingredient focus")
+	check(kitchen.state.resolve_hand(1,&"mixfill")==State.HandAction.BAO_TRANSFER and kitchen.state.action_hint(1,&"mixfill")=="Ready to pick up","actual empty-hand pickup remains possible")
+	chopped(&"mush",Item.CUT_MUSHROOM)
+	check(face_actual(&"mixfill",1),"actual matching filling focus")
+	var plan:=kitchen.state.resolve_hand_plan(1,&"mixfill")
+	check(plan.x==State.HandAction.BAO_TRANSFER and kitchen.state.bao_pair(kitchen.state.slots[&"mixfill"].item,kitchen.state.held_item(1))==Item.GREEN_FILL_UNMIXED,"actual legal matching filling transfer")
+	print("GREEN MIX PAIR actual plan ",plan," hint ",kitchen.state.action_hint(1,&"mixfill"))
+	check(kitchen.state.action_hint(1,&"mixfill")=="Add matching filling","actual matching ingredient hint is not pickup")
+	check(visible_label(active_game.hud,"加入对应馅料"),"actual localized matching filling HUD")
+	await snap("pair_filling")
+	check(kitchen.try_interact(1,&"mixfill") and kitchen.state.held_item(1)==Item.EMPTY and kitchen.state.slots[&"mixfill"].item==Item.GREEN_FILL_UNMIXED,"actual pair combined unchanged")
+	check(face_actual(&"mixfill",1) and kitchen.state.resolve_hand(1,&"mixfill")==State.HandAction.HOLD,"actual green stuffing HOLD")
+	check_pad(&"mixfill","Mix")
+	await snap("mix_filling")
+	kitchen.advance_work(.8,{1:&"mixfill"});kitchen.refresh_world()
+	check(kitchen.state.slots[&"mixfill"].item==Item.GREEN_FILL_UNMIXED and kitchen.state.slots[&"mixfill"].timer>0,"actual unfinished stuffing")
+	check_pad(&"mixfill","Mix")
+	kitchen.advance_work(kitchen.state.rules.mix_time-.8+.02,{1:&"mixfill"});kitchen.refresh_world()
+	check(kitchen.state.slots[&"mixfill"].item==Item.GREEN_FILL and kitchen.state.resolve_hand(1,&"mixfill")==State.HandAction.BAO_TRANSFER,"actual complete green filling")
+	check_pad(&"mixfill","Take")
+	route_use(&"mixfill",1);route_use(&"bench_2",1)
+	route_use(&"proof1",1);route_use(&"roll",1,State.BAO_ROLL_TIME);route_use(&"roll",1);route_use(&"form",1)
+	route_use(&"bench_2",1);route_use(&"form",1);route_use(&"form",1,State.BAO_FORM_TIME);route_use(&"form",1)
+	check(kitchen.state.held_item(1)==Item.RAW_GREEN_BAO,"actual formed green bao")
+	route_use(&"steam",1);route_use(&"plates",1)
+	kitchen.advance_work(maxf(0,kitchen.state.rules.steam_time-kitchen.state.slots[&"steam"].timer)+.02,{})
+	route_use(&"steam",1)
+	check(kitchen.state.held_item(1)==Item.GREEN_BAO_DISH,"actual plated green bao")
+	while kitchen.state.matching_order(Item.GREEN_BAO_DISH)<0 and kitchen.state.elapsed<230:kitchen.advance_work(.25,{})
+	route_use(&"hatch",1);check(kitchen.state.served==1 and kitchen.state.clean_plates==4 and kitchen.state.plates_washed==0,"actual real served green bao")
+	print("GREEN MIX HINT COMPLETE ",checks," checks ",failures," failures")
+	active_game.queue_free();await process_frame;quit(int(failures>0))

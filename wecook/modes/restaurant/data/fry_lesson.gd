@@ -90,6 +90,10 @@ static func _choose_fry(s:Dictionary)->Dictionary:
 				if hands.has(held):
 					var stage:=_stage(s,held)
 					if stage>=0:return _timed(stage,"薯条已炸好，%d秒内装盘，土豆先放空桌。",seconds)
+					# A full pass is not a legal destination. Return this spare
+					# portion to an available board without losing its chop state.
+					var board_stage:=_place(s,["board"],held)
+					if board_stage>=0:return _timed(board_stage,"薯条已炸好，%d秒内装盘，土豆先放砧板。",seconds)
 			var hot_care:=_plate_care(s,hands,true)
 			if not hot_care.is_empty():return hot_care
 	if free and not first.is_empty():

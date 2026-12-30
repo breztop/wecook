@@ -1157,7 +1157,7 @@ func race_fryer_status(state: State, actor: int) -> Dictionary:
 		else:next=tr("Earlier combo · add ready side" if combo_earlier else "Add the other batch to this plate")
 	elif match_idx>=0:
 		next=tr("Serve the finished dish")
-	elif held in State.BURNT or (held==State.Item.EMPTY and burnt):
+	elif held in State.BURNT:
 		next=tr("Discard burnt food · try again")
 	elif chopped_held:
 		if load_target!=&"":
@@ -1180,6 +1180,11 @@ func race_fryer_status(state: State, actor: int) -> Dictionary:
 		next=tr("Swap for a staged meal" if held==State.Item.PLATE else "Collect a staged meal")
 	elif first_ready!=&"":
 		next=collect_first if ready_count>1 else tr("Collect the ready batch")
+	# A burnt batch has no remaining heat deadline. With empty hands,
+	# recover a matching staged meal or a still-live batch/actual plate
+	# first; do not ignore the dead fryer when no such rescue is possible.
+	elif held==State.Item.EMPTY and burnt and (ready.is_empty() or (state.clean_plates==0 and not empty_plate_available)):
+		next=tr("Discard burnt food · try again")
 	elif held==State.Item.EMPTY and state.clean_plates==0 and empty_plate_available:
 		next=tr("Collect a clean plate from a counter")
 	elif held==State.Item.EMPTY and state.clean_plates==0 and not staged.is_empty():

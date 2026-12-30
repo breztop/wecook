@@ -57,15 +57,9 @@ static func _choose(s:Dictionary)->Dictionary:
 			var p:=Cooking.simulate(s,m,beef)
 			return not p.is_empty() and p.hand==base)
 		if bun>=0:return _guide(bun,"牛肉盘还缺面包，取面包组合汉堡。")
-	if free:
-		var beef_table:=_take(s,["counter","board"],beef)
-		if beef_table>=0:return _guide(beef_table,"取交接桌的牛肉盘，再加面包。")
-	if cheese.is_empty():
-		for held in [deluxe,cut,raw]:
-			if not hands.has(held):continue
-			var stage:=_place(s,["counter"],held)
-			if stage>=0:return _guide(stage,"顾客点原味汉堡，芝士配料先放空桌。")
-	else:
+	# Complete an actually available cheese order before fetching a spare
+	# beef plate. Already matching finished dishes above still come first.
+	if not cheese.is_empty():
 		for part in [base,cut]:
 			if not hands.has(part):continue
 			var dest:=_assemble(s,part,I.CHEESEBURGER_DISH)
@@ -78,6 +72,14 @@ static func _choose(s:Dictionary)->Dictionary:
 				var source:=_take(s,["counter","board"],part)
 				if source>=0 and _assemble(s,part,I.CHEESEBURGER_DISH)>=0:
 					return _guide(source,"取交接桌配料，组合芝士汉堡。")
+	if free:
+		var beef_table:=_take(s,["counter","board"],beef)
+		if beef_table>=0:return _guide(beef_table,"取交接桌的牛肉盘，再加面包。")
+	if cheese.is_empty():
+		for held in [deluxe,cut,raw]:
+			if not hands.has(held):continue
+			var stage:=_place(s,["counter"],held)
+			if stage>=0:return _guide(stage,"顾客点原味汉堡，芝士配料先放空桌。")
 	if grill>=0:
 		var appliance:Dictionary=s.stations[grill]
 		var plan:=Cooking.simulate(s,appliance,plate)

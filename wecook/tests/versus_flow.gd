@@ -184,6 +184,19 @@ func _make_pizza(recipe:int)->void:
 	await _sushi_visit(oven)
 	var dish:State.Item=[State.Item.PIZZA_DISH,State.Item.SALAMI_PIZZA_DISH,State.Item.CHICKEN_PIZZA_DISH][recipe]
 	_check(kitchen.state.held_item(1)==dish and kitchen.state.slots[oven].item==State.Item.TRAY_0,"actual baked and plated pizza")
+	if "--pizza-tray-reject" in OS.get_cmdline_user_args():
+		var state:=kitchen.state
+		await physics_frame
+		_check(kitchen.target_for(kitchen.cooks[1])==oven and kitchen.focused.get(1)==oven and state.resolve_hand(1,oven)==State.HandAction.REJECT,"actual full dish cannot take spent tray")
+		_check(state.action_hint(1,oven)=="Set down your held item first","actual spent oven rejection hint")
+		game._refresh_hud()
+		var label:Label=game.hud.players[0].get_node("InteractionHint")
+		_check(label.tr(label.text)==tr("Set down your held item first"),"actual visible spent tray hint")
+		if is_instance_valid(game.touch):
+			game.touch.update_actions(kitchen,1)
+			_check(not game.touch.available,"actual unavailable spent tray button")
+		print("PIZZA LAN SPENT TRAY ",oven," hand ",state.held_item(1)," tray ",state.slots[oven].item," hint ",state.action_hint(1,oven)," elapsed ",state.elapsed)
+
 	while kitchen.state.matching_order(dish)<0 and kitchen.state.phase==State.Phase.RUNNING:await process_frame
 	_pizza_feedback(tr("Serve the finished dish"))
 	if recipe==0:
@@ -453,8 +466,11 @@ func _run() -> void:
 	var full := "--full-duel" in args
 	var heat := "--heat" in args
 	var fry := "--fry" in args
+	var fry_rescue := fry and "--fry-burnt-rescue" in args
 	var bao := "--bao" in args
+	var bao_reject := bao and "--bao-reject-hint" in args
 	var pizza := "--pizza" in args
+	var pizza_reject := pizza and "--pizza-tray-reject" in args
 	var seafood := "--seafood" in args
 	var burger := "--burger" in args
 	var online := "--online" in args
@@ -472,7 +488,7 @@ func _run() -> void:
 	game.lan.relay_test = "--relay" in args
 	game.record_path = "user://duel_test.cfg"
 	root.add_child(game)
-	var watchdog := create_timer(seconds + 50 if full else 240 if burger else 220 if pizza else 145 if seafood else 190 if bao else 130 if fry else 115 if heat else 135 if "--sashimi-covered" in args else 85)
+	var watchdog := create_timer(seconds + 50 if full else 240 if burger else 220 if pizza else 145 if seafood else 280 if bao_reject else 190 if bao else 210 if fry_rescue else 130 if fry else 115 if heat else 135 if "--sashimi-covered" in args else 85)
 	watchdog.timeout.connect(func(): push_error("Duel timed out"); quit(1))
 	game.lan.disconnected.connect(func(message): print("DISCONNECT ", message))
 	if not host:
@@ -736,32 +752,54 @@ func _run() -> void:
 	_check(duel.score_bar.gap.text == tr("Tied"), "actual simultaneous visible score gap")
 	_check(not game.hud.bottom.get_node("ScoreBadge").visible, "no campaign goals")
 	print("SCORE RACE ", "host" if host else "guest", " elapsed ", kitchen.state.elapsed, " static MiB ", Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576)
+	if pizza_reject:
+		_check(not verify_barrier.is_empty(),"actual Pizza tray test needs a fresh two-peer verification barrier")
+		if failures!=0:quit(1);return
+	if bao_reject:
+		_check(not verify_barrier.is_empty(),"actual Bao rejection test needs a fresh two-peer verification barrier")
+		if failures!=0:quit(1);return
 	if not verify_barrier.is_empty():
 		# Test-only coordination between these two local processes. The
 		# actual score/HUD assertions above must succeed on both peers
 		# before either is allowed to jump its local test clock to the bell.
-		_check(not full and not (heat or fry or bao or pizza or seafood or burger) and verify_barrier.is_absolute_path() and DirAccess.dir_exists_absolute(verify_barrier),"valid sashimi test barrier")
-		_check(kitchen.state.elapsed<46.01 and kitchen.state.score==215 and kitchen.state.served==2 and duel.opponent_score==215 and duel.opponent_served==2,"real exact peer scores before barrier")
+		_check(not full and (pizza_reject or bao_reject or not (heat or fry or bao or pizza or seafood or burger)) and verify_barrier.is_absolute_path() and DirAccess.dir_exists_absolute(verify_barrier),"valid Pizza/Bao/sashimi test barrier")
+		var marker_text:="635/3/0/2/1/tied" if pizza_reject else "255/2/0/4/tied" if bao_reject else "215/2"
+		var stop_at:=175.5 if pizza_reject else 115.5 if bao_reject else 47.5
+		if pizza_reject:
+			_check(kitchen.state.elapsed>=172 and kitchen.state.elapsed<174.01 and kitchen.state.score==635 and kitchen.state.served==3 and kitchen.state.missed==0 and kitchen.state.food_burned==0 and kitchen.state.clean_plates==1 and kitchen.state.plates_washed==2 and duel.opponent_score==635 and duel.opponent_served==3 and duel.score_bar.theirs.text=="635" and duel.score_bar.gap.text==tr("Tied"),"real exact Pizza peers before barrier")
+			print("PIZZA BARRIER LOCAL ", "host" if host else "guest"," elapsed ",kitchen.state.elapsed," score ",kitchen.state.score," rival ",duel.opponent_score,"/",duel.opponent_served," gap ",duel.score_bar.gap.text," washed ",kitchen.state.plates_washed," missed ",kitchen.state.missed)
+		elif bao_reject:
+			_check(kitchen.state.elapsed>=112 and kitchen.state.elapsed<114.01 and kitchen.state.score==255 and kitchen.state.served==2 and kitchen.state.missed==0 and kitchen.state.clean_plates==4 and duel.opponent_score==255 and duel.opponent_served==2 and duel.score_bar.theirs.text=="255" and duel.score_bar.gap.text==tr("Tied"),"real exact Bao peers before barrier")
+			print("BAO BARRIER LOCAL ", "host" if host else "guest"," elapsed ",kitchen.state.elapsed," score ",kitchen.state.score," rival ",duel.opponent_score,"/",duel.opponent_served," gap ",duel.score_bar.gap.text," missed ",kitchen.state.missed," plates ",kitchen.state.clean_plates)
+		else:
+			_check(kitchen.state.elapsed<46.01 and kitchen.state.score==215 and kitchen.state.served==2 and duel.opponent_score==215 and duel.opponent_served==2,"real exact peer scores before barrier")
 		if failures!=0:quit(1);return
 		var role:="host" if host else "guest"
 		var marker:=verify_barrier.path_join(role+".ok")
 		var peer:=verify_barrier.path_join(("guest" if host else "host")+".ok")
+		if bao_reject or pizza_reject:
+			_check(not FileAccess.file_exists(marker),"fresh per-role marker")
+			if failures!=0:quit(1);return
 		var file:=FileAccess.open(marker+".tmp",FileAccess.WRITE)
 		_check(file!=null,"write local verified marker")
 		if file==null:quit(1);return
-		file.store_string("215/2")
+		file.store_string(marker_text)
 		file.close()
 		_check(DirAccess.rename_absolute(marker+".tmp",marker)==OK,"atomic verified marker")
 		var wall_deadline:=Time.get_ticks_msec()+2200
-		while not FileAccess.file_exists(peer) and kitchen.state.elapsed<47.5 and Time.get_ticks_msec()<wall_deadline:
+		while not FileAccess.file_exists(peer) and kitchen.state.elapsed<stop_at and Time.get_ticks_msec()<wall_deadline:
 			await process_frame
-		_check(kitchen.state.elapsed<47.5 and FileAccess.file_exists(peer) and FileAccess.get_file_as_string(peer)=="215/2","both real verified scores before first possible expiry")
+		_check(kitchen.state.elapsed<stop_at and FileAccess.file_exists(peer) and FileAccess.get_file_as_string(peer)==marker_text,"both real verified scores before first possible expiry")
 		if failures!=0:quit(1);return
-		print("SASHIMI BARRIER VERIFIED ",role," elapsed ",kitchen.state.elapsed," peer ",FileAccess.get_file_as_string(peer))
+		print("PIZZA BARRIER VERIFIED " if pizza_reject else "BAO BARRIER VERIFIED " if bao_reject else "SASHIMI BARRIER VERIFIED ",role," elapsed ",kitchen.state.elapsed," peer ",FileAccess.get_file_as_string(peer))
 	if not full:
 		# Both processes advance toward the same selected deadline without
 		# repeating the physics loop for 5/10/15 minutes.
+		if bao_reject:print("BAO CLOCK BEFORE ",kitchen.state.elapsed," local ",kitchen.state.score," missed ",kitchen.state.missed," rival ",duel.opponent_score)
 		duel.start_tick -= (seconds - (154 if burger else 84 if seafood else 176 if pizza else 116 if bao else 82 if fry else 78 if heat else 48)) * Engine.physics_ticks_per_second
+		if bao_reject:
+			while kitchen.state.elapsed<float(seconds)-5.0:await process_frame
+			print("BAO CLOCK AFTER ",kitchen.state.elapsed," local ",kitchen.state.score," served ",kitchen.state.served," missed ",kitchen.state.missed," penalty ",kitchen.state.late_deductions," rival ",duel.opponent_score)
 	await game.lan.finished
 	_check(is_equal_approx(kitchen.state.elapsed, float(seconds)) and duel.round_data.winner() == 0, "selected bell and common result")
 	var totals: PackedInt32Array = duel.round_data.totals
@@ -779,6 +817,14 @@ func _run() -> void:
 	if seafood:_sea_feedback(tr("idle"))
 	if burger:_burger_feedback(tr("idle"))
 	if not (heat or fry or bao or pizza or seafood or burger):_sashimi_feedback(tr("Streak %d")%0)
+	if bao_reject:
+		await _bao_reject_rematch()
+		while kitchen.state.elapsed<82 and (duel.opponent_served!=1 or duel.opponent_score!=105):await process_frame
+		_check(duel.opponent_served==1 and duel.opponent_score==105,"both actual recovered mantou in rematch")
+	if fry_rescue:
+		await _fry_burnt_rescue_rematch()
+		while kitchen.state.elapsed<58:await process_frame
+		_check(duel.opponent_served==1 and duel.opponent_score==110,"both actual rescued first rematch orders")
 	if "--sashimi-covered" in args:
 		await _sashimi_covered_rematch()
 		while kitchen.state.elapsed<38 and duel.opponent_served<1:await process_frame
@@ -812,6 +858,43 @@ func _run() -> void:
 	print("LAN tests: %d failures" % failures)
 	quit(int(failures != 0))
 
+
+# In the real rematch, one chef rescues a staged matching fries plate
+# while the other rescues a hot fries batch; the dead fryer is still
+# discarded manually afterwards. No slot, timer, stock or recipe injection.
+func _fry_burnt_rescue_rematch()->void:
+	var state:=kitchen.state
+	var dead:=&"fryer_2" if host else &"fryer"
+	var live:=&"fryer" if host else &"fryer_2"
+	if host:
+		await _load_fry(&"potato",&"prep",live)
+		await _sushi_visit(&"plates")
+		while state.slots[live].item==State.Item.CUT_POTATO:await process_frame
+		await _sushi_visit(live)
+		await _sushi_visit(&"lesson_bench")
+		_check(state.slots[&"lesson_bench"].item==State.Item.FRIES_DISH,"real rematch matching staged fries")
+	await _load_fry(&"chicken",&"prep_2",dead)
+	while state.slots[dead].item in [State.Item.CUT_CHICKEN,State.Item.HOT_CHICKEN]:await process_frame
+	_check(state.slots[dead].item==State.Item.BURNT and state.food_burned==1 and state.held_item(1)==State.Item.EMPTY,"real rematch naturally burnt exactly one fryer")
+	if host:
+		_fry_feedback(tr("Collect a staged meal"))
+		_check(state.resolve_hand(1,&"lesson_bench")==State.HandAction.SURFACE_TAKE,"real rescue staged meal reachable")
+		await _sushi_visit(&"lesson_bench")
+	else:
+		await _load_fry(&"potato",&"prep",live)
+		while state.slots[live].item==State.Item.CUT_POTATO:await process_frame
+		_check(state.slots[live].item==State.Item.HOT_POTATO and state.clean_plates==2 and state.can_use(1,&"plates"),"real rematch live fries and clean rack")
+		_fry_feedback(tr("Take a plate · collect ready food"))
+		await _sushi_visit(&"plates")
+		await _sushi_visit(live)
+	_check(state.held_item(1)==State.Item.FRIES_DISH and state.slots[dead].item==State.Item.BURNT,"actual rescued fries while original burnt still present")
+	await _sushi_visit(&"hatch")
+	_check(state.served==1 and state.score==110 and state.missed==0,"actual recovered first order")
+	_fry_feedback(tr("Discard burnt food · try again"))
+	await _sushi_visit(dead)
+	await _sushi_visit(&"waste")
+	_check(state.slots[dead].item==State.Item.EMPTY and state.food_discarded==1 and state.clean_plates==2,"actual original burnt batch discarded and two plates")
+	print("FRY BURNT RESCUE LAN ", "host" if host else "guest"," score ",state.score," elapsed ",state.elapsed," burnt ",state.food_burned," discarded ",state.food_discarded," plates ",state.clean_plates)
 
 # During the actual rematch, a live shrimp ticket already has a
 # finished plate; a second cut shrimp should preserve the spare blank.
@@ -857,6 +940,19 @@ func _sushi_visit(id: StringName, frames := 1) -> void:
 # Verify the actual focused button immediately before the same real
 # keyboard/touch press that performs the canonical fry plate action.
 func _use(station:StringName,frames:int=1,actor:int=1)->void:
+	# The optional actual fry test drives synthetic Input.action_press.
+	# Align its one original press with the physics tick that observes
+	# just_pressed, rather than retrying or skipping a failed action.
+	var trace_fry:=game.lan.mode_id==&"versus_fry" and "--fry-burnt-rescue" in OS.get_cmdline_user_args()
+	var trace_plate:=false
+	if trace_fry:
+		await physics_frame
+		var actual_plan:=kitchen.state.resolve_hand_plan(actor,station)
+		trace_plate=actual_plan.x in [State.HandAction.MERGE_PLATES,State.HandAction.PLATE_SWAP]
+		if trace_plate:
+			var chef=kitchen.cooks[actor]
+			_check(kitchen.target_for(chef)==station and kitchen.focused.get(actor)==station,"real physics-aligned plate focus")
+			print("FRY INPUT ALIGNED ",station," pos ",chef.position," focus ",kitchen.focused.get(actor)," plan ",actual_plan," hand ",kitchen.state.held_item(actor)," physics ",Engine.get_physics_frames())
 	if game.lan.mode_id==&"versus":
 		var plan:=kitchen.state.resolve_hand_plan(actor,station)
 		var title:=""
@@ -902,6 +998,9 @@ func _use(station:StringName,frames:int=1,actor:int=1)->void:
 			_check(game.touch.available and game.touch._button_title(&"use_station")==tr(title),"actual burger touch button "+title)
 		print("BURGER PAN ACTION ",title," elapsed ",kitchen.state.elapsed)
 	elif game.lan.mode_id==&"versus_pizza":
+		if "--pizza-tray-reject" in OS.get_cmdline_user_args():
+			await physics_frame
+			_check(kitchen.target_for(kitchen.cooks[actor])==station and kitchen.focused.get(actor)==station,"actual physics-aligned pizza focus")
 		var plan:=kitchen.state.resolve_hand_plan(actor,station)
 		var title:=""
 		if plan.y in [State.FoodOp.JOIN_SLOT,State.FoodOp.JOIN_HAND]:title="Add topping"
@@ -915,6 +1014,7 @@ func _use(station:StringName,frames:int=1,actor:int=1)->void:
 				_check(game.touch.available and game.touch._button_title(&"use_station")==tr(title),"visible actual pizza touch button "+title)
 			print("PIZZA TOUCH ACTION ",title," op ",plan.y," elapsed ",kitchen.state.elapsed)
 	await super._use(station,frames,actor)
+	if trace_plate:print("FRY INPUT APPLIED ",station," hand ",kitchen.state.held_item(actor)," physics ",Engine.get_physics_frames())
 
 
 func _load_fry(source:StringName,board:StringName,fryer:StringName)->void:
@@ -988,7 +1088,7 @@ func _make_fry(recipe:int)->void:
 # Route via the actual connected centre lane of the L-shaped venue.
 # All walks are keyboard inputs, including the dough wing's real seam;
 # interactions use the same touch/keyboard path as the original LAN test.
-func _bao_visit(id:StringName,hold:=0.0)->void:
+func _bao_visit(id:StringName,hold:=0.0,rejected_hint:="")->void:
 	var station=kitchen.stations[id]
 	var signz:=1.0 if station.position.z<0 else -1.0
 	var target:Vector3=station.position+Vector3(0,0,signz*(station.reach_size.y*.5+.42))
@@ -998,6 +1098,13 @@ func _bao_visit(id:StringName,hold:=0.0)->void:
 	await _go(Vector2(target.x,target.z),1)
 	if kitchen.focused.get(1)!=id:
 		await _press(&"move_forward" if signz>0 else &"move_back",4)
+	if not rejected_hint.is_empty():
+		while not kitchen.state.notice_for(1).is_empty():await process_frame
+	# Physics-align the single existing real press only for this optional
+	# regression; never repeat a press or bypass the production controller.
+	if "--bao-reject-hint" in OS.get_cmdline_user_args():
+		await physics_frame
+		_check(kitchen.target_for(cook)==id,"bao actual physics-aligned focus "+str(id))
 	_check(kitchen.focused.get(1)==id,"bao focus "+str(id))
 	_check(not kitchen.fallen(1) and kitchen.motion.support(cook.position)!=null,"bao real supported walk")
 	var slot=kitchen.state.slots[id]
@@ -1006,6 +1113,24 @@ func _bao_visit(id:StringName,hold:=0.0)->void:
 	var timer:float=slot.timer
 	# Actual focused button immediately before the real hold/tap.
 	var action:=kitchen.state.resolve_hand(1,id)
+	if not rejected_hint.is_empty():
+		var state:=kitchen.state
+		_check(action==State.HandAction.REJECT and hand!=State.Item.EMPTY and state.action_hint(1,id)==rejected_hint,"actual rejected canonical bao hint "+str(id))
+		game._refresh_hud()
+		var label:Label=game.hud.players[0].get_node("InteractionHint")
+		_check(label.tr(label.text)==tr(rejected_hint),"actual visible rejected bao hint")
+		if is_instance_valid(game.touch):
+			game.touch.update_actions(kitchen,1)
+			_check(not game.touch.available,"actual rejected touch unavailable")
+		var before_frame:=Engine.get_physics_frames()
+		_press_station(true)
+		await create_timer(.15).timeout
+		_press_station(false)
+		await create_timer(.10).timeout
+		_check(state.held_item(1)==hand and slot.item==item and is_equal_approx(slot.timer,timer),"actual rejected press preserves food and timer")
+		_check(state.notice_for(1)==rejected_hint,"actual rejected press notice")
+		print("BAO REJECT LAN ",id," hand ",hand," item ",item," timer ",timer," physics ",before_frame,"->",Engine.get_physics_frames()," elapsed ",state.elapsed)
+		return
 	var title:=""
 	var custom:=true
 	if action==State.HandAction.HOLD and slot.kind in [State.Kind.BAO_MIX,State.Kind.BAO_ROLL,State.Kind.BAO_FORM]:
@@ -1027,6 +1152,36 @@ func _bao_visit(id:StringName,hold:=0.0)->void:
 	_press_station(false)
 	await create_timer(.10).timeout
 	_check(kitchen.state.held_item(1)!=hand or slot.item!=item or slot.timer>timer+.01,"bao real action "+str(id))
+
+# Real first rematch bun, with one wrong empty slot and two wrong
+# occupied slots. Every attempt uses the actual route, input and state.
+func _bao_reject_rematch()->void:
+	var proof:=&"proof1" if host else &"proof2"
+	var steam:=&"steam" if host else &"steam_2"
+	var state:=kitchen.state
+	await _bao_visit(&"plates")
+	await _bao_visit(&"roll",0.0,"Bring the right ingredient")
+	await _bao_visit(&"plates")
+	await _bao_prepare_dough(proof)
+	while state.slots[proof].item!=State.Item.BAO_PROOFED:await process_frame
+	await _bao_visit(&"plates")
+	await _bao_visit(proof,0.0,"Set down your held item first")
+	await _bao_visit(&"plates")
+	await _bao_visit(proof)
+	await _bao_visit(&"form")
+	await _bao_visit(&"plates")
+	await _bao_visit(&"form",0.0,"Set down your held item first")
+	await _bao_visit(&"plates")
+	await _bao_visit(&"form",State.BAO_FORM_TIME)
+	await _bao_visit(&"form")
+	await _bao_visit(steam)
+	await _bao_visit(&"plates")
+	while state.slots[steam].item==State.Item.RAW_MANTOU:await process_frame
+	await _bao_visit(steam)
+	await _bao_visit(&"hatch")
+	_check(state.served==1 and state.score==105 and state.clean_plates==4 and state.missed==0 and state.food_discarded==0,"actual mantou after blocked attempts and same plates")
+	print("BAO REJECT RECOVERY LAN ", "host" if host else "guest"," score ",state.score," plates ",state.clean_plates," elapsed ",state.elapsed)
+
 
 func _bao_prepare_dough(proof:StringName)->void:
 	await _bao_visit(&"flour")
