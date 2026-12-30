@@ -2,7 +2,7 @@
 
 
 
-[ext_resource type="Script" path="res://kitchen/world/kitchen.gd" id="session"]
+[ext_resource type="Script" path="res://levels/level_25/tidal_reef_kitchen.gd" id="session"]
 
 [ext_resource type="Resource" path="res://levels/level_25/level_25.tres" id="rules"]
 
@@ -119,6 +119,8 @@ position = Vector3(-9.44,0,-3.54)
 
 station_id = &"catchlobster"
 
+outline_focus = true
+
 crate_item = 236
 
 [node name="CatchClam" parent="World/Stations" instance=ExtResource("seafood_catch_pool")]
@@ -126,6 +128,8 @@ crate_item = 236
 position = Vector3(-7.08,0,-3.54)
 
 station_id = &"catchclam"
+
+outline_focus = true
 
 crate_item = 238
 

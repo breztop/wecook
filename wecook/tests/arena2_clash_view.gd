@@ -71,7 +71,7 @@ func _run() -> void:
 	check(k.try_interact_result(1,&"b_switch")==Shared.UseResult.APPLIED,"real rival switch")
 	k.refresh_world()
 	local._update_hud()
-	check(k.markers[1].text.ends_with(tr("Clear")) and k.hazard_markers[1].visible and k.hazard_markers[1].text=="4s","actual visible clearance and obstacle countdown")
+	check(k.markers[1].text.ends_with(tr("Crate")) and k.hazard_markers[1].visible and k.hazard_markers[1].text=="4s","neutral shared crate sign and actual obstacle countdown")
 	check(not k.hazard_markers[0].visible and k.markers[0].text.ends_with(tr("Ready")),"other side unaffected")
 	check(k.hazard_materials[1].emission_enabled and not k.hazard_materials[0].emission_enabled,"only active pad is lit")
 	var pulse:float=k.hazard_materials[1].emission_energy_multiplier
@@ -88,6 +88,8 @@ func _run() -> void:
 	k.cooks[2].position=k.stations[&"b_work_1"].position+Vector3(0,0,1.1)
 	check(k.try_interact_result(2,&"b_work_1")==Shared.UseResult.APPLIED,"actually stages ingredient")
 	k.cooks[2].position=k.stations[&"b_switch"].position+Vector3(0,0,-1.1)
+	k.cooks[2].face(Vector3.BACK)
+	k.focused[2]=k.target_for(k.cooks[2])
 	tactical(local,1,"清除箱子","开关可用",true)
 	check(k.try_interact_result(2,&"b_switch")==Shared.UseResult.APPLIED,"real defender clear")
 	k.refresh_world()

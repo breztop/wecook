@@ -16,13 +16,13 @@ func chop(r,p:int,kind:String):
 	r.workers[p]=-1
 	r.use(p,find(r,"board"))
 
-func base(r,p:int):
+func base(r,p:int,verify_hint:=true):
 	chop(r,p,"raw")
 	r.use(p,find(r,"grill"))
 	Rules.Cooking.tick(r.s,[],Menu.rules(0).cook_time+.01)
 	r.use(p,find(r,"rack"))
 	r.use(p,find(r,"grill"))
-	if r.s.guests.any(func(g):return g.state=="wait"):plan(r,find(r,"bun"),"还缺面包")
+	if verify_hint and r.s.guests.any(func(g):return g.state=="wait"):plan(r,find(r,"bun"),"还缺面包")
 	r.use(p,find(r,"bun"))
 	check(r.s.hands[p]=="burger","actual base")
 
@@ -35,6 +35,45 @@ func _await_orders(r,count:int)->Array:
 		if waits.size()>=count:return waits
 	check(false,"real waiting orders")
 	return []
+
+func _staged_deadline_dual():
+	var r:=Rules.new(2,"quick",0,0,0,1,"standard",12,4)
+	# Isolate day two; the full touchscreen course traverses all days.
+	r.s.day=2
+	check(r.advance(Rules.Layout.SPAWNS.slice(0,2))=="开始营业","dual actual day starts")
+	var seated:Array=[]
+	for n in 900:
+		r.tick(.1)
+		seated=r.s.guests.filter(func(g):return g.state=="order")
+		if seated.size()==2:break
+	check(seated.size()==2,"dual two actual seated guests")
+	if seated.size()!=2:return
+	var first:Dictionary=seated[0]
+	var second:Dictionary=seated[1]
+	check(first.dish=="deluxe" and second.dish=="burger","two distinct real dishes")
+	check(r.use(0,second.table)=="已点餐","later-arriving classic accepted first")
+	r.tick(12.0)
+	check(r.use(1,first.table)=="已点餐" and second.left<first.left,"deluxe accepted later; real deadline reversed")
+	var cheese_counter:=find(r,"counter")
+	var plain_counter:int=r.s.stations.find_custom(func(m):return m.kind=="counter" and m.cell!=r.s.stations[cheese_counter].cell)
+	base(r,0,false)
+	check(r.use(0,plain_counter)=="放下","first cook stages completed classic")
+	base(r,1,false);chop(r,0,"cheese")
+	check(r.use(0,cheese_counter)=="放下","actual cut cheese handoff")
+	r.use(1,cheese_counter)
+	check(r.s.hands[1]=="deluxe" and r.use(1,cheese_counter)=="放下","second cook stages completed deluxe")
+	check(r.s.hands==["",""] and r.s.stock==2,"both actual plates staged")
+	plan(r,plain_counter,"取交接桌的原味汉堡")
+	var prior:=Tutorial.service_step(r.s)
+	r.tick(.1)
+	check(is_same(prior,Tutorial.service_step(r.s)),"unchanged deadline ordering reuses cached marker")
+	check(r.use(1,plain_counter)=="拿取" and r.s.hands[1]=="burger","other cook retrieves urgent staged burger")
+	plan(r,second.table,"原味汉堡完成")
+	check(r.use(1,first.table)=="请核对订单","actual wrong dual table rejects")
+	check(r.use(1,second.table)=="上菜","actual urgent dual service")
+	plan(r,cheese_counter,"取交接桌的芝士汉堡")
+	check(r.use(0,cheese_counter)=="拿取" and r.use(0,first.table)=="上菜","other actual staged recipe served")
+	check(r.s.hands==["",""],"dual hands clear after both orders")
 
 func run():
 	var r:=Rules.new(2,"quick",0,0,0,1,"standard",12,4)
@@ -70,5 +109,6 @@ func run():
 	r.use(1,find(r,"grill"))
 	check(r.s.stations[find(r,"grill")].item==Menu.key(I.SKILLET),"real empty pan returned")
 	check(r.s.stations[counter].item=="burger","staged actual burger survived recovery")
+	_staged_deadline_dual()
 	print("BURGER ORDER GUIDE ",checks," checks ",errors," failures")
 	quit(int(errors>0))

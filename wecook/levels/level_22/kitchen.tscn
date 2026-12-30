@@ -106,7 +106,7 @@ station_id = &"cucumber"
 
 
 [node name="Prep" parent="World/Stations" instance=ExtResource("board")]
-position = Vector3(-1.18,0,-1.77)
+position = Vector3(-3.54,0,2.95)
 station_id = &"prep"
 
 [node name="Bench" parent="World/Stations" instance=ExtResource("counter")]
@@ -167,7 +167,7 @@ station_id = &"prep_right_bench"
 
 
 [node name="Assembly" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(1.18,0,2.95)
+position = Vector3(1.18,0,4.13)
 station_id = &"assembly"
 
 

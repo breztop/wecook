@@ -180,6 +180,18 @@ position = Vector3(8.85,0,4.13)
 station_id = &"returns"
 rotation = Vector3(0,3.14159265,0)
 
+[node name="ServeBenchLeft" parent="World/Stations" instance=ExtResource("counter")]
+
+position = Vector3(5.31,0,-0.59)
+
+station_id = &"serve_bench_left"
+
+[node name="ServeBenchMiddle" parent="World/Stations" instance=ExtResource("counter")]
+
+position = Vector3(6.49,0,-0.59)
+
+station_id = &"serve_bench_middle"
+
 [node name="Motion" type="Node3D" parent="World"]
 script = ExtResource("motion")
 deck_seam_tolerance = 0.0001

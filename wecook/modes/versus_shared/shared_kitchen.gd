@@ -97,30 +97,62 @@ func obstacle_blocker(team:int)->int:
 # focus, touch readiness, contextual hint and authoritative use aligned.
 # Read only the existing synchronized switch timers and actual occupied
 # footprint. Unlike the world-space signs, this remains visible off screen.
+# A host dash can begin one frame before the normal focus refresh.
+# Match the actual Use gate immediately on both the host and replica.
+func touch_station(actor:int)->StringName:
+	if fallen(actor) or cooks[actor].dash_left>0.0:return &""
+	return focused.get(actor,&"")
+
+
 func clash_status(actor:int)->Dictionary:
 	var s:=duel_state()
 	if s==null or s.phase!=State.Phase.RUNNING:return {"text":"","urgent":false}
 	var rival:=3-actor
-	var own_timer:float=s.slots[DuelState.SWITCHES[actor-1]].timer
-	var rival_timer:float=s.slots[DuelState.SWITCHES[rival-1]].timer
-	var empty:=s.held_item(actor)==State.Item.EMPTY
+	var home_id:=DuelState.SWITCHES[actor-1]
+	var rival_id:=DuelState.SWITCHES[rival-1]
+	var own_timer:float=s.slots[home_id].timer
+	var rival_timer:float=s.slots[rival_id].timer
+	var cook:=cooks[actor]
+	var held:=s.held_item(actor)
+	var empty:=held==State.Item.EMPTY
+	var target:=touch_station(actor)
+	var rushing:bool=cook.dash_left>0.0
+	var near_home:=_can_reach(cook,home_id)
+	var near_rival:=_can_reach(cook,rival_id)
+	# Use resolves a landed owned ingredient before any station. Query
+	# that same flight priority only when a switch can actually be reached.
+	var ground:=flight.nearby(actor) if empty and (near_home or near_rival) and not rushing else 0
 	var own:=tr("Ready")
 	if s.blocked(actor):
 		var remain:=maxi(1,ceili(own_timer-DuelState.COOLDOWN+DuelState.ACTIVE_FOR))
 		if not empty:
-			# A plated, matching dish may still take the real bypass and
-			# be served while the four-second crate is active. Never use
-			# the currently displayed rival ledger for this judgment.
-			own=tr("Serve first %ds")%remain if s._team_order(actor,s.held_item(actor))>=0 else tr("Free hands %ds")%remain
-		else:
-			own=tr("Clear %ds")%remain if _can_reach(cooks[actor],DuelState.SWITCHES[actor-1]) else tr("Crate %ds")%remain
+			# A matching owned dish still takes the actual bypass. For
+			# other food, name a safe stage only if this exact focused
+			# owned counter accepts the existing shared hand action.
+			if s._team_order(actor,held)>=0:
+				own=tr("Serve first %ds")%remain
+			else:
+				var slot:State.Slot=s.slots.get(target)
+				var can_stage:=not rushing and slot!=null and slot.kind==State.Kind.COUNTER and target not in DuelState.SWITCHES and _can_reach(cook,target) and s.resolve_hand(actor,target)==State.HandAction.SURFACE_PLACE
+				own=tr("Stage item %ds")%remain if can_stage else tr("Free hands %ds")%remain
+		elif near_home:
+			if rushing:own=tr("Dash then clear %ds")%remain
+			elif ground!=0:own=tr("Pick up item %ds")%remain
+			elif target==home_id and s.can_use(actor,home_id):own=tr("Clear %ds")%remain
+			else:own=tr("Target switch %ds")%remain
+		else:own=tr("Crate %ds")%remain
 	elif own_timer>.01:own=tr("Recharge %ds")%ceili(own_timer)
 	elif obstacle_blocker(actor)!=0:own=tr("Area busy")
-	var other:=tr("Place crate") if _can_reach(cooks[actor],DuelState.SWITCHES[rival-1]) else tr("Switch ready")
+	var other:=tr("Switch ready")
 	if s.blocked(rival):other=tr("Crate %ds")%maxi(1,ceili(rival_timer-DuelState.COOLDOWN+DuelState.ACTIVE_FOR))
 	elif rival_timer>.01:other=tr("Recharge %ds")%ceili(rival_timer)
 	elif obstacle_blocker(rival)!=0:other=tr("Area busy")
 	elif not empty:other=tr("Free hands")
+	elif near_rival:
+		if rushing:other=tr("Wait dash")
+		elif ground!=0:other=tr("Pick up item")
+		elif target==rival_id and s.can_use(actor,rival_id):other=tr("Place crate")
+		else:other=tr("Target switch")
 	return {"text":tr("Own: %s")%own+"\n"+tr("Rival: %s")%other,"urgent":s.blocked(actor)}
 
 
@@ -151,7 +183,7 @@ func refresh_world() -> void:
 			if stripe.albedo_color!=shade:stripe.albedo_color=shade
 		var label := markers[team-1]
 		var remaining := maxi(1,ceili(timer-DuelState.COOLDOWN+DuelState.ACTIVE_FOR))
-		var status := tr("Clear") if active else (tr("Recharge %ds") % ceili(timer) if timer>0.01 else tr("Area busy") if busy else tr("Ready"))
+		var status := tr("Crate") if active else (tr("Recharge %ds") % ceili(timer) if timer>0.01 else tr("Area busy") if busy else tr("Ready"))
 		var content := "P%d · %s" % [team,status]
 		if label.text != content:
 			label.text = content

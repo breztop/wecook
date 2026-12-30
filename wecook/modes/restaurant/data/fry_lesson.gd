@@ -48,6 +48,14 @@ static func _choose_fry(s:Dictionary)->Dictionary:
 	# assign the real least-time-remaining guest without guessing.
 	if not first.is_empty() and hands.has(fries) and not (window>=0.0 and seconds<=4 and hands.has(plate)):
 		return _guide(first.table,"薯条已装盘，先送剩余时间最少的顾客。" if waits.size()>1 else "薯条已装盘，送到标记餐桌。")
+	# A fully plated batch on a real surface is ready to serve just
+	# like a held dish. In this quick lesson an already burnt fryer
+	# cannot catch fire; clear it after serving the waiting customer.
+	# Preserve the ordinary hot-oil countdown and rescue decisions.
+	if item in Menu.State.BURNT and free and not first.is_empty():
+		var ready_before_cleanup:=_take(s,["counter","board"],fries)
+		if ready_before_cleanup>=0:
+			return _guide(ready_before_cleanup,"先取已装盘薯条上菜，再清理烧焦炸锅。")
 	for held in hands:
 		if Menu.item_id(held) in Menu.State.BURNT:
 			var bin:=_find(s,["trash"],func(m):

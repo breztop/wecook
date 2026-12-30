@@ -238,7 +238,10 @@ func _frame_side(i: int) -> void:
 	logical.position=Vector2((rect.size.x-1280*f)*.5,0)
 	hud.orders.position.y=132/f
 	hud.bottom.position.y=rect.size.y/f-91
-	hud.players[0].position.x=247 if not world.level_rules.auto_plates and world.level_rules.plate_stock>0 else 442
+	# Deferred viewport resize may render before the next HUD tick.
+	# Keep the already-visible race panel clear even for auto plates.
+	var feedback:Control=hud.bottom.get_node("Feedback")
+	hud.players[0].position.x=247 if feedback.visible or (not world.level_rules.auto_plates and world.level_rules.plate_stock>0) else 442
 	hud.players[0].get_node("Player").text="P%d"%(i+1)
 	if i==1:
 		hud.players[0].get_node("Player").add_theme_color_override("font_color",Color("#527da8"))

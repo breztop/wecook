@@ -28,6 +28,7 @@ func update_actions(world, actor: int) -> void:
 	var state: State = world.state
 	var held := state.held_item(actor)
 	var id: StringName = world.focused.get(actor, &"")
+	if world.has_method("touch_station"):id=world.touch_station(actor)
 	var ground: int = world.flight.nearby(actor)
 	var next := "Use"
 	var active := ground != 0 or (id != &"" and state.can_use(actor, id))

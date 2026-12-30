@@ -107,7 +107,7 @@ func run():
 		await process_frame
 	if not game.lan._round_live:check(false,"actual round starts");quit(1);return
 	room=game.kitchen;motion=room.motion
-	check(game._level_index==22 and room.networked and room.state.rules.duration==180 and room.stations.size()==21,"actual display26")
+	check(game._level_index==22 and room.networked and room.state.rules.duration==180 and room.stations.size()==23,"actual display26")
 	check(room.follow_actor==actor and room.state.rules.auto_plates,"original auto plates")
 	if host:await host_flow()
 	else:await guest_flow()

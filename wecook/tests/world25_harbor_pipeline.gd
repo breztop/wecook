@@ -131,13 +131,13 @@ func prepare_stock(actor:int,source:StringName)->void:
 func throw_to_assembly()->void:
 	var held:=kitchen.state.held_item(1)
 	check(held in [Item.CUT_FISH,Item.CUT_SHRIMP,Item.CUT_CUCUMBER],"actual chopped seafood/vegetable transferable")
-	check(within_bank(1,Vector3(-1.77,.025,.59)),"left legal approach near bridge")
+	check(within_bank(1,Vector3(-1.77,.025,1.77)),"left legal approach to moved corner table")
 	check(within_bank(2,Vector3(3.54,.025,.59)),"right partner clears landing space")
 	var at:Vector3=kitchen.cooks[1].position
 	var d:Vector3=kitchen.stations[&"assembly"].position-at
 	var heading:=Vector2(d.x,d.z).normalized()
 	var parcel:=kitchen.flight.aim_path(1,heading)
-	check(parcel.valid and parcel.station==&"assembly","actual 3.78m diagonal throw to opposite normal table")
+	check(parcel.valid and parcel.station==&"assembly","actual diagonal throw to the user-positioned corner table")
 	check(String(kitchen.call("_sushi_tip",1)).contains("投掷"),"actual throw advice agrees with legal target")
 	check(kitchen.flight.launch(1,heading),"actual shared throw launched")
 	kitchen.advance_work(.50,{})
@@ -151,7 +151,11 @@ func retrieve_plate_if_needed(actor:int,station:StringName)->void:
 
 func next_recipe()->int:
 	for order in kitchen.state.orders:
-		if order.expires_at-kitchen.state.elapsed>=24.0:return kitchen.state.rules.recipes.find(order.recipe)
+		var m:int=order.recipe.components
+		# The user moved the board and handoff table to the outer row.
+		# Do not start a recipe that cannot be completed before the actual bell.
+		var reserve:=42.0 if (m&State.Recipe.CUCUMBER)!=0 and (m&State.Recipe.RICE)!=0 else (34.0 if (m&State.Recipe.RICE)!=0 or (m&State.Recipe.CUCUMBER)!=0 else 18.0)
+		if minf(order.expires_at,kitchen.state.rules.duration)-kitchen.state.elapsed>=reserve:return kitchen.state.rules.recipes.find(order.recipe)
 	return -1
 
 func meal(recipe:int,duo:bool,idx:int)->void:
@@ -211,7 +215,7 @@ func setup(duo:bool)->void:
 	for c in regions[1]:
 		if c.x*GRID<=-.59:banks[0][c]=true
 		if c.x*GRID>=.59:banks[1][c]=true
-	check(data.missing.is_empty() and data.overlaps.is_empty() and data.preparation==13 and data.pass==6 and data.top==8,"all real targets, shorter pass and unchanged rice line")
+	check(data.missing.is_empty() and data.overlaps.is_empty() and data.preparation==18 and data.pass==10 and data.top==8,"all real targets, user-positioned lower board and corner table, rice line unchanged")
 	check(kitchen.state.rules.auto_plates and kitchen.state.rules.plate_stock==3 and kitchen.state.rules.duration==180 and kitchen.state.rules.recipes.size()==5,"original early seafood auto plates and 5 recipes")
 	for p in [Vector3(0,0,-1.18),Vector3(0,0,2.36),Vector3(0,0,4.13)]:check(kitchen.motion.support(p)==null,"unsupported original water")
 

@@ -510,16 +510,48 @@ func _run() -> void:
 		await _sushi_visit(&"stove")
 		_check(kitchen.state.slots[&"stove"].item==State.Item.POT and kitchen.state.slots[&"work_2"].item==State.Item.EMPTY,"real staged pot returns without duplication")
 		while kitchen.state.elapsed<28:await process_frame
-		await _make_sushi(0)
+		# Stage one genuinely washed plate rather than taking another
+		# from the rack. Both peers solve the recovery in opposite ways.
+		await _sushi_visit(&"drain")
+		await _sushi_visit(&"work_4")
+		_check(kitchen.state.slots[&"work_4"].item==State.Item.PLATE and kitchen.state.drained_plates==1,"one real recycled blank staged")
+		await _sushi_visit(&"fish")
+		await _sushi_visit(&"prep",ceili(kitchen.state.rules.chop_time*60)+6)
+		if host:
+			_heat_ledger("Take staged clean plate")
+			await _sushi_visit(&"work_4")
+			_heat_ledger("Plate sliced fish")
+			_check(kitchen.state.resolve_hand_plan(1,&"prep").y==State.FoodOp.COMBINE_HAND,"real recycled plate on fish board")
+			await _sushi_visit(&"prep")
+		else:
+			await _use(&"prep",1,driver)
+			_heat_ledger("Use staged clean plate")
+			_check(kitchen.state.resolve_hand_plan(1,&"work_4").y==State.FoodOp.COMBINE_SURFACE,"real cut fish onto recycled plate")
+			await _sushi_visit(&"work_4")
+			_heat_ledger(tr("Take staged %s")%tr("Fish sashimi"))
+			await _sushi_visit(&"work_4")
+		_check(kitchen.state.held_item(1)==State.Item.FISH_PLATE and kitchen.state.clean_plates==1 and kitchen.state.plates_washed==2,"same actual washed blank used without duplication")
+		_heat_ledger("Serve the finished dish")
+		await _sushi_visit(&"hatch")
 		expected_served=3
 		expected_score=385
 		_check(kitchen.state.served==3 and kitchen.state.score==expected_score,"recycled plate serves third actual recipe")
 		print("HEAT STAGING LAN ", "host" if host else "guest"," third dish ",kitchen.state.score," elapsed ",kitchen.state.elapsed)
 
-	while kitchen.state.elapsed < (82 if seafood else 160 if pizza else 105 if bao else 80 if fry else 65 if heat else 44):
+	while kitchen.state.elapsed < (82 if seafood else 160 if pizza else 105 if bao else 80 if fry else 74 if heat else 44):
 		await process_frame
+	if fry:
+		while kitchen.state.elapsed<82 and (duel.opponent_score!=expected_score or duel.opponent_served!=expected_served or duel.score_bar.theirs.text!=str(expected_score)):
+			await process_frame
+		print("FRY PUBLIC VERIFIED ",kitchen.state.elapsed," data ",duel.opponent_score,"/",duel.opponent_served," hud ",duel.score_bar.theirs.text," missed ",kitchen.state.missed," plates ",kitchen.state.clean_plates)
+		_check(kitchen.state.missed==0 and kitchen.state.food_burned==0 and kitchen.state.clean_plates==2,"all real dishes no burn/expiry and both plates restored")
 	if heat:
-		while duel.opponent_served<expected_served and kitchen.state.elapsed<70:await process_frame
+		# Existing progress heartbeats and rendered scoreboard can arrive
+		# on separate frames. Verify before the fourth ticket can expire.
+		while kitchen.state.elapsed<76 and (duel.opponent_score!=expected_score or duel.opponent_served!=expected_served or duel.score_bar.theirs.text!=str(expected_score)):
+			await process_frame
+		print("HEAT PUBLIC VERIFIED ",kitchen.state.elapsed," data ",duel.opponent_score,"/",duel.opponent_served," hud ",duel.score_bar.theirs.text," missed ",kitchen.state.missed," washed ",kitchen.state.plates_washed)
+		_check(kitchen.state.missed==0 and kitchen.state.food_burned==0 and kitchen.state.plates_washed==2,"actual no expired ticket/burn, two washes before fourth deadline")
 	if not (heat or fry or bao or pizza or seafood):
 		# The next ticket can expire at 16+32=48 seconds. Remote
 		# counters and their HUD refresh arrive on separate frames,
@@ -544,7 +576,7 @@ func _run() -> void:
 	if not full:
 		# Both processes advance toward the same selected deadline without
 		# repeating the physics loop for 5/10/15 minutes.
-		duel.start_tick -= (seconds - (84 if seafood else 162 if pizza else 107 if bao else 82 if fry else 67 if heat else 48)) * Engine.physics_ticks_per_second
+		duel.start_tick -= (seconds - (84 if seafood else 162 if pizza else 107 if bao else 82 if fry else 78 if heat else 48)) * Engine.physics_ticks_per_second
 	await game.lan.finished
 	_check(is_equal_approx(kitchen.state.elapsed, float(seconds)) and duel.round_data.winner() == 0, "selected bell and common result")
 	var totals: PackedInt32Array = duel.round_data.totals
@@ -605,6 +637,21 @@ func _sushi_visit(id: StringName, frames := 1) -> void:
 			_heat_ledger("Serve the finished dish")
 
 
+# Verify the actual focused button immediately before the same real
+# keyboard/touch press that performs the canonical fry plate action.
+func _use(station:StringName,frames:int=1,actor:int=1)->void:
+	if game.lan.mode_id==&"versus_fry":
+		var plan:=kitchen.state.resolve_hand_plan(actor,station)
+		if plan.x in [State.HandAction.MERGE_PLATES,State.HandAction.PLATE_SWAP]:
+			var title:="Merge" if plan.x==State.HandAction.MERGE_PLATES else "Swap"
+			_check(kitchen.focused.get(actor)==station and kitchen.state.touch_action_label(actor,station)==title,"actual focused fry "+title)
+			if "--touch" in OS.get_cmdline_user_args() and is_instance_valid(game.touch):
+				game.touch.update_actions(kitchen,actor)
+				_check(game.touch.available and game.touch._button_title(&"use_station")==tr(title),"visible actual fry touch button "+title)
+			print("FRY PLATE ACTION ",title," elapsed ",kitchen.state.elapsed)
+	await super._use(station,frames,actor)
+
+
 func _load_fry(source:StringName,board:StringName,fryer:StringName)->void:
 	await _sushi_visit(source)
 	await _sushi_visit(board,ceili(kitchen.state.rules.chop_time*60)+6)
@@ -641,9 +688,25 @@ func _make_fry(recipe:int)->void:
 		_fry_feedback("Merge the staged plate" if kitchen.state.matching_order(second_dish)<0 else "Earlier combo · merge staged plate")
 		await _sushi_visit(&"lesson_bench")
 		_check(kitchen.state.held_item(1)==State.Item.COMBO_DISH and kitchen.state.slots[&"lesson_bench"].item==State.Item.PLATE,"real canonical merge leaves empty plate")
+		# Deliberately park the actual combo, retrieve the original blank,
+		# and exchange for the same finished meal before serving.
+		await _sushi_visit(&"lesson_bench3")
+		await _sushi_visit(&"lesson_bench")
+		_check(kitchen.state.resolve_hand_plan(1,&"lesson_bench3").x==State.HandAction.PLATE_SWAP,"actual same blank can exchange")
+		await _sushi_visit(&"lesson_bench3")
+		_check(kitchen.state.held_item(1)==State.Item.COMBO_DISH and kitchen.state.slots[&"lesson_bench3"].item==State.Item.PLATE,"actual swap retains blank")
 	else:
 		var fryer:=&"fryer" if recipe==0 else &"fryer_2"
-		if recipe==0:await _load_fry(&"potato",&"prep",fryer)
+		if recipe==0:
+			await _sushi_visit(&"potato")
+			await _sushi_visit(&"prep",ceili(kitchen.state.rules.chop_time*60)+6)
+			await _use(&"prep",1,driver)
+			await _sushi_visit(&"lesson_bench")
+			_fry_feedback("Take chopped potato")
+			await _sushi_visit(&"lesson_bench")
+			_check(kitchen.state.held_item(1)==State.Item.CUT_POTATO,"same queued potato retrieved")
+			_fry_feedback("Load an empty fryer")
+			await _sushi_visit(fryer)
 		else:await _load_fry(&"chicken",&"prep_2",fryer)
 		await _sushi_visit(&"plates")
 		while kitchen.state.slots[fryer].item in [State.Item.CUT_POTATO,State.Item.CUT_CHICKEN] and kitchen.state.phase==State.Phase.RUNNING:await process_frame
@@ -651,7 +714,7 @@ func _make_fry(recipe:int)->void:
 	_fry_feedback("Serve the finished dish")
 	await _sushi_visit(&"hatch")
 	if recipe==2:
-		await _sushi_visit(&"lesson_bench")
+		await _sushi_visit(&"lesson_bench3")
 		await _sushi_visit(&"plates")
 		_check(kitchen.state.clean_plates==2,"real LAN restored both automatic plates")
 	_fry_feedback("Empty fryer")

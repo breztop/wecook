@@ -3573,3 +3573,81 @@ msgstr "先切鱼"
 
 msgid "Slice shrimp first"
 msgstr "先切虾"
+
+msgid "Steam fish for the next ticket"
+msgstr "下一单蒸鱼 · 放入蒸笼"
+
+msgid "Plate fish sashimi for the next ticket"
+msgstr "下一单鱼刺身 · 取净盘装盘"
+
+msgid "Stage sliced fish for another chef"
+msgstr "鱼片先暂放 · 队友接手"
+
+msgid "Grill the scallops"
+msgstr "扇贝送往烤架"
+
+msgid "Hold to wash plates"
+msgstr "长按清洗餐盘"
+
+msgid "Catch · rinse · cut · steam or grill · wash"
+msgstr "捕捞清洗 · 切配加热 · 回收洗盘"
+
+msgid "Wait for a clean plate"
+msgstr "等待净盘回收"
+
+msgid "Seafood Cove"
+msgstr "海鲜湾"
+
+msgid "Stage item %ds"
+msgstr "暂放物品 %d秒"
+
+msgid "Dash then clear %ds"
+msgstr "冲刺后清除 %d秒"
+
+msgid "Pick up item %ds"
+msgstr "先捡物品 %d秒"
+
+msgid "Target switch %ds"
+msgstr "对准开关 %d秒"
+
+msgid "Wait dash"
+msgstr "等冲刺结束"
+
+msgid "Pick up item"
+msgstr "先捡物品"
+
+msgid "Target switch"
+msgstr "对准开关"
+
+msgid "Crate"
+msgstr "箱子"
+
+msgid "Tidal Reef"
+msgstr "潮水三岛"
+
+msgid "Add rice · %s first"
+msgstr "加饭 · 先%s"
+
+msgid "Load %s"
+msgstr "装入%s"
+
+msgid "Both fryers busy · stage chopped food"
+msgstr "双锅占用 · 暂放切料"
+
+msgid "Both fryers busy · wait"
+msgstr "双锅占用 · 等待"
+
+msgid "Take chopped potato"
+msgstr "取切好土豆"
+
+msgid "Take chopped chicken"
+msgstr "取切好鸡肉"
+
+msgid "Merge"
+msgstr "合盘"
+
+msgid "Swap"
+msgstr "换盘"
+
+msgid "Load an empty fryer"
+msgstr "装入空锅"

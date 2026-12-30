@@ -4,7 +4,7 @@ extends "res://kitchen/world/kitchen.gd"
 # from the canonical appliance map and authoritative hand plan.
 const HOT_STATIONS := [&"steam",&"soup",&"grill",&"grill_2"]
 const HOT_LABELS := ["Steam","Soup kettle","Grill 1","Grill 2"]
-const WORK_TABLES := [&"bench",&"bench_2",&"bench_3",&"bench_4",&"bench_5"]
+const WORK_TABLES := [&"bench",&"bench_2",&"bench_3",&"bench_4",&"bench_5",&"serve_bench_left",&"serve_bench_middle"]
 
 func _has_stage(actor:int)->bool:
 	for id in WORK_TABLES:

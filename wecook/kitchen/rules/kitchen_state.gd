@@ -706,7 +706,15 @@ func can_exchange_plate(slot: Slot, held: Item) -> bool:
 
 # Optional mode-specific verb for a station whose kind is reused. All
 # ordinary equipment keeps the standard shared touch controller labels.
-func touch_action_label(_actor:int,_id:StringName)->String:
+func touch_action_label(actor:int,id:StringName)->String:
+	# Fry sides and the combined dish use canonical plate actions. A
+	# swap or merge is not a generic Place; this is presentation only.
+	var slot:Slot=slots.get(id)
+	if slot==null or slot.kind!=Kind.COUNTER or slot.item not in [Item.FRIES_DISH,Item.NUGGETS_DISH,Item.COMBO_DISH]:
+		return ""
+	match resolve_hand(actor,id):
+		HandAction.MERGE_PLATES:return "Merge"
+		HandAction.PLATE_SWAP:return "Swap"
 	return ""
 
 

@@ -2,7 +2,7 @@
 
 
 
-[ext_resource type="Script" path="res://kitchen/world/kitchen.gd" id="session"]
+[ext_resource type="Script" path="res://levels/level_24/seafood_cove_kitchen.gd" id="session"]
 
 [ext_resource type="Resource" path="res://levels/level_24/level_24.tres" id="rules"]
 
@@ -26,7 +26,7 @@
 
 [ext_resource type="PackedScene" path="res://kitchen/components/seafood_floor_grill.tscn" id="seafood_floor_grill"]
 
-[ext_resource type="PackedScene" path="res://kitchen/components/seafood_floor_soup.tscn" id="seafood_floor_soup"]
+[ext_resource type="PackedScene" path="res://kitchen/components/stock/scallop.tscn" id="scallop_stock"]
 
 [ext_resource type="PackedScene" path="res://kitchen/components/plates.tscn" id="plates"]
 
@@ -114,6 +114,8 @@ position = Vector3(-7.08,0,-0.0)
 
 station_id = &"catchfish"
 
+outline_focus = true
+
 crate_item = 251
 
 [node name="CatchCrab" parent="World/Stations" instance=ExtResource("seafood_catch_pool")]
@@ -122,11 +124,13 @@ position = Vector3(-7.08,0,3.54)
 
 station_id = &"catchcrab"
 
+outline_focus = true
+
 crate_item = 237
 
 [node name="Rinse" parent="World/Stations" instance=ExtResource("seafood_floor_rinse")]
 
-position = Vector3(-4.13,0,-3.54)
+position = Vector3(-4.13,0,-4.13)
 
 station_id = &"rinse"
 
@@ -166,11 +170,11 @@ position = Vector3(2.95,0,-4.13)
 
 station_id = &"grill"
 
-[node name="Soup" parent="World/Stations" instance=ExtResource("seafood_floor_soup")]
+[node name="ScallopStock" parent="World/Stations" instance=ExtResource("scallop_stock")]
 
 position = Vector3(4.13,0,-4.13)
 
-station_id = &"soup"
+station_id = &"scallop"
 
 [node name="PlateStock" parent="World/Stations" instance=ExtResource("plates")]
 
@@ -204,7 +208,7 @@ rotation = Vector3(0,-1.5707963,0)
 
 [node name="Sink" parent="World/Stations" instance=ExtResource("sink")]
 
-position = Vector3(6.49,0,3.54)
+position = Vector3(6.49,0,4.13)
 
 station_id = &"sink"
 
@@ -212,7 +216,7 @@ rotation = Vector3(0,3.14159265,0)
 
 [node name="Returns" parent="World/Stations" instance=ExtResource("returns")]
 
-position = Vector3(4.13,0,3.54)
+position = Vector3(4.13,0,4.13)
 
 station_id = &"returns"
 
@@ -230,9 +234,21 @@ station_id = &"bench4"
 
 [node name="Waste" parent="World/Stations" instance=ExtResource("bin")]
 
-position = Vector3(-5.31,0,5.31)
+position = Vector3(-4.13,0,5.31)
 
 station_id = &"waste"
+
+[node name="Bench5" parent="World/Stations" instance=ExtResource("counter")]
+
+position = Vector3(-4.13,0,0.59)
+
+station_id = &"bench5"
+
+[node name="Bench6" parent="World/Stations" instance=ExtResource("counter")]
+
+position = Vector3(-4.13,0,1.77)
+
+station_id = &"bench6"
 
 [node name="Motion" type="Node3D" parent="World"]
 

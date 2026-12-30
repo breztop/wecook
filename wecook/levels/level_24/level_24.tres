@@ -26,15 +26,22 @@ ingredients = "Crab"
 components = 8589934592
 points = 120
 
+[sub_resource type="Resource" id="dish3"]
+script = ExtResource("recipe")
+title = "Garlic scallops"
+ingredients = "Scallop"
+components = 68719476736
+points = 125
+
 [resource]
 script = ExtResource("rules")
 plate_stock = 4
 duration = 240.0
 allow_falls = true
 duo = ExtResource("duo")
-ticket_lifetime = 130.0
+ticket_lifetime = 110.0
 burn_grace = 32.0
-minimum_deliveries = 5
-star_scores = Vector3i(570, 835, 1135)
-recipes = Array[ExtResource("recipe")]([SubResource("dish0"),SubResource("dish1"),SubResource("dish2")])
-order_schedule = Array[Vector2i]([Vector2i(0, 0), Vector2i(20, 1), Vector2i(40, 2), Vector2i(60, 0), Vector2i(80, 1), Vector2i(100, 2), Vector2i(120, 0), Vector2i(140, 1), Vector2i(160, 2), Vector2i(180, 0)])
+minimum_deliveries = 6
+star_scores = Vector3i(760, 1120, 1520)
+recipes = Array[ExtResource("recipe")]([SubResource("dish0"),SubResource("dish1"),SubResource("dish2"),SubResource("dish3")])
+order_schedule = Array[Vector2i]([Vector2i(0, 0), Vector2i(17, 1), Vector2i(34, 2), Vector2i(51, 3), Vector2i(68, 0), Vector2i(85, 2), Vector2i(102, 3), Vector2i(119, 1), Vector2i(136, 0), Vector2i(153, 3), Vector2i(170, 1), Vector2i(187, 2)])

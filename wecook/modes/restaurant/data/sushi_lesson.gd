@@ -43,6 +43,19 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 	var care:=_plate_care(s,hands,false)
 	if not care.is_empty():return care
 	if waits.is_empty():return _plate_care(s,hands,true)
+	# A raw rice pot is movable, and its progress pauses on a counter.
+	# With a real roll order, restore the existing pot to the empty
+	# range before suggesting another ingredient. Use only legal shared
+	# hand plans; neither the guide nor the transfer resets its heat.
+	if cooker>=0 and s.stations[cooker].item=="" and waits.any(func(g):return g.dish==roll):
+		var raw_pot:=Menu.key(I.POT_RAW)
+		var put:=Cooking.simulate(s,s.stations[cooker],raw_pot)
+		if not put.is_empty() and put.hand=="" and put.item==raw_pot:
+			if hands.has(raw_pot):
+				return _guide(cooker,"米饭还没煮熟，放回煮饭台。")
+			if free:
+				var staged_pot:=_take(s,["counter"],raw_pot)
+				if staged_pot>=0:return _guide(staged_pot,"取回未熟米饭锅，放回煮饭台。")
 	# A real staged clean plate can be reused to plate fish even if
 	# the finite rack has no stock. The same board plan checks this.
 	if free:

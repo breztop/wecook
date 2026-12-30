@@ -2,7 +2,7 @@
 
 
 
-[ext_resource type="Script" path="res://kitchen/world/kitchen.gd" id="session"]
+[ext_resource type="Script" path="res://levels/level_26/fishing_shipyard_kitchen.gd" id="session"]
 
 [ext_resource type="Resource" path="res://levels/level_26/level_26.tres" id="rules"]
 
@@ -100,7 +100,7 @@ current = true
 
 [node name="Spawn" type="Marker3D" parent="World"]
 
-position = Vector3(-5.31,0.025,1.77)
+position = Vector3(-6.49,0.025,1.77)
 
 [node name="Spawn2" type="Marker3D" parent="World"]
 
@@ -110,17 +110,19 @@ position = Vector3(5.31,0.025,1.18)
 
 [node name="CatchLobster" parent="World/Stations" instance=ExtResource("seafood_catch_pool")]
 
-position = Vector3(-7.08,0,-2.95)
+position = Vector3(-8.26,0,-2.95)
 
 station_id = &"catchlobster"
+outline_focus = true
 
 crate_item = 236
 
 [node name="CatchShrimp" parent="World/Stations" instance=ExtResource("seafood_catch_pool")]
 
-position = Vector3(-7.08,0,0.59)
+position = Vector3(-8.26,0,0.59)
 
 station_id = &"catchshrimp"
+outline_focus = true
 
 crate_item = 252
 
@@ -257,12 +259,12 @@ deck_seam_tolerance = 0.0001
 
 [node name="Dock0" type="Node3D" parent="World/Motion"]
 
-position = Vector3(-5.9,0,0)
+position = Vector3(-6.49,0,0)
 
 script = ExtResource("deck")
 detailed_planks = true
 
-tiles = Vector2i(4,7)
+tiles = Vector2i(5,7)
 
 paving = "oak"
 
@@ -270,12 +272,12 @@ style = 0
 
 [node name="Dock1" type="Node3D" parent="World/Motion"]
 
-position = Vector3(-5.9,0,5.31)
+position = Vector3(-6.49,0,5.31)
 
 script = ExtResource("deck")
 detailed_planks = true
 
-tiles = Vector2i(3,2)
+tiles = Vector2i(5,2)
 
 paving = "oak"
 
@@ -314,7 +316,7 @@ position = Vector3(5.9,0,3.54)
 script = ExtResource("deck")
 detailed_planks = true
 
-tiles = Vector2i(3,1)
+tiles = Vector2i(4,1)
 
 paving = "oak"
 
@@ -328,7 +330,7 @@ script = ExtResource("deck")
 detailed_planks = true
 route_guides = 1
 
-tiles = Vector2i(1,1)
+tiles = Vector2i(1,2)
 
 paving = "oak"
 
@@ -342,7 +344,7 @@ script = ExtResource("deck")
 detailed_planks = true
 route_guides = 1
 
-tiles = Vector2i(1,1)
+tiles = Vector2i(1,2)
 
 paving = "oak"
 

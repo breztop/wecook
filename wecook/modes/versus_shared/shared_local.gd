@@ -102,7 +102,9 @@ func _frame_side(i: int) -> void:
 	logical.position=Vector2((rect.size.x-1280*scale_factor)*.5,0)
 	hud.orders.position.y=132/scale_factor
 	hud.bottom.position.y=rect.size.y/scale_factor-91
-	hud.players[i].position.x=442
+	# Keep the same hand anchor as show_race_status even during a
+	# deferred viewport resize; otherwise the hand overlaps the tactics.
+	hud.players[i].position.x=247
 	hud.get_node("Toast").position.y=160
 	_align_race_overlay(i)
 
@@ -173,6 +175,10 @@ func _update_hud() -> void:
 	for i in 2:
 		s.select_team(i+1)
 		var view:=presenters[i].hud_view(s,shared_world.focused,shared_world.shift_paused,true,i+1)
+		# Shared mobile seats use the same concise touch instructions as
+		# the independent race, not an inapplicable keyboard legend.
+		if mobile and ("WASD" in view.hints[i] or "Arrows" in view.hints[i]):
+			view.hints[i]=tr("Move to a station and tap Use")
 		var order:=s.matching_order(s.held_item(i+1))
 		for j in view.tickets.size():
 			view.tickets[j].can_serve=(j==order)

@@ -25,7 +25,7 @@ world_number,stable_scene,name,scene_path,rules_path,duration_s,minimum_deliveri
 24,level_21,Morning Harbor,res://levels/level_21/kitchen.tscn,res://levels/level_21/level_21.tres,180.0,2,4,Steamed crab; Steamed lobster,8,no,300;650;1000,395;765;1180
 25,level_22,Harbor Sushi Market,res://levels/level_22/kitchen.tscn,res://levels/level_22/level_22.tres,180.0,3,3,Fish sashimi; Shrimp sashimi; Fish sushi; Fish & cucumber sushi; Shrimp sushi,10,no,400;850;1250,525;995;1470
 26,level_23,Harbor Hot Kitchen,res://levels/level_23/kitchen.tscn,res://levels/level_23/level_23.tres,180.0,3,4,Steamed lobster; Clam soup; Garlic scallops; Grilled squid rings,9,no,440;925;1300,505;950;1335
-27,level_24,Seafood Cove,res://levels/level_24/kitchen.tscn,res://levels/level_24/level_24.tres,240.0,5,4,Fish sashimi; Steamed fish; Steamed crab,10,no,570;835;1135,755;990;1345
+27,level_24,Seafood Cove,res://levels/level_24/kitchen.tscn,res://levels/level_24/level_24.tres,240.0,6,4,Fish sashimi; Steamed fish; Steamed crab; Garlic scallops,12,no,760;1120;1520,940;1240;1680
 28,level_25,Tidal Reef,res://levels/level_25/kitchen.tscn,res://levels/level_25/level_25.tres,420.0,4,4,Steamed lobster; Clam soup; Shrimp sashimi; Grilled squid rings,14,no,460;675;920,640;840;1150
 29,level_26,Fishing Shipyard,res://levels/level_26/kitchen.tscn,res://levels/level_26/level_26.tres,360.0,4,4,Steamed lobster; Shrimp sashimi,14,no,530;780;1060,740;975;1325
 30,level_27,Tidal Catch,res://levels/level_27/kitchen.tscn,res://levels/level_27/level_27.tres,300.0,4,2,Steamed crab; Steamed lobster; Clam soup,16,no,495;730;990,865;1595;2595

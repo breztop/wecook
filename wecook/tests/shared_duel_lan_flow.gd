@@ -60,7 +60,12 @@ func _run() -> void:
 	await _until(func(): return game.lan.mode_id==&"arena" and game.page is Game.MapPage and game.page.district==&"arena" and not game._flying and not game._preparing,15,"arena map ready")
 	if host:
 		game.page.park(1)
-		game._arena_duration=seconds
+		# Select the real map dropdown. _visit remembers the page's
+		# actual duration (not a private override), so both peers agree.
+		var picker:OptionButton=game.page.duration_picker
+		picker.select(Match.DURATIONS.find(seconds))
+		picker.item_selected.emit(picker.selected)
+		_check(game.page.arena_duration==seconds,"real selected map duration")
 		game._visit(1)
 	await _until(func(): return game.lan.mode_id == &"versus_shared",12,"real second arena entry")
 	duel = game.lan.mode as Clash
@@ -154,29 +159,59 @@ func _run() -> void:
 		_check(not s.blocked(2) and s.slots[&"b_switch"].timer==0,"actual busy press does not start crate or cooldown")
 		await _until(func():return s.can_use(1,&"b_switch"),5,"real guest moves off east pad")
 		touch_button("Block",true)
+		# Genuine host dash parallel to the switch. During its first
+		# movement tick the switch remains in reach but Use is disabled.
+		Input.action_press("move_right")
+		Input.action_press("dash")
+		await _until(func():return shared.cooks[1].dash_left>0.0,1,"real host dash begins by rival switch")
+		Input.action_release("dash")
+		Input.action_release("move_right")
+		game._refresh_hud()
+		var dash_label:Label=game.hud.bottom.get_node("Feedback/Coach")
+		_check(dash_label.text.contains(tr("Wait dash")) and not dash_label.text.contains(tr("Place crate")),"real LAN tactical acknowledges dash before block")
+		touch_button("Use",false)
+		await _until(func():return shared.cooks[1].dash_left<=0.0,1,"host finishes real dash")
+		await _approach(&"b_switch",Vector2(4.72,0),&"move_forward")
+		touch_button("Block",true)
 		await _tap_until(func():return s.blocked(2),"host places real east obstacle")
 	else:
+		# Carry one actual raw item to occupy the pad. The attacker must
+		# refuse this footprint, then the defender can safely stage its
+		# food at the nearby own counter and clear, not discard it.
+		await _approach(_id("shrimp"),Vector2(5.9,-3.55),&"move_forward")
+		await _tap_until(func():return s.held_item(driver)==State.Item.SHRIMP,"guest real shrimp before pad defense")
+		await _go(Vector2(11.21,-3.55),driver,true)
 		await _go(Vector2(11.21,0),driver,true)
 		await _until(func():return shared.obstacle_blocker(2)==1,3,"guest physically occupies east pad")
 		await _until(func():return shared.cooks[1].position.distance_to(Vector3(4.72,0,0))<.35,12,"host actually reaches east switch")
 		await create_timer(1.15).timeout
 		_check(not s.blocked(2),"busy press has not dropped obstruction onto guest")
 		await _go(Vector2(11.21,-2.35),driver)
-		await _approach(&"b_switch",Vector2(4.72,-2.35),&"move_back")
+		await _approach(_id("work_3"),Vector2(4.72,-3.55),&"move_forward")
 	await _until(func():return s.blocked(2),5,"both observe reverse actual attack")
 	_check(shared.obstacles[1].visible and shared.obstacles[1].collision_layer==1 and shared.hazard_materials[1].emission_enabled,"actual east crate visible/collidable")
 	if not host:
+		game._refresh_hud()
+		var stage_label:Label=game.hud.bottom.get_node("Feedback/Coach")
+		_check(stage_label.modulate==Color("#ffd785") and stage_label.text.contains(tr("Stage item %ds")%ceili(s.slots[&"b_switch"].timer-s.COOLDOWN+s.ACTIVE_FOR)),"real guest safe-stage tactical action")
+		touch_button("Place",true)
+		await _tap_until(func():return s.held_item(driver)==State.Item.EMPTY and s.slots[_id("work_3")].item==State.Item.SHRIMP,"real guest stages owned raw shrimp without waste")
+		await _approach(&"b_switch",Vector2(4.72,-2.35),&"move_back")
 		touch_button("Clear",true)
 		var remain:=ceili(s.slots[&"b_switch"].timer-s.COOLDOWN+s.ACTIVE_FOR)
 		game._refresh_hud()
 		var label:Label=game.hud.bottom.get_node("Feedback/Coach")
 		_check(label.modulate==Color("#ffd785") and label.text.contains(tr("Clear %ds")%remain),"guest actual defender clear action")
-		await create_timer(.45).timeout
+		var actual_left:float=s.slots[&"b_switch"].timer-s.COOLDOWN+s.ACTIVE_FOR
+		print("CLASH DEFENSE before clear remaining ",actual_left)
+		_check(actual_left>.20,"real clear is still available before natural expiry")
 		await _tap_until(func():return not s.blocked(2),"guest clears east crate")
 	await _until(func():return not s.blocked(2),5,"clear replicated on both")
 	_check(not shared.obstacles[1].visible and shared.obstacles[1].collision_layer==0 and not shared.hazard_materials[1].emission_enabled,"actual cleared east obstacle")
 	_check(s.slots[&"b_switch"].timer>0 and s.slots[&"b_switch"].timer<=11.01 and not s.can_use(driver,&"b_switch"),"original recharge not reset by clearing")
-	if not host:touch_button("Clear",false)
+	if not host:
+		touch_button("Clear",false)
+		_check(s.slots[_id("work_3")].item==State.Item.SHRIMP,"actual preserved own food after defense")
 	print("CLASH REVERSE busy refused and defender cleared ",args[0]," elapsed ",s.elapsed)
 	print("SHARED_DUEL ", args[0], " local=",s.score," rival=",duel.opponent_score," clock=",s.elapsed)
 	if host:
@@ -220,7 +255,7 @@ func _run() -> void:
 func touch_button(title:String,ready:bool)->void:
 	if not is_instance_valid(game.touch):return
 	game.touch.update_actions(shared,driver)
-	_check(game.touch._button_title(&"use_station")==tr(title) and game.touch.available==ready,"actual LAN touch verb/availability "+title)
+	_check(game.touch._button_title(&"use_station")==tr(title) and game.touch.available==ready,"actual LAN touch verb/availability expected "+title+" got "+game.touch.verb+" "+str(game.touch.available))
 
 
 func _make_plate(shrimp:bool)->void:

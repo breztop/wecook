@@ -29,33 +29,36 @@ func chop_live(source:StringName,x:float,dirty:int,clean:int,cut:int)->bool:
 	if not await until_done(func():return room.state.slots[&"rinse"].item==clean):return false
 	await action()
 	if not await until_done(func():return room.state.held_item(actor)==clean):return false
-	if not await station(&"prep",-2.36,-1.77):return false
+	if not await walk(-2.36,-1.18) or not await walk(-3.54,.59) or not await station(&"prep",-3.54,1.77):return false
 	await action(room.state.rules.chop_time+.25)
 	if not await until_done(func():return room.state.slots[&"prep"].item==cut):return false
 	await action()
 	return await until_done(func():return room.state.held_item(actor)==cut)
 
 func throw_from_bridge(cut:int)->bool:
-	if not await walk(-2.36,.59) or not await walk(-1.77,.59):return false
-	# Face diagonally with ordinary movement controls, then release movement
-	# and use the real throw key (no injected direction, parcel or coordinates).
-	stop_input();Input.action_press("move_right");Input.action_press("move_back")
-	await create_timer(.075).timeout;stop_input()
-	await create_timer(.055).timeout
-	var facing:Vector3=room.cooks[actor].facing
-	var path=room.flight.aim_path(actor,Vector2(facing.x,facing.z))
-	if not path.valid or path.station!=&"assembly":
-		print("THROW AIM FAIL ",room.cooks[actor].position," facing ",facing," actual target ",path.station," at ",path.target);return false
-	Input.action_press("throw_food");await create_timer(.16).timeout;Input.action_release("throw_food")
-	var ok:=await until_done(func():return room.state.slots[&"assembly"].item==cut or (room.state.held_item(actor)==Item.EMPTY and room.state.held_item(2) in [Item.FISH_PLATE,Item.SHRIMP_PLATE,cut]),5000)
-	if ok:real_throws+=1
-	print("SUSHI LAN actual thrown ",cut," to ",path.station," elapsed ",room.state.elapsed," ok ",ok)
-	return ok
+	# The moved corner table is reachable from the outer left aisle.
+	# Try legal real keyboard aiming positions, never inject a throw vector.
+	for spot in [Vector2(-1.18,1.77),Vector2(-1.77,1.18),Vector2(-1.77,1.77)]:
+		if not await walk(-2.36,1.18) or not await walk(spot.x,spot.y):continue
+		stop_input();Input.action_press("move_right");Input.action_press("move_back")
+		await create_timer(.075).timeout;stop_input()
+		await create_timer(.055).timeout
+		var facing:Vector3=room.cooks[actor].facing
+		var path=room.flight.aim_path(actor,Vector2(facing.x,facing.z))
+		if not path.valid or path.station!=&"assembly":
+			print("THROW AIM retry ",room.cooks[actor].position," facing ",facing," actual target ",path.station," at ",path.target)
+			continue
+		Input.action_press("throw_food");await create_timer(.16).timeout;Input.action_release("throw_food")
+		var ok:=await until_done(func():return room.state.slots[&"assembly"].item==cut or (room.state.held_item(actor)==Item.EMPTY and room.state.held_item(2) in [Item.FISH_PLATE,Item.SHRIMP_PLATE,cut]),5000)
+		if ok:real_throws+=1
+		print("SUSHI LAN actual thrown ",cut," to ",path.station," elapsed ",room.state.elapsed," ok ",ok)
+		return ok
+	return false
 
 func actual_host_flow():
 	check(await chop_live(&"fish",-6.49,Item.DIRTY_FISH,Item.FISH,Item.CUT_FISH),"real host first fish catch/rinse/cut")
 	check(await cross_right(true),"host actual bridge to other pier with sliced fish")
-	check(await station(&"assembly",1.18,1.77),"host genuine new assembly handoff table")
+	check(await station(&"assembly",1.18,2.95),"host genuine new assembly handoff table")
 	await action();check(await until_done(func():return room.state.slots[&"assembly"].item==Item.CUT_FISH),"actual fish staged")
 	check(await walk(2.36,.59) and await cross_right(false),"host actual return across bridge")
 	check(await chop_live(&"shrimp",-4.13,Item.DIRTY_SHRIMP,Item.SHRIMP,Item.CUT_SHRIMP),"actual shrimp catch/rinse/cut")
@@ -76,7 +79,7 @@ func collect_plate()->bool:
 func finish_plate(expected:int,cut:int,first:bool)->bool:
 	if not await until_done(func():return room.state.slots[&"assembly"].item==cut,30000):return false
 	if first and not await until_done(func():return room.cooks[1].position.x<-.59,7000):return false
-	if not await station(&"assembly",1.18,1.77):return false
+	if not await station(&"assembly",1.18,2.95):return false
 	await action()
 	return await until_done(func():return room.state.held_item(actor)==expected)
 

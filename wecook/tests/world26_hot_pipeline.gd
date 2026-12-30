@@ -165,7 +165,7 @@ func hot_priority_and_recovery()->void:
 	print("HOT PRIORITY/RECOVERY real two appliances and discarded soup, served ",kitchen.state.served)
 func hot_setup(duo:bool)->void:
 	kitchen.start_shift(duo);kitchen.set_physics_process(false);await physics_frame
-	var info:=hot_audit();check(info.missing.is_empty() and kitchen.stations.size()==21,"all original stations")
+	var info:=hot_audit();check(info.missing.is_empty() and kitchen.stations.size()==23,"original stations and two requested counters")
 	set_sections()
 
 func _run()->void:
@@ -174,7 +174,7 @@ func _run()->void:
 	if "--measure" in args:
 		kitchen=load("res://levels/level_23/kitchen.tscn").instantiate()
 		root.add_child(kitchen);kitchen.start_shift(true);kitchen.set_physics_process(false);await physics_frame
-		var info:=hot_audit();check(info.missing.is_empty() and kitchen.stations.size()==21,"actual all original stations")
+		var info:=hot_audit();check(info.missing.is_empty() and kitchen.stations.size()==23,"all original stations and both additional counters")
 		kitchen.free();quit(int(failures>0));return
 	if not args.is_empty() and not args[0].begins_with("--"):visual_dir=args[0]
 	hot_game=load("res://game/game.tscn").instantiate();hot_game.campaign_path="";hot_game.audio.silent=true;root.add_child(hot_game);await process_frame

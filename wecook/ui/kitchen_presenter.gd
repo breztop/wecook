@@ -307,6 +307,10 @@ func race_heat_status(state: State, actor: int) -> Dictionary:
 	var statuses := PackedStringArray()
 	var ready: Array[StringName] = []
 	var burnt: Array[StringName] = []
+	var legal_hot:Array[StringName]=[]
+	var first_hot:=-1
+	var first_deadline:=INF
+	var hot_urgent:=false
 	var filling := false
 	var cooking := false
 	for i in ids.size():
@@ -324,10 +328,17 @@ func race_heat_status(state: State, actor: int) -> Dictionary:
 				description=tr("cook %ds")%maxi(0,ceili(state.heat_time(slot)-slot.timer))
 				cooking=true
 			State.Item.POT_READY:
-				var remaining:=maxi(0,ceili(state.heat_time(slot)+state.rules.burn_grace-slot.timer))
+				var deadline:=state.heat_time(slot)+state.rules.burn_grace-slot.timer
+				var remaining:=maxi(0,ceili(deadline))
 				description=tr("hot %ds")%remaining
 				ready.append(id)
+				hot_urgent=hot_urgent or remaining<=3
 				result.urgent=result.urgent or remaining<=3
+				if state.resolve_hand(actor,id)==State.HandAction.COMBINE:
+					legal_hot.append(id)
+					if deadline<first_deadline:
+						first_deadline=deadline
+						first_hot=i
 			State.Item.POT_BURNT:
 				description=tr("burnt")
 				burnt.append(id)
@@ -345,9 +356,27 @@ func race_heat_status(state: State, actor: int) -> Dictionary:
 	var staged_pot:=false
 	var staged_base:=false
 	var pour_into_base:=false
+	var staged_blank:=false
+	var sliced_fish:=false
+	var plate_cut:=false
+	var plate_surface:=false
 	for id in state.slots:
 		var slot:State.Slot=state.slots[id]
+		# Recover actual fish and finite plates on either canonical prep
+		# board or counter; the rack's count excludes these same plates.
+		if slot.kind in [State.Kind.COUNTER,State.Kind.PREP] and slot.item==State.Item.CUT_FISH:
+			if held==State.Item.EMPTY:
+				sliced_fish=sliced_fish or state.can_use(actor,id)
+			elif held==State.Item.PLATE:
+				var fish_plan:=state.resolve_hand_plan(actor,id)
+				plate_cut=plate_cut or (fish_plan.x==State.HandAction.COMBINE and fish_plan.y==State.FoodOp.COMBINE_HAND)
 		if slot.kind!=State.Kind.COUNTER:continue
+		if slot.item==State.Item.PLATE:
+			if held==State.Item.EMPTY:
+				staged_blank=staged_blank or state.resolve_hand(actor,id)==State.HandAction.SURFACE_TAKE
+			elif held==State.Item.CUT_FISH:
+				var blank_plan:=state.resolve_hand_plan(actor,id)
+				plate_surface=plate_surface or (blank_plan.x==State.HandAction.COMBINE and blank_plan.y==State.FoodOp.COMBINE_SURFACE)
 		if slot.item==State.Item.EMPTY:
 			can_stage=can_stage or state.can_use(actor,id)
 			continue
@@ -368,7 +397,8 @@ func race_heat_status(state: State, actor: int) -> Dictionary:
 	var staged_match:=-1
 	if held in [State.Item.EMPTY,State.Item.PLATE]:
 		staged_match=_staged_order(state,actor,[State.Item.FISH_PLATE,State.Item.FISH_ROLL])
-	var hot_urgent:bool=not ready.is_empty() and result.urgent
+	# A burnt pot keeps the warning color but is no longer a live
+	# deadline. It must not make a fresh pot pre-empt a matched dish.
 	if state.matching_order(held)>=0:
 		action=tr("Serve the finished dish")
 	elif held==State.Item.POT_BURNT:
@@ -381,8 +411,8 @@ func race_heat_status(state: State, actor: int) -> Dictionary:
 		action=tr("Stage rice pot off heat")
 	elif held==State.Item.RICE and filling:
 		action=tr("Fill an empty rice pot")
-	elif ready.any(func(id):return state.resolve_hand(actor,id)==State.HandAction.COMBINE):
-		action=tr("Add rice to this plate")
+	elif not legal_hot.is_empty():
+		action=tr("Add rice · %s first")%names[first_hot] if legal_hot.size()>1 else tr("Add rice to this plate")
 	elif held==State.Item.EMPTY and hot_urgent:
 		action=tr("Lift hot rice off heat")
 	elif staged_match>=0:
@@ -393,6 +423,14 @@ func race_heat_status(state: State, actor: int) -> Dictionary:
 		action=tr("No matching order · stage it")
 	elif held==State.Item.EMPTY and sushi_waiting and staged_base and (not saved.is_empty() or not ready.is_empty()):
 		action=tr("Take staged sushi base")
+	elif held==State.Item.CUT_FISH and plate_surface:
+		action=tr("Use staged clean plate")
+	elif held==State.Item.PLATE and plate_cut:
+		action=tr("Plate sliced fish")
+	elif held==State.Item.EMPTY and staged_blank and (sliced_fish or not ready.is_empty() or (sushi_waiting and not saved.is_empty())):
+		action=tr("Take staged clean plate")
+	elif held==State.Item.EMPTY and staged_blank and not state.orders.is_empty() and state.clean_plates==0:
+		action=tr("Slice fish first")
 	elif held==State.Item.EMPTY and not ready.is_empty() and state.clean_plates==0:
 		action=tr("Lift hot rice off heat")
 	elif held==State.Item.EMPTY and not burnt.is_empty():
@@ -914,10 +952,17 @@ func race_fryer_status(state: State, actor: int) -> Dictionary:
 	var can_merge_stage:=false
 	var empty_plate_available:=false
 	var staged_match_deadline:=INF
+	var chopped_ready:Array[State.Item]=[]
+	var chopped_held:=held in [State.Item.CUT_POTATO,State.Item.CUT_CHICKEN]
+	var empty_fryers:Array[StringName]=[]
+	for id in fryer_ids:
+		if state.slots[id].item==State.Item.EMPTY:empty_fryers.append(id)
 	for id in ids:
 		var slot:State.Slot=state.slots[id]
+		if held==State.Item.EMPTY and slot.item in [State.Item.CUT_POTATO,State.Item.CUT_CHICKEN] and (slot.kind==State.Kind.COUNTER or slot.kind==State.Kind.PREP) and state.can_use(actor,id):
+			chopped_ready.append(slot.item)
 		if slot.kind!=State.Kind.COUNTER:continue
-		if slot.item==State.Item.EMPTY and held not in [State.Item.FRIES_DISH,State.Item.NUGGETS_DISH,State.Item.COMBO_DISH]:continue
+		if slot.item==State.Item.EMPTY and not chopped_held and held not in [State.Item.FRIES_DISH,State.Item.NUGGETS_DISH,State.Item.COMBO_DISH]:continue
 		if slot.item not in [State.Item.EMPTY,State.Item.PLATE,State.Item.FRIES_DISH,State.Item.NUGGETS_DISH,State.Item.COMBO_DISH]:continue
 		var plan:=state.resolve_hand_plan(actor,id)
 		if plan.x==State.HandAction.REJECT:continue
@@ -945,17 +990,23 @@ func race_fryer_status(state: State, actor: int) -> Dictionary:
 		var opposite:=State.Item.NUGGETS_DISH if item==State.Item.FRIES_DISH else State.Item.FRIES_DISH
 		var hot:=State.Item.HOT_CHICKEN if item==State.Item.FRIES_DISH else State.Item.HOT_POTATO
 		return opposite in staged and state.merge_plates(item,opposite)==State.Item.COMBO_DISH or ready.any(func(id):return state.slots[id].item==hot))
-	# Only a genuinely legal collection qualifies. When two batches are
-	# ready, use their actual remaining hot life, including identical food.
+	# Only a genuine legal collection qualifies. Its deadline is the
+	# earlier of that batch burning or the actual matching single ticket.
+	# Both sides of a combo still share their original hot-life priority.
 	var first_ready:StringName=&""
 	var burn_left:=INF
+	var first_deadline:=INF
 	var ready_count:=0
 	if held==State.Item.PLATE:
 		for id in ready:
-			if not state.can_use(actor,id):continue
+			var plan:=state.resolve_hand_plan(actor,id)
+			if plan.x==State.HandAction.REJECT:continue
 			ready_count+=1
-			if float(hot_left[id])<burn_left:
-				first_ready=id;burn_left=hot_left[id]
+			var left:=float(hot_left[id])
+			var match_order:=state.matching_order(plan.z)
+			var deadline:=minf(left,state.orders[match_order].expires_at-state.elapsed) if match_order>=0 else left
+			if deadline<first_deadline or (is_equal_approx(deadline,first_deadline) and left<burn_left):
+				first_ready=id;burn_left=left;first_deadline=deadline
 	var collect_first:=""
 	if first_ready!=&"":
 		if named:collect_first=tr("Collect north fryer first" if first_ready==&"fryer" else "Collect south fryer first")
@@ -963,7 +1014,23 @@ func race_fryer_status(state: State, actor: int) -> Dictionary:
 	# A safe staged meal can wait for a near-burning legal batch, but
 	# not when its real order (or ready staged combo) expires even sooner.
 	var stage_deadline:=minf(staged_match_deadline,combo_deadline if staged_combo else INF)
-	var critical_pick:=first_ready!=&"" and burn_left<=3.0 and stage_deadline-state.elapsed>burn_left
+	var critical_pick:=first_ready!=&"" and first_deadline<=3.0 and stage_deadline-state.elapsed>first_deadline
+	var load_target:StringName=&""
+	var loadable:=0
+	if chopped_held:
+		for id in empty_fryers:
+			if state.can_use(actor,id):
+				load_target=id;loadable+=1
+	# Choose a prepared ingredient from the real board/counter only for
+	# a still-active single/combined ticket and a genuinely empty fryer.
+	var next_chopped:=State.Item.EMPTY
+	if not empty_fryers.is_empty():
+		for order in state.orders:
+			for item in chopped_ready:
+				var component:int=State.PLATE_PARTS.get(State.FRY_FOOD.get(item,item),0)
+				if component>0 and (order.recipe.components & component)==component:
+					next_chopped=item;break
+			if next_chopped!=State.Item.EMPTY:break
 	var next:=""
 	if is_side and combo_waiting and (match_idx<0 or combo_earlier) and (can_merge_stage or can_add_ready):
 		if can_merge_stage:
@@ -973,6 +1040,11 @@ func race_fryer_status(state: State, actor: int) -> Dictionary:
 		next=tr("Serve the finished dish")
 	elif held in State.BURNT or (held==State.Item.EMPTY and burnt):
 		next=tr("Discard burnt food · try again")
+	elif chopped_held:
+		if load_target!=&"":
+			next=tr("Load an empty fryer") if loadable>1 else tr("Load %s")%labels[load_target]
+		else:
+			next=tr("Both fryers busy · stage chopped food" if can_stage else "Both fryers busy · wait")
 	elif is_side and combo_waiting:
 		if missing_cooking:
 			next=tr("Other batch cooking · wait")
@@ -995,6 +1067,8 @@ func race_fryer_status(state: State, actor: int) -> Dictionary:
 		next=tr("Plates in use · retrieve a staged plate")
 	elif held==State.Item.EMPTY and (heating or not ready.is_empty()) and state.clean_plates>0:
 		next=tr("Take a plate · collect ready food")
+	elif held==State.Item.EMPTY and next_chopped!=State.Item.EMPTY:
+		next=tr("Take chopped potato" if next_chopped==State.Item.CUT_POTATO else "Take chopped chicken")
 	elif combo_waiting and held==State.Item.EMPTY:
 		next=tr("Prepare both for the combo")
 	result.text="\n".join(statuses) if next.is_empty() else "\n".join(statuses)+"\n"+next
