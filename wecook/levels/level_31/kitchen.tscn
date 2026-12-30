@@ -255,6 +255,7 @@ station_id = &"sink"
 [node name="Motion" type="Node3D" parent="World"]
 script = ExtResource("controller")
 water_gaps = true
+warn_open_air_landing = true
 conveyors = PackedStringArray("bench_6,bench_10")
 refined_belts = true
 

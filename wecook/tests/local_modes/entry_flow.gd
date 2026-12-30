@@ -23,7 +23,7 @@ func _frames(count := 2) -> void:
 		await process_frame
 
 func _run() -> void:
-	check(RoomCatalog.ids() == [&"adventure", &"arena", &"restaurant", &"versus", &"versus_bao", &"versus_fry", &"versus_heat", &"versus_pizza", &"versus_seafood", &"versus_shared"], "network room discovery includes registered arenas only")
+	check(RoomCatalog.ids() == [&"adventure", &"arena", &"restaurant", &"versus", &"versus_bao", &"versus_burger", &"versus_fry", &"versus_heat", &"versus_pizza", &"versus_seafood", &"versus_shared"], "network room discovery includes registered arenas only")
 	check(LocalCatalog.create(&"versus") == null, "network mode not accepted locally")
 	check(LocalCatalog.create(&"unknown") == null, "unknown mode refused")
 	var game = GameScene.instantiate()
@@ -70,7 +70,7 @@ func _run() -> void:
 	check(game.page is Home and game.local_activity == null, "free editor back to home")
 	check(not is_instance_valid(free), "free kitchen unloaded")
 	check(InputMap.get_actions() == local_actions, "input map unchanged")
-	check(not game.lan.active and RoomCatalog.ids() == [&"adventure", &"arena", &"restaurant", &"versus", &"versus_bao", &"versus_fry", &"versus_heat", &"versus_pizza", &"versus_seafood", &"versus_shared"], "network mode discovery retained")
+	check(not game.lan.active and RoomCatalog.ids() == [&"adventure", &"arena", &"restaurant", &"versus", &"versus_bao", &"versus_burger", &"versus_fry", &"versus_heat", &"versus_pizza", &"versus_seafood", &"versus_shared"], "network mode discovery retained")
 	check(game.page.get_node("Briefing/Multiplayer") != null and game.page.get_node("Briefing/Cookbook") != null, "old home entries preserved")
 	game.queue_free()
 	await _frames(4)

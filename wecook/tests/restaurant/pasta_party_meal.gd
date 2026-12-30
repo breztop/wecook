@@ -10,6 +10,7 @@ func cook()->bool:
 	var board:=station("board")
 	var grill:=station("grill")
 	var sink:=station("sink")
+	var topping_pass:=station("counter")
 	var exchange:int=state().stations.find(state().stations.filter(func(m):return m.kind=="counter")[1])
 	var cut:=Menu.key(Menu.I.CUT_TOMATO)
 	var pasta:=Menu.key(Menu.I.PASTA_DISH)
@@ -22,8 +23,11 @@ func cook()->bool:
 		if not await wait_for(func():return state().stations[board].item==cut,"guest work/chop tomato"):return false
 		input.working=false
 		if not await use(board,func():return state().hands[p]==cut,"guest retrieve chopped tomato"):return false
-		print("PASTA MEAL guest chopped tomato")
+		if not await use(topping_pass,func():return state().stations[topping_pass].item==cut and state().hands[p]=="","guest stages chopped tomato"):return false
+		print("PASTA MEAL guest staged chopped tomato")
 		if not await wait_for(func():return state().stations[exchange].item==pasta,"host stages pasta",55):return false
+		if not await use(topping_pass,func():return state().hands[p]==cut and state().stations[topping_pass].item=="","guest retrieves staged chopped tomato"):return false
+		print("PASTA MEAL guest recovered staged chopped tomato")
 		if not await use(grill,func():return Menu.item_id(state().stations[grill].item) in [Menu.I.CUT_TOMATO,Menu.I.PAN_TOMATO],"guest loads pan"):return false
 		if not await use(exchange,func():return state().hands[p]==pasta,"guest retrieves pasta from new second pass"):return false
 		if not await wait_for(func():return state().stations[grill].item==Menu.key(Menu.I.HOT_TOMATO),"actual cooked tomato",18):return false

@@ -2709,6 +2709,9 @@ msgstr "独立厨房 · 快速出餐"
 msgid "May land in water"
 msgstr "食材可能落水"
 
+msgid "May fall into clouds"
+msgstr "可能坠入云层"
+
 msgid "Area busy"
 msgstr "区域占用"
 
@@ -3651,3 +3654,78 @@ msgstr "换盘"
 
 msgid "Load an empty fryer"
 msgstr "装入空锅"
+
+msgid "Tidal Catch"
+msgstr "潮水捕捞"
+
+msgid "Knead"
+msgstr "和面"
+
+msgid "Roll dough"
+msgstr "擀皮"
+
+msgid "Shape"
+msgstr "成形"
+
+msgid "Pick up mantou dish"
+msgstr "拿取馒头"
+
+msgid "Pick up pork bao dish"
+msgstr "拿取猪肉包"
+
+msgid "Stage topping · free hands"
+msgstr "暂放配料 · 空出手"
+
+msgid "Take staged topping"
+msgstr "取暂放配料"
+
+msgid "Rinse now"
+msgstr "冲洗"
+
+msgid "Steam now"
+msgstr "蒸制"
+
+msgid "Finish chopping crab"
+msgstr "继续切蟹"
+
+msgid "Take chopped crab"
+msgstr "拿取已切蟹"
+
+msgid "Board occupied · stage crab"
+msgstr "砧板占用 · 暂放蟹"
+
+msgid "Board occupied"
+msgstr "砧板占用"
+
+msgid "Pick up prepared crab"
+msgstr "拿取已切蟹"
+
+msgid "Burger Race"
+msgstr "汉堡煎制竞速"
+
+msgid "Two pans · Three burgers · Wash plates"
+msgstr "双煎锅 · 三种汉堡 · 洗盘"
+
+msgid "Chop beef, roast patties, add bun and toppings, and wash plates."
+msgstr "切牛肉、煎肉饼、加入面包与配料，并清洗餐盘。"
+
+msgid "Pan 1 %s · 2 %s"
+msgstr "煎锅1 %s · 2 %s"
+
+msgid "Cook the cut beef"
+msgstr "煎制切好的牛肉"
+
+msgid "Plate pan %d first"
+msgstr "先装盘煎锅%d"
+
+msgid "Plate the hot beef"
+msgstr "装盘热肉饼"
+
+msgid "Take plate for hot beef"
+msgstr "拿净盘装热肉饼"
+
+msgid "Clear the burnt pan"
+msgstr "处理焦锅"
+
+msgid "Return empty pan"
+msgstr "归还空煎锅"

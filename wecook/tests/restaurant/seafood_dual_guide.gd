@@ -27,7 +27,67 @@ func ready_raw(r,p:int,crab:bool):
 		r.use(p,board);r.workers[p]=board
 		Rules.Cooking.tick(r.s,r.workers,Menu.rules(4).chop_time+.01);r.workers[p]=-1
 		r.use(p,board);check(r.s.hands[p]==Menu.key(I.CUT_CRAB),"actual crab chopping")
+func waiting_orders(r,n:int)->Array:
+	var waits:Array=[]
+	for i in 2000:
+		r.tick(.1)
+		for g in r.s.guests:
+			if g.state=="order":r.use(0,g.table)
+		waits=r.s.guests.filter(func(g):return g.state=="wait")
+		if waits.size()>=n:break
+	return waits
+
+func rinse_only(r,p:int,kind:String,clean:String):
+	var rinse:=find(r,"rinse")
+	r.use(p,find(r,kind));r.use(p,rinse)
+	r.workers[p]=rinse;Rules.Cooking.tick(r.s,r.workers,Menu.State.FoodRules.RINSE_TIME+.01);r.workers[p]=-1
+	check(r.s.stations[rinse].item==clean,"actual cleaned seafood retained in rinse")
+
+func blocked_crab_board():
+	var r:=Rules.new(2,"quick",0,0,0,1,"standard",12,9)
+	r.advance(Rules.Layout.SPAWNS.slice(0,2))
+	var waits:=waiting_orders(r,2)
+	check(waits.size()==2 and waits.all(func(g):return g.dish==Menu.key(I.STEAMED_CRAB_DISH)),"two actual crab orders")
+	if waits.size()<2:return
+	var board:=find(r,"board");var rinse:=find(r,"rinse");var rack:=find(r,"rack")
+	var pass0:=find(r,"counter");var pass1:=nth(r,"counter",1)
+	var steam0:=nth(r,"steam",0);var steam1:=nth(r,"steam",1)
+	ready_raw(r,0,true);r.use(0,board)
+	r.use(0,rack);r.use(0,pass0);r.use(1,rack);r.use(1,pass1)
+	rinse_only(r,1,"dirty_crab",Menu.key(I.CRAB))
+	check(r.s.stations[board].item==Menu.key(I.CUT_CRAB) and r.s.hands==["",""] and r.s.stations[pass0].item=="plate" and r.s.stations[pass1].item=="plate","actual both passes occupied with blocked rinsed crab")
+	guide(r,board,"砧板螃蟹已切好")
+	r.use(0,board);guide(r,steam0,"螃蟹已切好");r.use(0,steam0)
+	guide(r,rinse,"取走再切配");r.use(1,rinse);guide(r,board,"放砧板切配");r.use(1,board)
+	r.workers[1]=board;Rules.Cooking.tick(r.s,r.workers,Menu.rules(4).chop_time+.01);r.workers[1]=-1
+	r.use(1,board);r.use(1,steam1)
+	Rules.Cooking.tick(r.s,[],Menu.rules(4).steam_time+.1)
+	r.use(0,pass0);r.use(0,steam0);r.use(1,pass1);r.use(1,steam1)
+	check(r.s.hands==[waits[0].dish,waits[1].dish],"actual both steamed crabs")
+	check(r.use(0,waits[0].table)=="上菜" and r.use(1,waits[1].table)=="上菜","both genuine crab orders served")
+
+func blocked_lobster_steam():
+	var r:=Rules.new(2,"quick",0,0,0,1,"standard",12,9)
+	r.s.day=4;r.advance(Rules.Layout.SPAWNS.slice(0,2))
+	var waits:=waiting_orders(r,4)
+	check(waits.size()==4,"actual four waiting seafood orders")
+	if waits.size()<4:return
+	var rinse:=find(r,"rinse");var rack:=find(r,"rack")
+	var pass0:=find(r,"counter");var pass1:=nth(r,"counter",1)
+	var steam0:=nth(r,"steam",0);var steam1:=nth(r,"steam",1)
+	ready_raw(r,0,false);r.use(0,pass0);ready_raw(r,1,true);r.use(1,pass1)
+	rinse_only(r,1,"dirty_lobster",Menu.key(I.LOBSTER_RAW))
+	r.use(0,pass0);r.use(0,steam0);r.use(1,pass1);r.use(1,steam1)
+	r.use(0,rack);r.use(0,pass0);r.use(1,rack);r.use(1,pass1)
+	check(Rules.Cooking.processing(r.s,r.s.stations[steam0])>0 and Rules.Cooking.processing(r.s,r.s.stations[steam1])>0,"actual both steamers occupied")
+	guide(r,pass0,"蒸制中，先取交接桌净盘")
+	r.use(0,pass0);guide(r,rinse,"取洗净海鲜先放交接桌")
+	r.use(1,rinse);r.use(1,pass0)
+	check(r.s.stations[pass0].item==Menu.key(I.LOBSTER_RAW) and r.s.stations[rinse].item=="" and r.s.hands[0]=="plate","actual freed rinse and retained lobster, spare clean plate")
+
 func run():
+	blocked_crab_board()
+	blocked_lobster_steam()
 	var r:=Rules.new(2,"quick",0,0,0,1,"standard",12,9)
 	r.s.day=3;r.advance(Rules.Layout.SPAWNS.slice(0,2))
 	var waits:Array=[]

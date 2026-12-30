@@ -9,6 +9,8 @@ var currents: Array[Piece] = []
 var pieces: Array[Piece] = []
 @export var portals := PackedVector3Array()
 @export var water_gaps := false
+# This authored open-air kitchen warns of unsupported food landings.
+@export var warn_open_air_landing := false
 # Only authored, touching deck seams may opt into this floating-point tolerance.
 @export var deck_seam_tolerance := 0.0
 var clock := 0.0
@@ -136,8 +138,12 @@ func advance(food: Pass, seconds: float, free: Callable, replica := false) -> vo
 
 
 # Optional authored presentation hint. Never participates in authority or collision.
-func landing_risk(_point: Vector3, _station: StringName) -> bool:
-	return false
+func landing_risk(point: Vector3, station: StringName) -> bool:
+	return warn_open_air_landing and water_gaps and station == &"" and support(point) == null
+
+
+func landing_warning() -> String:
+	return tr("May fall into clouds") if warn_open_air_landing else tr("May land in water")
 
 
 func throw_distance(_start: Vector3, _direction: Vector3, distance: float) -> float:

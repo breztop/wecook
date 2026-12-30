@@ -21,6 +21,47 @@ func fill(r,p:int,side:int,ingredients:Array):
 func guide(r,id:int,token:String):
 	var step:=Tutorial.service_step(r.s)
 	check(step.get("target",-1)==id and step.get("message","").contains(token),"actual guide "+str(step)+" target "+str(id)+" token "+token)
+func _staged_raw_demand():
+	var r:=Rules.new(2,"quick",0,0,0,1,"standard",12,6)
+	check(r.advance(Rules.Layout.SPAWNS.slice(0,2))=="开始营业","dual real first day opens")
+	var first:Dictionary={}
+	var second:Dictionary={}
+	for n in 1500:
+		r.tick(.1)
+		for g in r.s.guests:
+			if g.state!="order":continue
+			if first.is_empty():
+				first=g;r.use(0,g.table)
+			else:second=g;break
+		if not second.is_empty():break
+	check(not first.is_empty() and not second.is_empty(),"one actual waiting, one actual seated unaccepted")
+	if first.is_empty() or second.is_empty():return
+	var t0:=nth(r,"tray",0);var t1:=nth(r,"tray",1)
+	var c0:=nth(r,"counter",0);var c1:=nth(r,"counter",1)
+	var o0:=nth(r,"oven",0);var o1:=nth(r,"oven",1)
+	fill(r,0,0,["dough","redfruit","cheese"])
+	fill(r,1,1,["dough","redfruit","cheese"])
+	r.use(0,t0);r.use(0,c0);r.use(1,t1);r.use(1,c1)
+	check(r.s.stations[c0].item==Menu.key(I.BASE_7) and r.s.stations[c1].item==Menu.key(I.BASE_7) and r.s.hands==["",""],"two genuine completed raw trays on counters")
+	guide(r,c0,"取交接桌的完整烤盘")
+	r.use(1,c0);guide(r,o0,"配料齐全");r.use(1,o0)
+	check(Rules.Cooking.processing(r.s,r.s.stations[o0])>0 and r.s.stations[c1].item==Menu.key(I.BASE_7),"one actual bake covers first order")
+	check(Tutorial.service_step(r.s).is_empty(),"do not recommend duplicate tray when only accepted order covered")
+	check(r.use(0,second.table)=="已点餐","real second accepted order")
+	guide(r,c1,"取交接桌的完整烤盘")
+	var cached:=Tutorial.service_step(r.s)
+	r.tick(.1)
+	check(is_same(cached,Tutorial.service_step(r.s)),"stable demand and unchanged tray reuse cached marker")
+	r.use(0,c1);guide(r,o1,"配料齐全");r.use(0,o1)
+	check(Rules.Cooking.processing(r.s,r.s.stations[o0])>0 and Rules.Cooking.processing(r.s,r.s.stations[o1])>0,"two genuine bakes for two real accepted orders")
+	Rules.Cooking.tick(r.s,[],Menu.rules(3).bake_time+.1)
+	r.use(0,nth(r,"rack",0));r.use(1,nth(r,"rack",1))
+	r.use(0,o1);r.use(1,o0)
+	check(r.s.hands==[first.dish,second.dish],"both canonical plates")
+	check(r.use(1,first.table)=="上菜" and r.use(0,second.table)=="上菜","two actual matching orders served")
+	r.use(0,o1);r.use(0,t1);r.use(1,o0);r.use(1,t0)
+	check(r.s.stations[t0].item==Menu.key(I.TRAY_0) and r.s.stations[t1].item==Menu.key(I.TRAY_0),"both actual empty trays returned")
+
 func run():
 	var r:=Rules.new(2,"quick",0,0,0,1,"standard",12,6)
 	r.s.day=5;r.advance(Rules.Layout.SPAWNS.slice(0,2))
@@ -77,5 +118,6 @@ func run():
 	r.use(0,nth(r,"rack",0));r.use(0,oven0)
 	guide(r,plain.table,"原味披萨完成")
 	check(r.use(0,plain.table)=="上菜" and chicken.state=="eat" and plain.state=="eat","actual complete family service")
+	_staged_raw_demand()
 	print("PIZZA PEAK GUIDE ",checks," checks ",errors," failures")
 	quit(int(errors>0))

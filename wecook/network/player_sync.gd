@@ -92,8 +92,14 @@ func _process(delta: float) -> void:
 	var cook := kitchen.cooks[actor]
 	if not sync.is_local_owned() and sync.is_remote_authority():
 		_restore_motion(cook)
-		cook.position.x = pos.x
-		cook.position.z = pos.y
+		var presented := Vector3(pos.x,cook.position.y,pos.y)
+		if kitchen.motion and kitchen.motion.has_method("presentation_peer_position"):
+			var filtered:Vector3 = kitchen.motion.presentation_peer_position(cook,presented)
+			if filtered != presented:
+				presented = filtered
+				display = Vector2(filtered.x,filtered.z)
+		cook.position.x = presented.x
+		cook.position.z = presented.z
 		cook.facing = Vector3(sin(yaw), 0, cos(yaw))
 	cook.avatar.position.x = display.x - cook.position.x
 	cook.avatar.position.z = display.y - cook.position.z

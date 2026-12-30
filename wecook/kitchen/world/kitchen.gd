@@ -540,6 +540,8 @@ func target_for(cook: Cook) -> StringName:
 	var best: StringName = &""
 	for id in stations:
 		var station := stations[id]
+		if station.kind == State.Kind.CATCH and not station.focus_available(state):
+			continue
 		var offset := station.horizontal_offset(cook.global_position)
 		var distance := offset.length()
 		if distance > REACH:

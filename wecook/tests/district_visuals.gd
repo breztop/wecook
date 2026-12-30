@@ -38,8 +38,8 @@ func _run() -> void:
 		check(route.vehicle.limit.is_equal_approx(District.ARENA_EXTENT if id == &"arena" else Vector3(17,0,24)), "district vehicle limit")
 		print("DISTRICT OBSTACLES ",id," ",route.vehicle.obstacles.size())
 		# Baseline .152 has 45 arena and 24 restaurant reservations;
-		# the new seafood court adds exactly two, outside the driving spur.
-		check(route.vehicle.obstacles.size() == (47 if id == &"arena" else 24), "authored obstacle count")
+		# the seafood and burger courts each add two, outside the driving spurs.
+		check(route.vehicle.obstacles.size() == (49 if id == &"arena" else 24), "authored obstacle count")
 		check(route.details.instances.is_empty(), "shared detail batches flushed")
 		check(route.has_node("Meadow") and route.has_node("Scree"), "coastal decoration")
 		check(is_equal_approx(route.camera.environment.ambient_light_energy, .235 * .86), "co-op ambient lighting")
@@ -76,6 +76,7 @@ func _run() -> void:
 					check(route.vehicle.clear_at(Vector3(x,0,z),0), "clear arena loop cross road")
 			for z in range(8,15):
 				check(route.vehicle.clear_at(Vector3(8,0,z),0), "clear southeast arena spur")
+				check(route.vehicle.clear_at(Vector3(-8,0,z),0), "clear southwest arena spur")
 			var crowd := 0
 			var batches := 0
 			for child in route.get_children():

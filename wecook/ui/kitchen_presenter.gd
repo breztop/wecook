@@ -67,6 +67,11 @@ func hud_view(state: State, focused: Dictionary[int, StringName], paused: bool, 
 				view.race_status=pizza.text
 				view.race_urgent=view.race_urgent or pizza.urgent
 				view.race_font_max=28
+			elif state.rules.recipes.size()==3 and state.rules.recipes.all(func(r):return r.components in [State.PLATE_MASK[State.Item.BURGER_DISH],State.PLATE_MASK[State.Item.CHEESEBURGER_DISH],State.PLATE_MASK[State.Item.GREEN_BURGER_DISH]]):
+				var burger:=race_burger_status(state,actor)
+				view.race_status=burger.text
+				view.race_urgent=view.race_urgent or burger.urgent
+				view.race_font_max=28
 			elif state.rules.recipes.size()==2 and state.rules.recipes.all(func(r):return r.components in [State.Recipe.STEAMED_CRAB,State.Recipe.STEAMED_LOBSTER]):
 				var seafood:=race_seafood_status(state,actor)
 				view.race_status=seafood.text
@@ -512,6 +517,21 @@ func race_pizza_status(state:State,actor:int)->Dictionary:
 	var staged_plate:=false
 	var staged_empty_tray:=false
 	var can_stage:=false
+	var add_on_tray:=false
+	var hand_tray_results:Array[int]=[]
+	var staged_toppings:Array[State.Item]=[]
+	for id in state.slots:
+		var candidate:State.Slot=state.slots[id]
+		if candidate.kind in [State.Kind.COUNTER,State.Kind.PREP,State.Kind.PIZZA_TRAY]:
+			if State.on_tray(candidate.item) and held in State.INPUTS:
+				var add_plan:=state.resolve_hand_plan(actor,id)
+				add_on_tray=add_on_tray or (add_plan.x==State.HandAction.SPECIAL and add_plan.y==State.FoodOp.JOIN_SLOT)
+			elif State.on_tray(held) and candidate.item in State.INPUTS:
+				var hand_plan:=state.resolve_hand_plan(actor,id)
+				if hand_plan.x==State.HandAction.SPECIAL and hand_plan.y==State.FoodOp.JOIN_HAND:
+					hand_tray_results.append(int(State.TRAYS.get(hand_plan.z,0)))
+			elif held==State.Item.EMPTY and candidate.item in State.INPUTS and state.can_use(actor,id):
+				staged_toppings.append(candidate.item)
 	for id in state.slots:
 		var slot:State.Slot=state.slots[id]
 		if slot.kind!=State.Kind.COUNTER:continue
@@ -531,14 +551,26 @@ func race_pizza_status(state:State,actor:int)->Dictionary:
 	var tray_target:=false
 	var ready_tray:=false
 	var ready_counter:=false
+	var hand_add_needed:=false
+	var staged_topping_needed:=false
 	if uncovered>=0:
 		var formula=State.FORMULAS.find_key(state.orders[uncovered].recipe.components)
 		if formula!=null:
+			# A complete plain tray can still become an ordered meat pizza.
+			# Only an actual legal JOIN_HAND that advances the target qualifies.
+			hand_add_needed=State.on_tray(held) and State.TRAYS.get(held,0)!=int(formula) and hand_tray_results.any(func(mask):return mask>0 and (mask & int(formula))==mask)
 			for id in state.slots:
 				var slot:State.Slot=state.slots[id]
 				if slot.kind not in [State.Kind.COUNTER,State.Kind.PIZZA_TRAY] or not State.on_tray(slot.item):continue
 				var mask:int=State.TRAYS[slot.item]
 				tray_target=tray_target or (mask & int(formula))==mask
+				if (mask & int(formula))==mask:
+					for item in staged_toppings:
+						var assembled:=state.assemble(slot.item,item)
+						var joined:int=State.TRAYS.get(assembled,0)
+						if assembled!=State.Item.EMPTY and (joined & int(formula))==joined:
+							staged_topping_needed=true
+							break
 				if mask==int(formula) and state.can_use(actor,id):
 					ready_tray=ready_tray or slot.kind==State.Kind.PIZZA_TRAY
 					ready_counter=ready_counter or slot.kind==State.Kind.COUNTER
@@ -569,14 +601,18 @@ func race_pizza_status(state:State,actor:int)->Dictionary:
 		action=tr("Take empty tray from oven")
 	elif held==State.Item.EMPTY and staged_empty_tray and trays.any(func(id):return state.slots[id].item==State.Item.EMPTY):
 		action=tr("Return tray from counter")
+	elif hand_add_needed or add_on_tray:
+		action=tr("Add topping to tray")
 	elif held in [State.Item.BASE_7,State.Item.BASE_15,State.Item.BASE_23] and ovens.any(func(id):return state.can_use(actor,id)):
 		action=tr("Load a complete pizza tray")
-	elif held in State.CHOPPED and trays.any(func(id):return state.can_use(actor,id)):
-		action=tr("Add topping to tray")
+	elif held in State.CHOPPED and can_stage:
+		action=tr("Stage topping · free hands")
 	elif held==State.Item.EMPTY and ready_counter and ovens.any(func(id):return state.slots[id].item==State.Item.EMPTY):
 		action=tr("Take staged pizza tray")
 	elif held==State.Item.EMPTY and ready_tray and ovens.any(func(id):return state.slots[id].item==State.Item.EMPTY):
 		action=tr("Complete tray · take to oven")
+	elif held==State.Item.EMPTY and staged_topping_needed:
+		action=tr("Take staged topping")
 	elif held==State.Item.EMPTY and baking and tray_target and state.clean_plates>0:
 		action=tr("Next tray: %s")%tr(state.orders[uncovered].recipe.title)
 	elif held==State.Item.EMPTY and baking and state.clean_plates>0 and action.is_empty():
@@ -588,6 +624,61 @@ func race_pizza_status(state:State,actor:int)->Dictionary:
 	elif held==State.Item.EMPTY and action.is_empty() and state.orders.size()>0 and trays.any(func(id):return State.on_tray(state.slots[id].item)):
 		action=tr("Prepare toppings on a tray")
 	result.text=ledger.get_slice("\n",0)+"\n"+(tr("Oven 1 %s · 2 %s")%[status[0],status[1]])
+	if not action.is_empty():result.text+="\n"+action
+	return result
+
+
+# Twin-pan burger race: observe canonical skillet items and real hand plans.
+# This is presentation only; shared recipes, timers and inventory stay in State.
+func race_burger_status(state:State,actor:int)->Dictionary:
+	var result:={"text":"","urgent":false}
+	var ledger:=race_plate_status(state,actor)
+	if ledger.is_empty():return result
+	var ids:=[&"pan",&"pan_2"]
+	var desc:=PackedStringArray()
+	var ready:Array[StringName]=[]
+	var first:=-1
+	var limit:=INF
+	var cooking:=false
+	var burnt:=false
+	for i in ids.size():
+		var slot:State.Slot=state.slots.get(ids[i])
+		if not slot or slot.kind!=State.Kind.PAN:
+			result.text=ledger;return result
+		match slot.item:
+			State.Item.SKILLET:desc.append(tr("idle"))
+			State.Item.PAN_BEEF:
+				cooking=true
+				desc.append(tr("cook %ds")%maxi(0,ceili(state.heat_time(slot)-slot.timer)))
+			State.Item.HOT_BEEF:
+				var left:=state.heat_time(slot)+state.rules.burn_grace-slot.timer
+				desc.append(tr("ready %ds left")%maxi(0,ceili(left)))
+				ready.append(ids[i])
+				result.urgent=result.urgent or left<=3
+				if left<limit:first=i;limit=left
+			State.Item.PAN_BURNT:
+				burnt=true;result.urgent=true;desc.append(tr("burnt"))
+			State.Item.EMPTY:desc.append(tr("idle"))
+			_:desc.append(tr(State.ITEM_NAMES[slot.item]))
+	var held:=state.held_item(actor)
+	var action:=ledger.get_slice("\n",1) if "\n" in ledger else ""
+	if state.matching_order(held)>=0:action=tr("Serve the finished dish")
+	elif held==State.Item.CUT_BEEF and ids.any(func(id):return state.can_use(actor,id)):
+		action=tr("Cook the cut beef")
+	elif held==State.Item.PLATE and not ready.is_empty():
+		var legal:=ready.filter(func(id):return state.can_use(actor,id))
+		if not legal.is_empty():action=tr("Plate pan %d first")%(first+1) if legal.size()>1 else tr("Plate the hot beef")
+	elif held==State.Item.EMPTY and not ready.is_empty() and state.clean_plates>0:
+		action=tr("Take a plate beside the sink") if state.drained_plates==state.clean_plates else tr("Take plate for hot beef")
+	elif held==State.Item.EMPTY and burnt:
+		action=tr("Clear the burnt pan")
+	elif held==State.Item.PAN_BURNT:
+		action=tr("Clear the burnt pan")
+	elif held==State.Item.SKILLET and ids.any(func(id):return state.can_use(actor,id)):
+		action=tr("Return empty pan")
+	elif held==State.Item.EMPTY and cooking and state.clean_plates>0:
+		action=tr("Prepare a clean plate")
+	result.text=ledger.get_slice("\n",0)+"\n"+tr("Pan 1 %s · 2 %s")%[desc[0],desc[1]]
 	if not action.is_empty():result.text+="\n"+action
 	return result
 
@@ -630,6 +721,8 @@ func race_seafood_status(state:State,actor:int)->Dictionary:
 			burnt=true;result.urgent=true;desc.append(tr("burnt"))
 		else:desc.append(tr(State.ITEM_NAMES[slot.item]))
 	var rinse:State.Slot=state.slots.get(&"rinse")
+	var board:State.Slot=state.slots.get(&"prep")
+	var board_action:=state.resolve_hand(actor,&"prep")
 	var action:=ledger.get_slice("\n",1) if "\n" in ledger else ""
 	var legal_hot:=hot.filter(func(id):return state.resolve_hand(actor,id)==State.HandAction.SPECIAL)
 	var staged:=-1
@@ -663,7 +756,11 @@ func race_seafood_status(state:State,actor:int)->Dictionary:
 	elif held==State.Item.DIRTY_PLATES:pass
 	elif held in State.RINSE_MAP:
 		action=tr("Rinse seafood") if rinse and state.can_use(actor,&"rinse") else tr("Rinse occupied · stage seafood")
-	elif held==State.Item.CRAB:action=tr("Chop the clean crab")
+	elif held==State.Item.CRAB:
+		if board_action==State.HandAction.PREP_TRANSFER:
+			action=tr("Chop the clean crab")
+		elif board and board.item!=State.Item.EMPTY:
+			action=tr("Board occupied · stage crab") if free_counter else tr("Board occupied")
 	elif held in prepared:
 		action=tr("Steam the prepared seafood") if ids.any(func(id):return state.can_use(actor,id)) else tr("Both steamers busy · stage seafood")
 	elif held==State.Item.BURNT:action=tr("Clear burnt seafood · reuse steamer")
@@ -678,7 +775,14 @@ func race_seafood_status(state:State,actor:int)->Dictionary:
 	elif held==State.Item.EMPTY and state.clean_plates==0:pass
 	elif held==State.Item.EMPTY and burnt:action=tr("Clear burnt seafood · reuse steamer")
 	elif held==State.Item.EMPTY and rinse and rinse.item!=State.Item.EMPTY:
-		action=tr("Wait for seafood rinse") if rinse.item in State.RINSE_MAP else tr("Take rinsed seafood")
+		# Rinsing is manual HOLD work: waiting never advances it.
+		var rinse_action:=state.resolve_hand(actor,&"rinse")
+		if rinse_action==State.HandAction.HOLD:action=tr("Hold to rinse")
+		elif rinse_action==State.HandAction.RINSE_TAKE:action=tr("Take rinsed seafood")
+	elif held==State.Item.EMPTY and board and board.item==State.Item.CRAB and board_action==State.HandAction.HOLD:
+		action=tr("Finish chopping crab")
+	elif held==State.Item.EMPTY and board and board.item==State.Item.CUT_CRAB and board_action==State.HandAction.PREP_TRANSFER:
+		action=tr("Take chopped crab")
 	elif held==State.Item.EMPTY and staged_seafood:
 		action=tr("Take staged seafood")
 	elif held==State.Item.EMPTY and next!=0 and ids.any(func(id):return state.slots[id].item==State.Item.EMPTY):
@@ -803,7 +907,7 @@ func race_bao_status(state: State, actor: int) -> Dictionary:
 	var next:=""
 	if state.matching_order(held)>=0:
 		next=tr("Serve the finished dish")
-	elif held in State.BURNT or (held==State.Item.EMPTY and burnt and hot.is_empty()):
+	elif held in State.BURNT or (held==State.Item.EMPTY and burnt and hot.is_empty() and staged_match<0):
 		next=tr("Discard burnt food · try again")
 	elif held in [State.Item.MANTOU_DISH,State.Item.PORK_BAO_DISH] and can_stage:
 		next=tr("No matching order · stage it")

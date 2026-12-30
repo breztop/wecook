@@ -1176,7 +1176,7 @@ func _refresh_hud() -> void:
 		second_face.visible = kitchen.co_op
 		second_face.disabled = not _eligible(2)
 		face_button.text = "P1 :D" if kitchen.co_op else ":D"
-	var view := _presenter.hud_view(kitchen.state, kitchen.focused, kitchen.shift_paused, kitchen.co_op, actor, lan.active and lan.mode.id in [&"versus",&"versus_heat",&"versus_fry",&"versus_bao",&"versus_pizza",&"versus_seafood"])
+	var view := _presenter.hud_view(kitchen.state, kitchen.focused, kitchen.shift_paused, kitchen.co_op, actor, lan.active and lan.mode.id in ArenaCatalog.MODES and lan.mode.id != &"versus_shared")
 	if lan.active and lan.mode.id == &"versus_shared":
 		var active_order := kitchen.state.matching_order(kitchen.state.held_item(actor))
 		for i in view.tickets.size():

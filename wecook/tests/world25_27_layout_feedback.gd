@@ -4,30 +4,29 @@ func position_is(id:StringName,x:float,z:float)->void:
 	var p:Vector3=kitchen.stations[id].position
 	check(is_equal_approx(p.x,x) and is_equal_approx(p.z,z),"requested station position "+id)
 
-# Actual collision shapes, including the sink's reparented drain, not
-# decorative model bounds or the station centers. Ignore edge contact.
-func footprints(station:Node3D)->Array[Rect2]:
-	var boxes:Array[Rect2]=[]
-	for shape_node in station.find_children("*","CollisionShape3D",true,false):
-		var col:=shape_node as CollisionShape3D
-		if col.disabled or not col.shape is BoxShape3D:continue
-		var half:Vector3=(col.shape as BoxShape3D).size*.5
-		var b:=col.global_transform.basis
-		var x:=absf(b.x.x)*half.x+absf(b.y.x)*half.y+absf(b.z.x)*half.z
-		var z:=absf(b.x.z)*half.x+absf(b.y.z)*half.y+absf(b.z.z)*half.z
-		boxes.append(Rect2(Vector2(col.global_position.x-x,col.global_position.z-z),Vector2(2*x,2*z)))
-	return boxes
-
+const Footprint:=preload("res://tests/support/fixture_footprint.gd")
+# Scope: only the requested named positions and enabled cardinal solid box
+# footprints of these three scenes. Unsupported solid shapes require review;
+# Area3D/trigger shapes are explicit exclusions. Visual alignment is audited
+# separately from physics overlap using the fixed camera.
 func all_targets()->void:
 	regions[1]=reachable(kitchen,kitchen.spawns[1].position);collect_approaches(1)
 	var ids:=kitchen.stations.keys()
+	var coverage:Dictionary={}
+	var boxes:=0;var areas:=0;var disabled:=0;var reviews:Array=[]
+	for id in ids:
+		var result:=Footprint.scan(kitchen.stations[id]);coverage[id]=result
+		boxes+=result.boxes.size();areas+=result.areas.size();disabled+=result.disabled.size()
+		for msg in result.review:reviews.append(str(id)+": "+msg)
+		check(result.complete,"supported solid coverage or explicit review: "+str(id)+" "+str(result.review))
+	print("LAYOUT COVERAGE boxes ",boxes," trigger ",areas," disabled ",disabled," review ",reviews," visual alignment separate")
 	for i in ids.size():
 		check(not approaches[ids[i]].is_empty(),"physical approach "+ids[i])
 		for j in range(i+1,ids.size()):
 			check(kitchen.stations[ids[i]].position.distance_to(kitchen.stations[ids[j]].position)>.05,"no coincident station centers")
-			for a in footprints(kitchen.stations[ids[i]]):
-				for b in footprints(kitchen.stations[ids[j]]):
-					var inter:=a.intersection(b)
+			for a in coverage[ids[i]].boxes:
+				for b in coverage[ids[j]].boxes:
+					var inter:Rect2=a.rect.intersection(b.rect)
 					check(inter.size.x<=.025 or inter.size.y<=.025,"actual box footprint overlap: "+ids[i]+" / "+ids[j])
 	var p2:=kitchen.spawns[2].position
 	check(regions[1].has(Vector2i(roundi(p2.x/.59),roundi(p2.z/.59))),"both spawns physically connected")

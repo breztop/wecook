@@ -216,6 +216,7 @@ station_id = &"work_15"
 [node name="Motion" type="Node3D" parent="World"]
 script = ExtResource("controller")
 water_gaps = true
+safe_portal_arrivals = true
 portals = PackedVector3Array(-4.13, 0, -2.95, 2.95, 0, -1.77, -1.77, 0, 1.77, 6.49, 0, 1.77)
 change_at = 180.0
 

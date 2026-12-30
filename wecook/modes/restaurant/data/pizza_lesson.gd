@@ -89,6 +89,42 @@ static func _ready_step(s:Dictionary,hands:Array,ready:Array)->Dictionary:
 	if not plan.is_empty():plan.urgent=urgent
 	return plan
 
+# Completed raw pizzas can be passed on ordinary counters as well as
+# held in hands. Only suggest a truly retrievable tray with a legal
+# empty oven and a waiting order not already covered by another oven.
+static func _staged_tray(s:Dictionary,waits:Array)->Dictionary:
+	if waits.is_empty():return {}
+	var empty_oven:=_find(s,["oven"],func(m):return m.item=="" and not m.get("fire",false))
+	if empty_oven<0:return {}
+	var oven:Dictionary=s.stations[empty_oven]
+	var staged:Dictionary={}
+	for i in s.stations.size():
+		var m:Dictionary=s.stations[i]
+		if m.kind!="counter":continue
+		var raw:=Menu.item_id(m.item)
+		if not Menu.State.TRAYS.has(raw) or not Menu.State.COOKED.has(raw):continue
+		var take:=Cooking.simulate(s,m,"")
+		if take.is_empty() or take.hand!=m.item:continue
+		var load:=Cooking.simulate(s,oven,take.hand)
+		if load.is_empty() or load.hand!="" or load.item!=take.hand:continue
+		var dish:=_baked_dish(s,oven,raw)
+		if dish!="" and not staged.has(dish):staged[dish]=i
+	if staged.is_empty():return {}
+	var covered:Dictionary={}
+	for m in s.stations:
+		if m.kind!="oven" or m.get("fire",false):continue
+		var dish:=_baked_dish(s,m,Menu.item_id(m.item))
+		if dish=="" and _window(s,m)>=0.0:
+			dish=Cooking.simulate(s,m,Menu.key(I.PLATE)).get("hand","")
+		if dish!="":covered[dish]=covered.get(dish,0)+1
+	for g in waits:
+		if covered.get(g.dish,0)>0:
+			covered[g.dish]-=1
+			continue
+		if staged.has(g.dish):
+			return _guide(staged[g.dish],"取交接桌的完整烤盘，放入空烤箱。")
+	return {}
+
 static func _choose(s:Dictionary,waits:Array)->Dictionary:
 	var hands:=_active_hands(s)
 	var free:bool=hands.has("")
@@ -134,6 +170,14 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 			var p:=Cooking.simulate(s,m,"")
 			return m.item==burnt and not p.is_empty() and p.hand==empty_tray)
 		if burnt_oven>=0:return _guide(burnt_oven,"披萨烧焦，取回空烤盘重新制作。")
+		# A ready oven without a usable clean plate still needs the
+		# existing wash/recovery path, not a recommendation to start
+		# another bake. Keep the usual low-stock care before new work.
+		if ready.is_empty():
+			var staged_raw:=_staged_tray(s,waits)
+			if not staged_raw.is_empty():
+				var low_stock_care:=_plate_care(s,hands,s.stock<=2)
+				return staged_raw if low_stock_care.is_empty() else low_stock_care
 	# Distinguish the three real tray recipes when a chopped topping
 	# could fit two different holders. Only choose legal intermediate
 	# masks that still belong to an actual waiting recipe.

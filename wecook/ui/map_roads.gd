@@ -95,8 +95,8 @@ func build_arena(details, stops: Array) -> MeshInstance3D:
 				_district_segment(details,p+Vector3.RIGHT*1.45,Vector3(x_positions[i+1]-1.45,0,row))
 	for x in x_positions:
 		_district_segment(details,Vector3(x,0,1.45),Vector3(x,0,7.4-1.45))
-	if stops.size()>6:
-		var pier:Vector3=stops[6]
+	for i in range(6,stops.size()):
+		var pier:Vector3=stops[i]
 		_district_segment(details,Vector3(pier.x,0,7.4+1.45),pier-Vector3.BACK*1.45)
 		details.place(&"Landing",pier)
 	return _finish()

@@ -30,6 +30,18 @@ static func _sauce_dish(s:Dictionary,sauce:String)->String:
 		if Menu.item_id(out) in [I.TOMATO_PASTA_DISH,I.BEEF_PASTA_DISH,I.MUSHROOM_PASTA_DISH]:return out
 	return ""
 
+# Predict the finished order from a legal cut-topping load using the
+# same pan transition and plated merge as the cooking kernel.
+static func _topping_dish(s:Dictionary,pan:Dictionary,cut:String)->String:
+	var load:=Cooking.simulate(s,pan,cut)
+	if load.is_empty() or load.hand!="":return ""
+	var cooked:int=Menu.State.FRYING.get(Menu.item_id(load.item),I.EMPTY)
+	if cooked==I.EMPTY:return ""
+	var finished:=pan.duplicate()
+	finished.item=Menu.key(cooked)
+	var plate:=Cooking.simulate(s,finished,Menu.key(I.PASTA_DISH))
+	return plate.get("hand","")
+
 static func _source_for(dish:String)->Array:
 	if not _ingredient_keys.has(dish):
 		var raw:Array=[]
@@ -128,6 +140,21 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 			if free and not hands.has(pasta):
 				var id:=_pickup_plate(s)
 				if id>=0:return _guide(id,"意面已熟，先取交接桌净盘。" if s.stations[id].kind!="rack" else "意面已熟，先取净盘。")
+	# Prefer a matching already chopped topping to fetching another raw
+	# ingredient. Verify both the take and load, then the actual dish that
+	# the cooked topping would form. Do not use another order's prep.
+	if grill>=0 and s.stations[grill].item==Menu.key(I.SKILLET):
+		var pan:Dictionary=s.stations[grill]
+		for g in waits:
+			if sauces.any(func(part):return _sauce_dish(s,part)==g.dish and (hands.has(part) or _take(s,["counter","board"],part)>=0)):continue
+			for held in hands:
+				if _topping_dish(s,pan,held)==g.dish:
+					return _guide(grill,"已切配料放入空煎锅。")
+			if not free:continue
+			var staged:=_find(s,["counter","board"],func(m):
+				var take:=Cooking.simulate(s,m,"")
+				return not take.is_empty() and _topping_dish(s,pan,take.hand)==g.dish)
+			if staged>=0:return _guide(staged,"取砧板已切配料，放入空煎锅。" if s.stations[staged].kind=="board" else "取交接桌已切配料，放入空煎锅。")
 	# When there isn't already a compatible sauce half or heating pan,
 	# lead to the real source that belongs to the next actual order.
 	# The recipe graph supplies its raw ingredient; the source and

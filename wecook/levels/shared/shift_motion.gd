@@ -316,3 +316,10 @@ func portal_arrival(cook:CharacterBody3D,index:int,before:Vector3,at:Vector3) ->
 	# All dry exits are blocked: stay just outside the entrance rather
 	# than displacing another cook. The next normal walk may try again.
 	return before
+
+
+# Remote presentation only; no authority, command, or encoded pose change.
+func presentation_peer_position(cook:CharacterBody3D,sampled:Vector3)->Vector3:
+	if not safe_portal_arrivals or support(sampled)!=null:return sampled
+	if support(cook.position)!=null:return cook.position
+	return room.spawns[cook.cook_number].position

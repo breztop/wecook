@@ -11,7 +11,50 @@ func chop(r,p:int,source:String):
 	r.use(p,find(r,source));r.use(p,board)
 	r.workers[p]=board;Rules.Cooking.tick(r.s,r.workers,Menu.rules(7).chop_time+.01);r.workers[p]=-1
 	r.use(p,board);r.use(p,find(r,"grill"))
+func stage_cut(r,p:int,source:String,dest:int):
+	var board:=find(r,"board")
+	r.use(p,find(r,source));r.use(p,board)
+	r.workers[p]=board;Rules.Cooking.tick(r.s,r.workers,Menu.rules(7).chop_time+.01);r.workers[p]=-1
+	if dest!=board:r.use(p,board);r.use(p,dest)
+	check(Menu.item_id(r.s.stations[dest].item) in Menu.State.PAN_FOOD,"actual staged cut topping")
+
+func staged_topping_orders():
+	for day in [1,2,3]:
+		var r:=Rules.new(2,"quick",0,0,0,1,"standard",12,7)
+		r.s.day=day;r.advance(Rules.Layout.SPAWNS.slice(0,2))
+		var dish:=Menu.key([I.TOMATO_PASTA_DISH,I.BEEF_PASTA_DISH,I.MUSHROOM_PASTA_DISH][day-1])
+		var source:String=["redfruit","raw","cap"][day-1]
+		var guest:Dictionary={}
+		for i in 2500:
+			r.tick(.1)
+			for g in r.s.guests:
+				if g.state=="order" and g.dish==dish:r.use(0,g.table);guest=g;break
+			if not guest.is_empty():break
+		check(not guest.is_empty(),"actual selected order")
+		if guest.is_empty():continue
+		var first:=find(r,"counter")
+		var second:int=r.s.stations.find(r.s.stations.filter(func(m):return m.kind=="counter")[1])
+		if day==3:second=find(r,"board")
+		stage_cut(r,1,"cap" if source!="cap" else "raw",first)
+		stage_cut(r,1,source,second)
+		var correct:String=r.s.stations[second].item
+		var wrong:String=r.s.stations[first].item
+		var stove:=find(r,"stove");var grill:=find(r,"grill")
+		r.use(0,find(r,"noodles"));r.use(0,stove)
+		guide(r,second,"取砧板已切配料" if day==3 else "取交接桌已切配料")
+		r.use(0,second)
+		check(r.s.hands[0]==correct and r.s.stations[first].item==wrong,"correct cut retrieved by other chef, wrong retained")
+		guide(r,grill,"已切配料放入空煎锅")
+		r.use(0,grill)
+		check(Menu.item_id(r.s.stations[grill].item) in Menu.State.PAN_FOOD.values(),"real pan loads")
+		Rules.Cooking.tick(r.s,[],Menu.rules(7).boil_time+.1)
+		r.use(1,find(r,"rack"));r.use(1,stove);r.use(1,grill)
+		check(r.s.hands[1]==dish and r.s.stations[first].item==wrong,"real matching finished dish, other cut preserved")
+		guide(r,guest.table,"送到已点餐")
+		check(r.use(1,guest.table)=="上菜","actual correct meal served")
+
 func run():
+	staged_topping_orders()
 	for reverse in [false,true]:
 		var r:=Rules.new(2,"quick",0,0,0,1,"standard",12,7)
 		r.s.day=4;r.advance(Rules.Layout.SPAWNS.slice(0,2))

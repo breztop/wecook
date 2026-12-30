@@ -129,9 +129,16 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 	if free:
 		var rinse_work:=_find(s,["rinse"],func(m):return Cooking.work(s,m))
 		if rinse_work>=0:return _guide(rinse_work,"空手面对清洗台，按住工作清洗海鲜。")
+		# A washed ingredient is only useful if it can move to a legal
+		# downstream device. Clear the occupied prep board first.
+		var blocked_rinse:=-1
+		var blocked_item:=""
 		for item in [crab,lobster]:
 			var rinse:=_take(s,["rinse"],item)
-			if rinse>=0:return _guide(rinse,"海鲜已洗净，取走再切配。" if item==crab else "龙虾已洗净，取走直接蒸制。")
+			if rinse<0:continue
+			if _load(s,"board" if item==crab else "steam",item)>=0:
+				return _guide(rinse,"海鲜已洗净，取走再切配。" if item==crab else "龙虾已洗净，取走直接蒸制。")
+			blocked_rinse=rinse;blocked_item=item
 		var board:=_find(s,["board"],func(m):return m.item==crab and Cooking.work(s,m))
 		if board>=0:return _guide(board,"空手面对砧板，按住工作切螃蟹。")
 		# A staged raw ingredient or chopped crab should go to the actual
@@ -142,11 +149,17 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 				var stage:=_take(s,["counter","board"],item)
 				if stage<0:continue
 				var kind:="steam" if item in [cut_crab,lobster] else "board" if item==crab else "rinse"
-				if _load(s,kind,item)>=0:return _guide(stage,"取交接桌海鲜，继续当前订单。")
+				if _load(s,kind,item)>=0:
+					return _guide(stage,"砧板螃蟹已切好，先取走蒸制。" if s.stations[stage].kind=="board" and item==cut_crab else "取交接桌海鲜，继续当前订单。")
+		if blocked_rinse>=0 and _place(s,["counter"],blocked_item)>=0:
+			return _guide(blocked_rinse,"设备正在使用，取洗净海鲜先放交接桌。")
 		var uncovered:=_uncovered(s,hands,waits)
 		if not uncovered.is_empty():
 			var source:=_raw_source(s,uncovered[0].dish)
-			if source>=0:return _guide(source,"取待洗螃蟹，先清洗再切配。" if uncovered[0].dish==Menu.key(I.STEAMED_CRAB_DISH) else "取待洗龙虾，先清洗再蒸制。")
+			if source>=0:
+				var take:=Cooking.simulate(s,s.stations[source],"")
+				if not take.is_empty() and _load(s,"rinse",take.hand)>=0:
+					return _guide(source,"取待洗螃蟹，先清洗再切配。" if uncovered[0].dish==Menu.key(I.STEAMED_CRAB_DISH) else "取待洗龙虾，先清洗再蒸制。")
 		var heat:=_find(s,["steam"],func(m):return Cooking.processing(s,m)>0.0)
 		if heat>=0 and not hands.has(plate):
 			if staged_plate>=0:return _guide(staged_plate,"蒸制中，先取交接桌净盘。")

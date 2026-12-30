@@ -8,7 +8,7 @@ const SHOPS := Tutorial.BASE_NAMES + ["Headquarters","Practice","Downtown"] + Tu
 # Arena stops are a separate district index, not campaign level numbers.
 const Arena := preload("res://modes/versus/arena_catalog.gd")
 const ARENA_NAMES := Arena.NAMES
-const ARENA_STOPS := [Vector3(-8,0,0), Vector3(8,0,0), Vector3(0,0,7.4), Vector3(8,0,7.4), Vector3(-8,0,7.4), Vector3(0,0,0), Vector3(8,0,14.0)]
+const ARENA_STOPS := [Vector3(-8,0,0), Vector3(8,0,0), Vector3(0,0,7.4), Vector3(8,0,7.4), Vector3(-8,0,7.4), Vector3(0,0,0), Vector3(8,0,14.0), Vector3(-8,0,14.0)]
 const ARENA_EXTENT := Vector3(19,0,19)
 const BUILDINGS := ["CS_RAMEN_STALL","Clockhouse","CS_SUSHI_CART","CS_SHOP_A",
 	"CS_SHOP_B","Bakery","NoodleBar","Orchard","CS_SHOP_B","CS_RAMEN_STALL","Bakery","CS_SUSHI_CART"]
@@ -120,6 +120,9 @@ static func _arena(route) -> void:
 			continue
 		if i==6:
 			_seafood_venue(route,p)
+			continue
+		if i==7:
+			_burger_venue(route,p)
 			continue
 		var court := p + Vector3(0,0,-5.25)
 		route.block(court + Vector3.DOWN * .08,Vector3(12.2,.18,6.3),"d9b27e" if i == 0 else "b6c4bc")
@@ -313,3 +316,17 @@ static func _seafood_venue(route,p:Vector3)->void:
 	route.details.place(&"SwitchRim",p+Vector3.UP*.015,0,Vector3.ONE*.89)
 	route.flags.append(route._flag(p+Vector3(0,0,1.55)))
 	route.labels.append(route._caption(p+Vector3(0,.26,-1.55),"07"))
+
+# Southwest arcade fronts the mirrored new spur, leaving old stops untouched.
+static func _burger_venue(route,p:Vector3)->void:
+	var court:=p+Vector3(0,0,3.6)
+	route.block(court+Vector3.DOWN*.08,Vector3(5.4,.18,3.8),"d0a06f")
+	route.details.contact(court,5.1,3.5)
+	for side in [-1,1]:
+		var shop:=court+Vector3(side*1.45,0,.1)
+		route._model("CS_SHOP_B",shop,.71,PI)
+		route.vehicle.reserve(shop,1.25)
+		route.block(shop+Vector3(0,.10,-1.15),Vector3(2.5,.20,.16),"d76357" if side<0 else "538dcc")
+	route.details.place(&"SwitchRim",p+Vector3.UP*.015,0,Vector3.ONE*.89)
+	route.flags.append(route._flag(p+Vector3(0,0,1.55)))
+	route.labels.append(route._caption(p+Vector3(0,.26,-1.55),"08"))

@@ -150,6 +150,12 @@ func _ready() -> void:
 		knife = $Visual.find_child("K_CUTTING_BOARD_knife", true, false)
 
 
+# Most stations retain their ordinary focus even when an action is rejected.
+# A transient catch may opt out of target ranking without changing clearance.
+func focus_available(_state: State) -> bool:
+	return true
+
+
 func horizontal_offset(from: Vector3) -> Vector3:
 	var local := to_local(from)
 	var half := reach_size * 0.5

@@ -139,15 +139,29 @@ func _make_pizza(recipe:int)->void:
 	var tray:=&"tray_2" if recipe==1 else &"tray"
 	var oven:=&"oven_2" if recipe==1 else &"oven"
 	var extra:=&"sausage" if recipe==1 else &"chicken" if recipe==2 else &""
-	var toppings:=[&"dough",&"tomato",&"cheese"] if recipe==0 else [extra,&"cheese",&"dough",&"tomato"]
+	var toppings:=[&"dough",&"tomato",&"cheese"] if recipe in [0,1] else [extra,&"cheese",&"dough",&"tomato"]
+	var surface:=tray
 	for stock in toppings:
+		if recipe==1 and stock==&"cheese":
+			# Actual partial tray is moved off holder; canonical counter
+			# assembly must still advertise the same legal topping action.
+			await _sushi_visit(tray)
+			await _sushi_visit(&"bench_3")
+			surface=&"bench_3"
 		var board:=&"prep_2" if stock in [&"sausage",&"chicken"] else &"prep"
 		await _sushi_visit(stock)
 		await _sushi_visit(board,ceili(kitchen.state.rules.chop_time*60)+6)
 		await _use(board,1,driver)
 		_pizza_feedback(tr("Add topping to tray"))
-		await _sushi_visit(tray)
-	await _sushi_visit(tray)
+		await _sushi_visit(surface)
+	if recipe==1:
+		await _sushi_visit(&"sausage")
+		await _sushi_visit(&"prep_2",ceili(kitchen.state.rules.chop_time*60)+6)
+		await _sushi_visit(surface)
+		_check(kitchen.state.held_item(1)==State.Item.BASE_7 and kitchen.state.resolve_hand_plan(1,&"prep_2").y==State.FoodOp.JOIN_HAND,"actual held plain tray upgrades with prepared sausage")
+		_pizza_feedback(tr("Add topping to tray"))
+		await _sushi_visit(&"prep_2")
+	else:await _sushi_visit(tray)
 	_check(kitchen.state.held_item(1)==[State.Item.BASE_7,State.Item.BASE_15,State.Item.BASE_23][recipe],"real pizza assembled")
 	_pizza_feedback(tr("Load a complete pizza tray"))
 	if recipe==1:
@@ -179,9 +193,13 @@ func _make_pizza(recipe:int)->void:
 		await _sushi_visit(oven)
 		await _sushi_visit(&"bench_2")
 		_check(kitchen.state.slots[&"bench_2"].item==State.Item.TRAY_0,"real empty tray temporarily staged")
+		await _sushi_visit(&"plates")
+		_check(kitchen.state.resolve_hand(1,&"bench")==State.HandAction.PLATE_SWAP,"actual clean plate exchange for staged pizza")
 		await _sushi_visit(&"bench")
 		_pizza_feedback(tr("Serve the finished dish"))
 		await _sushi_visit(&"hatch")
+		await _sushi_visit(&"bench")
+		await _sushi_visit(&"plates")
 		_pizza_feedback(tr("Return tray from counter"))
 		await _sushi_visit(&"bench_2")
 	else:
@@ -223,6 +241,18 @@ func _sea_visit(id:StringName,hold:=0.0)->void:
 	var item:int=slot.item
 	var timer:float=slot.timer
 	var washed_before:int=kitchen.state.plates_washed
+	var plan:=kitchen.state.resolve_hand_plan(1,id)
+	var title:=""
+	if id==&"rinse" and plan.x==State.HandAction.HOLD:title="Rinse now"
+	elif slot.kind==State.Kind.STEAM and plan.y==State.FoodOp.LOAD_APPLIANCE:title="Steam now"
+	elif slot.kind==State.Kind.STEAM and plan.y==State.FoodOp.PLATE_COOKED:title="Plate"
+	elif plan.x==State.HandAction.PLATE_SWAP:title="Swap"
+	if not title.is_empty():
+		_check(kitchen.state.touch_action_label(1,id)==title,"canonical seafood label "+title)
+		if is_instance_valid(game.touch):
+			game.touch.update_actions(kitchen,1)
+			_check(game.touch.available and game.touch._button_title(&"use_station")==tr(title),"visible actual seafood button "+title)
+		print("SEAFOOD TOUCH ACTION ",title," elapsed ",kitchen.state.elapsed)
 	_press_station(true)
 	await create_timer(maxf(.12,hold+.12)).timeout
 	_press_station(false)
@@ -252,7 +282,13 @@ func _sea_load(crab:bool,id:StringName)->void:
 	_check(kitchen.state.held_item(1)==(State.Item.DIRTY_CRAB if crab else State.Item.DIRTY_LOBSTER),"actual catch dirty seafood")
 	_sea_feedback(tr("Rinse seafood"))
 	await _sea_visit(&"rinse")
-	_sea_feedback(tr("Wait for seafood rinse"))
+	_sea_feedback(tr("Hold to rinse"))
+	if crab:
+		var basin:State.Slot=kitchen.state.slots[&"rinse"]
+		var partial:float=basin.timer
+		await create_timer(0.8).timeout
+		_check(basin.item==State.Item.DIRTY_CRAB and is_equal_approx(basin.timer,partial),"real release does not rinse")
+		_sea_feedback(tr("Hold to rinse"))
 	await _sea_visit(&"rinse",State.RINSE_TIME)
 	var hot_a:bool=kitchen.state.slots[&"steam"].item in [State.Item.HOT_STEAMED_CRAB,State.Item.HOT_STEAMED_LOBSTER]
 	var hot_b:bool=kitchen.state.slots[&"steam_2"].item in [State.Item.HOT_STEAMED_CRAB,State.Item.HOT_STEAMED_LOBSTER]
@@ -264,7 +300,12 @@ func _sea_load(crab:bool,id:StringName)->void:
 	_check(kitchen.state.held_item(1)==(State.Item.CRAB if crab else State.Item.LOBSTER_RAW),"actual clean seafood")
 	if crab:
 		_sea_feedback(tr("Chop the clean crab"))
+		await _sea_visit(&"prep",0.8)
+		var board:State.Slot=kitchen.state.slots[&"prep"]
+		_check(board.item==State.Item.CRAB and board.timer>0.0,"actual partially chopped crab")
+		_sea_feedback(tr("Finish chopping crab"))
 		await _sea_visit(&"prep",kitchen.state.rules.chop_time)
+		_sea_feedback(tr("Take chopped crab"))
 		await _sea_visit(&"prep")
 		_check(kitchen.state.held_item(1)==State.Item.CUT_CRAB,"actual clean crab chopped")
 	else:_check(kitchen.state.can_use(1,id),"actual cleaned lobster needs no chop")
@@ -310,6 +351,102 @@ func _sea_second()->void:
 	print("SEAFOOD LAN lobster+wash ",kitchen.state.score," elapsed ",kitchen.state.elapsed)
 
 
+# Actual independent burger race uses the existing orthogonal station driver,
+# shared preparation/cooking/assembly and the finite plate cycle.
+func _burger_feedback(token:String="")->void:
+	game._refresh_hud()
+	var panel:Control=game.hud.bottom.get_node("Feedback")
+	var label:Label=panel.get_node("Coach")
+	_check(panel.visible and label.text.contains(tr("Clean %d/%d · Return %d · Sink %d")%[kitchen.state.clean_plates,kitchen.state.rules.plate_stock,kitchen.state.awaiting_pickup,kitchen.state.in_sink]),"actual burger finite plate HUD")
+	_check(not panel.get_global_rect().intersects(game.hud.players[0].get_global_rect()),"burger race HUD clear of hand")
+	if not token.is_empty():_check(label.text.contains(token),"actual burger coach "+token)
+	var desc:=PackedStringArray()
+	for id in [&"pan",&"pan_2"]:
+		var slot:State.Slot=kitchen.state.slots[id]
+		if slot.item==State.Item.PAN_BEEF:desc.append(tr("cook %ds")%maxi(0,ceili(kitchen.state.heat_time(slot)-slot.timer)))
+		elif slot.item==State.Item.HOT_BEEF:desc.append(tr("ready %ds left")%maxi(0,ceili(kitchen.state.heat_time(slot)+kitchen.state.rules.burn_grace-slot.timer)))
+		elif slot.item==State.Item.PAN_BURNT:desc.append(tr("burnt"))
+		else:desc.append(tr("idle"))
+	_check(label.text.contains(tr("Pan 1 %s · 2 %s")%[desc[0],desc[1]]),"actual dual skillet HUD timers")
+
+func _burger_load(pan:StringName)->void:
+	await _sushi_visit(&"beef")
+	await _sushi_visit(&"prep",ceili(kitchen.state.rules.chop_time*60)+6)
+	await _use(&"prep",1,driver)
+	_check(kitchen.state.held_item(1)==State.Item.CUT_BEEF,"actual cut beef")
+	_burger_feedback(tr("Cook the cut beef"))
+	await _sushi_visit(pan)
+	_check(kitchen.state.slots[pan].item==State.Item.PAN_BEEF,"real skillet loaded")
+	_burger_feedback()
+
+func _burger_plate(pan:StringName,rack:StringName)->void:
+	await _sushi_visit(rack)
+	while kitchen.state.slots[pan].item==State.Item.PAN_BEEF:await process_frame
+	_check(kitchen.state.slots[pan].item==State.Item.HOT_BEEF,"actual patty still hot")
+	await _sushi_visit(pan)
+	_check(kitchen.state.held_item(1)==State.Item.BEEF_DISH and kitchen.state.slots[pan].item==State.Item.SKILLET,"real plated beef and retained skillet")
+	await _sushi_visit(&"bun")
+	_check(kitchen.state.held_item(1)==State.Item.BURGER_DISH,"actual canonical burger")
+
+func _burger_topping(source:StringName)->void:
+	await _sushi_visit(&"bench_2")
+	await _sushi_visit(source)
+	await _sushi_visit(&"prep_2",ceili(kitchen.state.rules.chop_time*60)+6)
+	await _use(&"prep_2",1,driver)
+	_check(kitchen.state.held_item(1)==(State.Item.CUT_CHEESE if source==&"cheese" else State.Item.CUT_LETTUCE),"real chopped burger topping")
+	await _sushi_visit(&"bench_2")
+	_check(kitchen.state.held_item(1)==State.Item.EMPTY,"actual canonical surface assembly")
+	await _sushi_visit(&"bench_2")
+
+func _burger_first()->void:
+	var first:=&"pan" if host else &"pan_2"
+	var second:=&"pan_2" if host else &"pan"
+	await _burger_load(first)
+	await _burger_load(second)
+	await _sushi_visit(&"plates")
+	while kitchen.state.slots[second].item==State.Item.PAN_BEEF:await process_frame
+	_check(kitchen.state.slots[first].item==State.Item.HOT_BEEF and kitchen.state.slots[second].item==State.Item.HOT_BEEF,"both actual hot pans")
+	_burger_feedback(tr("Plate pan %d first")%(1 if host else 2))
+	await _sushi_visit(first)
+	await _sushi_visit(&"bun")
+	_check(kitchen.state.held_item(1)==State.Item.BURGER_DISH,"true first burger")
+	await _sushi_visit(&"bench")
+	await _burger_plate(second,&"plates")
+	await _sushi_visit(&"bench_2")
+	_check(kitchen.state.slots[&"bench"].item==State.Item.BURGER_DISH and kitchen.state.slots[&"bench_2"].item==State.Item.BURGER_DISH and kitchen.state.clean_plates==0,"both real cooked plates staged")
+	await _sushi_visit(&"bench")
+	_burger_feedback(tr("Serve the finished dish"))
+	await _sushi_visit(&"hatch")
+	print("BURGER LAN first ",kitchen.state.score," elapsed ",kitchen.state.elapsed)
+
+func _burger_rest()->void:
+	await _sushi_visit(&"bench_2")
+	await _burger_topping(&"cheese")
+	_check(kitchen.state.held_item(1)==State.Item.CHEESEBURGER_DISH,"actual cheese burger")
+	while kitchen.state.matching_order(State.Item.CHEESEBURGER_DISH)<0:await process_frame
+	_burger_feedback(tr("Serve the finished dish"))
+	await _sushi_visit(&"hatch")
+	_check(kitchen.state.served==2 and kitchen.state.score==370 and kitchen.state.clean_plates==0 and kitchen.state.awaiting_pickup==2,"actual second dish and two used plates")
+	print("BURGER LAN cheese ",kitchen.state.score," elapsed ",kitchen.state.elapsed)
+	_burger_feedback(tr("Collect dirty plates at the return"))
+	await _sushi_visit(&"returns")
+	_burger_feedback(tr("Bring dirty plates to the sink"))
+	await _sushi_visit(&"sink")
+	await _sushi_visit(&"sink",ceili(kitchen.state.rules.wash_time*2*60)+10)
+	_check(kitchen.state.plates_washed==2 and kitchen.state.clean_plates==2 and kitchen.state.drained_plates==2,"two actual washed plates")
+	while kitchen.state.elapsed<56:await process_frame
+	var first:=&"pan" if host else &"pan_2"
+	await _burger_load(first)
+	await _burger_plate(first,&"drain")
+	await _burger_topping(&"cheese")
+	await _burger_topping(&"lettuce")
+	_check(kitchen.state.held_item(1)==State.Item.GREEN_BURGER_DISH,"actual green burger")
+	_burger_feedback(tr("Serve the finished dish"))
+	await _sushi_visit(&"hatch")
+	_check(kitchen.state.served==3 and kitchen.state.score==600 and kitchen.state.plates_washed==2 and kitchen.state.clean_plates==1,"three genuine burger dishes and reused washed plate")
+	print("BURGER LAN green ",kitchen.state.score," elapsed ",kitchen.state.elapsed)
+
+
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	host = args[0] == "host"
@@ -319,6 +456,7 @@ func _run() -> void:
 	var bao := "--bao" in args
 	var pizza := "--pizza" in args
 	var seafood := "--seafood" in args
+	var burger := "--burger" in args
 	var online := "--online" in args
 	var seconds := 600
 	for arg in args:
@@ -331,7 +469,7 @@ func _run() -> void:
 	game.lan.relay_test = "--relay" in args
 	game.record_path = "user://duel_test.cfg"
 	root.add_child(game)
-	var watchdog := create_timer(seconds + 50 if full else 220 if pizza else 145 if seafood else 190 if bao else 130 if fry else 115 if heat else 85)
+	var watchdog := create_timer(seconds + 50 if full else 240 if burger else 220 if pizza else 145 if seafood else 190 if bao else 130 if fry else 115 if heat else 85)
 	watchdog.timeout.connect(func(): push_error("Duel timed out"); quit(1))
 	game.lan.disconnected.connect(func(message): print("DISCONNECT ", message))
 	if not host:
@@ -347,8 +485,8 @@ func _run() -> void:
 	else:
 		lobby.join.pressed.emit()
 	await game.lan.map_entered
-	var stop := 6 if seafood else 5 if pizza else 4 if bao else 3 if fry else 2 if heat else 0
-	var mode_id := &"versus_seafood" if seafood else &"versus_pizza" if pizza else &"versus_bao" if bao else &"versus_fry" if fry else &"versus_heat" if heat else &"versus"
+	var stop := 7 if burger else 6 if seafood else 5 if pizza else 4 if bao else 3 if fry else 2 if heat else 0
+	var mode_id := &"versus_burger" if burger else &"versus_seafood" if seafood else &"versus_pizza" if pizza else &"versus_bao" if bao else &"versus_fry" if fry else &"versus_heat" if heat else &"versus"
 	if host:
 		_check(game.lan.switch_mode(&"arena"),"enter arena district")
 	while game.lan.mode_id != &"arena" or not game.page is Game.MapPage or game.page.district != &"arena" or game._flying or game._preparing:
@@ -382,14 +520,15 @@ func _run() -> void:
 			await process_frame
 	game.page.ready_button.pressed.emit()
 	await game.lan.started
-	_check(kitchen.state.rules.duration == seconds and kitchen.state.rules.order_schedule.size() == Match.ticket_count(seconds,24 if seafood else 32 if pizza else 30 if bao else 18 if fry else 14 if heat else Match.INTERVAL), "shared selected schedule")
+	_check(kitchen.state.rules.duration == seconds and kitchen.state.rules.order_schedule.size() == Match.ticket_count(seconds,28 if burger else 24 if seafood else 32 if pizza else 30 if bao else 18 if fry else 14 if heat else Match.INTERVAL), "shared selected schedule")
 	_check(not duel.set_duration(300), "duration locked while playing")
 	if heat:_heat_ledger()
 	if fry:_fry_feedback("Empty fryer")
 	if bao:_bao_feedback(tr("idle"))
 	if pizza:_pizza_feedback(tr("idle"))
 	if seafood:_sea_feedback(tr("idle"))
-	if not (heat or fry or bao or pizza or seafood):_sashimi_feedback(tr("Streak %d")%0)
+	if burger:_burger_feedback(tr("idle"))
+	if not (heat or fry or bao or pizza or seafood or burger):_sashimi_feedback(tr("Streak %d")%0)
 	var sender: int = game.lan.guest if host else 1
 	var score_before := duel.opponent_score
 	var hand_before := kitchen.state.held_item(1)
@@ -401,7 +540,8 @@ func _run() -> void:
 	game._pause()
 	_check(not kitchen.shift_paused and not game.page.get_node("Dialog/Room").visible, "personal menu does not pause race")
 	game._pause()
-	if seafood:await _sea_first()
+	if burger:await _burger_first()
+	elif seafood:await _sea_first()
 	elif pizza:await _make_pizza(0)
 	elif bao:await _make_bao(false)
 	elif fry:await _make_fry(0)
@@ -411,10 +551,10 @@ func _run() -> void:
 		await _sushi_visit(&"stove")
 		await _make_sushi(0)
 	else:await _make_staged_sashimi(0)
-	_check(kitchen.state.served == 1 and kitchen.state.score == (120 if seafood else 185 if pizza else 105 if bao else 110 if fry else 100), "actual locally simulated first dish")
+	_check(kitchen.state.served == 1 and kitchen.state.score == (170 if burger else 120 if seafood else 185 if pizza else 105 if bao else 110 if fry else 100), "actual locally simulated first dish")
 	var expected_served := 1
-	var expected_score := 120 if seafood else 185 if pizza else 105 if bao else 110 if fry else 100
-	if not (heat or fry or bao or pizza or seafood):
+	var expected_score := 170 if burger else 120 if seafood else 185 if pizza else 105 if bao else 110 if fry else 100
+	if not (heat or fry or bao or pizza or seafood or burger):
 		_sashimi_feedback(tr("Streak %d")%1)
 		while kitchen.state.elapsed<8:await process_frame
 		await _make_staged_sashimi(1)
@@ -422,6 +562,11 @@ func _run() -> void:
 		expected_score=215
 		_check(kitchen.state.served==2 and kitchen.state.score==expected_score,"actual fish and shrimp with streak bonus")
 		_sashimi_feedback(tr("Streak %d")%2)
+	if burger:
+		_check(kitchen.scene_file_path.ends_with("/burger_arena/kitchen.tscn") and kitchen.state.rules.ticket_lifetime==110 and not kitchen.state.rules.auto_plates,"actual eighth burger arena")
+		await _burger_rest()
+		expected_served=3
+		expected_score=600
 	if seafood:
 		_check(kitchen.scene_file_path.ends_with("/seafood_arena/kitchen.tscn") and kitchen.state.rules.ticket_lifetime==90 and not kitchen.state.rules.auto_plates,"actual seventh seafood arena")
 		await _sea_second()
@@ -538,8 +683,18 @@ func _run() -> void:
 		_check(kitchen.state.served==3 and kitchen.state.score==expected_score,"recycled plate serves third actual recipe")
 		print("HEAT STAGING LAN ", "host" if host else "guest"," third dish ",kitchen.state.score," elapsed ",kitchen.state.elapsed)
 
-	while kitchen.state.elapsed < (82 if seafood else 160 if pizza else 105 if bao else 80 if fry else 74 if heat else 44):
+	while kitchen.state.elapsed < (150 if burger else 82 if seafood else 172 if pizza else 112 if bao else 80 if fry else 74 if heat else 44):
 		await process_frame
+	if pizza:
+		while kitchen.state.elapsed<174 and (duel.opponent_score!=expected_score or duel.opponent_served!=expected_served or duel.score_bar.theirs.text!=str(expected_score)):
+			await process_frame
+		print("PIZZA PUBLIC VERIFIED ",kitchen.state.elapsed," data ",duel.opponent_score,"/",duel.opponent_served," hud ",duel.score_bar.theirs.text," missed ",kitchen.state.missed," washed ",kitchen.state.plates_washed)
+		_check(kitchen.state.missed==0 and kitchen.state.food_burned==0 and kitchen.state.plates_washed==2,"actual three dishes and two washes before fourth expiry")
+	if bao:
+		while kitchen.state.elapsed<114 and (duel.opponent_score!=expected_score or duel.opponent_served!=expected_served or duel.score_bar.theirs.text!=str(expected_score)):
+			await process_frame
+		print("BAO PUBLIC VERIFIED ",kitchen.state.elapsed," data ",duel.opponent_score,"/",duel.opponent_served," hud ",duel.score_bar.theirs.text," missed ",kitchen.state.missed," plates ",kitchen.state.clean_plates)
+		_check(kitchen.state.missed==0 and kitchen.state.food_burned==0 and kitchen.state.clean_plates==4,"actual two dishes and no loss before next ticket expiration")
 	if fry:
 		while kitchen.state.elapsed<82 and (duel.opponent_score!=expected_score or duel.opponent_served!=expected_served or duel.score_bar.theirs.text!=str(expected_score)):
 			await process_frame
@@ -552,7 +707,7 @@ func _run() -> void:
 			await process_frame
 		print("HEAT PUBLIC VERIFIED ",kitchen.state.elapsed," data ",duel.opponent_score,"/",duel.opponent_served," hud ",duel.score_bar.theirs.text," missed ",kitchen.state.missed," washed ",kitchen.state.plates_washed)
 		_check(kitchen.state.missed==0 and kitchen.state.food_burned==0 and kitchen.state.plates_washed==2,"actual no expired ticket/burn, two washes before fourth deadline")
-	if not (heat or fry or bao or pizza or seafood):
+	if not (heat or fry or bao or pizza or seafood or burger):
 		# The next ticket can expire at 16+32=48 seconds. Remote
 		# counters and their HUD refresh arrive on separate frames,
 		# so allow the existing progress heartbeats until 46s only.
@@ -560,6 +715,11 @@ func _run() -> void:
 			await process_frame
 		print("SASHIMI PUBLIC VERIFIED ",kitchen.state.elapsed," data ",duel.opponent_score,"/",duel.opponent_served," hud ",duel.score_bar.theirs.text," missed ",kitchen.state.missed," penalty ",kitchen.state.late_deductions," streak ",kitchen.state.streak)
 		_check(kitchen.state.missed==0 and kitchen.state.late_deductions==0 and kitchen.state.streak==2,"actual two on-time dishes and streak before next expiry")
+	if burger:
+		while kitchen.state.elapsed<152 and (duel.opponent_score!=expected_score or duel.opponent_served!=expected_served or duel.score_bar.theirs.text!=str(expected_score)):
+			await process_frame
+		print("BURGER PUBLIC VERIFIED ",kitchen.state.elapsed," data ",duel.opponent_score,"/",duel.opponent_served," hud ",duel.score_bar.theirs.text)
+		_check(kitchen.state.missed==0 and kitchen.state.food_burned==0 and kitchen.state.plates_washed==2,"actual no expired ticket/burn and washed plates")
 	if seafood:
 		# The remote tally and local HUD refresh run on different frames.
 		# Allow at most three existing 0.5s progress heartbeats, before
@@ -576,7 +736,7 @@ func _run() -> void:
 	if not full:
 		# Both processes advance toward the same selected deadline without
 		# repeating the physics loop for 5/10/15 minutes.
-		duel.start_tick -= (seconds - (84 if seafood else 162 if pizza else 107 if bao else 82 if fry else 78 if heat else 48)) * Engine.physics_ticks_per_second
+		duel.start_tick -= (seconds - (154 if burger else 84 if seafood else 176 if pizza else 116 if bao else 82 if fry else 78 if heat else 48)) * Engine.physics_ticks_per_second
 	await game.lan.finished
 	_check(is_equal_approx(kitchen.state.elapsed, float(seconds)) and duel.round_data.winner() == 0, "selected bell and common result")
 	var totals: PackedInt32Array = duel.round_data.totals
@@ -592,7 +752,8 @@ func _run() -> void:
 	if bao:_bao_feedback(tr("idle"))
 	if pizza:_pizza_feedback(tr("idle"))
 	if seafood:_sea_feedback(tr("idle"))
-	if not (heat or fry or bao or pizza or seafood):_sashimi_feedback(tr("Streak %d")%0)
+	if burger:_burger_feedback(tr("idle"))
+	if not (heat or fry or bao or pizza or seafood or burger):_sashimi_feedback(tr("Streak %d")%0)
 	if not host:
 		await create_timer(0.4).timeout
 		duel.forfeit()
@@ -649,6 +810,26 @@ func _use(station:StringName,frames:int=1,actor:int=1)->void:
 				game.touch.update_actions(kitchen,actor)
 				_check(game.touch.available and game.touch._button_title(&"use_station")==tr(title),"visible actual fry touch button "+title)
 			print("FRY PLATE ACTION ",title," elapsed ",kitchen.state.elapsed)
+	elif game.lan.mode_id==&"versus_burger" and station in [&"pan",&"pan_2"]:
+		var title:="Cook" if kitchen.state.held_item(actor)==State.Item.CUT_BEEF else "Plate"
+		_check(kitchen.focused.get(actor)==station and kitchen.state.can_use(actor,station),"actual focused burger pan "+title)
+		if is_instance_valid(game.touch):
+			game.touch.update_actions(kitchen,actor)
+			_check(game.touch.available and game.touch._button_title(&"use_station")==tr(title),"actual burger touch button "+title)
+		print("BURGER PAN ACTION ",title," elapsed ",kitchen.state.elapsed)
+	elif game.lan.mode_id==&"versus_pizza":
+		var plan:=kitchen.state.resolve_hand_plan(actor,station)
+		var title:=""
+		if plan.y in [State.FoodOp.JOIN_SLOT,State.FoodOp.JOIN_HAND]:title="Add topping"
+		elif plan.y==State.FoodOp.LOAD_APPLIANCE:title="Bake pizza"
+		elif plan.y==State.FoodOp.PLATE_COOKED:title="Plate"
+		elif plan.x==State.HandAction.PLATE_SWAP:title="Swap"
+		if not title.is_empty():
+			_check(kitchen.focused.get(actor)==station and kitchen.state.touch_action_label(actor,station)==title,"actual focused pizza "+title)
+			if "--touch" in OS.get_cmdline_user_args() and is_instance_valid(game.touch):
+				game.touch.update_actions(kitchen,actor)
+				_check(game.touch.available and game.touch._button_title(&"use_station")==tr(title),"visible actual pizza touch button "+title)
+			print("PIZZA TOUCH ACTION ",title," op ",plan.y," elapsed ",kitchen.state.elapsed)
 	await super._use(station,frames,actor)
 
 
@@ -739,6 +920,24 @@ func _bao_visit(id:StringName,hold:=0.0)->void:
 	var hand:=kitchen.state.held_item(1)
 	var item:int=slot.item
 	var timer:float=slot.timer
+	# Actual focused button immediately before the real hold/tap.
+	var action:=kitchen.state.resolve_hand(1,id)
+	var title:=""
+	var custom:=true
+	if action==State.HandAction.HOLD and slot.kind in [State.Kind.BAO_MIX,State.Kind.BAO_ROLL,State.Kind.BAO_FORM]:
+		title="Knead" if slot.kind==State.Kind.BAO_MIX else "Roll dough" if slot.kind==State.Kind.BAO_ROLL else "Shape"
+	elif action==State.HandAction.BAO_TRANSFER and hand==State.Item.EMPTY and slot.kind in [State.Kind.BAO_MIX,State.Kind.BAO_ROLL,State.Kind.BAO_FORM]:
+		title="Take";custom=false
+	elif action==State.HandAction.SPECIAL and slot.kind==State.Kind.STEAM and slot.item in State.BAO_HOT:
+		title="Plate"
+	elif action==State.HandAction.PLATE_SWAP:
+		title="Swap"
+	if not title.is_empty():
+		_check(kitchen.state.touch_action_label(1,id)==(title if custom else ""),"actual canonical bao label "+title)
+		if "--touch" in OS.get_cmdline_user_args() and is_instance_valid(game.touch):
+			game.touch.update_actions(kitchen,1)
+			_check(game.touch.available and game.touch._button_title(&"use_station")==tr(title),"actual localized bao touch button "+title)
+		print("BAO TOUCH ACTION ",title," item ",item," timer ",timer," elapsed ",kitchen.state.elapsed)
 	_press_station(true)
 	await create_timer(maxf(.12,hold+.12)).timeout
 	_press_station(false)
@@ -817,6 +1016,17 @@ func _make_bao(pork:bool)->void:
 	await _bao_visit(steam)
 	_check(kitchen.state.held_item(1)==(State.Item.PORK_BAO_DISH if pork else State.Item.MANTOU_DISH),"actual plated bun")
 	_bao_feedback(tr("Serve the finished dish"))
+	if pork:
+		# Recover the actual completed staged pork bao with a real clean
+		# plate exchange, rather than taking a new plate or duplicating it.
+		await _bao_visit(&"bench_2")
+		await _bao_visit(&"plates")
+		_check(kitchen.state.resolve_hand(1,&"bench_2")==State.HandAction.PLATE_SWAP,"actual bao exchange plan")
+		await _bao_visit(&"bench_2")
+		_check(kitchen.state.held_item(1)==State.Item.PORK_BAO_DISH and kitchen.state.slots[&"bench_2"].item==State.Item.PLATE,"same staged bao exchanged, blank remains")
 	await _bao_visit(&"hatch")
+	if pork:
+		await _bao_visit(&"bench_2")
+		await _bao_visit(&"plates")
 	_check(kitchen.state.clean_plates==4,"real automatic plates return")
 	print("BAO PIPELINE LAN ","host" if host else "guest"," served ",kitchen.state.served," score ",kitchen.state.score," elapsed ",kitchen.state.elapsed)

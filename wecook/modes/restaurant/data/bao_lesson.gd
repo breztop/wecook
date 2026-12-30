@@ -37,6 +37,14 @@ static func _place_on(s:Dictionary,kind:String,held:String)->int:
 static func _stage(s:Dictionary,held:String)->int:
 	return _place(s,["counter"],held)
 
+# If the passes are full, the original prep board is still a legal
+# place for cut filling; keep it rather than demand a nonexistent table.
+static func _stage_cut(s:Dictionary,cut:String)->Dictionary:
+	var stage:=_stage(s,cut)
+	if stage>=0:return _guide(stage,"切肉先放空桌，面皮做好再包馅。")
+	var board:=_place(s,["board"],cut)
+	return _guide(board,"空桌已满，切肉先放回砧板。") if board>=0 else {}
+
 static func _ready_raw(s:Dictionary,waits:Array,raw_items:Array)->Dictionary:
 	for guest in waits:
 		for i in s.stations.size():
@@ -103,6 +111,25 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 		if _place_on(s,"steam",held)>=0:return _guide(steam_id,"将成形面点放蒸笼加热。")
 		var stage:=_stage(s,held)
 		if stage>=0:return _guide(stage,"蒸笼正在使用，成形面点先放空桌。")
+	# A committed wrapper and ready filling for the earliest pork order
+	# should not lose the only forming station to a later neutral dough.
+	# If two hands are occupied, first free the filling hand legally.
+	if hands.has(cut):
+		var fill:=_place_on(s,"bao_form",cut)
+		if fill>=0:return _guide(fill,"将切好的肉加入成形台上的面皮。")
+	if not waits.is_empty() and waits[0].dish==pork:
+		var wrapper_dest:=_place_on(s,"bao_form",wrapper)
+		if wrapper_dest>=0 and (hands.has(cut) or _take(s,["counter","board"],cut)>=0):
+			if hands.has(wrapper):return _guide(wrapper_dest,"将擀好的皮放成形台，再加入切好的肉。")
+			var source:=_take(s,["counter","bao_roll"],wrapper)
+			if source>=0:
+				if free:
+					var ready:=_ready_raw(s,waits,raw_items)
+					if not ready.is_empty():return ready
+					return _guide(source,"擀皮完成，取面皮放成形台。" if s.stations[source].kind=="bao_roll" else "先取面皮完成先到肉包订单。")
+				if hands.has(cut):
+					var stage:=_stage_cut(s,cut)
+					if not stage.is_empty():return stage
 	# Commit neutral dough to the next uncovered real order, not to
 	# the first guest whose item is already in the steamer or pass.
 	if hands.has(dough):
@@ -122,10 +149,8 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 		var stage:=_stage(s,wrapper)
 		if stage>=0:return _guide(stage,"成形台正在使用，面皮先放空桌。")
 	if hands.has(cut):
-		var dest:=_place_on(s,"bao_form",cut)
-		if dest>=0:return _guide(dest,"将切好的肉加入成形台上的面皮。")
-		var stage:=_stage(s,cut)
-		if stage>=0:return _guide(stage,"切肉先放空桌，面皮做好再包馅。")
+		var stage:=_stage_cut(s,cut)
+		if not stage.is_empty():return stage
 	if free:
 		var ready:=_ready_raw(s,waits,raw_items)
 		if not ready.is_empty():return ready

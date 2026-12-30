@@ -707,10 +707,44 @@ func can_exchange_plate(slot: Slot, held: Item) -> bool:
 # Optional mode-specific verb for a station whose kind is reused. All
 # ordinary equipment keeps the standard shared touch controller labels.
 func touch_action_label(actor:int,id:StringName)->String:
-	# Fry sides and the combined dish use canonical plate actions. A
-	# swap or merge is not a generic Place; this is presentation only.
 	var slot:Slot=slots.get(id)
-	if slot==null or slot.kind!=Kind.COUNTER or slot.item not in [Item.FRIES_DISH,Item.NUGGETS_DISH,Item.COMBO_DISH]:
+	if slot==null:return ""
+	# Continuous bao work can use the very same item ID before/after
+	# the timer. The canonical action (not the item) decides the verb.
+	if slot.kind in [Kind.BAO_MIX,Kind.BAO_ROLL,Kind.BAO_FORM]:
+		if resolve_hand(actor,id)==HandAction.HOLD:
+			match slot.kind:
+				Kind.BAO_MIX:return "Knead"
+				Kind.BAO_ROLL:return "Roll dough"
+				Kind.BAO_FORM:return "Shape"
+		return ""
+	if slot.kind==Kind.STEAM and slot.item in BAO_HOT and resolve_hand(actor,id)==HandAction.SPECIAL:
+		return "Plate"
+	# Pizza tray loading, assembly and plating use the same existing
+	# value-only FoodOp plan, including ordinary counter/board joins.
+	var held:=held_item(actor)
+	# Seafood work must expose the actual continuous rinse and steamer
+	# operations. Loading and plating are never just generic Place.
+	if slot.kind==Kind.RINSE and slot.item in [Item.DIRTY_CRAB,Item.DIRTY_LOBSTER] and resolve_hand(actor,id)==HandAction.HOLD:
+		return "Rinse now"
+	if slot.kind==Kind.STEAM:
+		if held in [Item.CUT_CRAB,Item.LOBSTER_RAW] and resolve_hand_plan(actor,id).y==FoodOp.LOAD_APPLIANCE:
+			return "Steam now"
+		if slot.item in [Item.HOT_STEAMED_CRAB,Item.HOT_STEAMED_LOBSTER] and resolve_hand_plan(actor,id).y==FoodOp.PLATE_COOKED:
+			return "Plate"
+	if (on_tray(held) or on_tray(slot.item)) and slot.kind in [Kind.PIZZA_TRAY,Kind.COUNTER,Kind.PREP]:
+		var plan:=resolve_hand_plan(actor,id)
+		if plan.x==HandAction.SPECIAL and plan.y in [FoodOp.JOIN_SLOT,FoodOp.JOIN_HAND]:
+			return "Add topping"
+	if slot.kind==Kind.OVEN:
+		var plan:=resolve_hand_plan(actor,id)
+		if held in [Item.BASE_7,Item.BASE_15,Item.BASE_23] and plan.y==FoodOp.LOAD_APPLIANCE:
+			return "Bake pizza"
+		if slot.item in [Item.HOT_PIZZA,Item.HOT_SALAMI_PIZZA,Item.HOT_CHICKEN_PIZZA] and plan.y==FoodOp.PLATE_COOKED:
+			return "Plate"
+	# These plated dishes use the actual canonical counter action.
+	# Swap/merge are not a generic Place; presentation only.
+	if slot.kind!=Kind.COUNTER or slot.item not in [Item.FRIES_DISH,Item.NUGGETS_DISH,Item.COMBO_DISH,Item.MANTOU_DISH,Item.PORK_BAO_DISH,Item.PIZZA_DISH,Item.SALAMI_PIZZA_DISH,Item.CHICKEN_PIZZA_DISH,Item.STEAMED_CRAB_DISH,Item.STEAMED_LOBSTER_DISH]:
 		return ""
 	match resolve_hand(actor,id):
 		HandAction.MERGE_PLATES:return "Merge"

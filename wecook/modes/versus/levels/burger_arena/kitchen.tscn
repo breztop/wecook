@@ -1,0 +1,268 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kitchen/world/kitchen.gd" id="session"]
+[ext_resource type="Resource" path="res://modes/versus/levels/burger_arena/rules.tres" id="rules"]
+[ext_resource type="PackedScene" path="res://assets/shared/architecture/checkerboard_floor.tscn" id="floor"]
+[ext_resource type="PackedScene" path="res://actors/cook.tscn" id="cook"]
+[ext_resource type="PackedScene" path="res://kitchen/components/counter.tscn" id="counter"]
+[ext_resource type="PackedScene" path="res://kitchen/components/board.tscn" id="board"]
+[ext_resource type="PackedScene" path="res://kitchen/components/pass.tscn" id="pass"]
+[ext_resource type="PackedScene" path="res://kitchen/components/plates.tscn" id="plates"]
+[ext_resource type="PackedScene" path="res://kitchen/components/returns.tscn" id="returns"]
+[ext_resource type="PackedScene" path="res://kitchen/components/sink.tscn" id="sink"]
+[ext_resource type="PackedScene" path="res://kitchen/components/bin.tscn" id="bin"]
+[ext_resource type="PackedScene" path="res://kitchen/components/stock/bun.tscn" id="bun"]
+[ext_resource type="PackedScene" path="res://kitchen/components/stock/beef.tscn" id="beef"]
+[ext_resource type="PackedScene" path="res://kitchen/components/stock/cheese.tscn" id="cheese"]
+[ext_resource type="PackedScene" path="res://kitchen/components/stock/lettuce.tscn" id="lettuce"]
+[ext_resource type="PackedScene" path="res://kitchen/components/pan.tscn" id="pan"]
+[ext_resource type="PackedScene" path="res://assets/shared/environment/urban/planter_box.tscn" id="planter"]
+[ext_resource type="PackedScene" path="res://assets/shared/furniture/cleaner_cart_decor.tscn" id="cart"]
+[ext_resource type="PackedScene" path="res://assets/shared/coastal/harbour_stall_c.tscn" id="stall"]
+
+[sub_resource type="Environment" id="world"]
+background_mode = 1
+background_color = Color(0.215, 0.39, 0.30, 1)
+ambient_light_source = 2
+ambient_light_color = Color(1, 0.93, 0.85, 1)
+ambient_light_energy = 0.42
+
+[sub_resource type="BoxShape3D" id="floor_shape"]
+size = Vector3(12.98, 0.3, 9.44)
+
+[sub_resource type="BoxShape3D" id="side_shape"]
+size = Vector3(0.24, 1.32, 9.79)
+
+[sub_resource type="BoxShape3D" id="end_shape"]
+size = Vector3(12.98, 1.32, 0.24)
+
+[sub_resource type="BoxMesh" id="unit"]
+
+[sub_resource type="StandardMaterial3D" id="terracotta"]
+albedo_color = Color(0.39, 0.28, 0.22, 1)
+roughness = 0.86
+
+[sub_resource type="StandardMaterial3D" id="cream"]
+albedo_color = Color(0.91, 0.81, 0.62, 1)
+roughness = 0.86
+
+[sub_resource type="StandardMaterial3D" id="tile_dark"]
+albedo_color = Color(0.69, 0.49, 0.36, 1)
+roughness = 0.86
+
+[node name="BurgerRace" type="Node3D"]
+script = ExtResource("session")
+level_rules = ExtResource("rules")
+bounds = Vector2(6.49,4.72)
+
+[node name="World" type="Node3D" parent="."]
+
+[node name="Environment" type="WorldEnvironment" parent="World"]
+environment = SubResource("world")
+
+[node name="Lighting" type="Node3D" parent="World"]
+
+[node name="Sun" type="DirectionalLight3D" parent="World/Lighting"]
+rotation = Vector3(-1.09, -0.55, 0)
+light_color = Color(1,0.92,0.81,1)
+light_energy = 0.56
+shadow_enabled = true
+directional_shadow_max_distance = 34.0
+
+[node name="Fill" type="DirectionalLight3D" parent="World/Lighting"]
+rotation = Vector3(-0.48,2.41,0)
+light_energy = 0.17
+
+[node name="Camera" type="Camera3D" parent="World"]
+position = Vector3(0, 16.5, 12.2)
+rotation = Vector3(-0.94, 0, 0)
+fov = 34.0
+current = true
+
+[node name="Spawn" type="Marker3D" parent="World"]
+position = Vector3(-2.36,0.025,-0.59)
+
+[node name="Spawn2" type="Marker3D" parent="World"]
+position = Vector3(3.54,0.025,-0.59)
+
+[node name="Structure" type="StaticBody3D" parent="World"]
+
+[node name="Collision" type="CollisionShape3D" parent="World/Structure"]
+position = Vector3(0,-0.15,0)
+shape = SubResource("floor_shape")
+
+[node name="Foundation" type="MeshInstance3D" parent="World/Structure"]
+position = Vector3(0,-0.32,0)
+scale = Vector3(13.4,0.5,9.86)
+mesh = SubResource("unit")
+material_override = SubResource("terracotta")
+
+[node name="Tiles" parent="World/Structure" instance=ExtResource("floor")]
+columns = 11
+rows = 8
+first_center = Vector3(-5.9,-0.056,-4.13)
+tile_scale = Vector3(1.163,0.112,1.163)
+tile_mesh = SubResource("unit")
+even_material = SubResource("cream")
+odd_material = SubResource("tile_dark")
+
+[node name="Walls" type="Node3D" parent="World"]
+
+[node name="West" type="StaticBody3D" parent="World/Walls"]
+
+[node name="Collision" type="CollisionShape3D" parent="World/Walls/West"]
+position = Vector3(-6.61,0.6,0)
+shape = SubResource("side_shape")
+
+[node name="Trim" type="MeshInstance3D" parent="World/Walls/West"]
+position = Vector3(-6.61,0.295,0)
+scale = Vector3(0.24,0.59,9.79)
+mesh = SubResource("unit")
+material_override = SubResource("terracotta")
+
+[node name="East" type="StaticBody3D" parent="World/Walls"]
+
+[node name="Collision" type="CollisionShape3D" parent="World/Walls/East"]
+position = Vector3(6.61,0.6,0)
+shape = SubResource("side_shape")
+
+[node name="Trim" type="MeshInstance3D" parent="World/Walls/East"]
+position = Vector3(6.61,0.295,0)
+scale = Vector3(0.24,0.59,9.79)
+mesh = SubResource("unit")
+material_override = SubResource("terracotta")
+
+[node name="North" type="StaticBody3D" parent="World/Walls"]
+
+[node name="Collision" type="CollisionShape3D" parent="World/Walls/North"]
+position = Vector3(0,0.6,-4.84)
+shape = SubResource("end_shape")
+
+[node name="Trim" type="MeshInstance3D" parent="World/Walls/North"]
+position = Vector3(0,0.295,-4.84)
+scale = Vector3(12.98,0.59,0.24)
+mesh = SubResource("unit")
+material_override = SubResource("terracotta")
+
+[node name="South" type="StaticBody3D" parent="World/Walls"]
+
+[node name="Collision" type="CollisionShape3D" parent="World/Walls/South"]
+position = Vector3(0,0.6,4.84)
+shape = SubResource("end_shape")
+
+[node name="Trim" type="MeshInstance3D" parent="World/Walls/South"]
+position = Vector3(0,0.295,4.84)
+scale = Vector3(12.98,0.59,0.24)
+mesh = SubResource("unit")
+material_override = SubResource("terracotta")
+
+[node name="Stations" type="Node3D" parent="World"]
+
+[node name="Bun" parent="World/Stations" instance=ExtResource("bun")]
+position = Vector3(-5.9,0,-4.13)
+station_id = &"bun"
+
+[node name="Beef" parent="World/Stations" instance=ExtResource("beef")]
+position = Vector3(-4.72,0,-4.13)
+station_id = &"beef"
+
+[node name="MeatBoard" parent="World/Stations" instance=ExtResource("board")]
+position = Vector3(-3.54,0,-4.13)
+station_id = &"prep"
+
+[node name="PanOne" parent="World/Stations" instance=ExtResource("pan")]
+position = Vector3(-2.36,0,-4.13)
+station_id = &"pan"
+station_label = "Pan"
+
+[node name="PanTwo" parent="World/Stations" instance=ExtResource("pan")]
+position = Vector3(-1.18,0,-4.13)
+station_id = &"pan_2"
+station_label = "Pan"
+
+[node name="Assembly" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(0,0,-4.13)
+station_id = &"bench"
+
+[node name="Cheese" parent="World/Stations" instance=ExtResource("cheese")]
+position = Vector3(1.18,0,-4.13)
+station_id = &"cheese"
+
+[node name="Lettuce" parent="World/Stations" instance=ExtResource("lettuce")]
+position = Vector3(2.36,0,-4.13)
+station_id = &"lettuce"
+
+[node name="VegBoard" parent="World/Stations" instance=ExtResource("board")]
+position = Vector3(3.54,0,-4.13)
+station_id = &"prep_2"
+
+[node name="VegRest" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(4.72,0,-4.13)
+station_id = &"bench_2"
+
+[node name="PrepRest" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(5.9,0,-4.13)
+station_id = &"bench_4"
+
+[node name="Waste" parent="World/Stations" instance=ExtResource("bin")]
+position = Vector3(-5.9,0,4.13)
+station_id = &"waste"
+
+[node name="ReturnRest" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(-4.72,0,4.13)
+station_id = &"bench_3"
+
+[node name="Returns" parent="World/Stations" instance=ExtResource("returns")]
+position = Vector3(-2.36,0,4.13)
+station_id = &"returns"
+
+[node name="Sink" parent="World/Stations" instance=ExtResource("sink")]
+position = Vector3(-1.18,0,4.13)
+station_id = &"sink"
+
+[node name="Plates" parent="World/Stations" instance=ExtResource("plates")]
+position = Vector3(1.18,0,4.13)
+station_id = &"plates"
+
+[node name="PassRest" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(3.54,0,4.13)
+station_id = &"bench_5"
+
+[node name="Hatch" parent="World/Stations" instance=ExtResource("pass")]
+position = Vector3(4.72,0,4.13)
+station_id = &"hatch"
+pass_style = 1
+pass_section = 1
+station_label = "Serve"
+rotation = Vector3(0,3.1415927,0)
+
+[node name="Decor" type="Node3D" parent="World"]
+
+[node name="Terrace" type="MeshInstance3D" parent="World/Decor"]
+position = Vector3(0,-0.66,-0.8)
+scale = Vector3(16.4,0.26,14.7)
+mesh = SubResource("unit")
+material_override = SubResource("cream")
+
+[node name="GrillStallLeft" parent="World/Decor" instance=ExtResource("stall")]
+position = Vector3(-3.8,-0.53,-6.35)
+scale = Vector3(0.85,0.85,0.85)
+
+[node name="GrillStallRight" parent="World/Decor" instance=ExtResource("stall")]
+position = Vector3(3.8,-0.53,-6.35)
+scale = Vector3(0.85,0.85,0.85)
+
+[node name="PlanterLeft" parent="World/Decor" instance=ExtResource("planter")]
+position = Vector3(-7.4,-0.53,2.8)
+
+[node name="PlanterRight" parent="World/Decor" instance=ExtResource("planter")]
+position = Vector3(7.4,-0.53,2.8)
+
+[node name="CleanerCart" parent="World/Decor" instance=ExtResource("cart")]
+position = Vector3(-7.9,-0.53,-1.2)
+
+[node name="Cook" parent="World" instance=ExtResource("cook")]
+cook_number = 1
+
+[node name="Cook2" parent="World" instance=ExtResource("cook")]
+cook_number = 2

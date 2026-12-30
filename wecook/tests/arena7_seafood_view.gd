@@ -32,7 +32,7 @@ func load_seafood(crab:bool,id:StringName,side:int,dir:String)->void:
 	if crab:await frame(dir,"catch")
 	use_connected(&"rinse",1)
 	check(kitchen.state.slots[&"rinse"].item==(Item.DIRTY_CRAB if crab else Item.DIRTY_LOBSTER),"real rinse input")
-	cue(side,tr("Wait for seafood rinse"))
+	cue(side,tr("Hold to rinse"))
 	if crab:await frame(dir,"rinse")
 	use_connected(&"rinse",1,State.RINSE_TIME)
 	cue(side,tr("Take rinsed seafood"))
