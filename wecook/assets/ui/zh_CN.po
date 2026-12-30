@@ -2582,3 +2582,15 @@ msgstr "移动平台"
 
 msgid "Platform moving"
 msgstr "平台移动中"
+
+msgid "Chop shrimp · plate · serve"
+msgstr "切虾 · 装盘 · 上菜"
+
+msgid "Wash the plate · serve again"
+msgstr "清洗餐盘 · 再上菜一份"
+
+msgid "Boil pasta · chop and fry tomato · combine"
+msgstr "煮面 · 切番茄煎酱 · 装盘组合"
+
+msgid "Chop potato · pass to fryer · plate and serve"
+msgstr "切土豆 · 交接到炸锅 · 装盘上菜"

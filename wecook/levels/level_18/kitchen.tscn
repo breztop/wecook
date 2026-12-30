@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://kitchen/world/kitchen.gd" id="session"]
-[ext_resource type="Script" path="res://levels/shared/shift_motion.gd" id="controller"]
+[ext_resource type="Script" path="res://levels/level_18/docking_motion.gd" id="controller"]
 [ext_resource type="Script" path="res://levels/shared/chapter_deck.gd" id="deck"]
 [ext_resource type="Script" path="res://levels/shared/switch_deck.gd" id="switch_deck"]
 [ext_resource type="PackedScene" path="res://kitchen/components/platform_switch.tscn" id="button"]
@@ -23,6 +23,8 @@
 [ext_resource type="PackedScene" path="res://kitchen/components/stock/chicken.tscn" id="stock_chicken"]
 [ext_resource type="PackedScene" path="res://kitchen/components/stock/rice.tscn" id="stock_rice"]
 [ext_resource type="PackedScene" path="res://kitchen/components/stock/wrap.tscn" id="stock_wrap"]
+
+[ext_resource type="Script" path="res://levels/shared/timed_stock_drop.gd" id="drop"]
 
 [sub_resource type="Environment" id="world"]
 background_mode = 1
@@ -165,9 +167,17 @@ station_id = &"plates_2"
 position = Vector3(-4.72, 0, 5.31)
 station_id = &"work_9"
 
-[node name="Plates3" parent="World/Stations" instance=ExtResource("plates")]
+[node name="DropRice" parent="World/Stations" instance=ExtResource("stock_rice")]
+script = ExtResource("drop")
+position = Vector3(4.72, 0, 4.13)
+station_id = &"rice_drop"
+drop_at = 150.3
+
+[node name="DropWrap" parent="World/Stations" instance=ExtResource("stock_wrap")]
+script = ExtResource("drop")
 position = Vector3(4.72, 0, 5.31)
-station_id = &"plates_3"
+station_id = &"wrap_drop"
+drop_at = 150.75
 
 [node name="Waste" parent="World/Stations" instance=ExtResource("bin")]
 position = Vector3(-4.72, 0, 7.67)
@@ -184,6 +194,22 @@ station_id = &"stove"
 [node name="Stove2" parent="World/Stations" instance=ExtResource("range")]
 position = Vector3(1.18, 0, 7.67)
 station_id = &"stove_2"
+
+[node name="LowerCounter0" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(-3.54, 0, 7.67)
+station_id = &"lower_counter_0"
+
+[node name="LowerCounter1" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(2.36, 0, 7.67)
+station_id = &"lower_counter_1"
+
+[node name="LowerCounter2" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(3.54, 0, 7.67)
+station_id = &"lower_counter_2"
+
+[node name="LowerCounter3" parent="World/Stations" instance=ExtResource("counter")]
+position = Vector3(4.72, 0, 7.67)
+station_id = &"lower_counter_3"
 
 [node name="PlatformButton" parent="World/Stations" instance=ExtResource("button")]
 position = Vector3(1.18, 0, -1.77)
@@ -228,7 +254,7 @@ tiles = Vector2i(9, 4)
 style = 2
 travel = Vector3(0, 0, 0)
 period = 12
-riders = Array[StringName]([&"plates_2", &"work_9", &"waste", &"sink", &"stove", &"stove_2", &"plates_3"])
+riders = Array[StringName]([&"plates_2", &"work_9", &"waste", &"sink", &"stove", &"stove_2", &"rice_drop", &"wrap_drop", &"lower_counter_0", &"lower_counter_1", &"lower_counter_2", &"lower_counter_3"])
 
 [node name="Cook" parent="World" instance=ExtResource("cook")]
 cook_number = 1

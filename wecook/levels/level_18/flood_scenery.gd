@@ -193,11 +193,15 @@ vec2 p=(INV_VIEW_MATRIX*vec4(VERTEX,1.)).xz*.73;
 p.y-=clock*.55;
 	vec2 q=p+vec2(noise(p*.7),noise(p*.7+22.))*1.35;
 float n=noise(q)+.34*noise(q*2.8)+.11*noise(q*8.);
-float crack=smoothstep(.50,.91,n+.09*sin(clock*.32+q.x*.42+q.y*.31));
+float channel=n+.09*sin(clock*.32+q.x*.42+q.y*.31);
+float crack=smoothstep(.53,.92,channel);
+float core=smoothstep(.76,1.05,channel);
+float veins=1.-smoothstep(.012,.055,abs(n-.56));
 float pulse=.75+.25*sin(clock*.7+noise(q)*9.);
 vec3 basalt=mix(vec3(.10,.055,.062),vec3(.27,.13,.105),smoothstep(.35,.88,n));
-ALBEDO=mix(basalt,vec3(.88,.245,.035),crack*.92);
-EMISSION=vec3(1.0,.29,.045)*crack*pulse*.68;
+ALBEDO=mix(basalt,vec3(.92,.27,.035),max(crack*.94,veins*.48));
+ALBEDO=mix(ALBEDO,vec3(1.0,.72,.15),core*.57);
+EMISSION=(vec3(1.0,.26,.028)*crack*.65+vec3(.95,.49,.08)*core*.5+vec3(.9,.24,.06)*veins*.18)*pulse;
 ROUGHNESS=.86;
 }
 """
@@ -313,10 +317,12 @@ void fragment(){
 	vec2 p=(INV_VIEW_MATRIX*vec4(VERTEX,1.)).xz;
 	float front=clamp((p.y+12.)/24.+.027*sin(p.x*1.8)+.02*sin(p.x*3.4+p.y),0.,1.);
 	if (lava_progress>=1.0 || (lava_progress>0.0 && front<lava_progress)) discard;
-	p.y-=clock*.90;
-	float ripple=sin(p.x*3.+sin(p.y*5.+clock)+clock)+cos(p.y*7.-clock*1.9+sin(p.x*4.));
+	p.y-=clock*1.12;
+	float ripple=sin(p.x*3.+sin(p.y*4.1+clock)+clock)+cos(p.y*6.2-clock*1.7+sin(p.x*4.));
+	float stream=sin(p.y*2.1+sin(p.x*2.4)*.65);
 	float foam=(1.-smoothstep(.0,.032,front-lava_progress))*smoothstep(.01,.08,lava_progress)*(1.-smoothstep(.94,1.,lava_progress));
-	ALBEDO=tint*(.96+ripple*.09)+vec3(.22)*smoothstep(1.8,2.,ripple)+vec3(.17,.22,.21)*foam;
+	ALBEDO=tint*(.96+ripple*.09+stream*.07)+vec3(.30,.44,.45)*smoothstep(1.55,2.,ripple)+vec3(.44,.46,.42)*foam;
+	EMISSION=vec3(.65,.22,.04)*foam*.14;
 	ROUGHNESS=.42;
 }
 """

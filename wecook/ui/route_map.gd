@@ -104,6 +104,10 @@ func _roads() -> void:
 	details.flush(self)
 
 
+static func flag_landing_size(tutorial:bool)->Vector3:
+	return Vector3(.62,1,.62) if tutorial else Vector3.ONE
+
+
 func _landmarks() -> void:
 	_countryside()
 	details.flush(self)
@@ -116,17 +120,14 @@ func _landmarks() -> void:
 	for i in Order.IDS.size():
 		var p := Layout.campaign_stop(i)
 		var tutorial := Order.tutorial(Order.level_id(i))
-		if not tutorial:
-			details.place(&"Landing", p, PI / 6 - vehicle.terrain.ANGLE)
-		# Starter tutorials use the existing junction, no overlapping landing mesh.
+		# Same parking landing and normal vehicle collision; the training
+		# junction has a smaller visual circle just above its road surface.
+		details.place(&"Landing", p + Vector3.UP*(.025 if tutorial else 0.0), PI / 6 - vehicle.terrain.ANGLE, flag_landing_size(tutorial))
 		var pole := p + Vector3(0, 0, -1.55)
 		flags.append(_flag(pole, tutorial))
 		locks.append(_model("LOCK", pole + Vector3.UP * (0.98 if tutorial else 1.43), 1.0 if tutorial else 1.45))
 		var number := _caption(p + Vector3(0, 0.15, 1.65), "%02d" % (i + 1))
 		labels.append(number)
-		if tutorial:
-			number.outline_modulate = Color("23494e")
-			number.modulate = Color("9ef4df")
 		for slot in 3:
 			_star(number, Vector2((slot - 1) * 0.54, -0.59 + 0.10 * absf(slot - 1)))
 	details.flush(self)
@@ -202,36 +203,37 @@ func _model(id: String, p: Vector3, factor: float, angle := 0.0) -> Node3D:
 # a static single-volume cloth for the distant overview, and suppress its
 # tiny moving shadows (subpixel shadow/geometry aliasing on mobile).
 func _flag(pole: Vector3, tutorial := false) -> Node3D:
-	var factor := 0.78 if tutorial else 1.16
+	var factor := 1.16
+	var height := .70 if tutorial else 1.0
 	var base := _model("FLAG_BASE", pole, factor)
+	base.scale.y *= height
 	for child in base.find_children("*", "MeshInstance3D",true,false):
 		child.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var cloth := _model("FLAG_NORMAL", pole, factor)
+	cloth.scale.y *= height
 	for child in cloth.find_children("*", "MeshInstance3D", true, false):
 		var mesh := child as MeshInstance3D
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		if tutorial:
-			for surface in mesh.mesh.get_surface_count():
-				var mat := mesh.mesh.surface_get_material(surface) as StandardMaterial3D
-				if mat and "red" in mat.resource_name.to_lower():
-					var mint := mat.duplicate() as StandardMaterial3D
-					mint.albedo_color = Color("51c9b6")
-					mesh.set_surface_override_material(surface, mint)
+
 	var marker := Node3D.new()
 	add_child(marker)
 	marker.position = pole
-	cloth.reparent(marker)
+	# The district is also built off-tree during a room mode switch.
+	# Both the cloth and marker have the same authored local origin.
+	# Keeping a global transform here would query an unattached node.
+	cloth.reparent(marker, false)
+	cloth.position = Vector3.ZERO
 	cloth.name = "Detail"
 	var solid := BoxMesh.new()
-	solid.size = Vector3(1.16,0.72,0.085)*factor
+	solid.size = Vector3(1.16,0.72*height,0.085)*factor
 	var distant := MeshInstance3D.new()
 	distant.name = "OverviewCloth"
 	distant.mesh = solid
 	var paint := StandardMaterial3D.new()
-	paint.albedo_color = Color("51c9b6" if tutorial else "f05a51")
+	paint.albedo_color = Color("f05a51")
 	paint.roughness = 0.88
 	distant.material_override = paint
-	distant.position = Vector3(0.62,1.61,0)*factor
+	distant.position = Vector3(0.62,1.61*height,0)*factor
 	distant.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	distant.hide()
 	marker.add_child(distant)
@@ -448,9 +450,9 @@ func refresh(progress, animate := -1) -> void:
 		var earned: int = progress.stars_at(i)
 		for slot in 3:
 			var star := labels[i].get_child(slot) as Sprite3D
-			star.visible = earned > 0 and (not Order.tutorial(Order.level_id(i)) or slot == 1)
+			star.visible = earned > 0
 			star.modulate = Color.WHITE if slot < earned else Color("59545f")
-		labels[i].modulate = Color("9ef4df") if Order.tutorial(Order.level_id(i)) else (Color("ffd854") if earned == 3 else Color.WHITE)
+		labels[i].modulate = Color("ffd854") if earned == 3 else Color.WHITE
 	for g in 4:
 		var opened := bool(progress.gates & (1 << g))
 		pads[g].position.y = 0.065 if opened else 0.13

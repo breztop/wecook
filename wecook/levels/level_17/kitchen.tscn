@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://kitchen/world/kitchen.gd" id="session"]
 [ext_resource type="Script" path="res://levels/shared/shift_motion.gd" id="controller"]
-[ext_resource type="Script" path="res://levels/shared/chapter_deck.gd" id="deck"]
+[ext_resource type="Script" path="res://levels/level_17/meeting_raft.gd" id="deck"]
 [ext_resource type="Script" path="res://kitchen/world/stage_device.gd" id="device"]
 [ext_resource type="Script" path="res://levels/level_17/rapids_scenery.gd" id="scenery"]
 [ext_resource type="Script" path="res://kitchen/world/motion_piece.gd" id="motion"]
@@ -18,6 +18,12 @@
 [ext_resource type="PackedScene" path="res://kitchen/components/sink.tscn" id="sink"]
 [ext_resource type="PackedScene" path="res://kitchen/components/stock/chicken.tscn" id="stock_chicken"]
 [ext_resource type="PackedScene" path="res://kitchen/components/stock/potato.tscn" id="stock_potato"]
+
+[ext_resource type="PackedScene" path="res://kitchen/components/stock/lettuce.tscn" id="stock_lettuce"]
+[ext_resource type="PackedScene" path="res://kitchen/components/stock/tomato.tscn" id="stock_tomato"]
+[ext_resource type="PackedScene" path="res://kitchen/components/stock/cucumber.tscn" id="stock_cucumber"]
+[ext_resource type="PackedScene" path="res://assets/shared/table_decor/cargo_crate_counter.tscn" id="cargo_deco"]
+[ext_resource type="PackedScene" path="res://assets/shared/table_decor/fishing_basket_counter.tscn" id="basket_deco"]
 
 [sub_resource type="Environment" id="world"]
 background_mode = 1
@@ -72,9 +78,8 @@ position = Vector3(4.13, 0.025, 1.77)
 position = Vector3(-6.49, 0, -4.13)
 station_id = &"work"
 
-[node name="Work2" parent="World/Stations" instance=ExtResource("counter")]
+[node name="DecorNorthWest" parent="World/Stations" instance=ExtResource("cargo_deco")]
 position = Vector3(-7.67, 0, -4.13)
-station_id = &"work_2"
 
 [node name="Work3" parent="World/Stations" instance=ExtResource("counter")]
 position = Vector3(-5.31, 0, -4.13)
@@ -100,13 +105,12 @@ rotation = Vector3(0, 0, 0)
 position = Vector3(-1.77, 0, -4.13)
 station_id = &"plates"
 
-[node name="Work4" parent="World/Stations" instance=ExtResource("counter")]
+[node name="Tomato" parent="World/Stations" instance=ExtResource("stock_tomato")]
 position = Vector3(-0.59, 0, -4.13)
-station_id = &"work_4"
+station_id = &"tomato"
 
-[node name="Work5" parent="World/Stations" instance=ExtResource("counter")]
+[node name="DecorNorthEast" parent="World/Stations" instance=ExtResource("basket_deco")]
 position = Vector3(0.59, 0, -4.13)
-station_id = &"work_5"
 
 [node name="Work6" parent="World/Stations" instance=ExtResource("counter")]
 position = Vector3(-7.67, 0, -2.95)
@@ -156,9 +160,9 @@ station_id = &"work_12"
 position = Vector3(0.59, 0, 0.59)
 station_id = &"prep"
 
-[node name="Work13" parent="World/Stations" instance=ExtResource("counter")]
+[node name="Cucumber" parent="World/Stations" instance=ExtResource("stock_cucumber")]
 position = Vector3(1.77, 0, 0.59)
-station_id = &"work_13"
+station_id = &"cucumber"
 
 [node name="Prep2" parent="World/Stations" instance=ExtResource("board")]
 position = Vector3(7.67, 0, 0.59)
@@ -184,9 +188,8 @@ station_id = &"work_17"
 position = Vector3(8.85, 0, 2.95)
 station_id = &"work_18"
 
-[node name="Work19" parent="World/Stations" instance=ExtResource("counter")]
+[node name="DecorSouthWest" parent="World/Stations" instance=ExtResource("basket_deco")]
 position = Vector3(-0.59, 0, 4.13)
-station_id = &"work_19"
 
 [node name="Work20" parent="World/Stations" instance=ExtResource("counter")]
 position = Vector3(0.59, 0, 4.13)
@@ -204,17 +207,16 @@ station_id = &"sink"
 position = Vector3(5.31, 0, 4.13)
 station_id = &"waste"
 
-[node name="Work21" parent="World/Stations" instance=ExtResource("counter")]
+[node name="Lettuce" parent="World/Stations" instance=ExtResource("stock_lettuce")]
 position = Vector3(6.49, 0, 4.13)
-station_id = &"work_21"
+station_id = &"lettuce"
 
 [node name="Work22" parent="World/Stations" instance=ExtResource("counter")]
 position = Vector3(7.67, 0, 4.13)
 station_id = &"work_22"
 
-[node name="Work23" parent="World/Stations" instance=ExtResource("counter")]
+[node name="DecorSouthEast" parent="World/Stations" instance=ExtResource("cargo_deco")]
 position = Vector3(8.85, 0, 4.13)
-station_id = &"work_23"
 
 [node name="Motion" type="Node3D" parent="World"]
 script = ExtResource("controller")
@@ -234,7 +236,8 @@ tiles = Vector2i(8, 4)
 style = 2
 travel = Vector3(7.08, 0, 0)
 period = 16
-riders = Array[StringName]([&"work", &"work_6", &"fryer", &"work_8", &"work_2", &"work_9", &"work_3", &"potato", &"hatch", &"hatch_2", &"plates", &"chicken", &"work_4", &"work_10", &"work_5", &"work_7", &"fryer_2", &"work_11"])
+decor_riders = Array[NodePath]([NodePath("../../Stations/DecorNorthWest"), NodePath("../../Stations/DecorNorthEast")])
+riders = Array[StringName]([&"work", &"work_6", &"fryer", &"work_8", &"work_9", &"work_3", &"potato", &"hatch", &"hatch_2", &"plates", &"chicken", &"tomato", &"work_10", &"work_7", &"fryer_2", &"work_11"])
 
 [node name="Platform1" type="Node3D" parent="World/Motion"]
 position = Vector3(4.13, 0, 2.36)
@@ -243,7 +246,8 @@ tiles = Vector2i(9, 4)
 style = 2
 travel = Vector3(-8.26, 0, 0)
 period = 16
-riders = Array[StringName]([&"work_12", &"work_15", &"work_17", &"work_19", &"prep", &"work_20", &"work_13", &"returns", &"sink", &"waste", &"work_21", &"prep_2", &"work_22", &"work_14", &"work_16", &"work_18", &"work_23"])
+decor_riders = Array[NodePath]([NodePath("../../Stations/DecorSouthWest"), NodePath("../../Stations/DecorSouthEast")])
+riders = Array[StringName]([&"work_12", &"work_15", &"work_17", &"prep", &"work_20", &"cucumber", &"returns", &"sink", &"waste", &"lettuce", &"prep_2", &"work_22", &"work_14", &"work_16", &"work_18"])
 
 [node name="Cook" parent="World" instance=ExtResource("cook")]
 cook_number = 1

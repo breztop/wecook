@@ -148,7 +148,12 @@ func _ready() -> void:
 	# station positions in the same coordinate space as every other tile.
 	for unit in $World/Stations.get_children():
 		if unit is Station and unit.kind == State.Kind.SINK and unit.has_node("Drain"):
-			unit.get_node("Drain").reparent($World/Stations)
+			var drain := unit.get_node("Drain") as Station
+			drain.reparent($World/Stations)
+			# Keep the distinct interaction ID/collider but move the complete
+			# wash unit together on any authored moving deck.
+			if motion:
+				motion.attach_station_pair(unit.station_id,drain.station_id)
 	for child in $World/Stations.get_children():
 		var station := child as Station
 		if station == null:

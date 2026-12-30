@@ -260,14 +260,12 @@ func select_level(i: int) -> void:
 	if valid and not testing:
 		rules = rules.resolved(2)
 		valid = rules.validation_error().is_empty()
-	if valid and Order.tutorial(Order.level_id(i)):
-		details.text = tr("50s · Training") + "\n" + tr(["Wash and reuse plates", "Boil pasta and make sauce", "Throw and fry potatoes"][Order.TUTORIAL_IDS.find(Order.level_id(i))])
-	elif valid:
+	if valid:
 		var s: Vector3i = rules.star_scores
 		details.text = "★ %d    ★★ %d    ★★★ %d" % [s.x, s.y, s.z]
 	else:
 		details.text = "Level configuration error."
-	record.text = tr("Completed" if progress.stars_at(i) > 0 else "Training") if Order.tutorial(Order.level_id(i)) else tr("Best   %d") % progress.scores_at(i) + "    " + "★".repeat(progress.stars_at(i))
+	record.text = tr("Best   %d") % progress.scores_at(i) + "    " + "★".repeat(progress.stars_at(i))
 	var physical := Order.physical_stop(i)
 	if not progress.available_stop(i) and valid and physical >= 0 and physical < 10 and physical % 2 == 0:
 		var g := physical / 2 - 1
@@ -331,7 +329,7 @@ func open_gate(g: int) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	$Total.text = "%s   ★ %02d / %d" % [status, progress.total(), (Order.IDS.size()-Order.TUTORIAL_IDS.size())*3]
+	$Total.text = "%s   ★ %02d / %d" % [status, progress.total(), Order.IDS.size()*3]
 	if district != &"adventure":
 		$Total.text = status
 	if guest:

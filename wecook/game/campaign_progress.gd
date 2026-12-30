@@ -70,8 +70,7 @@ func save() -> void:
 func total() -> int:
 	var n := 0
 	for id in Order.IDS:
-		if not Order.tutorial(id):
-			n += stars[id]
+		n += stars[id]
 	return n
 
 

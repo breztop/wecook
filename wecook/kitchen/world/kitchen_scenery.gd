@@ -12,10 +12,12 @@ static func prepare(kitchen: Node3D, stations: Dictionary) -> Dictionary[int, Pa
 	var portions: Dictionary[int, PackedScene] = {}
 	var folder := kitchen.scene_file_path.get_base_dir().get_file()
 	var number := folder.trim_prefix("level_").to_int()
-	if number < 1 or number > 44 or folder != "level_%02d" % number or not Batch.enabled():
+	if number < 1 or number > 47 or folder != "level_%02d" % number or not Batch.enabled():
 		return portions
 
 	var world := kitchen.get_node("World")
+	# Tutorial scenery is the same original playable pier / tea house / sushi street.
+	if number in [45,46,47]:number={45:1,46:3,47:2}[number]
 	# Keep L28's tide platforms separate, and only batch rigid decoration.
 	# Later environments keep their existing shadows and food templates.
 	if number >= 28:

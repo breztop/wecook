@@ -2,6 +2,12 @@
 
 UTF-8 CSV，可用 Excel、LibreOffice、Python 或数据库读取。区分**当前源码**与**历史参考**，避免把素材库存当作已实装菜谱。
 
+## 最新世界关卡索引
+
+[wecook_world_levels.csv](wecook_world_levels.csv) 从当前 WorldOrder/Catalog/KitchenLevel 实际导出，按地图显示编号提供47关的稳定ID、场景和规则路径、时间、最低订单、盘数、菜名与教学标记。更新命令：
+
+`godot --headless --path wecook --script tools/export_world_index.gd -- "$(pwd)/docs/data/wecook_world_levels.csv"`
+
 ## 源码清单旧快照（2026-12-27；当时0.4.9 / 协议27）
 
 | 清单 | 内容 | 来源 |

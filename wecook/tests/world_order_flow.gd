@@ -50,7 +50,7 @@ func _run() -> void:
 	check(clone.apply(saved) and clone.data()==saved, "stable save and network data")
 	check(clone.stars_at(0)==3 and clone.scores_at(1)==567 and not clone.can_open(0), "stars follow levels and gate checks tutorial")
 	clone.stars[44]=3
-	check(clone.can_open(0) and clone.total()==5, "tutorial gates without extra ordinary stars")
+	check(clone.can_open(0) and clone.total()==8, "tutorial gates and stars count normally")
 	var game: Game = load("res://game/game.tscn").instantiate()
 	game.campaign_path = ""
 	game.audio.silent = true

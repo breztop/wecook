@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Layout := preload("res://ui/map_layout.gd")
+const Game := preload("res://game/game.gd")
 const Order := preload("res://levels/world_order.gd")
 const Progress := preload("res://game/campaign_progress.gd")
 var failures := 0
@@ -29,13 +30,11 @@ func _run() -> void:
 		await process_frame
 	check(game._prepared_map == null, "idle home does not build a world")
 	check(root.get_camera_3d() == game.page.get_node("Stage/Camera"), "home camera")
-	game.page.play_requested.emit()
-	var requested = game._prepared_map
-	for frame in 20:
-		if game.page == requested:
-			break
-		await process_frame
-	check(requested != null and game.page == requested, "open the requested world")
+	# Current home Play opens the room lobby; enter the actual offline
+	# campaign route instead of the obsolete direct-home callback.
+	game._show_map()
+	for frame in 20:await process_frame
+	check(game.page is Game.MapPage,"open the requested offline world")
 	var map = game.page
 	var route = map.route
 	var grid = route.vehicle.terrain
@@ -58,7 +57,15 @@ func _run() -> void:
 		var batch: MultiMeshInstance3D = route.get_node(id)
 		check(batch.multimesh.mesh.get_aabb().has_volume(), "detail mesh %s" % id)
 		check(batch.multimesh.instance_count > 0, "populated %s" % id)
-	check(route.get_node("Landing").multimesh.instance_count == Order.IDS.size()-Order.TUTORIAL_IDS.size(), "one landing per normal flag, tutorials reuse junctions")
+	check(route.get_node("Landing").multimesh.instance_count == Order.IDS.size(), "one landing per normal and tutorial flag")
+	var landings=route.get_node("Landing").multimesh
+	for index in Order.IDS.size():
+		var tutorial:=Order.tutorial(Order.level_id(index))
+		var scale:Vector3=route.flag_landing_size(tutorial)
+		check(is_equal_approx(scale.x,.62 if tutorial else 1.0),"tutorial only landing visual smaller")
+		if DisplayServer.get_name()!="headless":
+			check(landings.get_instance_transform(index).basis.get_scale().is_equal_approx(scale),"actual renderer landing transform")
+	landings=null
 	check(route.van.has_node("CateringRack"), "van detail follows the vehicle")
 	check(
 		route.get_node("Clockhouse").material_override == route.details.paint,
@@ -139,7 +146,7 @@ func _run() -> void:
 	progress.save()
 	var restored := Progress.new()
 	restored.restore(game.campaign_path)
-	check(restored.gates == 15 and restored.total() == 24, "saved gates")
+	check(restored.gates == 15 and restored.total() == 33, "saved gates")
 	progress.stars[Order.level_id(Order.stop_from_physical(8))] = 1
 	check(progress.available(9), "finale")
 	var grouped := Progress.new()

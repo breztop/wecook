@@ -1,0 +1,48 @@
+world_number,stable_scene,name,scene_path,rules_path,duration_s,minimum_deliveries,plate_stock,recipe_names,order_count,training
+1,level_01,Sashimi Street,res://levels/level_01/kitchen.tscn,res://levels/level_01/level_01.tres,135.0,3,2,Fish sashimi; Shrimp sashimi,14,no
+2,level_02,Canal Sushi,res://levels/level_02/kitchen.tscn,res://levels/level_02/level_02.tres,160.0,3,2,Fish sushi,12,no
+3,level_45,Plate Workshop,res://levels/level_45/kitchen.tscn,res://levels/level_45/level_45.tres,50.0,1,1,Shrimp sashimi,2,yes
+4,level_03,Tea House,res://levels/level_03/kitchen.tscn,res://levels/level_03/level_03.tres,175.0,3,3,Cucumber sushi; Shrimp sashimi,14,no
+5,level_04,Lantern Express,res://levels/level_04/kitchen.tscn,res://levels/level_04/level_04.tres,197.0,4,4,Fish sushi; Cucumber sushi,14,no
+6,level_46,Pasta Workshop,res://levels/level_46/kitchen.tscn,res://levels/level_46/level_46.tres,50.0,1,2,Tomato pasta,2,yes
+7,level_05,Twin Balloons,res://levels/level_05/kitchen.tscn,res://levels/level_05/level_05.tres,222.0,4,2,Tomato pasta,16,no
+8,level_47,Fryer Workshop,res://levels/level_47/kitchen.tscn,res://levels/level_47/level_47.tres,50.0,1,2,Fries,2,yes
+9,level_07,River Fry,res://levels/level_07/kitchen.tscn,res://levels/level_07/level_07.tres,227.0,5,0,Fries; Nuggets; Chicken & fries,18,no
+10,level_08,Cloud Crossing,res://levels/level_08/kitchen.tscn,res://levels/level_08/level_08.tres,346.0,5,0,Beef pasta; Seafood pasta,18,no
+11,level_09,Sky Relay,res://levels/level_09/kitchen.tscn,res://levels/level_09/level_09.tres,305.0,5,3,Mushroom pasta; Beef pasta,20,no
+12,level_06,Storm Chasers,res://levels/level_06/kitchen.tscn,res://levels/level_06/level_06.tres,250.0,4,3,Green salad; Tomato salad; Garden salad; Fish sushi; Cucumber sushi,16,no
+13,level_10,Ember Mine,res://levels/level_10/kitchen.tscn,res://levels/level_10/level_10.tres,345.0,6,3,Beef burrito; Mushroom burrito,22,no
+14,level_11,Ore Express,res://levels/level_11/kitchen.tscn,res://levels/level_11/level_11.tres,451.0,6,3,Beef burrito; Chicken wrap,18,no
+15,level_12,Wheelhouse,res://levels/level_12/kitchen.tscn,res://levels/level_12/level_12.tres,385.0,6,3,Burger; Cheeseburger; Green burger; Garden burger,15,no
+16,level_13,Sunset Pizzeria,res://levels/level_13/kitchen.tscn,res://levels/level_13/level_13.tres,420.0,6,3,Pizza; Salami pizza; Chicken pizza,14,no
+17,level_14,Step Right Up,res://levels/level_14/kitchen.tscn,res://levels/level_14/level_14.tres,429.0,6,3,Burger; Cheeseburger; Green burger,17,no
+18,level_15,Red Rock Pizzeria,res://levels/level_15/kitchen.tscn,res://levels/level_15/level_15.tres,487.0,6,2,Pizza; Salami pizza,18,no
+19,level_16,Oasis Market,res://levels/level_16/kitchen.tscn,res://levels/level_16/level_16.tres,385.0,6,3,Burger; Cheeseburger; Garden burger; Green burger,15,no
+20,level_17,Fry Parade,res://levels/level_17/kitchen.tscn,res://levels/level_17/level_17.tres,359.0,9,3,Fries; Nuggets; Chicken & fries; Green salad; Tomato salad; Garden salad,20,no
+21,level_18,High Water,res://levels/level_18/kitchen.tscn,res://levels/level_18/level_18.tres,429.0,6,3,Beef burrito; Chicken wrap,17,no
+22,level_20,Driftwood,res://levels/level_20/kitchen.tscn,res://levels/level_20/level_20.tres,340.0,6,3,Green salad; Tomato salad; Fries; Nuggets; Chicken & fries,15,no
+23,level_19,Crossing Lights,res://levels/level_19/kitchen.tscn,res://levels/level_19/level_19.tres,397.0,6,3,Fish sashimi; Shrimp sashimi; Fish sushi; Cucumber sushi,18,no
+24,level_21,Morning Harbor,res://levels/level_21/kitchen.tscn,res://levels/level_21/level_21.tres,180.0,2,4,Steamed crab; Steamed lobster,8,no
+25,level_22,Harbor Sushi Market,res://levels/level_22/kitchen.tscn,res://levels/level_22/level_22.tres,180.0,3,3,Fish sashimi; Shrimp sashimi; Fish sushi; Fish & cucumber sushi; Shrimp sushi,10,no
+26,level_23,Harbor Hot Kitchen,res://levels/level_23/kitchen.tscn,res://levels/level_23/level_23.tres,180.0,3,4,Steamed lobster; Clam soup; Garlic scallops; Grilled squid rings,9,no
+27,level_24,Seafood Cove,res://levels/level_24/kitchen.tscn,res://levels/level_24/level_24.tres,240.0,5,4,Fish sashimi; Steamed fish; Steamed crab,10,no
+28,level_25,Tidal Reef,res://levels/level_25/kitchen.tscn,res://levels/level_25/level_25.tres,420.0,4,4,Steamed lobster; Clam soup; Shrimp sashimi; Grilled squid rings,14,no
+29,level_26,Fishing Shipyard,res://levels/level_26/kitchen.tscn,res://levels/level_26/level_26.tres,360.0,4,4,Steamed lobster; Shrimp sashimi,14,no
+30,level_27,Tidal Catch,res://levels/level_27/kitchen.tscn,res://levels/level_27/level_27.tres,300.0,4,2,Steamed crab; Steamed lobster; Clam soup,16,no
+31,level_28,Seafood Finale,res://levels/level_28/kitchen.tscn,res://levels/level_28/level_28.tres,600.0,8,6,Steamed crab; Steamed lobster; Fish sashimi; Shrimp sashimi; Fish sushi; Fish & cucumber sushi; Shrimp sushi; Clam soup; Garlic scallops; Grilled squid rings; Fries; Seafood pasta; Tomato pasta; Mushroom pasta,34,no
+32,level_29,Four Corners,res://levels/level_29/kitchen.tscn,res://levels/level_29/level_29.tres,378.0,5,4,Tomato pasta; Beef pasta; Mushroom pasta,16,no
+33,level_30,Warp Kitchen,res://levels/level_30/kitchen.tscn,res://levels/level_30/level_30.tres,378.0,4,4,Tomato pasta; Beef pasta; Mushroom pasta; Seafood pasta,14,no
+34,level_31,Cloud Bakery,res://levels/level_31/kitchen.tscn,res://levels/level_31/level_31.tres,390.0,4,4,Honey cake; Cocoa cake; Carrot cake,12,no
+35,level_32,Island Hoppers,res://levels/level_32/kitchen.tscn,res://levels/level_32/level_32.tres,378.0,4,4,Pancake; Cocoa pancake; Honey cake; Cocoa cake; Carrot cake,12,no
+36,level_33,Cocoa Express,res://levels/level_33/kitchen.tscn,res://levels/level_33/level_33.tres,378.0,4,4,Pancake; Cocoa pancake; Honey cake; Cocoa cake,12,no
+37,level_34,Firelight Feast,res://levels/level_34/kitchen.tscn,res://levels/level_34/level_34.tres,434.0,4,4,Burger; Cheeseburger; Green burger; Garden burger; Pizza; Salami pizza; Chicken pizza,14,no
+38,level_35,Serpent Run,res://levels/level_35/kitchen.tscn,res://levels/level_35/level_35.tres,394.0,5,4,Cheeseburger; Green burger,16,no
+39,level_36,Seven Courses,res://levels/level_36/kitchen.tscn,res://levels/level_36/level_36.tres,686.0,7,4,Tomato salad; Garden salad; Fish sashimi; Shrimp sashimi; Fish sushi; Cucumber sushi; Nuggets; Chicken & fries; Tomato pasta; Seafood pasta; Cheeseburger; Garden burger; Green burger; Beef burrito; Mushroom burrito; Pizza; Salami pizza; Beef dumplings; Carrot dumplings; Cocoa cake; Carrot cake; Pancake; Cocoa pancake,23,no
+40,level_37,Morning Bun Shop,res://levels/level_37/kitchen.tscn,res://levels/level_37/level_37.tres,180.0,3,0,Steamed mantou,7,no
+41,level_38,Fresh Pork Bun Shop,res://levels/level_38/kitchen.tscn,res://levels/level_38/level_38.tres,210.0,3,4,Steamed mantou; Pork bao,8,no
+42,level_39,Green Market Lane,res://levels/level_39/kitchen.tscn,res://levels/level_39/level_39.tres,240.0,3,4,Pork bao; Green bao,9,no
+43,level_40,City Gate Breakfast,res://levels/level_40/kitchen.tscn,res://levels/level_40/level_40.tres,270.0,3,4,Green bao; Beef carrot bao; Shrimp bao,11,no
+44,level_41,Lantern Roll Street,res://levels/level_41/kitchen.tscn,res://levels/level_41/level_41.tres,300.0,4,4,Scallion roll; Pork bao; Beef carrot bao,12,no
+45,level_42,Steam Banquet,res://levels/level_42/kitchen.tscn,res://levels/level_42/level_42.tres,360.0,5,4,Steamed mantou; Pork bao; Green bao; Beef carrot bao; Shrimp bao; Scallion roll,15,no
+46,level_43,Red Wall Kitchen,res://levels/level_43/kitchen.tscn,res://levels/level_43/level_43.tres,318.0,4,4,Steamed fish; Beef dumplings; Carrot dumplings; Shrimp dumplings,12,no
+47,level_44,The Last Conveyor,res://levels/level_44/kitchen.tscn,res://levels/level_44/level_44.tres,318.0,4,4,Steamed fish; Beef dumplings; Carrot dumplings; Shrimp dumplings,12,no

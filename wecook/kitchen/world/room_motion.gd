@@ -14,6 +14,17 @@ var pieces: Array[Piece] = []
 var clock := 0.0
 
 
+# Scene-authored wash units consist of two logical stations. Reparenting
+# makes targeting independent, but the drain must follow the basin rider.
+# Append only when missing; legacy scenes already listing both stay intact.
+func attach_station_pair(primary: StringName, companion: StringName) -> void:
+	for part in get_children():
+		if part is Piece and part.mode == Piece.Mode.DECK and part.riders.has(primary):
+			if not part.riders.has(companion):
+				part.riders = part.riders.duplicate()
+				part.riders.append(companion)
+
+
 func bind(stations: Dictionary) -> void:
 	for node in get_children():
 		if node is Piece:

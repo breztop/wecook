@@ -95,5 +95,38 @@ func _run() -> void:
 	check(_use(1,&"plates",north), "plate taken")
 	check(_use(1,&"fryer",north) and room.state.held_item(1)==S.Item.FRIES_DISH, "fries plated")
 	check(_use(1,&"hatch",north) and room.state.served==1, "one complete cooperative order")
+	# Complete the actual dirty plate return and wash on the second raft.
+	room.refresh_world()
+	check(_use(2,&"returns",south),"take dirty plate after actual serving")
+	check(room.state.held_item(2)==S.Item.DIRTY_PLATES,"dirty plate in hands")
+	check(_use(2,&"sink",south),"put dirty plate into sink")
+	room.advance_work(room.state.rules.wash_time+.01,{2:&"sink"})
+	room.refresh_world()
+	check(room.state.plates_washed==1 and room.state.slots[&"drain"].stack==1,"one cleaned plate at drain")
+	# The unit is authored as a single 2-tile sink. Its reparented
+	# drain, collider, focus and plate must travel with the sink.
+	var gap:Vector3=Vector3(1.18,0,0)
+	for t in [0.0,2.0,4.0,6.0,8.0,10.0,12.0,14.0,16.0,24.0]:
+		room.motion.seek(t)
+		var sink=room.stations[&"sink"]
+		var drain=room.stations[&"drain"]
+		check((drain.position-sink.position-gap).length()<.001,"drain follows basin at t="+str(t))
+		check(room.motion.support(drain.position)==south,"drain supported at t="+str(t))
+		check(drain.item_view.global_position.distance_to(drain.global_position+Vector3.UP*.898)<.001,"plate anchor travels with drain")
+	room.motion.seek(8.0)
+	room.refresh_world()
+	if "--render" in OS.get_cmdline_user_args():
+		var args=OS.get_cmdline_user_args()
+		room.cooks[1].position=north.position+Vector3.UP*.025
+		room.cooks[2].position=south.position+Vector3.UP*.025
+		var center:Vector3=room.stations[&"sink"].global_position+Vector3(4.13,0,0)
+		room.camera.projection=Camera3D.PROJECTION_ORTHOGONAL
+		room.camera.position=center+Vector3(0,12,9)
+		room.camera.look_at(center+Vector3.UP*.55)
+		room.camera.size=17.0
+		await process_frame
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(args[args.find("--render")+1])
+	check(_use(2,&"drain",south) and room.state.held_item(2)==S.Item.PLATE,"collect real washed plate from moving deck")
 	print("LEVEL17_TRANSFER checks=",checks," failures=",failures)
 	quit(int(failures>0))
