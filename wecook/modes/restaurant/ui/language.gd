@@ -22,7 +22,7 @@ static func install(locale):
 		for i in Layout.NAMES.size():
 			english.add_message(
 				Layout.NAMES[i],
-				["Corner", "Main Street", "Atrium", "Twin kitchens", "Garden", "Downtown", "Pasta bistro","Steamed bun courtyard","Harbour seafood counter"][i]
+				["Corner", "Main Street", "Atrium", "Twin kitchens", "Garden", "Downtown", "Pasta bistro","Steamed bun courtyard","Harbour seafood counter","Market wrap bar"][i]
 			)
 		for key in Day.EVENTS:
 			english.add_message(Day.EVENTS[key], PERKS[key])
@@ -79,6 +79,36 @@ const NAMES = {
 	"m_cleaner": "Cleaning station"
 }
 const UI = {
+	"番茄盘还缺生菜，取交接桌生菜放砧板。": "The tomato plate needs lettuce. Take the staged lettuce to the chopping board.",
+	"空桌已满，把切好的生菜放回砧板，再用净盘装盘。": "Counters are full. Return chopped lettuce to the board, then plate it.",
+	"设备起火，空手面对设备按住工作灭火。": "Appliance on fire. Face it empty-handed and hold Work to extinguish.",
+	"将米饭锅放回煮饭台。": "Return the rice pot to the range.",
+	"取交接桌米饭锅，放回煮饭台。": "Collect the rice pot from the pass and return it to the range.",
+	"取交接桌配料，继续切配。": "Collect the staged filling and chop it.",
+
+	"米饭已煮熟，用净盘取出。": "Rice ready. Collect it with a clean plate.",
+	"米饭已煮熟，先取净盘。": "Rice ready. Collect a clean plate first.",
+	"先煮米饭，另一侧切牛肉煎熟，再用饼皮组合。开始营业。": "Boil rice, chop and fry beef on the other side, then assemble with a wrap. Open when ready.",
+	"新增蘑菇卷饼，认准订单再切配。": "Mushroom wraps join the menu. Check the order before chopping.",
+	"新增鸡肉卷饼，两侧分工，中间交接米饭卷饼。": "Chicken wraps join the menu. Divide the work and share rice wraps at the pass.",
+	"三种卷饼混合点餐，及时装盘和洗盘。": "All three wraps are ordered. Plate and wash dishes promptly.",
+	"卷饼完成，送到标记餐桌。": "Wrap complete. Serve the marked table.",
+	"取交接桌卷饼，送给对应顾客。": "Collect the wrap from the pass and serve the matching guest.",
+	"加入当前订单的熟配料，组合卷饼。": "Add the matching cooked filling to assemble the wrap.",
+	"米饭已装盘，加入饼皮。": "Rice plated. Add the wrap.",
+	"把米饭放入空锅煮熟。": "Put rice in the empty pot to boil.",
+	"把配料放砧板，按住工作切配。": "Place the filling on the board and hold Work to chop.",
+	"配料已煎熟，先装盘暂放。": "Filling cooked. Plate and stage it.",
+	"手中配料先放交接桌。": "Stage the held ingredient on the pass.",
+	"空手面对砧板，按住工作切配。": "Face the board with empty hands and hold Work to chop.",
+	"取切好的配料，放入空煎锅。": "Collect chopped filling and put it in the empty pan.",
+	"取交接桌米饭卷饼，加入熟配料。": "Collect the rice wrap from the pass and add cooked filling.",
+	"取交接桌米饭盘，加入饼皮。": "Collect the rice plate from the pass and add a wrap.",
+	"配料已煎熟，先取净盘。": "Filling cooked. Collect a clean plate.",
+	"取米饭，放入空锅煮熟。": "Collect rice and boil it in the empty pot.",
+	"取当前订单的标记配料，准备切配。": "Collect the marked filling for this order and chop it.",
+	"留意米饭和煎锅进度，及时装盘和洗盘。": "Watch the rice and pan progress, plate and wash dishes.",
+
 	"薯条已炸好，%d秒内取砧板上的净盘。": "Fries are ready; collect the plate on the board within %ds.",
 	"油炸中，先取砧板上的净盘，熟了立即装盘。": "Frying; collect the plate from the board and plate when ready.",
 	"将焦糊食物丢进垃圾桶，重新切土豆。": "Discard burnt food in the bin, then chop another potato.",

@@ -30,6 +30,7 @@ func _run() -> void:
 	own_prefix = "a_" if host else "b_"
 	side_sign = -1.0 if host else 1.0
 	var seconds := 600
+	var plate_clear := "--plate-clear" in args
 	for arg in args:
 		if arg.begins_with("--minutes="):
 			seconds = int(arg.trim_prefix("--minutes=")) * 60
@@ -40,7 +41,7 @@ func _run() -> void:
 	game.record_path = "user://shared_duel_lan_test.cfg"
 	root.add_child(game)
 	game.lan.disconnected.connect(func(message): print("DISCONNECT ",message))
-	var watchdog := create_timer(115)
+	var watchdog := create_timer(150 if plate_clear else 115)
 	watchdog.timeout.connect(func(): push_error("Shared duel LAN watchdog"); quit(1))
 	if not host:
 		TranslationServer.set_locale("en")
@@ -149,7 +150,7 @@ func _run() -> void:
 		await _go(Vector2(0,3.55),driver,true)
 		await _go(Vector2(4.72,3.55),driver,true)
 		await _approach(&"b_switch",Vector2(4.72,0),&"move_forward")
-		await _until(func():return shared.obstacle_blocker(2)==1,5,"actual guest occupies east pad")
+		await _until(func():return shared.obstacle_blocker(2)==1,20 if plate_clear else 5,"actual guest occupies east pad")
 		_check(not s.can_use(1,&"b_switch") and s.action_hint(1,&"b_switch")=="A player is in the obstacle area","busy actual state/action prompt")
 		touch_button("Block",false)
 		_press_station(true)
@@ -178,8 +179,20 @@ func _run() -> void:
 		# Carry one actual raw item to occupy the pad. The attacker must
 		# refuse this footprint, then the defender can safely stage its
 		# food at the nearby own counter and clear, not discard it.
+		if plate_clear:
+			# Stage a genuine owned blank, then chop a genuine shrimp
+			# before occupying the protected pad. The original crate
+			# duration starts only after the actual later attack.
+			await _approach(_id("plates"),Vector2(9.44,-3.55),&"move_forward")
+			await _tap_until(func():return s.held_item(driver)==State.Item.PLATE,"actual spare owned blank")
+			await _approach(_id("work_3"),Vector2(4.72,-3.55),&"move_forward")
+			await _tap_until(func():return s.slots[_id("work_3")].item==State.Item.PLATE and s.held_item(driver)==State.Item.EMPTY,"real blank staged")
 		await _approach(_id("shrimp"),Vector2(5.9,-3.55),&"move_forward")
 		await _tap_until(func():return s.held_item(driver)==State.Item.SHRIMP,"guest real shrimp before pad defense")
+		if plate_clear:
+			await _approach(_id("prep_2"),Vector2(7.08,-3.55),&"move_forward")
+			await _press_until(func():return s.slots[_id("prep_2")].item==State.Item.CUT_SHRIMP,8,"real cut before pad defense")
+			await _tap_until(func():return s.held_item(driver)==State.Item.CUT_SHRIMP,"actual prepared shrimp for staged plate")
 		await _go(Vector2(11.21,-3.55),driver,true)
 		await _go(Vector2(11.21,0),driver,true)
 		await _until(func():return shared.obstacle_blocker(2)==1,3,"guest physically occupies east pad")
@@ -193,9 +206,17 @@ func _run() -> void:
 	if not host:
 		game._refresh_hud()
 		var stage_label:Label=game.hud.bottom.get_node("Feedback/Coach")
-		_check(stage_label.modulate==Color("#ffd785") and stage_label.text.contains(tr("Stage item %ds")%ceili(s.slots[&"b_switch"].timer-s.COOLDOWN+s.ACTIVE_FOR)),"real guest safe-stage tactical action")
-		touch_button("Place",true)
-		await _tap_until(func():return s.held_item(driver)==State.Item.EMPTY and s.slots[_id("work_3")].item==State.Item.SHRIMP,"real guest stages owned raw shrimp without waste")
+		var advice:="Plate on counter %ds" if plate_clear else "Stage item %ds"
+		_check(stage_label.modulate==Color("#ffd785") and stage_label.text.contains(tr(advice)%ceili(s.slots[&"b_switch"].timer-s.COOLDOWN+s.ACTIVE_FOR)),"real guest safe-stage tactical action")
+		if plate_clear:
+			var plan:=s.resolve_hand_plan(driver,_id("work_3"))
+			_check(plan.x==State.HandAction.COMBINE and plan.y==State.FoodOp.COMBINE_SURFACE and plan.z==State.Item.SHRIMP_PLATE and s.touch_action_label(driver,_id("work_3"))=="Plate","real owned counter plate plan under active crate")
+			touch_button("Plate",true)
+			await _tap_until(func():return s.held_item(driver)==State.Item.EMPTY and s.slots[_id("work_3")].item==State.Item.SHRIMP_PLATE,"real guest completes staged dish and frees hand")
+			print("CLASH PLATE UNDER BLOCK ",s.elapsed," remaining ",s.slots[&"b_switch"].timer-s.COOLDOWN+s.ACTIVE_FOR)
+		else:
+			touch_button("Place",true)
+			await _tap_until(func():return s.held_item(driver)==State.Item.EMPTY and s.slots[_id("work_3")].item==State.Item.SHRIMP,"real guest stages owned raw shrimp without waste")
 		await _approach(&"b_switch",Vector2(4.72,-2.35),&"move_back")
 		touch_button("Clear",true)
 		var remain:=ceili(s.slots[&"b_switch"].timer-s.COOLDOWN+s.ACTIVE_FOR)
@@ -211,7 +232,20 @@ func _run() -> void:
 	_check(s.slots[&"b_switch"].timer>0 and s.slots[&"b_switch"].timer<=11.01 and not s.can_use(driver,&"b_switch"),"original recharge not reset by clearing")
 	if not host:
 		touch_button("Clear",false)
-		_check(s.slots[_id("work_3")].item==State.Item.SHRIMP,"actual preserved own food after defense")
+		_check(s.slots[_id("work_3")].item==(State.Item.SHRIMP_PLATE if plate_clear else State.Item.SHRIMP),"actual preserved own food after defense")
+		if plate_clear:
+			await _approach(_id("plates"),Vector2(9.44,-3.55),&"move_forward")
+			await _tap_until(func():return s.held_item(driver)==State.Item.PLATE,"actual fresh blank for swap")
+			await _approach(_id("work_3"),Vector2(4.72,-3.55),&"move_forward")
+			_check(s.resolve_hand(driver,_id("work_3"))==State.HandAction.PLATE_SWAP and s.touch_action_label(driver,_id("work_3"))=="Swap","real own canonical swap")
+			touch_button("Swap",true)
+			await _tap_until(func():return s.held_item(driver)==State.Item.SHRIMP_PLATE and s.slots[_id("work_3")].item==State.Item.PLATE,"real completed dish and blank preserved by swap")
+			await _approach(_id("work_2"),Vector2(8.26,-3.55),&"move_forward")
+			await _tap_until(func():return s.slots[_id("work_2")].item==State.Item.SHRIMP_PLATE and s.held_item(driver)==State.Item.EMPTY,"actual safe second worktop for finished dish")
+	if plate_clear:
+		await _until(func():return s.slots[&"b_work_3"].item==State.Item.PLATE and s.slots[&"b_work_2"].item==State.Item.SHRIMP_PLATE,18,"both observe real exchanged blank and same finished dish")
+		_check(s.resolve_hand_plan(1,&"b_work_2").x==State.HandAction.REJECT and s.touch_action_label(1,&"b_work_2").is_empty(),"rival still cannot use finished enemy worktop")
+		print("CLASH PLATE CLEAR LAN ",args[0]," elapsed ",s.elapsed," crate recharge ",s.slots[&"b_switch"].timer," both original dishes ",s.team_stats(1)[1],"/",s.team_stats(2)[1])
 	print("CLASH REVERSE busy refused and defender cleared ",args[0]," elapsed ",s.elapsed)
 	print("SHARED_DUEL ", args[0], " local=",s.score," rival=",duel.opponent_score," clock=",s.elapsed)
 	if host:
@@ -271,6 +305,8 @@ func _make_plate(shrimp:bool)->void:
 	await _press_until(func():return s.slots[_id(board)].item==cut,8,"actual board placement and chop")
 	await _tap_until(func():return s.held_item(driver)==cut,"actual cut food pickup")
 	await _approach(_id("plates"),Vector2(side_sign*9.44,-3.55),&"move_forward")
+	_check(s.touch_action_label(driver,_id("plates"))=="Plate","actual shared inherited plate label")
+	touch_button("Plate",true)
 	await _tap_until(func():return s.held_item(driver)==dish,"actual owned plate")
 
 

@@ -20,7 +20,7 @@ func run():
 		var r := Rules.new(2,"quick",0,0,0,1,"standard",12,ch)
 		var s := r.s
 		var first_hint := Tutorial.hint(s)
-		check(first_hint.contains("清洗") if ch==9 else first_hint.contains("发酵") if ch==8 else first_hint.contains("意面") if ch == 7 else first_hint.contains("基础披萨") if ch == 6 else first_hint.contains("生菜") if ch == 2 else first_hint.contains("土豆") if ch == 3 else first_hint.contains("煎牛肉") if ch == 4 else first_hint.contains("切鱼") if ch == 5 else first_hint.contains("花艺"),"lesson %d prep guidance"%ch)
+		check(first_hint.contains("米饭") if ch==10 else first_hint.contains("清洗") if ch==9 else first_hint.contains("发酵") if ch==8 else first_hint.contains("意面") if ch == 7 else first_hint.contains("基础披萨") if ch == 6 else first_hint.contains("生菜") if ch == 2 else first_hint.contains("土豆") if ch == 3 else first_hint.contains("煎牛肉") if ch == 4 else first_hint.contains("切鱼") if ch == 5 else first_hint.contains("花艺"),"lesson %d prep guidance"%ch)
 		text_ok(first_hint)
 		if ch>=6:
 			for day in range(2,Tutorial.CUSTOMERS[ch-1].size()+1):text_ok(Tutorial.prep_hint(ch,day,true))
@@ -47,7 +47,7 @@ func run():
 			continue
 		var guest = s.guests[0]
 		r.use(0,guest.table)
-		var start := ["lettuce","lettuce","potato","raw","catch","dough","redfruit","flour","dirty_crab"][ch-1] as String
+		var start := ["lettuce","lettuce","potato","raw","catch","dough","redfruit","flour","dirty_crab","raw"][ch-1] as String
 		# First active action is drawn from the actual guest's plan. Some
 		# lessons share ingredients between recipes; this is their common one.
 		use(r,start)

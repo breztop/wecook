@@ -89,6 +89,13 @@ func prepare(r, dish: String):
 				use(r,"board");process(r,"board",Menu.rules(r.s.family).chop_time);use(r,"board")
 			use(r,"steam");process(r,"steam",Menu.rules(r.s.family).steam_time);use(r,"rack");use(r,"steam")
 
+		I.BEEF_WRAP_DISH,I.MUSHROOM_WRAP_DISH,I.CHICKEN_WRAP_DISH:
+			var source: String = "raw" if id==I.BEEF_WRAP_DISH else "cap" if id==I.MUSHROOM_WRAP_DISH else "hen"
+			use(r,"rice");use(r,"stove");process(r,"stove",Menu.rules(1).boil_time)
+			use(r,"rack");use(r,"stove");use(r,"wrap");use(r,"counter")
+			cut(r,source);use(r,"board");use(r,"grill");process(r,"grill",Menu.rules(1).cook_time)
+			use(r,"counter");use(r,"grill")
+
 func run():
 	check(District.SHOPS.size()==Course.NAMES.size()+3,"all lessons plus stable management stops")
 	for ch in Course.DAILY:

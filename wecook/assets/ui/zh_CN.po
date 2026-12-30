@@ -3732,3 +3732,27 @@ msgstr "处理焦锅"
 
 msgid "Return empty pan"
 msgstr "归还空煎锅"
+
+msgid "Market Wrap Bar"
+msgstr "市集卷饼铺"
+
+msgid "Boil rice · Fry fillings · Assemble wraps"
+msgstr "煮米饭 · 煎配料 · 组合卷饼"
+
+msgid "Order covered · stage cut"
+msgstr "订单已有成品 · 暂放切料"
+
+msgid "Plate on counter %ds"
+msgstr "台面装盘 %d秒"
+
+msgid "Add rice"
+msgstr "加饭"
+
+msgid "Add nori"
+msgstr "加海苔"
+
+msgid "Pour rice"
+msgstr "倒饭"
+
+msgid "Return pot"
+msgstr "还锅"

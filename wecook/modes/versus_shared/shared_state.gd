@@ -100,8 +100,11 @@ func _switch_allowed(actor: int, id: StringName) -> bool:
 
 
 func touch_action_label(actor:int,id:StringName)->String:
-	if id not in SWITCHES:return ""
-	return "Clear" if team_of(id)==actor else "Block"
+	if id in SWITCHES:return "Clear" if team_of(id)==actor else "Block"
+	# Use the canonical kitchen labels for owned equipment only. The
+	# overridden resolver still rejects every rival hand operation.
+	if actor in [1,2] and team_of(id)==actor:return super.touch_action_label(actor,id)
+	return ""
 
 
 func _team_order(actor: int, item: Item) -> int:

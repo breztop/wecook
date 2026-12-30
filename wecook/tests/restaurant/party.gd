@@ -15,7 +15,7 @@ func run():
 	var stop := Course.stop_for_chapter(chapter)
 	var game = load("res://game/game.tscn").instantiate()
 	root.add_child(game)
-	create_timer((150 if chapter in [8,9] else 100) if "--cook" in args else 40).timeout.connect(func(): quit(1))
+	create_timer((150 if chapter in [8,9,10] else 100) if "--cook" in args else 40).timeout.connect(func(): quit(1))
 	var online = args[3] != "lan"
 	game._open_lobby("", false, online)
 	if not host:
@@ -74,6 +74,7 @@ func run():
 			7:meal=preload("res://tests/restaurant/pasta_party_meal.gd").new(self,restaurant)
 			8:meal=preload("res://tests/restaurant/bao_party_meal.gd").new(self,restaurant)
 			9:meal=preload("res://tests/restaurant/seafood_party_meal.gd").new(self,restaurant)
+			10:meal=preload("res://tests/restaurant/wrap_party_meal.gd").new(self,restaurant)
 			_:meal=preload("res://tests/restaurant/party_meal.gd").new(self,restaurant)
 		if not await meal.cook():
 			quit(1)

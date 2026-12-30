@@ -743,6 +743,29 @@ func touch_action_label(actor:int,id:StringName)->String:
 	# Pizza tray loading, assembly and plating use the same existing
 	# value-only FoodOp plan, including ordinary counter/board joins.
 	var held:=held_item(actor)
+	# Sashimi is assembled by the same canonical combine plan. Expose
+	# plating only when the result is a real sliced fish or shrimp dish.
+	if (held in [Item.CUT_FISH,Item.CUT_SHRIMP] and (slot.item==Item.PLATE or slot.kind in [Kind.PLATES,Kind.DRAIN])) or (held==Item.PLATE and slot.item in [Item.CUT_FISH,Item.CUT_SHRIMP]):
+		var plan:=resolve_hand_plan(actor,id)
+		if plan.x==HandAction.COMBINE and plan.y in [FoodOp.COMBINE_HAND,FoodOp.COMBINE_SURFACE] and plan.z in [Item.FISH_PLATE,Item.SHRIMP_PLATE]:
+			return "Plate"
+	# Rice and sushi use exactly the shared resolved surface/hand plan.
+	# A raw grain loading a real empty stove pot is not the same as
+	# adding cooked rice or placing the empty vessel back on the range.
+	if slot.kind==Kind.RANGE:
+		if held==Item.RICE and slot.item==Item.POT and resolve_hand(actor,id)==HandAction.SURFACE_PLACE:
+			return "Cook rice"
+		if held==Item.POT and slot.item==Item.EMPTY and resolve_hand(actor,id)==HandAction.SURFACE_PLACE:
+			return "Return pot"
+	if held in [Item.POT_READY,Item.FISH_PLATE,Item.FISH_NORI,Item.FISH_RICE,Item.PLATE,Item.NORI] or slot.item in [Item.POT_READY,Item.FISH_NORI,Item.FISH_RICE,Item.FISH_ROLL]:
+		var plan:=resolve_hand_plan(actor,id)
+		if plan.x==HandAction.PLATE_SWAP and slot.item in [Item.FISH_NORI,Item.FISH_RICE,Item.FISH_ROLL]:
+			return "Swap"
+		if plan.x==HandAction.COMBINE and plan.y in [FoodOp.COMBINE_HAND,FoodOp.COMBINE_SURFACE]:
+			if plan.z in [Item.FISH_RICE,Item.FISH_ROLL] and (held==Item.POT_READY or _surface_item(slot)==Item.POT_READY):
+				return "Pour rice" if plan.y==FoodOp.COMBINE_SURFACE else "Add rice"
+			if plan.z in [Item.FISH_NORI,Item.FISH_ROLL] and (held==Item.NORI or _surface_item(slot)==Item.NORI):
+				return "Add nori"
 	# Seafood work must expose the actual continuous rinse and steamer
 	# operations. Loading and plating are never just generic Place.
 	if slot.kind==Kind.RINSE and slot.item in [Item.DIRTY_CRAB,Item.DIRTY_LOBSTER] and resolve_hand(actor,id)==HandAction.HOLD:
@@ -764,7 +787,7 @@ func touch_action_label(actor:int,id:StringName)->String:
 			return "Plate"
 	# These plated dishes use the actual canonical counter action.
 	# Swap/merge are not a generic Place; presentation only.
-	if slot.kind!=Kind.COUNTER or slot.item not in [Item.FRIES_DISH,Item.NUGGETS_DISH,Item.COMBO_DISH,Item.MANTOU_DISH,Item.PORK_BAO_DISH,Item.PIZZA_DISH,Item.SALAMI_PIZZA_DISH,Item.CHICKEN_PIZZA_DISH,Item.STEAMED_CRAB_DISH,Item.STEAMED_LOBSTER_DISH]:
+	if slot.kind!=Kind.COUNTER or slot.item not in [Item.FRIES_DISH,Item.NUGGETS_DISH,Item.COMBO_DISH,Item.MANTOU_DISH,Item.PORK_BAO_DISH,Item.PIZZA_DISH,Item.SALAMI_PIZZA_DISH,Item.CHICKEN_PIZZA_DISH,Item.STEAMED_CRAB_DISH,Item.STEAMED_LOBSTER_DISH,Item.FISH_PLATE,Item.SHRIMP_PLATE]:
 		return ""
 	match resolve_hand(actor,id):
 		HandAction.MERGE_PLATES:return "Merge"
@@ -785,6 +808,11 @@ func action_hint(actor_id: int, station_id: StringName, resolved := -1) -> Strin
 	if slot.kind == Kind.PLATFORM_SWITCH:
 		return "Platform moving" if platform_moving(slot.timer, elapsed) else "Move platform"
 	if slot.kind in BAO_KINDS:
+		# The introductory automatic-plate mantou recipe teaches the proof
+		# rack interaction. Do not advertise pickup or loading when its
+		# canonical action rejects the actual item in this chef's hand.
+		if slot.kind == Kind.BAO_PROOF and rules.auto_plates and rules.recipes.size() == 1 and rules.recipes[0].components == Recipe.MANTOU and held != Item.EMPTY and action == HandAction.REJECT:
+			return "Set down your held item first" if slot.item != Item.EMPTY else "Bring the right ingredient"
 		return bao_hint(slot)
 	if slot.kind == Kind.CATCH:
 		return "Catch seafood" if slot.item != Item.EMPTY else "Waiting for seafood"

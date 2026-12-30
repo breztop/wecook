@@ -130,7 +130,7 @@ func stock(root: Node3D, view, key: String, yaw: float) -> void:
 # Use measured full transformed bounds, not one imported mesh's local AABB.
 const TABLE := preload("res://assets/furniture/furnishings/FU_TABLE_ROUND.glb")
 const CHAIR := preload("res://assets/furniture/furnishings/FU_CHAIR.glb")
-const FURNITURE_TONES := ["b47748", "9b6e43", "7b746c", "a05f3e", "629780", "535d79", "b17b45", "b67572", "4c8f94"]
+const FURNITURE_TONES := ["b47748", "9b6e43", "7b746c", "a05f3e", "629780", "535d79", "b17b45", "b67572", "4c8f94", "b38b55"]
 
 func _bounds(node: Node3D) -> AABB:
 	var result := AABB()

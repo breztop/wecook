@@ -134,8 +134,15 @@ func clash_status(actor:int)->Dictionary:
 				own=tr("Serve first %ds")%remain
 			else:
 				var slot:State.Slot=s.slots.get(target)
-				var can_stage:=not rushing and slot!=null and slot.kind==State.Kind.COUNTER and target not in DuelState.SWITCHES and _can_reach(cook,target) and s.resolve_hand(actor,target)==State.HandAction.SURFACE_PLACE
-				own=tr("Stage item %ds")%remain if can_stage else tr("Free hands %ds")%remain
+				var plan:=Vector3i(State.HandAction.REJECT,0,0)
+				if not rushing and slot!=null and slot.kind==State.Kind.COUNTER and target not in DuelState.SWITCHES and _can_reach(cook,target):
+					plan=s.resolve_hand_plan(actor,target)
+				# A real surface combination completes the dish on the
+				# owned counter, leaving the hand free to clear the crate.
+				if plan.x==State.HandAction.COMBINE and plan.y==State.FoodOp.COMBINE_SURFACE:
+					own=tr("Plate on counter %ds")%remain
+				elif plan.x==State.HandAction.SURFACE_PLACE:own=tr("Stage item %ds")%remain
+				else:own=tr("Free hands %ds")%remain
 		elif near_home:
 			if rushing:own=tr("Dash then clear %ds")%remain
 			elif ground!=0:own=tr("Pick up item %ds")%remain

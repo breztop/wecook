@@ -5,8 +5,14 @@ var unsupported_visual:=0
 var raw_unsupported:=0
 var samples:=0
 var baseline:=false
+var returned:=false
 func _process(_delta:float)->bool:
 	if sampling:
+		# A remote can receive MAP before its timed sample window ends.
+		# The old test dereferenced a cleared player array after return.
+		if not is_instance_valid(room) or game.lan.world!=room or game.lan.players.size()!=2 or not game.lan._round_live:
+			sampling=false
+			return false
 		var raw:Vector2=game.lan.players[2-actor].pos
 		if room.motion.support(Vector3(raw.x,0,raw.y))==null:raw_unsupported+=1
 		var peer=room.cooks[3-actor]
@@ -36,6 +42,7 @@ func run()->void:
 		await process_frame
 	if not game.lan._round_live:check(false,"actual start");quit(1);return
 	room=game.kitchen;motion=room.motion
+	game.lan.map_entered.connect(func(_data):returned=true)
 	check(game._level_index==29 and room.networked,"actual displayed33")
 	if not baseline:
 		var previous:Vector3=room.cooks[actor].position
@@ -61,9 +68,10 @@ func run()->void:
 		stop_input()
 	await create_timer(1.2).timeout;sampling=false
 	print("WARP PRESENTATION ",args[0]," unsupported_body=",unsupported," unsupported_visual=",unsupported_visual," raw_unsupported=",raw_unsupported," samples=",samples," failures=",failures)
+	check(samples>=60,"actual presentation sampled at least 60 active frames")
 	if not baseline:check(unsupported==0 and unsupported_visual==0,"no impossible water pose")
 	if host:game._return_to_map()
-	else:await game.lan.map_entered
+	else:check(await until_done(func():return returned,12000),"guest receives actual return-to-map event")
 	await process_frame
 	if host:game._show_home()
 	else:

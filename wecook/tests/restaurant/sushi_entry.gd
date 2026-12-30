@@ -23,7 +23,7 @@ func run()->void:
 	game._district=&"restaurant";game._show_map(false)
 	await process_frame
 	var stop:=Course.stop_for_chapter(5)
-	check(stop==4 and Course.ordered_stops()==[0,1,2,3,4,5,9,10,11,6,7,8],"nine actual lessons preserve management stops")
+	check(stop==4 and Course.ordered_stops()==[0,1,2,3,4,5,9,10,11,12,6,7,8],"ten actual lessons preserve management stops")
 	game.page.park(3);game.page.get_node("Briefing/Next").pressed.emit()
 	check(game.page.selected==stop,"next actual lesson from fourth")
 	game.page._update_parked_preview(game.page.PARK_SECONDS)

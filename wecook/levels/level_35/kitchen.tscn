@@ -31,7 +31,7 @@ ambient_light_energy = 0.43
 [node name="Kitchen35" type="Node3D"]
 script = ExtResource("session")
 level_rules = ExtResource("rules")
-bounds = Vector2(9.44, 5.31)
+bounds = Vector2(10.62, 5.31)
 
 [node name="World" type="Node3D" parent="."]
 
@@ -59,7 +59,7 @@ light_energy = 0.16
 [node name="Camera" type="Camera3D" parent="World"]
 position = Vector3(0, 20.0168, 12.9217)
 rotation = Vector3(-1.01, 0, 0)
-fov = 32.5
+fov = 35.8
 current = true
 
 [node name="Spawn" type="Marker3D" parent="World"]
@@ -131,11 +131,11 @@ position = Vector3(5.31, 0, -4.72)
 station_id = &"bench_7"
 
 [node name="Bench8" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-8.85, 0, -3.54)
+position = Vector3(-10.03, 0, -3.54)
 station_id = &"bench_8"
 
 [node name="Bench9" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(5.31, 0, -3.54)
+position = Vector3(6.49, 0, -3.54)
 station_id = &"bench_9"
 
 [node name="Bench10" parent="World/Stations" instance=ExtResource("counter")]
@@ -239,15 +239,15 @@ position = Vector3(8.85, 0, 1.18)
 station_id = &"bench_28"
 
 [node name="Bench29" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(8.85, 0, 2.36)
+position = Vector3(10.03, 0, 2.36)
 station_id = &"bench_29"
 
 [node name="Bench30" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-4.13, 0, 3.54)
+position = Vector3(-5.31, 0, 3.54)
 station_id = &"bench_30"
 
 [node name="Bench31" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(8.85, 0, 3.54)
+position = Vector3(10.03, 0, 3.54)
 station_id = &"bench_31"
 
 [node name="Bench32" parent="World/Stations" instance=ExtResource("counter")]
@@ -297,7 +297,9 @@ station_id = &"bench_39"
 [node name="Motion" type="Node3D" parent="World"]
 script = ExtResource("controller")
 water_gaps = true
+warn_water_landing = true
 refined_belts = true
+animate_refined_belts = true
 conveyors = PackedStringArray("bench_13,bench_14,bench_15,bench_16,bench_17,bench_18,bench_20,bench_26,bench_25,bench_24,bench_23,bench_22,bench_21")
 
 [node name="Scenery" type="Node3D" parent="World/Motion"]
@@ -306,17 +308,17 @@ script = ExtResource("scenery")
 mode = 4
 theme = 6
 natural_water = true
-natural_coast = Array[Rect2]([Rect2(-9.440, -5.310, 15.340, 3.540), Rect2(-4.720, -1.770, 9.440, 1.180), Rect2(-4.720, -0.590, 2.360, 5.900), Rect2(2.360, -0.590, 2.360, 5.900), Rect2(-2.360, 0.590, 4.720, 4.720), Rect2(4.720, 0.590, 4.720, 4.720)])
-boat_at = Vector3(-6.8, -0.63, 3.4)
-fish_at = Vector3(7.0, -0.7, -3.8)
-spread = 11.38
+natural_coast = Array[Rect2]([Rect2(-10.620, -5.310, 17.700, 3.540), Rect2(-4.720, -1.770, 9.440, 1.180), Rect2(-4.720, -0.590, 2.360, 5.900), Rect2(2.360, -0.590, 2.360, 5.900), Rect2(-2.360, 0.590, 4.720, 4.720), Rect2(4.720, 0.590, 5.900, 4.720), Rect2(-5.900, 2.950, 1.180, 2.360)])
+boat_at = Vector3(-7.7, -0.63, 3.4)
+fish_at = Vector3(8.4, -0.7, -3.8)
+spread = 13.6
 change_at = 0.0
 
 [node name="Floor0" type="Node3D" parent="World/Motion"]
 position = Vector3(-1.77, 0, -3.54)
 script = ExtResource("deck")
 paving = "relay"
-tiles = Vector2i(13, 3)
+tiles = Vector2i(15, 3)
 style = 0
 
 [node name="Floor1" type="Node3D" parent="World/Motion"]
@@ -348,10 +350,17 @@ tiles = Vector2i(4, 4)
 style = 0
 
 [node name="Floor5" type="Node3D" parent="World/Motion"]
-position = Vector3(7.08, 0, 2.95)
+position = Vector3(7.67, 0, 2.95)
 script = ExtResource("deck")
 paving = "relay"
-tiles = Vector2i(4, 4)
+tiles = Vector2i(5, 4)
+style = 0
+
+[node name="Floor6" type="Node3D" parent="World/Motion"]
+position = Vector3(-5.31, 0, 4.13)
+script = ExtResource("deck")
+paving = "relay"
+tiles = Vector2i(1, 2)
 style = 0
 
 [node name="Cook" parent="World" instance=ExtResource("cook")]

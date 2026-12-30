@@ -90,9 +90,14 @@ static func _choose_fresh(s:Dictionary)->Dictionary:
 		if free:
 			var board:=_find(s,["board"],func(m):return m.item==raw_lettuce and Cooking.work(s,m))
 			if board>=0:return _guide(board,"番茄盘还缺生菜，空手按住工作切菜。")
-			if not _present(s,raw_lettuce) and not _present(s,cut_lettuce):
-				var lettuce:=_take(s,["lettuce"],raw_lettuce)
-				if lettuce>=0:return _guide(lettuce,"番茄盘还缺生菜，取生菜切配。")
+			# Reuse an existing raw handoff only when the real board can
+			# accept it. Do not suggest another source or a blocked pickup.
+			if _place(s,["board"],raw_lettuce)>=0:
+				var staged_lettuce:=_take(s,["counter"],raw_lettuce)
+				if staged_lettuce>=0:return _guide(staged_lettuce,"番茄盘还缺生菜，取交接桌生菜放砧板。")
+				if not _present(s,raw_lettuce) and not _present(s,cut_lettuce):
+					var lettuce:=_take(s,["lettuce"],raw_lettuce)
+					if lettuce>=0:return _guide(lettuce,"番茄盘还缺生菜，取生菜切配。")
 		if hands.has(tomato_plate):
 			var stage:=_stage(s,tomato_plate)
 			if stage>=0:return _guide(stage,"番茄盘还不是完整沙拉，先放空桌切生菜。")

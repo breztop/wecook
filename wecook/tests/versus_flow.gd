@@ -459,9 +459,12 @@ func _run() -> void:
 	var burger := "--burger" in args
 	var online := "--online" in args
 	var seconds := 600
+	var verify_barrier:=""
 	for arg in args:
 		if arg.begins_with("--minutes="):
 			seconds = int(arg.trim_prefix("--minutes=")) * 60
+		elif arg.begins_with("--verification-barrier="):
+			verify_barrier=arg.trim_prefix("--verification-barrier=")
 	assert(Match.valid_duration(seconds))
 	game = load("res://game/game.tscn").instantiate()
 	game.campaign_path = ""
@@ -469,7 +472,7 @@ func _run() -> void:
 	game.lan.relay_test = "--relay" in args
 	game.record_path = "user://duel_test.cfg"
 	root.add_child(game)
-	var watchdog := create_timer(seconds + 50 if full else 240 if burger else 220 if pizza else 145 if seafood else 190 if bao else 130 if fry else 115 if heat else 85)
+	var watchdog := create_timer(seconds + 50 if full else 240 if burger else 220 if pizza else 145 if seafood else 190 if bao else 130 if fry else 115 if heat else 135 if "--sashimi-covered" in args else 85)
 	watchdog.timeout.connect(func(): push_error("Duel timed out"); quit(1))
 	game.lan.disconnected.connect(func(message): print("DISCONNECT ", message))
 	if not host:
@@ -733,6 +736,28 @@ func _run() -> void:
 	_check(duel.score_bar.gap.text == tr("Tied"), "actual simultaneous visible score gap")
 	_check(not game.hud.bottom.get_node("ScoreBadge").visible, "no campaign goals")
 	print("SCORE RACE ", "host" if host else "guest", " elapsed ", kitchen.state.elapsed, " static MiB ", Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576)
+	if not verify_barrier.is_empty():
+		# Test-only coordination between these two local processes. The
+		# actual score/HUD assertions above must succeed on both peers
+		# before either is allowed to jump its local test clock to the bell.
+		_check(not full and not (heat or fry or bao or pizza or seafood or burger) and verify_barrier.is_absolute_path() and DirAccess.dir_exists_absolute(verify_barrier),"valid sashimi test barrier")
+		_check(kitchen.state.elapsed<46.01 and kitchen.state.score==215 and kitchen.state.served==2 and duel.opponent_score==215 and duel.opponent_served==2,"real exact peer scores before barrier")
+		if failures!=0:quit(1);return
+		var role:="host" if host else "guest"
+		var marker:=verify_barrier.path_join(role+".ok")
+		var peer:=verify_barrier.path_join(("guest" if host else "host")+".ok")
+		var file:=FileAccess.open(marker+".tmp",FileAccess.WRITE)
+		_check(file!=null,"write local verified marker")
+		if file==null:quit(1);return
+		file.store_string("215/2")
+		file.close()
+		_check(DirAccess.rename_absolute(marker+".tmp",marker)==OK,"atomic verified marker")
+		var wall_deadline:=Time.get_ticks_msec()+2200
+		while not FileAccess.file_exists(peer) and kitchen.state.elapsed<47.5 and Time.get_ticks_msec()<wall_deadline:
+			await process_frame
+		_check(kitchen.state.elapsed<47.5 and FileAccess.file_exists(peer) and FileAccess.get_file_as_string(peer)=="215/2","both real verified scores before first possible expiry")
+		if failures!=0:quit(1);return
+		print("SASHIMI BARRIER VERIFIED ",role," elapsed ",kitchen.state.elapsed," peer ",FileAccess.get_file_as_string(peer))
 	if not full:
 		# Both processes advance toward the same selected deadline without
 		# repeating the physics loop for 5/10/15 minutes.
@@ -754,6 +779,10 @@ func _run() -> void:
 	if seafood:_sea_feedback(tr("idle"))
 	if burger:_burger_feedback(tr("idle"))
 	if not (heat or fry or bao or pizza or seafood or burger):_sashimi_feedback(tr("Streak %d")%0)
+	if "--sashimi-covered" in args:
+		await _sashimi_covered_rematch()
+		while kitchen.state.elapsed<38 and duel.opponent_served<1:await process_frame
+		_check(duel.opponent_served==1,"both peers finished actual covered rematch scenario")
 	if not host:
 		await create_timer(0.4).timeout
 		duel.forfeit()
@@ -784,6 +813,33 @@ func _run() -> void:
 	quit(int(failures != 0))
 
 
+# During the actual rematch, a live shrimp ticket already has a
+# finished plate; a second cut shrimp should preserve the spare blank.
+func _sashimi_covered_rematch()->void:
+	await _sushi_visit(&"shrimp")
+	await _sushi_visit(&"prep_3",ceili(kitchen.state.rules.chop_time*60)+6)
+	await _use(&"prep_3",1,driver)
+	await _sushi_visit(&"plates")
+	_check(kitchen.state.held_item(1)==State.Item.SHRIMP_PLATE,"actual complete first shrimp")
+	await _sushi_visit(&"work_11")
+	await _sushi_visit(&"shrimp")
+	await _sushi_visit(&"prep_3",ceili(kitchen.state.rules.chop_time*60)+6)
+	await _use(&"prep_3",1,driver)
+	_check(kitchen.state.orders.filter(func(t):return t.recipe.components==State.Recipe.SHRIMP).size()==1 and kitchen.state.slots[&"work_11"].item==State.Item.SHRIMP_PLATE and kitchen.state.held_item(1)==State.Item.CUT_SHRIMP and kitchen.state.clean_plates==1,"actual one covered shrimp ticket and extra cut")
+	_sashimi_feedback(tr("Order covered · stage cut"))
+	await _sushi_visit(&"work_7")
+	_check(kitchen.state.slots[&"work_7"].item==State.Item.CUT_SHRIMP and kitchen.state.clean_plates==1,"actual excess cut preserved without plate")
+	await _sushi_visit(&"plates")
+	_check(kitchen.state.resolve_hand(1,&"work_11")==State.HandAction.PLATE_SWAP,"actual legal blank exchange for finished shrimp")
+	await _sushi_visit(&"work_11")
+	_sashimi_feedback(tr("Serve the finished dish"))
+	await _sushi_visit(&"hatch_2")
+	_check(kitchen.state.served==1 and kitchen.state.slots[&"work_7"].item==State.Item.CUT_SHRIMP and kitchen.state.slots[&"work_11"].item==State.Item.PLATE and kitchen.state.food_discarded==0,"actual original shrimp served, unused cut and exchanged blank retained")
+	print("SASHIMI COVER LAN rematch ",kitchen.state.elapsed," score ",kitchen.state.score," missed ",kitchen.state.missed," plate rack ",kitchen.state.clean_plates)
+	# Allow the slower independent chef to finish before either forfeits.
+	while kitchen.state.elapsed<36:await process_frame
+
+
 # Check the live heat hint inside the same real movement/interaction
 # routine used to make the mixed menu on both independent LAN peers.
 func _sushi_visit(id: StringName, frames := 1) -> void:
@@ -801,7 +857,35 @@ func _sushi_visit(id: StringName, frames := 1) -> void:
 # Verify the actual focused button immediately before the same real
 # keyboard/touch press that performs the canonical fry plate action.
 func _use(station:StringName,frames:int=1,actor:int=1)->void:
-	if game.lan.mode_id==&"versus_fry":
+	if game.lan.mode_id==&"versus":
+		var plan:=kitchen.state.resolve_hand_plan(actor,station)
+		var title:=""
+		if plan.x==State.HandAction.COMBINE and plan.z in [State.Item.FISH_PLATE,State.Item.SHRIMP_PLATE]:title="Plate"
+		elif plan.x==State.HandAction.PLATE_SWAP and kitchen.state.slots[station].item in [State.Item.FISH_PLATE,State.Item.SHRIMP_PLATE]:title="Swap"
+		if not title.is_empty():
+			_check(kitchen.focused.get(actor)==station and kitchen.state.touch_action_label(actor,station)==title,"actual focused sashimi "+title)
+			if is_instance_valid(game.touch):
+				game.touch.update_actions(kitchen,actor)
+				_check(game.touch.available and game.touch._button_title(&"use_station")==tr(title),"actual visible sashimi touch "+title)
+			print("SASHIMI COVER ACTION ",title," elapsed ",kitchen.state.elapsed)
+	elif game.lan.mode_id==&"versus_heat":
+		var state:=kitchen.state
+		var plan:=state.resolve_hand_plan(actor,station)
+		var slot:State.Slot=state.slots[station]
+		var held:=state.held_item(actor)
+		var title:=""
+		if slot.kind==State.Kind.RANGE and held==State.Item.RICE and slot.item==State.Item.POT and plan.x==State.HandAction.SURFACE_PLACE:title="Cook rice"
+		elif slot.kind==State.Kind.RANGE and held==State.Item.POT and slot.item==State.Item.EMPTY and plan.x==State.HandAction.SURFACE_PLACE:title="Return pot"
+		elif plan.x==State.HandAction.COMBINE and plan.z in [State.Item.FISH_NORI,State.Item.FISH_ROLL] and (held==State.Item.NORI or slot.stock==State.Item.NORI):title="Add nori"
+		elif plan.x==State.HandAction.COMBINE and plan.z in [State.Item.FISH_RICE,State.Item.FISH_ROLL] and (held==State.Item.POT_READY or slot.item==State.Item.POT_READY):title="Pour rice" if plan.y==State.FoodOp.COMBINE_SURFACE else "Add rice"
+		elif plan.x==State.HandAction.PLATE_SWAP and slot.item in [State.Item.FISH_NORI,State.Item.FISH_RICE,State.Item.FISH_ROLL]:title="Swap"
+		if not title.is_empty():
+			_check(kitchen.focused.get(actor)==station and state.touch_action_label(actor,station)==title,"actual focused rice/sushi "+title)
+			if "--touch" in OS.get_cmdline_user_args() and is_instance_valid(game.touch):
+				game.touch.update_actions(kitchen,actor)
+				_check(game.touch.available and game.touch._button_title(&"use_station")==tr(title),"actual visible rice/sushi touch "+title)
+			print("HEAT VERB LAN ",title," plan ",plan," elapsed ",state.elapsed)
+	elif game.lan.mode_id==&"versus_fry":
 		var plan:=kitchen.state.resolve_hand_plan(actor,station)
 		if plan.x in [State.HandAction.MERGE_PLATES,State.HandAction.PLATE_SWAP]:
 			var title:="Merge" if plan.x==State.HandAction.MERGE_PLATES else "Swap"

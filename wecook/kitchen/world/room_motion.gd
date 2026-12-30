@@ -11,6 +11,8 @@ var pieces: Array[Piece] = []
 @export var water_gaps := false
 # This authored open-air kitchen warns of unsupported food landings.
 @export var warn_open_air_landing := false
+# Static-water scenes can opt into the same preview with the water warning.
+@export var warn_water_landing := false
 # Only authored, touching deck seams may opt into this floating-point tolerance.
 @export var deck_seam_tolerance := 0.0
 var clock := 0.0
@@ -139,7 +141,7 @@ func advance(food: Pass, seconds: float, free: Callable, replica := false) -> vo
 
 # Optional authored presentation hint. Never participates in authority or collision.
 func landing_risk(point: Vector3, station: StringName) -> bool:
-	return warn_open_air_landing and water_gaps and station == &"" and support(point) == null
+	return (warn_open_air_landing or warn_water_landing) and water_gaps and station == &"" and support(point) == null
 
 
 func landing_warning() -> String:

@@ -11,11 +11,12 @@ const PizzaLesson := preload("pizza_lesson.gd")
 const PastaLesson := preload("pasta_lesson.gd")
 const BaoLesson := preload("bao_lesson.gd")
 const SeafoodLesson := preload("seafood_lesson.gd")
+const WrapLesson := preload("wrap_lesson.gd")
 const BASE_NAMES = ["Salad Counter","Fresh Salads","Fry Station","Burger Counter","Sushi Counter","Pizza Kitchen"]
-const EXTRA_NAMES = ["Pasta Bistro","Steamed Bun Courtyard","Harbour Seafood Counter"]
+const EXTRA_NAMES = ["Pasta Bistro","Steamed Bun Courtyard","Harbour Seafood Counter","Market Wrap Bar"]
 const NAMES = BASE_NAMES + EXTRA_NAMES
-const LESSONS = ["Place furniture · Chop and plate","Two ingredients · Plate assembly","Fry and watch the heat","Cook beef · Assemble burgers","Boil rice · Roll sushi","Five-day pizza service · Coordinate kitchen and tables","Boil pasta · Three sauces · Share the pass","Knead and proof · Fill buns · Steam and serve","Rinse seafood · Two steamers · Share the pass"]
-const FAMILY = [2,2,8,0,5,3,7,10,4]
+const LESSONS = ["Place furniture · Chop and plate","Two ingredients · Plate assembly","Fry and watch the heat","Cook beef · Assemble burgers","Boil rice · Roll sushi","Five-day pizza service · Coordinate kitchen and tables","Boil pasta · Three sauces · Share the pass","Knead and proof · Fill buns · Steam and serve","Rinse seafood · Two steamers · Share the pass","Boil rice · Fry fillings · Assemble wraps"]
+const FAMILY = [2,2,8,0,5,3,7,10,4,1]
 const DISHES = [
 	[I.SALAD_DISH],
 	[I.SALAD_DISH,I.TOMATO_SALAD_DISH],
@@ -25,11 +26,12 @@ const DISHES = [
 	[I.PIZZA_DISH,I.SALAMI_PIZZA_DISH,I.CHICKEN_PIZZA_DISH],
 	[I.TOMATO_PASTA_DISH,I.BEEF_PASTA_DISH,I.MUSHROOM_PASTA_DISH],
 	[I.MANTOU_DISH,I.PORK_BAO_DISH],
-	[I.STEAMED_CRAB_DISH,I.STEAMED_LOBSTER_DISH]
+	[I.STEAMED_CRAB_DISH,I.STEAMED_LOBSTER_DISH],
+	[I.BEEF_WRAP_DISH,I.MUSHROOM_WRAP_DISH,I.CHICKEN_WRAP_DISH]
 ]
-const CUSTOMERS = [[2,2,2],[3,3,4],[3,4,4],[4,4,5],[4,5,6],[4,5,6,8,10],[4,5,6,7],[3,4,5,6],[4,5,5,6]]
-const INTERVAL = [30.0,28.0,28.0,26.0,25.0,24.0,27.0,52.0,42.0]
-const PATIENCE = [150.0,145.0,150.0,155.0,165.0,175.0,165.0,200.0,185.0]
+const CUSTOMERS = [[2,2,2],[3,3,4],[3,4,4],[4,4,5],[4,5,6],[4,5,6,8,10],[4,5,6,7],[3,4,5,6],[4,5,5,6],[4,5,6,6]]
+const INTERVAL = [30.0,28.0,28.0,26.0,25.0,24.0,27.0,52.0,42.0,44.0]
+const PATIENCE = [150.0,145.0,150.0,155.0,165.0,175.0,165.0,200.0,185.0,190.0]
 # Progressive daily lessons use one data shape. Menus refer to canonical
 # dish indices; no duplicated recipes, appliances or cooking rules.
 const DAILY = {
@@ -91,6 +93,13 @@ const DAILY = {
 			"新增龙虾，清洗后直接蒸制。",
 			"两座蒸笼分开加热，做好交接和装盘。",
 			"混合海鲜订单，留意出笼和洗盘。"
+		]},
+	10: {"menu":[1,2,3,3],"interval":[45.0,43.0,40.0,37.0],"solo_interval":[66.0,64.0,62.0,60.0],"patience":[195.0,190.0,185.0,180.0],
+		"show_before_decor":true,"prep":[
+			"先煮米饭，另一侧切牛肉煎熟，再用饼皮组合。开始营业。",
+			"新增蘑菇卷饼，认准订单再切配。",
+			"新增鸡肉卷饼，两侧分工，中间交接米饭卷饼。",
+			"三种卷饼混合点餐，及时装盘和洗盘。"
 		]}
 }
 
@@ -695,7 +704,9 @@ static func service_step(s:Dictionary)->Dictionary:
 	var pasta:=PastaLesson.step(s)
 	if not pasta.is_empty():return pasta
 	var bao:=BaoLesson.step(s)
-	return SeafoodLesson.step(s) if bao.is_empty() else bao
+	if not bao.is_empty():return bao
+	var seafood:=SeafoodLesson.step(s)
+	return WrapLesson.step(s) if seafood.is_empty() else seafood
 
 
 static func hint(s: Dictionary, localized := false) -> String:

@@ -49,6 +49,12 @@ static func _choose(s:Dictionary)->Dictionary:
 		if not hands.has(item):continue
 		var assembly:=_assemble(s,item)
 		if assembly>=0:return _guide(assembly,"面向标记处，按拿放装盘。")
+	# The board itself can accept already chopped lettuce. If every
+	# counter is full, this legal return preserves the ingredient and
+	# frees a hand for the clean plate (also useful to a second cook).
+	if hands.has(cut) and _place(s,counter_kinds,cut)<0:
+		var return_board:=_place(s,board_kinds,cut)
+		if return_board>=0:return _guide(return_board,"空桌已满，把切好的生菜放回砧板，再用净盘装盘。")
 	if hands.has(raw):
 		var board:=_place(s,board_kinds,raw)
 		if board>=0:return _guide(board,"将食材放到砧板，按住工作切菜。")

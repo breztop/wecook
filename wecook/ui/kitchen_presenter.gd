@@ -223,7 +223,20 @@ func race_sashimi_status(state:State,actor:int)->Dictionary:
 	var wanted_cut:=State.Item.CUT_FISH if want_fish else State.Item.CUT_SHRIMP
 	var recovery:Dictionary={}
 	var staged:=-1
-	var cut_requested:=held_cut and state.orders.any(func(ticket):return ticket.recipe.components==State.PLATE_PARTS[held])
+	# A real staged finished plate already covers one live same-species
+	# ticket. Do not occupy the second finite plate to duplicate it.
+	var cut_needed:=0
+	var cut_covered:=0
+	if held_cut:
+		var key:int=State.PLATE_PARTS[held]
+		for ticket in state.orders:
+			if ticket.recipe.components==key:cut_needed+=1
+		if cut_needed>0:
+			for slot:State.Slot in state.slots.values():
+				if slot.kind==State.Kind.COUNTER and int(State.PLATE_MASK.get(slot.item,0))==key:
+					cut_covered+=1
+					if cut_covered>=cut_needed:break
+	var cut_requested:=held_cut and cut_needed>cut_covered
 	if match_idx<0 and not plated:
 		recovery=_sashimi_recovery(state,actor,held,wanted_cut,cut_requested)
 		staged=recovery.staged
@@ -243,15 +256,17 @@ func race_sashimi_status(state:State,actor:int)->Dictionary:
 	elif staged>=0:
 		action=tr("Take staged %s")%tr(order.recipe.title)
 	elif held_cut and not cut_requested and recovery.stage_plate:
-		action=tr("No matching order · stage it")
+		action=tr("Order covered · stage cut") if cut_needed>0 else tr("No matching order · stage it")
 	elif held==State.Item.PLATE and recovery.plate_cut:
 		action=tr("Plate sliced fish" if want_fish else "Plate sliced shrimp")
 	elif held==State.Item.PLATE and recovery.stage_plate:
 		action=tr("Stage empty plate")
 	elif held in [State.Item.CUT_FISH,State.Item.CUT_SHRIMP] and recovery.plate_surface:
 		action=tr("Use staged clean plate")
-	elif held==wanted_cut and state.clean_plates>0:
-		action=tr("Plate sliced fish" if want_fish else "Plate sliced shrimp")
+	elif cut_requested and state.clean_plates>0 and state.resolve_hand_plan(actor,&"plates").y in [State.FoodOp.COMBINE_HAND,State.FoodOp.COMBINE_SURFACE]:
+		# The hand may contain a requested later species while the
+		# oldest ticket is different. Describe the actual legal plate.
+		action=tr("Plate sliced fish" if held==State.Item.CUT_FISH else "Plate sliced shrimp")
 	elif held==State.Item.EMPTY and recovery.blank and recovery.cut and state.clean_plates==0:
 		action=tr("Take staged clean plate")
 	elif held==State.Item.EMPTY and recovery.cut and (state.clean_plates>0 or recovery.blank):

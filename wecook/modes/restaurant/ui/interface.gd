@@ -202,6 +202,7 @@ func quick():
 		label(col," / ".join(Tutorial.CUSTOMERS[tutorial_chapter-1].map(func(n): return str(n))) + "  ·  " + (("%d days" if english() else "%d天") % days),16)
 	if tutorial_chapter==6:label(col,"~20 min · 3 pizzas · groups & takeaway" if english() else "约20分 · 三种披萨 · 团体与外带",16)
 	if tutorial_chapter==9:label(col,"~18 min · crab & lobster · two steamers" if english() else "约18分 · 螃蟹与龙虾 · 双蒸笼",16)
+	if tutorial_chapter==10:label(col,"~20 min · three wraps · rice & fillings" if english() else "约20分 · 三种卷饼 · 米饭与配料",16)
 	if store and store.profile.get("lesson_records",{}) is Dictionary:
 		var record:Dictionary=store.profile.get("lesson_records",{}).get(str(Tutorial.stop_for_chapter(tutorial_chapter)),{})
 		if not record.is_empty():

@@ -31,6 +31,8 @@ func run()->void:
 	game.page.park(Course.stop_for_chapter(8));check(not game.page.get_node("Briefing/Next").disabled,"eight-next enabled");game.page.get_node("Briefing/Next").pressed.emit()
 	check(game.page.selected==stop,"course eight next leads to course nine")
 	check(not game.page.get_node("Briefing/Next").disabled,"eight-next enabled");game.page.get_node("Briefing/Next").pressed.emit()
+	check(game.page.selected==12,"next leads to new chapter ten")
+	game.page.get_node("Briefing/Next").pressed.emit()
 	check(game.page.selected==6,"next leads to HQ, not duplicate lesson")
 	# Actual drive from bottom-row plaza to the appended southern road.
 	game.page.park(6)

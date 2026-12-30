@@ -206,7 +206,7 @@ static func patience(s):
 			base += 5
 	var policy: String = s.get("daily", "")
 	base -= int({"day_rush": 10, "day_premium": 15}.get(policy, 0))
-	return base * (1.25 if s.events.has("calm") or policy == "day_comfort" else 1.0) + [0, 5, 10, 4, 0, 0, 6, 12, 0][s.theme]
+	return base * (1.25 if s.events.has("calm") or policy == "day_comfort" else 1.0) + [0, 5, 10, 4, 0, 0, 6, 12, 0, 0][s.theme]
 
 
 # The new day restores the full clean-plate stock and the original
