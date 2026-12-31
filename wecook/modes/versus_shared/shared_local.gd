@@ -160,6 +160,7 @@ func _update_hud() -> void:
 		view.goals=""
 		var tactical:=shared_world.clash_status(i+1)
 		view.race_status=tactical.text;view.race_urgent=tactical.urgent;view.race_font_max=28
+		shared_world.decorate_hud(view,i+1)
 		huds[i].display(view,0)
 		_align_race_overlay(i)
 		huds[i].players[1-i].hide()

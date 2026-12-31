@@ -1,6 +1,6 @@
 # WeCook 多人联机
 
-当前联机协议36，见 `network/party_session.gd` 的 VERSION。房主权威，全员使用同一版本。上菜模式内部帧版本10，所有模式共用PlayerMotion/NetLink输入预测，以及共同KitchenFields、SnapshotPacket；旧版本尚未发行，不保留旧协议兼容。协议35曾扩展位置范围至±32m。
+当前联机协议36，见 `network/party_session.gd` 的 VERSION。房主权威，全员使用同一版本。上菜模式内部帧版本10，各模式共用PlayerMotion/NetLink输入预测，以及共同KitchenFields、SnapshotPacket；旧版本尚未发行，不保留旧协议兼容。协议35曾扩展位置范围至±32m。
 
 ## 公网连接
 
@@ -134,7 +134,7 @@ godot --headless --path wecook --script res://tests/match_performance_test.gd
 
 - 双人房间在3D对抗赛场选择两个地点，房主选5/10/15分钟，双方准备后同步倒计时。
 - 刺身竞速（versus子模式2）：每端独立本机厨房，不注册对手厨师或同步厨房快照；MODE发送比赛配置、时钟、比分订单摘要、可靠结算。房主认输后等待客端确认结果，最长两秒。熟人派对，非防作弊排名。
-- 街市攻防（versus_shared）：房主权威共享厨房、两个独立订单账本，双方可跨区干扰。复用原UPDATE/BARRIER与两位厨师同步，快照附加对手比分和已完成单数；障碍计时源自主机工位状态。
+- 街市攻防（versus_shared）：房主权威共享厨房、两个独立订单账本，双方可跨区干扰。复用原UPDATE/BARRIER与两位厨师同步，快照附加对手比分和已完成单数；对抗第2关模式版本2：工厂每30秒一个、障碍放后30秒消失、双方同键长按3秒清除；工厂和清除计时源自主机工位状态，56字节定长模式扩展记录carry、障碍网格及剩余寿命，满载实测491/1200字节。旧固定开关方案已移除。
 - 使用`python3 scripts/test_lan.py --versus --minutes 5`、`--shared-duel --minutes 5 --weak --rtt 100 --loss 0.03` 验证。详细玩法见[对抗模式](../design/versus_mode.md)。
 
 ## 验证

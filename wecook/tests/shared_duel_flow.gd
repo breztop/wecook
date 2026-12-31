@@ -54,7 +54,7 @@ func _run() -> void:
 	var guest:=_world()
 	await process_frame
 	var s:=host.duel_state()
-	check(host.actor_ids == [1,2] and host.stations.size()==26,"One shared two-seat map")
+	check(host.actor_ids == [1,2] and host.stations.size()==32,"One shared two-seat map")
 	for id in host.stations:
 		if String(id).begins_with("a_"):
 			var other:=StringName("b_"+String(id).substr(2))
@@ -63,7 +63,7 @@ func _run() -> void:
 			check(is_equal_approx(a.x,-b.x) and is_equal_approx(a.z,b.z),"Mirrored fixture "+String(id))
 	check(s.orders.size()==1,"Initial order released")
 	for obstacle in host.obstacles:
-		check(pad_clear(host,obstacle.position),"open pad is traversable on either side")
+		check(obstacle.collision_layer==0 and not obstacle.visible,"pooled obstacle begins inactive")
 	for team in [1,2]:
 		var prefix: String = "a_" if team==1 else "b_"
 		s.interact(team,StringName(prefix+"fish"))
@@ -94,80 +94,107 @@ func _run() -> void:
 		if host.cooks[1].position.x>2.4:
 			break
 	check(host.cooks[1].position.x>2.4,"Physical player crosses the open promenade")
-	host.cooks[1].position=host.stations[&"b_switch"].position+Vector3(0,0,1.1)
-	host.cooks[2].position=host.obstacles[1].position
-	host.refresh_world()
-	check(host.markers[1].text.ends_with(tr("Area busy")) and host.obstacle_blocker(2)==1,"real occupied pad is not ready")
-	check(not s.can_use(1,&"b_switch") and s.action_hint(1,&"b_switch")=="A player is in the obstacle area","world-aware shared hand plan rejects real cook occupancy")
-	s.interact(1,&"b_switch")
-	check(s.slots[&"b_switch"].timer==0,"direct state action also refuses real occupied pad")
-	check(host.try_interact_result(1,&"b_switch")==Shared.UseResult.REJECTED,"Cannot spawn obstacle onto another player")
-	var origin:=host.obstacles[1].position
-	host.cooks[2].position=origin+Vector3(.75,0,.75)
-	check(host.obstacle_blocker(2)==1 and host.try_interact_result(1,&"b_switch")==Shared.UseResult.REJECTED,"rounded corner overlap rejected")
-	# Real ingredient launch ending on the open pad: prevent a crate
-	# from appearing over a parcel even if the cook has moved away.
-	s.interact(2,&"b_fish")
-	var launched:=false
-	for dir in [Vector2.RIGHT,Vector2.LEFT,Vector2.UP,Vector2.DOWN]:
-		var from:Vector3=origin-Vector3(dir.x,0,dir.y)*4.5
-		if not pad_clear(host,from):continue
-		host.cooks[2].position=from
-		var parcel=host.flight.aim_path(2,dir)
-		if parcel.valid and parcel.station==&"" and parcel.target.distance_to(origin)<.05:
-			launched=host.flight.launch(2,dir)
-			break
-	check(launched,"real throw aimed at pad")
-	if launched:
-		for i in 30:host.advance_work(1.0/60,{})
-		host.refresh_world()
-		check(host.obstacle_blocker(2)==2 and host.markers[1].text.ends_with(tr("Area busy")),"actual landed ingredient blocks crate spawn")
-		check(not s.can_use(1,&"b_switch") and s.action_hint(1,&"b_switch")=="Clear the obstacle area first","shared hand eligibility and prompt reject actual parcel occupancy")
-		s.interact(1,&"b_switch")
-		check(s.slots[&"b_switch"].timer==0,"direct state action cannot spawn on actual landed food")
-		check(host.try_interact_result(1,&"b_switch")==Shared.UseResult.REJECTED,"occupied by food rejection")
-		host.cooks[2].position=origin
-		check(host.flight.pick(2,host.flight.nearby(2)),"actual pickup clears parcel")
-		s.interact(2,&"b_bin")
-	host.cooks[2].position=origin+Vector3(.99,0,0)
-	host.refresh_world()
-	check(host.obstacle_blocker(2)==0 and host.markers[1].text.ends_with(tr("Ready")),"safe adjacent chef does not falsely block pad")
-	check(host.try_interact_result(1,&"b_switch")==Shared.UseResult.APPLIED,"Visiting rival triggers bounded obstruction")
-	host.refresh_world()
-	check(host.obstacles[1].collision_layer==1 and host.obstacles[1].visible,"Physical obstacle is visible and collidable")
+	# Factories charge on the simulation clock, stock caps at one.
+	check(s.slots[&"a_factory"].timer>0,"factory initially charging")
+	host.advance_work(31.0,{})
+	check(s.slots[&"a_factory"].timer==0 and s.slots[&"b_factory"].timer==0,"both factories produce after 30 seconds")
+	host.cooks[1].position=host.stations[&"a_factory"].position+Vector3(0,0,1.1)
+	check(host.try_interact_result(1,&"a_factory")==Shared.UseResult.APPLIED and s.carrying(1),"first player takes own obstacle")
+	check(s.slots[&"a_factory"].timer==30 and s.held_item(1)==State.Item.EMPTY,"stock restarts without edible inventory")
+	check(not s.can_use(1,&"a_fish") and not s.can_use(1,&"b_factory"),"carrying excludes food and another crate")
+	host.cooks[1].position=Vector3(8.26,0,1.18)
+	host.cooks[1].face(Vector3.RIGHT)
+	host.cooks[2].position=Vector3(9.44,0,1.18)
 	await physics_frame
-	var pad:=host.obstacles[1].position
-	check(not pad_clear(host,pad),"active crate blocks real chef capsule")
-	check(pad_clear(host,host.cooks[2].position),"safe adjacent chef does not overlap activated box")
-	for offset in [-1.65,1.65]:
-		check(pad_clear(host,pad+Vector3(0,0,offset)),"active crate leaves two clear bypasses")
-	check(host.try_interact_result(1,&"b_switch")==Shared.UseResult.REJECTED,"Switch cannot be spammed")
-	var host_replica:=Replica.new(host)
-	var guest_replica:=Replica.new(guest)
-	guest.flight.replica=true
-	guest.duel_state().select_team(2)
-	s.select_team(2)
-	var packet:=host_replica.snapshot(1,1)
-	s.select_team(1)
-	check(guest_replica.apply(packet,1,0)==1 and guest.duel_state().blocked(2),"Authoritative obstruction timer survives snapshot")
-	check(guest.obstacles[1].collision_layer==1 and guest.obstacles[1].visible,"Replica uses same obstacle collision")
-	host.cooks[2].position=host.stations[&"b_switch"].position+Vector3(0,0,-1.1)
-	check(host.try_interact_result(2,&"b_switch")==Shared.UseResult.APPLIED,"Defender may clear immediately")
-	host.refresh_world()
-	check(host.obstacles[1].collision_layer==0 and not s.blocked(2),"Clearing does not reset recharge")
-	host.advance_work(16.0,{})
-	check(s.slots[&"b_switch"].timer==0.0,"Cooldown expires on simulation clock")
-	check(host.try_interact_result(1,&"b_switch")==Shared.UseResult.APPLIED,"Recharged switch may be used again")
-	host.advance_work(4.2,{})
-	host.refresh_world()
-	check(not s.blocked(2) and not host.obstacles[1].visible,"Obstacle self-clears in four seconds")
+	check(host.placement_cell(1)==null,"actual occupied destination invalid")
+	host.cooks[2].position=Vector3(12.98,0,2.36)
 	await physics_frame
-	check(pad_clear(host,pad),"expired crate returns safe crossing")
-	s.select_team(2)
-	packet=host_replica.snapshot(1,2)
-	s.select_team(1)
-	check(guest_replica.apply(packet,1,1)==2 and not guest.duel_state().blocked(2),"New snapshot removes obstacle")
-	check(guest_replica.apply(packet,1,2)==2,"Stale snapshot cannot replace round state")
+	var cell:Variant=host.placement_cell(1)
+	check(cell!=null,"free rival kitchen placement")
+	check(host.try_interact_result(1,&"placement_1")==Shared.UseResult.APPLIED,"host places on rival floor")
+	check(s.lifetimes[0]>29 and not s.carrying(1),"placement begins lifetime and frees hand")
+	await physics_frame
+	var pad:=host.obstacles[0].position
+	check(not pad_clear(host,pad) and host.obstacles[0].collision_layer==1,"active crate blocks real capsule")
+	var extension:=s.barrier_snapshot()
+	check(guest.duel_state().valid_barrier_snapshot(extension),"bounded barrier snapshot valid")
+	guest.duel_state().apply_barrier_snapshot(extension)
+	guest.refresh_world()
+	check(guest.obstacles[0].position==pad and guest.obstacles[0].collision_layer==1,"replica same obstacle collision")
+	host.cooks[2].position=pad+Vector3(0,0,1.1)
+	check(host.try_interact_result(2,&"barrier_0")==Shared.UseResult.HOLD,"defender starts clear hold")
+	var holds:Dictionary[int,StringName]={2:&"barrier_0"}
+	host.advance_work(1.0,holds)
+	var progress:=s.slots[&"barrier_0"].timer
+	check(progress>.9 and progress<1.1,"hold advances actual clear meter")
+	host.advance_work(.5,{})
+	check(is_equal_approx(progress,s.slots[&"barrier_0"].timer),"release stops clear progress")
+	host.advance_work(2.1,holds)
+	check(s.lifetimes[0]==0 and not host.obstacles[0].visible,"three seconds held clear obstacle")
+	host.advance_work(31.0,{})
+	host.cooks[2].position=host.stations[&"b_factory"].position+Vector3(0,0,1.1)
+	check(host.try_interact_result(2,&"b_factory")==Shared.UseResult.APPLIED and s.carrying(2),"second player collects")
+	host.cooks[2].position=Vector3(8.26,0,1.18)
+	host.cooks[2].face(Vector3.RIGHT)
+	host.cooks[1].position=Vector3(-8.26,0,2.36)
+	await physics_frame
+	check(host.try_interact_result(2,&"placement_2")==Shared.UseResult.APPLIED,"second player places in own kitchen")
+	host.advance_work(29.0,{})
+	check(s.lifetimes[0]>0,"obstacle persists to 29 seconds")
+	host.advance_work(1.1,{})
+	check(s.lifetimes[0]==0 and not host.obstacles[0].visible,"expires in 30 seconds")
+	await physics_frame
+	check(pad_clear(host,pad),"expired crate restores physical floor")
+	# Both players issue a placement in the same physics tick at one tile.
+	# Only the first can claim it; the second still has the original crate.
+	for actor in [1,2]:
+		var id:=s.FACTORIES[actor-1]
+		host.cooks[actor].position=host.stations[id].position+Vector3(0,0,1.1)
+		check(host.try_interact_result(actor,id)==Shared.UseResult.APPLIED,"factory stock ready and one crate per actor")
+	host.cooks[1].position=Vector3(8.26,0,1.18)
+	host.cooks[1].face(Vector3.RIGHT)
+	host.cooks[2].position=Vector3(10.62,0,1.18)
+	host.cooks[2].face(Vector3.LEFT)
+	await physics_frame
+	check(host.try_interact_result(1,&"placement_1")==Shared.UseResult.APPLIED,"first same-frame claim")
+	check(host.try_interact_result(2,&"placement_2")!=Shared.UseResult.APPLIED and s.carrying(2),"second same-frame claim rejects and retains crate")
+	host.cooks[1].position=host.obstacles[0].position+Vector3(0,0,1.1)
+	var clear_hold:Dictionary[int,StringName]={1:&"barrier_0"}
+	host.advance_work(3.1,clear_hold)
+	check(clear_hold.is_empty() and s.lifetimes[0]==0,"placer clears own crate and old pooled hold expires immediately")
+	host.cooks[2].position=Vector3(8.26,0,1.18)
+	host.cooks[2].face(Vector3.RIGHT)
+	host.cooks[1].position=Vector3(-8.26,0,2.36)
+	await physics_frame
+	check(host.try_interact_result(2,&"placement_2")==Shared.UseResult.APPLIED,"retained crate can be placed after clear")
+	host.advance_work(30.1,{})
+	check(s.lifetimes[0]==0,"second placement naturally expires")
+	# Worst ordinary loose-food population and all four dynamic positions.
+	# The real KitchenSync codec plus actual mode trailer must fit one datagram.
+	var sync:=Replica.new(host)
+	var pass_type:=preload("res://kitchen/rules/food_pass.gd")
+	for i in pass_type.LIMIT:
+		var parcel:=pass_type.Parcel.new()
+		parcel.owner=1 if i%2==0 else 2
+		parcel.item=State.Item.FISH if i%3==0 else State.Item.CUT_SHRIMP
+		parcel.age=float(i*29%450)/1000
+		parcel.origin=Vector3(3.141+i*.23,.99,1.712-i*.19)
+		parcel.target=Vector3(9.883-i*.31,0,-3.842+i*.27)
+		host.flight.food.parcels[i+1]=parcel
+	for i in 4:
+		s.positions[i]=Vector2i(3+i,1)
+		s.lifetimes[i]=float(28000-i*211)/1000
+		s.slots[s.BARRIERS[i]].timer=float(211+i*413)/1000
+	var packet:=sync.snapshot(1,1)
+	packet.append_array(PackedInt32Array([215,2]).to_byte_array())
+	packet.append_array(s.barrier_snapshot().to_byte_array())
+	print("ARENA2 maximum-loaded packet bytes ",packet.size()," / 1200")
+	check(packet.size()<=1200,"full four barriers and loose-food snapshot stays bounded")
+	var duplicate:=s.barrier_snapshot()
+	duplicate[5]=duplicate[2];duplicate[6]=duplicate[3]
+	check(not s.valid_barrier_snapshot(duplicate),"duplicate active barrier position rejected")
+	host.flight.food.parcels.clear()
+	for i in 4:s.lifetimes[i]=0
 	s.hands[1]=State.Item.FISH
 	host.cooks[1].position=Vector3(-2.2,0,2.6)
 	check(not host.flight.aim_path(1,Vector2.RIGHT).valid,"Throws cannot contaminate rival kitchen")
@@ -181,6 +208,48 @@ func _run() -> void:
 	check(local.kitchens.size()==2 and local.kitchens[0]==local.kitchens[1],"Local split-screen shares one kitchen instance")
 	check(local.views[0].world_3d==local.views[1].world_3d,"Local screens render same physics world")
 	check(local.shared_world.state.rules.duration==600.0,"Ten-minute selected duration")
+	# Actual local split-screen controls, both physical keyboard seat actions.
+	local.set_physics_process(false)
+	local.phase=local.Phase.PLAYING
+	local._set_blocked(false)
+	var field:Shared=local.shared_world
+	field.start_shift(true)
+	field.advance_work(30.1,{})
+	local.round_data.ticks=roundi(field.state.elapsed*Engine.physics_ticks_per_second)
+	local.set_physics_process(true)
+	for actor in [1,2]:
+		var id:=field.DuelState.FACTORIES[actor-1]
+		field.cooks[actor].position=field.stations[id].position+Vector3(0,0,1.1)
+		field.cooks[actor].face(Vector3.FORWARD)
+	await physics_frame
+	Input.action_press("use_station")
+	Input.action_press("use_station_p2")
+	await create_timer(.15).timeout
+	Input.action_release("use_station")
+	Input.action_release("use_station_p2")
+	check(field.duel_state().carried==3,"both real local seat Use actions pick up crate")
+	field.cooks[1].position=Vector3(8.26,0,1.18)
+	field.cooks[1].face(Vector3.RIGHT)
+	field.cooks[2].position=Vector3(-8.26,0,1.18)
+	field.cooks[2].face(Vector3.LEFT)
+	await physics_frame
+	Input.action_press("use_station")
+	Input.action_press("use_station_p2")
+	await create_timer(.15).timeout
+	Input.action_release("use_station")
+	Input.action_release("use_station_p2")
+	check(field.duel_state().carried==0 and field.duel_state().lifetimes[0]>0 and field.duel_state().lifetimes[1]>0,"two local real Use actions place on rival floors")
+	field.cooks[1].position=field.obstacles[1].position+Vector3(0,0,1.1)
+	field.cooks[1].face(Vector3.FORWARD)
+	field.cooks[2].position=field.obstacles[0].position+Vector3(0,0,1.1)
+	field.cooks[2].face(Vector3.FORWARD)
+	await physics_frame
+	Input.action_press("use_station")
+	Input.action_press("use_station_p2")
+	await create_timer(3.25).timeout
+	Input.action_release("use_station")
+	Input.action_release("use_station_p2")
+	check(field.duel_state().lifetimes[0]==0 and field.duel_state().lifetimes[1]==0,"both actual local seat holds clear rival obstacles")
 	local.queue_free()
 	await process_frame
 	print("Shared arena failures: ",failures)

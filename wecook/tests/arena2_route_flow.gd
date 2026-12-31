@@ -57,21 +57,28 @@ func _run()->void:
 	print("ARENA2 clear fish ",f1,"/",f2," shrimp ",s1,"/",s2)
 	for team in [1,2]:
 		var rival:int=3-team
-		var id:StringName=&"a_switch" if team==1 else &"b_switch"
+		var sign_x:= -1.0 if team==1 else 1.0
+		room.advance_work(31.0,{})
+		var id:=room.DuelState.FACTORIES[rival-1]
 		room.cooks[rival].position=room.stations[id].position+Vector3(0,0,1.1)
+		tally(room.try_interact_result(rival,id)==Shared.UseResult.APPLIED,"actual rival takes factory crate")
 		room.cooks[team].position=room.spawns[team].position
-		tally(room.try_interact_result(rival,id)==Shared.UseResult.APPLIED,"actual rival interference")
+		room.cooks[rival].position=Vector3(sign_x*10.62,0,0)
+		room.cooks[rival].face(Vector3(sign_x,0,0))
+		await physics_frame
+		tally(room.try_interact_result(rival,room.DuelState.PLACEMENTS[rival-1])==Shared.UseResult.APPLIED,"actual rival obstruction")
 		room.refresh_world()
 		await physics_frame
 		scan(room)
 		var fish:=route(room,team,"fish","prep")
 		var shrimp:=route(room,team,"shrimp","prep_2")
 		print("ARENA2 blocked P",team," fish ",fish," shrimp ",shrimp)
-		tally(fish==f1+2 and shrimp==s1,"interference adds a fish detour but leaves shrimp alternate route")
-		tally(not pad_clear(room,room.obstacles[team-1].position),"active crate solid")
-		room.cooks[team].position=room.stations[id].position+Vector3(0,0,-1.1)
-		tally(room.try_interact_result(team,id)==Shared.UseResult.APPLIED,"defender clears")
-		room.refresh_world()
+		tally(fish>f1 and shrimp>=s1 and fish<9999 and shrimp<9999,"interference preserves alternatives and cannot shorten routes")
+		tally(not pad_clear(room,room.obstacles[0].position),"active crate solid")
+		room.cooks[team].position=room.obstacles[0].position+Vector3(0,0,1.1)
+		tally(room.try_interact_result(team,&"barrier_0")==Shared.UseResult.HOLD,"defender holds clear")
+		var hold:Dictionary[int,StringName]={team:&"barrier_0"}
+		room.advance_work(3.1,hold)
 		await physics_frame
 		scan(room)
 		tally(route(room,team,"fish","prep")==f1,"clear restores route")

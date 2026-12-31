@@ -12,7 +12,6 @@
 [ext_resource type="PackedScene" path="res://actors/cook.tscn" id="cook"]
 [ext_resource type="ArrayMesh" path="res://levels/level_01/art/slab.tres" id="tile"]
 [ext_resource type="PackedScene" path="res://assets/shared/architecture/checkerboard_floor.tscn" id="checker"]
-[ext_resource type="PackedScene" path="res://assets/shared/table_decor/cargo_crate_prop.tscn" id="crate"]
 [ext_resource type="PackedScene" path="res://assets/shared/architecture/bao_house_tea.tscn" id="shop"]
 [ext_resource type="PackedScene" path="res://assets/map/LS_PROP_LAMP.glb" id="lamp"]
 [ext_resource type="PackedScene" path="res://assets/map/LS_DL_CMP_BENCH.glb" id="bench"]
@@ -37,9 +36,6 @@ size = Vector3(28.56, 0.85, 0.22)
 
 [sub_resource type="BoxShape3D" id="ew_wall"]
 size = Vector3(0.22, 0.85, 11.8)
-
-[sub_resource type="BoxShape3D" id="obstacle_shape"]
-size = Vector3(1.08, 0.88, 1.08)
 
 [sub_resource type="StandardMaterial3D" id="base"]
 albedo_color = Color(0.22, 0.32, 0.35, 1)
@@ -207,48 +203,6 @@ scale = Vector3(0.8, 0.8, 0.8)
 position = Vector3(-15.5, -0.28, 4.5)
 scale = Vector3(1.2, 1.2, 1.2)
 
-[node name="WestHazardPad" type="MeshInstance3D" parent="World"]
-position = Vector3(-11.21, 0.014, 0)
-scale = Vector3(1.5, 0.023, 1.5)
-mesh = SubResource("unit")
-material_override = SubResource("black")
-
-[node name="WestHazardStripe0" type="MeshInstance3D" parent="World"]
-position = Vector3(-11.21, 0.03, -0.54)
-scale = Vector3(1.32, 0.017, 0.12)
-mesh = SubResource("unit")
-material_override = SubResource("yellow")
-
-[node name="WestHazardStripe1" type="MeshInstance3D" parent="World"]
-position = Vector3(-11.21, 0.03, -0.18000000000000005)
-scale = Vector3(1.32, 0.017, 0.12)
-mesh = SubResource("unit")
-material_override = SubResource("yellow")
-
-[node name="WestHazardStripe2" type="MeshInstance3D" parent="World"]
-position = Vector3(-11.21, 0.03, 0.17999999999999994)
-scale = Vector3(1.32, 0.017, 0.12)
-mesh = SubResource("unit")
-material_override = SubResource("yellow")
-
-[node name="WestHazardStripe3" type="MeshInstance3D" parent="World"]
-position = Vector3(-11.21, 0.03, 0.54)
-scale = Vector3(1.32, 0.017, 0.12)
-mesh = SubResource("unit")
-material_override = SubResource("yellow")
-
-[node name="ObstacleWest" type="StaticBody3D" parent="World"]
-position = Vector3(-11.21, 0, 0)
-visible = false
-collision_layer = 0
-collision_mask = 0
-
-[node name="Crate" parent="World/ObstacleWest" instance=ExtResource("crate")]
-
-[node name="Collision" type="CollisionShape3D" parent="World/ObstacleWest"]
-position = Vector3(0, 0.44, 0)
-shape = SubResource("obstacle_shape")
-
 [node name="EastTiles" parent="World" instance=ExtResource("checker")]
 columns = 10
 rows = 10
@@ -301,48 +255,6 @@ scale = Vector3(0.8, 0.8, 0.8)
 [node name="EastBush" parent="World" instance=ExtResource("bush")]
 position = Vector3(15.5, -0.28, 4.5)
 scale = Vector3(1.2, 1.2, 1.2)
-
-[node name="EastHazardPad" type="MeshInstance3D" parent="World"]
-position = Vector3(11.21, 0.014, 0)
-scale = Vector3(1.5, 0.023, 1.5)
-mesh = SubResource("unit")
-material_override = SubResource("black")
-
-[node name="EastHazardStripe0" type="MeshInstance3D" parent="World"]
-position = Vector3(11.21, 0.03, -0.54)
-scale = Vector3(1.32, 0.017, 0.12)
-mesh = SubResource("unit")
-material_override = SubResource("yellow")
-
-[node name="EastHazardStripe1" type="MeshInstance3D" parent="World"]
-position = Vector3(11.21, 0.03, -0.18000000000000005)
-scale = Vector3(1.32, 0.017, 0.12)
-mesh = SubResource("unit")
-material_override = SubResource("yellow")
-
-[node name="EastHazardStripe2" type="MeshInstance3D" parent="World"]
-position = Vector3(11.21, 0.03, 0.17999999999999994)
-scale = Vector3(1.32, 0.017, 0.12)
-mesh = SubResource("unit")
-material_override = SubResource("yellow")
-
-[node name="EastHazardStripe3" type="MeshInstance3D" parent="World"]
-position = Vector3(11.21, 0.03, 0.54)
-scale = Vector3(1.32, 0.017, 0.12)
-mesh = SubResource("unit")
-material_override = SubResource("yellow")
-
-[node name="ObstacleEast" type="StaticBody3D" parent="World"]
-position = Vector3(11.21, 0, 0)
-visible = false
-collision_layer = 0
-collision_mask = 0
-
-[node name="Crate" parent="World/ObstacleEast" instance=ExtResource("crate")]
-
-[node name="Collision" type="CollisionShape3D" parent="World/ObstacleEast"]
-position = Vector3(0, 0.44, 0)
-shape = SubResource("obstacle_shape")
 
 [node name="Road" type="MeshInstance3D" parent="World"]
 position = Vector3(0, -0.05, 0)
@@ -625,22 +537,35 @@ station_id = &"a_work_5"
 position = Vector3(-7.08, 0, 4.72)
 station_id = &"a_bin"
 
-[node name="WestSwitch" parent="World/Stations" instance=ExtResource("counter")]
+[node name="WestFactory" parent="World/Stations" instance=ExtResource("counter")]
 position = Vector3(-4.72, 0, -1.18)
-station_id = &"a_switch"
-station_label = "Interference"
+station_id = &"a_factory"
+station_label = "Obstacle factory"
 
-[node name="SwitchBase" type="MeshInstance3D" parent="World/Stations/WestSwitch"]
-position = Vector3(0, 0.89, 0)
-scale = Vector3(0.6, 0.1, 0.6)
+[node name="OutputTray" type="MeshInstance3D" parent="World/Stations/WestFactory"]
+position = Vector3(0, 0.88, 0.12)
+scale = Vector3(0.78, 0.10, 0.79)
 mesh = SubResource("unit")
 material_override = SubResource("black")
 
-[node name="SwitchButton" type="MeshInstance3D" parent="World/Stations/WestSwitch"]
-position = Vector3(0, 0.99, 0)
-scale = Vector3(0.39, 0.18, 0.39)
+[node name="MachineColumnL" type="MeshInstance3D" parent="World/Stations/WestFactory"]
+position = Vector3(-0.46, 1.16, -0.39)
+scale = Vector3(0.13, 0.65, 0.22)
 mesh = SubResource("unit")
-material_override = SubResource("red")
+material_override = SubResource("teal")
+
+[node name="MachineColumnR" type="MeshInstance3D" parent="World/Stations/WestFactory"]
+position = Vector3(0.46, 1.16, -0.39)
+scale = Vector3(0.13, 0.65, 0.22)
+mesh = SubResource("unit")
+material_override = SubResource("teal")
+
+[node name="MachineHead" type="MeshInstance3D" parent="World/Stations/WestFactory"]
+position = Vector3(0, 1.47, -0.39)
+scale = Vector3(1.03, 0.17, 0.24)
+mesh = SubResource("unit")
+material_override = SubResource("gold")
+
 
 [node name="EastFish" parent="World/Stations" instance=ExtResource("fish")]
 position = Vector3(12.98, 0, -4.72)
@@ -693,22 +618,35 @@ station_id = &"b_work_5"
 position = Vector3(7.08, 0, 4.72)
 station_id = &"b_bin"
 
-[node name="EastSwitch" parent="World/Stations" instance=ExtResource("counter")]
+[node name="EastFactory" parent="World/Stations" instance=ExtResource("counter")]
 position = Vector3(4.72, 0, -1.18)
-station_id = &"b_switch"
-station_label = "Interference"
+station_id = &"b_factory"
+station_label = "Obstacle factory"
 
-[node name="SwitchBase" type="MeshInstance3D" parent="World/Stations/EastSwitch"]
-position = Vector3(0, 0.89, 0)
-scale = Vector3(0.6, 0.1, 0.6)
+[node name="OutputTray" type="MeshInstance3D" parent="World/Stations/EastFactory"]
+position = Vector3(0, 0.88, 0.12)
+scale = Vector3(0.78, 0.10, 0.79)
 mesh = SubResource("unit")
 material_override = SubResource("black")
 
-[node name="SwitchButton" type="MeshInstance3D" parent="World/Stations/EastSwitch"]
-position = Vector3(0, 0.99, 0)
-scale = Vector3(0.39, 0.18, 0.39)
+[node name="MachineColumnL" type="MeshInstance3D" parent="World/Stations/EastFactory"]
+position = Vector3(-0.46, 1.16, -0.39)
+scale = Vector3(0.13, 0.65, 0.22)
 mesh = SubResource("unit")
-material_override = SubResource("red")
+material_override = SubResource("teal")
+
+[node name="MachineColumnR" type="MeshInstance3D" parent="World/Stations/EastFactory"]
+position = Vector3(0.46, 1.16, -0.39)
+scale = Vector3(0.13, 0.65, 0.22)
+mesh = SubResource("unit")
+material_override = SubResource("teal")
+
+[node name="MachineHead" type="MeshInstance3D" parent="World/Stations/EastFactory"]
+position = Vector3(0, 1.47, -0.39)
+scale = Vector3(1.03, 0.17, 0.24)
+mesh = SubResource("unit")
+material_override = SubResource("gold")
+
 
 [node name="Cook" parent="World" instance=ExtResource("cook")]
 cook_number = 1

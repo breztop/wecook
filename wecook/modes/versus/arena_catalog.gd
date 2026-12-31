@@ -2,7 +2,7 @@ extends RefCounted
 ## Stable arena order, scene, local entry and registered room mode.
 ## Room mode IDs are existing switch-proposal strings, never network paths.
 const NAMES := ["Sashimi Duel", "Kitchen Clash", "Canal Heat Race","Fry Combo Race","Bao Steam Race","Pizza Oven Race","Seafood Steam Race","Burger Race"]
-const BRIEFS := ["Separate kitchens · Short service route", "Shared kitchens · Interference", "Two sushi dishes · Heat and wash","Two fryers · Three fried dishes","Two proof racks · Two steamed buns","Two ovens · Return trays and wash plates","Catch, rinse and steam two seafood dishes","Two pans · Three burgers · Wash plates"]
+const BRIEFS := ["Separate kitchens · Short service route", "Shared kitchens · Carry crates", "Two sushi dishes · Heat and wash","Two fryers · Three fried dishes","Two proof racks · Two steamed buns","Two ovens · Return trays and wash plates","Catch, rinse and steam two seafood dishes","Two pans · Three burgers · Wash plates"]
 const MODES := [&"versus", &"versus_shared", &"versus_heat",&"versus_fry",&"versus_bao",&"versus_pizza",&"versus_seafood",&"versus_burger"]
 const SCENES := [
 	"res://modes/versus/levels/sashimi_arena/kitchen.tscn",

@@ -2382,9 +2382,6 @@ msgstr "独立厨房 · 竞速"
 msgid "Separate kitchens · Balanced prep"
 msgstr "独立厨房 · 均衡备料"
 
-msgid "Shared kitchens · Interference"
-msgstr "共享厨房 · 干扰"
-
 msgid "Match length"
 msgstr "对局时长"
 
@@ -2403,44 +2400,20 @@ msgstr "联机街市攻防"
 msgid "LAN market duel"
 msgstr "局域网街市攻防"
 
-msgid "Two kitchens, one street. Deliver orders or interfere briefly."
-msgstr "双厨同街，出餐得分或短暂干扰。"
-
-msgid "Visit the rival market to place a temporary obstacle."
-msgstr "前往对手市场放置临时障碍。"
-
 msgid "Free your hands first"
 msgstr "请先腾出双手"
 
 msgid "Clear obstacle"
 msgstr "清理障碍"
 
-msgid "Your interference switch"
-msgstr "己方干扰开关"
-
-msgid "Drop temporary obstacle"
-msgstr "放置临时障碍"
-
-msgid "Switch recharging"
-msgstr "开关冷却中"
-
 msgid "Rival equipment"
 msgstr "对手设备"
 
 msgid "Obstacle cleared"
-msgstr "障碍已清除"
+msgstr "箱子已清除"
 
 msgid "Obstacle placed"
-msgstr "障碍已放置"
-
-msgid "Rival interference! Clear switch or take another aisle"
-msgstr "对方干扰！清除障碍或绕行"
-
-msgid "A player is in the obstacle area"
-msgstr "障碍区域内有玩家"
-
-msgid "Clear the obstacle area first"
-msgstr "请先清空障碍区域"
+msgstr "箱子已放置"
 
 msgid "Test settings"
 msgstr "测试设置"
@@ -2622,9 +2595,6 @@ msgstr "切土豆 · 交接到炸锅 · 装盘上菜"
 msgid "Clear"
 msgstr "清除"
 
-msgid "Recharge %ds"
-msgstr "冷却%d秒"
-
 msgid "Canal Heat Race"
 msgstr "运河热厨竞速"
 
@@ -2714,9 +2684,6 @@ msgstr "食材可能落水"
 
 msgid "May fall into clouds"
 msgstr "可能坠入云层"
-
-msgid "Area busy"
-msgstr "区域占用"
 
 msgid "Clean %d/%d · Return %d · Sink %d"
 msgstr "净盘 %d/%d · 回收 %d · 水槽 %d"
@@ -2811,17 +2778,8 @@ msgstr "矿车即将移动 · 小心"
 msgid "Mine carts stopped · collect supplies"
 msgstr "矿车停靠 · 取料交接"
 
-msgid "Clear %ds"
-msgstr "清除箱子 %d秒"
-
-msgid "Free hands %ds"
-msgstr "空手清除 %d秒"
-
 msgid "Place crate"
 msgstr "可放箱"
-
-msgid "Crate %ds"
-msgstr "箱子 %d秒"
 
 msgid "Free hands"
 msgstr "先放下物品"
@@ -2831,9 +2789,6 @@ msgstr "我方：%s"
 
 msgid "Rival: %s"
 msgstr "对方：%s"
-
-msgid "Switch ready"
-msgstr "开关可用"
 
 msgid "Turntable divided · exchange supplies"
 msgstr "转轮分区 · 两侧传递"
@@ -3252,9 +3207,6 @@ msgstr "%d秒后对接"
 msgid "Block"
 msgstr "放箱"
 
-msgid "Serve first %ds"
-msgstr "先出餐 %d秒"
-
 msgid "Incoming crates · clear right side"
 msgstr "食材柜将落下 · 右侧让开"
 
@@ -3607,26 +3559,8 @@ msgstr "等待净盘回收"
 msgid "Seafood Cove"
 msgstr "海鲜湾"
 
-msgid "Stage item %ds"
-msgstr "暂放物品 %d秒"
-
-msgid "Dash then clear %ds"
-msgstr "冲刺后清除 %d秒"
-
-msgid "Pick up item %ds"
-msgstr "先捡物品 %d秒"
-
-msgid "Target switch %ds"
-msgstr "对准开关 %d秒"
-
-msgid "Wait dash"
-msgstr "等冲刺结束"
-
 msgid "Pick up item"
 msgstr "先捡物品"
-
-msgid "Target switch"
-msgstr "对准开关"
 
 msgid "Crate"
 msgstr "箱子"
@@ -3748,9 +3682,6 @@ msgstr "煮米饭 · 煎配料 · 组合卷饼"
 msgid "Order covered · stage cut"
 msgstr "订单已有成品 · 暂放切料"
 
-msgid "Plate on counter %ds"
-msgstr "台面装盘 %d秒"
-
 msgid "Add rice"
 msgstr "加饭"
 
@@ -3762,3 +3693,36 @@ msgstr "倒饭"
 
 msgid "Return pot"
 msgstr "还锅"
+
+msgid "Obstacle factory"
+msgstr "箱子设备"
+
+msgid "Take crate"
+msgstr "拿起箱子"
+
+msgid "Factory %ds"
+msgstr "制作中 %d秒"
+
+msgid "Factory producing"
+msgstr "箱子制作中"
+
+msgid "Choose a free floor tile"
+msgstr "选择空地放置"
+
+msgid "Hold to clear obstacle"
+msgstr "长按清除箱子"
+
+msgid "Place crate first"
+msgstr "请先放下箱子"
+
+msgid "Carry and place obstacles"
+msgstr "运送并放置箱子"
+
+msgid "Deliver orders or carry crates to block rival aisles."
+msgstr "完成订单，也可将箱子放入对手厨房。"
+
+msgid "Make 30s · Blocks 30s · Hold Use 3s to clear"
+msgstr "制作30秒 · 存在30秒 · 长按3秒清除"
+
+msgid "Shared kitchens · Carry crates"
+msgstr "双人厨房 · 搬运箱子"

@@ -29,7 +29,7 @@ func _clear(at: Vector3, ignore: Pass.Parcel = null) -> bool:
 
 
 func nearby(actor: int) -> int:
-	if not _active(actor) or world.state.held_item(actor) != State.Item.EMPTY:
+	if not _active(actor) or world.duel_state().carrying(actor) or world.state.held_item(actor) != State.Item.EMPTY:
 		return 0
 	var best := PICKUP
 	var choice := 0

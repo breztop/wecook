@@ -2,7 +2,7 @@ extends "res://modes/room_mode.gd"
 
 ## Shared-world duel. Both authenticated seats use the same authoritative
 ## KitchenSync and NLSynchronizers. Unlike score-only mode, movement,
-## inventory and switches really are common state.
+## inventory and placed obstacles really are common state.
 const Match := preload("res://modes/versus/versus_match.gd")
 const PanelPage := preload("res://modes/versus/versus_panel.gd")
 const ScoreBar := preload("res://modes/versus/versus_hud.gd")
@@ -15,7 +15,7 @@ signal countdown_changed(seconds: int)
 signal duration_changed
 
 var arena_title := "Kitchen Clash"
-var arena_help := "Visit the rival market to place a temporary obstacle."
+var arena_help := "Make 30s · Blocks 30s · Hold Use 3s to clear"
 var duration_seconds := Match.DURATION
 var source_rules: Kitchen.State.Rules
 var phase := Phase.LOADING
@@ -34,9 +34,9 @@ func _init() -> void:
 	title = "Shared Market Duel"
 	online_title = "Online market duel"
 	lan_title = "LAN market duel"
-	help = "Two kitchens, one street. Deliver orders or interfere briefly."
+	help = "Two kitchens, one street. Deliver orders or carry crates to block rival aisles."
 	directory = "wecook-1v1-shared"
-	version = 1
+	version = 2
 	entry_level = 0
 	kitchen_scene_path = "res://modes/versus/levels/shared_arena/kitchen.tscn"
 	team_size = 2
@@ -126,21 +126,28 @@ func snapshot(epoch: int, sequence: int) -> PackedByteArray:
 	var data := super.snapshot(epoch,sequence)
 	s.select_team(1)
 	# The common replica encodes the guest's private order rail but shared
-	# station slots, both hands, cue stream and obstacle switch timers.
+	# station slots, both hands, cue stream and factory/clear timers.
 	data.append_array(PackedInt32Array([host[0],host[1]]).to_byte_array())
+	data.append_array(s.barrier_snapshot().to_byte_array())
 	return data
 
 
 func apply_snapshot(data: PackedByteArray, epoch: int, previous: int) -> int:
-	if data.size() < 9:
+	var extra := Shared.DuelState.SNAPSHOT_INTS * 4
+	if data.size() < 9 + extra:
 		return previous
-	var score := data.decode_s32(data.size()-8)
-	var served := data.decode_s32(data.size()-4)
+	var score := data.decode_s32(data.size()-8-extra)
+	var served := data.decode_s32(data.size()-4-extra)
 	if score < 0 or served < 0 or served > Match.ticket_count(duration_seconds):
 		return previous
-	var next := super.apply_snapshot(data.slice(0,-8),epoch,previous)
+	var world := session.world as Shared
+	var extension := data.slice(-extra).to_int32_array()
+	if not world.duel_state().valid_barrier_snapshot(extension):return previous
+	var next := super.apply_snapshot(data.slice(0,-8-extra),epoch,previous)
 	if next != previous:
-		(session.world as Shared).duel_state()._save_account()
+		world.duel_state()._save_account()
+		world.duel_state().apply_barrier_snapshot(extension)
+		world.refresh_world()
 		opponent_score = score
 		opponent_served = served
 	return next
@@ -309,7 +316,11 @@ func setup_hud() -> void:
 func update_hud(view) -> void:
 	game.hud.bottom.get_node("ScoreBadge").hide()
 	var actor:int=session.local_actor()
-	var tactical:Dictionary=(session.world as Shared).clash_status(actor)
+	var world:=session.world as Shared
+	if world.decorate_hud(view,actor):
+		var i:=actor-1
+		game.hud.players[i].display_status(view.held[i],view.hints[i],view.icons[i],view.preview_icons[i],view.ingredients[i])
+	var tactical:Dictionary=world.clash_status(actor)
 	view.race_status=tactical.text;view.race_urgent=tactical.urgent;view.race_font_max=28
 	game.hud.bottom.get_node("Feedback/Coach").text=view.race_status
 	game.hud.players[2-actor].hide()

@@ -1,21 +1,23 @@
 extends "res://kitchen/rules/kitchen_state.gd"
 
 ## Two order ledgers, one physical inventory. Actor identity never changes
-## when visiting the rival kitchen. Only its marked interference switch
-## is usable across team lines.
+## when visiting the rival kitchen. Temporary obstacles can be cleared by either team.
 const OrderLedger := preload("res://kitchen/rules/kitchen_order_state.gd")
-const COOLDOWN := 15.0
-const ACTIVE_FOR := 4.0
-const SWITCHES: Array[StringName] = [&"a_switch", &"b_switch"]
+const PRODUCTION := 30.0
+const LIFETIME := 30.0
+const CLEAR_TIME := 3.0
+const FACTORIES: Array[StringName] = [&"a_factory", &"b_factory"]
+const BARRIERS: Array[StringName] = [&"barrier_0",&"barrier_1",&"barrier_2",&"barrier_3"]
+const PLACEMENTS: Array[StringName] = [&"placement_1",&"placement_2"]
+const SNAPSHOT_INTS := 2 + 4*3
+var carried := 0
+var positions: Array[Vector2i] = [Vector2i.ZERO,Vector2i.ZERO,Vector2i.ZERO,Vector2i.ZERO]
+var lifetimes := PackedFloat32Array([0,0,0,0])
+var placement: Callable
 const LEDGER_FIELDS := ["score", "served", "last_dish", "missed", "unserved",
 	"streak", "best_streak", "late_deductions", "served_by_recipe", "orders", "_next_order"]
 var view_team := 1
 var accounts: Array[OrderLedger] = []
-# Bound by each actual shared world, on host and replica alike. It is
-# local geometry-derived availability, not another synchronized field.
-var switch_occupancy: Callable
-
-
 func _init(level_rules: Rules) -> void:
 	super(level_rules)
 	_fresh_accounts()
@@ -53,6 +55,10 @@ func select_team(team: int) -> void:
 func reset(actor_ids: Array[int]) -> void:
 	super.reset(actor_ids)
 	_fresh_accounts()
+	carried = 0
+	lifetimes.fill(0.0)
+	for id in FACTORIES:
+		if slots.has(id): slots[id].timer = PRODUCTION
 
 
 func _update_orders(previous := 0.0) -> void:
@@ -70,6 +76,12 @@ func _finish_shift() -> void:
 		ledger._finish_shift()
 	_load_account(view_team)
 	phase = Phase.FINISHED
+	carried=0
+	lifetimes.fill(0.0)
+	for id in BARRIERS:
+		if slots.has(id):
+			slots[id].timer=0.0
+			slots[id].working=false
 
 
 func team_stats(team: int) -> PackedInt32Array:
@@ -83,26 +95,14 @@ static func team_of(id: StringName) -> int:
 	return 1 if String(id).begins_with("a_") else 2 if String(id).begins_with("b_") else 0
 
 
-func blocked(team: int) -> bool:
-	return slots[SWITCHES[team - 1]].timer > COOLDOWN - ACTIVE_FOR + 0.0001 if slots.has(SWITCHES[team - 1]) else false
-
-
-func _blocked_by(team:int)->int:
-	return int(switch_occupancy.call(team)) if switch_occupancy.is_valid() else 0
-
-
-func _switch_allowed(actor: int, id: StringName) -> bool:
-	if phase != Phase.RUNNING or not hands.has(actor) or held_item(actor) != Item.EMPTY:
-		return false
-	var team := team_of(id)
-	if actor == team:return blocked(team)
-	return slots[id].timer <= 0.001 and _blocked_by(team)==0
+func carrying(actor: int) -> bool:
+	return (carried & actor) != 0
 
 
 func touch_action_label(actor:int,id:StringName)->String:
-	if id in SWITCHES:return "Clear" if team_of(id)==actor else "Block"
-	# Use the canonical kitchen labels for owned equipment only. The
-	# overridden resolver still rejects every rival hand operation.
+	if id in FACTORIES: return "Take crate" if team_of(id)==actor else ""
+	if id in BARRIERS: return "Clear"
+	if id in PLACEMENTS: return "Place crate"
 	if actor in [1,2] and team_of(id)==actor:return super.touch_action_label(actor,id)
 	return ""
 
@@ -114,8 +114,13 @@ func _team_order(actor: int, item: Item) -> int:
 func resolve_hand_plan(actor: int, id: StringName) -> Vector3i:
 	if not slots.has(id) or actor not in [1,2]:
 		return _decision(HandAction.REJECT)
-	if id in SWITCHES:
-		return _decision(HandAction.SURFACE_TAKE if _switch_allowed(actor,id) else HandAction.REJECT)
+	if id in PLACEMENTS:
+		return _decision(HandAction.SURFACE_PLACE if id==PLACEMENTS[actor-1] and carrying(actor) and placement.is_valid() and placement.call(actor)!=null and lifetimes.has(0.0) else HandAction.REJECT)
+	if carrying(actor): return _decision(HandAction.REJECT)
+	if id in BARRIERS:
+		return _decision(HandAction.HOLD if lifetimes[BARRIERS.find(id)]>0 and held_item(actor)==Item.EMPTY else HandAction.REJECT)
+	if id in FACTORIES:
+		return _decision(HandAction.SURFACE_TAKE if team_of(id)==actor and slots[id].timer<=0.001 and held_item(actor)==Item.EMPTY else HandAction.REJECT)
 	if team_of(id) != actor:
 		return _decision(HandAction.REJECT)
 	if slots[id].kind == Kind.HATCH:
@@ -126,16 +131,13 @@ func resolve_hand_plan(actor: int, id: StringName) -> Vector3i:
 func action_hint(actor_id: int, station_id: StringName, resolved := -1) -> String:
 	if not slots.has(station_id):
 		return ""
-	if station_id in SWITCHES:
-		var team := team_of(station_id)
-		if held_item(actor_id) != Item.EMPTY:
-			return "Free your hands first"
-		if team == actor_id:
-			return "Clear obstacle" if blocked(team) else "Your interference switch"
-		if slots[station_id].timer>0.001:return "Switch recharging"
-		var occupied:=_blocked_by(team)
-		if occupied!=0:return "A player is in the obstacle area" if occupied==1 else "Clear the obstacle area first"
-		return "Drop temporary obstacle"
+	if station_id in PLACEMENTS:
+		return "Place crate" if resolve_hand(actor_id,station_id)!=HandAction.REJECT else "Choose a free floor tile"
+	if station_id in BARRIERS:
+		return "Hold to clear obstacle" if held_item(actor_id)==Item.EMPTY else "Free your hands first"
+	if station_id in FACTORIES:
+		return "Factory producing" if slots[station_id].timer>0.001 else "Take crate"
+	if carrying(actor_id):return "Place crate first"
 	if team_of(station_id) != actor_id:
 		return "Rival equipment"
 	if slots[station_id].kind == Kind.HATCH:
@@ -144,22 +146,27 @@ func action_hint(actor_id: int, station_id: StringName, resolved := -1) -> Strin
 
 
 func accepts(id: StringName, item: Item) -> bool:
-	return id not in SWITCHES and super.accepts(id,item)
+	return id not in FACTORIES and id not in BARRIERS and id not in PLACEMENTS and super.accepts(id,item)
 
 
 func apply_hand(actor_id: int, station_id: StringName, action: HandAction, food := Vector2i.ZERO) -> HandAction:
-	if station_id in SWITCHES:
-		if action != HandAction.SURFACE_TAKE or not _switch_allowed(actor_id,station_id):
+	if station_id in FACTORIES or station_id in BARRIERS or station_id in PLACEMENTS:
+		if resolve_hand(actor_id,station_id)!=action or action==HandAction.REJECT:
 			return HandAction.REJECT
-		var team := team_of(station_id)
-		if actor_id == team:
-			slots[station_id].timer = COOLDOWN - ACTIVE_FOR
-			_announce(actor_id,"Obstacle cleared")
-		else:
-			slots[station_id].timer = COOLDOWN
+		if station_id in FACTORIES:
+			carried |= actor_id
+			slots[station_id].timer = PRODUCTION
+		elif station_id in PLACEMENTS:
+			var cell: Variant = placement.call(actor_id)
+			var index := lifetimes.find(0.0)
+			if index < 0 or cell==null:return HandAction.REJECT
+			positions[index]=cell
+			lifetimes[index]=LIFETIME
+			slots[BARRIERS[index]].timer=0.0
+			carried &= ~actor_id
 			_announce(actor_id,"Obstacle placed")
-			_announce(team,"Rival interference! Clear switch or take another aisle")
-		return HandAction.SURFACE_TAKE
+		return action
+	if carrying(actor_id):return HandAction.REJECT
 	if team_of(station_id) != actor_id:
 		return HandAction.REJECT
 	return super.apply_hand(actor_id,station_id,action,food)
@@ -177,6 +184,42 @@ func advance(delta: float, held_work: Dictionary[int, StringName]) -> void:
 		return
 	var step := minf(delta,maxf(0.0,rules.duration-elapsed))
 	super.advance(delta, held_work)
-	for id in SWITCHES:
-		if slots.has(id):
-			slots[id].timer = maxf(0.0,slots[id].timer-step)
+	for id in FACTORIES:
+		if slots.has(id):slots[id].timer=maxf(0.0,slots[id].timer-step)
+	for i in BARRIERS.size():
+		if lifetimes[i]<=0:continue
+		var slot := slots[BARRIERS[i]]
+		lifetimes[i]=maxf(0.0,lifetimes[i]-step)
+		if slot.working:slot.timer+=step
+		if slot.timer>=CLEAR_TIME or lifetimes[i]<=0:
+			lifetimes[i]=0.0
+			slot.timer=0.0
+			slot.working=false
+
+
+func barrier_snapshot() -> PackedInt32Array:
+	var result := PackedInt32Array([carried,0])
+	for i in BARRIERS.size():
+		result.append_array(PackedInt32Array([positions[i].x,positions[i].y,roundi(lifetimes[i]*1000)]))
+	return result
+
+
+func valid_barrier_snapshot(data: PackedInt32Array) -> bool:
+	if data.size()!=SNAPSHOT_INTS or data[0]<0 or data[0]>3 or data[1]!=0:return false
+	var seen: Dictionary={}
+	for i in BARRIERS.size():
+		var at:=2+i*3
+		if abs(data[at])>11 or abs(data[at+1])>4 or data[at+2]<0 or data[at+2]>30000:return false
+		if data[at+2]>0:
+			var cell:=Vector2i(data[at],data[at+1])
+			if abs(cell.x)<3 or seen.has(cell):return false
+			seen[cell]=true
+	return true
+
+
+func apply_barrier_snapshot(data: PackedInt32Array) -> void:
+	carried=data[0]
+	for i in BARRIERS.size():
+		var at:=2+i*3
+		positions[i]=Vector2i(data[at],data[at+1])
+		lifetimes[i]=data[at+2]/1000.0
