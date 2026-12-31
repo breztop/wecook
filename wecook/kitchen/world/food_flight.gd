@@ -81,6 +81,13 @@ func _hits_station(station, start: Vector3, direction: Vector3, distance: float)
 	return far > .32
 
 
+# The same landing decision is used for aim, in-flight retarget and commit.
+# Modes may reject their genuinely special station types without replacing
+# the inventory or the flight simulation.
+func _accepts_station(id:StringName,item:State.Item)->bool:
+	return world.state.slots.has(id) and world.state.accepts(id,item)
+
+
 func _path(actor: int, direction: Vector3, bias := 0.0, fine := false) -> Pass.Parcel:
 	var cook = world.cooks[actor]
 	var start := Vector3(cook.position.x, 0, cook.position.z)
@@ -107,7 +114,7 @@ func _path(actor: int, direction: Vector3, bias := 0.0, fine := false) -> Pass.P
 	distance = maxf(0.0, distance)
 	var best := INF
 	for id in world.stations:
-		if not world.state.accepts(id, parcel.item):
+		if not _accepts_station(id, parcel.item):
 			continue
 		var station = world.stations[id]
 		var anchor: Vector3 = station.item_view.global_position
@@ -274,7 +281,7 @@ func advance(delta: float, holds: Dictionary) -> void:
 		if parcel.station != &"":
 			if world.motion:
 				parcel.target = world.stations[parcel.station].item_view.global_position
-			if not world.state.accepts(parcel.station, parcel.item):
+			if not _accepts_station(parcel.station, parcel.item):
 				var origin := parcel.origin.slide(Vector3.UP)
 				var direction := (parcel.target - origin).slide(Vector3.UP).normalized()
 				var start := parcel.throw_start if parcel.throw_start != Vector3.INF else origin - direction * .60
@@ -298,7 +305,7 @@ func advance(delta: float, holds: Dictionary) -> void:
 		if receiver != 0:
 			continue
 		if t >= 1:
-			if food.place(world.state, id):
+			if parcel.station!=&"" and _accepts_station(parcel.station,parcel.item) and food.place(world.state,id):
 				landed.emit(parcel.station)
 				continue
 			if world.motion and world.motion.water_gaps and not world.motion.support(parcel.target):

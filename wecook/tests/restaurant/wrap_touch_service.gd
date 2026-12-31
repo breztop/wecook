@@ -70,7 +70,7 @@ func run():
 	root.size=Vector2i(1200,675)
 	var args:=OS.get_cmdline_user_args()
 	if not args.is_empty():output_dir=args[0]
-	preload("res://modes/restaurant/ui/language.gd").install("zh_CN")
+	TranslationServer.set_locale("zh_CN")
 	game=Game.instantiate();root.add_child(game);game.ui.touch_enabled=true
 	var path:="user://wrap-course10-touch-%d/"%OS.get_process_id()
 	var old:={"0":{"chapter":1,"days":3,"served":6},"1":{"chapter":2,"days":3,"served":10},"2":{"chapter":3,"days":3,"served":11},"3":{"chapter":4,"days":3,"served":13},"4":{"chapter":5,"days":3,"served":15},"5":{"chapter":6,"days":5,"served":33},"9":{"chapter":7,"days":4,"served":22},"10":{"chapter":8,"days":4,"served":18},"11":{"chapter":9,"days":4,"served":20}}

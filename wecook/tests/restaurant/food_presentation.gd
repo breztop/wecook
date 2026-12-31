@@ -1,6 +1,6 @@
 extends "res://tests/restaurant/tutorial_course_flow.gd"
 const Game := preload("res://modes/restaurant/game/game.tscn")
-const View := preload("res://modes/restaurant/world/kitchen_item_view.gd")
+const View := preload("res://kitchen/world/kitchen_item_view.gd")
 const StationArt := preload("res://modes/restaurant/world/station_art.gd")
 var total := 0
 
@@ -66,7 +66,7 @@ func run():
 	check(table.item._displayed == I.DIRTY_PLATES,"served plate becomes dirty")
 	var stock := View.new()
 	root.add_child(stock)
-	stock.display_plates(3,Menu.key(I.PIZZA_DISH))
+	stock.show_item(I.PIZZA_DISH,4)
 	check(stock.get_child_count() == 5,"pizza and its plate plus three clean plates")
 	check(stock.get_child(0).position.y > .21 and stock.get_child(1).position.y > .21,"whole pizza raised above stack")
 	stock.queue_free()

@@ -111,11 +111,11 @@ func run():
 	root.add_child(game)
 	game.store = preload("res://modes/restaurant/game/store.gd").new("user://automated-tests/")
 	game.ui.store = game.store
-	game.ui.Language.install("en")
+	TranslationServer.set_locale("en")
 	game.ui.home()
 	await bounds(game.ui)
 	check(game.ui.tr("设置") == "Settings", "English menu")
-	game.ui.Language.install("zh_CN")
+	TranslationServer.set_locale("zh_CN")
 	game.ui.headquarters()
 	await bounds(game.ui)
 	game.ui.players = 4

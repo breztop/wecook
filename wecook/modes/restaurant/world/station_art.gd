@@ -121,7 +121,7 @@ func stock(root: Node3D, view, key: String, yaw: float) -> void:
 	trim.name = "CoopStockTrim"
 	trim.rotation.y = yaw
 	view.rotation.y = yaw
-	var food_id: int = view.shared_food(key)
+	var food_id: int = preload("res://modes/restaurant/data/menu.gd").item_id(key)
 	trim.market(food_id)
 	view.show_stock(food_id)
 

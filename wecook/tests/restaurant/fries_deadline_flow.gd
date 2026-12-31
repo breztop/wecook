@@ -1,14 +1,13 @@
 extends "res://tests/restaurant/shared_cooking.gd"
 const T:=preload("res://modes/restaurant/data/tutorial_course.gd")
 const Fry:=T.FryLesson
-const Language:=preload("res://modes/restaurant/ui/language.gd")
 var checks:=0
 func check(ok:bool,why:String):
 	checks+=1;super.check(ok,why)
 func load_batch(r):
 	use(r,"potato");use(r,"board");process(r,"board",Menu.rules(8).chop_time);use(r,"board");use(r,"fryer")
 func run():
-	Language.install("zh_CN")
+	TranslationServer.set_locale("zh_CN")
 	var r:=Rules.new(2,"quick",0,0,0,1,"standard",12,3)
 	check(r.advance(Rules.Layout.SPAWNS.slice(0,2))=="开始营业","actual course opens")
 	var first:Dictionary={}

@@ -3,7 +3,7 @@ const Target := preload("res://kitchen/world/interaction_target.gd")
 const Map = preload("res://modes/restaurant/levels/corner.gd")
 const Menu = preload("res://modes/restaurant/data/menu.gd")
 const Cooking = preload("res://modes/restaurant/rules/cooking.gd")
-const View = preload("kitchen_item_view.gd")
+const View = preload("res://kitchen/world/kitchen_item_view.gd")
 const Ticket = preload("ticket.gd")
 const Guest = preload("res://assets/restaurant/guests/guest.tscn")
 const Cook = preload("res://actors/cook.tscn")
@@ -182,8 +182,6 @@ func _ready():
 	spill_material.shader = SpillArt
 	for i in 4:
 		var chef = Cook.instantiate()
-		chef.get_node("Avatar/HandAnchor").set_script(View)
-		chef.get_node("Avatar/HandAnchor").carried = true
 		chef.cook_number = i + 1
 		add_child(chef)
 		chefs.append(chef)
@@ -219,7 +217,7 @@ func reset(s: Dictionary, preview: bool):
 		actor.velocity = Vector3.ZERO
 		actor.celebrating = false
 		actor.work_time = -1
-		actor.hand_view.display("")
+		actor.hand_view.show_item(Menu.I.EMPTY)
 		marks[i].hide()
 	clear_guests()
 	rebuild(s)
@@ -414,7 +412,7 @@ func _build_station(m: Dictionary, s: Dictionary, key: Array) -> Dictionary:
 	meter.hide()
 	root.add_child(meter)
 	return {"root":root, "item":item, "anchor":base_anchor, "ports":ports, "pizza_oven":pizza_oven, "steam":steam, "rinse":rinse, "knife":knife, "stream":stream, "last_time":0.0, "last_item":"", "work_age":INF, "meter":meter, "cleaner_lamp":root.find_child("CleaningActive",true,false) if kind=="cleaner" else null, "hint":"", "visual_key":key,
-		"draw_key":[], "catch":Cooking.kind_of(kind) == Menu.K.CATCH,
+		"draw_key":[], "slot":null, "catch":Cooking.kind_of(kind) == Menu.K.CATCH,
 		"garnish":root.get_node_or_null("CoopVisual/CoopTrim")}
 
 
@@ -430,7 +428,7 @@ func _set_chef_present(actor, present: bool) -> void:
 		actor.dash_left = 0.0
 		actor.washing = false
 		actor.work_time = -1
-		actor.hand_view.display("")
+		actor.hand_view.show_item(Menu.I.EMPTY)
 
 
 func player_cells(s: Dictionary) -> Array:
@@ -777,7 +775,7 @@ func draw(s: Dictionary, dt: float):
 			_set_chef_present(actor, home and i < 2)
 			continue
 		_set_chef_present(actor, true)
-		actor.hand_view.display(s.hands[i],s.hand_units[i])
+		actor.hand_view.show_item(Menu.item_id(s.hands[i]),clampi(s.hand_units[i],1,6) if s.hands[i]=="dirty" else 1)
 		actor.celebrating = s.phase == "won"
 		var target = display_aim(i, s)
 		if target.id>=0 and s.stations[target.id].kind=="split":focused_split[target.id]=true
@@ -835,10 +833,10 @@ func draw(s: Dictionary, dt: float):
 			v.work_age += dt
 		v.last_time = m.time
 		v.last_item = m.item
-		var slot = null
+		if key!=v.draw_key and Cooking.kind_of(m.kind)>=0:v.slot=Cooking.slot_for(s,m)
+		var slot:Menu.State.Slot = v.slot
 		var knife_rotation := 0.0
-		if Cooking.kind_of(m.kind) >= 0:
-			slot = Cooking.slot_for(s,m)
+		if slot!=null:
 			slot.working = effect_active and v.work_age < .20 and Cooking.work(s,m)
 			if is_instance_valid(v.knife):knife_rotation = station_effects.knife_angle(slot)
 			if effect_active and moving < 0:
@@ -865,7 +863,9 @@ func draw(s: Dictionary, dt: float):
 			title = tr("净盘") + " ×" + str(s.stock) if item == "" else Menu.ITEMS[item][0]
 		else:
 			title = Menu.MACHINES[m.kind][0] if item == "" else Menu.ITEMS[item][0]
-		var duration := Cooking.processing(s,m) if not home else 0.0
+		var duration:float=0.0
+		if not home:
+			duration=Menu.State.FoodRules.processing_duration(slot,Menu.rules(s.family)) if slot!=null else (Cooking.processing(s,m) if m.kind=="cleaner" else 0.0)
 		if duration > 0:
 			title = "%s %d%%" % [tr(Menu.MACHINES[m.kind][0]), int(100 * m.time / duration)]
 		var working: bool = not home and not s.paused and s.phase == "open" and v.work_age < .20 and duration > 0
@@ -890,7 +890,11 @@ func draw(s: Dictionary, dt: float):
 				v.cleaner_lamp.visible=heating
 		if burning:
 			if not v.has("flame"):
-				v.flame = View.model("FAULT_FIRE", v.root, v.anchor + Vector3.UP * .075, 1.65)
+				v.flame = preload("res://assets/restaurant/PU_FAULT_FIRE.glb").instantiate()
+				v.root.add_child(v.flame)
+				v.flame.position = v.anchor + Vector3.UP * .075
+				v.flame.scale = Vector3.ONE * 1.65
+				v.flame.rotation_degrees.y = -90
 				v.flame_base = v.flame.scale
 				var smoke = preload("res://assets/equipment/seafood/effects/seafood_process_effect.tscn").instantiate()
 				smoke.effect_type = 3
@@ -933,17 +937,18 @@ func draw(s: Dictionary, dt: float):
 			v.erase("fire_smoke")
 		if moving >= 0:
 			title = "P%d 搬运" % (moving + 1)
-		if m.kind == "rack":
-			v.item.display_plates(s.stock,m.item)
-		elif Menu.MACHINES[m.kind][1] != "CRATE":
-			v.item.display(item,m.units)
-			if m.kind == "rinse" and v.item.get_child_count() and v.item.get_child(0).has_method("set_carried"):
+		if slot!=null:
+			v.item.show_slot(slot,-1,6)
+		else:
+			v.item.show_item(Menu.item_id(item),clampi(m.units,1,6) if item=="dirty" else 1)
+		if m.kind=="rinse" and v.item.get_child_count() and v.item.get_child(0).has_method("set_carried"):
+			v.item.get_child(0).call("set_carried",true)
+		if v.catch:
+			var offset := Menu.State.catch_offset(slot) * .28
+			v.item.position=v.anchor+offset.rotated(Vector3.UP,m.rot*PI/2.0)
+			if v.item.get_child_count() and v.item.get_child(0).has_method("set_carried"):
 				v.item.get_child(0).call("set_carried",true)
-			if v.catch:
-				var offset := Menu.State.catch_offset(Cooking.slot_for(s,m)) * .28
-				v.item.position = v.anchor + offset.rotated(Vector3.UP,m.rot*PI/2.0)
-				if v.item.get_child_count() and v.item.get_child(0).has_method("set_carried"):
-					v.item.get_child(0).call("set_carried",true)
+
 		v.hint = tr(title)
 		var ready_window:float=Tutorial.FryLesson.remaining(s,m)
 		var ready_meter:bool=not home and ready_window>=0.0

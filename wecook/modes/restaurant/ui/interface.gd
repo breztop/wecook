@@ -1,7 +1,6 @@
 extends CanvasLayer
 const SaveIO := preload("res://game/save_io.gd")
 const Seed := preload("res://modes/restaurant/data/restaurant_seed.gd")
-const Language = preload("res://modes/restaurant/ui/language.gd")
 const Menu = preload("res://modes/restaurant/data/menu.gd")
 const INK = Color("273c40")
 const PAPER = Color("fff7e6")
@@ -69,7 +68,6 @@ func _ready():
 	root.theme = UI_THEME
 	root.resized.connect(_position_hud_sides)
 	SaveIO.load_config(settings,"user://restaurant/settings.cfg")
-	Language.install(TranslationServer.get_locale())
 
 
 func english():

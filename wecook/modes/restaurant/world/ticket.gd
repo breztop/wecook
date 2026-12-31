@@ -1,7 +1,8 @@
 extends Node3D
 ## Keep the real shared kitchen serving on every waiting guest. The short
 ## timer is a separate badge; the complete recipe is in the targeted HUD.
-const View = preload("kitchen_item_view.gd")
+const View = preload("res://kitchen/world/kitchen_item_view.gd")
+const Menu = preload("res://modes/restaurant/data/menu.gd")
 static var _cube: BoxMesh
 static var _background: StandardMaterial3D
 static var _normal: StandardMaterial3D
@@ -46,7 +47,7 @@ func _init(dish: String):
 	add_child(fill)
 
 func _ready() -> void:
-	food.display(dish_key)
+	food.show_item(Menu.item_id(dish_key))
 	for part in food.find_children("*", "GeometryInstance3D", true, false):
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 

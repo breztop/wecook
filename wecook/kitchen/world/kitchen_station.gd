@@ -211,9 +211,9 @@ func render_slot(state: State, focus_mask: int, smooth := false) -> void:
 		selection.material_override.emission = title.modulate
 	if oven:
 		oven.update_fire(slot.item, state.elapsed, state.rules.bake_time + state.rules.burn_grace - slot.timer)
+	item_view.show_slot(slot,state.rack_count(slot) if kind in [State.Kind.PLATES,State.Kind.DRAIN] else -1)
 	match kind:
 		State.Kind.CATCH:
-			item_view.show_item(slot.item)
 			if item_view.get_child_count():
 				var visual := item_view.get_child(0) as Node3D
 				if visual.has_method("set_carried"): visual.call("set_carried",true)
@@ -222,20 +222,11 @@ func render_slot(state: State, focus_mask: int, smooth := false) -> void:
 		State.Kind.RINSE:
 			item_view.position = rinse_clean_anchor if slot.item in State.RINSE_MAP.values() else rinse_dirty_anchor
 			if rinse_machine: rinse_machine.call("set_washing",slot.working and State.RINSE_MAP.has(slot.item))
-			item_view.show_item(slot.item)
 			if item_view.get_child_count() and item_view.get_child(0).has_method("set_carried"):
 				item_view.get_child(0).call("set_carried",true)
-		State.Kind.CRATE:
-			item_view.show_stock(crate_item)
-		State.Kind.PLATES, State.Kind.DRAIN:
-			var total := state.rack_count(slot) + int(slot.item != State.Item.EMPTY)
-			item_view.show_item(State.Item.PLATE if slot.item == State.Item.EMPTY else slot.item, total)
-		State.Kind.RETURNS, State.Kind.SINK:
-			if stream:
-				stream.visible = slot.working and slot.timer > 0 and slot.stack > 0
-			item_view.show_item(State.Item.DIRTY_PLATES, slot.stack)
-		_:
-			item_view.show_item(slot.item, maxi(slot.stack, 1))
+		State.Kind.SINK:
+			if stream:stream.visible=slot.working and slot.timer>0 and slot.stack>0
+
 	if _preview:
 		status.hide()
 		return

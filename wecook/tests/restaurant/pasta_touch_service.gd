@@ -167,7 +167,7 @@ func run():
 	root.size=Vector2i(1200,675)
 	var args:=OS.get_cmdline_user_args()
 	if not args.is_empty():output_dir=args[0]
-	preload("res://modes/restaurant/ui/language.gd").install("zh_CN")
+	TranslationServer.set_locale("zh_CN")
 	game=Game.instantiate();root.add_child(game);game.ui.touch_enabled=true
 	game.begin(1,{"mode":"quick","chapter":7})
 	game.set_physics_process(false);state=game.rules.s

@@ -224,14 +224,12 @@ func receive(_sender, data: PackedByteArray):
 		frame[1] = state
 	else:
 		return
-	var decoded := Cooking.from_wire(frame[1])
-	if decoded.is_empty() or frame[2].size() != decoded.players: return
+	if not Cooking.valid_wire(frame[1]) or frame[2].size() != frame[1].players: return
 	for pose in frame[2]:
 		if not pose is Array or pose.size() != 2 or not pose[0] is float or not is_finite(pose[0]) or not pose[1] is bool: return
 	if checkpoint:
 		base_id = frame[0]
 		baseline = frame[1].duplicate(true)
-	frame[1] = decoded
 	last_frame = frame[0]
 	state_received.emit(frame)
 

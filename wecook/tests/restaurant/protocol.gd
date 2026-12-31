@@ -50,6 +50,7 @@ var a = Pipe.new()
 var b = Pipe.new()
 var rules = Rules.new(2)
 var replica = {}
+var receiver := Rules.Cooking.new()
 var failures = 0
 var started = 0
 var frames = 0
@@ -69,7 +70,7 @@ func _init():
 	host.started.connect(func(): started += 1)
 	guest.started.connect(func(): started += 1)
 	host.requested.connect(act)
-	guest.state_received.connect(func(frame): replica = frame[1]; frames += 1)
+	guest.state_received.connect(func(frame): replica = receiver.restore_wire(frame[1]); frames += 1)
 	guest.notice.connect(func(_msg): notices += 1)
 	host.start_party({1:1, 2:2})
 	check(started == 2 and host.playing and guest.playing, "LOAD READY START")

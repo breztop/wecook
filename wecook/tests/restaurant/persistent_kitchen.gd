@@ -98,5 +98,27 @@ func run():
 	var previous = another.kitchen.state
 	another.restore_snapshot(snapshot)
 	check(another.kitchen.state == previous and another.kitchen.held(0) == I.DIRTY_PLATES and another.kitchen.held_units(0) == 2 and another.kitchen.reserve.stack == 3,"explicit snapshot restores canonical inventory, retaining State identity")
+	# The network receiver uses canonical fields directly and keeps the
+	# same live State/Slot across snapshots, including the actual work bit.
+	r.kitchen.set_hand(s,0,I.EMPTY)
+	r.use(0,src)
+	r.use(0,board)
+	r.cook_tick([board,-1],.3)
+	live_board=r.kitchen.state.slots[C.station_id(board)]
+	var wire:=r.kitchen.wire_state(s)
+	var unchanged:=wire.duplicate(true)
+	check(C.valid_wire(wire),"canonical wire validates without reconstructing")
+	var peer:=C.new()
+	var view:=peer.restore_wire(wire)
+	var peer_core:=peer.state
+	var peer_slot:=peer.state.slots[C.station_id(board)]
+	check(peer_slot.working and peer_slot.item==live_board.item and absf(peer_slot.timer-live_board.timer)<.001,"actual work, item and timer reach canonical replica")
+	check(view.hands==s.hands and view.stations[board].item==s.stations[board].item and wire==unchanged,"projection correct and checkpoint immutable")
+	r.cook_tick([board,-1],.15)
+	view=peer.restore_wire(r.kitchen.wire_state(s))
+	check(peer.state==peer_core and peer.state.slots[C.station_id(board)]==peer_slot and absf(peer_slot.timer-live_board.timer)<.001,"next packet updates same canonical objects")
+	var invalid:=wire.duplicate(true)
+	invalid.kitchen_fields=invalid.kitchen_fields.slice(0,-1)
+	check(not C.valid_wire(invalid),"reject truncated canonical packet before applying")
 	print("Persistent kitchen: ",checks," checks, ",failures," failures")
 	quit(int(failures>0))

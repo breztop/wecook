@@ -125,8 +125,14 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 			var p:=Cooking.simulate(s,m,fish)
 			return not p.is_empty() and p.hand==fish_nori)
 		if nori>=0:return _guide(nori,"鱼肉已装盘，先取海苔，再加熟米饭。")
-	# The first heat/parallel-prep advice remains shared with the
-	# earlier tutorial path, not a new cooking rule.
+	# Rice heat and parallel prep use the same real cooker/hand plan.
+	if cooker>=0 and s.stations[cooker].item==Menu.key(I.POT_RAW) and Cooking.processing(s,s.stations[cooker])>0.0:
+		if hands.has(fish_nori):return _guide(-1,"米饭正在煮，保留鱼肉海苔盘，熟后组合。")
+		var raw:=Menu.key(I.FISH)
+		var started:=hands.any(func(h):return h in [raw,cut,fish,fish_nori,fish_rice]) or _find(s,["counter","board"],func(m):return m.item in [raw,cut,fish,fish_nori,fish_rice])>=0
+		if free and not started and _place(s,["board"],raw)>=0:
+			var source:=_take(s,["catch"],raw)
+			if source>=0:return _guide(source,"煮饭时切鱼装盘。" if s.players==1 else "一人煮饭，另一人切鱼装盘。")
 	return _plate_care(s,hands,s.stock<=1)
 
 static func step(s:Dictionary)->Dictionary:

@@ -18,7 +18,7 @@ func run():
 	var game=Game.instantiate()
 	root.add_child(game)
 	game.ui.touch_enabled=true
-	preload("res://modes/restaurant/ui/language.gd").install("zh_CN")
+	TranslationServer.set_locale("zh_CN")
 	game.begin(1,{"mode":"quick","chapter":1})
 	game.set_physics_process(false)
 	var s=game.rules.s

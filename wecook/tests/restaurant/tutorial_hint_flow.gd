@@ -57,7 +57,7 @@ func run():
 		var prep_kind:="rinse" if ch==9 else "bao_mix" if ch==8 else "board"
 		use(r,prep_kind)
 		var board_hint := Tutorial.hint(s)
-		check(board_hint.contains("工作"),"lesson %d board work: %s"%[ch,board_hint])
+		check(board_hint.contains("长按交互键"),"lesson %d board work: %s"%[ch,board_hint])
 		text_ok(board_hint)
 		process(r,prep_kind,Menu.State.FoodRules.RINSE_TIME if ch==9 else Menu.rules(s.family).mix_time if ch==8 else Menu.rules(s.family).chop_time)
 		use(r,prep_kind)

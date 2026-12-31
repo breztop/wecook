@@ -98,7 +98,7 @@ func run():
 	root.add_child(game)
 	game.begin(2,{"mode":"practice","family":2})
 	game.set_physics_process(false)
-	game.ui.Language.install("en")
+	TranslationServer.set_locale("en")
 	game.command("shop")
 	await process_frame
 	game.rules.s.money=0
@@ -116,7 +116,7 @@ func run():
 	check(game.ui.market_status.text==game.ui.tr("研究完成") and game.rules.s.discount==1,"real market discount no target")
 	check(game.ui.market_scroll.scroll_vertical==prev,"market retains scroll on unchanged offers")
 	if "--render" in OS.get_cmdline_user_args():
-		game.ui.Language.install("zh_CN")
+		TranslationServer.set_locale("zh_CN")
 		game.ui.market(game.rules.s)
 		game.command("refresh")
 		await create_timer(.55).timeout
@@ -128,7 +128,7 @@ func run():
 	game.begin(2,{"mode":"career","family":2,"variant":"seeded","seed":42})
 	game.set_physics_process(false)
 	for locale in ["zh_CN","en"]:
-		game.ui.Language.install(locale)
+		TranslationServer.set_locale(locale)
 		for size in [Vector2i(1280,720),Vector2i(844,390)]:
 			root.size=size
 			game.command("shop")

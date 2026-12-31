@@ -170,6 +170,26 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 		# A wrapper or an occupied work surface still needs the ordinary
 		# action advice above, but do not recommend another flour batch.
 		return _guide(-1,"对应面点正在准备，留意蒸制或洗盘。")
+	# Complete basic dough preparation in the same provider as order
+	# reservation, rather than asking an older fallback to interpret it.
+	if not waits.is_empty():
+		for next in [[I.FLOUR,"bao_mix","面粉放和面台，空手长按交互键。"],
+			[I.BAO_KNEADED,"bao_proof","将面团放发酵台，发酵会自动完成。"],
+			[I.PORK,"board","猪肉放砧板，长按交互键切肉。"]]:
+			var item:=Menu.key(next[0])
+			if hands.has(item):
+				var dest:=_place_on(s,next[1],item)
+				if dest>=0:return _guide(dest,next[2])
+		if free:
+			var mixed:=_take(s,["bao_mix"],Menu.key(I.BAO_KNEADED))
+			if mixed>=0 and _place_on(s,"bao_proof",Menu.key(I.BAO_KNEADED))>=0:return _guide(mixed,"和面完成，取面团放发酵台。")
+			var mix:=_find(s,["bao_mix"],func(m):return Cooking.work(s,m))
+			if mix>=0:return _guide(mix,"空手长按交互键和面。")
+			if Cooking.processing(s,steam)>0.0:return _guide(-1,"蒸制中，留意进度避免烧焦。")
+			if _find(s,["bao_proof"],func(m):return m.item==Menu.key(I.BAO_KNEADED))>=0:return _guide(-1,"面团发酵中，可先点餐或洗盘。")
+			if _place_on(s,"bao_mix",Menu.key(I.FLOUR))>=0:
+				var flour:=_take(s,["flour"],Menu.key(I.FLOUR))
+				if flour>=0:return _guide(flour,"取面粉放和面台，长按交互键。")
 	return {}
 
 static func step(s:Dictionary)->Dictionary:

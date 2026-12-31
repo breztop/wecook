@@ -89,8 +89,24 @@ static func _choose(s:Dictionary)->Dictionary:
 				if plated>=0:return _guide(plated,"牛肉已熟，先取交接桌净盘。")
 				var rack:=_take(s,["rack"],plate)
 				if rack>=0:return _guide(rack,"牛肉已熟，先取净盘。")
-	# Keep the previous heat-pipeline teaching on the actual deluxe
-	# order path; the legacy shared tutorial gives normal raw prep.
+	# One provider owns the actual parallel heat/staging advice.
+	if not cheese.is_empty():
+		var source:=_take(s,["cheese"],raw)
+		var cut_started:=hands.has(cut) or hands.has(raw) or _find(s,["board","counter"],func(m):return m.item in [raw,cut])>=0
+		if not cut_started and source>=0:
+			if free and _take(s,["counter"],base)>=0:return _guide(source,"汉堡已放好，取芝士切配。")
+			if hands.has(base):
+				var stage:=_stage(s,base)
+				if s.players==1 and stage>=0:return _guide(stage,"先将汉堡放空桌，再切芝士。")
+				if free:return _guide(source,"一人拿汉堡，另一人切芝士。")
+		if grill>=0 and Cooking.processing(s,s.stations[grill])>0.0:
+			var stage:=_stage(s,cut)
+			if hands.has(cut) and stage>=0:return _guide(stage,"牛肉加热中，切好的芝士先放空桌。")
+			if free and not cut_started and source>=0 and stage>=0 and _place(s,["board"],raw)>=0:
+				if s.players==1:return _guide(source,"煎肉时切芝士，先放到空桌。")
+				if hands.has(plate):return _guide(source,"一人等牛肉装盘，另一人切芝士。")
+				var rack:=_plate_source(s)
+				if rack>=0:return _guide(source,"煎肉时一人取净盘，另一人切芝士。")
 	return {}
 
 static func step(s:Dictionary)->Dictionary:

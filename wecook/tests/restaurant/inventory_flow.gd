@@ -2,7 +2,7 @@ extends "res://tests/restaurant/shared_cooking.gd"
 ## Real restaurant inputs against the common KitchenState; inventory must
 ## balance at every transition, not merely after resetting the day.
 const Cook := Rules.Cooking
-const View := preload("res://modes/restaurant/world/kitchen_item_view.gd")
+const View := preload("res://kitchen/world/kitchen_item_view.gd")
 var checks := 0
 
 func check(ok: bool, why: String):
@@ -64,11 +64,11 @@ func kitchen():
 	# Clean rack displays an unexpected loaded serving too, not just its stock.
 	var view := View.new()
 	root.add_child(view)
-	view.display_plates(3,Menu.key(I.SALAD_DISH))
+	view.show_item(I.SALAD_DISH,4)
 	check(view._displayed == I.SALAD_DISH and view._count==4,"rack loaded plate above stack")
-	view.display("dirty",3)
+	view.show_item(I.DIRTY_PLATES,3)
 	check(view._displayed==I.DIRTY_PLATES and view._count==3 and view.get_child_count()==3,"shared dirty stack models")
-	view.display("dirty",1)
+	view.show_item(I.DIRTY_PLATES,1)
 	check(view.get_child_count()==1,"stack updates when count changes")
 	view.queue_free()
 
@@ -182,13 +182,16 @@ func washer_cycle():
 	check(Cook.simulate(s,washer,s.hands[1]).is_empty(),"cannot assemble a dish on finished washer")
 	act(r,1,1)
 	check(s==before,"invalid hand leaves washer and food untouched")
-	check(Cook.hint(s,washer,s.hands[1])=="请空手取走净盘","accurate occupied-hand prompt")
+	check(r.kitchen.hint(s,1,1)=="请空手取走净盘","accurate occupied-hand prompt")
 	act(r,0,1)
 	check(s.hands[0]=="plate" and washer.item=="","empty hand retrieves clean output")
 	act(r,0,4)
 	check(s.stock==s.plates,"automatic wash returns to rack")
-	check(Cook.hint(s,washer,"dirty")=="放入一个脏盘","empty washer prompt")
-	check(Cook.hint(s,washer,"dirty",2)=="洗碗机一次只洗一个脏盘","multi-plate rejection explains limit")
+	r.kitchen.set_hand(s,0,I.DIRTY_PLATES,0.0,1)
+	check(r.kitchen.hint(s,1,0)=="放入一个脏盘","empty washer prompt")
+	r.kitchen.set_hand(s,0,I.DIRTY_PLATES,0.0,2)
+	check(r.kitchen.hint(s,1,0)=="洗碗机一次只洗一个脏盘","multi-plate rejection explains limit")
+	r.kitchen.set_hand(s,0,I.EMPTY)
 	# The completed output is also eligible for existing automation transfer.
 	washer.item="plate"
 	r.kitchen.rebuild_slots(s)

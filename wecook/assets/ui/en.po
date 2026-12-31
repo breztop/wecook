@@ -1,0 +1,1687 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "1 人"
+msgstr "Solo"
+
+msgid "10日限时"
+msgstr "10-day timed"
+
+msgid "2 人"
+msgstr "2 players"
+
+msgid "20日限时"
+msgstr "20-day timed"
+
+msgid "3 人"
+msgstr "3 players"
+
+msgid "4 人"
+msgstr "4 players"
+
+msgid "P2  方向键\n/ 或 0 交互\n. 旋转"
+msgstr "P2 Arrows\n/ or 0 Interact\n. Turn"
+
+msgid "Q 旋转家具"
+msgstr "Q Turn"
+
+msgid "WASD 移动\nE / 空格 交互\nQ 旋转\nShift 冲刺"
+msgstr "WASD Move\nE / Space Interact\nQ Turn\nShift Dash"
+
+msgid "●   营业准备中    /    EST. 2026"
+msgstr "●   OPENING SOON    /    EST. 2026"
+
+msgid "一人先将配料盘放空桌，另一人组合寿司。"
+msgstr "Stage one ingredient plate so the other cook can assemble sushi."
+
+msgid "一人先将配料盘放空桌，另一人组合意面。"
+msgstr "Stage one plate so the other cook can assemble pasta."
+
+msgid "一人拿生菜沙拉，另一人切番茄。"
+msgstr "One cook holds the salad; the other chops tomato."
+
+msgid "一人煮意面，另一人切配料，取标记食材。"
+msgstr "One cooks pasta while the other chops the marked ingredient."
+
+msgid "一人等薯条装盘，另一人先切下一份土豆。"
+msgstr "One cook waits to plate the fries while the other chops the next potato."
+
+msgid "三日快玩   ·   单人"
+msgstr "Quick play   ·   Solo"
+
+msgid "三日快玩   ·   双人同屏"
+msgstr "Quick play   ·   Local duo"
+
+msgid "三日挑战成功"
+msgstr "Three days complete"
+
+msgid "三日联机"
+msgstr "Quick play"
+
+msgid "三种卷饼混合点餐，及时装盘和洗盘。"
+msgstr "All three wraps are ordered. Plate and wash dishes promptly."
+
+msgid "不过滤"
+msgstr "No filter"
+
+msgid "丢弃烧焦食物，保留空锅。"
+msgstr "Discard the burnt food and keep the empty cookware."
+
+msgid "两人分工：面点交接，蒸制时先点下一单。"
+msgstr "Share formed buns over the counter and take orders while steaming."
+
+msgid "两座蒸笼分开加热，做好交接和装盘。"
+msgstr "Use two steamers independently; coordinate handoffs and plates."
+
+msgid "两盘可组合寿司，净盘保留再用。"
+msgstr "Merge the two plates into sushi and keep the spare clean plate."
+
+msgid "两盘可组合意面，净盘保留再用。"
+msgstr "Merge the two plates into pasta and keep the spare clean plate."
+
+msgid "两盘可组合，空盘留在台上再用。"
+msgstr "Combine the two plates and reuse the empty plate left on the counter."
+
+msgid "两种沙拉混合点餐，及时确认订单。开始营业。"
+msgstr "Serve both salads and take orders promptly. Open when ready."
+
+msgid "中庭餐厅"
+msgstr "Atrium"
+
+msgid "为餐厅选一项长期改变"
+msgstr "Choose a perk"
+
+msgid "五位房间号   ·   不填密码即公开"
+msgstr "5 characters · Leave PIN blank for public room"
+
+msgid "交接桌上有脏盘，按拿放收盘再清洗。"
+msgstr "Collect the dirty stack from the pass, then wash it."
+
+msgid "今天两位客人会更快到店，提前点餐。"
+msgstr "Two guests arrive sooner today. Take orders promptly."
+
+msgid "今日客人已接待，等待结算。"
+msgstr "Today's guests are served; wait for the results."
+
+msgid "今日打烊"
+msgstr "Day complete"
+
+msgid "传送带"
+msgstr "Belt"
+
+msgid "保存并返回"
+msgstr "Save and return"
+
+msgid "保洁 · 全天无污渍，晨间费用 $8"
+msgstr "Cleaning · no spills, $8 morning fee"
+
+msgid "保洁合同 · 无污渍，每天收取 5 金币"
+msgstr "Cleaning · $5 per day, no spills"
+
+msgid "保留最后一件必要设备"
+msgstr "Keep the last essential appliance"
+
+msgid "保留至少一个可用座位"
+msgstr "Keep at least one usable seat"
+
+msgid "保留至少一件洗盘设备"
+msgstr "Keep at least one washing appliance"
+
+msgid "信誉耗尽"
+msgstr "Out of reputation"
+
+msgid "先取已装盘薯条上菜，再清理烧焦炸锅。"
+msgstr "Serve the plated fries first, then clear the burnt fryer."
+
+msgid "先取面皮完成先到肉包订单。"
+msgstr "Collect the wrapper to finish the earlier pork bun order."
+
+msgid "先和面发酵，再成形蒸馒头。开始营业。"
+msgstr "Knead and proof the dough, shape and steam mantou. Open when ready."
+
+msgid "先将手中物品放到空桌，空手长按交互键。"
+msgstr "Set the item on a counter, then hold Interact."
+
+msgid "先将手中物品放空桌，再继续加工。"
+msgstr "Stage the held item on a counter before continuing."
+
+msgid "先将生菜沙拉放空桌，再切番茄。"
+msgstr "Stage the lettuce salad on a counter, then chop tomato."
+
+msgid "先把切好的番茄放空桌，另一人组合。"
+msgstr "Stage chopped tomato so your partner can combine."
+
+msgid "先把生菜沙拉放空桌，另一人组合。"
+msgstr "Stage the lettuce salad so your partner can combine."
+
+msgid "先放手中食材到空桌，再取所需配料组合装盘。"
+msgstr "Set the ingredient down, then collect the other part."
+
+msgid "先清洗脏盘，再装盘。"
+msgstr "Wash dirty plates before plating."
+
+msgid "先清洗螃蟹，再切配蒸熟。开始营业。"
+msgstr "Rinse the crab, chop and steam it. Open when ready."
+
+msgid "先点餐，再切生菜装盘上菜。开始营业。"
+msgstr "Take orders, chop lettuce, plate and serve. Open when ready."
+
+msgid "先煎牛肉、装盘夹面包。开始营业。"
+msgstr "Cook beef, plate it and add the bun. Open when ready."
+
+msgid "先煮米饭，另一侧切牛肉煎熟，再用饼皮组合。开始营业。"
+msgstr "Boil rice, chop and fry beef on the other side, then assemble with a wrap. Open when ready."
+
+msgid "先装番茄，这一盘还要加入生菜。"
+msgstr "Plate the tomato first; lettuce is still needed."
+
+msgid "全部设备"
+msgstr "All equipment"
+
+msgid "公开房间"
+msgstr "Public rooms"
+
+msgid "公网房间"
+msgstr "Online"
+
+msgid "公网服务器   ·   IPv4 地址及可选端口"
+msgstr "Server · IPv4 and optional port"
+
+msgid "关于"
+msgstr "About"
+
+msgid "冲刺"
+msgstr "Dash"
+
+msgid "冷柜"
+msgstr "Freezer"
+
+msgid "净盘 ×2"
+msgstr "Plates ×2"
+
+msgid "净盘先放空桌，切好生菜再装盘。"
+msgstr "Stage the clean plate, then chop lettuce."
+
+msgid "准备下一天"
+msgstr "Next day"
+
+msgid "准备开店"
+msgstr "Preparation"
+
+msgid "准备营业"
+msgstr "Ready to open"
+
+msgid "出口受阻 · 清空下游"
+msgstr "Outputs blocked · clear next station"
+
+msgid "分料器"
+msgstr "Portioner"
+
+msgid "分流器"
+msgstr "Split"
+
+msgid "切土豆，空桌交接后放入炸锅。开始营业。"
+msgstr "Chop potatoes, pass them across the counter, and fry. Open when ready."
+
+msgid "切好的生菜先放空桌，取净盘再装盘。"
+msgstr "Stage chopped lettuce, then collect a clean plate."
+
+msgid "切好的生菜先放空桌，另一人组合。"
+msgstr "Stage chopped lettuce so your partner can combine."
+
+msgid "切好的番茄先放空桌，再准备生菜。"
+msgstr "Stage chopped tomato before preparing lettuce."
+
+msgid "切好的番茄先放空桌，等生菜沙拉组合。"
+msgstr "Stage chopped tomato for the lettuce salad that is already being prepared."
+
+msgid "切生菜装盘，交给另一位厨师上菜。开始营业。"
+msgstr "Chop lettuce, plate it and hand over to your partner. Open when ready."
+
+msgid "切肉先放空桌，面皮做好再包馅。"
+msgstr "Stage the cut pork on an empty counter, then fill the wrapper."
+
+msgid "切鱼装盘，准备好后开始营业。"
+msgstr "Chop and plate fish. Open when ready."
+
+msgid "创建房间"
+msgstr "Host game"
+
+msgid "刷新 $5"
+msgstr "Reroll $5"
+
+msgid "刷新公开房间"
+msgstr "Public rooms"
+
+msgid "加入当前订单的熟配料，组合卷饼。"
+msgstr "Add the matching cooked filling to assemble the wrap."
+
+msgid "加入房间"
+msgstr "Join game"
+
+msgid "包子"
+msgstr "Steam buns"
+
+msgid "十二日经营"
+msgstr "12-day career"
+
+msgid "十二日经营    ·    十一大菜系"
+msgstr "12 days   ·   11 menus"
+
+msgid "十二日经营成功"
+msgstr "Twelve days complete"
+
+msgid "升级目标"
+msgstr "Upgrade"
+
+msgid "升级需研究台；复制含材料费及15金币，面向目标操作。"
+msgstr "Research desk required. Copy costs parts plus $15."
+
+msgid "午市加席 · 每天多接待两人，单价 +3"
+msgstr "Rush hour · 2 more guests, +$3 per meal"
+
+msgid "单人"
+msgstr "Solo"
+
+msgid "卖出目标"
+msgstr "Sell target"
+
+msgid "卷饼"
+msgstr "Wraps"
+
+msgid "卷饼完成，送到标记餐桌。"
+msgstr "Wrap complete. Serve the marked table."
+
+msgid "原味披萨完成，送到已点餐的标记餐桌。"
+msgstr "Classic pizza ready. Serve the marked customer."
+
+msgid "原味汉堡完成，送到已点餐的标记餐桌。"
+msgstr "Classic burger ready. Serve the marked customer."
+
+msgid "厨房共用合作模式食谱与厨具，按菜谱步骤完成。"
+msgstr "Cook using the same recipes and stations as Co-op."
+
+msgid "双人分工，基础披萨。准备好后开始营业。"
+msgstr "Divide the work: classic pizza. Open when ready."
+
+msgid "双区厨房"
+msgstr "Twin kitchens"
+
+msgid "双格餐台"
+msgstr "Pass"
+
+msgid "发酵完成，取面团去成形台。"
+msgstr "Proofing is complete; move dough to the forming station."
+
+msgid "发酵完成，取面团去擀皮台。"
+msgstr "Proofing is complete; move dough to the rolling station."
+
+msgid "发酵时切猪肉，完成后放交接台。"
+msgstr "Chop pork while proofing and stage it on the counter."
+
+msgid "发酵时切肉，蒸制时先取净盘。开始营业。"
+msgstr "Chop pork while proofing; take a clean plate while steaming. Open when ready."
+
+msgid "发酵面团放成形台，长按交互键做馒头。"
+msgstr "Put risen dough at the forming station; hold Interact for mantou."
+
+msgid "发酵面团放擀皮台，长按交互键擀皮。"
+msgstr "Put risen dough at the rolling station and hold Interact."
+
+msgid "取%s放砧板，长按交互键。"
+msgstr "Take %s to the board and hold Interact."
+
+msgid "取%s，按菜谱准备。"
+msgstr "Take %s and prepare it."
+
+msgid "取%s，面向%s按拿放组合。"
+msgstr "Take %s, then Use at %s to combine."
+
+msgid "取%s，面向%s按拿放装盘。"
+msgstr "Take %s, then Use at %s to plate."
+
+msgid "取交接台上的配料，组合番茄沙拉。"
+msgstr "Collect the staged ingredient and combine the tomato salad."
+
+msgid "取交接台或砧板上的切肉，加入面皮。"
+msgstr "Collect chopped pork from the board or counter and fill the wrapper."
+
+msgid "取交接桌上的意面盘，加入熟配料。"
+msgstr "Take the staged pasta plate and add the cooked topping."
+
+msgid "取交接桌上的配料盘，加入熟意面。"
+msgstr "Take the staged topping plate and add cooked pasta."
+
+msgid "取交接桌刺身，送给对应顾客。"
+msgstr "Take sashimi from the pass to its customer."
+
+msgid "取交接桌卷饼，送给对应顾客。"
+msgstr "Collect the wrap from the pass and serve the matching guest."
+
+msgid "取交接桌寿司，送给对应顾客。"
+msgstr "Take sushi from the pass to its customer."
+
+msgid "取交接桌已切配料，放入空煎锅。"
+msgstr "Collect the chopped topping from the counter and load the empty pan."
+
+msgid "取交接桌意面，送给对应顾客。"
+msgstr "Take the staged pasta to its matching customer."
+
+msgid "取交接桌披萨，送给对应顾客。"
+msgstr "Take the staged pizza to its customer."
+
+msgid "取交接桌海鲜，继续当前订单。"
+msgstr "Collect the staged seafood for the current order."
+
+msgid "取交接桌海鲜，送给对应顾客。"
+msgstr "Take the staged seafood to the matching customer."
+
+msgid "取交接桌的原味汉堡，送到对应餐桌。"
+msgstr "Take the classic burger from the pass to its customer."
+
+msgid "取交接桌的完整烤盘，放入空烤箱。"
+msgstr "Take the assembled tray from the pass and put it in a free oven."
+
+msgid "取交接桌的牛肉盘，再加面包。"
+msgstr "Take the plated beef from the pass, then add a bun."
+
+msgid "取交接桌的芝士汉堡，送到对应餐桌。"
+msgstr "Take the cheeseburger from the pass to its customer."
+
+msgid "取交接桌米饭卷饼，加入熟配料。"
+msgstr "Collect the rice wrap from the pass and add cooked filling."
+
+msgid "取交接桌米饭盘，加入饼皮。"
+msgstr "Collect the rice plate from the pass and add a wrap."
+
+msgid "取交接桌米饭锅，放回煮饭台。"
+msgstr "Collect the rice pot from the pass and return it to the range."
+
+msgid "取交接桌配料盘，再组合寿司。"
+msgstr "Take the staged ingredient plate and assemble sushi."
+
+msgid "取交接桌配料，组合芝士汉堡。"
+msgstr "Retrieve the staged ingredient and assemble the cheeseburger."
+
+msgid "取交接桌配料，继续切配。"
+msgstr "Collect the staged filling and chop it."
+
+msgid "取交接桌面点，送给对应顾客。"
+msgstr "Take the staged bun to its matching customer."
+
+msgid "取出烧焦食物，清理后重做。"
+msgstr "Take out burnt food, clean the cookware and start again."
+
+msgid "取切好的生菜，再与番茄盘组合。"
+msgstr "Collect chopped lettuce and combine with the tomato plate."
+
+msgid "取切好的配料，放入空煎锅。"
+msgstr "Collect chopped filling and put it in the empty pan."
+
+msgid "取回未熟意面锅，放回煮面台。"
+msgstr "Collect the unfinished pasta pot and return it to the range."
+
+msgid "取回未熟米饭锅，放回煮饭台。"
+msgstr "Collect the unfinished rice pot and return it to the range."
+
+msgid "取回空桌净盘，再去装盘。"
+msgstr "Collect the clean plate from the counter, then plate."
+
+msgid "取回空桌生菜，再放砧板。"
+msgstr "Collect the lettuce from the counter, then use the board."
+
+msgid "取已装盘薯条，送剩余时间最少的顾客。"
+msgstr "Collect fries and serve the guest with the least time remaining."
+
+msgid "取当前订单的标记配料，准备切配。"
+msgstr "Collect the marked filling for this order and chop it."
+
+msgid "取待洗螃蟹，先清洗再切配。"
+msgstr "Take dirty crab, rinse it, then chop."
+
+msgid "取待洗龙虾，先清洗再蒸制。"
+msgstr "Take dirty lobster, rinse it, then steam."
+
+msgid "取所需配料，按菜谱组合装盘。"
+msgstr "Collect and combine the ingredients from the recipe."
+
+msgid "取消"
+msgstr "Cancel"
+
+msgid "取消保留"
+msgstr "Unreserve"
+
+msgid "取生菜沙拉，送给对应顾客。"
+msgstr "Pick up the lettuce salad and serve the matching order."
+
+msgid "取生菜，放砧板后长按交互键。"
+msgstr "Take lettuce to the board, then hold Interact to chop."
+
+msgid "取番茄沙拉，送给对应顾客。"
+msgstr "Pick up the tomato salad and serve the matching order."
+
+msgid "取番茄盘，再与切好的生菜组合。"
+msgstr "Collect the tomato plate and combine with chopped lettuce."
+
+msgid "取砧板已切配料，放入空煎锅。"
+msgstr "Collect the chopped topping from the board and load the empty pan."
+
+msgid "取米饭，放入空锅煮熟。"
+msgstr "Collect rice and boil it in the empty pot."
+
+msgid "取走%s，继续在%s处理。"
+msgstr "Take %s, then use %s."
+
+msgid "取走做好的料理，送给顾客。"
+msgstr "Pick up the finished dish and serve it."
+
+msgid "取走做好的沙拉，再送给顾客。"
+msgstr "Collect the finished salad and serve it."
+
+msgid "取走净盘"
+msgstr "Collect the clean plate"
+
+msgid "取走切好的生菜，与净盘组合。"
+msgstr "Collect chopped lettuce and combine it with a plate."
+
+msgid "取面粉放和面台，长按交互键。"
+msgstr "Take flour to the kneading station and hold Interact."
+
+msgid "取鱼肉米饭盘，再加海苔。"
+msgstr "Take the fish-and-rice plate, then add nori."
+
+msgid "可摆放 · 通道畅通"
+msgstr "Place here · route clear"
+
+msgid "可选数字密码"
+msgstr "Optional PIN"
+
+msgid "右转带"
+msgstr "Right"
+
+msgid "同屏三人"
+msgstr "Local trio"
+
+msgid "同屏双人"
+msgstr "Local duo"
+
+msgid "同屏四人"
+msgstr "Local four"
+
+msgid "和面完成，取面团放发酵台。"
+msgstr "Kneading is complete; place the dough at the proofing station."
+
+msgid "固定外带窗口"
+msgstr "Fixed pickup counter"
+
+msgid "地面干净"
+msgstr "Floor clean"
+
+msgid "地面污渍 · 长按交互键清理"
+msgstr "Spill · Hold Interact to clean"
+
+msgid "垃圾桶"
+msgstr "Trash"
+
+msgid "城市大店"
+msgstr "Downtown"
+
+msgid "备餐台"
+msgstr "Counter"
+
+msgid "复制开局码"
+msgstr "Copy code"
+
+msgid "复制目标"
+msgstr "Copy"
+
+msgid "外带已交付"
+msgstr "Takeaway handed over"
+
+msgid "外带窗口"
+msgstr "Pickup counter"
+
+msgid "多人联机"
+msgstr "Multiplayer"
+
+msgid "存档一"
+msgstr "Slot 1"
+
+msgid "存档三"
+msgstr "Slot 3"
+
+msgid "存档二"
+msgstr "Slot 2"
+
+msgid "客人入座后，面向餐桌按拿放点餐。"
+msgstr "When a guest is seated, face the table and tap Use to take the order."
+
+msgid "客人已入座，面向标记餐桌按拿放点餐。"
+msgstr "The guest is seated. Face the marked table and take the order."
+
+msgid "宴会"
+msgstr "Banquet"
+
+msgid "家具放好后，点击开始营业。"
+msgstr "Once furniture is placed, select Open."
+
+msgid "家庭顾客需一起上菜，及时收盘清洁。准备好后开始营业。"
+msgstr "Serve families together; clear plates and spills. Open when ready."
+
+msgid "对应面点正在准备，留意蒸制或洗盘。"
+msgstr "The existing orders are being prepared. Watch the steamer or wash plates."
+
+msgid "对应面点正在准备，面团先保留。"
+msgstr "The existing orders are being prepared. Keep the dough."
+
+msgid "对应面点正在准备，面团先放空桌。"
+msgstr "The existing orders are already being prepared. Stage the dough."
+
+msgid "对着砧板长按交互键切菜。"
+msgstr "Face the board and hold Interact to chop."
+
+msgid "将交接桌配料组合成寿司。"
+msgstr "Combine the staged ingredients into sushi."
+
+msgid "将交接桌配料组合成意面。"
+msgstr "Combine the staged ingredients into pasta."
+
+msgid "将切好的番茄与生菜沙拉组合。"
+msgstr "Combine chopped tomato with the lettuce salad."
+
+msgid "将切好的肉加入成形台上的面皮。"
+msgstr "Add chopped pork to the wrapper at the forming station."
+
+msgid "将切好的芝士与汉堡组合。"
+msgstr "Combine chopped cheese with the burger."
+
+msgid "将成形面点放蒸笼加热。"
+msgstr "Put the formed bun in the steamer."
+
+msgid "将擀好的皮放成形台，再加入切好的肉。"
+msgstr "Place the wrapper at the forming station, then add chopped pork."
+
+msgid "将料理送到已点餐的顾客面前。"
+msgstr "Deliver the dish to the guest who ordered it."
+
+msgid "将沙拉送到已点餐的顾客面前。"
+msgstr "Deliver the salad to the guest who ordered it."
+
+msgid "将海苔加入鱼肉米饭盘。"
+msgstr "Add nori to the fish-and-rice plate."
+
+msgid "将烧焦海鲜丢进垃圾桶，重新制作。"
+msgstr "Discard burnt seafood and start again."
+
+msgid "将烧焦面点丢进垃圾桶，再重新制作。"
+msgstr "Discard the burnt bun and start again."
+
+msgid "将焦糊食物丢进垃圾桶，重新切土豆。"
+msgstr "Discard burnt food in the bin, then chop another potato."
+
+msgid "将番茄盘与切好的生菜组合。"
+msgstr "Combine the tomato plate with chopped lettuce."
+
+msgid "将空烤盘放回烤盘台。"
+msgstr "Return the empty baking tray to its holder."
+
+msgid "将空锅放回加热设备。"
+msgstr "Return the empty cookware to the heating station."
+
+msgid "将空锅放回煎锅台。"
+msgstr "Return the empty pan to the grill."
+
+msgid "将空锅放回煮饭台。"
+msgstr "Return the empty pot to the range."
+
+msgid "将米饭锅放回煮饭台。"
+msgstr "Return the rice pot to the range."
+
+msgid "将面团放发酵台，发酵会自动完成。"
+msgstr "Put dough at the proofing station; it rises automatically."
+
+msgid "将食材放入对应厨具，留意加热进度。"
+msgstr "Load the correct appliance and watch the cooking meter."
+
+msgid "将食材放到砧板，长按交互键切菜。"
+msgstr "Place the ingredient on the board and hold Interact."
+
+msgid "局域网"
+msgstr "LAN"
+
+msgid "工业"
+msgstr "Turbo"
+
+msgid "工作"
+msgstr "Work"
+
+msgid "左转带"
+msgstr "Left"
+
+msgid "已切配料放入空煎锅。"
+msgstr "Load the chopped topping into the empty pan."
+
+msgid "已回收"
+msgstr "Sold"
+
+msgid "已复制开局码"
+msgstr "Run code copied"
+
+msgid "已撤销布置"
+msgstr "Layout undone"
+
+msgid "已放置"
+msgstr "Placed"
+
+msgid "已放置 · 通道受阻"
+msgstr "Placed · route blocked"
+
+msgid "已旋转"
+msgstr "Rotated"
+
+msgid "已旋转 · 通道受阻"
+msgstr "Rotated · route blocked"
+
+msgid "已购买"
+msgstr "Purchased"
+
+msgid "已载入开局码"
+msgstr "Run code loaded"
+
+msgid "已重做布置"
+msgstr "Layout redone"
+
+msgid "市集"
+msgstr "Market"
+
+msgid "市集卷饼铺"
+msgstr "Market wrap bar"
+
+msgid "开始营业 ↵"
+msgstr "Open ↵"
+
+msgid "开局码含菜系、户型、装修、人数和玩法。"
+msgstr "Code includes menu, floor, decor, party and mode."
+
+msgid "开局码无效或人数与房间不一致"
+msgstr "Invalid code or party size mismatch"
+
+msgid "开店补助 · 立即获得 65 金币"
+msgstr "Grant · receive $65 now"
+
+msgid "强火 · 加工 +25%，晨间费用 $10"
+msgstr "Fuel · prep +25%, $10 morning fee"
+
+msgid "当前订单不需要这份配料，先放空桌。"
+msgstr "No current order needs this topping. Stage it on an empty counter."
+
+msgid "当前订单不需要这份配料，等空桌再放。"
+msgstr "No current order needs this topping. Wait for a free counter."
+
+msgid "总音量"
+msgstr "Master"
+
+msgid "恢复默认地址"
+msgstr "Default address"
+
+msgid "意面"
+msgstr "Pasta"
+
+msgid "意面小馆"
+msgstr "Pasta bistro"
+
+msgid "意面已熟，先取交接桌净盘。"
+msgstr "Pasta ready. Take the staged clean plate."
+
+msgid "意面已熟，先取净盘。"
+msgstr "Pasta ready. Take a clean plate."
+
+msgid "意面已熟，加入热配料。"
+msgstr "Pasta ready. Add the matching hot topping."
+
+msgid "意面已熟，用净盘取出。"
+msgstr "Cooked pasta ready. Take it out with a clean plate."
+
+msgid "意面盘已准备，取当前订单的标记配料。"
+msgstr "Pasta plate ready. Take the marked topping for the current order."
+
+msgid "意面还没煮熟，放回煮面台。"
+msgstr "Pasta is not ready. Return the pot to the range."
+
+msgid "慢享 · 耐心 +25%，每单 -2"
+msgstr "Slow service · patience +25%, -$2/order"
+
+msgid "成形台正在使用，面皮先放空桌。"
+msgstr "The shaping station is busy. Stage the wrapper."
+
+msgid "成形已完成，先取面点放空桌等待蒸制。"
+msgstr "Shaping completed. Stage the bun until the steamer is free."
+
+msgid "成形已完成，取走面点放入蒸笼。"
+msgstr "Shaping is complete; collect the bun and load the steamer."
+
+msgid "成形设备正在使用，面团先放空桌。"
+msgstr "The shaping station is busy. Stage the dough."
+
+msgid "房主地址"
+msgstr "Host IP"
+
+msgid "房间号"
+msgstr "Room code"
+
+msgid "手中配料先放交接桌。"
+msgstr "Stage the held ingredient on the pass."
+
+msgid "手持净盘，面向蒸笼装盘。"
+msgstr "Face the steamer with a clean plate and tap Use."
+
+msgid "把待洗海鲜放清洗台，不能放洗盘水槽。"
+msgstr "Put seafood in the rinse station, not the plate sink."
+
+msgid "把手中脏盘放入水槽。"
+msgstr "Put the dirty plate in the sink."
+
+msgid "把米饭放入空锅煮熟。"
+msgstr "Put rice in the empty pot to boil."
+
+msgid "把配料放砧板，长按交互键切配。"
+msgstr "Place the filling on the board and hold Interact to chop."
+
+msgid "抓取臂"
+msgstr "Grabber"
+
+msgid "抓取臂从背后取物并沿箭头投放，组合器等配料齐再输出。"
+msgstr "Grabbers pull from behind and place in front. Combiners wait for ingredients."
+
+msgid "抓取过滤"
+msgstr "Filter"
+
+msgid "投放器"
+msgstr "Drop"
+
+msgid "折扣已达上限"
+msgstr "Discount limit reached"
+
+msgid "披萨"
+msgstr "Pizza"
+
+msgid "披萨外带完成，送到已点餐的外带台。"
+msgstr "Takeaway pizza ready. Serve the pickup counter."
+
+msgid "披萨已熟，先取交接桌净盘。"
+msgstr "Pizza ready. Take the staged clean plate."
+
+msgid "披萨已熟，先取净盘再装盘。"
+msgstr "Pizza ready. Take a clean plate and plate it."
+
+msgid "披萨已熟，用净盘取出。"
+msgstr "Pizza ready. Take it out with a clean plate."
+
+msgid "披萨烧焦，取回空烤盘重新制作。"
+msgstr "Pizza burned. Recover the empty tray and make a new one."
+
+msgid "拿净盘，面向切好的菜按拿放装盘。"
+msgstr "Take a clean plate, face the chopped lettuce and tap Use."
+
+msgid "拿放"
+msgstr "Use"
+
+msgid "拿生菜放砧板，长按交互键切菜。"
+msgstr "Take lettuce, place it on the board, and hold Interact to chop."
+
+msgid "按菜谱组合食材，再继续加工。"
+msgstr "Combine the recipe ingredients, then continue cooking."
+
+msgid "按键设置"
+msgstr "Keyboard"
+
+msgid "撤销"
+msgstr "Undo"
+
+msgid "擀皮完成，取面皮放成形台。"
+msgstr "Rolling is complete; place the wrapper at the forming station."
+
+msgid "收尾"
+msgstr "Closing"
+
+msgid "收盘台"
+msgstr "Return"
+
+msgid "收走脏盘放水槽，长按交互键清洗。"
+msgstr "Collect the dirty plate, place it in the sink and hold Interact."
+
+msgid "放入%s，留意加热进度。"
+msgstr "Load %s and watch the heat meter."
+
+msgid "放入一个脏盘"
+msgstr "Load one dirty plate"
+
+msgid "新增猪肉包，发酵时切肉，擀皮后包馅。"
+msgstr "Add pork buns. Chop pork while dough proofs; roll a wrapper and fill it."
+
+msgid "新增番茄沙拉，切好的番茄与生菜组合。开始营业。"
+msgstr "Add tomato salad. Combine cut tomato with lettuce. Open when ready."
+
+msgid "新增芝士汉堡，空桌交接配料。开始营业。"
+msgstr "Add cheeseburgers. Use the counter to share ingredients. Open when ready."
+
+msgid "新增蘑菇卷饼，认准订单再切配。"
+msgstr "Mushroom wraps join the menu. Check the order before chopping."
+
+msgid "新增香肠披萨，可添置餐桌。准备好后开始营业。"
+msgstr "Salami pizza and optional extra tables. Open when ready."
+
+msgid "新增鱼肉寿司，煮饭时切鱼。开始营业。"
+msgstr "Add sushi rolls. Cook rice while chopping fish. Open when ready."
+
+msgid "新增鸡肉卷饼，两侧分工，中间交接米饭卷饼。"
+msgstr "Chicken wraps join the menu. Divide the work and share rice wraps at the pass."
+
+msgid "新增鸡肉披萨与外带。准备好后开始营业。"
+msgstr "Chicken pizza and takeaway. Open when ready."
+
+msgid "新增龙虾，清洗后直接蒸制。"
+msgstr "Add lobster: rinse it, then steam whole."
+
+msgid "新开分店"
+msgstr "Start"
+
+msgid "旋转"
+msgstr "Turn"
+
+msgid "无法连接服务器"
+msgstr "Cannot connect"
+
+msgid "日式料理"
+msgstr "Japanese"
+
+msgid "旺场 · 多接两人，每单 +3，耐心 -10秒"
+msgstr "Rush · +2 diners, +$3/order, patience -10s"
+
+msgid "暂停"
+msgstr "Pause"
+
+msgid "暂停营业"
+msgstr "Paused"
+
+msgid "暂无公开房间"
+msgstr "No public rooms"
+
+msgid "暂时没有对应订单，意面先放空桌。"
+msgstr "No matching order yet. Stage the pasta on an empty counter."
+
+msgid "暂时没有对应订单，披萨先放空桌。"
+msgstr "No matching order yet. Stage the pizza on an empty counter."
+
+msgid "更换主题 $10"
+msgstr "Decor $10"
+
+msgid "最后两位客人可能同时等餐，记得洗盘。"
+msgstr "The last two guests may overlap. Remember to wash plates."
+
+msgid "服务器暂时不可用，请检查网络和设置"
+msgstr "Server unavailable. Check settings."
+
+msgid "条件不足，请选择其他项目"
+msgstr "Requirements not met; choose another option."
+
+msgid "查看手中食材与顾客订单，再继续加工。"
+msgstr "Check your held ingredient and the guest's order."
+
+msgid "正在获取房间…"
+msgstr "Loading rooms…"
+
+msgid "正在连接"
+msgstr "Connecting"
+
+msgid "此处无法摆放"
+msgstr "Occupied · cannot place"
+
+msgid "水槽"
+msgstr "Sink"
+
+msgid "汉堡"
+msgstr "Burgers"
+
+msgid "沙拉"
+msgstr "Salads"
+
+msgid "没有可恢复的布置"
+msgstr "No available layout change"
+
+msgid "油炸"
+msgstr "Fried food"
+
+msgid "油炸中，先取净盘，熟了立即装盘。"
+msgstr "Frying; collect a clean plate and plate immediately when ready."
+
+msgid "油炸中，先取砧板上的净盘，熟了立即装盘。"
+msgstr "Frying; collect the plate from the board and plate when ready."
+
+msgid "油炸中，先取空桌净盘，熟了立即装盘。"
+msgstr "Frying; collect the staged plate and plate when ready."
+
+msgid "油炸期间可以点餐或准备下一份土豆。开始营业。"
+msgstr "Take orders or prepare the next potato while frying. Open when ready."
+
+msgid "洗碗机"
+msgstr "Washer"
+
+msgid "洗碗机一次只洗一个脏盘"
+msgstr "The washer accepts one dirty plate at a time"
+
+msgid "浪漫"
+msgstr "Romantic"
+
+msgid "海港"
+msgstr "Harbor"
+
+msgid "海鲜"
+msgstr "Seafood"
+
+msgid "海鲜已洗净，取走再切配。"
+msgstr "Seafood rinsed. Take it out and chop it."
+
+msgid "海鲜已蒸熟，先取净盘。"
+msgstr "Seafood is ready. Take a clean plate."
+
+msgid "海鲜已蒸熟，取交接桌净盘。"
+msgstr "Seafood is ready. Take the staged clean plate."
+
+msgid "海鲜已蒸熟，用净盘取出。"
+msgstr "Seafood is ready. Plate it with a clean plate."
+
+msgid "海鲜港湾"
+msgstr "Harbour seafood counter"
+
+msgid "混合两道汉堡，注意煎锅和净盘。开始营业。"
+msgstr "Serve both burgers; watch the grill and clean plates. Open when ready."
+
+msgid "混合两道菜，留意净盘。开始营业。"
+msgstr "Serve both dishes; watch clean plates. Open when ready."
+
+msgid "混合海鲜订单，留意出笼和洗盘。"
+msgstr "Mixed seafood orders: watch the steamers and clean plates."
+
+msgid "清扫站"
+msgstr "Cleaning station"
+
+msgid "清理"
+msgstr "Clean"
+
+msgid "清理焦锅，保留空锅。"
+msgstr "Clean the burnt pan and keep the empty pan."
+
+msgid "清蒸螃蟹完成，送到标记餐桌。"
+msgstr "Steamed crab ready. Serve the marked customer."
+
+msgid "清蒸龙虾完成，送到标记餐桌。"
+msgstr "Steamed lobster ready. Serve the marked customer."
+
+msgid "游戏设置"
+msgstr "Settings"
+
+msgid "火力提升 · 加工速度 +25%"
+msgstr "Power up · 25% faster prep"
+
+msgid "炸锅已烧焦，净盘先放空桌，再空手取出。"
+msgstr "The fryer has burnt food. Stage the clean plate, then collect empty-handed."
+
+msgid "炸锅已烧焦，土豆先放空桌，再空手取出。"
+msgstr "The fryer has burnt food. Stage the potato, then collect empty-handed."
+
+msgid "炸锅已烧焦，空手取出后丢弃。"
+msgstr "The fryer has burnt food; collect it empty-handed and discard."
+
+msgid "炸锅正在加热，下一份切好的土豆先放空桌。"
+msgstr "Frying; stage the next portion of chopped potato on a counter."
+
+msgid "点击按键后输入新键，Esc 取消"
+msgstr "Select an action, then press a new key. Esc cancels."
+
+msgid "点餐"
+msgstr "Order"
+
+msgid "烤箱内有空烤盘，取出空烤盘放回烤盘台。"
+msgstr "Take the empty tray out of the oven and return it to its holder."
+
+msgid "煮意面时切配料，取标记食材。"
+msgstr "Chop the marked ingredient while pasta boils."
+
+msgid "熟客卡 · 每天第一单额外 +18"
+msgstr "Loyalty · +$18 on first sale"
+
+msgid "牛肉已烧焦，手中物品先放空桌。"
+msgstr "The beef burned. Set your held item on an empty counter first."
+
+msgid "牛肉已烧焦，空手取出焦锅。"
+msgstr "The beef burned. Pick up the burnt pan with empty hands."
+
+msgid "牛肉已熟，先取交接桌净盘。"
+msgstr "Beef ready. Take the staged clean plate."
+
+msgid "牛肉已熟，先取净盘。"
+msgstr "Beef ready. Take a clean plate."
+
+msgid "牛肉已熟，用净盘取出，再加面包。"
+msgstr "Beef ready. Plate it, then add a bun."
+
+msgid "牛肉意面完成，送到已点餐的标记餐桌。"
+msgstr "Beef pasta ready. Serve the marked customer."
+
+msgid "牛肉盘还缺面包，取面包组合汉堡。"
+msgstr "The plated beef needs a bun to complete the burger."
+
+msgid "猪肉放砧板，长按交互键切肉。"
+msgstr "Put pork on the chopping board and hold Interact."
+
+msgid "甜点"
+msgstr "Desserts"
+
+msgid "生菜已切好，取净盘再装盘。"
+msgstr "Lettuce is chopped; collect a clean plate."
+
+msgid "生菜沙拉先放空桌，与番茄盘组合。"
+msgstr "Stage the lettuce salad and combine with the tomato plate."
+
+msgid "生菜沙拉完成，送到标记餐桌。"
+msgstr "Lettuce salad is ready; serve the marked table."
+
+msgid "生菜沙拉已放好，取番茄切配。"
+msgstr "Salad is staged; take and chop a tomato."
+
+msgid "用净盘交换刺身，净盘保留再用。"
+msgstr "Swap your clean plate for sashimi; the plate remains for reuse."
+
+msgid "用净盘交换寿司，净盘保留再用。"
+msgstr "Swap your clean plate for sushi; the plate remains for reuse."
+
+msgid "用拿放将食材组合到净盘上。"
+msgstr "Use to combine the ingredients on a clean plate."
+
+msgid "田园"
+msgstr "Country"
+
+msgid "留到明天"
+msgstr "Reserve"
+
+msgid "留意加热进度，食物熟了再取。"
+msgstr "Watch the cooking meter; collect when ready."
+
+msgid "留意海鲜蒸制进度，收盘和洗盘。"
+msgstr "Watch the seafood steamers, collect and clean plates."
+
+msgid "留意米饭和煎锅进度，及时装盘和洗盘。"
+msgstr "Watch the rice and pan progress, plate and wash dishes."
+
+msgid "番茄可先装净盘，还要加入切好的生菜。"
+msgstr "Tomatoes can be plated first, but chopped lettuce is still needed."
+
+msgid "番茄意面完成，送到已点餐的标记餐桌。"
+msgstr "Tomato pasta ready. Serve the marked customer."
+
+msgid "番茄沙拉完成，送到标记餐桌。"
+msgstr "Tomato salad is ready; serve the marked table."
+
+msgid "番茄盘先放空桌，与生菜沙拉组合。"
+msgstr "Stage the tomato plate and combine with the lettuce salad."
+
+msgid "番茄盘先放空桌，另一人加入生菜。"
+msgstr "Stage the tomato plate so your partner can add lettuce."
+
+msgid "番茄盘还不是完整沙拉，先放空桌切生菜。"
+msgstr "A tomato-only plate is incomplete. Stage it and chop lettuce."
+
+msgid "番茄盘还缺生菜，取交接桌生菜放砧板。"
+msgstr "The tomato plate needs lettuce. Take the staged lettuce to the chopping board."
+
+msgid "番茄盘还缺生菜，取生菜切配。"
+msgstr "The tomato plate needs lettuce; take lettuce to chop."
+
+msgid "番茄盘还缺生菜，空手长按交互键切菜。"
+msgstr "The tomato plate needs lettuce. Hold Interact empty-handed to chop."
+
+msgid "盘架"
+msgstr "Plates"
+
+msgid "研究台"
+msgstr "Research"
+
+msgid "研究完成"
+msgstr "Research complete"
+
+msgid "研究折扣 $15"
+msgstr "Discount $15"
+
+msgid "研究需要 15 金币"
+msgstr "Research costs $15"
+
+msgid "砧板螃蟹已切好，先取走蒸制。"
+msgstr "The crab on the board is chopped. Take it to steam first."
+
+msgid "种子"
+msgstr "Seed"
+
+msgid "种子挑战"
+msgstr "Seeded run"
+
+msgid "种子挑战成功"
+msgstr "Seeded run complete"
+
+msgid "移动家具"
+msgstr "Move furniture"
+
+msgid "空手"
+msgstr "Empty"
+
+msgid "空手长按交互键和面。"
+msgstr "Hold Interact empty-handed to knead."
+
+msgid "空手长按交互键擀皮。"
+msgstr "Hold Interact empty-handed to roll."
+
+msgid "空手面对水槽，长按交互键清洗。"
+msgstr "Face the sink empty-handed and hold Interact to wash."
+
+msgid "空手面对清洗台，长按交互键清洗海鲜。"
+msgstr "Face the rinse station with empty hands and hold Interact."
+
+msgid "空手面对砧板，长按交互键切螃蟹。"
+msgstr "Face the board with empty hands and hold Interact to chop crab."
+
+msgid "空手面对砧板，长按交互键切配。"
+msgstr "Face the board with empty hands and hold Interact to chop."
+
+msgid "空桌已满，切肉先放回砧板。"
+msgstr "Counters full. Return the chopped pork to the board."
+
+msgid "空桌已满，把净盘放回盘架，再取生菜。"
+msgstr "Counters full. Return the clean plate to the rack, then collect lettuce."
+
+msgid "空桌已满，把切好的生菜放回砧板，再用净盘装盘。"
+msgstr "Counters are full. Return chopped lettuce to the board, then plate it."
+
+msgid "窗口"
+msgstr "Window"
+
+msgid "端口"
+msgstr "Port"
+
+msgid "等客人用餐后收盘，再清洗净盘。"
+msgstr "Collect and wash plates after guests finish eating."
+
+msgid "等待下一位顾客到店。"
+msgstr "Wait for the next guest."
+
+msgid "等待外带顾客"
+msgstr "Waiting for pickup"
+
+msgid "等待房主操作"
+msgstr "Waiting for host"
+
+msgid "等待新按键…"
+msgstr "Press a key…"
+
+msgid "等待清扫"
+msgstr "Waiting to clean"
+
+msgid "等待货物 · 黄口优先"
+msgstr "Waiting · yellow port first"
+
+msgid "等待队友"
+msgstr "Waiting for team"
+
+msgid "米饭已烧焦，手中物品先放空桌。"
+msgstr "Rice burned. Set your held item on an empty counter first."
+
+msgid "米饭已烧焦，空手取出焦锅。"
+msgstr "Rice burned. Take the burnt pot with empty hands."
+
+msgid "米饭已煮熟，先取净盘。"
+msgstr "Rice ready. Collect a clean plate first."
+
+msgid "米饭已煮熟，用净盘取出。"
+msgstr "Rice ready. Collect it with a clean plate."
+
+msgid "米饭已熟，取鱼肉海苔盘再组合。"
+msgstr "Rice is ready. Take the fish-and-nori plate and combine."
+
+msgid "米饭已熟，将鱼肉海苔盘与米饭组合。"
+msgstr "Rice is ready. Combine it with the fish-and-nori plate."
+
+msgid "米饭已装盘，加入饼皮。"
+msgstr "Rice plated. Add the wrap."
+
+msgid "米饭还没煮熟，放回煮饭台。"
+msgstr "Rice is not cooked yet. Return the pot to the range."
+
+msgid "粘贴开局码"
+msgstr "Paste code"
+
+msgid "精品 · 每单 +5，耐心 -15秒"
+msgstr "Premium · +$5/order, patience -15s"
+
+msgid "组合器"
+msgstr "Combiner"
+
+msgid "继续"
+msgstr "Resume"
+
+msgid "继续无限经营"
+msgstr "Play endless"
+
+msgid "继续经营   ·   每天开店前自动保存"
+msgstr "Continue · Autosaves during preparation"
+
+msgid "美食专栏 · 每单 +4，耐心 -10 秒"
+msgstr "Press · +$4 per meal, 10s less patience"
+
+msgid "联机"
+msgstr "Host"
+
+msgid "肉包完成，送到已点餐的标记餐桌。"
+msgstr "Pork bun ready. Serve the marked customer."
+
+msgid "自动清扫中"
+msgstr "Cleaning automatically"
+
+msgid "自动清洗中"
+msgstr "Washing automatically"
+
+msgid "自由练习"
+msgstr "Practice"
+
+msgid "舒心服务 · 等餐耐心 +25%"
+msgstr "Comfort · 25% more patience"
+
+msgid "芝士先放空桌，另一人组合汉堡。"
+msgstr "Stage the cheese on a counter so the other cook can assemble."
+
+msgid "芝士汉堡完成，送到已点餐的标记餐桌。"
+msgstr "Cheeseburger ready. Serve the marked customer."
+
+msgid "花园餐厅"
+msgstr "Garden"
+
+msgid "花艺"
+msgstr "Decor"
+
+msgid "花艺已放好，开始营业。"
+msgstr "Decor placed. Open the restaurant."
+
+msgid "菜谱"
+msgstr "Recipes"
+
+msgid "菜谱  Tab"
+msgstr "Recipes  Tab"
+
+msgid "蒸制中，先取交接桌净盘。"
+msgstr "Steaming. Take the staged clean plate."
+
+msgid "蒸制中，先取交接桌净盘准备出笼。"
+msgstr "Steaming. Take the staged clean plate."
+
+msgid "蒸制中，先取净盘。"
+msgstr "Steaming. Take a clean plate."
+
+msgid "蒸制中，先取净盘准备出笼。"
+msgstr "Steaming; get a clean plate ready."
+
+msgid "蒸制中，留意进度避免烧焦。"
+msgstr "Steaming; watch progress to avoid burning."
+
+msgid "蒸包庭院"
+msgstr "Steamed bun courtyard"
+
+msgid "蒸笼正在使用，成形面点先放空桌。"
+msgstr "The steamer is busy. Stage the formed bun on an empty counter."
+
+msgid "蒸笼海鲜烧焦了，手中物品先放空桌。"
+msgstr "Seafood burned. Set your held item on an empty counter first."
+
+msgid "蒸笼海鲜烧焦了，空手取走丢弃。"
+msgstr "Seafood burned. Take it out with empty hands."
+
+msgid "蒸笼面点烧焦了，手中物品先放空桌。"
+msgstr "The steamed bun burned. Set your held item on an empty counter."
+
+msgid "蒸笼面点烧焦了，空手取走丢弃。"
+msgstr "The bun is burnt; collect it empty-handed and discard."
+
+msgid "蒸饺"
+msgstr "Dumplings"
+
+msgid "薯条先放空桌，等顾客点餐。"
+msgstr "Stage fries while waiting for the next order."
+
+msgid "薯条已炸好，%d秒内取砧板上的净盘。"
+msgstr "Fries are ready; collect the plate on the board within %ds."
+
+msgid "薯条已炸好，%d秒内取空桌净盘。"
+msgstr "Fries are ready; collect the staged plate within %ds."
+
+msgid "薯条已炸好，%d秒内拿盘装盘。"
+msgstr "Fries are ready; plate within %ds."
+
+msgid "薯条已炸好，%d秒内立即取净盘。"
+msgstr "Fries are ready; collect a plate immediately (%ds)."
+
+msgid "薯条已炸好，%d秒内装盘，土豆先放砧板。"
+msgstr "Fries are ready (%ds). Stage the potato on the board before plating."
+
+msgid "薯条已炸好，%d秒内装盘，土豆先放空桌。"
+msgstr "Fries are ready (%ds). Stage the potato before plating."
+
+msgid "薯条已装盘，先送剩余时间最少的顾客。"
+msgstr "Fries are plated. Serve the guest with the least time remaining."
+
+msgid "薯条已装盘，送到标记餐桌。"
+msgstr "Fries are plated; serve the marked table."
+
+msgid "蘑菇意面完成，送到已点餐的标记餐桌。"
+msgstr "Mushroom pasta ready. Serve the marked customer."
+
+msgid "螃蟹已切好，放空蒸笼加热。"
+msgstr "Crab chopped. Put it in a free steamer."
+
+msgid "螃蟹已洗净，放砧板切配。"
+msgstr "Crab rinsed. Place it on the chopping board."
+
+msgid "街 角 小 馆"
+msgstr "DINER CO-OP"
+
+msgid "街角"
+msgstr "City"
+
+msgid "街角小店"
+msgstr "Corner"
+
+msgid "街道环境声"
+msgstr "Street ambience"
+
+msgid "覆盖并开店"
+msgstr "Replace and open"
+
+msgid "设备商店"
+msgstr "Shop"
+
+msgid "设备正在使用，取洗净海鲜先放交接桌。"
+msgstr "The appliance is busy. Stage the rinsed seafood on the counter."
+
+msgid "设备正在使用，海鲜先放交接桌。"
+msgstr "The appliance is busy. Stage the seafood on a counter."
+
+msgid "设备起火，空手面对设备长按交互键灭火。"
+msgstr "Appliance on fire. Face it empty-handed and hold Interact to extinguish."
+
+msgid "设置"
+msgstr "Settings"
+
+msgid "请先放好家具"
+msgstr "Place furniture before opening"
+
+msgid "请先让开位置"
+msgstr "Move away first"
+
+msgid "请先购买研究台"
+msgstr "Purchase a research desk first"
+
+msgid "请留出通往桌椅、设备和入口的通道"
+msgstr "Keep paths to tables, stations and door clear"
+
+msgid "请空手取走净盘"
+msgstr "Free your hands to collect the clean plate"
+
+msgid "起火 · 灭火"
+msgstr "Fire · Extinguish"
+
+msgid "返回"
+msgstr "Back"
+
+msgid "返回主菜单"
+msgstr "Main menu"
+
+msgid "返回设置"
+msgstr "Settings"
+
+msgid "返回餐厅"
+msgstr "Return"
+
+msgid "这一盘不匹配当前订单，先放回烤盘台。"
+msgstr "This tray does not match a current order; return it to its holder."
+
+msgid "这份配料不是当前订单所需，先取净盘暂放。"
+msgstr "This topping does not match an order. Take a plate to stage it."
+
+msgid "这份配料不是当前订单所需，先装盘暂放。"
+msgstr "This topping does not match an order. Plate and stage it."
+
+msgid "这份配料不是当前订单所需，意面盘先放空桌。"
+msgstr "This topping does not match an order. Stage the pasta plate first."
+
+msgid "这里无法摆放"
+msgstr "Cannot place here"
+
+msgid "退出"
+msgstr "Quit"
+
+msgid "退出房间"
+msgstr "Leave"
+
+msgid "选择明日经营策略"
+msgstr "Choose tomorrow's policy"
+
+msgid "选择菜系、户型、装修和人数。三人及以上同屏需额外手柄。"
+msgstr "Choose menu, floor, decor and party size. Extra local players need pads."
+
+msgid "通道受阻 · 营业前调整"
+msgstr "Route blocked · adjust before opening"
+
+msgid "配料已煎熟，先取净盘。"
+msgstr "Filling cooked. Collect a clean plate."
+
+msgid "配料已煎熟，先装盘暂放。"
+msgstr "Filling cooked. Plate and stage it."
+
+msgid "配料已熟，加入煮好的意面。"
+msgstr "Topping ready. Add the cooked pasta."
+
+msgid "配料放入标记烤盘，按当前订单组合。"
+msgstr "Place the topping on the marked tray for the current order."
+
+msgid "配料齐全，放入空烤箱。"
+msgstr "Toppings complete. Put the tray in a free oven."
+
+msgid "采购 / 研究"
+msgstr "Market"
+
+msgid "采购 · 设备价格 -3，每单 -1"
+msgstr "Deal · equipment -$3, -$1/order"
+
+msgid "重做"
+msgstr "Redo"
+
+msgid "重新开局"
+msgstr "Restart"
+
+msgid "金币不足"
+msgstr "Insufficient funds"
+
+msgid "金秋"
+msgstr "Autumn"
+
+msgid "长局联机"
+msgstr "Online career"
+
+msgid "长按交互键"
+msgstr "Hold Interact"
+
+msgid "长按交互键灭火"
+msgstr "Hold Interact to extinguish"
+
+msgid "长期经营"
+msgstr "Long-term"
+
+msgid "长期经营继承奖励，限时和种子挑战从同一基础开店。"
+msgstr "Long-term inherits rewards. Timed and seeded runs start fairly."
+
+msgid "长街餐厅"
+msgstr "Main Street"
+
+msgid "门廊"
+msgstr "Door"
+
+msgid "限时经营结束"
+msgstr "Timed run complete"
+
+msgid "随机种子"
+msgstr "Random"
+
+msgid "隔墙"
+msgstr "Wall"
+
+msgid "雪山"
+msgstr "Alpine"
+
+msgid "面向%s按拿放组合食材。"
+msgstr "Face %s and tap Use to combine."
+
+msgid "面向%s按拿放装盘。"
+msgstr "Face %s and tap Use to plate."
+
+msgid "面向家具旋转"
+msgstr "Face to turn"
+
+msgid "面向工作台"
+msgstr "Face a work station"
+
+msgid "面向已点餐的顾客餐桌，按拿放上菜。"
+msgstr "Face the guest's table and tap Use to serve."
+
+msgid "面向标记处，按拿放装盘。"
+msgstr "Face the marked station and tap Use to plate."
+
+msgid "面向标记或其他空地，按拿放。"
+msgstr "Face the suggested spot or another empty tile; tap Use."
+
+msgid "面向空地按拿放，按旋转调整方向。"
+msgstr "Face an empty tile and tap Use; Rotate changes direction."
+
+msgid "面向空格放置，原位确认可取消"
+msgstr "Place on empty tile; original spot cancels"
+
+msgid "面向花艺按拿放，面向空地再次按拿放。"
+msgstr "Use: pick up decoration, then place on empty tile."
+
+msgid "面团发酵中，可先点餐或洗盘。"
+msgstr "Proofing; take an order or wash a plate meanwhile."
+
+msgid "面团正发酵，另一位切肉放交接台。"
+msgstr "While dough proofs, the other cook chops pork and stages it."
+
+msgid "面点已蒸熟，取交接桌净盘装盘。"
+msgstr "Buns are steamed. Take the staged clean plate."
+
+msgid "面点已蒸熟，取净盘装盘。"
+msgstr "The bun is steamed; take a clean plate to serve."
+
+msgid "面点还未完成成形，空手长按交互键。"
+msgstr "Shaping is not done; hold Interact empty-handed."
+
+msgid "面皮已就绪，先切猪肉填馅。"
+msgstr "Wrapper ready; chop pork to fill it."
+
+msgid "面粉放和面台，空手长按交互键。"
+msgstr "Put flour at the kneading station; hold Interact empty-handed."
+
+msgid "顾客已入座，面向餐桌按拿放点餐。"
+msgstr "The guest is seated; face the table and tap Use to order."
+
+msgid "顾客正在入座，请等待。"
+msgstr "The guest is getting seated. Please wait."
+
+msgid "顾客正在用餐，请等待收盘。"
+msgstr "The guest is eating; collect the plate afterwards."
+
+msgid "顾客点刺身，寿司先放空桌。"
+msgstr "The customer ordered sashimi. Set the sushi aside."
+
+msgid "顾客点刺身，寿司配料先放空桌。"
+msgstr "The customer ordered sashimi. Stage the sushi ingredients."
+
+msgid "顾客点原味汉堡，芝士配料先放空桌。"
+msgstr "The customer ordered a classic burger. Set the cheese aside."
+
+msgid "顾客点的是生菜沙拉，番茄配料先放空桌。"
+msgstr "The order is lettuce salad. Stage the tomato ingredients on a counter."
+
+msgid "预约"
+msgstr "Booked"
+
+msgid "食物已烧焦，手中物品先放空桌。"
+msgstr "Food burned. Set your held item on an empty counter first."
+
+msgid "餐厅总部   /   十二日经营"
+msgstr "Headquarters   /   12 days"
+
+msgid "餐厅总部   /   经营模式"
+msgstr "Headquarters / Modes"
+
+msgid "餐厅总部   /   继续经营"
+msgstr "Headquarters  /  Continue"
+
+msgid "餐桌"
+msgstr "Table"
+
+msgid "餐桌有脏盘，按拿放收脏盘。"
+msgstr "The guest has finished; tap Use to collect the dirty plate."
+
+msgid "餐椅"
+msgstr "Chair"
+
+msgid "馒头和猪肉包混合点餐，及时出笼和洗盘。"
+msgstr "Serve both buns. Collect promptly and wash plates."
+
+msgid "馒头完成，送到已点餐的标记餐桌。"
+msgstr "Mantou ready. Serve the marked customer."
+
+msgid "香肠披萨完成，送到已点餐的标记餐桌。"
+msgstr "Salami pizza ready. Serve the marked customer."
+
+msgid "高峰日：注意炸锅进度，及时装盘和洗盘。开始营业。"
+msgstr "Rush day: watch the fryer, plate promptly and wash dishes. Open when ready."
+
+msgid "高峰日：预约、家庭、外带混合。准备好后开始营业。"
+msgstr "Peak day: bookings, families and takeaway. Open when ready."
+
+msgid "魔法"
+msgstr "Witch"
+
+msgid "鱼肉刺身完成，送到已点餐的标记餐桌。"
+msgstr "Sashimi ready. Serve the marked customer."
+
+msgid "鱼肉寿司完成，送到已点餐的标记餐桌。"
+msgstr "Sushi ready. Serve the marked customer."
+
+msgid "鱼肉已切好，先取交接桌净盘。"
+msgstr "Fish is chopped. Take the staged clean plate."
+
+msgid "鱼肉已装盘，先取海苔，再加熟米饭。"
+msgstr "Fish is plated. Add nori, then cooked rice."
+
+msgid "鸡肉披萨完成，送到已点餐的标记餐桌。"
+msgstr "Chicken pizza ready. Serve the marked customer."
+
+msgid "黄口受阻 · 走蓝口"
+msgstr "Yellow blocked · blue available"
+
+msgid "黄色优先口就绪"
+msgstr "Yellow port ready"
+
+msgid "龙虾已洗净，取走直接蒸制。"
+msgstr "Lobster rinsed. Take it out and steam it whole."
+
+msgid "龙虾已洗净，直接放空蒸笼。"
+msgstr "Lobster rinsed. Put it in a free steamer."

@@ -1,6 +1,5 @@
 extends "res://tests/restaurant/shared_cooking.gd"
 const Course:=preload("res://modes/restaurant/data/tutorial_course.gd")
-const Language:=preload("res://modes/restaurant/ui/language.gd")
 const ThemeRes:=preload("res://assets/ui/moon_dock_theme.tres")
 var checks:=0
 func check(ok:bool,why:String):
@@ -74,7 +73,7 @@ func shape(r,players:int,pork:bool):
 	take(r,p,"steam")
 	hint(r,"蒸制中")
 func run():
-	Language.install("zh_CN")
+	TranslationServer.set_locale("zh_CN")
 	for id in [I.PORK,I.CUT_PORK,I.BAO_KNEADED,I.BAO_PROOFED,I.BAO_WRAPPER,I.RAW_MANTOU,I.HOT_MANTOU,I.MANTOU_DISH,I.RAW_PORK_BAO,I.HOT_PORK_BAO,I.PORK_BAO_DISH,I.BAO_BURNT]:
 		var label:=str(TranslationServer.translate(Menu.ITEMS[Menu.key(id)][0]))
 		check(label.to_utf8_buffer().size()>label.length(),"localized actual bao item "+label)

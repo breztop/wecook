@@ -116,7 +116,7 @@ func run():
 	net.state_received.connect(func(data): replica.append(data))
 	net.receive(1, packet)
 	net.receive(1, Net.encode([15, game.rules.kitchen.wire_state(game.rules.s), game.motion(), 15]))
-	check(replica.size() == 1 and replica[0][1].hands[0] == "lettuce", "snapshot ordering")
+	check(replica.size() == 1 and game.rules.s.hands[0] == "lettuce", "snapshot ordering")
 	net.playing = false
 	game.home()
 	await process_frame

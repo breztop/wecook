@@ -6,6 +6,10 @@ var s: Dictionary
 func restore_snapshot(snapshot: Dictionary) -> void:
 	s = snapshot
 	kitchen.restore(s)
+
+func restore_network(wire:Dictionary)->void:
+	s=kitchen.restore_wire(wire)
+
 const Layout = preload("res://modes/restaurant/building/layout.gd")
 const Service = preload("res://modes/restaurant/customers/service.gd")
 const Cooking = preload("cooking.gd")

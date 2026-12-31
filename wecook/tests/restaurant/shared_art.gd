@@ -2,7 +2,7 @@ extends SceneTree
 const Game = preload("res://modes/restaurant/game/game.tscn")
 const Menu = preload("res://modes/restaurant/data/menu.gd")
 const State = preload("res://kitchen/rules/kitchen_state.gd")
-const View = preload("res://modes/restaurant/world/kitchen_item_view.gd")
+const View = preload("res://kitchen/world/kitchen_item_view.gd")
 const Map = preload("res://modes/restaurant/levels/corner.gd")
 var failures := 0
 var checks := 0
@@ -40,7 +40,7 @@ func _run() -> void:
 				check(lid != null and not lid.visible,"open crate "+m.kind)
 				check(v.item.get_child_count() > 0, "stock food "+m.kind)
 				check(not v.has("label"), "no floating station text "+m.kind)
-				var item := View.shared_food(m.kind)
+				var item := Menu.item_id(m.kind)
 				if item != State.Item.EMPTY:
 					check(v.root.find_child("IngredientBadge",true,false) != null,"shared food icon "+m.kind)
 				if found == 1:
@@ -71,7 +71,7 @@ func _run() -> void:
 	for dish in Menu.PRICES:
 		var view = View.new()
 		room.add_child(view)
-		view.display(dish)
+		view.show_item(Menu.item_id(dish))
 		check(view.get_child_count() > 0, "dish visual "+dish)
 		view.queue_free()
 	await process_frame

@@ -1,7 +1,6 @@
 extends SceneTree
 const Rules=preload("res://modes/restaurant/rules/restaurant.gd")
 const Game=preload("res://modes/restaurant/game/game.tscn")
-const Language=preload("res://modes/restaurant/ui/language.gd")
 const Map=Rules.Map
 const A=Rules.Automation
 var checks:=0
@@ -55,7 +54,7 @@ func run():
 	s=g.rules.s;s.phase="open"
 	var f=fixture(s,1,false)
 	var split:Dictionary=f[0];var sink:Dictionary=f[1];var counter:Dictionary=f[2]
-	s.revision+=1;g.room.rebuild(s);Language.install("en");g.refresh_screen()
+	s.revision+=1;g.room.rebuild(s);TranslationServer.set_locale("en");g.refresh_screen()
 	var room=g.room
 	room.chefs[0].position=Map.world(Vector2i(-1,0))
 	room.chefs[0].face(Vector3.RIGHT)
@@ -83,7 +82,7 @@ func run():
 	for frame in 120:g.context(0)
 	check(s==frozen,"repeated HUD checks never advance logistics")
 	check(room.splitter_plan_evaluations==evaluations,"120 unchanged focus queries reuse the actual plan")
-	Language.install("zh_CN")
+	TranslationServer.set_locale("zh_CN")
 	check(g.context(0).hint=="出口受阻 · 清空下游","Chinese route hint")
 	room.chefs[0].face(Vector3.LEFT)
 	room.draw(s,0)

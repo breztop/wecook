@@ -2,7 +2,6 @@ extends SceneTree
 const Game=preload("res://modes/restaurant/game/game.tscn")
 const Map=preload("res://modes/restaurant/levels/corner.gd")
 const Room=preload("res://modes/restaurant/world/dining_room.gd")
-const Language=preload("res://modes/restaurant/ui/language.gd")
 var checks:=0
 var failures:=0
 func _initialize():run.call_deferred()
@@ -17,7 +16,7 @@ func run():
 	var room=g.room
 	var leaf:int=s.stations.find_custom(func(m):return m.kind=="lettuce")
 	var chef=room.chefs[0]
-	Language.install("en")
+	TranslationServer.set_locale("en")
 	chef.position=Map.world(Vector2i(-3,-3));chef.face(Vector3.FORWARD)
 	room.chefs[1].position=Map.world(Vector2i(1,-2))
 	check(room.aim(0,s).id==leaf,"real stock shelf targeted")
@@ -37,7 +36,7 @@ func run():
 		g.context(0)
 	check(room.placement_evaluations==count+1,"241 unchanged queries do one BFS")
 	check(s.stations[leaf].cell==Vector2i(-3,-4),"preview never mutates actual layout")
-	Language.install("zh_CN")
+	TranslationServer.set_locale("zh_CN")
 	check(g.context(0).hint=="通道受阻 · 营业前调整","Chinese HUD describes amber")
 	g.local_action(0,"use")
 	check(s.stations[leaf].cell==Vector2i(-1,-3) and s.moving[0]==-1,"temporary rearrangement remains allowed")

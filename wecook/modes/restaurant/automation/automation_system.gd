@@ -18,7 +18,7 @@ static func outputs(m: Dictionary) -> Array[Vector2i]:
 
 
 static func can_move(s, src: int, dst: int, locked: Dictionary) -> bool:
-	return src >= 0 and dst >= 0 and src != dst and not locked.has(src) and not locked.has(dst) and not Cook.transfer_plan(s,s.stations[src],s.stations[dst]).is_empty()
+	return src >= 0 and dst >= 0 and src != dst and not locked.has(src) and not locked.has(dst) and Cook.can_transfer(s,s.stations[src],s.stations[dst])
 
 
 # Return the exact output cell direction (not the destination anchor).

@@ -159,6 +159,21 @@ func glide_from(source: Vector3, max_distance := .62, seconds := .16) -> void:
 		tween.tween_property(child,"position",end,seconds).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
+# One content renderer for actual kitchen slots, independent of the mode's
+# scene, order rules or label/timer layout. A finite display cap is visual only.
+func show_slot(slot: State.Slot, rack_count := -1, limit := 2147483647) -> void:
+	match slot.kind:
+		State.Kind.CRATE:
+			show_stock(slot.stock)
+		State.Kind.PLATES, State.Kind.DRAIN:
+			var count := slot.stack if rack_count < 0 else rack_count
+			show_item(Item.PLATE if slot.item==Item.EMPTY else slot.item,mini(count+int(slot.item!=Item.EMPTY),limit))
+		State.Kind.RETURNS, State.Kind.SINK:
+			show_item(Item.DIRTY_PLATES,mini(slot.stack,limit))
+		_:
+			show_item(slot.item,mini(maxi(slot.stack,1),limit))
+
+
 func show_item(item: State.Item, count := 1) -> void:
 	if item == _displayed and _count == count:
 		return

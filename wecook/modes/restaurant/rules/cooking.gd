@@ -26,13 +26,17 @@ var layout_size := -1
 
 
 # Only validated snapshot loading/new-game entry imports hand and stock data.
-func restore(s) -> void:
-	if state == null or family != s.family:
-		family = s.family
+func _prepare_state(next_family:int) -> void:
+	if state == null or family != next_family:
+		family = next_family
 		state = State.new(Menu.rules(family))
 		state.phase = State.Phase.RUNNING
 		state._drain = drain
 		state._racks.append(reserve)
+
+
+func restore(s) -> void:
+	_prepare_state(s.family)
 	state.hands.clear()
 	state.pot_times.clear()
 	state.dirty_hands.clear()
@@ -47,53 +51,86 @@ func restore(s) -> void:
 # Furniture/customer-only records retain their own state in the envelope.
 func wire_state(s: Dictionary) -> Dictionary:
 	sync_layout(s)
-	var wire := s.duplicate(true)
+	var wire := s.duplicate()
+	wire.stations = []
 	var data := PackedInt32Array([reserve.stack])
 	for p in s.players:
 		data.append_array(Fields.hand_fields(state,p+1))
 	for i in s.stations.size():
+		var record: Dictionary = s.stations[i].duplicate()
+		wire.stations.append(record)
 		var slot := bind(s,i)
 		if slot == null: continue
 		data.append_array(Fields.slot_fields(slot))
-		var record: Dictionary = wire.stations[i]
 		for key in ["item","time","units"]: record.erase(key)
 	for key in ["hands","hand_heat","hand_units","stock"]: wire.erase(key)
 	wire.kitchen_fields = data
 	return wire
 
 
-static func from_wire(wire: Dictionary) -> Dictionary:
+# Validate the complete packet before committing it. No temporary State or
+# reconstructed string-valued station fields are needed at this boundary.
+static func valid_wire(wire: Dictionary) -> bool:
 	if not wire.get("kitchen_fields") is PackedInt32Array or not wire.get("players") is int \
 			or wire.players < 1 or wire.players > 4 or not wire.get("plates") is int \
-			or wire.plates < 0 or not wire.get("stations") is Array:
-		return {}
-	var result := wire.duplicate(true)
-	var data: PackedInt32Array = result.kitchen_fields
-	if data.is_empty() or data[0] < 0 or data[0] > result.plates: return {}
-	result.erase("kitchen_fields")
-	result.stock = data[0]
-	result.hands = []
-	result.hand_heat = []
-	result.hand_units = []
+			or wire.plates < 0 or not wire.get("stations") is Array or not wire.get("family") is int \
+			or wire.family < 0 or wire.family >= Menu.Book.FAMILIES.size():
+		return false
+	var data: PackedInt32Array = wire.kitchen_fields
+	if data.is_empty() or data[0] < 0 or data[0] > wire.plates:return false
 	var cursor := 1
-	for p in result.players:
-		if not Fields.valid_hand(data,cursor,result.plates): return {}
-		result.hands.append(Menu.key(data[cursor]))
-		result.hand_heat.append(data[cursor+1]/1000.0)
-		result.hand_units.append(data[cursor+2])
+	for p in wire.players:
+		if not Fields.valid_hand(data,cursor,wire.plates):return false
 		cursor += Fields.HAND_FIELDS
-	for m in result.stations:
-		if not m is Dictionary or not m.get("kind") is String: return {}
-		var code := kind_of(m.kind)
-		if code < 0 or m.get("pickup",false): continue
-		if not Fields.valid_slot(data,cursor,result.plates): return {}
-		var slot := State.Slot.new(code as State.Kind,I.EMPTY)
-		Fields.apply_slot(slot,data,cursor)
-		if m.kind == "washer" and slot.item == I.PLATE: slot.kind = K.COUNTER
-		publish_station(m,slot)
+	for m in wire.stations:
+		if not m is Dictionary or not m.get("kind") is String:return false
+		if kind_of(m.kind)<0 or m.get("pickup",false):continue
+		if not Fields.valid_slot(data,cursor,wire.plates):return false
 		cursor += Fields.SLOT_FIELDS
-	if cursor != data.size(): return {}
-	return result
+	return cursor == data.size()
+
+
+# NetworkSession has already validated the entire frame. Decode directly
+# into the persistent canonical objects, then publish the business/UI view
+# once. The reliable checkpoint remains immutable.
+func restore_wire(wire:Dictionary) -> Dictionary:
+	_prepare_state(wire.family)
+	var s := wire.duplicate(true)
+	var data:PackedInt32Array = s.kitchen_fields
+	s.erase("kitchen_fields")
+	reserve.stack=data[0]
+	s.stock=reserve.stack
+	s.hands=[];s.hand_heat=[];s.hand_units=[]
+	s.hands.resize(s.players);s.hand_heat.resize(s.players);s.hand_units.resize(s.players)
+	state.hands.clear();state.pot_times.clear();state.dirty_hands.clear()
+	state.elapsed=s.elapsed
+	var cursor:=1
+	for p in s.players:
+		Fields.apply_hand(state,p+1,data,cursor)
+		publish_hand(s,p)
+		cursor+=Fields.HAND_FIELDS
+	var next: Dictionary[StringName, State.Slot] = {}
+	for i in s.stations.size():
+		var m:Dictionary=s.stations[i]
+		var code:=kind_of(m.kind)
+		if code<0 or m.get("pickup",false):continue
+		var id:=station_id(i)
+		var stock:=Menu.item_id(m.kind) if code in [K.CRATE,K.CATCH] else I.EMPTY
+		var slot:State.Slot=state.slots.get(id)
+		if slot==null:slot=State.Slot.new(code as State.Kind,stock)
+		slot.kind=code as State.Kind
+		slot.stock=stock
+		Fields.apply_slot(slot,data,cursor)
+		if m.kind=="washer" and slot.item==I.PLATE:slot.kind=K.COUNTER
+		publish_station(m,slot)
+		next[id]=slot
+		cursor+=Fields.SLOT_FIELDS
+	state.slots=next
+	layout_records=s.stations
+	layout_revision=s.revision
+	layout_round=s.round
+	layout_size=s.stations.size()
+	return s
 
 
 func ensure(s) -> State:
@@ -252,60 +289,50 @@ func live_can_use(s,index: int,p: int) -> bool:
 	return allowed_plan(state,station_id(index),p+1,s.stations[index]).x not in [State.HandAction.REJECT,State.HandAction.HOLD,State.HandAction.CRIMP]
 
 
-static func execute(core: State,id: StringName,actor: int,stock: int,m) -> Dictionary:
-	var slot := core.slots[id]
+# Both real interactions and tutorial simulation execute the same canonical
+# hand transition. Only previews need a projected result dictionary.
+static func apply(core: State,id: StringName,actor: int,m) -> bool:
 	var plan := allowed_plan(core,id,actor,m)
-	if plan.x in [State.HandAction.REJECT,State.HandAction.HOLD,State.HandAction.CRIMP]:
-		return {}
-	if core.apply_hand(actor,id,plan.x as State.HandAction,Vector2i(plan.y,plan.z)) == State.HandAction.REJECT:
-		return {}
-	return project(core,actor,stock,slot)
-
-
-static func project(core: State,actor: int,stock: int,slot: State.Slot) -> Dictionary:
-	return {"hand":Menu.key(core.hands[actor]),"heat":core.pot_times.get(actor,0.0),
-		"hand_units":core.dirty_hands.get(actor,0),
-		"item":("dirty" if slot.stack else "") if slot.kind in [K.SINK,K.RETURNS] else Menu.key(slot.item),
-		"time":slot.timer,"units":slot.stack if slot.kind != K.PLATES else 0,
-		"stock":slot.stack if slot.kind == K.PLATES else stock}
+	return plan.x not in [State.HandAction.REJECT,State.HandAction.HOLD,State.HandAction.CRIMP] and core.apply_hand(actor,id,plan.x as State.HandAction,Vector2i(plan.y,plan.z)) != State.HandAction.REJECT
 
 
 static func simulate(s,m,hand: String,heat := 0.0,units := 1) -> Dictionary:
 	var core := preview(s,m)
 	load_hand(core,AUTOMATION_ACTOR,hand,heat,units)
-	return execute(core,PREVIEW_ID,AUTOMATION_ACTOR,s.stock,m)
+	if not apply(core,PREVIEW_ID,AUTOMATION_ACTOR,m): return {}
+	var slot := core.slots[PREVIEW_ID]
+	var result := {"hand":Menu.key(core.held_item(AUTOMATION_ACTOR)),"heat":core.pot_times.get(AUTOMATION_ACTOR,0.0),
+		"hand_units":core.dirty_hands.get(AUTOMATION_ACTOR,0),"stock":slot.stack if slot.kind==K.PLATES else s.stock}
+	publish_station(result,slot)
+	return result
 
 
 static func use(s,m,p: int,runtime) -> String:
-	var id := station_id(s.stations.find(m))
+	var index: int = s.stations.find(m)
 	var core: State = runtime.ensure(s)
-	var slot: State.Slot = runtime.bind(s,s.stations.find(m))
-	if slot == null:
-		return ""
+	var slot: State.Slot = runtime.bind(s,index)
+	if slot == null: return ""
 	var actor := p+1
 	var had := core.held_item(actor)
-	var result := execute(core,id,actor,runtime.reserve.stack,m)
-	if result.is_empty():
-		return hint(s,m,Menu.key(had),core.dirty_hands.get(actor,0),core.pot_times.get(actor,0.0))
+	if not apply(core,station_id(index),actor,m):
+		return runtime.hint(s,index,p)
 	finish_station(m,slot)
-	runtime.set_stock(s,result.stock)
+	if slot.kind==K.PLATES:runtime.set_stock(s,slot.stack)
 	runtime.publish_hand(s,p)
 	return "拿取" if had == I.EMPTY else "放下"
 
 
-static func hint(s,m,hand: String,units := 1,heat := 0.0) -> String:
-	if m.kind == "cleaner":
-		return cleaner_status(s,m)
-	if m.kind == "washer":
-		if m.item == "plate":
-			return "取走净盘" if hand == "" else "请空手取走净盘"
-		if m.item == "dirty":
-			return "自动清洗中"
-		return "洗碗机一次只洗一个脏盘" if hand == "dirty" and units > 1 else "放入一个脏盘"
-	if kind_of(m.kind) < 0: return ""
-	var core := preview(s,m)
-	core.set_actor_inventory(1,Menu.item_id(hand),heat,units)
-	return core.action_hint(1,&"surface")
+func hint(s,index:int,p:int)->String:
+	var m:Dictionary=s.stations[index]
+	if m.kind=="cleaner":return cleaner_status(s,m)
+	var slot:=bind(s,index)
+	if slot==null:return ""
+	var hand:=held(p)
+	if m.kind=="washer":
+		if slot.item==I.PLATE:return "取走净盘" if hand==I.EMPTY else "请空手取走净盘"
+		if slot.stack>0:return "自动清洗中"
+		return "洗碗机一次只洗一个脏盘" if hand==I.DIRTY_PLATES and held_units(p)>1 else "放入一个脏盘"
+	return state.action_hint(p+1,station_id(index))
 
 
 static func work(s,m) -> bool:
@@ -329,28 +356,29 @@ static func record_discard(s) -> void:
 # Same two-stage hand transaction on snapshot slots or live authority slots.
 # Project only after both transitions succeed; a rejected destination leaves
 # the source, shared stock, and player hands untouched.
-static func plan_transfer(core: State,src_id: StringName,dst_id: StringName,s,src,dst,stock: int) -> Array:
-	if dst.get("pickup",false) or (dst.kind == "trash" and not can_discard(s)): return []
+# Two canonical actions plus one stock value. Failure leaves rollback to
+# the live transaction; the guide's isolated preview can be discarded.
+static func transfer_slots(core: State,src_id: StringName,dst_id: StringName,s,src,dst,stock: int) -> int:
+	if dst.get("pickup",false) or (dst.kind == "trash" and not can_discard(s)): return -1
 	var source_slot := core.slots[src_id]
 	if source_slot.kind in [K.PAN,K.RANGE] and source_slot.item in [I.SKILLET,I.POT]:
-		return [] # keep installed cookware until it contains food
-	if (src.kind == "cleaner" and src.time > 0.0 and not s.spills.is_empty()) or Food.processing_duration(source_slot,core.rules) > 0: return []
-	load_hand(core,AUTOMATION_ACTOR,"",0.0,0)
-	var a := execute(core,src_id,AUTOMATION_ACTOR,stock,src)
-	if a.is_empty() or a.hand == "": return []
-	if dst.get("filter","") != "" and dst.filter != a.hand: return []
+		return -1
+	if (src.kind == "cleaner" and src.time > 0.0 and not s.spills.is_empty()) or Food.processing_duration(source_slot,core.rules) > 0:return -1
+	core.set_actor_inventory(AUTOMATION_ACTOR,I.EMPTY,0.0,0)
+	if not apply(core,src_id,AUTOMATION_ACTOR,src) or core.held_item(AUTOMATION_ACTOR)==I.EMPTY:return -1
+	if dst.get("filter","") != "" and dst.filter != Menu.key(core.held_item(AUTOMATION_ACTOR)):return -1
+	if source_slot.kind==K.PLATES:stock=source_slot.stack
 	var dst_slot := core.slots[dst_id]
-	if dst_slot.kind == K.PLATES: dst_slot.stack = a.stock
-	var b := execute(core,dst_id,AUTOMATION_ACTOR,a.stock,dst)
-	if b.is_empty() or b.hand != "": return []
-	if dst_slot.kind != K.PLATES: b.stock = a.stock
-	return [a,b]
+	if dst_slot.kind == K.PLATES: dst_slot.stack = stock
+	if not apply(core,dst_id,AUTOMATION_ACTOR,dst) or core.held_item(AUTOMATION_ACTOR)!=I.EMPTY:return -1
+	return dst_slot.stack if dst_slot.kind==K.PLATES else stock
 
 
-static func transfer_plan(s,src,dst) -> Array:
+static func can_transfer(s,src,dst) -> bool:
+	if kind_of(src.kind)<0 or kind_of(dst.kind)<0:return false
 	var core := preview(s,src)
 	core.slots[&"destination"] = slot_for(s,dst)
-	return plan_transfer(core,PREVIEW_ID,&"destination",s,src,dst,s.stock)
+	return transfer_slots(core,PREVIEW_ID,&"destination",s,src,dst,s.stock)>=0
 
 
 static func transfer(s,src,dst,runtime) -> bool:
@@ -364,8 +392,8 @@ static func transfer(s,src,dst,runtime) -> bool:
 	var src_before := [src_slot.item,src_slot.timer,src_slot.stack]
 	var dst_before := [dst_slot.item,dst_slot.timer,dst_slot.stack]
 	var discarded := core.food_discarded
-	var plan := plan_transfer(core,station_id(src_index),station_id(dst_index),s,src,dst,runtime.reserve.stack)
-	if plan.is_empty():
+	var stock := transfer_slots(core,station_id(src_index),station_id(dst_index),s,src,dst,runtime.reserve.stack)
+	if stock<0:
 		core.food_discarded = discarded
 		core.notices.erase(AUTOMATION_ACTOR)
 		core._notice_deadlines.erase(AUTOMATION_ACTOR)
@@ -379,7 +407,7 @@ static func transfer(s,src,dst,runtime) -> bool:
 		return false
 	finish_station(src,src_slot)
 	finish_station(dst,dst_slot)
-	runtime.set_stock(s,plan[1].stock)
+	runtime.set_stock(s,stock)
 	if dst.kind == "trash": record_discard(s)
 	return true
 

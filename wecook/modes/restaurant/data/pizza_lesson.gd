@@ -185,7 +185,15 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 			if Menu.item_id(held) in [I.PIZZA_DISH,I.SALAMI_PIZZA_DISH,I.CHICKEN_PIZZA_DISH]:
 				var stage:=_place(s,["counter"],held)
 				if stage>=0:return _guide(stage,"暂时没有对应订单，披萨先放空桌。")
-	return _plate_care(s,hands,waits.is_empty() or s.stock<=2)
+	care=_plate_care(s,hands,waits.is_empty() or s.stock<=2)
+	if not care.is_empty():return care
+	if free and _find(s,["oven"],func(m):return Cooking.processing(s,m)>0.0)>=0:
+		for guest in s.guests:
+			if guest.state=="order":return _guide(_target(guest),"烤制时先接下一单，留意烤箱。" if s.players==1 else "一人留意烤箱，另一人先接单。")
+		if not hands.has(plate):
+			var rack:=_plate_source(s)
+			if rack>=0:return _guide(rack,"披萨正在烤制，先准备净盘。")
+	return {}
 
 static func step(s:Dictionary)->Dictionary:
 	if not _active_lesson(s,6):return {}

@@ -171,6 +171,20 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 				if boiling:return _guide(source,"煮意面时切配料，取标记食材。" if s.players==1 else "一人煮意面，另一人切配料，取标记食材。")
 				if hands.has(pasta) or _take(s,["counter","board"],pasta)>=0:
 					return _guide(source,"意面盘已准备，取当前订单的标记配料。")
+	# Advice while the correct two hot inputs are processing.
+	var boiling:bool=stove>=0 and s.stations[stove].item==Menu.key(I.PASTA_RAW)
+	var frying:=false
+	if grill>=0:
+		var m:Dictionary=s.stations[grill]
+		if Cooking.processing(s,m)>0.0:
+			var predicted:=m.duplicate()
+			predicted.item=Menu.key(Menu.State.FRYING.get(Menu.item_id(m.item),Menu.item_id(m.item)))
+			frying=wanted.has(Cooking.simulate(s,predicted,pasta).get("hand",""))
+	if hands.has(pasta) and frying:return _guide(-1,"保留意面盘，配料熟后组合。")
+	if hands.any(func(h):return h in sauces) and boiling:return _guide(-1,"意面正在煮，保留配料盘。")
+	if boiling and frying and free and not hands.has(plate):
+		var rack:=_plate_source(s)
+		if rack>=0:return _guide(rack,"意面和配料同时加热，先取净盘。")
 	return _plate_care(s,hands,s.stock<=1)
 
 static func step(s:Dictionary)->Dictionary:

@@ -106,7 +106,7 @@ func run():
 	var args:=OS.get_cmdline_user_args()
 	baseline="--baseline" in args
 	if not args.is_empty() and args[0]!="--baseline":output_dir=args[0]
-	preload("res://modes/restaurant/ui/language.gd").install("zh_CN")
+	TranslationServer.set_locale("zh_CN")
 	game=Game.instantiate();root.add_child(game);game.ui.touch_enabled=true
 	var path:="user://burger-course4-test-%d-%d/"%[OS.get_process_id(),Time.get_ticks_usec()]
 	var previous:=Store.new(path)

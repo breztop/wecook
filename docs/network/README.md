@@ -1,6 +1,6 @@
 # WeCook 多人联机
 
-当前联机协议36，见 `network/party_session.gd` 的 VERSION。房主权威，全员使用同一版本。上菜模式内部帧版本10，各模式共用PlayerMotion/NetLink输入预测，以及共同KitchenFields、SnapshotPacket；旧版本尚未发行，不保留旧协议兼容。协议35曾扩展位置范围至±32m。
+当前联机协议36，见 `network/party_session.gd` 的 VERSION。房主权威，全员使用同一版本。上菜模式内部帧版本10，各模式共用PlayerMotion/NetLink输入预测，以及共同KitchenFields、SnapshotPacket；0.10.6起餐厅客机先校验KitchenFields，再直接写入持久State/Slot，最后发布一次经营UI字典，保留工作位与可靠基线；旧版本尚未发行，不保留旧协议兼容。协议35曾扩展位置范围至±32m。
 
 ## 公网连接
 

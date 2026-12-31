@@ -117,6 +117,16 @@ static func _choose_fresh(s:Dictionary)->Dictionary:
 			var p:=Cooking.simulate(s,m,plate)
 			return not p.is_empty() and p.hand==tomato_plate)
 		if part>=0:return _guide(part,"先装番茄，这一盘还要加入生菜。")
+	# Continue an actual base plate without a second, competing fallback.
+	if not _present(s,raw_tomato) and not _present(s,cut_tomato):
+		var source:=_take(s,["redfruit"],raw_tomato)
+		if free and _take(s,["counter"],base)>=0 and source>=0:
+			return _guide(source,"生菜沙拉已放好，取番茄切配。")
+		if hands.has(base):
+			if s.players==1:
+				var stage:=_stage(s,base)
+				if stage>=0:return _guide(stage,"先将生菜沙拉放空桌，再切番茄。")
+			elif free and source>=0:return _guide(source,"一人拿生菜沙拉，另一人切番茄。")
 	return {}
 
 static func step(s:Dictionary)->Dictionary:

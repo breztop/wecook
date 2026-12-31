@@ -1,6 +1,5 @@
 extends "res://tests/restaurant/shared_cooking.gd"
 const T:=preload("res://modes/restaurant/data/tutorial_course.gd")
-const Language:=preload("res://modes/restaurant/ui/language.gd")
 const ThemeRes:=preload("res://assets/ui/moon_dock_theme.tres")
 var checks:=0
 func check(ok:bool,why:String):
@@ -49,7 +48,7 @@ func combine_and_serve(r,p:int,g:Dictionary):
 	check(T.service_step(r.s).target==g.table,"exact actual waiting table")
 	check(r.use(p,g.table)=="上菜","real service")
 func run():
-	Language.install("zh_CN")
+	TranslationServer.set_locale("zh_CN")
 	var first:=setup(I.TOMATO_SALAD_DISH,2)
 	var r=first[0];var guest:Dictionary=first[1]
 	salad(r,0);chop(r,1,"redfruit")

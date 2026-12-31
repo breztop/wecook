@@ -20,7 +20,7 @@ func run():
 	game.store = preload("res://modes/restaurant/game/store.gd").new("user://seed-code-tests/")
 	game.ui.store = game.store
 	var ui = game.ui
-	ui.Language.install("zh_CN")
+	TranslationServer.set_locale("zh_CN")
 	ui.headquarters()
 	var input = ui.root.find_child("SeedField",true,false)
 	input.text = "0x1234"
@@ -37,14 +37,14 @@ func run():
 			check(r.s.stations == again.s.stations and r.s.offers == again.s.offers and Rules.Day.menu(r.s) == Rules.Day.menu(again.s),"same seed and configuration")
 			check(r.s.seed == seed and r.s.variant == opts.variant and r.s.layout == 3 and r.s.theme == 4,"exact option mapping")
 	var previous: String = ui.current_run_code()
-	for malformed in ["", "W2-1-02-3-4-2-3","W1-00000001-02-3-4-2-3","W2-00000001-99-3-4-2-3","W2-00000001-02-9-4-2-3","W2-00000001-02-3-9-2-3","W2-00000001-02-3-4-0-3","W2-00000001-02-3-4-2-9"]:
+	for malformed in ["", "W2-1-02-3-4-2-3","W1-00000001-02-3-4-2-3","W2-00000001-99-3-4-2-3","W2-00000001-02-%d-4-2-3"%Rules.Layout.NAMES.size(),"W2-00000001-02-3-%d-2-3"%Rules.Layout.THEMES.size(),"W2-00000001-02-3-4-0-3","W2-00000001-02-3-4-2-9"]:
 		check(not ui.import_run_code(malformed) and ui.current_run_code() == previous,"invalid code leaves options unchanged")
 	ui.party_size = 2
 	check(not ui.import_run_code(Seed.run_code(8,2,3,4,4,3)),"cannot change room player count")
 	check(ui.import_run_code(Seed.run_code(8,2,3,4,2,3)),"matching room code")
 	ui.party_size = 0
 	for locale in ["zh_CN","en"]:
-		ui.Language.install(locale)
+		TranslationServer.set_locale(locale)
 		for size in [Vector2i(1280,720),Vector2i(844,390)]:
 			root.size = size
 			ui.headquarters()

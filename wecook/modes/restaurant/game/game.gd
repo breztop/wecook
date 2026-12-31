@@ -723,7 +723,8 @@ func apply_frame(packet: Array):
 	var s = packet[1]
 	var reset = s.round != rules.s.round or goal.is_empty()
 	var updated = s.money != rules.s.money or s.offers != rules.s.offers or s.hold != rules.s.hold
-	rules.restore_snapshot(s)
+	rules.restore_network(s)
+	s=rules.s
 	goal = packet[2]
 	if reset:
 		# Layout changes do not reset the shared movement history or peer pose.
@@ -772,7 +773,7 @@ func context(p: int) -> Dictionary:
 		elif station.get("fire",false):
 			hint = name_text + " · " + tr("长按交互键灭火") + " %d%%" % int(100*clampf(station.time/Rules.Cooking.FIRE_WORK_TIME,0.0,1.0))
 		else:
-			var instruction := Rules.Cooking.hint(s,station,hand,s.hand_units[p],s.hand_heat[p])
+			var instruction: String = rules.kitchen.hint(s,id,p)
 			if not instruction.is_empty():
 				hint += " · " + tr(instruction)
 		if s.phase=="open" and station.kind=="cleaner":
@@ -795,7 +796,7 @@ func context(p: int) -> Dictionary:
 		var progress: Dictionary = clean_time.get(p,{})
 		if progress.get("cell") == Map.grid(room.chefs[p].position):
 			hint += " %d%%" % int(100*progress.time/1.5)
-	var item: int = preload("res://modes/restaurant/world/kitchen_item_view.gd").shared_food(key)
+	var item: int = Menu.item_id(key)
 	var texture: Texture2D = preload("res://ui/ingredient_icons.gd").for_item(item)
 	return {"held":held,"hint":hint,"icon":texture,"preview":hand.is_empty(),"player":p+1,"route_blocked":s.phase=="prep" and not room.service_route_clear(s)}
 
