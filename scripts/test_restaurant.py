@@ -18,7 +18,7 @@ def free_port():
         return str(udp.getsockname()[1])
 
 
-def run(count, transport, chapter, weak=False, rtt=100, loss=.03, cook=False):
+def run(count, transport, chapter, weak=False, rtt=100, loss=.03, cook=False, hud=False):
     port = free_port()
     guest_port = free_port() if weak else port
     while weak and guest_port == port:
@@ -38,6 +38,8 @@ def run(count, transport, chapter, weak=False, rtt=100, loss=.03, cook=False):
                            "--script", "res://tests/restaurant/party.gd", "--", str(i), str(count), guest_port if i else port, transport, code, pin, str(chapter)]
                 if cook:
                     command.append("--cook")
+                if hud:
+                    command.append("--hud")
                 log = Path(tmp) / f"{i}.log"
                 env = dict(os.environ, XDG_DATA_HOME=str(Path(tmp) / str(i)))
                 with log.open("w") as out:
@@ -45,11 +47,11 @@ def run(count, transport, chapter, weak=False, rtt=100, loss=.03, cook=False):
             failed = False
             results = []
             for process, log in peers:
-                code = process.wait(timeout=108 if cook else 48)
+                code = process.wait(timeout=(165 if chapter >= 8 else 110) if cook else 48)
                 result = log.read_text()
                 if cook:
-                    results.append([line for line in result.splitlines() if line.startswith("MEAL RESULT ")])
-                    print("\n".join(line for line in result.splitlines() if line.startswith("MEAL ")), flush=True)
+                    results.append([line.split("MEAL RESULT ", 1)[1] for line in result.splitlines() if "MEAL RESULT " in line])
+                    print("\n".join(line for line in result.splitlines() if "MEAL " in line), flush=True)
                 if code or "ERROR:" in result or "PARTY OK" not in result:
                     failed = True
                     print(result[-3000:])
@@ -73,15 +75,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--transport", choices=("lan","online","relay"), default="lan")
     parser.add_argument("--players", type=int, choices=(2,3,4))
-    parser.add_argument("--chapter", type=int, choices=range(1,7), default=1)
+    parser.add_argument("--chapter", type=int, choices=range(1,11), default=1)
     parser.add_argument("--weak", action="store_true")
     parser.add_argument("--rtt", type=int, default=100)
     parser.add_argument("--loss", type=float, default=.03)
-    parser.add_argument("--cook", action="store_true", help="guest chops and washes, host plates and serves, chapter 1")
+    parser.add_argument("--cook", action="store_true", help="complete one real shared meal from the selected chapter")
+    parser.add_argument("--hud", action="store_true", help="verify both peers use shared personal view settings without pausing")
     args = parser.parse_args()
-    if (args.weak or args.cook) and (args.players != 2 or args.transport != "lan"):
-        parser.error("--weak and --cook require --players 2 --transport lan")
-    if args.cook and args.chapter != 1:
-        parser.error("--cook uses the first tutorial")
+    if (args.weak or args.cook or args.hud) and (args.players != 2 or args.transport != "lan"):
+        parser.error("--weak, --cook and --hud require --players 2 --transport lan")
     for size in ([args.players] if args.players else (4, 3, 2)):
-        run(size, args.transport, args.chapter, args.weak, args.rtt, args.loss, args.cook)
+        run(size, args.transport, args.chapter, args.weak, args.rtt, args.loss, args.cook, args.hud)
