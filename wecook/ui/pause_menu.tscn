@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Theme" path="res://assets/ui/moon_dock_theme.tres" id="theme"]
 [ext_resource type="Script" path="res://ui/pause_menu.gd" id="page"]
+[ext_resource type="PackedScene" path="res://ui/modal_backdrop.tscn" id="backdrop"]
 
 [node name="PauseMenu" type="Control"]
 layout_mode = 3
@@ -14,15 +15,7 @@ mouse_filter = 2
 theme = ExtResource("theme")
 script = ExtResource("page")
 
-[node name="Backdrop" type="ColorRect" parent="."]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 0
-color = Color(0.10, 0.16, 0.17, 0.42)
+[node name="Backdrop" parent="." instance=ExtResource("backdrop")]
 
 [node name="Dialog" type="Panel" parent="."]
 offset_left = 840.0

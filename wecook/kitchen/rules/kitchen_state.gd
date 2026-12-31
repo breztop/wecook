@@ -522,6 +522,10 @@ func heat_time(slot: Slot) -> float:
 	return FoodRules.heat_time(slot, rules)
 
 
+func remaining_heat(slot:Slot,with_grace:=false)->float:
+	return FoodRules.remaining_heat(slot,rules,with_grace)
+
+
 func _surface_item(slot: Slot) -> Item:
 	if slot.kind == Kind.CRATE:
 		return slot.stock

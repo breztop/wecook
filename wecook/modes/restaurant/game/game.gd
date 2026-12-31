@@ -1,4 +1,5 @@
 extends Node
+const SaveIO := preload("res://game/save_io.gd")
 const Tutorial := preload("res://modes/restaurant/data/tutorial_course.gd")
 const Rules = preload("res://modes/restaurant/rules/restaurant.gd")
 const Menu = preload("res://modes/restaurant/data/menu.gd")
@@ -70,7 +71,7 @@ func _ready():
 	ui.view_changed.connect(_change_view)
 	_view_save.one_shot = true
 	_view_save.wait_time = .35
-	_view_save.timeout.connect(func(): ui.settings.save("user://restaurant/settings.cfg"))
+	_view_save.timeout.connect(func(): SaveIO.save_config(ui.settings,"user://restaurant/settings.cfg"))
 	add_child(_view_save)
 	link.departed.connect(departed)
 	link.loaded.connect(prepare_network)
@@ -300,7 +301,7 @@ func begin(count: int, options: Dictionary = {}):
 	for player in motion_players.values(): player.reset(rules.s.round)
 	hold_targets.clear()
 	guest_use_pending = false
-	controls.buffer.clear()
+	controls.reset_context(false,controls.touch)
 	playing = true
 	last_screen = ""
 	dirty = true
@@ -319,7 +320,7 @@ func screen():
 	dirty = true
 	hold_targets.clear()
 	guest_use_pending = false
-	controls.buffer.clear()
+	controls.reset_context(s.paused or s.phase not in ["prep","open"],controls.touch)
 	aim_throw.clear()
 	clean_time.clear()
 	rules.workers.fill(-1)
@@ -347,7 +348,7 @@ func _configure_view(count: int) -> void:
 	if scope != _view_scope:
 		_view_scope = scope
 		var cfg := ConfigFile.new()
-		cfg.load(preload("res://ui/preferences.gd").FILE)
+		SaveIO.load_config(cfg,preload("res://ui/preferences.gd").FILE)
 		var fallback := float(cfg.get_value("game", "zoom" if scope == "online" else "zoom_local", 1.0 if scope == "online" else 3.0))
 		ui.view_value = clampf(ui.settings.get_value("view", scope, fallback), 0.0, 3.0)
 	ui.individual_view = scope != "shared"
@@ -858,8 +859,8 @@ func _physics_process(dt):
 		# Neutralize polled keyboard/gamepad input and stale queued use,
 		# while leaving the host clock and other peers running normally.
 		var allow_local_input: bool = ui.page == "hud"
+		if controls.blocked == allow_local_input: controls.reset_context(not allow_local_input,controls.touch)
 		if not allow_local_input:
-			controls.buffer.clear()
 			aim_throw.clear()
 		if owner():
 			for i in s.players:
@@ -901,6 +902,6 @@ func _notification(what: int) -> void:
 
 func _exit_tree():
 	if is_instance_valid(_view_save) and not _view_save.is_stopped():
-		ui.settings.save("user://restaurant/settings.cfg")
+		SaveIO.save_config(ui.settings,"user://restaurant/settings.cfg")
 	if embedded and playing:
 		save_prep()

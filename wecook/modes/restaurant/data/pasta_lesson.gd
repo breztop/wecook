@@ -2,14 +2,8 @@ extends "service_guide.gd"
 ## Lesson seven: the three sauces are not interchangeable. Use actual
 ## requested output and the canonical plated merge/heat action; avoid
 ## spending a neutral pasta plate on an unrequested sauce.
-static var _pasta_key:Array=[]
-static var _pasta_result:Dictionary={}
-static var _ingredient_keys:Dictionary={}
 
-static func _ordered(s:Dictionary)->Array:
-	var waits:Array=s.guests.filter(func(g):return g.state=="wait")
-	waits.sort_custom(func(a,b):return a.left<b.left)
-	return waits
+static var _ingredient_keys:Dictionary={}
 
 static func _dish_message(dish:String)->String:
 	match Menu.item_id(dish):
@@ -51,10 +45,6 @@ static func _source_for(dish:String)->Array:
 					if input in Menu.State.CHOPPABLE:raw.append(Menu.key(input))
 		_ingredient_keys[dish]=raw
 	return _ingredient_keys[dish]
-
-static func _pickup_plate(s:Dictionary)->int:
-	var id:=_take(s,["counter","board"],Menu.key(I.PLATE))
-	return id if id>=0 else _take(s,["rack"],Menu.key(I.PLATE))
 
 static func _choose(s:Dictionary,waits:Array)->Dictionary:
 	var hands:=_active_hands(s)
@@ -127,7 +117,7 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 		if not plated.is_empty() and plated.hand in sauces and not wanted.has(_sauce_dish(s,plated.hand)):
 			if hands.has(plate):return _guide(grill,"这份配料不是当前订单所需，先装盘暂放。")
 			if free:
-				var id:=_pickup_plate(s)
+				var id:=_plate_source(s)
 				if id>=0:return _guide(id,"这份配料不是当前订单所需，先取净盘暂放。")
 			if hands.has(pasta):
 				var stage:=_place(s,["counter"],pasta)
@@ -148,7 +138,7 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 		if not p.is_empty() and p.hand==pasta:
 			if hands.has(plate):return _guide(stove,"意面已熟，用净盘取出。")
 			if free and not hands.has(pasta):
-				var id:=_pickup_plate(s)
+				var id:=_plate_source(s)
 				if id>=0:return _guide(id,"意面已熟，先取交接桌净盘。" if s.stations[id].kind!="rack" else "意面已熟，先取净盘。")
 	# Prefer a matching already chopped topping to fetching another raw
 	# ingredient. Verify both the take and load, then the actual dish that
@@ -184,11 +174,7 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 	return _plate_care(s,hands,s.stock<=1)
 
 static func step(s:Dictionary)->Dictionary:
-	if s.mode!="quick" or s.chapter!=7 or s.phase!="open" or s.paused:return {}
+	if not _active_lesson(s,7):return {}
 	var waits:=_ordered(s)
-	var key:=_state_key(s)
-	for g in waits:key.append(g.table)
-	if key!=_pasta_key:
-		_pasta_key=key
-		_pasta_result=_choose(s,waits)
-	return _pasta_result
+	var extra:Array=waits.map(func(g):return g.table)
+	return _cached_step(s,func():return _choose(s,waits),extra)

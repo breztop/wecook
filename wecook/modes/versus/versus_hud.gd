@@ -1,5 +1,6 @@
 extends Panel
 
+const Widgets := preload("res://ui/hud_widgets.gd")
 const HUD := preload("res://ui/kitchen_hud.gd")
 const Match := preload("res://modes/versus/versus_match.gd")
 const GOLD := Color("#ffc447")
@@ -42,26 +43,15 @@ func setup(hud: HUD, local_actor := 1) -> void:
 
 
 func _label(x: int, y: int, w: int, h: int, font_size: int, color: Color) -> Label:
-	var label := Label.new()
-	label.theme_type_variation = &"Display"
-	label.position = Vector2(x, y)
-	label.size = Vector2(w, h)
+	var label := Widgets.fixed_label(self,"",Rect2(x,y,w,h),font_size,color)
 	label.pivot_offset = label.size / 2
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", color)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	add_child(label)
 	return label
 
 
 func _pulse(label: Label) -> void:
 	var previous: Tween = pulses.get(label)
 	if previous and previous.is_valid(): previous.kill()
-	label.scale = Vector2.ONE * 1.10
-	var tween := label.create_tween()
-	pulses[label] = tween
-	tween.tween_property(label, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_QUAD)
+	pulses[label] = Widgets.pulse(label,1.10,0.22,Tween.TRANS_QUAD)
 
 
 func reset() -> void:

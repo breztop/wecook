@@ -3,6 +3,7 @@ extends Control
 const Catalog := preload("res://levels/catalog.gd")
 const WorldOrder := preload("res://levels/world_order.gd")
 
+const Widgets := preload("res://ui/hud_widgets.gd")
 const CARD := preload("res://ui/order_card.tscn")
 const LIMIT := preload("res://kitchen/rules/kitchen_level.gd").DISPLAY_ORDER_LIMIT
 
@@ -77,12 +78,9 @@ func _ready() -> void:
 		orders.add_child(card)
 		card.position.x = 216 * index
 		cards.append(card)
-	var second := bottom.get_node("PlayerStatus").duplicate() as Panel
+	var second := Widgets.player_card(bottom, 2)
 	second.hide()
-	bottom.add_child(second)
 	second.position.x = 646
-	second.get_node("Player").text = "P2"
-	second.get_node("Player").add_theme_color_override("font_color", Color("#d34d3a"))
 	players.assign([bottom.get_node("PlayerStatus"), second])
 
 

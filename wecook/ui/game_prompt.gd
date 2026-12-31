@@ -5,6 +5,7 @@ extends Control
 signal confirmed
 signal canceled
 
+const Widgets := preload("res://ui/hud_widgets.gd")
 const CARD := preload("res://assets/ui/moon_dock_theme.tres")
 var _heading := ""
 var _message := ""
@@ -44,12 +45,8 @@ func _ready() -> void:
 	_veil.layer = 90
 	_veil.visible = false
 	add_child(_veil)
-	_shade = ColorRect.new()
+	_shade = Widgets.shade(_veil,Color(.10,.16,.17,.38))
 	_shade.theme = CARD
-	_shade.color = Color(0.10, 0.16, 0.17, 0.38)
-	_shade.mouse_filter = Control.MOUSE_FILTER_STOP
-	_veil.add_child(_shade)
-	_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_shade.gui_input.connect(_shade_input)
 	visibility_changed.connect(func(): _veil.visible = visible)
 	_plate.theme_type_variation = &"DialogPanel"

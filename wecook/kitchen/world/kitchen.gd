@@ -10,6 +10,7 @@ const Cook := preload("res://actors/kitchen_player.gd")
 const ROAST_RULES := preload("res://levels/shared/roast.tres")
 const Target := preload("res://kitchen/world/interaction_target.gd")
 const REACH := Target.CAMPAIGN_REACH
+const View := preload("res://kitchen/world/camera_view.gd")
 
 @export var item_models: Dictionary[State.Item, PackedScene] = {}
 
@@ -43,7 +44,7 @@ var _solo_camera_follow := false
 var zoom_index := 1.0
 var _manual_overview_zoom := false
 const MIN_VIEW_SPAN := 5.95
-const FULL_VIEW := 3.0
+const FULL_VIEW := View.FULL
 var workers := 0
 const FOLLOW_RATE := 17.0
 
@@ -217,19 +218,13 @@ func _fit_view() -> void:
 	if not is_inside_tree():
 		return
 	var viewport := get_viewport().get_visible_rect().size
-	var extra := maxf(1,16.0*viewport.y/(9.0*maxf(1,viewport.x)))
 	var close := not preview_only and zoom_index < FULL_VIEW and (follow_actor != 0 or _manual_overview_zoom)
-	# Camera3D.size is ignored in perspective mode. Interpolate visible
-	# height on the kitchen plane, with the actual overview at 100%.
-	var perspective := camera.projection == Camera3D.PROJECTION_PERSPECTIVE
+	# Perspective and orthographic scenes use the same visible height.
 	var diameter := 2.0 * _overview.length()
-	var full_span := diameter * tan(deg_to_rad(_overview_fov) * 0.5) if perspective else _overview_size
-	full_span *= extra
-	var span := lerpf(minf(MIN_VIEW_SPAN, full_span), full_span, zoom_index / FULL_VIEW) if close else full_span
-	if perspective:
-		camera.fov = rad_to_deg(2.0 * atan(span / diameter))
-	else:
-		camera.size = span
+	var base := View.authored_span(camera,_overview_size,_overview_fov,diameter)
+	var full_span := View.aspect_span(viewport,base,base*16.0/9.0)
+	var span := View.zoom_span(full_span,MIN_VIEW_SPAN,zoom_index) if close else full_span
+	View.apply_span(camera,span,diameter)
 	var tracking := (close and follow_actor != 0) or (not preview_only and not simulation_only and _solo_camera_follow)
 	camera.position = _camera_target() if tracking else _overview
 	set_process(tracking)
@@ -257,7 +252,7 @@ func _camera_target() -> Vector3:
 	if _solo_camera_follow:
 		return _solo_camera_target()
 	var cook := cooks[follow_actor]
-	var at := cook.position + cook.velocity.slide(Vector3.UP).limit_length(5.2)*0.04
+	var at := View.focus(cook.position,cook.velocity,.04)
 	var limit := (bounds - Vector2(2.18,1.34)).max(Vector2.ZERO)
 	# The authored overview may already be offset (e.g. the two phases
 	# of level 28). Pan from its floor intersection, not world origin.
@@ -265,8 +260,7 @@ func _camera_target() -> Vector3:
 	var center := _overview
 	if absf(look.y) > .001:
 		center += look * (-_overview.y / look.y)
-	var target := Vector3(clampf(at.x,-limit.x,limit.x),0,clampf(at.z,-limit.y,limit.y))
-	return _overview + (target-center).slide(Vector3.UP) * clampf(FULL_VIEW - zoom_index, 0.0, 1.0)
+	return View.bounded_pan(_overview,center,at,limit,clampf(FULL_VIEW - zoom_index, 0.0, 1.0))
 
 
 # Calculate the framing against the authored overview, not the previous frame.
@@ -275,8 +269,7 @@ func _camera_target() -> Vector3:
 # Closer views follow the chef toward centre, preserving the authored camera tilt.
 func _solo_camera_target() -> Vector3:
 	var cook := cooks[1]
-	var focus := cook.global_position + Vector3.UP * 0.45
-	focus += cook.velocity.slide(Vector3.UP).limit_length(5.2) * 0.04
+	var focus := View.focus(cook.global_position + Vector3.UP*.45,cook.velocity,.04)
 	var viewport := get_viewport().get_visible_rect()
 	if viewport.size.x < 1.0 or viewport.size.y < 1.0:
 		return _overview
@@ -301,8 +294,7 @@ func _solo_camera_target() -> Vector3:
 
 func _process(delta: float) -> void:
 	if not shift_paused and state.phase == State.Phase.RUNNING:
-		var target := _camera_target()
-		camera.position = target + ((camera.position-target)*exp(-FOLLOW_RATE*delta)).limit_length(0.55)
+		View.approach(camera,_camera_target(),delta,FOLLOW_RATE,.55)
 
 
 func _physics_process(delta: float) -> void:

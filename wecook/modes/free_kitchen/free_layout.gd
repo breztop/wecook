@@ -1,6 +1,8 @@
 extends RefCounted
 ## Storage and layout-model validation, separate from campaign saves/protocol.
 const Core := preload("res://kitchen/layout/layout_core.gd")
+const IO := preload("res://game/save_io.gd")
+const FILE_LIMIT := 65536
 const COLS := 11
 const ROWS := 8
 const BOUNDS := Rect2i(0, 0, COLS, ROWS)
@@ -118,21 +120,25 @@ static func names(directory := DIR) -> PackedStringArray:
 	return result
 
 
+# JSON numeric values arrive as floats; normalize the serialized schema
+# exactly once, without invoking any gameplay or layout scene logic.
+static func _normalized_records(layout: Array) -> Variant:
+	var normalized := []
+	for raw in layout:
+		if not raw is Dictionary or not raw.get("id") is String or not raw.get("type") is String or not raw.get("cell") is Array or raw.cell.size() != 2 or not _integer(raw.cell[0]) or not _integer(raw.cell[1]) or not _integer(raw.get("stock")) or not _integer(raw.get("turn")):
+			return null
+		normalized.append(record(raw.id, raw.type, int(raw.stock), cell_of(raw), int(raw.turn)))
+	return normalized
+
+
 static func save_named(name: String, preset: StringName, layout: Array, directory := DIR, private_sync := true) -> Error:
 	if not valid_name(name):
 		return ERR_INVALID_PARAMETER
-	var result := DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(directory))
-	if result != OK:
-		return result
-	var path := ProjectSettings.globalize_path(directory.path_join(name + ".json"))
-	var tmp := path + ".tmp"
-	var out := FileAccess.open(tmp, FileAccess.WRITE)
-	if not out:
-		return FileAccess.get_open_error()
+	var path := directory.path_join(name + ".json")
 	var old := load_named(name, directory)
-	var canonical := []
-	for r in layout:
-		canonical.append(record(str(r.id), str(r.type), int(r.stock), cell_of(r), int(r.turn)))
+	var canonical: Variant = _normalized_records(layout)
+	if canonical == null:
+		return ERR_INVALID_PARAMETER
 	var payload := {"preset": String(preset), "stations": canonical, "private_sync": private_sync}
 	var digest := JSON.stringify(payload, "", true, true).sha256_text()
 	var layout_id: String = old.get("layout_id", "")
@@ -142,19 +148,13 @@ static func save_named(name: String, preset: StringName, layout: Array, director
 	if old.get("content_hash", "") != digest:
 		revision += 1
 	payload.merge({"version": VERSION, "layout_id": layout_id, "revision": maxi(1, revision), "content_hash": digest, "name": name})
-	out.store_string(JSON.stringify(payload))
-	out.flush()
-	out.close()
-	return DirAccess.rename_absolute(tmp, path)
+	return IO.save_json(path, payload, FILE_LIMIT)
 
 
 static func load_named(name: String, directory := DIR) -> Dictionary:
 	if not valid_name(name):
 		return {}
-	var file := FileAccess.open(ProjectSettings.globalize_path(directory.path_join(name + ".json")), FileAccess.READ)
-	if not file or file.get_length() > 65536:
-		return {}
-	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	var parsed := IO.read_json(directory.path_join(name + ".json"), FILE_LIMIT)
 	if not parsed is Dictionary or (not _integer(parsed.get("version")) or int(parsed.version) not in [1, VERSION]) or not parsed.get("preset") is String or not parsed.get("stations") is Array:
 		return {}
 	if int(parsed.version) == VERSION:
@@ -163,11 +163,9 @@ static func load_named(name: String, directory := DIR) -> Dictionary:
 		var payload := {"preset": parsed.preset, "stations": parsed.stations, "private_sync": parsed.private_sync}
 		if JSON.stringify(payload, "", true, true).sha256_text() != parsed.get("content_hash"):
 			# JSON deserializes integer numerics as floats; canonicalize station records.
-			var normalized := []
-			for raw in parsed.stations:
-				if not raw is Dictionary or not raw.get("cell") is Array or raw.cell.size() != 2 or not _integer(raw.cell[0]) or not _integer(raw.cell[1]) or not _integer(raw.get("stock")) or not _integer(raw.get("turn")):
-					return {}
-				normalized.append(record(str(raw.get("id","")), str(raw.get("type","")), int(raw.stock), Vector2i(int(raw.cell[0]), int(raw.cell[1])), int(raw.turn)))
+			var normalized: Variant = _normalized_records(parsed.stations)
+			if normalized == null:
+				return {}
 			payload.stations = normalized
 			if JSON.stringify(payload, "", true, true).sha256_text() != parsed.get("content_hash"):
 				return {}

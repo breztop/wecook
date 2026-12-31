@@ -2,8 +2,7 @@ extends "service_guide.gd"
 ## The starter lesson's next useful action, driven by the real hand plan and
 ## guest state. A single result feeds both the banner and the world marker.
 ## Display-only: never instruct the authority to perform an action.
-static var _key:Array=[]
-static var _result:Dictionary={}
+
 
 static func _choose(s:Dictionary)->Dictionary:
 	var hands:=_active_hands(s)
@@ -100,12 +99,5 @@ static func _choose(s:Dictionary)->Dictionary:
 	return _guide(-1,"查看手中食材与顾客订单，再继续加工。")
 
 static func step(s:Dictionary)->Dictionary:
-	if s.mode!="quick" or s.chapter!=1 or s.phase!="open" or s.paused:return {}
-	# Cache the next target; countdown ticks, animation and chef movement
-	# cannot change the next useful station. Include all guest ownership
-	# and plate states, so leaving, washing and cross-day transitions do.
-	var key:=_state_key(s)
-	if key!=_key:
-		_key=key
-		_result=_choose(s)
-	return _result
+	if not _active_lesson(s,1):return {}
+	return _cached_step(s,func():return _choose(s))

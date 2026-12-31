@@ -16,6 +16,7 @@ func pad(p):
 
 
 func direction(p):
+	if blocked: return Vector2.ZERO
 	var move = Vector2.ZERO
 	if p < 2:
 		var k = keys[p]
@@ -36,6 +37,7 @@ func direction(p):
 
 
 func work(p):
+	if blocked: return false
 	if p == 0 and is_instance_valid(touch) and touch.work_id >= 0:
 		return true
 	var id = pad(p)

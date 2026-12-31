@@ -1,8 +1,7 @@
 extends "service_guide.gd"
 ## Course ten: neutral rice-wrap and the actual ordered hot filling.
 ## Every interaction is a preview of the single authoritative cooking kernel.
-static var _key:Array=[]
-static var _result:Dictionary={}
+
 static var _inputs:Dictionary={}
 
 static func _raw_for(dish:String)->String:
@@ -16,10 +15,6 @@ static func _load(s:Dictionary,kind:String,held:String)->int:
 	return _find(s,[kind],func(m):
 		var p:=Cooking.simulate(s,m,held)
 		return not p.is_empty() and p.hand=="" and p.item!=m.item)
-
-static func _plate_source(s:Dictionary)->int:
-	var stage:=_take(s,["counter","board"],"plate")
-	return stage if stage>=0 else _take(s,["rack"],"plate")
 
 static func _choose(s:Dictionary,waits:Array)->Dictionary:
 	var hands:=_active_hands(s)
@@ -120,11 +115,7 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 	return _guide(-1,"留意米饭和煎锅进度，及时装盘和洗盘。" if not waits.is_empty() else "客人入座后，面向餐桌按拿放点餐。")
 
 static func step(s:Dictionary)->Dictionary:
-	if s.mode!="quick" or s.chapter!=10 or s.phase!="open" or s.paused:return {}
-	var waits:Array=s.guests.filter(func(g):return g.state=="wait")
-	waits.sort_custom(func(a,b):return a.left<b.left)
-	var key:=_state_key(s)
-	for g in waits:key.append(g.table)
-	if key!=_key:
-		_key=key;_result=_choose(s,waits)
-	return _result
+	if not _active_lesson(s,10):return {}
+	var waits:=_ordered(s)
+	var extra:Array=waits.map(func(g):return g.table)
+	return _cached_step(s,func():return _choose(s,waits),extra)

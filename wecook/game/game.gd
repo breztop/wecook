@@ -1,5 +1,7 @@
 extends Node
 
+const SaveIO := preload("res://game/save_io.gd")
+const Life := preload("res://game/activity_lifecycle.gd")
 const ArenaCatalog := preload("res://modes/versus/arena_catalog.gd")
 const Preferences := preload("res://ui/preferences.gd")
 const Session := preload("res://network/network_session.gd")
@@ -995,7 +997,7 @@ func _pause_screen(paused: bool) -> void:
 	if kitchen == null:
 		return
 	audio.pause(paused)
-	kitchen.set_shift_paused(paused)
+	Life.pause_world(kitchen,paused,[],false)
 	if page is PauseMenu and page.local_only:
 		page.get_node("Dialog/Heading").text = "Room paused" if paused else "Personal settings"
 	if not paused:
@@ -1036,9 +1038,9 @@ func _set_local_zoom(value: float) -> void:
 		zoom_local = value
 	kitchen.set_zoom(value)
 	var cfg := ConfigFile.new()
-	cfg.load(Preferences.FILE)
+	SaveIO.load_config(cfg,Preferences.FILE)
 	cfg.set_value("game", "zoom" if lan.active else "zoom_local", value)
-	cfg.save(Preferences.FILE)
+	SaveIO.save_config(cfg,Preferences.FILE)
 
 
 func _show_menu(local_only: bool) -> void:
@@ -1142,13 +1144,7 @@ func _set_page(next: Control) -> void:
 	if page is Home or page is MapPage:
 		_discard_prepared_map()
 	if is_instance_valid(kitchen):
-		if next != null and lan.active:
-			lan.release_controls()
-			if is_instance_valid(touch):
-				touch._reset_controls()
-		kitchen.controls.blocked = next != null
-		kitchen.controls.buffer.clear()
-		kitchen.controls.cancel_throw = true
+		kitchen.controls.reset_context(next != null,touch if lan.active else null,lan.release_controls if lan.active else Callable())
 	if is_instance_valid(exit_prompt):
 		exit_prompt.hide()
 	if page != null:
@@ -1219,5 +1215,4 @@ func _refresh_hud() -> void:
 
 
 func _remove(node: Node) -> void:
-	node.get_parent().remove_child(node)
-	node.queue_free()
+	Life.dispose(node)

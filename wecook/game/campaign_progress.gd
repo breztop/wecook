@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Order := preload("res://levels/world_order.gd")
+const IO := preload("res://game/save_io.gd")
 
 var level_count := preload("res://levels/catalog.gd").NAMES.size()
 # Zero-based boundaries. The first ten levels still use the four switches.
@@ -23,7 +24,7 @@ func _init() -> void:
 func restore(file: String) -> void:
 	path = file
 	var cfg := ConfigFile.new()
-	if cfg.load(path) == OK and cfg.get_value("map", "version", 0) == 1:
+	if IO.load_config(cfg, path) == OK and cfg.get_value("map", "version", 0) == 1:
 		if apply(cfg.get_value("map", "data", PackedInt32Array())):
 			return
 		push_warning("Invalid campaign data")
@@ -63,7 +64,7 @@ func save() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("map", "version", 1)
 	cfg.set_value("map", "data", data())
-	if cfg.save(path + ".tmp") != OK or DirAccess.rename_absolute(path + ".tmp", path) != OK:
+	if IO.save_config(cfg, path) != OK:
 		push_warning("Campaign save failed")
 
 

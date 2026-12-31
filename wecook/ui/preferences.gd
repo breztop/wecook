@@ -1,5 +1,8 @@
 extends Control
 
+const SaveIO := preload("res://game/save_io.gd")
+const Widgets := preload("res://ui/hud_widgets.gd")
+
 signal back
 const DEFAULT := "https://8.163.2.89"
 const FILE := "user://preferences.cfg"
@@ -32,7 +35,7 @@ var _tab_pages: Dictionary = {}
 func load_options(sound) -> void:
 	audio = sound
 	var cfg := ConfigFile.new()
-	cfg.load(FILE)
+	SaveIO.load_config(cfg,FILE)
 	zoom = clampf(float(cfg.get_value("game", "zoom", 1)), 0, 3)
 	zoom_local = clampf(float(cfg.get_value("game", "zoom_local", 3)), 0, 3)
 	sensitivity = clampi(cfg.get_value("game", "sensitivity", 1), 0, 2)
@@ -55,20 +58,11 @@ func load_options(sound) -> void:
 
 
 func _button(title: String, fn: Callable) -> Button:
-	var b := Button.new()
-	b.text = title
-	b.custom_minimum_size.y = 56
-	b.pressed.connect(fn)
-	box.add_child(b)
-	return b
+	return Widgets.button(box,title,fn,Vector2(0,56),&"",-1,null,Control.FOCUS_ALL)
 
 
 func _label(title: String) -> Label:
-	var label := Label.new()
-	label.text = title
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(label)
-	return label
+	return Widgets.label(box,title)
 
 
 func _page(panel: Panel, title: String) -> VBoxContainer:
@@ -336,7 +330,7 @@ func _save() -> void:
 	cfg.set_value("game", "server", base)
 	cfg.set_value("game", "muted", audio.muted)
 	cfg.set_value("game", "volume", audio.volume)
-	if cfg.save(FILE) == OK:
+	if SaveIO.save_config(cfg,FILE) == OK:
 		back.emit()
 	else:
 		_show_page(network)

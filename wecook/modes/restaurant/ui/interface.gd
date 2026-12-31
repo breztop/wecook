@@ -1,4 +1,5 @@
 extends CanvasLayer
+const SaveIO := preload("res://game/save_io.gd")
 const Seed := preload("res://modes/restaurant/data/restaurant_seed.gd")
 const Language = preload("res://modes/restaurant/ui/language.gd")
 const Menu = preload("res://modes/restaurant/data/menu.gd")
@@ -7,6 +8,7 @@ const PAPER = Color("fff7e6")
 const MINT = Color("76e4cc")
 const SUN = Color("ffd278")
 const ORANGE = Color("f2a354")
+const Widgets := preload("res://ui/hud_widgets.gd")
 const UI_THEME = preload("res://assets/ui/moon_dock_theme.tres")
 signal command(action: String, arg: String)
 signal view_changed(value: float)
@@ -51,7 +53,6 @@ var queue_summary: Label
 var balance: Label
 var toast: Label
 var status_cards: Array[Panel] = []
-var _status_cache := {}
 var status_strip: Control
 var until = 0
 var settings = ConfigFile.new()
@@ -67,7 +68,7 @@ func _ready():
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.theme = UI_THEME
 	root.resized.connect(_position_hud_sides)
-	settings.load("user://restaurant/settings.cfg")
+	SaveIO.load_config(settings,"user://restaurant/settings.cfg")
 	Language.install(TranslationServer.get_locale())
 
 
@@ -96,65 +97,27 @@ func clear(name_page: String, dim := false):
 	_edit_controls = null
 	_hud_right = null
 	status_cards.clear()
-	_status_cache.clear()
 	status_strip = null
 	queue_summary = null
 	for node in root.get_children():
 		root.remove_child(node)
 		node.queue_free()
 	if dim:
-		var wash = ColorRect.new()
-		root.add_child(wash)
-		wash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		wash.color = Color(.10, .16, .17, .58)
+		Widgets.shade(root,Color(.10,.16,.17,.58))
 
 
 func panel(pos: Vector2, width: float, bg := PAPER, align := Control.PRESET_TOP_LEFT):
-	var base = PanelContainer.new()
-	root.add_child(base)
-	base.custom_minimum_size.x = width
-	base.add_theme_stylebox_override("panel", panel_style(bg))
-	base.set_anchors_and_offsets_preset(align)
-	base.grow_horizontal = (
-		Control.GROW_DIRECTION_BOTH
-		if base.anchor_left == .5
-		else Control.GROW_DIRECTION_BEGIN if base.anchor_left == 1 else Control.GROW_DIRECTION_END
-	)
-	base.grow_vertical = (
-		Control.GROW_DIRECTION_BOTH
-		if base.anchor_top == .5
-		else Control.GROW_DIRECTION_BEGIN if base.anchor_top == 1 else Control.GROW_DIRECTION_END
-	)
-	base.position += pos
-	var col = VBoxContainer.new()
-	base.add_child(col)
-	col.add_theme_constant_override("separation", 9)
-	return col
+	return Widgets.dialog_column(root,pos,width,panel_style(bg),align)
 
 
 func label(col, value: String, size := 20, tint := INK, center := true) -> Label:
-	var l = Label.new()
-	l.text = tr(value)
-	l.add_theme_font_override("font", font)
-	l.add_theme_font_size_override("font_size", size)
-	l.add_theme_color_override("font_color", tint)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if center else HORIZONTAL_ALIGNMENT_LEFT
-	col.add_child(l)
-	return l
+	return Widgets.label(col,tr(value),size,tint,center,font)
 
 
 func button(col, value: String, fn: Callable, bg := MINT) -> Button:
-	var b = Button.new()
-	b.text = tr(value).replace("↵", "⏎")
-	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size.y = 45
+	var b := Widgets.button(col,tr(value).replace("↵","⏎"),fn,Vector2(0,45),&"Paper" if bg == MINT else &"",18,font)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	b.add_theme_font_override("font", font)
-	b.add_theme_font_size_override("font_size", 18)
-	b.theme_type_variation = &"Paper" if bg == MINT else &""
-	b.pressed.connect(fn)
-	col.add_child(b)
 	return b
 
 
@@ -168,10 +131,7 @@ func action(col, value: String, key: String, arg := "", color := MINT):
 
 
 func row(col):
-	var r = HBoxContainer.new()
-	r.add_theme_constant_override("separation", 8)
-	col.add_child(r)
-	return r
+	return Widgets.row(col)
 
 
 func field(col, value: String, hint: String, limit := 64):
@@ -233,11 +193,9 @@ func hud(s: Dictionary, owner: bool, mode: String, actor := -1):
 	clear("hud")
 	# Match the campaign HUD's separate paper tickets and yellow score
 	# badge, rather than a full dark-green status banner.
-	var top_cards := HBoxContainer.new()
-	root.add_child(top_cards)
+	var top_cards := Widgets.row(root)
 	top_cards.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	top_cards.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	top_cards.add_theme_constant_override("separation", 8)
 	top_cards.position.y = 10
 	stats = _hud_ticket(top_cards, 226, &"Ticket", 19)
 	# The beginner cannot purchase equipment; its scarce clean plates
@@ -251,12 +209,7 @@ func hud(s: Dictionary, owner: bool, mode: String, actor := -1):
 	root.add_child(status_strip)
 	var ids := [actor] if actor >= 0 else range(s.players)
 	for p in ids:
-		var card := preload("res://ui/player_status.tscn").instantiate() as Panel
-		status_strip.add_child(card)
-		card.get_node("Player").text = "P%d" % (p + 1)
-		if p > 0:
-			card.get_node("Player").add_theme_color_override("font_color",Color("#d34d3a"))
-		status_cards.append(card)
+		status_cards.append(Widgets.player_card(status_strip,p+1))
 	_layout_status()
 	toast = label(root, "", 20, SUN)
 	toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
@@ -370,7 +323,7 @@ func hud(s: Dictionary, owner: bool, mode: String, actor := -1):
 		controls.touch = touch
 		touch.prep = s.phase == "prep"
 		var preferences := ConfigFile.new()
-		preferences.load(preload("res://ui/preferences.gd").FILE)
+		SaveIO.load_config(preferences,preload("res://ui/preferences.gd").FILE)
 		touch.sensitivity = clampi(preferences.get_value("game", "sensitivity", 1), 0, 2)
 		root.add_child(touch)
 		touch.pressed.connect(func(key): command.emit("touch", key))
@@ -475,9 +428,7 @@ func update(s: Dictionary, contexts: Array):
 	for i in mini(status_cards.size(), contexts.size()):
 		var card := status_cards[i]
 		var data: Dictionary = contexts[i]
-		if _status_cache.get(i,{}) != data:
-			card.call("display_status", data.held, data.hint, data.icon, data.preview)
-			_status_cache[i] = data.duplicate()
+		card.call("display_status",data.held,data.hint,data.icon,data.preview)
 	if Time.get_ticks_msec() > until:
 		toast.text = ""
 
@@ -823,6 +774,6 @@ func rebind(code):
 	):
 		controls.keys[binding[0]][binding[1]] = code
 		settings.set_value("controls", "keys", controls.keys)
-		settings.save("user://restaurant/settings.cfg")
+		SaveIO.save_config(settings,"user://restaurant/settings.cfg")
 	binding.clear()
 	bindings()

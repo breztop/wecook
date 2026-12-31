@@ -345,10 +345,10 @@ func race_heat_status(state: State, actor: int) -> Dictionary:
 				description=tr("idle")
 				filling = filling or state.can_use(actor,id)
 			State.Item.POT_RAW:
-				description=tr("cook %ds")%maxi(0,ceili(state.heat_time(slot)-slot.timer))
+				description=tr("cook %ds")%maxi(0,ceili(state.remaining_heat(slot)))
 				cooking=true
 			State.Item.POT_READY:
-				var deadline:=state.heat_time(slot)+state.rules.burn_grace-slot.timer
+				var deadline:=state.remaining_heat(slot,true)
 				var remaining:=maxi(0,ceili(deadline))
 				description=tr("hot %ds")%remaining
 				ready.append(id)
@@ -511,10 +511,10 @@ func race_pizza_status(state:State,actor:int)->Dictionary:
 			burnt=true;result.urgent=true;status.append(tr("burnt"))
 		elif slot.item in State.COOKED and State.APPLIANCE.get(slot.item)==State.Kind.OVEN:
 			baking=true
-			status.append(tr("bake %ds")%maxi(0,ceili(state.heat_time(slot)-slot.timer)))
+			status.append(tr("bake %ds")%maxi(0,ceili(state.remaining_heat(slot))))
 		elif slot.item in [State.Item.HOT_PIZZA,State.Item.HOT_SALAMI_PIZZA,State.Item.HOT_CHICKEN_PIZZA]:
 			hot.append(id)
-			var burn:=state.heat_time(slot)+state.rules.burn_grace-slot.timer
+			var burn:=state.remaining_heat(slot,true)
 			var limit:=burn
 			var dish=State.PLATE_MASK.find_key(components)
 			var order:=state.matching_order(dish) if dish!=null else -1
@@ -664,9 +664,9 @@ func race_burger_status(state:State,actor:int)->Dictionary:
 			State.Item.SKILLET:desc.append(tr("idle"))
 			State.Item.PAN_BEEF:
 				cooking=true
-				desc.append(tr("cook %ds")%maxi(0,ceili(state.heat_time(slot)-slot.timer)))
+				desc.append(tr("cook %ds")%maxi(0,ceili(state.remaining_heat(slot))))
 			State.Item.HOT_BEEF:
-				var left:=state.heat_time(slot)+state.rules.burn_grace-slot.timer
+				var left:=state.remaining_heat(slot,true)
 				desc.append(tr("ready %ds left")%maxi(0,ceili(left)))
 				ready.append(ids[i])
 				result.urgent=result.urgent or left<=3
@@ -734,9 +734,9 @@ func race_seafood_status(state:State,actor:int)->Dictionary:
 		if slot.item==State.Item.EMPTY:desc.append(tr("idle"))
 		elif slot.item in prepared:
 			cooking=true
-			desc.append(tr("steam %ds")%maxi(0,ceili(state.heat_time(slot)-slot.timer)))
+			desc.append(tr("steam %ds")%maxi(0,ceili(state.remaining_heat(slot))))
 		elif slot.item in done:
-			var left:float=state.heat_time(slot)+state.rules.burn_grace-slot.timer
+			var left:float=state.remaining_heat(slot,true)
 			desc.append(tr("ready %ds left")%maxi(0,ceili(left)))
 			result.urgent=result.urgent or left<=3
 			hot.append(ids[i])
@@ -871,10 +871,10 @@ func race_bao_status(state: State, actor: int) -> Dictionary:
 			steam_text.append(tr("idle"))
 		elif slot.item in State.BAO_RAW:
 			steaming=true
-			steam_text.append(tr("steam %ds")%maxi(0,ceili(state.heat_time(slot)-slot.timer)))
+			steam_text.append(tr("steam %ds")%maxi(0,ceili(state.remaining_heat(slot))))
 		elif slot.item in State.BAO_HOT:
 			hot.append(id)
-			var left:=maxi(0,ceili(state.heat_time(slot)+state.rules.burn_grace-slot.timer))
+			var left:=maxi(0,ceili(state.remaining_heat(slot,true)))
 			result.urgent=result.urgent or left<=3
 			steam_text.append(tr("ready %ds left")%left)
 		elif slot.item in State.BURNT:
@@ -936,7 +936,7 @@ func race_bao_status(state: State, actor: int) -> Dictionary:
 	for id in hot:
 		if held==State.Item.PLATE and state.resolve_hand(actor,id)!=State.HandAction.SPECIAL:continue
 		var slot:State.Slot=state.slots[id]
-		var burn:=state.elapsed+maxf(0,state.heat_time(slot)+state.rules.burn_grace-slot.timer)
+		var burn:=state.elapsed+maxf(0,state.remaining_heat(slot,true))
 		var dish:=State.Item.MANTOU_DISH if slot.item==State.Item.HOT_MANTOU else State.Item.PORK_BAO_DISH
 		var match_idx:=state.matching_order(dish)
 		var deadline:float=minf(burn,state.orders[match_idx].expires_at) if match_idx>=0 else burn
@@ -1064,11 +1064,11 @@ func race_fryer_status(state: State, actor: int) -> Dictionary:
 		match slot.item:
 			State.Item.EMPTY:status=tr("Empty fryer")
 			State.Item.CUT_POTATO,State.Item.CUT_CHICKEN:
-				var remaining:=maxi(0,ceili(state.heat_time(slot)-slot.timer))
+				var remaining:=maxi(0,ceili(state.remaining_heat(slot)))
 				status=tr("Potato cooking" if slot.item==State.Item.CUT_POTATO else "Chicken cooking")+" "+(tr("%ds")%remaining)
 				heating=true
 			State.Item.HOT_POTATO,State.Item.HOT_CHICKEN:
-				var remaining:=maxf(0.0,state.heat_time(slot)+state.rules.burn_grace-slot.timer)
+				var remaining:=maxf(0.0,state.remaining_heat(slot,true))
 				status=tr("Fries ready" if slot.item==State.Item.HOT_POTATO else "Nuggets ready")+" "+(tr("%ds left")%ceili(remaining))
 				ready.append(id)
 				hot_left[id]=remaining

@@ -1,6 +1,7 @@
 extends Control
 signal back_requested
 
+const Life := preload("res://game/activity_lifecycle.gd")
 const Kitchen := preload("res://kitchen/world/kitchen.gd")
 const Match := preload("res://modes/versus/versus_match.gd")
 const Catalog := preload("res://levels/catalog.gd")
@@ -266,25 +267,43 @@ func _align_race_overlay(i: int) -> void:
 
 
 func _set_blocked(value: bool) -> void:
-	for world in kitchens:
-		world.controls.blocked=value
-		world.controls.flush()
-		world.set_shift_paused(value)
-	for pad in pads:
-		pad.visible=not value
+	for world in kitchens: Life.pause_world(world,value)
+	Life.show_pads(pads,not value)
 
 func restart() -> void:
 	_close_menu()
 	round_data=Match.new(duration_seconds)
 	countdown_ticks=Match.COUNTDOWN*Engine.physics_ticks_per_second
 	phase=Phase.COUNTDOWN
-	for i in kitchens.size():
-		kitchens[i].start_shift(false,false)
-		if split_screen:
-			_frame_side(i)
+	_restart_worlds()
 	_set_blocked(true)
+	_after_restart_worlds()
 	audio.pause(false)
 	_update_hud()
+
+# Independent and shared-kitchen local arenas use one lifecycle. Subclasses
+# provide only the distinct world ownership, simulation and scoring rules.
+func _restart_worlds() -> void:
+	for i in kitchens.size():
+		kitchens[i].start_shift(false,false)
+		if split_screen: _frame_side(i)
+
+
+func _after_restart_worlds() -> void:
+	pass
+
+
+func _round_elapsed() -> float:
+	return kitchens[0].state.elapsed
+
+
+func _advance_worlds(delta: float) -> bool:
+	for world in kitchens:
+		world.controls.sample()
+		world._step(delta)
+		world.refresh_world()
+	return kitchens[0].state.phase==Kitchen.State.Phase.FINISHED and kitchens[1].state.phase==Kitchen.State.Phase.FINISHED
+
 
 func _physics_process(_delta: float) -> void:
 	if Input.is_action_just_pressed(&"pause_shift"):
@@ -302,12 +321,8 @@ func _physics_process(_delta: float) -> void:
 		return
 	if phase != Phase.PLAYING:
 		return
-	var delta := round_data.next_step(kitchens[0].state.elapsed)
-	for world in kitchens:
-		world.controls.sample()
-		world._step(delta)
-		world.refresh_world()
-	if kitchens[0].state.phase==Kitchen.State.Phase.FINISHED and kitchens[1].state.phase==Kitchen.State.Phase.FINISHED:
+	var delta := round_data.next_step(_round_elapsed())
+	if _advance_worlds(delta):
 		_finish()
 		return
 	hud_elapsed+=delta
@@ -347,7 +362,7 @@ func _finish() -> void:
 	phase=Phase.RESULTS
 	_set_blocked(true)
 	_update_hud()
-	round_data.settle(kitchens[0].state,kitchens[1].state,0)
+	_settle_round()
 	var result:=Result.instantiate() as Control
 	_attach_menu(result)
 	var title:=tr("Draw") if round_data.winner()==0 else tr("P%d wins!")%round_data.winner()
@@ -359,6 +374,10 @@ func _finish() -> void:
 	result.restart_requested.connect(restart)
 	result.home_requested.connect(back_requested.emit)
 
+
+func _settle_round() -> void:
+	round_data.settle(kitchens[0].state,kitchens[1].state,0)
+
 func _attach_menu(next: Control) -> void:
 	_close_menu()
 	menu=next
@@ -369,9 +388,7 @@ func _close_menu() -> void:
 	if is_instance_valid(exit_prompt):
 		exit_prompt.queue_free()
 		exit_prompt = null
-	if is_instance_valid(menu):
-		remove_child(menu)
-		menu.queue_free()
+	Life.dispose(menu)
 	menu=null
 
 func toggle_pause() -> void:

@@ -2,8 +2,7 @@ extends "service_guide.gd"
 ## The fourth lesson has two valid finished orders, a partial meat plate,
 ## and removable cookware. Resolve real legal hand actions rather than
 ## assuming every normal burger should be upgraded with cheese.
-static var _burger_key:Array=[]
-static var _burger_result:Dictionary={}
+
 
 static func _first(waits:Array,dish:String)->Dictionary:
 	var result:Dictionary={}
@@ -95,12 +94,9 @@ static func _choose(s:Dictionary)->Dictionary:
 	return {}
 
 static func step(s:Dictionary)->Dictionary:
-	if s.mode!="quick" or s.chapter!=4 or s.phase!="open" or s.paused:return {}
-	var key:=_state_key(s)
+	if not _active_lesson(s,4):return {}
 	var waits:Array=s.guests.filter(func(g):return g.state=="wait")
+	var extra:Array=[]
 	for dish in [Menu.key(I.BURGER_DISH),Menu.key(I.CHEESEBURGER_DISH)]:
-		key.append(_first(waits,dish).get("table",-1))
-	if key!=_burger_key:
-		_burger_key=key
-		_burger_result=_choose(s)
-	return _burger_result
+		extra.append(_first(waits,dish).get("table",-1))
+	return _cached_step(s,func():return _choose(s),extra)

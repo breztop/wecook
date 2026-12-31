@@ -1,5 +1,6 @@
 extends Control
 
+const Widgets := preload("res://ui/hud_widgets.gd")
 const Match := preload("res://modes/versus/versus_match.gd")
 const TEAL := Color("#00797a")
 const CORAL := Color("#bc4136")
@@ -7,7 +8,7 @@ signal leave
 signal back_to_room
 var duel
 var side: int
-var dialog := Panel.new()
+var dialog: Panel
 var ready_button: Button
 var status: Label
 var number: Label
@@ -17,67 +18,28 @@ var duration_picker: OptionButton
 func _init() -> void:
 	theme = preload("res://assets/ui/moon_dock_theme.tres")
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	var shade := ColorRect.new()
-	shade.color = Color(0.03, 0.06, 0.11, 0.52)
-	shade.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	add_child(shade)
-	dialog.theme_type_variation = &"DialogPanel"
-	dialog.position = Vector2(310, 122)
-	dialog.size = Vector2(660, 476)
-	add_child(dialog)
+	Widgets.shade(self,Color(0.03,0.06,0.11,0.52))
+	dialog = Widgets.fixed_panel(self,Rect2(310,122,660,476))
 
 
 func _label(text: String, x: int, y: int, width: int, font_size: int, color := Color("#392438")) -> Label:
-	var label := Label.new()
-	label.position = Vector2(x, y)
-	label.size = Vector2(width, font_size + 16)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.theme_type_variation = &"Display"
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", color)
-	label.text = text
-	dialog.add_child(label)
-	return label
+	return Widgets.fixed_label(dialog,text,Rect2(x,y,width,font_size+16),font_size,color)
 
 
 func _button(text: String, x: int, callback: Callable, paper := true) -> Button:
-	var button := Button.new()
-	button.text = text
-	button.position = Vector2(x, 392)
-	button.size = Vector2(190, 56)
-	button.add_theme_font_size_override("font_size", 20)
-	if text == "Exit":
-		button.theme_type_variation = &"Berry"
-	elif paper:
-		button.theme_type_variation = &"Paper"
-	button.focus_mode = FOCUS_NONE
-	dialog.add_child(button)
-	button.pressed.connect(callback)
+	var variant := &"Berry" if text == "Exit" else (&"Paper" if paper else &"")
+	var button := Widgets.button(dialog,text,callback,Vector2.ZERO,variant,20)
+	button.position = Vector2(x,392)
+	button.size = Vector2(190,56)
 	return button
 
 
 func _seat(text: String, x: int, y: int, tint: Color) -> Label:
-	var panel := Panel.new()
-	panel.theme_type_variation = &"MutedChip"
-	panel.position = Vector2(x, y)
-	panel.size = Vector2(238, 78)
-	dialog.add_child(panel)
-	var title := Label.new()
-	title.text = text
-	title.theme_type_variation = &"Display"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_color_override("font_color", tint)
-	title.add_theme_font_size_override("font_size", 24)
-	title.position = Vector2(0, 3)
-	title.size = Vector2(238, 35)
-	panel.add_child(title)
-	var badge := Label.new()
-	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	badge.position = Vector2(0, 38)
-	badge.size = Vector2(238, 34)
-	badge.add_theme_font_size_override("font_size", 21)
-	panel.add_child(badge)
+	var panel := Widgets.fixed_panel(dialog,Rect2(x,y,238,78),&"MutedChip")
+	Widgets.fixed_label(panel,text,Rect2(0,3,238,35),24,tint,&"Display",true,false)
+	var badge := Widgets.label(panel,"",21)
+	badge.position = Vector2(0,38)
+	badge.size = Vector2(238,34)
 	return badge
 
 
@@ -179,5 +141,4 @@ func show_countdown(seconds: int) -> void:
 		number = _label("", 0, 16, 178, 94, TEAL)
 		number.pivot_offset = number.size / 2
 	number.text = str(seconds)
-	number.scale = Vector2.ONE * 1.25
-	number.create_tween().tween_property(number, "scale", Vector2.ONE, 0.35)
+	Widgets.pulse(number,1.25,0.35)

@@ -4,6 +4,17 @@ var blocked := false
 var cancel_throw := false
 var buffer := {}
 
+# Every mode discards buffered presses and aiming on a screen/round
+# transition. Specialised pads flush their latch history through the same path.
+func reset_context(value: bool, pad = null, release := Callable()) -> void:
+	if value and release.is_valid(): release.call()
+	blocked = value
+	buffer.clear()
+	cancel_throw = true
+	if has_method("flush"): call("flush")
+	if value and is_instance_valid(pad): pad._reset_controls()
+
+
 # Keep a tap during a dash and for up to six physics frames afterwards.
 func consume_use(actor: int, available: bool, delta: float, dash_left := 0.0) -> bool:
 	return consume_buffered_use(actor, use_pressed(actor), available, delta, dash_left)

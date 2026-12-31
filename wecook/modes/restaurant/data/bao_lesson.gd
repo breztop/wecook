@@ -2,40 +2,15 @@ extends "service_guide.gd"
 ## Last introductory course: one neutral dough can become either
 ## requested bun. Reserve a waiting order for each already committed
 ## wrapper/formed/steaming/plated item, not merely the first waiter.
-const Demand:=preload("res://kitchen/rules/bao_demand.gd")
-static var _bao_key:Array=[]
-static var _bao_result:Dictionary={}
+const BaoDemand:=preload("res://kitchen/rules/bao_demand.gd")
 
-static func _ordered(s:Dictionary)->Array:
-	var waits:Array=s.guests.filter(func(g):return g.state=="wait")
-	waits.sort_custom(func(a,b):return a.left<b.left)
-	return waits
 
 static func _committed_dish(item:String,kind:String)->String:
-	return Menu.key(Demand.committed_dish(Menu.item_id(item),Cooking.kind_of(kind)))
+	return Menu.key(BaoDemand.committed_dish(Menu.item_id(item),Cooking.kind_of(kind)))
 
 static func _uncovered(s:Dictionary,waits:Array)->Array:
-	var counts:Dictionary={}
-	for held in _active_hands(s):
-		var dish:=_committed_dish(held,"")
-		if dish!="":counts[dish]=counts.get(dish,0)+1
-	for m in s.stations:
-		if m.kind in ["table","wall","window","chair","decor"] or m.get("pickup",false):continue
-		var dish:=_committed_dish(m.item,m.kind)
-		if dish!="":counts[dish]=counts.get(dish,0)+1
-	var result:Array=[]
-	for guest in waits:
-		if counts.get(guest.dish,0)>0:counts[guest.dish]-=1
-		else:result.append(guest)
-	return result
-
-static func _place_on(s:Dictionary,kind:String,held:String)->int:
-	return _find(s,[kind],func(m):
-		var p:=Cooking.simulate(s,m,held)
-		return not p.is_empty() and p.hand!=held)
-
-static func _stage(s:Dictionary,held:String)->int:
-	return _place(s,["counter"],held)
+	return _uncovered_orders(s,_active_hands(s),waits,_committed_dish,
+		func(m):return m.kind not in ["table","wall","window","chair","decor"] and not m.get("pickup",false))
 
 # If the passes are full, the original prep board is still a legal
 # place for cut filling; keep it rather than demand a nonexistent table.
@@ -198,15 +173,9 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 	return {}
 
 static func step(s:Dictionary)->Dictionary:
-	if s.mode!="quick" or s.chapter!=8 or s.phase!="open" or s.paused:return {}
+	if not _active_lesson(s,8):return {}
 	var waits:=_ordered(s)
-	var key:=_state_key(s)
-	for g in waits:key.append(g.table)
+	var extra:Array=waits.map(func(g):return g.table)
 	for m in s.stations:
-		# A filled bao retains RAW_PORK_BAO before and after shaping.
-		# Only recompute at the real completion boundary, not each frame.
-		if m.kind=="bao_form":key.append(m.time>=Menu.State.BAO_FORM_TIME)
-	if key!=_bao_key:
-		_bao_key=key
-		_bao_result=_choose(s,waits)
-	return _bao_result
+		if m.kind=="bao_form":extra.append(m.time>=Menu.State.BAO_FORM_TIME)
+	return _cached_step(s,func():return _choose(s,waits),extra)

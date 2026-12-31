@@ -1,0 +1,66 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/moon_dock_theme.tres" id="theme"]
+[ext_resource type="PackedScene" path="res://ui/modal_backdrop.tscn" id="backdrop"]
+
+[node name="ResultFrame" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("theme")
+
+[node name="Backdrop" parent="." instance=ExtResource("backdrop")]
+
+[node name="Dialog" type="Panel" parent="."]
+offset_left = 315.0
+offset_top = 187.0
+offset_right = 965.0
+offset_bottom = 533.0
+mouse_filter = 2
+theme_type_variation = &"DialogPanel"
+
+[node name="Heading" type="Label" parent="Dialog"]
+unique_name_in_owner = true
+offset_left = 26.0
+offset_top = 20.0
+mouse_filter = 2
+theme_type_variation = &"Display"
+theme_override_font_sizes/font_size = 38
+text = ""
+
+[node name="Details" type="Label" parent="Dialog"]
+unique_name_in_owner = true
+offset_left = 27.0
+offset_top = 72.0
+offset_right = 623.0
+offset_bottom = 266.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 20
+theme_override_constants/line_spacing = 5
+text = ""
+autowrap_mode = 2
+
+[node name="Primary" type="Button" parent="Dialog"]
+unique_name_in_owner = true
+offset_left = 26.0
+offset_top = 274.0
+offset_right = 212.0
+offset_bottom = 322.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 20
+text = ""
+
+[node name="Secondary" type="Button" parent="Dialog"]
+unique_name_in_owner = true
+theme_type_variation = &"Paper"
+offset_left = 224.0
+offset_top = 274.0
+offset_right = 410.0
+offset_bottom = 322.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 20
+text = ""

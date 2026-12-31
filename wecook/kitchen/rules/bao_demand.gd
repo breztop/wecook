@@ -2,6 +2,7 @@ extends RefCounted
 ## UI-only reservation classification shared by restaurant and race advice.
 ## Does not advance work, change food, reserve plates or mutate order ledgers.
 const Food:=preload("res://kitchen/rules/kitchen_food_catalog.gd")
+const Orders:=preload("res://kitchen/rules/order_demand.gd")
 
 
 static func committed_dish(item:int,kind:int=-1)->int:
@@ -33,10 +34,4 @@ static func counts(slots:Dictionary,held:Array=[])->Dictionary:
 # The score-race ticket array is already ordered by release/deadline.
 # Return a new array; never consume actual tickets or caller's count map.
 static func uncovered(orders:Array,reserved:Dictionary)->Array:
-	var remaining:Array=[]
-	var count:=reserved.duplicate()
-	for order in orders:
-		var key:int=order.recipe.components
-		if int(count.get(key,0))>0:count[key]-=1
-		else:remaining.append(order)
-	return remaining
+	return Orders.uncovered(orders,reserved,func(order):return order.recipe.components)

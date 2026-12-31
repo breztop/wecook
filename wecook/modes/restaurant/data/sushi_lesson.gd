@@ -2,13 +2,7 @@ extends "service_guide.gd"
 ## Lesson five: distinctive plate economy. A rice plate plus a fish/nori
 ## plate can legally merge while retaining an empty plate. Also handle
 ## the two normal assembly directions and the actual waiting guest.
-static var _sushi_key:Array=[]
-static var _sushi_result:Dictionary={}
 
-static func _ordered(s:Dictionary)->Array:
-	var waits:Array=s.guests.filter(func(g):return g.state=="wait")
-	waits.sort_custom(func(a,b):return a.left<b.left)
-	return waits
 
 static func _merge(s:Dictionary,h:String)->Dictionary:
 	var plan:=_matching_assembly(s,h,[Menu.key(I.FISH_ROLL)])
@@ -136,11 +130,7 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 	return _plate_care(s,hands,s.stock<=1)
 
 static func step(s:Dictionary)->Dictionary:
-	if s.mode!="quick" or s.chapter!=5 or s.phase!="open" or s.paused:return {}
+	if not _active_lesson(s,5):return {}
 	var waits:=_ordered(s)
-	var key:=_state_key(s)
-	for guest in waits:key.append(guest.table)
-	if key!=_sushi_key:
-		_sushi_key=key
-		_sushi_result=_choose(s,waits)
-	return _sushi_result
+	var extra:Array=waits.map(func(g):return g.table)
+	return _cached_step(s,func():return _choose(s,waits),extra)

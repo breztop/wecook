@@ -1,5 +1,6 @@
 extends RefCounted
-const Map = preload("res://modes/restaurant/levels/corner.gd")
+const IO := preload("res://game/save_io.gd")
+const FILE_LIMIT := 2097152
 const Menu = preload("res://modes/restaurant/data/menu.gd")
 const Course = preload("res://modes/restaurant/data/tutorial_course.gd")
 const VERSION = 7
@@ -19,63 +20,55 @@ func _init(path := ""):
 
 
 func write(key: String, data: Dictionary) -> bool:
-	var path = base + key + ".save"
-	var file = FileAccess.open(path + ".new", FileAccess.WRITE)
-	if not file:
+	if not _valid(key, data):
 		return false
-	var payload = var_to_bytes({"version": VERSION, "data": data})
-	file.store_32(payload.size())
-	file.store_buffer(payload)
-	file.close()
-	if FileAccess.file_exists(path) and not load_file(path).is_empty():
-		if DirAccess.copy_absolute(path, path + ".bak") != OK:
-			return false
-	return DirAccess.rename_absolute(path + ".new", path) == OK
+	return IO.save_record(base + key + ".save", data, VERSION, FILE_LIMIT,
+		func(path): return _valid(key, load_file(path))) == OK
 
 
 func load_file(path):
-	if not FileAccess.file_exists(path):
-		return {}
-	var file = FileAccess.open(path, FileAccess.READ)
-	if not file or file.get_length() < 8 or file.get_length() > 2097152:
-		return {}
-	var length = file.get_32()
-	if length != file.get_length() - 4:
-		return {}
-	var record = bytes_to_var(file.get_buffer(length))
-	if (
-		not record is Dictionary
-		or record.get("version") != VERSION
-		or not record.get("data") is Dictionary
-	):
-		return {}
-	var data = record.data
-	return data
+	return IO.read_record(path, VERSION, FILE_LIMIT)
+
+
+static func _finite_number(value: Variant) -> bool:
+	return (value is int or value is float) and is_finite(float(value))
+
+
+func _valid(key: String, data: Dictionary) -> bool:
+	if data.is_empty():
+		return false
+	if key == "profile":
+		# Missing optional fields retain the current-version defaults.
+		if not data.get("wins") is int or data.wins < 0:
+			return false
+		for k in profile:
+			if data.has(k) and typeof(data[k]) != typeof(profile[k]):
+				return false
+		if not data.get("timed_records", {}).values().all(func(v): return v is int):
+			return false
+		if not data.get("lesson_records", {}).values().all(func(v): return v is Dictionary):
+			return false
+		return true
+	if data.get("phase") != "prep" or data.get("mode") != "career" or not data.get("players") is int or data.players not in [1, 2, 3, 4]:
+		return false
+	if not data.get("family") is int or data.family not in range(Menu.Book.FAMILIES.size()):
+		return false
+	# These per-player arrays are indexed immediately on resume.
+	for k in ["hands", "hand_heat", "hand_units", "moving", "positions"]:
+		if not data.get(k) is Array or data[k].size() != data.players:
+			return false
+	for p in data.players:
+		if not data.hands[p] is String or not _finite_number(data.hand_heat[p]) or not data.hand_units[p] is int or data.moving[p] != -1 or not data.positions[p] is Vector3:
+			return false
+	return data.get("stations") is Array and not data.stations.is_empty() and data.stations.all(
+		func(m):
+			return m is Dictionary and Menu.MACHINES.has(m.get("kind")) and m.get("cell") is Vector2i and m.get("rot") is int and m.get("item") is String and _finite_number(m.get("time")) and m.get("units") is int and m.get("level") is int and m.get("guest") is int)
 
 
 func read(key):
 	for ext in [".save", ".save.bak"]:
-		var data = load_file(base + key + ext)
-		if data.is_empty():
-			continue
-		if key == "profile":
-			return data
-		if (
-			data.get("phase") != "prep"
-			or data.get("mode") != "career"
-			or data.get("players") not in [1, 2, 3, 4]
-		):
-			continue
-		if not data.get("stations") is Array or data.stations.is_empty():
-			continue
-		if data.stations.all(
-			func(m):
-				return (
-					m is Dictionary
-					and Menu.MACHINES.has(m.get("kind"))
-					and m.get("cell") is Vector2i
-				)
-		):
+		var data: Dictionary = load_file(base + key + ext)
+		if _valid(key, data):
 			return data
 	return {}
 

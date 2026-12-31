@@ -4,8 +4,7 @@ extends "service_guide.gd"
 ## actual Cooking.simulate decide every legal station action.
 const DISHES:=[I.STEAMED_CRAB_DISH,I.STEAMED_LOBSTER_DISH]
 static var _components:Dictionary={}
-static var _seafood_key:Array=[]
-static var _seafood_result:Dictionary={}
+
 
 static func _component(item:String)->String:
 	if _components.is_empty():
@@ -14,30 +13,9 @@ static func _component(item:String)->String:
 				if edge.out!=I.PLATE:_components[Menu.key(edge.out)]=Menu.key(dish)
 	return _components.get(item,"")
 
-static func _ordered(s:Dictionary)->Array:
-	var waits:Array=s.guests.filter(func(g):return g.state=="wait")
-	waits.sort_custom(func(a,b):return a.left<b.left)
-	return waits
-
 static func _uncovered(s:Dictionary,hands:Array,waits:Array)->Array:
-	var count:Dictionary={}
-	for held in hands:
-		var dish:=_component(held)
-		if dish!="":count[dish]=count.get(dish,0)+1
-	for m in s.stations:
-		if m.kind in Menu.sources or m.kind=="table" or m.get("pickup",false):continue
-		var dish:=_component(m.item)
-		if dish!="":count[dish]=count.get(dish,0)+1
-	var result:Array=[]
-	for g in waits:
-		if count.get(g.dish,0)>0:count[g.dish]-=1
-		else:result.append(g)
-	return result
-
-static func _load(s:Dictionary,kind:String,held:String)->int:
-	return _find(s,[kind],func(m):
-		var p:=Cooking.simulate(s,m,held)
-		return not p.is_empty() and p.hand!=held)
+	return _uncovered_orders(s,hands,waits,func(item,_kind):return _component(item),
+		func(m):return m.kind not in Menu.sources and m.kind!="table" and not m.get("pickup",false))
 
 static func _raw_source(s:Dictionary,dish:String)->int:
 	return _find(s,Menu.sources,func(m):
@@ -47,25 +25,7 @@ static func _raw_source(s:Dictionary,dish:String)->int:
 static func _window(s:Dictionary,m:Dictionary)->float:
 	if m.kind!="steam" or m.get("fire",false):return -1.0
 	if Menu.item_id(m.item) not in [I.HOT_STEAMED_CRAB,I.HOT_STEAMED_LOBSTER]:return -1.0
-	var rules:=Menu.rules(s.family)
-	return maxf(0.0,rules.steam_time+rules.burn_grace-m.time)
-
-static func _ready(s:Dictionary,waits:Array)->Array:
-	var result:Array=[]
-	for i in s.stations.size():
-		var m:Dictionary=s.stations[i]
-		var window:=_window(s,m)
-		if window<0.0:continue
-		var p:=Cooking.simulate(s,m,Menu.key(I.PLATE))
-		if p.is_empty():continue
-		var due:=INF
-		for g in waits:
-			if g.dish==p.hand:due=minf(due,g.left)
-		result.append({"id":i,"window":window,"due":due})
-	result.sort_custom(func(a,b):
-		if is_inf(a.due)!=is_inf(b.due):return not is_inf(a.due)
-		return a.due<b.due if is_equal_approx(a.window,b.window) else a.window<b.window)
-	return result
+	return _heat_window(s,m)
 
 static func _choose(s:Dictionary,waits:Array)->Dictionary:
 	var hands:=_active_hands(s)
@@ -75,7 +35,7 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 	var crab:=Menu.key(I.CRAB)
 	var lobster:=Menu.key(I.LOBSTER_RAW)
 	var cut_crab:=Menu.key(I.CUT_CRAB)
-	var ready:=_ready(s,waits)
+	var ready:=_ready_appliances(s,waits,_window)
 	var staged_plate:=_take(s,["counter","board"],plate) if free else -1
 	var rack:=_take(s,["rack"],plate) if free else -1
 	for item in hands:
@@ -122,7 +82,7 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 		elif held==cut_crab:
 			kind="steam";msg="螃蟹已切好，放空蒸笼加热。"
 		if kind=="":continue
-		var dest:=_load(s,kind,held)
+		var dest:=_place_on(s,kind,held)
 		if dest>=0:return _guide(dest,msg)
 		var stage:=_place(s,["counter"],held)
 		if stage>=0:return _guide(stage,"设备正在使用，海鲜先放交接桌。")
@@ -136,7 +96,7 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 		for item in [crab,lobster]:
 			var rinse:=_take(s,["rinse"],item)
 			if rinse<0:continue
-			if _load(s,"board" if item==crab else "steam",item)>=0:
+			if _place_on(s,"board" if item==crab else "steam",item)>=0:
 				return _guide(rinse,"海鲜已洗净，取走再切配。" if item==crab else "龙虾已洗净，取走直接蒸制。")
 			blocked_rinse=rinse;blocked_item=item
 		var board:=_find(s,["board"],func(m):return m.item==crab and Cooking.work(s,m))
@@ -149,7 +109,7 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 				var stage:=_take(s,["counter","board"],item)
 				if stage<0:continue
 				var kind:="steam" if item in [cut_crab,lobster] else "board" if item==crab else "rinse"
-				if _load(s,kind,item)>=0:
+				if _place_on(s,kind,item)>=0:
 					return _guide(stage,"砧板螃蟹已切好，先取走蒸制。" if s.stations[stage].kind=="board" and item==cut_crab else "取交接桌海鲜，继续当前订单。")
 		if blocked_rinse>=0 and _place(s,["counter"],blocked_item)>=0:
 			return _guide(blocked_rinse,"设备正在使用，取洗净海鲜先放交接桌。")
@@ -158,7 +118,7 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 			var source:=_raw_source(s,uncovered[0].dish)
 			if source>=0:
 				var take:=Cooking.simulate(s,s.stations[source],"")
-				if not take.is_empty() and _load(s,"rinse",take.hand)>=0:
+				if not take.is_empty() and _place_on(s,"rinse",take.hand)>=0:
 					return _guide(source,"取待洗螃蟹，先清洗再切配。" if uncovered[0].dish==Menu.key(I.STEAMED_CRAB_DISH) else "取待洗龙虾，先清洗再蒸制。")
 		var heat:=_find(s,["steam"],func(m):return Cooking.processing(s,m)>0.0)
 		if heat>=0 and not hands.has(plate):
@@ -172,13 +132,9 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 	return _guide(-1,"留意海鲜蒸制进度，收盘和洗盘。" if not waits.is_empty() else "客人入座后，面向餐桌按拿放点餐。")
 
 static func step(s:Dictionary)->Dictionary:
-	if s.mode!="quick" or s.chapter!=9 or s.phase!="open" or s.paused:return {}
+	if not _active_lesson(s,9):return {}
 	var waits:=_ordered(s)
-	var key:=_state_key(s)
-	for g in waits:key.append(g.table)
+	var extra:Array=waits.map(func(g):return g.table)
 	for m in s.stations:
-		if m.kind=="steam":key.append(ceili(_window(s,m)))
-	if key!=_seafood_key:
-		_seafood_key=key
-		_seafood_result=_choose(s,waits)
-	return _seafood_result
+		if m.kind=="steam":extra.append(ceili(_window(s,m)))
+	return _cached_step(s,func():return _choose(s,waits),extra)

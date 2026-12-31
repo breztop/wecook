@@ -2,16 +2,12 @@ extends "service_guide.gd"
 ## Lesson 3: actual timed oil state, staged plates and urgent service.
 ## A single read-only decision feeds the existing shared marker/banner;
 ## the ordinary potato prep continues to use the shared tutorial graph.
-static var _fry_key:Array=[]
-static var _fry_result:Dictionary={}
+
 
 static func remaining(s:Dictionary,m:Dictionary)->float:
 	if s.mode!="quick" or s.chapter!=3 or s.phase!="open" or s.paused:return -1.0
 	if m.kind!="fryer" or Menu.item_id(m.item)!=I.HOT_POTATO:return -1.0
-	var rules:=Menu.rules(s.family)
-	# The real shared heat controller retains total elapsed heat time
-	# when changing CUT_POTATO to HOT_POTATO. Do not restart this timer.
-	return maxf(0.0,rules.cook_time+rules.burn_grace-m.time)
+	return _heat_window(s,m)
 
 static func _deadline_guest(s:Dictionary)->Dictionary:
 	var first:Dictionary={}
@@ -24,9 +20,6 @@ static func _timed(target:int,message:String,seconds:int)->Dictionary:
 	plan.args=[seconds]
 	plan.urgent=seconds<=4
 	return plan
-
-static func _stage(s:Dictionary,item:String)->int:
-	return _place(s,["counter"],item)
 
 static func _choose_fry(s:Dictionary)->Dictionary:
 	var hands:=_active_hands(s)
@@ -120,13 +113,8 @@ static func _choose_fry(s:Dictionary)->Dictionary:
 	return _plate_care(s,hands,waits.is_empty() or s.stock<=1)
 
 static func step(s:Dictionary)->Dictionary:
-	if s.mode!="quick" or s.chapter!=3 or s.phase!="open" or s.paused:return {}
-	var key:=_state_key(s)
-	var guest:=_deadline_guest(s)
-	key.append(guest.get("table",-1))
+	if not _active_lesson(s,3):return {}
+	var extra:Array=[_deadline_guest(s).get("table",-1)]
 	for m in s.stations:
-		if m.kind=="fryer":key.append(ceili(remaining(s,m)))
-	if key!=_fry_key:
-		_fry_key=key
-		_fry_result=_choose_fry(s)
-	return _fry_result
+		if m.kind=="fryer":extra.append(ceili(remaining(s,m)))
+	return _cached_step(s,func():return _choose_fry(s),extra)

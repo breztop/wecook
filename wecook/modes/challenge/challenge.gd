@@ -4,6 +4,7 @@ extends Node
 signal back_requested
 signal finished(result: Dictionary)
 
+const Life := preload("res://game/activity_lifecycle.gd")
 const Spec := preload("res://modes/challenge/challenge_spec.gd")
 const Kitchen := preload("res://kitchen/world/kitchen.gd")
 const State := Kitchen.State
@@ -145,9 +146,7 @@ func _mount_kitchen() -> bool:
 	return true
 
 func _clear(node: Node) -> void:
-	if is_instance_valid(node):
-		node.get_parent().remove_child(node)
-		node.queue_free()
+	Life.dispose(node)
 
 func _clear_overlay() -> void:
 	_clear(_overlay_group)
@@ -307,9 +306,7 @@ func _pause() -> void:
 	if not _running:
 		return
 	_paused = true
-	kitchen.set_shift_paused(true)
-	if is_instance_valid(touch):
-		touch.hide()
+	Life.pause_world(kitchen,true,[touch])
 	hud.hide()
 	_clear_overlay()
 	_modal_surface(Rect2(408, 194, 464, 374))
@@ -324,10 +321,8 @@ func _resume() -> void:
 	_clear_overlay()
 	_make_progress()
 	_paused = false
-	kitchen.set_shift_paused(false)
+	Life.pause_world(kitchen,false,[touch])
 	hud.show()
-	if is_instance_valid(touch):
-		touch.show()
 	_refresh_hud()
 
 func _on_shift_finished() -> void:

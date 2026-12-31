@@ -115,57 +115,30 @@ func _camera_spot(i: int) -> Vector3:
 
 
 func _set_blocked(value: bool) -> void:
-	shared_controls.blocked=value
-	shared_controls.flush()
-	shared_world.set_shift_paused(value)
-	for pad in pads:
-		pad.visible=not value
+	Life.pause_world(shared_world,value,pads)
 
 
-func restart() -> void:
-	_close_menu()
-	round_data=Match.new(duration_seconds)
-	countdown_ticks=Match.COUNTDOWN*Engine.physics_ticks_per_second
-	phase=Phase.COUNTDOWN
+func _restart_worlds() -> void:
 	shared_world.start_shift(true,false)
 	shared_world.duel_state().select_team(1)
-	_set_blocked(true)
-	for i in personal_cameras.size():
-		_frame_side(i)
-	audio.pause(false)
-	_update_hud()
 
 
-func _physics_process(_delta: float) -> void:
-	if Input.is_action_just_pressed(&"pause_shift"):
-		request_back()
-		return
-	if phase==Phase.RESULTS and Input.is_action_just_pressed(&"start_shift"):
-		restart()
-		return
-	if phase==Phase.COUNTDOWN:
-		countdown_ticks-=1
-		timer.text=str(maxi(1,ceili(float(countdown_ticks)/Engine.physics_ticks_per_second)))
-		if countdown_ticks<=0:
-			phase=Phase.PLAYING
-			_set_blocked(false)
-		return
-	if phase!=Phase.PLAYING:
-		return
-	var delta:=round_data.next_step(shared_world.state.elapsed)
+func _after_restart_worlds() -> void:
+	for i in personal_cameras.size(): _frame_side(i)
+
+
+func _round_elapsed() -> float:
+	return shared_world.state.elapsed
+
+
+func _advance_worlds(delta: float) -> bool:
 	shared_controls.sample()
 	shared_world._step(delta)
 	shared_world.refresh_world()
 	for i in personal_cameras.size():
 		var camera:=personal_cameras[i]
 		camera.position=camera.position.lerp(_camera_spot(i),1.0-exp(-17.0*delta))
-	if shared_world.state.phase==Kitchen.State.Phase.FINISHED:
-		_finish()
-		return
-	hud_elapsed+=delta
-	if hud_elapsed>=1.0/30.0:
-		hud_elapsed=0
-		_update_hud()
+	return shared_world.state.phase==Kitchen.State.Phase.FINISHED
 
 
 func _update_hud() -> void:
@@ -204,21 +177,8 @@ func _update_hud() -> void:
 	lead_label.modulate=Color("#fff0c9") if gap>0 else Color("#d4f1ff") if gap<0 else Color.WHITE
 
 
-func _finish() -> void:
-	phase=Phase.RESULTS
-	_set_blocked(true)
-	_update_hud()
+func _settle_round() -> void:
 	var s:=shared_world.duel_state()
 	round_data.forfeited=0
 	round_data.totals=s.team_stats(1)
 	round_data.totals.append_array(s.team_stats(2))
-	var result:=Result.instantiate() as Control
-	_attach_menu(result)
-	var title:=tr("Draw") if round_data.winner()==0 else tr("P%d wins!")%round_data.winner()
-	result.display(title,"P1  %d    :    %d  P2\n%s  %d : %d\n%s  %d : %d"%[
-		round_data.totals[0],round_data.totals[Match.Stat.COUNT],
-		tr("Orders served"),round_data.totals[1],round_data.totals[Match.Stat.COUNT+1],
-		tr("Orders expired"),round_data.totals[2],round_data.totals[Match.Stat.COUNT+2]])
-	result.get_node("Dialog/Secondary").text=tr("Arena")
-	result.restart_requested.connect(restart)
-	result.home_requested.connect(back_requested.emit)

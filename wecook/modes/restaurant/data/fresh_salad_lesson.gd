@@ -3,11 +3,7 @@ extends "service_guide.gd"
 ## order matching, the alternative tomato-first plate, and split handoffs.
 ## Basic chopping and the first lesson's full walk-through are not
 ## repeated. The marker and banner consume one shared choice as in lesson 1.
-static var _fresh_key:Array=[]
-static var _fresh_result:Dictionary={}
 
-static func _stage(s:Dictionary,item:String)->int:
-	return _place(s,["counter"],item)
 
 static func _present(s:Dictionary,item:String)->bool:
 	return _active_hands(s).has(item) or _find(s,["counter","board"],func(m):return m.item==item)>=0
@@ -124,9 +120,5 @@ static func _choose_fresh(s:Dictionary)->Dictionary:
 	return {}
 
 static func step(s:Dictionary)->Dictionary:
-	if s.mode!="quick" or s.chapter!=2 or s.phase!="open" or s.paused:return {}
-	var key:=_state_key(s)
-	if key!=_fresh_key:
-		_fresh_key=key
-		_fresh_result=_choose_fresh(s)
-	return _fresh_result
+	if not _active_lesson(s,2):return {}
+	return _cached_step(s,func():return _choose_fresh(s))

@@ -1,13 +1,7 @@
 extends "service_guide.gd"
 ## Lesson six keeps the single shared recipe/heat system. Coordinate the
 ## actual two ovens, finite clean plates and table/takeaway destinations.
-static var _pizza_key:Array=[]
-static var _pizza_result:Dictionary={}
 
-static func _ordered(s:Dictionary)->Array:
-	var waits:Array=s.guests.filter(func(g):return g.state=="wait")
-	waits.sort_custom(func(a,b):return a.left<b.left)
-	return waits
 
 static func _target(g:Dictionary)->int:
 	return g.pickup if g.pickup>=0 else g.table
@@ -24,8 +18,7 @@ static func _window(s:Dictionary,m:Dictionary)->float:
 	if m.kind!="oven" or m.get("fire",false):return -1.0
 	var item:=Menu.item_id(m.item)
 	if item not in [I.HOT_PIZZA,I.HOT_SALAMI_PIZZA,I.HOT_CHICKEN_PIZZA]:return -1.0
-	var rules:=Menu.rules(s.family)
-	return maxf(0.0,rules.bake_time+rules.burn_grace-m.time)
+	return _heat_window(s,m)
 
 # Determine the output of a complete tray through the same catalog heat
 # transition and canonical plate plan; the guide never bakes or changes it.
@@ -40,25 +33,6 @@ static func _goal_mask(s:Dictionary,oven:Dictionary,dish:String)->int:
 	for raw in Menu.State.COOKED:
 		if Menu.State.TRAYS.has(raw) and _baked_dish(s,oven,raw)==dish:return Menu.State.TRAYS[raw]
 	return -1
-
-static func _ready(s:Dictionary,waits:Array)->Array:
-	var result:Array=[]
-	for i in s.stations.size():
-		var m:Dictionary=s.stations[i]
-		var window:=_window(s,m)
-		if window<0.0:continue
-		var p:=Cooking.simulate(s,m,Menu.key(I.PLATE))
-		if p.is_empty() or p.hand=="":continue
-		var due:=INF
-		for g in waits:
-			if g.dish==p.hand:due=minf(due,g.left)
-		result.append({"id":i,"window":window,"due":due})
-	# A ready order beats an unrequested item, then rescue the actual
-	# most urgent oven; if equal, choose the shorter customer deadline.
-	result.sort_custom(func(a,b):
-		if is_inf(a.due)!=is_inf(b.due):return not is_inf(a.due)
-		return a.due<b.due if is_equal_approx(a.window,b.window) else a.window<b.window)
-	return result
 
 static func _nearest_plate(s:Dictionary,oven:int,kinds:Array)->int:
 	var result:=-1
@@ -131,7 +105,7 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 	var plate:=Menu.key(I.PLATE)
 	var empty_tray:=Menu.key(I.TRAY_0)
 	var burnt:=Menu.key(I.BURNT_TRAY)
-	var ready:=_ready(s,waits)
+	var ready:=_ready_appliances(s,waits,_window)
 	var ready_step:=_ready_step(s,hands,ready)
 	# In a genuine two-cook situation another held clean plate can
 	# rescue an urgent bake without asking the plated cook to drop it.
@@ -214,13 +188,9 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 	return _plate_care(s,hands,waits.is_empty() or s.stock<=2)
 
 static func step(s:Dictionary)->Dictionary:
-	if s.mode!="quick" or s.chapter!=6 or s.phase!="open" or s.paused:return {}
+	if not _active_lesson(s,6):return {}
 	var waits:=_ordered(s)
-	var key:=_state_key(s)
-	for g in waits:key.append([_target(g),g.dish])
+	var extra:Array=waits.map(func(g):return [ _target(g),g.dish])
 	for m in s.stations:
-		if m.kind=="oven":key.append(ceili(_window(s,m)))
-	if key!=_pizza_key:
-		_pizza_key=key
-		_pizza_result=_choose(s,waits)
-	return _pizza_result
+		if m.kind=="oven":extra.append(ceili(_window(s,m)))
+	return _cached_step(s,func():return _choose(s,waits),extra)

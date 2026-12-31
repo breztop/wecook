@@ -2,7 +2,8 @@ extends RefCounted
 ## Orthographic presentation only. Each device owns its view independently;
 ## the shared-screen view always retains the whole dining room.
 
-const FULL := 3.0
+const View := preload("res://kitchen/world/camera_view.gd")
+const FULL := View.FULL
 const TILT := -43.0
 const HEIGHT := 16.0
 const Map = preload("res://modes/restaurant/levels/corner.gd")
@@ -14,7 +15,7 @@ const HUD_TOP := .105
 const TUTORIAL_TOP := .20
 
 static func overview_frame(viewport: Vector2, queue_count: int, tutorial: bool) -> Dictionary:
-	var base := maxf(14.4, 27.0 * viewport.y / maxf(1.0, viewport.x))
+	var base := View.aspect_span(viewport,14.4,27.0)
 	var origin := Vector3(0,HEIGHT,HEIGHT/tan(deg_to_rad(-TILT)))
 	var slant := sin(deg_to_rad(-TILT))
 	var upright := cos(deg_to_rad(-TILT))
@@ -31,8 +32,7 @@ static func overview_frame(viewport: Vector2, queue_count: int, tutorial: bool) 
 	var lo := end-(HUD_BOTTOM-.5)*size
 	var hi := rear+(.5-top)*size
 	var depth := clampf(0.0,minf(lo,hi),maxf(lo,hi))
-	origin.z += depth/slant
-	return {"origin":origin,"size":size,"bottom":HUD_BOTTOM,"top":top}
+	return {"origin":origin+Vector3(0.0,0.0,depth/slant),"anchor":origin,"size":size,"base":base,"bottom":HUD_BOTTOM,"top":top}
 
 var actor := -1
 var zoom := FULL
@@ -48,8 +48,7 @@ func set_view(index: int, value: float) -> void:
 
 func frame(camera: Camera3D, viewport: Vector2, chefs: Array, home: bool, dt: float, queue_count := 0, tutorial := false) -> void:
 	if home:
-		camera.size = 10.4
-		camera.position = Vector3(-5.35, 16, 14.25)
+		View.approach(camera,Vector3(-5.35,16,14.25),0.0,13.0,.62,10.4)
 		camera.rotation_degrees = Vector3(-48, -12, 0)
 		snap = true
 		return
@@ -57,8 +56,6 @@ func frame(camera: Camera3D, viewport: Vector2, chefs: Array, home: bool, dt: fl
 	if not camera.rotation_degrees.is_equal_approx(angle):
 		camera.rotation_degrees = angle
 	var overview := overview_frame(viewport,queue_count,tutorial)
-	var base := maxf(14.4,27.0*viewport.y/maxf(1.0,viewport.x))
-	var origin := Vector3(0,HEIGHT,HEIGHT/tan(deg_to_rad(-TILT)))
 	var target: Vector3 = overview.origin
 	var size: float = overview.size
 	if actor >= 0 and actor < chefs.size() and zoom < FULL:
@@ -66,22 +63,9 @@ func frame(camera: Camera3D, viewport: Vector2, chefs: Array, home: bool, dt: fl
 		# chef with a small anticipatory offset, not another player's data.
 		var chef = chefs[actor]
 		if chef.visible:
-			var focus: Vector3 = chef.position + chef.velocity.slide(Vector3.UP).limit_length(5.2)*.045
-			focus.y = 0
+			var at := View.focus(chef.position,chef.velocity,.045)
 			var amount := clampf((FULL-zoom)/1.35, 0.0, 1.0)
-			target = overview.origin.lerp(origin,amount) + Vector3(clampf(focus.x,-7.35,7.35),0,clampf(focus.z,-5.05,5.05))*amount
-			size = lerpf(base*.68,overview.size,zoom/FULL)
-	if snap or dt <= 0:
-		if not camera.position.is_equal_approx(target):
-			camera.position = target
-		if not is_equal_approx(camera.size, size):
-			camera.size = size
-		snap = false
-	else:
-		var smooth := 1.0 - exp(-13.0*dt)
-		# Bound lag in fast movement so a dash cannot take a chef out of view.
-		var next := target + ((camera.position-target)*(1.0-smooth)).limit_length(.62)
-		if not camera.position.is_equal_approx(next):
-			camera.position = next
-		if not is_equal_approx(camera.size, size):
-			camera.size = lerpf(camera.size,size,smooth)
+			target = View.bounded_pan(overview.origin.lerp(overview.anchor,amount),Vector3.ZERO,at,Vector2(7.35,5.05),amount)
+			size = View.zoom_span(overview.size,overview.base*.68,zoom)
+	View.approach(camera,target,0.0 if snap else dt,13.0,.62,size)
+	snap = false

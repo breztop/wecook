@@ -1,6 +1,7 @@
 extends RefCounted
 
 const State := preload("res://kitchen/rules/kitchen_state.gd")
+const IO := preload("res://game/save_io.gd")
 
 var _data := ConfigFile.new()
 var _path: String
@@ -11,7 +12,10 @@ func _init(path: String) -> void:
 
 
 func load_from_disk() -> Error:
-	var error := _data.load(_path)
+	var next := ConfigFile.new()
+	var error := IO.load_config(next, _path)
+	if error == OK:
+		_data = next
 	return OK if error == ERR_FILE_NOT_FOUND else error
 
 
@@ -37,10 +41,7 @@ func save_result(state: State, co_op: bool, online := false) -> Error:
 	_data.set_value("best_stars", key, best_stars)
 	if _path.is_empty():
 		return OK
-	var temporary := _path + ".tmp"
-	var error := _data.save(temporary)
-	if error == OK:
-		error = DirAccess.rename_absolute(temporary, _path)
+	var error := IO.save_config(_data, _path)
 	if error != OK:
 		_data.set_value("best_scores", key, previous_score)
 		_data.set_value("best_stars", key, previous_stars)

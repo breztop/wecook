@@ -137,6 +137,12 @@ static func heat_time(slot: Slot, rules: Rules) -> float:
 	return rules.boil_time if slot.kind in [Kind.RANGE, Kind.SOUP] else rules.cook_time
 
 
+# Signed seconds until ready (or spoilage); presentation decides whether
+# to clamp negatives. Same local slot clock and heat duration in every mode.
+static func remaining_heat(slot:Slot,rules:Rules,with_grace:=false)->float:
+	return heat_time(slot,rules)+(rules.burn_grace if with_grace else 0.0)-slot.timer
+
+
 # Pure duration for progress presentation and automation readiness.
 static func processing_duration(slot: Slot, rules: Rules) -> float:
 	if slot.kind == Kind.SINK: return rules.wash_time if slot.stack else 0.0

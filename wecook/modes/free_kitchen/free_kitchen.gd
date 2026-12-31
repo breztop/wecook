@@ -6,6 +6,7 @@ signal finished(result: Dictionary)
 signal layout_saved(record: Dictionary)
 ## Local successful save signal only. Outer application may later attach private sync.
 
+const Life := preload("res://game/activity_lifecycle.gd")
 const EditorScene := preload("res://modes/free_kitchen/free_editor.tscn")
 const Layout := preload("res://modes/free_kitchen/free_layout.gd")
 const OrderCard := preload("res://ui/order_card.gd")
@@ -181,13 +182,11 @@ func _dispose_world() -> void:
 	if is_instance_valid(touch):
 		touch.hide() # normal touch_pad release path
 		touch._reset_controls()
-		overlay.remove_child(touch)
-		touch.queue_free()
+		Life.dispose(touch)
 		touch = null
 	if is_instance_valid(world):
 		world.set_shift_paused(true)
-		remove_child(world)
-		world.queue_free()
+		Life.dispose(world)
 		world = null
 
 
@@ -363,10 +362,7 @@ func _build_ui() -> void:
 	_recipe_panel.hide()
 	_recipe_panel.visibility_changed.connect(func():
 		if is_instance_valid(world):
-			world.controls.blocked = _recipe_panel.visible
-			world.set_shift_paused(_recipe_panel.visible)
-			if is_instance_valid(touch):
-				touch.visible = not _recipe_panel.visible)
+			Life.pause_world(world,_recipe_panel.visible,[touch]))
 	# Fit buttons to safe area and allow expanding landscape on mobile.
 	var fit := func():
 		var safe := ScreenLayout.safe_rect(overlay)

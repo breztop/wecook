@@ -153,6 +153,7 @@ static func brief(stop: int) -> String:
 # Display-only guidance derived from the shared recipe graph and the same
 # hand plans the restaurant actually executes. No second recipe table.
 const Cooking := preload("res://modes/restaurant/rules/cooking.gd")
+const Guide := preload("res://modes/restaurant/data/service_guide.gd")
 const VESSELS := [I.PLATE,I.SKILLET,I.POT,I.TRAY_0,I.BOWL]
 static var _ingredients := {}
 static var _hint_key: Array = []
@@ -215,10 +216,7 @@ static func _progress(s: Dictionary, m: Dictionary, held: int, relevant: Diction
 # This lesson introduces multi-component assembly. Recommend a real
 # available counter and shared assembly action, not a parallel recipe.
 static func _can_stage(s:Dictionary,key:String)->bool:
-	return s.stations.any(func(m):
-		if m.kind!="counter" or m.item!="":return false
-		var plan:=Cooking.simulate(s,m,key)
-		return not plan.is_empty() and plan.item==key)
+	return Guide._find(s,["counter"],func(m):return m.item=="" and Cooking.simulate(s,m,key).get("item","")==key)>=0
 
 
 static func _extra_assembly(s:Dictionary,base_id:int,raw_id:int,cut_id:int,dish_id:int,messages:Array,localized:bool)->String:
@@ -265,19 +263,13 @@ static func _burger_assembly(s:Dictionary,localized:bool)->String:
 	if s.hands.has(cut) and _can_stage(s,cut):
 		return _say("牛肉加热中，切好的芝士先放空桌。",[],localized)
 	if not s.hands.has("") or s.hands.has(raw) or s.hands.has(cut) or s.stations.any(func(m):return m.item in [raw,cut]):return ""
-	var source:bool=s.stations.any(func(m):
-		if m.kind!="cheese":return false
-		var plan:=Cooking.simulate(s,m,"")
-		return not plan.is_empty() and plan.hand==raw)
+	var source:bool=Guide._take(s,["cheese"],raw)>=0
 	var board:bool=s.stations.any(func(m):return m.kind=="board" and m.item=="" and not Cooking.simulate(s,m,raw).is_empty())
 	var stage:bool=_can_stage(s,cut)
 	if not source or not board or not stage:return ""
 	if s.players==1:return _say("煎肉时切芝士，先放到空桌。",[],localized)
 	if s.hands.has(plate):return _say("一人等牛肉装盘，另一人切芝士。",[],localized)
-	var rack:bool=s.stations.any(func(m):
-		if m.kind!="rack":return false
-		var plan:=Cooking.simulate(s,m,"")
-		return not plan.is_empty() and plan.hand==plate)
+	var rack:bool=Guide._take(s,["rack"],plate)>=0
 	return _say("煎肉时一人取净盘，另一人切芝士。",[],localized) if rack else ""
 
 
@@ -306,10 +298,7 @@ static func _sushi_advice(s:Dictionary,localized:bool)->String:
 		var fish:=Menu.key(I.FISH)
 		var cut:=Menu.key(I.CUT_FISH)
 		if not s.hands.has(fish) and not s.hands.has(cut) and not s.hands.has(fish_plate) and not s.stations.any(func(m):return m.item in [fish,cut,fish_plate,fish_nori,fish_rice]):
-			var source:bool=s.stations.any(func(m):
-				if m.kind!="catch":return false
-				var plan:=Cooking.simulate(s,m,"")
-				return not plan.is_empty() and plan.hand==fish)
+			var source:bool=Guide._take(s,["catch"],fish)>=0
 			var board:bool=s.stations.any(func(m):return m.kind=="board" and m.item=="" and not Cooking.simulate(s,m,fish).is_empty())
 			if source and board:
 				return _say("煮饭时切鱼装盘。" if s.players==1 else "一人煮饭，另一人切鱼装盘。",[],localized)
@@ -330,10 +319,7 @@ static func _pizza_advice(s:Dictionary,orders:Dictionary,localized:bool)->String
 		if served.is_empty() or not orders.has(served.hand):continue
 		if s.hands.has(plate):
 			return _say("披萨已熟，用净盘取出。",[],localized)
-		if empty and s.stations.any(func(st):
-			if st.kind!="rack":return false
-			var plan:=Cooking.simulate(s,st,"")
-			return not plan.is_empty() and plan.hand==plate):
+		if empty and Guide._take(s,["rack"],plate)>=0:
 			return _say("披萨已熟，先取净盘再装盘。",[],localized)
 	for m in s.stations:
 		if m.kind=="oven" and _active_station(m) and m.item==burnt and empty:
@@ -688,25 +674,11 @@ static func _suggest(s: Dictionary, localized: bool) -> String:
 	return _say("取所需配料，按菜谱组合装盘。",[],localized)
 
 
+const LessonProviders := [Opening,FreshSalad,FryLesson,BurgerLesson,SushiLesson,PizzaLesson,PastaLesson,BaoLesson,SeafoodLesson,WrapLesson]
+
 static func service_step(s:Dictionary)->Dictionary:
-	var opening:=Opening.step(s)
-	if not opening.is_empty():return opening
-	var fresh:=FreshSalad.step(s)
-	if not fresh.is_empty():return fresh
-	var fry:=FryLesson.step(s)
-	if not fry.is_empty():return fry
-	var burger:=BurgerLesson.step(s)
-	if not burger.is_empty():return burger
-	var sushi:=SushiLesson.step(s)
-	if not sushi.is_empty():return sushi
-	var pizza:=PizzaLesson.step(s)
-	if not pizza.is_empty():return pizza
-	var pasta:=PastaLesson.step(s)
-	if not pasta.is_empty():return pasta
-	var bao:=BaoLesson.step(s)
-	if not bao.is_empty():return bao
-	var seafood:=SeafoodLesson.step(s)
-	return WrapLesson.step(s) if seafood.is_empty() else seafood
+	if s.mode!="quick" or s.chapter<1 or s.chapter>LessonProviders.size():return {}
+	return LessonProviders[s.chapter-1].step(s)
 
 
 static func hint(s: Dictionary, localized := false) -> String:

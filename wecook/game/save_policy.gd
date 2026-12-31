@@ -7,14 +7,6 @@ static func testing() -> bool:
 
 
 static func start() -> void:
+	# Test progress is in-memory; old records are not read or erased.
 	if not testing():
 		DirAccess.make_dir_recursive_absolute("user://release")
-		return
-	var legacy := ["campaign.cfg"]
-	for i in range(1, preload("res://levels/catalog.gd").NAMES.size()+1):
-		legacy.append("level_%02d.cfg" % i)
-	for name in legacy:
-		for suffix in ["", ".tmp"]:
-			var path: String = "user://" + name + suffix
-			if FileAccess.file_exists(path) and DirAccess.remove_absolute(path) != OK:
-				push_warning("Cannot remove old test record " + path)
