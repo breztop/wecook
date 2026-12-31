@@ -523,7 +523,7 @@ position = Vector3(-10.62, 0, 4.72)
 station_id = &"a_hatch"
 rotation_degrees = Vector3(0, 180, 0)
 pass_style = 1
-station_label = "Serve"
+station_label = "P1 · Serve"
 
 [node name="WestCounter4" parent="World/Stations" instance=ExtResource("counter")]
 position = Vector3(-9.44, 0, 4.72)
@@ -604,7 +604,7 @@ position = Vector3(10.62, 0, 4.72)
 station_id = &"b_hatch"
 rotation_degrees = Vector3(0, 180, 0)
 pass_style = 1
-station_label = "Serve"
+station_label = "P2 · Serve"
 
 [node name="EastCounter4" parent="World/Stations" instance=ExtResource("counter")]
 position = Vector3(9.44, 0, 4.72)

@@ -77,16 +77,25 @@ func _run() -> void:
 		s.interact(team,StringName(prefix+"plates"))
 		s.interact(team,StringName(prefix+"prep"))
 		check(s.held_item(team)==State.Item.FISH_PLATE,"Team plates its own sashimi")
+	# Cross-service scores the destination, not the chef; unmatched tickets never consume food.
 	s.interact(1,&"b_hatch")
-	check(s.team_stats(1)[0]==0 and s.hands[1]==State.Item.FISH_PLATE,"Rival hatch cannot steal or credit order")
-	s.interact(1,&"a_hatch")
-	check(s.team_stats(1)[0]>0 and s.team_stats(2)[0]==0 and s.team_stats(2)[1]==0,"Team score and order ledger independent")
-	s.select_team(2)
-	check(s.orders.size()==1 and s.matching_order(State.Item.FISH_PLATE)==0,"Rival ticket remains untouched")
-	s.interact(2,&"b_hatch")
-	check(s.team_stats(1)==s.team_stats(2),"Same service earns exactly equal score")
+	check(s.team_stats(1)[0]==0 and s.team_stats(2)[0]==100 and s.held_item(1)==State.Item.EMPTY,"A serving B grants only B points")
+	check(not s.can_use(2,&"b_hatch") and s.held_item(2)==State.Item.FISH_PLATE,"B hatch has no matching ticket; dish retained")
+	s.interact(2,&"a_hatch")
+	check(s.team_stats(1)==s.team_stats(2) and s.team_stats(1)[0]==100 and s.held_item(2)==State.Item.EMPTY,"B serving A grants only A points")
 	s.select_team(1)
-	check(not s.can_use(1,&"b_fish") and not s.can_use(2,&"a_fish"),"Rival cannot take supplies")
+	check(s.can_use(1,&"b_fish") and s.can_use(2,&"a_fish"),"Both chefs can use either ingredient cabinet")
+	s.interact(1,&"b_fish")
+	s.interact(1,&"b_prep")
+	var cross_work: Dictionary[int,StringName]={2:&"b_prep"}
+	s.advance(s.rules.chop_time+.01,cross_work)
+	check(s.slots[&"b_prep"].item==State.Item.CUT_FISH,"B can finish A's prep on shared board")
+	s.interact(1,&"b_prep")
+	s.interact(1,&"b_work_1")
+	s.interact(2,&"b_work_1")
+	check(s.held_item(2)==State.Item.CUT_FISH and s.held_item(1)==State.Item.EMPTY,"A stages food and B takes it")
+	s.interact(2,&"b_bin")
+	check(s.held_item(2)==State.Item.EMPTY,"shared food discard")
 	host.cooks[1].position=Vector3(-3,0,2.6)
 	for i in range(120):
 		await physics_frame
@@ -98,9 +107,9 @@ func _run() -> void:
 	check(s.slots[&"a_factory"].timer>0,"factory initially charging")
 	host.advance_work(31.0,{})
 	check(s.slots[&"a_factory"].timer==0 and s.slots[&"b_factory"].timer==0,"both factories produce after 30 seconds")
-	host.cooks[1].position=host.stations[&"a_factory"].position+Vector3(0,0,1.1)
-	check(host.try_interact_result(1,&"a_factory")==Shared.UseResult.APPLIED and s.carrying(1),"first player takes own obstacle")
-	check(s.slots[&"a_factory"].timer==30 and s.held_item(1)==State.Item.EMPTY,"stock restarts without edible inventory")
+	host.cooks[1].position=host.stations[&"b_factory"].position+Vector3(0,0,1.1)
+	check(host.try_interact_result(1,&"b_factory")==Shared.UseResult.APPLIED and s.carrying(1),"first player takes rival factory obstacle")
+	check(s.slots[&"b_factory"].timer==30 and s.held_item(1)==State.Item.EMPTY,"stock restarts without edible inventory")
 	check(not s.can_use(1,&"a_fish") and not s.can_use(1,&"b_factory"),"carrying excludes food and another crate")
 	host.cooks[1].position=Vector3(8.26,0,1.18)
 	host.cooks[1].face(Vector3.RIGHT)
@@ -116,6 +125,8 @@ func _run() -> void:
 	await physics_frame
 	var pad:=host.obstacles[0].position
 	check(not pad_clear(host,pad) and host.obstacles[0].collision_layer==1,"active crate blocks real capsule")
+	var collider:=host.obstacles[0].get_node("Collision").shape as BoxShape3D
+	check(collider.size==Shared.CRATE_SIZE and is_equal_approx(host.obstacles[0].rotation.y,0.0),"larger one-cell crate aligns to actual grid")
 	var extension:=s.barrier_snapshot()
 	check(guest.duel_state().valid_barrier_snapshot(extension),"bounded barrier snapshot valid")
 	guest.duel_state().apply_barrier_snapshot(extension)
@@ -186,7 +197,7 @@ func _run() -> void:
 		s.lifetimes[i]=float(28000-i*211)/1000
 		s.slots[s.BARRIERS[i]].timer=float(211+i*413)/1000
 	var packet:=sync.snapshot(1,1)
-	packet.append_array(PackedInt32Array([215,2]).to_byte_array())
+	packet.append_array(PackedInt32Array([215,2,0,31000,1,40000,-1,0,-1,0]).to_byte_array())
 	packet.append_array(s.barrier_snapshot().to_byte_array())
 	print("ARENA2 maximum-loaded packet bytes ",packet.size()," / 1200")
 	check(packet.size()<=1200,"full four barriers and loose-food snapshot stays bounded")
@@ -197,7 +208,21 @@ func _run() -> void:
 	for i in 4:s.lifetimes[i]=0
 	s.hands[1]=State.Item.FISH
 	host.cooks[1].position=Vector3(-2.2,0,2.6)
-	check(not host.flight.aim_path(1,Vector2.RIGHT).valid,"Throws cannot contaminate rival kitchen")
+	var path:=host.flight.aim_path(1,Vector2.RIGHT)
+	check(path.valid and path.target.x>0,"Cross-region throw permitted")
+	check(host.flight.launch(1,Vector2.RIGHT),"Actual shared throw launches")
+	var thrown_id:=host.flight.food.serial
+	if not host.flight.food.parcels.has(thrown_id):quit(1);return
+	var parcel=host.flight.food.parcels[thrown_id]
+	s.carried|=2
+	check(not host.flight.food.collect(s,2,thrown_id),"crate carrier cannot catch a second held object")
+	s.carried&=~2
+	host.cooks[2].position=Vector3(parcel.target.x,0,parcel.target.z)
+	host.flight.advance(.6,{})
+	if host.flight.food.parcels.has(thrown_id):
+		check(host.flight.pick(2,thrown_id),"B can pick A's landed food")
+	check(s.held_item(2)==State.Item.FISH,"B receives A's thrown food")
+	s.hands[2]=State.Item.EMPTY
 	host.get_parent().queue_free()
 	guest.get_parent().queue_free()
 	await process_frame

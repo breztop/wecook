@@ -1,7 +1,7 @@
 extends "res://kitchen/rules/kitchen_state.gd"
 
 ## Two order ledgers, one physical inventory. Actor identity never changes
-## when visiting the rival kitchen. Temporary obstacles can be cleared by either team.
+## when visiting the rival kitchen; the serving hatch selects the score ledger.
 const OrderLedger := preload("res://kitchen/rules/kitchen_order_state.gd")
 const PRODUCTION := 30.0
 const LIFETIME := 30.0
@@ -100,15 +100,14 @@ func carrying(actor: int) -> bool:
 
 
 func touch_action_label(actor:int,id:StringName)->String:
-	if id in FACTORIES: return "Take crate" if team_of(id)==actor else ""
+	if id in FACTORIES: return "Take crate"
 	if id in BARRIERS: return "Clear"
 	if id in PLACEMENTS: return "Place crate"
-	if actor in [1,2] and team_of(id)==actor:return super.touch_action_label(actor,id)
-	return ""
+	return super.touch_action_label(actor,id)
 
 
-func _team_order(actor: int, item: Item) -> int:
-	return matching_order(item) if actor == view_team else accounts[actor - 1].matching_order(item)
+func _team_order(team: int, item: Item) -> int:
+	return matching_order(item) if team == view_team else accounts[team - 1].matching_order(item)
 
 
 func resolve_hand_plan(actor: int, id: StringName) -> Vector3i:
@@ -120,11 +119,9 @@ func resolve_hand_plan(actor: int, id: StringName) -> Vector3i:
 	if id in BARRIERS:
 		return _decision(HandAction.HOLD if lifetimes[BARRIERS.find(id)]>0 and held_item(actor)==Item.EMPTY else HandAction.REJECT)
 	if id in FACTORIES:
-		return _decision(HandAction.SURFACE_TAKE if team_of(id)==actor and slots[id].timer<=0.001 and held_item(actor)==Item.EMPTY else HandAction.REJECT)
-	if team_of(id) != actor:
-		return _decision(HandAction.REJECT)
+		return _decision(HandAction.SURFACE_TAKE if slots[id].timer<=0.001 and held_item(actor)==Item.EMPTY else HandAction.REJECT)
 	if slots[id].kind == Kind.HATCH:
-		return _decision(HandAction.SERVE if _team_order(actor, held_item(actor)) >= 0 else HandAction.REJECT)
+		return _decision(HandAction.SERVE if _team_order(team_of(id), held_item(actor)) >= 0 else HandAction.REJECT)
 	return super.resolve_hand_plan(actor,id)
 
 
@@ -138,10 +135,8 @@ func action_hint(actor_id: int, station_id: StringName, resolved := -1) -> Strin
 	if station_id in FACTORIES:
 		return "Factory producing" if slots[station_id].timer>0.001 else "Take crate"
 	if carrying(actor_id):return "Place crate first"
-	if team_of(station_id) != actor_id:
-		return "Rival equipment"
 	if slots[station_id].kind == Kind.HATCH:
-		return "Serve active dish" if _team_order(actor_id, held_item(actor_id)) >= 0 else "Bring a plated dish with an active order"
+		return tr("Serve P%d order") % team_of(station_id) if _team_order(team_of(station_id), held_item(actor_id)) >= 0 else tr("No active order at P%d hatch") % team_of(station_id)
 	return super.action_hint(actor_id,station_id,resolved)
 
 
@@ -167,16 +162,16 @@ func apply_hand(actor_id: int, station_id: StringName, action: HandAction, food 
 			_announce(actor_id,"Obstacle placed")
 		return action
 	if carrying(actor_id):return HandAction.REJECT
-	if team_of(station_id) != actor_id:
-		return HandAction.REJECT
-	return super.apply_hand(actor_id,station_id,action,food)
-
-
-func _serve(actor_id: int, item: Item) -> void:
+	if action != HandAction.SERVE:
+		return super.apply_hand(actor_id,station_id,action,food)
+	if resolve_hand(actor_id,station_id)!=HandAction.SERVE:return HandAction.REJECT
 	var original := view_team
-	select_team(actor_id)
-	super._serve(actor_id,item)
+	select_team(team_of(station_id))
+	var before := score
+	var result := super.apply_hand(actor_id,station_id,action,food)
+	if result==HandAction.SERVE and score>before:_announce(actor_id,"P%d +%d"%[view_team,score-before])
 	select_team(original)
+	return result
 
 
 func advance(delta: float, held_work: Dictionary[int, StringName]) -> void:

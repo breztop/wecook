@@ -36,7 +36,7 @@ func _init() -> void:
 	lan_title = "LAN market duel"
 	help = "Two kitchens, one street. Deliver orders or carry crates to block rival aisles."
 	directory = "wecook-1v1-shared"
-	version = 2
+	version = 3
 	entry_level = 0
 	kitchen_scene_path = "res://modes/versus/levels/shared_arena/kitchen.tscn"
 	team_size = 2
@@ -122,31 +122,48 @@ func reset_round() -> void:
 func snapshot(epoch: int, sequence: int) -> PackedByteArray:
 	var s := (session.world as Shared).duel_state()
 	var host := s.team_stats(1)
+	var tickets := PackedInt32Array()
+	for ticket in s.accounts[0].orders:
+		tickets.append_array(PackedInt32Array([s.rules.recipes.find(ticket.recipe),roundi(ticket.expires_at*1000)]))
+	while tickets.size() < s.rules.DISPLAY_ORDER_LIMIT*2:tickets.append_array(PackedInt32Array([-1,0]))
 	s.select_team(2)
 	var data := super.snapshot(epoch,sequence)
 	s.select_team(1)
-	# The common replica encodes the guest's private order rail but shared
+	# The common replica encodes the guest's main order rail plus the host's ticket extension and shared
 	# station slots, both hands, cue stream and factory/clear timers.
 	data.append_array(PackedInt32Array([host[0],host[1]]).to_byte_array())
+	data.append_array(tickets.to_byte_array())
 	data.append_array(s.barrier_snapshot().to_byte_array())
 	return data
 
 
 func apply_snapshot(data: PackedByteArray, epoch: int, previous: int) -> int:
+	var world := session.world as Shared
+	var s := world.duel_state()
 	var extra := Shared.DuelState.SNAPSHOT_INTS * 4
-	if data.size() < 9 + extra:
-		return previous
-	var score := data.decode_s32(data.size()-8-extra)
-	var served := data.decode_s32(data.size()-4-extra)
+	var ticket_bytes := s.rules.DISPLAY_ORDER_LIMIT*8
+	var tail := 8+ticket_bytes+extra
+	if data.size() < 1 + tail:return previous
+	var score := data.decode_s32(data.size()-tail)
+	var served := data.decode_s32(data.size()-tail+4)
 	if score < 0 or served < 0 or served > Match.ticket_count(duration_seconds):
 		return previous
-	var world := session.world as Shared
+	var orders: Array[Kitchen.State.Ticket] = []
+	var tickets := data.slice(-extra-ticket_bytes,-extra).to_int32_array()
+	for i in range(0,tickets.size(),2):
+		if tickets[i]==-1 and tickets[i+1]==0:continue
+		if tickets[i]<0 or tickets[i]>=s.rules.recipes.size() or tickets[i+1]<0:return previous
+		orders.append(Kitchen.State.Ticket.new(s.rules.recipes[tickets[i]],tickets[i+1]/1000.0))
 	var extension := data.slice(-extra).to_int32_array()
 	if not world.duel_state().valid_barrier_snapshot(extension):return previous
-	var next := super.apply_snapshot(data.slice(0,-8-extra),epoch,previous)
+	var next := super.apply_snapshot(data.slice(0,-tail),epoch,previous)
 	if next != previous:
-		world.duel_state()._save_account()
-		world.duel_state().apply_barrier_snapshot(extension)
+		s._save_account()
+		s.accounts[0].orders = orders
+		s.accounts[0].score = score
+		s.accounts[0].served = served
+		s.apply_barrier_snapshot(extension)
+		world.preview_guest_target()
 		world.refresh_world()
 		opponent_score = score
 		opponent_served = served

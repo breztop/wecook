@@ -31,7 +31,7 @@ func _run()->void:
 	check(s.resolve_hand(2,&"b_work_3")==State.HandAction.PLATE_SWAP,"canonical blank swap")
 	s.interact(2,&"b_work_3")
 	check(s.held_item(2)==State.Item.FISH_PLATE and s.slots[&"b_work_3"].item==State.Item.PLATE,"completed dish and blank preserved")
-	check(not s.can_use(1,&"b_work_3"),"rival still forbidden")
+	check(s.can_use(1,&"b_work_3"),"rival can take shared blank plate")
 	print("ARENA2 plate clear failures ",failures)
 	room.get_parent().free()
 	quit(int(failures>0))

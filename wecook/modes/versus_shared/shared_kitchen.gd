@@ -7,6 +7,7 @@ const Counter := preload("res://kitchen/components/counter.tscn")
 const Crate := preload("res://assets/shared/table_decor/cargo_crate_prop.tscn")
 const MarkerFont := preload("res://assets/ui/moon_dock_theme.tres")
 const PITCH := 1.18
+const CRATE_SIZE := Vector3(1.16,1.18,1.16)
 const REMOTE := Vector3(0,-50,0)
 var obstacles: Array[Station] = []
 var markers: Array[Label3D] = []
@@ -32,14 +33,16 @@ func _proxy(id: StringName, barrier: bool) -> Station:
 	node.visible=false
 	node.collision_layer=0
 	node.collision_mask=0
-	node.reach_size=Vector2(1.08,1.08)
+	node.reach_size=Vector2(CRATE_SIZE.x,CRATE_SIZE.z)
 	node.get_node("Visual").hide()
 	if barrier:
 		var shape := BoxShape3D.new()
-		shape.size=Vector3(1.08,.88,1.08)
+		shape.size=CRATE_SIZE
 		node.get_node("Collision").shape=shape
-		node.get_node("Collision").position.y=.44
-		node.add_child(Crate.instantiate())
+		node.get_node("Collision").position.y=CRATE_SIZE.y*.5
+		var crate:=Crate.instantiate() as Node3D
+		crate.scale=Vector3(1.07,1.36,1.07)
+		node.add_child(crate)
 	$World/Stations.add_child(node)
 	return node
 
@@ -47,7 +50,7 @@ func _proxy(id: StringName, barrier: bool) -> Station:
 func _ready() -> void:
 	placement_query=PhysicsShapeQueryParameters3D.new()
 	var box:=BoxShape3D.new()
-	box.size=Vector3(1.1,.78,1.1)
+	box.size=CRATE_SIZE
 	placement_query.shape=box
 	placement_query.collision_mask=3
 	for units in 11:
@@ -75,7 +78,7 @@ func _ready() -> void:
 	for team in [1,2]:
 		var preview:=MeshInstance3D.new()
 		var mesh:=BoxMesh.new()
-		mesh.size=Vector3(1.10,.035,1.10)
+		mesh.size=Vector3(CRATE_SIZE.x,.035,CRATE_SIZE.z)
 		preview.mesh=mesh
 		var mat:=StandardMaterial3D.new()
 		mat.albedo_color=Color(.24,.88,.62,.55)
@@ -105,7 +108,7 @@ func _ready() -> void:
 	state.reset(actor_ids)
 	for team in [1,2]:
 		var visual:=Crate.instantiate() as Node3D
-		visual.scale=Vector3.ONE*.56
+		visual.scale=Vector3(.62,.70,.62)
 		visual.position=Vector3(0,.95,.58)
 		cooks[team].get_node("Avatar").add_child(visual)
 		held_visuals.append(visual)
@@ -134,7 +137,7 @@ func obstacle_at(point: Vector3) -> bool:
 	for i in DuelState.BARRIERS.size():
 		if s.lifetimes[i]>0:
 			var at:=Layout.world(s.positions[i],PITCH)
-			if absf(at.x-point.x)<.85 and absf(at.z-point.z)<.85:return true
+			if absf(at.x-point.x)<CRATE_SIZE.x*.5+.31 and absf(at.z-point.z)<CRATE_SIZE.z*.5+.31:return true
 	return false
 
 
@@ -156,10 +159,10 @@ func placement_cell(actor: int) -> Variant:
 		people.append(Layout.grid(chef.position,PITCH))
 	if not Layout.fits([cell],taken,Rect2i(-11,-4,23,9),[],people):return null
 	# Check offset physical bodies, not only their snapped cell.
-	placement_query.transform=Transform3D(Basis.IDENTITY,at+Vector3.UP*.45)
+	placement_query.transform=Transform3D(Basis.IDENTITY,at+Vector3.UP*(CRATE_SIZE.y*.5+.06))
 	if not get_world_3d().direct_space_state.intersect_shape(placement_query,1).is_empty():return null
 	for parcel in flight.food.parcels.values():
-		if absf(parcel.target.x-at.x)<.82 and absf(parcel.target.z-at.z)<.82:return null
+		if absf(parcel.target.x-at.x)<CRATE_SIZE.x*.5+.28 and absf(parcel.target.z-at.z)<CRATE_SIZE.z*.5+.28:return null
 	# The placing actor must stand on a reachable face. Hence any placed
 	# barrier has at least one clearable approach, even in a tight aisle.
 	if not Target.reachable(at-cook.position,REACH+.76):return null

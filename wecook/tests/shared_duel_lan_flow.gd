@@ -94,8 +94,20 @@ func _run() -> void:
 	_check(kitchen.follow_actor==driver and root.get_camera_3d()==kitchen.camera,"one camera following this peer")
 	tactical(tr("Factory %ds")%ceili(s.slots[_id("factory")].timer),tr("Carry and place obstacles"))
 	await _make_plate(false)
-	await _approach(_id("hatch"),Vector2(side_sign*10.62,3.55),&"move_back")
-	await _tap_until(func():return s.served==1,"own fish service")
+	# Both peers deliver to the opposite serving point with normal movement/use.
+	# Use separate north/south corridors through the centre to avoid collision.
+	await _go(Vector2(side_sign*10.62,3.55 if host else -3.55),driver,true)
+	await _go(Vector2(0,3.55 if host else -3.55),driver,true)
+	await _go(Vector2(-side_sign*10.62,3.55 if host else -3.55),driver,true)
+	var opposite_hatch:= &"b_hatch" if host else &"a_hatch"
+	await _approach(opposite_hatch,Vector2(-side_sign*10.62,3.55),&"move_back")
+	_check(s.can_use(driver,opposite_hatch),"opposite hatch preview matches authority")
+	await _tap_until(func():return s.held_item(driver)==State.Item.EMPTY,"actual cross-service consumes dish")
+	await _until(func():return duel.opponent_served==1,12,"cross-service credited opposite ledger")
+	await _go(Vector2(-side_sign*10.62,3.55 if host else -3.55),driver,true)
+	await _go(Vector2(0,3.55 if host else -3.55),driver,true)
+	await _go(Vector2(side_sign*10.62,3.55 if host else -3.55),driver,true)
+	await _until(func():return s.served==1,12,"rival delivers to own ledger")
 	await _until(func():return duel.opponent_served==1,12,"both first services observed")
 	_check(s.score==100 and duel.opponent_score==100,"equal first dish score")
 	await _make_plate(true)

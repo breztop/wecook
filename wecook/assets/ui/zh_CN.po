@@ -2406,9 +2406,6 @@ msgstr "请先腾出双手"
 msgid "Clear obstacle"
 msgstr "清理障碍"
 
-msgid "Rival equipment"
-msgstr "对手设备"
-
 msgid "Obstacle cleared"
 msgstr "箱子已清除"
 
@@ -3726,3 +3723,15 @@ msgstr "制作30秒 · 存在30秒 · 长按3秒清除"
 
 msgid "Shared kitchens · Carry crates"
 msgstr "双人厨房 · 搬运箱子"
+
+msgid "Serve P%d order"
+msgstr "为P%d出餐"
+
+msgid "No active order at P%d hatch"
+msgstr "P%d出餐口没有匹配订单"
+
+msgid "P1 · Serve"
+msgstr "P1 · 出餐"
+
+msgid "P2 · Serve"
+msgstr "P2 · 出餐"
