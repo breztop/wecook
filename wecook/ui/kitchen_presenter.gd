@@ -329,6 +329,8 @@ func race_heat_status(state: State, actor: int) -> Dictionary:
 		action=tr("Take staged %s")%tr(state.orders[staged_match].recipe.title)
 	elif saved.any(func(id):return state.resolve_hand(actor,id)==State.HandAction.COMBINE):
 		action=tr("Add rice from staged pot")
+	elif (held==State.Item.FISH_RICE or (held==State.Item.FISH_PLATE and sushi_waiting)) and state.touch_action_label(actor,&"nori")=="Add nori":
+		action=tr("Add nori")
 	elif held in [State.Item.FISH_ROLL,State.Item.FISH_PLATE] and not (held==State.Item.FISH_PLATE and sushi_waiting) and can_stage:
 		action=tr("No matching order · stage it")
 	elif held==State.Item.EMPTY and sushi_waiting and staged_base and (not saved.is_empty() or not heat.ready.is_empty()):
@@ -647,6 +649,8 @@ func race_bao_status(state: State, actor: int) -> Dictionary:
 		next=meal_text
 	elif held==State.Item.PLATE and heat.heating:
 		next=tr("Steaming · keep plate ready")
+	elif held==State.Item.PLATE and heat.burnt and heat.ready.is_empty() and inventory.by_kind.get(State.Kind.PLATES,[]).any(func(id):return state.resolve_hand(actor,id)==State.HandAction.RACK_TRANSFER):
+		next=tr("Return clean plate")
 	elif held==State.Item.FLOUR and state.can_use(actor,&"mix"):
 		next=tr("Load flour at mixer")
 	elif held==State.Item.BAO_KNEADED and proof_ids.any(func(id):return state.can_use(actor,id)):
@@ -863,6 +867,8 @@ func race_fryer_status(state: State, actor: int) -> Dictionary:
 	# A burnt batch has no remaining heat deadline. With empty hands,
 	# recover a matching staged meal or a still-live batch/actual plate
 	# first; do not ignore the dead fryer when no such rescue is possible.
+	elif held==State.Item.PLATE and heat.burnt and heat.ready.is_empty() and not heat.heating and inventory.by_kind.get(State.Kind.PLATES,[]).any(func(id):return state.resolve_hand(actor,id)==State.HandAction.RACK_TRANSFER):
+		next=tr("Return clean plate")
 	elif held==State.Item.EMPTY and heat.burnt and (heat.ready.is_empty() or (state.clean_plates==0 and not empty_plate_available)):
 		next=tr("Discard burnt food · try again")
 	elif held==State.Item.EMPTY and state.clean_plates==0 and empty_plate_available:
@@ -891,7 +897,7 @@ func plate_lesson_tip(state: State) -> String:
 	if state.drained_plates > 0:
 		return "2/2  " + tr("Take a plate beside the sink")
 	if state.plates_washed == 0:
-		return "2/2  " + tr("Bring dirty plates to the sink")
+		return "2/2  " + tr("Collect dirty plates at the return" if state.awaiting_pickup > 0 else "Bring dirty plates to the sink")
 	return "2/2  " + tr("Chop shrimp · plate · serve")
 
 

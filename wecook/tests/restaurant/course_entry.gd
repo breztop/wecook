@@ -10,7 +10,7 @@ const CASES := [
 	[2, 8, 3, 2, 3, "土豆"], [3, 0, 3, 2, 4, "牛肉"],
 	[4, 5, 3, 2, 4, "鱼"], [5, 3, 5, 2, 4, "披萨"],
 	[9, 7, 4, 2, 4, ""], [10, 10, 4, 2, 3, ""],
-	[11, 4, 4, 2, 4, ""], [12, 1, 4, 2, 4, ""],
+	[11, 4, 4, 2, 4, ""], [12, 1, 4, 2, 4, ""], [13, 8, 4, 2, 5, "双炸锅"],
 ]
 var failures := 0
 var checks := 0
@@ -67,9 +67,6 @@ func visit(chapter:int, dir:String)->void:
 		check(not game.page.get_node("Briefing/Next").disabled,"next enabled")
 		game.page.get_node("Briefing/Next").pressed.emit()
 		check(game.page.selected==(CASES[chapter][0] if chapter<CASES.size() else 6),"next lesson or HQ")
-		if chapter==9 and CASES.size()==10:
-			game.page.get_node("Briefing/Next").pressed.emit()
-			check(game.page.selected==6,"chapter ten then HQ")
 		game.page.park(6)
 		var waypoints:Array=[Vector3(-5,0,9),Vector3(-5,0,18)]
 		if chapter>=10: waypoints.append(Vector3(-5,0,27))

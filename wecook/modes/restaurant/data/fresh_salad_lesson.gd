@@ -25,7 +25,8 @@ static func _choose_fresh(s:Dictionary)->Dictionary:
 	# the completed dish. A partial tomato plate is never a complete order.
 	if s.day>=2:
 		var service:=_service(s,hands,waits,func(g):return "番茄沙拉完成，送到标记餐桌。" if g.dish==tomato else "生菜沙拉完成，送到标记餐桌。",
-			func(g):return "取番茄沙拉，送给对应顾客。" if g.dish==tomato else "取生菜沙拉，送给对应顾客。")
+			func(g):return "取番茄沙拉，送给对应顾客。" if g.dish==tomato else "取生菜沙拉，送给对应顾客。",
+			func(_g):return "用净盘交换沙拉，净盘保留再用。")
 		if not service.is_empty():return service
 	var plate_step:=_plate_care(s,hands,waits.is_empty() or s.stock<=1)
 	if not plate_step.is_empty():return plate_step

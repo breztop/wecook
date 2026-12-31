@@ -87,6 +87,18 @@ func _run()->void:
 	await discard(0,&"fryer_2",dir,"counter")
 	use_connected(&"lesson_bench3",1);use_connected(&"plates",1)
 	check(kitchen.state.clean_plates==2,"actual both plates restored")
+	# The cook may already be holding a plate when the last batch burns.
+	# A plate cannot pick up burnt food; the next legal action is return.
+	local.restart();local.phase=local.Phase.PLAYING;local._set_blocked(false)
+	reset_room(local.kitchens[0])
+	load_batch(&"potato",&"prep",&"fryer");use_connected(&"plates",1)
+	burn(&"fryer")
+	check(kitchen.state.held_item(1)==Item.PLATE and not kitchen.state.can_use(1,&"fryer"),"held clean plate cannot collect dead batch")
+	check(kitchen.state.resolve_hand(1,&"plates")==State.HandAction.RACK_TRANSFER and kitchen.state.can_use(1,&"plates"),"actual legal plate return")
+	status(local,0,tr("Return clean plate"));touch_usable(0,&"plates");await frame(dir,"return_before_discard")
+	use_connected(&"plates",1)
+	check(kitchen.state.held_item(1)==Item.EMPTY and kitchen.state.clean_plates==2,"actual plate returned")
+	await discard(0,&"fryer",dir,"return")
 	print("FRY RESCUE checks ",checks," failures ",failures)
 	game.queue_free()
 	for _i in 15:

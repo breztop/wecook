@@ -22,6 +22,70 @@ func guidance(state: State, actor_id: int) -> String:
 			return "Plate rack empty? Hold Use at the wash sink with empty hands."
 		if state.orders:
 			mask = state.orders[0].recipe.components
+		# The introductory two-sashimi shift returns plates automatically.
+		# Read the actual order and hand so a new cook is never sent to
+		# wash, roast or restart a dish they have already chopped.
+		if state.rules.auto_plates and state.rules.recipes.size()==2 and state.rules.recipes.all(func(r):return r.components in [State.Recipe.FISH,State.Recipe.SHRIMP]):
+			var held:=state.held_item(actor_id)
+			if held in [State.Item.FISH,State.Item.SHRIMP]:
+				return "Put the ingredient on the prep board and keep holding Use."
+			if held in [State.Item.CUT_FISH,State.Item.CUT_SHRIMP]:
+				for id in state.slots:
+					if state.slots[id].kind==State.Kind.PLATES and state.resolve_hand(actor_id,id)==State.HandAction.COMBINE:
+						return "Plate sliced fish" if held==State.Item.CUT_FISH else "Plate sliced shrimp"
+					if state.slots[id].item==State.Item.PLATE and state.resolve_hand(actor_id,id)==State.HandAction.COMBINE:
+						return "Use staged clean plate"
+				return "No clean plate · free one"
+			if held in [State.Item.FISH_PLATE,State.Item.SHRIMP_PLATE]:
+				return "No matching order · stage it"
+			if state.orders.is_empty():
+				return "Stage empty plate" if held==State.Item.PLATE else "Waiting for orders"
+			var fish:=mask==State.Recipe.FISH
+			var cut:=State.Item.CUT_FISH if fish else State.Item.CUT_SHRIMP
+			var raw:=State.Item.FISH if fish else State.Item.SHRIMP
+			for id in state.slots:
+				var slot:State.Slot=state.slots[id]
+				if held==State.Item.EMPTY and slot.kind==State.Kind.COUNTER and slot.item in [State.Item.FISH_PLATE,State.Item.SHRIMP_PLATE]:
+					var order:=state.matching_order(slot.item)
+					if order>=0 and state.resolve_hand(actor_id,id)==State.HandAction.SURFACE_TAKE:
+						return tr("Take staged %s") % tr(state.orders[order].recipe.title)
+			for id in state.slots:
+				var slot:State.Slot=state.slots[id]
+				if slot.item==cut:
+					var action:=state.resolve_hand(actor_id,id)
+					if held==State.Item.PLATE and action==State.HandAction.COMBINE:
+						return "Plate sliced fish" if fish else "Plate sliced shrimp"
+					if held==State.Item.EMPTY and action in [State.HandAction.SURFACE_TAKE,State.HandAction.PREP_TRANSFER]:
+						return "Take sliced fish" if fish else "Take sliced shrimp"
+			if held==State.Item.PLATE:
+				return "Stage empty plate"
+			for id in state.slots:
+				if state.slots[id].item==raw and state.resolve_hand(actor_id,id)==State.HandAction.HOLD:
+					return "Finish slicing fish" if fish else "Finish slicing shrimp"
+			return "Slice fish first" if fish else "Slice shrimp first"
+		if state.rules.auto_plates and state.rules.recipes.size()==1 and mask==State.Recipe.FISH_ROLL:
+			var held:=state.held_item(actor_id)
+			# Use the same resolved verbs as the touch controller; a fish
+			# plate can add rice or nori in either order.
+			for id in state.slots:
+				var verb:=state.touch_action_label(actor_id,id)
+				if verb in ["Cook rice","Add rice","Add nori","Pour rice","Return pot"]:
+					return verb
+				if verb=="Plate" and held in [State.Item.CUT_FISH,State.Item.PLATE]:
+					return "Plate sliced fish"
+			if held==State.Item.FISH:
+				return "Put the ingredient on the prep board and keep holding Use."
+			if held==State.Item.EMPTY:
+				if state.orders.is_empty():return "Waiting for orders"
+				for slot in state.slots.values():
+					if slot.kind==State.Kind.RANGE and slot.item==State.Item.POT_RAW:
+						return "Slice fish while rice cooks"
+					if slot.kind==State.Kind.RANGE and slot.item==State.Item.POT_READY:
+						return "Slice fish first"
+					if slot.kind==State.Kind.RANGE and slot.item==State.Item.POT_BURNT:
+						return "Take the burnt rice pot"
+				if state.slots.values().any(func(slot):return slot.kind==State.Kind.RANGE and slot.item==State.Item.POT):
+					return "Fill an empty rice pot"
 		if mask == State.Recipe.MANTOU:
 			return "Knead flour, proof in a free rack, shape, steam, then plate."
 		if mask in [State.Recipe.PORK_BAO, State.Recipe.GREEN_BAO, State.Recipe.BEEF_CARROT_BAO, State.Recipe.SHRIMP_BAO, State.Recipe.SCALLION_ROLL]:

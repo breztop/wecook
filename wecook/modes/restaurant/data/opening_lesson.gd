@@ -21,7 +21,7 @@ static func _choose(s:Dictionary)->Dictionary:
 	# Match the real table state; the displayed target is not a guessed
 	# destination or the last guest that happened to enter.
 	if not wait.is_empty():
-		var service:=_service(s,hands,[wait],func(_g):return "面向已点餐的顾客餐桌，按拿放上菜。",func(_g):return "取走做好的沙拉，再送给顾客。")
+		var service:=_service(s,hands,[wait],func(_g):return "面向已点餐的顾客餐桌，按拿放上菜。",func(_g):return "取走做好的沙拉，再送给顾客。",func(_g):return "用净盘交换沙拉，净盘保留再用。")
 		if not service.is_empty():return service
 	# The shared helper distinguishes actual plate collection, loading
 	# and washing, with the existing first-lesson priority.

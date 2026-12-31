@@ -82,9 +82,16 @@ func route_steps(source: StringName) -> int:
 	return best
 
 func _run() -> void:
-	kitchen=load("res://levels/level_01/kitchen.tscn").instantiate()
-	root.add_child(kitchen)
-	kitchen.start_shift(true)
+	var game:Game=load("res://game/game.tscn").instantiate()
+	game.campaign_path=""
+	game.audio.silent=true
+	game.lan.match_log.enabled=false
+	root.add_child(game)
+	game.set_process(false)
+	game._select_level(0)
+	game._start_shift(true)
+	TranslationServer.set_locale("en")
+	kitchen=game.kitchen
 	kitchen.set_physics_process(false)
 	await physics_frame
 	for actor in [1,2]:
@@ -96,7 +103,7 @@ func _run() -> void:
 	collect_approaches(1)
 	print("WORLD1 route steps fish=",route_steps(&"fish")," shrimp=",route_steps(&"shrimp")," step_m=.59")
 	if "--measure" in OS.get_cmdline_user_args():
-		kitchen.free()
+		game.free()
 		quit(int(failures>0))
 		return
 	check(route_steps(&"fish")<=24,"fish path retains measurable improvement")
@@ -113,18 +120,39 @@ func _run() -> void:
 		var prop := kitchen.get_node("World/Stations/"+n)
 		check(prop is StaticBody3D and prop.is_in_group("food_blocker") and not prop is Kitchen.Station,"decor is collision only, never a work station")
 	# Shared real recipe and handoff: P1 cuts fish, P2 plates and serves.
-	chop(&"fish",&"prep",1)
+	var presenter:=preload("res://ui/kitchen_presenter.gd").new()
+	var panel:=game.hud.get_node("Layout/LessonCoach")
+	game._refresh_hud()
+	check(panel.visible and panel.get_node("Text").text=="Slice fish first","first lesson uses actual visible shared duo panel")
+	check(presenter.hud_view(kitchen.state,{},false,true,1).coach=="Slice fish first","first ticket names fish rather than either raw food")
+	use_connected(&"fish",1)
+	check(presenter.hud_view(kitchen.state,{},false,true,1).coach=="Put the ingredient on the prep board and keep holding Use.","raw fish has next actual prep instruction")
+	use_connected(&"prep",1,kitchen.state.rules.chop_time)
+	check(presenter.hud_view(kitchen.state,{},false,true,1).coach=="Take sliced fish","finished cut board has pickup instruction")
+	use_connected(&"prep",1)
+	check(presenter.hud_view(kitchen.state,{},false,true,1).coach=="Plate sliced fish","sliced fish has next actual plate instruction")
+	game._refresh_hud()
+	check(panel.visible and panel.get_node("Text").text=="Plate sliced fish","actual panel advances with completed cut fish")
 	handoff(&"work_21",1,2,Item.CUT_FISH)
 	use_connected(&"plates",2)
 	check(kitchen.state.held_item(2)==Item.FISH_PLATE,"fish on real plate")
+	check(presenter.hud_view(kitchen.state,{},false,true,2).coach=="Your dish matches a ticket. Take it to the courier hatch.","plated fish has actual serve instruction")
+	use_connected(&"work_24",2)
+	check(presenter.hud_view(kitchen.state,{},false,true,1).coach=="Take staged Fish sashimi","staged matching plate does not ask teammate to chop another")
+	use_connected(&"work_24",2)
 	use_connected(&"hatch",2)
 	check(kitchen.state.served==1,"first fish served")
+	check(presenter.hud_view(kitchen.state,{},false,true,2).coach=="Slice shrimp first","actual order refill immediately gives the next ingredient")
+	game._refresh_hud()
+	check(panel.visible and panel.get_node("Text").text=="Slice shrimp first","actual shared panel follows next ticket")
 	kitchen.advance_work(maxf(0,8.01-kitchen.state.elapsed),{})
+	check(presenter.hud_view(kitchen.state,{},false,true,2).coach=="Slice shrimp first","next real shrimp ticket changes the shared HUD")
 	chop(&"shrimp",&"prep_3",2)
+	check(presenter.hud_view(kitchen.state,{},false,true,2).coach=="Plate sliced shrimp","sliced shrimp has actual plating instruction")
 	use_connected(&"plates",2)
 	check(kitchen.state.held_item(2)==Item.SHRIMP_PLATE,"shrimp on real plate")
 	use_connected(&"hatch",2)
 	check(kitchen.state.served==2,"second shrimp served")
 	check(kitchen.state.clean_plates==2,"auto plates remain introductory")
 	print("WORLD1 PIER ",checks," checks ",failures," failures")
-	kitchen.free(); quit(int(failures>0))
+	game.free(); quit(int(failures>0))

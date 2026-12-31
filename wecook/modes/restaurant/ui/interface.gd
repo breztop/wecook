@@ -325,14 +325,14 @@ func update(s: Dictionary, contexts: Array):
 		progress = (
 			"收尾"
 			if s.spawned >= s.total
-			else "到店 %d/%d · %s %ds" % [s.spawned, s.total, "预约" if s.get("reserved_table", -1) >= 0 else "下批", ceili(s.next)]
+			else "到店 %d/%d · %s" % [s.spawned, s.total, "下批等候" if s.next <= 0 else "%s %ds" % ["预约" if s.get("reserved_table", -1) >= 0 else "下批", ceili(s.next)]]
 		)
 	var day_label := str(s.day)
 	var opening:bool=s.mode=="quick" and s.chapter==1
 	if s.mode == "quick" or s.get("variant", "standard") in ["timed", "seeded"]:
 		day_label = "%d/%d" % [s.day, s.limit]
 	if english():
-		var day_progress := "Prep" if s.phase == "prep" else ("Closing" if s.spawned >= s.total else "%d/%d · %s%ds" % [s.spawned,s.total,"Book " if s.get("reserved_table",-1)>=0 else "",maxi(0,ceili(s.next))])
+		var day_progress := "Prep" if s.phase == "prep" else ("Closing" if s.spawned >= s.total else "%d/%d · %s" % [s.spawned,s.total,"Waiting" if s.next <= 0 else "%s%ds" % ["Book " if s.get("reserved_table",-1)>=0 else "",ceili(s.next)]])
 		stats.text = "Day %s · %s" % [day_label,day_progress]
 		reputation.text = "Rep %d" % s.rep
 		if not opening:

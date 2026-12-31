@@ -12,9 +12,15 @@ func sushi_route(ids:Array) -> int:
 	return first.values().min()
 
 func _run() -> void:
-	kitchen=load("res://levels/level_02/kitchen.tscn").instantiate()
-	root.add_child(kitchen)
-	kitchen.start_shift(true)
+	var game:Game=load("res://game/game.tscn").instantiate()
+	game.campaign_path=""
+	game.audio.silent=true
+	root.add_child(game)
+	game.set_process(false)
+	game._select_level(1)
+	game._start_shift(true)
+	TranslationServer.set_locale("en")
+	kitchen=game.kitchen
 	kitchen.set_physics_process(false)
 	await physics_frame
 	var measure:bool="--measure" in OS.get_cmdline_user_args()
@@ -44,21 +50,36 @@ func _run() -> void:
 	if not measure:
 		kitchen.start_shift(true)
 		kitchen.set_physics_process(false)
+		var panel:=game.hud.get_node("Layout/LessonCoach")
+		var presenter:=preload("res://ui/kitchen_presenter.gd").new()
+		game._refresh_hud()
+		check(panel.visible and panel.get_node("Text").text=="Fill an empty rice pot","initial actual duo lesson visible")
 		use_connected(&"rice",1)
+		check(presenter.hud_view(kitchen.state,{},false,true,1).coach=="Cook rice","raw rice has actual legal loading verb")
 		use_connected(&"stove",1)
+		check(presenter.hud_view(kitchen.state,{},false,true,1).coach=="Slice fish while rice cooks","heating prompts parallel work")
 		chop(&"fish",&"prep",2)
 		handoff(&"work_4",2,1,Item.CUT_FISH)
+		check(presenter.hud_view(kitchen.state,{},false,true,1).coach=="Plate sliced fish","cut fish prompts plating")
 		use_connected(&"plates",1)
+		check(presenter.hud_view(kitchen.state,{},false,true,1).coach=="Add nori","fish plate actual legal nori hint")
 		use_connected(&"nori",1)
 		var cook_left:=maxf(0.0,kitchen.state.rules.boil_time-kitchen.state.slots[&"stove"].timer)
 		kitchen.advance_work(cook_left+.01,{})
 		kitchen.refresh_world()
 		check(kitchen.state.slots[&"stove"].item==Item.POT_READY,"rice ready during fish prep")
+		check(presenter.hud_view(kitchen.state,{},false,true,1).coach=="Add rice","actual legal cooked rice hint")
+		if "--capture" in OS.get_cmdline_user_args() and DisplayServer.get_name()!="headless":
+			TranslationServer.set_locale("zh_CN")
+			game._refresh_hud()
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png(OS.get_cmdline_user_args()[-1])
+			TranslationServer.set_locale("en")
 		use_connected(&"stove",1)
 		check(kitchen.state.held_item(1)==Item.FISH_ROLL,"shared canonical rice and fish assembly")
 		handoff(&"work_4",1,2,Item.FISH_ROLL)
 		use_connected(&"hatch",2)
 		check(kitchen.state.served==1,"both cooks complete one actual sushi")
 	print("CANAL ",checks," checks ",failures," failures")
-	kitchen.free()
+	game.free()
 	quit(int(failures>0))

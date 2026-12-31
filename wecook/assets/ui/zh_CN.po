@@ -5440,3 +5440,27 @@ msgstr "用净盘交换卷饼，净盘保留再用。"
 
 msgid "Dual Dispatch Kitchen"
 msgstr "双线转运厨房"
+
+msgid "Twin Fry Café"
+msgstr "双锅炸物店"
+
+msgid "Two fryers · Fries and nuggets · Combo plates"
+msgstr "双炸锅 · 薯条和鸡块 · 双拼"
+
+msgid "双锅炸物店"
+msgstr "双锅炸物店"
+
+msgid "双炸锅分开油炸土豆，高峰时及时装盘。开始营业。"
+msgstr "双炸锅分开油炸土豆，高峰时及时装盘。开始营业。"
+
+msgid "新增鸡块，切鸡肉后放另一座炸锅。"
+msgstr "新增鸡块，切鸡肉后放另一座炸锅。"
+
+msgid "新增双拼，把薯条和鸡块组合到同一盘。"
+msgstr "新增双拼，把薯条和鸡块组合到同一盘。"
+
+msgid "高峰日三种炸物混合点餐，及时洗盘。"
+msgstr "高峰日三种炸物混合点餐，及时洗盘。"
+
+msgid "用净盘交换沙拉，净盘保留再用。"
+msgstr "用净盘交换沙拉，净盘保留再用。"

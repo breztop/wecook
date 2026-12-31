@@ -2,7 +2,7 @@ extends Resource
 const Map = preload("res://modes/restaurant/levels/corner.gd")
 const Seed := preload("res://modes/restaurant/data/restaurant_seed.gd")
 const Menu = preload("res://modes/restaurant/data/menu.gd")
-const NAMES = ["街角小店", "长街餐厅", "中庭餐厅", "双区厨房", "花园餐厅", "城市大店","意面小馆","蒸包庭院","海鲜港湾","市集卷饼铺"]
+const NAMES = ["街角小店", "长街餐厅", "中庭餐厅", "双区厨房", "花园餐厅", "城市大店","意面小馆","蒸包庭院","海鲜港湾","市集卷饼铺","双锅炸物店"]
 const THEMES = ["CITY", "COUNTRY", "ALPINE", "AUTUMN", "TURBO", "WITCH", "BANQUET", "ROMANTIC", "HARBOR","MARKET"]
 const TITLES = ["街角", "田园", "雪山", "金秋", "工业", "魔法", "宴会", "浪漫", "海港","市集"]
 const SPAWNS = [Vector2i(-1, -2), Vector2i(1, -2), Vector2i(-3, -2), Vector2i(3, -2)]
@@ -16,13 +16,15 @@ const WALLS = [
 	[-6,-3,0,3,6],
 	[-6,-4,-1,1,4,6],
 	[-6,-4,-1,1,4,6],
-	[-6,-4,-1,1,4,6]
+	[-6,-4,-1,1,4,6],
+	[-6,-5,-2,2,5,6]
 ]
 const SEATING = [
 	[-4, -3, 3, 4], [-5, -4, -3, -2], [-2, -1, 1, 2], [-5, -4, 4, 5], [-4, -3, 2, 3], [2, 3, 4, 5],
 	[-5,-3,3,5],
 	[-5,-2,2,5],
 	[-5,-3,3,5],
+	[-5,-2,2,5],
 	[-5,-2,2,5]
 ]
 
@@ -58,7 +60,10 @@ const LESSON_ZONES = {
 	9: {"rice":Vector2i(-6,-4),"stove":Vector2i(-5,-4),"wrap":Vector2i(-3,-4),
 		"rack":Vector2i(-2,-4),"raw":Vector2i(2,-4),"cap":Vector2i(3,-4),"hen":Vector2i(4,-4),
 		"board":Vector2i(5,-4),"grill":Vector2i(6,-4),"counter":[Vector2i(0,-3),Vector2i(4,-2)],
-		"sink":Vector2i(-2,-1),"trash":Vector2i(6,-2)}
+		"sink":Vector2i(-2,-1),"trash":Vector2i(6,-2)},
+	10: {"potato":Vector2i(-6,-4),"hen":Vector2i(-2,-4),
+		"board":[Vector2i(-5,-4),Vector2i(-3,-4)],"fryer":[Vector2i(4,-4),Vector2i(5,-4)],
+		"counter":[Vector2i(0,-3),Vector2i(3,-1)],"rack":Vector2i(3,-4),"sink":Vector2i(-2,-1),"trash":Vector2i(6,-4)}
 }
 
 
@@ -145,6 +150,8 @@ static func make(layout: int, family: int, seed_value: int, lesson_dishes := [])
 	if layout not in range(WALLS.size()): return []
 	var rng := Seed.stream(seed_value,Seed.DOMAIN_LAYOUT,layout,family)
 	var keys = (Menu.required(family) if lesson_dishes.is_empty() else Menu.required_for(lesson_dishes)) + ["counter", "counter", "rack", "sink", "trash"]
+	if layout == 10 and not lesson_dishes.is_empty():
+		keys.append_array(["board","fryer"])
 	if layout == 8 and not lesson_dishes.is_empty() and Menu.I.STEAMED_CRAB_DISH in lesson_dishes:
 		keys.append("steam")
 	if layout == 5 and not lesson_dishes.is_empty() and Menu.I.CHICKEN_PIZZA_DISH in lesson_dishes:

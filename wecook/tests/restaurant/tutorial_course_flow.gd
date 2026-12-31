@@ -19,13 +19,16 @@ func prepare(r, dish: String):
 			use(r,"board")
 			use(r,"counter")
 			use(r,"counter")
-		I.FRIES_DISH:
-			cut(r,"potato")
+		I.FRIES_DISH,I.NUGGETS_DISH,I.COMBO_DISH:
+			cut(r,"hen" if id==I.NUGGETS_DISH else "potato")
 			use(r,"board")
 			use(r,"fryer")
 			process(r,"fryer",Menu.rules(r.s.family).cook_time)
 			use(r,"rack")
 			use(r,"fryer")
+			if id==I.COMBO_DISH:
+				use(r,"counter");cut(r,"hen");use(r,"board");use(r,"fryer")
+				process(r,"fryer",Menu.rules(r.s.family).cook_time);use(r,"counter");use(r,"fryer")
 		I.BURGER_DISH,I.CHEESEBURGER_DISH:
 			cut(r,"raw")
 			use(r,"board")
@@ -132,10 +135,10 @@ func run():
 		r.tick(5.1)
 		check(s.served==1,"credit sale")
 		# Validate every second recipe against the installed subset too.
-		if Course.menu(stop+1).size()>1:
+		for variant in range(1,Course.menu(stop+1).size() if stop==10 else mini(2,Course.menu(stop+1).size())):
 			var r2 := Rules.new(1,"quick",0,0,0,1,"standard",12,stop+1)
 			r2.advance([Vector2i(-1,-2)])
-			var dish: String = Course.menu(stop+1)[1]
+			var dish: String = Course.menu(stop+1)[variant]
 			prepare(r2,dish)
 			check(r2.s.hands[0]==dish,"second variant %s"%dish)
 		print("Tutorial %d %s: %s" % [stop+1,Course.NAMES[stop],str(Rules.Day.menu(s))])

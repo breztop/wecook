@@ -60,7 +60,8 @@ func meal(_g:Dictionary,_render_order:bool)->bool:return false
 
 func run():
 	var args:=OS.get_cmdline_user_args()
-	if not args.is_empty():output=args[0]
+	for arg in args:
+		if not arg.begins_with("--"):output=arg;break
 	if not output.is_empty():root.size=Vector2i(1200,675)
 	TranslationServer.set_locale("zh_CN")
 	game=Game.instantiate()

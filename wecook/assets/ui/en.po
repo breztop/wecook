@@ -1694,3 +1694,21 @@ msgstr "Crate ready"
 
 msgid "用净盘交换卷饼，净盘保留再用。"
 msgstr "Swap the clean plate for the wrap and keep the clean plate for reuse."
+
+msgid "双锅炸物店"
+msgstr "Twin Fry Café"
+
+msgid "双炸锅分开油炸土豆，高峰时及时装盘。开始营业。"
+msgstr "Use two fryers for potato batches and plate promptly at rush hour."
+
+msgid "新增鸡块，切鸡肉后放另一座炸锅。"
+msgstr "Chop chicken and use the other fryer for nuggets."
+
+msgid "新增双拼，把薯条和鸡块组合到同一盘。"
+msgstr "Combine fries and nuggets on one plate."
+
+msgid "高峰日三种炸物混合点餐，及时洗盘。"
+msgstr "Rush day: three fried dishes; keep plates washed."
+
+msgid "用净盘交换沙拉，净盘保留再用。"
+msgstr "Swap the clean plate for the salad; reuse the clean plate."

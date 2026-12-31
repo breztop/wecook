@@ -63,6 +63,8 @@ func _run()->void:
 			await verb(side,&"stove","Add rice","rice_%d"%side,dir)
 			use_connected(&"stove",1)
 			check(kitchen.state.held_item(1)==State.Item.FISH_RICE and kitchen.state.slots[&"stove"].item==State.Item.POT,"real rice-first fish half dish")
+			check(kitchen.state.resolve_hand_plan(1,&"nori").z==State.Item.FISH_ROLL,"nori actually completes this rice-first dish")
+			feedback(side,tr("Add nori"))
 			await verb(side,&"nori","Add nori","nori_%d"%side,dir)
 			use_connected(&"nori",1)
 		else:

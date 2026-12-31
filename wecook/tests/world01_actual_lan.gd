@@ -33,21 +33,63 @@ func act_take(id:StringName,item:int)->bool:
 
 func run()->void:
 	var args:=OS.get_cmdline_user_args();var host:=args[0]=="host"
-	if not await start_lan_level(0):return
+	var sushi:bool="--sushi" in args
+	var plate_lesson:bool="--plate-lesson" in args
+	var level_id:=44 if plate_lesson else (1 if sushi else 0)
+	if not await start_lan_level(level_id):return
 	motion=room.get_node("World");build_safe()
-	check(game._level_index==0 and room.networked and room.state.rules.auto_plates,"actual ordinary old-range kitchen")
+	check(game._level_index==level_id and room.networked and room.state.rules.auto_plates!=plate_lesson,"actual normal or teaching kitchen")
+	var panel:=game.hud.get_node("Layout/LessonCoach")
+	game._refresh_hud()
+	if plate_lesson:
+		check(panel.visible and panel.get_node("Text").text.begins_with("1/2"),"actual teaching HUD")
+		if not host:
+			check(await act_take(&"shrimp",Item.SHRIMP),"guest takes shrimp")
+			check(await auto_target(&"prep"),"guest prep")
+			await action(room.state.rules.chop_time+.4)
+			await action();check(await until_done(func():return room.state.held_item(actor)==Item.CUT_SHRIMP),"guest cut shrimp")
+			check(await act_take(&"plates",Item.SHRIMP_PLATE),"guest plates shrimp")
+			check(await act_take(&"hatch",Item.EMPTY),"guest serves shrimp")
+			game._refresh_hud();check(panel.get_node("Text").text.contains(tr("Collect dirty plates at the return")),"guest sees actual collection tip")
+			check(await act_take(&"returns",Item.DIRTY_PLATES),"guest collects plate")
+			game._refresh_hud();check(panel.get_node("Text").text.contains(tr("Bring dirty plates to the sink")),"guest sees carry tip")
+			check(await act_take(&"sink",Item.EMPTY),"guest loads sink")
+			await action(room.state.rules.wash_time+.4)
+		check(await until_done(func():return room.state.served==1 and room.state.plates_washed==1 and room.state.drained_plates==1,45000),"both see actual washed plate")
+		print("PLATE LESSON LAN ",args[0]," served=",room.state.served," washed=",room.state.plates_washed," drained=",room.state.drained_plates," elapsed=",room.state.elapsed," failures=",failures)
+		await return_lan_map(level_id,.7)
+		await close_lan_game(.9)
+		return
+	check(panel.visible and panel.get_node("Text").text==tr("Fill an empty rice pot" if sushi else "Slice fish first"),"actual shared first-order coach visible")
 	if not host:
+		if sushi:
+			check(await act_take(&"rice",Item.RICE),"guest real rice stock")
+			game._refresh_hud()
+			check(panel.get_node("Text").text==tr("Cook rice"),"legal raw rice guidance")
+			check(await auto_target(&"stove"),"guest reaches rice cooker")
+			await action()
+			check(await until_done(func():return room.state.slots[&"stove"].item==Item.POT_RAW),"actual rice cooking")
 		check(await act_take(&"fish",Item.FISH),"guest real fish stock")
+		game._refresh_hud()
+		check(panel.get_node("Text").text==tr("Put the ingredient on the prep board and keep holding Use."),"guest coach follows real local hand")
 		check(await auto_target(&"prep"),"guest walks to actual current chopping board")
 		await action(room.state.rules.chop_time+.4)
 		check(await until_done(func():return room.state.slots[&"prep"].item==Item.CUT_FISH),"actual guest cut fish")
 		await action();check(await until_done(func():return room.state.held_item(actor)==Item.CUT_FISH),"guest picks real cut fish")
+		game._refresh_hud()
+		check(panel.get_node("Text").text==tr("Plate sliced fish"),"guest coach follows actual cut fish")
 		check(await act_take(&"plates",Item.FISH_PLATE),"guest real finite plate")
+		if sushi:
+			check(await act_take(&"nori",Item.FISH_NORI),"actual legal nori combination")
+			check(await until_done(func():return room.state.slots[&"stove"].item==Item.POT_READY,15000),"actual rice cooked")
+			check(await act_take(&"stove",Item.FISH_ROLL),"actual cooked rice combination")
+		game._refresh_hud()
+		check(panel.get_node("Text").text==tr("Your dish matches a ticket. Take it to the courier hatch."),"guest coach directs real serve")
 		check(await auto_target(&"hatch"),"guest actual service counter")
 		await action();check(await until_done(func():return room.state.served==1),"guest real sashimi service")
 	check(await until_done(func():return room.state.served==1 and room.state.clean_plates==2,50000),"both see actual service and returned auto plate")
 	var p:Vector3=room.cooks[2].position;var raw:Vector2=game.lan.players[1].pos
 	check(absf(p.x)<8 and absf(p.z)<5 and Vector2(p.x,p.z).distance_to(raw)<.2,"old-range actual body and raw position agree")
 	print("FIRST WORLD LAN ",args[0]," served=",room.state.served," clean=",room.state.clean_plates," elapsed=",room.state.elapsed," pos=",p," raw=",raw," failures=",failures)
-	await return_lan_map(0, .7)
+	await return_lan_map(level_id, .7)
 	await close_lan_game(.9)

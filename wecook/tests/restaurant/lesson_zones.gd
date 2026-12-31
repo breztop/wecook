@@ -16,6 +16,7 @@ func run():
 			var keys := Layout.Menu.required_for(Course.DISHES[venue])+["counter","counter","rack","sink","trash"]
 			if venue == 5: keys.append_array(["board","tray","oven","dough","cheese","redfruit","rack"])
 			if venue == 8: keys.append("steam")
+			if venue == 10: keys.append_array(["board","fryer"])
 			var rows := Layout.make(venue,Course.FAMILY[venue],seed,Course.DISHES[venue])
 			check(Layout.Map.accessible(rows,Layout.SPAWNS),"every station accessible")
 			check(Layout.seats(rows).size()==(6 if venue == 5 else 4),"configured seats")

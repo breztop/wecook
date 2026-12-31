@@ -75,7 +75,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--transport", choices=("lan","online","relay"), default="lan")
     parser.add_argument("--players", type=int, choices=(2,3,4))
-    parser.add_argument("--chapter", type=int, choices=range(1,11), default=1)
+    parser.add_argument("--chapter", type=int, choices=range(1,12), default=1)
     parser.add_argument("--weak", action="store_true")
     parser.add_argument("--rtt", type=int, default=100)
     parser.add_argument("--loss", type=float, default=.03)

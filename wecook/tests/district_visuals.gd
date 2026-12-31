@@ -38,9 +38,9 @@ func _run() -> void:
 		check(route.vehicle.limit.is_equal_approx(District.ARENA_EXTENT if id == &"arena" else Vector3(17,0,33)), "district vehicle limit")
 		print("DISTRICT OBSTACLES ",id," ",route.vehicle.obstacles.size())
 		# Old restaurant stops 0..11 each reserve one storefront and tree;
-		# appended wrap bar stop12 adds exactly one storefront and one tree.
-		# Preserve the existing arena reservation expectation.
-		check(route.vehicle.obstacles.size() == (49 if id == &"arena" else 26), "authored obstacle count")
+		# appended stops 12 and 13 each add one storefront and one tree.
+		# The ninth pasta arena adds two matching storefront reservations.
+		check(route.vehicle.obstacles.size() == (51 if id == &"arena" else 28), "authored obstacle count")
 		check(route.details.instances.is_empty(), "shared detail batches flushed")
 		check(route.has_node("Meadow") and route.has_node("Scree"), "coastal decoration")
 		check(is_equal_approx(route.camera.environment.ambient_light_energy, .235 * .86), "co-op ambient lighting")
@@ -78,6 +78,8 @@ func _run() -> void:
 			for z in range(8,15):
 				check(route.vehicle.clear_at(Vector3(8,0,z),0), "clear southeast arena spur")
 				check(route.vehicle.clear_at(Vector3(-8,0,z),0), "clear southwest arena spur")
+			for x in [-1.62,1.62]:
+				check(is_equal_approx(route.vehicle.obstacles.get(Vector3(0,0,17.2)+Vector3(0,0,3.55)+Vector3(x,0,.12),-1.0),1.32*1.32),"authored ninth arena storefront reservation")
 			var crowd := 0
 			var batches := 0
 			for child in route.get_children():
@@ -87,13 +89,13 @@ func _run() -> void:
 			check(batches == 4 and crowd == 144,"arena audience batched")
 		else:
 			check(route.has_node("Streets") and route.get_node("Landing").multimesh.instance_count == District.SHOPS.size(), "restaurant street network")
-			# Freeze the twelve historic parking coordinates and their
-			# authored obstacles; stop12 is the only appended venue.
+			# Freeze the historic parking coordinates and their
+			# authored obstacles; stop13 is the new venue.
 			var stable := [Vector3(-10,0,-9),Vector3(0,0,-9),Vector3(10,0,-9),
 				Vector3(-10,0,0),Vector3(0,0,0),Vector3(10,0,0),
 				Vector3(-10,0,9),Vector3(0,0,9),Vector3(10,0,9),
-				Vector3(-10,0,18),Vector3(0,0,18),Vector3(10,0,18),Vector3(-10,0,27)]
-			check(District.SHOPS.size()==stable.size(),"exact twelve old stops plus new stop12")
+				Vector3(-10,0,18),Vector3(0,0,18),Vector3(10,0,18),Vector3(-10,0,27),Vector3(0,0,27)]
+			check(District.SHOPS.size()==stable.size(),"exact thirteen old stops plus new stop13")
 			for i in stable.size():
 				var p:Vector3=stable[i]
 				check(route.stop(i)==p,"stable restaurant parking "+str(i))
@@ -101,8 +103,8 @@ func _run() -> void:
 				check(is_equal_approx(route.vehicle.obstacles.get(p+Vector3(3,0,-4.5),-1.0),1.14*1.14),"unchanged tree reservation "+str(i))
 			for z in range(9,28):
 				check(route.vehicle.clear_at(Vector3(-5,0,z),0),"clear existing-to-new southern road")
-			for x in range(-10,-4):
-				check(route.vehicle.clear_at(Vector3(x,0,27),0),"clear approach to new stop12")
+			for x in range(-10,1):
+				check(route.vehicle.clear_at(Vector3(x,0,27),0),"clear approach to new stop13")
 		route.queue_free()
 		await process_frame
 	check(meshes[0] != meshes[1] and coasts[0] != coasts[1], "district caches independent")

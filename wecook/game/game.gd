@@ -1193,6 +1193,10 @@ func _refresh_hud() -> void:
 		for i in view.hints.size():
 			if "WASD" in view.hints[i] or "Arrows" in view.hints[i]:
 				view.hints[i] = "Move to a station and tap Use"
+	# The two player cards occupy the ordinary bottom coach area. Put the
+	# first two kitchens' current hints into the existing shared lesson panel.
+	if _level_index in [0,1] and kitchen.co_op and not _local_duel and (not lan.active or lan.mode.uses_campaign):
+		view.lesson_tip=tr(view.coach)
 	if WorldOrder.tutorial(_level_index) and not _local_duel:
 		if _level_index == 44:
 			view.coach = tr("Chop shrimp · plate · serve" if kitchen.state.served==0 else "Wash the plate · serve again")

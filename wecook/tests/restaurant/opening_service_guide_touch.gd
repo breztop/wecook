@@ -131,10 +131,23 @@ func cook_first(table:int,early_plate:bool,show:bool):
 	await present(board,"装盘")
 	use(board)
 	check(state.hands[0]==Menu.key(Menu.I.SALAD_DISH),"actual shared salad")
+	if early_plate:
+		# A finished salad staged on the counter can be collected even with
+		# a second clean plate in hand; use the real shared swap, not a reset.
+		use(counter)
+		use(rack)
+		check(state.hands[0]=="plate" and state.stations[counter].item==Menu.key(Menu.I.SALAD_DISH),"real staged salad and held clean plate")
+		var plan:=Rules.Cooking.simulate(state,state.stations[counter],"plate")
+		check(plan.get("hand","")==Menu.key(Menu.I.SALAD_DISH) and plan.get("item","")=="plate","canonical clean plate swaps with finished salad")
+		await present(counter,"交换沙拉","swap")
+		use(counter)
+		check(state.hands[0]==Menu.key(Menu.I.SALAD_DISH) and state.stations[counter].item=="plate","swap serves actual salad and preserves clean plate on counter")
 	await present(table,"上菜","serve" if show else "")
 	use(table)
 	check(state.hands[0]=="","served real customer")
 	await present(-1,"用餐")
+	if early_plate:
+		use(counter);use(rack)
 	var dirty:=dirty_table()
 	if dirty<0:return
 	await present(dirty,"收脏盘","collect" if show else "")

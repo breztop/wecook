@@ -151,7 +151,7 @@ func fries_lesson(duo:bool)->void:
 
 func run():
 	root.size=Vector2i(1280,720)
-	check(Order.IDS.size()==47 and Order.TUTORIAL_IDS==[44,45,46],"stable world order")
+	check(Order.IDS.size()==48 and Order.TUTORIAL_IDS==[44,45,46],"stable world order")
 	var game:Game=load("res://game/game.tscn").instantiate()
 	game.campaign_path="";game.audio.silent=true
 	root.add_child(game)
@@ -159,7 +159,7 @@ func run():
 	game._show_map(true)
 	await process_frame
 	var route=game.page.route
-	check(route.flags.size()==47 and route.labels.size()==47,"all normal map flags")
+	check(route.flags.size()==48 and route.labels.size()==48,"all normal map flags")
 	for id in Order.TUTORIAL_IDS:
 		var stop:=Order.stop_for_id(id)
 		check(route.vehicle.clear_at(route.stop(stop),15),"same approach collision")

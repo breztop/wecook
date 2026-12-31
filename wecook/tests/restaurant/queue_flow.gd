@@ -98,6 +98,17 @@ func run():
 	check(game.room.customers.all(func(c):return c.ticket==null),"no hidden dish meshes for twelve queued guests")
 	check(game.room.customers.filter(func(c):return not c.label.text.is_empty()).size()==1,"one non-overlapping oldest countdown")
 	check(game.ui.stats.text.contains("Closing") or game.ui.stats.text.contains("收尾"),"arrival sequence complete status")
+	# Admission is demand-gated; a due stagger keeps running while guests queue.
+	crowded.s.total+=1
+	crowded.s.next=0.0
+	crowded.customers.tick(crowded.s,.1)
+	var due:bool=crowded.s.next<0 and crowded.s.spawned<crowded.s.total
+	TranslationServer.set_locale("zh_CN")
+	game.ui.update(crowded.s,[])
+	check(due and game.ui.stats.text.contains("下批等候") and not game.ui.stats.text.contains("-"),"due blocked batch waits rather than showing negative seconds")
+	TranslationServer.set_locale("en")
+	game.ui.update(crowded.s,[])
+	check(due and game.ui.stats.text.contains("Waiting"),"English due blocked batch also waits")
 	game.queue_free()
 	await process_frame
 	print("Restaurant queue flow: %d checks, %d failures"%[checks,fails])

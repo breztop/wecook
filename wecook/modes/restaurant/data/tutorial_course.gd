@@ -13,10 +13,10 @@ const BaoLesson := preload("bao_lesson.gd")
 const SeafoodLesson := preload("seafood_lesson.gd")
 const WrapLesson := preload("wrap_lesson.gd")
 const BASE_NAMES = ["Salad Counter","Fresh Salads","Fry Station","Burger Counter","Sushi Counter","Pizza Kitchen"]
-const EXTRA_NAMES = ["Pasta Bistro","Steamed Bun Courtyard","Harbour Seafood Counter","Market Wrap Bar"]
+const EXTRA_NAMES = ["Pasta Bistro","Steamed Bun Courtyard","Harbour Seafood Counter","Market Wrap Bar","Twin Fry Café"]
 const NAMES = BASE_NAMES + EXTRA_NAMES
-const LESSONS = ["Place furniture · Chop and plate","Two ingredients · Plate assembly","Fry and watch the heat","Cook beef · Assemble burgers","Boil rice · Roll sushi","Five-day pizza service · Coordinate kitchen and tables","Boil pasta · Three sauces · Share the pass","Knead and proof · Fill buns · Steam and serve","Rinse seafood · Two steamers · Share the pass","Boil rice · Fry fillings · Assemble wraps"]
-const FAMILY = [2,2,8,0,5,3,7,10,4,1]
+const LESSONS = ["Place furniture · Chop and plate","Two ingredients · Plate assembly","Fry and watch the heat","Cook beef · Assemble burgers","Boil rice · Roll sushi","Five-day pizza service · Coordinate kitchen and tables","Boil pasta · Three sauces · Share the pass","Knead and proof · Fill buns · Steam and serve","Rinse seafood · Two steamers · Share the pass","Boil rice · Fry fillings · Assemble wraps","Two fryers · Fries and nuggets · Combo plates"]
+const FAMILY = [2,2,8,0,5,3,7,10,4,1,8]
 const DISHES = [
 	[I.SALAD_DISH],
 	[I.SALAD_DISH,I.TOMATO_SALAD_DISH],
@@ -27,11 +27,12 @@ const DISHES = [
 	[I.TOMATO_PASTA_DISH,I.BEEF_PASTA_DISH,I.MUSHROOM_PASTA_DISH],
 	[I.MANTOU_DISH,I.PORK_BAO_DISH],
 	[I.STEAMED_CRAB_DISH,I.STEAMED_LOBSTER_DISH],
-	[I.BEEF_WRAP_DISH,I.MUSHROOM_WRAP_DISH,I.CHICKEN_WRAP_DISH]
+	[I.BEEF_WRAP_DISH,I.MUSHROOM_WRAP_DISH,I.CHICKEN_WRAP_DISH],
+	[I.FRIES_DISH,I.NUGGETS_DISH,I.COMBO_DISH]
 ]
-const CUSTOMERS = [[2,2,2],[3,3,4],[3,4,4],[4,4,5],[4,5,6],[4,5,6,8,10],[4,5,6,7],[3,4,5,6],[4,5,5,6],[4,5,6,6]]
-const INTERVAL = [30.0,28.0,28.0,26.0,25.0,24.0,27.0,52.0,42.0,44.0]
-const PATIENCE = [150.0,145.0,150.0,155.0,165.0,175.0,165.0,200.0,185.0,190.0]
+const CUSTOMERS = [[2,2,2],[3,3,4],[3,4,4],[4,4,5],[4,5,6],[4,5,6,8,10],[4,5,6,7],[3,4,5,6],[4,5,5,6],[4,5,6,6],[5,6,7,8]]
+const INTERVAL = [30.0,28.0,28.0,26.0,25.0,24.0,27.0,52.0,42.0,44.0,20.0]
+const PATIENCE = [150.0,145.0,150.0,155.0,165.0,175.0,165.0,200.0,185.0,190.0,165.0]
 # Progressive daily lessons use one data shape. Menus refer to canonical
 # dish indices; no duplicated recipes, appliances or cooking rules.
 const DAILY = {
@@ -100,6 +101,13 @@ const DAILY = {
 			"新增蘑菇卷饼，认准订单再切配。",
 			"新增鸡肉卷饼，两侧分工，中间交接米饭卷饼。",
 			"三种卷饼混合点餐，及时装盘和洗盘。"
+		]},
+	11: {"menu":[1,2,3,3],"interval":[19.0,17.0,15.0,13.0],"solo_interval":[37.0,40.0,43.0,42.0],"patience":[180.0,180.0,175.0,170.0],
+		"show_before_decor":true,"prep":[
+			"双炸锅分开油炸土豆，高峰时及时装盘。开始营业。",
+			"新增鸡块，切鸡肉后放另一座炸锅。",
+			"新增双拼，把薯条和鸡块组合到同一盘。",
+			"高峰日三种炸物混合点餐，及时洗盘。"
 		]}
 }
 

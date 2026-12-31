@@ -83,7 +83,7 @@ func run():
 			meal=preload("res://tests/restaurant/food_throw_party.gd").new(self,restaurant)
 		else:
 			match chapter:
-				3:meal=preload("res://tests/restaurant/fries_party_meal.gd").new(self,restaurant)
+				3,11:meal=preload("res://tests/restaurant/fries_party_meal.gd").new(self,restaurant)
 				4:meal=preload("res://tests/restaurant/burger_party_meal.gd").new(self,restaurant)
 				5:meal=preload("res://tests/restaurant/sushi_party_meal.gd").new(self,restaurant)
 				6:meal=preload("res://tests/restaurant/pizza_party_meal.gd").new(self,restaurant)
