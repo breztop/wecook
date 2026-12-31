@@ -46,12 +46,12 @@ func use(id:int):
 func hold_work(id:int,seconds:float):
 	check(aim_cell(state.stations[id].cell,id),"actual work aim")
 	var pad=game.controls.touch
-	touch(5,pad.buttons[&"work"],true)
+	touch(5,pad.buttons[&"use_station"],true)
 	check(game.controls.work(0),"actual held touch")
 	for i in ceili((seconds+.06)/.05):
 		game.drive(0,Vector2.ZERO,game.controls.work(0),.05)
 		game.rules.tick(.05)
-	touch(5,pad.buttons[&"work"],false)
+	touch(5,pad.buttons[&"use_station"],false)
 	game.drive(0,Vector2.ZERO,false,.05)
 	check(not game.controls.work(0),"touch release")
 
@@ -70,7 +70,7 @@ func present(target:int,token:String,name:=""):
 	var step:=Tutorial.service_step(state)
 	check(step.get("target",-2)==target,"plan actual station %d got %s"%[target,step])
 	check(Tutorial.hint(state).contains(token),"specific advice "+Tutorial.hint(state)+" expected "+token)
-	check(game.ui._tutorial.text.contains(token),"actual HUD agrees")
+	check(game.ui._tutorial.text==Tutorial.hint(state,true),"actual HUD agrees with localized shared interaction key")
 	for ch in Tutorial.hint(state):check(ThemeRes.default_font.has_char(ch.unicode_at(0)),"font glyph "+ch)
 	TranslationServer.set_locale("en")
 	var message:=Tutorial.hint(state,true)
@@ -124,7 +124,7 @@ func cook_first(table:int,early_plate:bool,show:bool):
 	use(lettuce)
 	await present(board,"砧板")
 	use(board)
-	await present(board,"按住工作","work" if show else "")
+	await present(board,"长按交互键","work" if show else "")
 	hold_work(board,Menu.rules(2).chop_time)
 	await present(counter if early_plate else rack,"净盘","plate" if show else "")
 	use(counter if early_plate else rack)
@@ -142,7 +142,7 @@ func cook_first(table:int,early_plate:bool,show:bool):
 	var sink:=station("sink")
 	await present(sink,"放入水槽")
 	use(sink)
-	await present(sink,"按住工作清洗","wash" if show else "")
+	await present(sink,"长按交互键清洗","wash" if show else "")
 	var stock:int=state.stock
 	hold_work(sink,Menu.rules(2).wash_time)
 	check(state.stock==stock+1 and state.stations[sink].item=="","actual washed clean plate restored")

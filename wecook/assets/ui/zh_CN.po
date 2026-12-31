@@ -2172,6 +2172,9 @@ msgstr "虾仁切碎包馅、蒸制"
 msgid "Add wrapper"
 msgstr "放入擀好的面皮"
 
+msgid "Press"
+msgstr "压褶"
+
 msgid "Press both sides"
 msgstr "两侧各压一次"
 
@@ -3394,7 +3397,7 @@ msgid "Rinse seafood at the blue basin"
 msgstr "海鲜先到清洗台"
 
 msgid "Rinse occupied · stage seafood"
-msgstr "清洗台正忙 · 暂放海鲜"
+msgstr "清洗台已占用 · 暂放海鲜"
 
 msgid "Chop the clean crab"
 msgstr "切配已洗干净的蟹"
@@ -3403,7 +3406,10 @@ msgid "Steam the prepared seafood"
 msgstr "将处理好的海鲜放蒸笼"
 
 msgid "Both steamers busy · stage seafood"
-msgstr "双蒸笼正忙 · 暂放海鲜"
+msgstr "双蒸笼已占用 · 暂放海鲜"
+
+msgid "No storage · may discard"
+msgstr "无空位 · 可丢弃食物"
 
 msgid "Keep the plate · seafood needs rinsing"
 msgstr "保留净盘 · 海鲜需要清洗"

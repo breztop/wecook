@@ -157,6 +157,10 @@ func _clear(at: Vector3, ignore: Pass.Parcel = null) -> bool:
 			var offset: Vector3 = obstacle.to_local(at)
 			if absf(offset.x) < .91 and absf(offset.z) < .91:
 				return false
+	return _parcel_clear(at, ignore)
+
+
+func _parcel_clear(at: Vector3, ignore: Pass.Parcel) -> bool:
 	for parcel in food.parcels.values():
 		if parcel != ignore and parcel.age >= Pass.TIME and parcel.target.distance_to(at) < 0.42:
 			return false
@@ -232,7 +236,7 @@ func launch(actor: int, axis: Vector2) -> bool:
 
 
 func _active(actor: int) -> bool:
-	return not world.fallen(actor) and actor in world.actor_ids and not world.shift_paused and world.state.phase == State.Phase.RUNNING and world.cooks[actor].dash_left <= 0
+	return actor in world.actor_ids and not world.fallen(actor) and not world.shift_paused and world.state.phase == State.Phase.RUNNING and world.cooks[actor].dash_left <= 0
 
 
 func nearby(actor: int) -> int:
@@ -283,12 +287,16 @@ func advance(delta: float, holds: Dictionary) -> void:
 						visual_offset[id] = Vector3(visual_last[id]) - parcel.point(parcel.age / Pass.TIME)
 		var t := minf(1.0, (parcel.age + delta) / Pass.TIME)
 		var pos := parcel.point(t)
-		var other := 3 - parcel.owner
-		if not world.fallen(other) and other in world.actor_ids and not holds.has(other) and world.cooks[other].position.distance_to(pos.slide(Vector3.UP)) < 0.60:
-			if food.collect(world.state, other, id):
-				world.cooks[other].reach()
-				caught.emit(other)
-				continue
+		var receiver := 0
+		for other: int in world.actor_ids:
+			if other != parcel.owner and not world.fallen(other) and not holds.has(other) and world.cooks[other].position.distance_to(pos.slide(Vector3.UP)) < 0.60:
+				if food.collect(world.state, other, id):
+					world.cooks[other].reach()
+					caught.emit(other)
+					receiver = other
+					break
+		if receiver != 0:
+			continue
 		if t >= 1:
 			if food.place(world.state, id):
 				landed.emit(parcel.station)
@@ -360,10 +368,10 @@ func render() -> void:
 			view.position.y = world.motion.height(view.position)
 		view.get_child(0).position.y = pos.y
 		view.get_child(0).rotation.z = TAU * t
-	for actor: int in [1, 2]:
+	for actor: int in world.actor_ids:
 		water_risk[actor]=false
 		var held: int = world.state.held_item(actor)
-		var show_arc: bool = aiming[actor] and _active(actor) and (held in State.RAW or held in State.CHOPPED)
+		var show_arc: bool = aiming.get(actor,false) and _active(actor) and (held in State.RAW or held in State.CHOPPED)
 		if not dots.has(actor) and show_arc:
 			_make_dots(actor)
 		if dots.has(actor):
@@ -371,12 +379,13 @@ func render() -> void:
 		if show_arc:
 			var axis: Vector2 = aim_axes[actor]
 			var parcel := aim_path(actor, axis)
-			var other := 3 - actor
 			var catchable := false
-			if not world.fallen(other) and other in world.actor_ids and world.state.held_item(other) == State.Item.EMPTY and not (world.workers & other):
+			for other: int in world.actor_ids:
+				if other == actor or world.fallen(other) or world.state.held_item(other) != State.Item.EMPTY or _working(other):
+					continue
 				var teammate: Vector3 = world.cooks[other].position.slide(Vector3.UP)
 				var near := Geometry3D.get_closest_point_to_segment(teammate, parcel.origin.slide(Vector3.UP), parcel.target.slide(Vector3.UP))
-				catchable = teammate.distance_to(near) < 0.60
+				catchable = catchable or teammate.distance_to(near) < 0.60
 			dots[actor].visible = parcel.valid
 			var ring: MeshInstance3D = dots[actor].get_child(9)
 			# River risk is predictive presentation only; original flight and
@@ -387,6 +396,10 @@ func render() -> void:
 			ring.scale = Vector3.ONE * (0.46 if catchable else 0.32)
 			for i in 10:
 				dots[actor].get_child(i).position = parcel.point((i + 1) * 0.1) + Vector3.UP * 0.05
+
+
+func _working(actor: int) -> bool:
+	return bool(world.workers & actor)
 
 
 func _make_dots(actor: int) -> void:

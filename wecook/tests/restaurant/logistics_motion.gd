@@ -15,9 +15,9 @@ func put(s,kind:String,cell:Vector2i,rot:=1):
 	var m=Rules.Layout.machine(kind,cell,rot)
 	s.stations.append(m)
 	return m
-func step(s,room):
+func step(s,room,runtime):
 	var before=A.visual_sample(s)
-	A.step(s)
+	A.step(s,runtime)
 	s.elapsed+=.2
 	var arrivals=A.confirmed_visual_transfers(s,before)
 	var snapshot=s.duplicate(true)
@@ -41,7 +41,7 @@ func run():
 	s.revision+=1
 	room.draw(s,0)
 	var anchor:Vector3=room.stations[1].item.position
-	var arrivals=step(s,room)
+	var arrivals=step(s,room,game.rules.kitchen)
 	check(arrivals=={1:0} and grab.item=="lettuce","confirmed infinite crate pull")
 	var view=room.stations[1].item
 	check(view.position==anchor and view.get_child_count()>0,"logical anchor unchanged")
@@ -50,8 +50,8 @@ func run():
 	await create_timer(.18).timeout
 	check(absf(child.position.x)<.1,"model returns to its destination")
 	# Get a real push from grabber to belt using actual cooldown ticks.
-	for i in 2:step(s,room)
-	arrivals=step(s,room)
+	for i in 2:step(s,room,game.rules.kitchen)
+	arrivals=step(s,room,game.rules.kitchen)
 	check(arrivals=={2:1} and belt.item=="lettuce","confirmed grabber output")
 	check(room.stations[2].item.get_child(0).position.x<-.5,"belt portion visibly glides from grabber")
 	if "--render" in OS.get_cmdline_user_args():
@@ -68,7 +68,7 @@ func run():
 		game.ui.root.show()
 	await create_timer(.18).timeout
 	# Output moves onward only once per actual logistics tick.
-	arrivals=step(s,room)
+	arrivals=step(s,room,game.rules.kitchen)
 	check(arrivals.has(3) and arrivals[3]==2 and counter.item=="lettuce","confirmed belt output to counter")
 	check(room.stations[3].item.get_child(0).position.x<-.5,"counter arrival uses real source")
 	await create_timer(.18).timeout
@@ -76,6 +76,7 @@ func run():
 	var previous=A.visual_sample(s)
 	belt.item="lettuce"
 	counter.item=""
+	game.rules.kitchen.rebuild_slots(s)
 	check(A.confirmed_visual_transfers(s,previous).is_empty(),"manual state change is not inferred transport")
 	# Rebuild and round change intentionally drop stale visual history.
 	s.revision+=1
@@ -93,9 +94,10 @@ func run():
 	var fast=put(s,"grab",Vector2i(0,0))
 	fast.level=3
 	fast.item="lettuce"
+	game.rules.kitchen.rebuild_slots(s)
 	var dest=put(s,"counter",Vector2i(1,0))
 	previous=A.visual_sample(s)
-	A.step(s)
+	A.step(s,game.rules.kitchen)
 	check(dest.item=="lettuce" and A.confirmed_visual_transfers(s,previous).is_empty(),"skip unconfirmed fast transfer, preserve actual food")
 	# Splitter port proof uses the actual selected outlet including fallback.
 	s.stations.clear()
@@ -105,19 +107,22 @@ func run():
 	var north=put(s,"counter",Vector2i(0,-1))
 	feeder.item="redfruit"
 	split.item="lettuce"
+	game.rules.kitchen.rebuild_slots(s)
 	previous=A.visual_sample(s)
-	A.step(s)
+	A.step(s,game.rules.kitchen)
 	check(A.confirmed_visual_transfers(s,previous)=={2:0,3:1},"actual fallback splitter outlet")
 	# A source/target transformed item must never be glided as a false match.
 	s.stations.clear()
 	var transfer=put(s,"belt",Vector2i(0,0))
 	transfer.item="cut_potato"
+	game.rules.kitchen.rebuild_slots(s)
 	put(s,"fryer",Vector2i(1,0))
 	previous=A.visual_sample(s)
 	# Even an apparently confirmed change to a different food cannot glide.
 	transfer.item=""
 	transfer.cooldown=2
 	s.stations[1].item="hot_potato"
+	game.rules.kitchen.rebuild_slots(s)
 	check(A.confirmed_visual_transfers(s,previous).is_empty(),"no guessed transformed object")
 	# The original cooperation plate exchange keeps the same .62m/.16s
 	# interpolation defaults through the exact shared helper.

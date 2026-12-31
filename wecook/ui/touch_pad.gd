@@ -35,18 +35,7 @@ func update_actions(world, actor: int) -> void:
 	if ground:
 		next = "Take"
 	elif id != &"":
-		var custom:=state.touch_action_label(actor,id)
-		if not custom.is_empty():next=custom
-		else:
-			match state.slots[id].kind:
-				State.Kind.PREP:
-					next = "Chop" if held == State.Item.EMPTY and state.slots[id].item in State.CHOPPABLE else ("Take" if held == State.Item.EMPTY else "Place")
-				State.Kind.STOVE, State.Kind.RANGE, State.Kind.PAN, State.Kind.FRYER:
-					next = "Plate" if held in State.PLATE_ITEMS else ("Take" if held == State.Item.EMPTY else "Cook")
-				State.Kind.SINK: next = "Place" if held == State.Item.DIRTY_PLATES else "Wash"
-				State.Kind.HATCH: next = "Serve"
-				State.Kind.TRASH: next = "Discard"
-				_: next = "Take" if held == State.Item.EMPTY else "Place"
+		next = station_verb(state, actor, id)
 	var throwable := held in State.RAW or held in State.CHOPPED
 	var remaining: float = world.cooks[actor].cooldown / world.cooks[actor].COOLDOWN
 	if cooldown > 0 and remaining <= 0:
@@ -74,6 +63,22 @@ func update_actions(world, actor: int) -> void:
 		danger = alert
 		queue_redraw()
 
+
+## Same canonical station label for campaign and restaurant adapters.
+static func station_verb(state: State, actor: int, id: StringName) -> String:
+	var held := state.held_item(actor)
+	var custom:=state.touch_action_label(actor,id)
+	if not custom.is_empty():return custom
+	match state.slots[id].kind:
+		State.Kind.PREP:
+			return "Chop" if held == State.Item.EMPTY and state.slots[id].item in State.CHOPPABLE else ("Take" if held == State.Item.EMPTY else "Place")
+		State.Kind.STOVE, State.Kind.RANGE, State.Kind.PAN, State.Kind.FRYER:
+			return "Plate" if held in State.PLATE_ITEMS else ("Take" if held == State.Item.EMPTY else "Cook")
+		State.Kind.SINK: return "Place" if held == State.Item.DIRTY_PLATES else "Wash"
+		State.Kind.HATCH: return "Serve"
+		State.Kind.TRASH: return "Discard"
+		_: return "Take" if held == State.Item.EMPTY else "Place"
+	return "Use"
 
 func _process(delta: float) -> void:
 	for key in pulse.keys():

@@ -19,7 +19,7 @@ func use(kind:String):game.rules.use(0,station(kind))
 func draw(dt:=.04):game.room.draw(game.rules.s,dt)
 func process(kind:String,seconds:float):
 	game.rules.workers[0]=station(kind)
-	Cooking.tick(game.rules.s,game.rules.workers,seconds)
+	game.rules.cook_tick(game.rules.workers,seconds)
 	game.rules.workers[0]=-1
 	draw()
 func visual(kind:String):return game.room.stations[station(kind)]

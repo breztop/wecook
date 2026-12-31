@@ -7,7 +7,7 @@ func _init() -> void:
 	super()
 	title = "Corner Grill"
 	max_players = 4
-	version = 6 # Added stable stop 9; reject older peers that cannot enter it
+	version = 7 # Host-authoritative loose food and throw action require a compatible peer
 
 
 func visit(stop: int) -> void:

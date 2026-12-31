@@ -9,7 +9,7 @@ func build_safe()->void:
 	super.build_safe()
 
 func codec()->void:
-	check(Party.VERSION==35,"new compatible room version")
+	check(Party.VERSION==36,"new compatible room version")
 	for player in game.lan.players:
 		var schema:NLSchema=player.sync.schema
 		var field:NLField=schema.fields[schema.index_of("pos")]

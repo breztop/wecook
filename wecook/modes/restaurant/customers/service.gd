@@ -176,7 +176,7 @@ func arrive(s):
 		_enter(g)
 		s.stations[reserved].guest = first
 	s.reserved_table = -1
-	s.next = Day.interval(s) * size
+	s.next = Day.arrival_gap(s, size)
 
 
 func party(s, g):
@@ -244,11 +244,9 @@ func seat(s, g, blocked_group := -1):
 		return
 
 
-func order(s, m, p):
-	if m.item == "dirty" and s.hands[p] == "":
-		s.hands[p] = "dirty"
-		s.hand_units[p] = maxi(1,m.units)
-		s.hand_heat[p] = 0.0
+func order(s, m, p,kitchen):
+	if m.item == "dirty" and kitchen.held(p) == Menu.I.EMPTY:
+		kitchen.set_hand(s,p,Menu.I.DIRTY_PLATES,0.0,maxi(1,m.units))
 		m.item = ""
 		m.units = 0
 		return "收盘"
@@ -262,15 +260,13 @@ func order(s, m, p):
 			member.state = "wait"
 			member.left = member.limit * (.8 if member.type == "急客" else 1.0)
 		return "已点餐"
-	if g.state != "wait" or g.dish != s.hands[p]:
+	if g.state != "wait" or g.dish != Menu.key(kitchen.held(p)):
 		return "请核对订单"
-	s.hands[p] = ""
-	s.hand_units[p] = 0
-	s.hand_heat[p] = 0.0
+	kitchen.set_hand(s,p,Menu.I.EMPTY)
 	g.fast = g.left > g.limit * .65
 	if g.get("pickup", -1) >= 0:
 		# A takeaway returns its plate without occupying a dining table.
-		s.stock += 1
+		kitchen.add_stock(s,1)
 		pay(s, m, g)
 		return "外带已交付"
 	m.item = g.dish
@@ -420,11 +416,46 @@ func advance_queue(s,index:int,claims:Dictionary,dt:float)->void:
 	g.pos=queue_move(s.guests,index,goal,dt)
 
 
-func tick(s, dt):
+# State-derived (no new save/wire fields): count each outstanding customer's
+# demand, including the genuine walk/queue before they can order. Guests who
+# are eating or leaving are not pending service, but still own their seats.
+func _can_arrive(s) -> bool:
+	if s.mode == "practice":
+		return true
+	var capacity:=0
+	for table in seat_paths:
+		if not seat_paths[table].is_empty():
+			capacity+=1
+	if pickup_station>=0:
+		capacity+=1
+	var target:=Day.service_target(s,capacity)
+	var demand:=0
+	var queued:=0
+	var greeting:=0
+	for g in s.guests:
+		if g.state in ["queue","enter","order","wait"]:
+			demand+=1
+		if g.state=="queue":
+			queued+=1
+		if g.state in ["enter","order"]:
+			greeting+=1
+	var next_size:=_party_size(s)
+	# Indivisible families may exceed the normal target only when alone.
+	# Never pile up a second waiting party while real seating is blocked.
+	if demand==0:
+		return true
+	return queued==0 and demand+next_size<=target and (demand<2 or greeting==0)
+
+
+func tick(s, dt, finishing_wash:=false):
 	s.elapsed += dt
 	s.next -= dt
-	_reserve_booking(s)
-	if s.spawned < s.total and s.next <= 0:
+	var admitting:bool=_can_arrive(s)
+	if admitting:
+		_reserve_booking(s)
+	else:
+		s.reserved_table=-1
+	if s.spawned < s.total and s.next <= 0 and admitting:
 		arrive(s)
 	var done = 0
 	var protected_group := -1
@@ -481,7 +512,7 @@ func tick(s, dt):
 				if g.step >= path.size():
 					g.step = path.size() - 1
 					g.state = "order"
-					g.left = (105.0-4.0*s.day) if Day.finale(s) else 65.0
+					g.left = Day.order_patience(s)
 			continue
 		if g.state == "ready" or (s.mode == "practice" and g.state != "eat"):
 			continue
@@ -497,5 +528,5 @@ func tick(s, dt):
 			s.guests.clear()
 			queue_targets.clear()
 			s.next = 0
-		else:
+		elif not finishing_wash:
 			Day.finish(s)

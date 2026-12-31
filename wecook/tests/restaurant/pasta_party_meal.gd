@@ -20,6 +20,7 @@ func cook()->bool:
 		if not await use(tomato,func():return state().hands[p]=="redfruit","guest take tomato"):return false
 		if not await use(board,func():return state().stations[board].item=="redfruit","guest place tomato"):return false
 		input.working=true
+		restaurant.local_action(0,"use")
 		if not await wait_for(func():return state().stations[board].item==cut,"guest work/chop tomato"):return false
 		input.working=false
 		if not await use(board,func():return state().hands[p]==cut,"guest retrieve chopped tomato"):return false
@@ -45,6 +46,19 @@ func cook()->bool:
 		if not await use(table,func():return state().guests.any(func(v):return v.state=="wait"),"host takes order"):return false
 		if not await use(noodles,func():return state().hands[p]=="noodles","host take pasta"):return false
 		if not await use(stove,func():return state().stations[stove].item==Menu.key(Menu.I.PASTA_RAW),"host boils pasta"):return false
+		if "--interrupted-heat" in OS.get_cmdline_user_args():
+			var raw:=Menu.key(Menu.I.PASTA_RAW)
+			var guide:=preload("res://modes/restaurant/data/tutorial_course.gd").PastaLesson
+			if not await use(stove,func():return state().hands[p]==raw and state().stations[stove].item=="","host lifts partially heated pasta"):return false
+			var heat:float=state().hand_heat[p]
+			if guide.step(state()).get("target",-1)!=stove:
+				push_error("host partial pot hint missing");return false
+			if not await use(exchange,func():return state().stations[exchange].item==raw and state().hands[p]=="","host stages raw pasta pot"):return false
+			if guide.step(state()).get("target",-1)!=exchange or not is_equal_approx(state().stations[exchange].time,heat):
+				push_error("host staged raw pot hint/heat missing");return false
+			if not await use(exchange,func():return state().hands[p]==raw and state().stations[exchange].item=="","host collects preserved pot"):return false
+			if not await use(stove,func():return state().stations[stove].item==raw and state().hands[p]=="","host reinstalls pasta pot"):return false
+			print("PASTA LAN INTERRUPTED restored actual pot at ",heat,"s")
 		if not await use(rack,func():return state().hands[p]=="plate","host take clean plate"):return false
 		if not await wait_for(func():return state().stations[stove].item==Menu.key(Menu.I.PASTA_READY),"actual pasta cooked",22):return false
 		if not await use(stove,func():return state().hands[p]==pasta,"host plates real pasta"):return false
@@ -55,6 +69,7 @@ func cook()->bool:
 		if not await use(table,func():return state().hands[p]=="dirty","host collects dirty plate"):return false
 		if not await use(sink,func():return state().stations[sink].item=="dirty","host loads sink"):return false
 		input.working=true
+		restaurant.local_action(0,"use")
 		if not await wait_for(func():return state().stock==initial_stock,"host washes real plate"):return false
 		input.working=false
 		print("PASTA MEAL host washed")

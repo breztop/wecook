@@ -34,7 +34,7 @@ func seafood():
 		process(r,"rinse",State.RINSE_TIME)
 		use(r,"rinse")
 		check(r.s.hands[0]==Menu.key(State.RINSE_MAP[Menu.item_id(source)]),"shared cleaning")
-		Rules.Cooking.tick(r.s,r.workers,State.CATCH_RESPAWN+.01)
+		r.cook_tick(r.workers,State.CATCH_RESPAWN+.01)
 		check(m.item==source,"catch replenished")
 		if dish==I.STEAMED_CRAB_DISH:
 			use(r,"board")

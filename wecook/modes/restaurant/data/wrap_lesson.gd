@@ -32,7 +32,7 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 	var stove:=_find(s,["stove"],func(m):return not m.get("fire",false))
 	var pan:=_find(s,["grill"],func(m):return not m.get("fire",false))
 	var fire:=_find(s,["stove","grill"],func(m):return m.get("fire",false) and Cooking.work(s,m))
-	if fire>=0 and free:return _guide(fire,"设备起火，空手面对设备按住工作灭火。")
+	if fire>=0 and free:return _guide(fire,"设备起火，空手面对设备长按交互键灭火。")
 	for f in [[stove,I.POT_BURNT,I.POT],[pan,I.PAN_BURNT,I.SKILLET]]:
 		if f[0]<0:continue
 		var recovery:=_cookware_recovery(s,hands,f[0],Menu.key(f[1]),Menu.key(f[2]),[
@@ -62,7 +62,7 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 			if dest>=0:return _guide(dest,"把米饭放入空锅煮熟。")
 		if Menu.State.CHOPPABLE.has(Menu.item_id(held)):
 			var board:=_place(s,["board"],held)
-			if board>=0:return _guide(board,"把配料放砧板，按住工作切配。")
+			if board>=0:return _guide(board,"把配料放砧板，长按交互键切配。")
 		if Menu.item_id(held) in [I.CUT_BEEF,I.CUT_MUSHROOM,I.CUT_CHICKEN]:
 			var dest:=_load(s,"grill",held)
 			if dest>=0:return _guide(dest,"已切配料放入空煎锅。")
@@ -82,7 +82,7 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 			var staged_pot:=_take(s,["counter"],pot)
 			if staged_pot>=0 and _load(s,"stove",pot)>=0:return _guide(staged_pot,"取交接桌米饭锅，放回煮饭台。")
 		var work:=_find(s,["board"],func(m):return Cooking.work(s,m))
-		if work>=0:return _guide(work,"空手面对砧板，按住工作切配。")
+		if work>=0:return _guide(work,"空手面对砧板，长按交互键切配。")
 		for item in [Menu.key(I.CUT_BEEF),Menu.key(I.CUT_MUSHROOM),Menu.key(I.CUT_CHICKEN)]:
 			var staged:=_take(s,["board","counter"],item)
 			if staged>=0 and _load(s,"grill",item)>=0:return _guide(staged,"取切好的配料，放入空煎锅。")

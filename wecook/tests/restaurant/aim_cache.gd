@@ -84,7 +84,7 @@ func run():
 	var previous=g.ui._status_cache.duplicate()
 	g.ui.update(s,g.contexts())
 	check(g.ui._status_cache==previous,"identical HUD values stable")
-	s.hands[0]="plate"
+	g.rules.kitchen.set_hand(s,0,g.rules.Menu.I.PLATE)
 	g.ui.update(s,g.contexts())
 	check(g.ui._status_cache[0]!=previous[0],"item change updates actual HUD")
 	check(g.ui.status_cards[0].get_node("HeldItem").text==g.context(0).held,"shared status label matches")

@@ -1,7 +1,9 @@
 extends RefCounted
 ## Storage and layout-model validation, separate from campaign saves/protocol.
+const Core := preload("res://kitchen/layout/layout_core.gd")
 const COLS := 11
 const ROWS := 8
+const BOUNDS := Rect2i(0, 0, COLS, ROWS)
 const STEP := 1.18
 const ORIGIN := Vector2(-5.9, -4.13)
 const RESERVED := [Vector2i(4, 4), Vector2i(5, 4), Vector2i(6, 4)]
@@ -9,15 +11,15 @@ const DIR := "user://free_kitchen_layouts"
 const VERSION := 2
 
 static func point(cell: Vector2i) -> Vector3:
-	return Vector3(ORIGIN.x + cell.x * STEP, 0.0, ORIGIN.y + cell.y * STEP)
+	return Core.world(Vector2(cell), STEP, ORIGIN)
 
 
 static func cell_at(world_point: Vector3) -> Vector2i:
-	return Vector2i(((Vector2(world_point.x, world_point.z) - ORIGIN) / STEP).round())
+	return Core.grid(world_point, STEP, ORIGIN)
 
 
 static func inside(cell: Vector2i) -> bool:
-	return cell.x >= 0 and cell.x < COLS and cell.y >= 0 and cell.y < ROWS
+	return BOUNDS.has_point(cell)
 
 
 # turn is root yaw in quarter-turns: 0/+Z, 1/+X, 2/-Z, 3/-X.
@@ -30,16 +32,26 @@ static func cell_of(item: Dictionary) -> Vector2i:
 	return Vector2i(int(item.cell[0]), int(item.cell[1]))
 
 
+static func _footprint(item: Dictionary) -> Array:
+	return [cell_of(item)]
+
+
 static func occupied(layout: Array, cell: Vector2i, except_id := "") -> int:
-	for i in layout.size():
-		var r: Dictionary = layout[i]
-		if r.id != except_id and cell_of(r) == cell:
-			return i
-	return -1
+	return Core.index_at(layout, cell, _footprint, func(r): return r.id == except_id)
 
 
 static func can_place(layout: Array, cell: Vector2i, except_id := "") -> bool:
-	return inside(cell) and not cell in RESERVED and occupied(layout, cell, except_id) < 0
+	return Core.fits([cell], {}, BOUNDS, RESERVED) and occupied(layout, cell, except_id) < 0
+
+
+static func edit_plan(layout: Array, selected: int, target: int, cell: Vector2i, rotate: bool) -> Dictionary:
+	return Core.edit_plan(layout, selected, target, cell, rotate, true, "turn",
+		func(c): return [c.x, c.y],
+		func(id, next): return Core.Placement.CLEAR if can_place(layout, cell_of(next), layout[id].id) else Core.Placement.BLOCKED)
+
+
+static func proposal(item: Dictionary, cell: Vector2i, rotate: bool) -> Dictionary:
+	return Core.proposal(item, cell, rotate, "turn", func(c): return [c.x, c.y])
 
 
 static func structure_error(layout: Variant, valid_types: Dictionary, stocks: Array) -> String:
@@ -78,26 +90,9 @@ static func _integer(v: Variant) -> bool:
 
 
 static func reachable_error(layout: Array) -> String:
-	var blocked := {}
+	var reached := Core.routes(BOUNDS, Core.occupied(layout, _footprint), Vector2i(5, 4))
 	for r in layout:
-		blocked[cell_of(r)] = true
-	var queue: Array[Vector2i] = [Vector2i(5, 4)]
-	var reached := {Vector2i(5, 4): true}
-	var neighbors := [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
-	while not queue.is_empty():
-		var cell: Vector2i = queue.pop_front()
-		for d in neighbors:
-			var next: Vector2i = cell + d
-			if inside(next) and not blocked.has(next) and not reached.has(next):
-				reached[next] = true
-				queue.append(next)
-	for r in layout:
-		var reachable := false
-		for d in neighbors:
-			if reached.has(cell_of(r) + d):
-				reachable = true
-				break
-		if not reachable:
+		if not Core.adjacent_reachable(cell_of(r), reached):
 			return "Blocked station: " + r.id
 	return ""
 

@@ -178,6 +178,15 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 			if not staged_raw.is_empty():
 				var low_stock_care:=_plate_care(s,hands,s.stock<=2)
 				return staged_raw if low_stock_care.is_empty() else low_stock_care
+			# Plating leaves the real empty baking tray in the oven, not
+			# in its holder. Recover it before advising another batch.
+			# Keep existing hot-food, held tray and staged-order priorities.
+			if _place(s,["tray"],empty_tray)>=0:
+				var spent_oven:=_find(s,["oven"],func(m):
+					if m.item!=empty_tray:return false
+					var p:=Cooking.simulate(s,m,"")
+					return not p.is_empty() and p.hand==empty_tray and p.item=="")
+				if spent_oven>=0:return _guide(spent_oven,"烤箱内有空烤盘，取出空烤盘放回烤盘台。")
 	# Distinguish the three real tray recipes when a chopped topping
 	# could fit two different holders. Only choose legal intermediate
 	# masks that still belong to an actual waiting recipe.

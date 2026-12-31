@@ -19,7 +19,7 @@ func meal(g:Dictionary,show:bool):
 	use(rice);await present(stove,"空锅煮熟","rice_load" if show else "");use(stove)
 	await present(source,"标记配料","filling_source" if show else "");use(source)
 	await present(board,"放砧板","board_load" if show else "");use(board)
-	await present(board,"按住工作","chop" if show else "")
+	await present(board,"长按交互键","chop" if show else "")
 	hold_work(board,Menu.rules(1).chop_time)
 	await present(board,"取切好的配料")
 	use(board);await present(pan,"已切配料","pan_load" if show else "");use(pan)
@@ -60,7 +60,7 @@ func wash():
 	await present(sink,"放入水槽")
 	use(sink)
 	if state.guests.all(func(g):return g.state!="wait") or state.stock<=1:
-		await present(sink,"按住工作清洗","wash" if washed==0 else "")
+		await present(sink,"长按交互键清洗","wash" if washed==0 else "")
 	var before:int=state.stock
 	hold_work(sink,Menu.rules(1).wash_time)
 	if state.phase!="open" and state.stock==before:return

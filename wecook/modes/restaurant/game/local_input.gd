@@ -1,9 +1,9 @@
-extends RefCounted
-const NAMES = ["向左", "向右", "向上", "向下", "拿取", "旋转", "工作", "冲刺"]
-const ACTIONS = ["", "", "", "", "use", "rotate", "", "dash"]
+extends "res://game/local_input.gd"
+const NAMES = ["向左", "向右", "向上", "向下", "交互", "投掷 / 旋转", "交互（备用）", "冲刺"]
+const ACTIONS = ["", "", "", "", "use", "aim_throw", "use", "dash"]
 var keys = [
-	[KEY_A, KEY_D, KEY_W, KEY_S, KEY_E, KEY_Q, KEY_SPACE, KEY_SHIFT],
-	[KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN, KEY_SLASH, KEY_PERIOD, KEY_KP_0, KEY_SHIFT]
+	[KEYS[&"move_left"][0], KEYS[&"move_right"][0], KEYS[&"move_forward"][0], KEYS[&"move_back"][0], KEYS[&"use_station"][0], KEYS[&"throw_food"][0], KEYS[&"use_station"][1], KEYS[&"dash"][0]],
+	[KEYS[&"move_left_p2"][0], KEYS[&"move_right_p2"][0], KEYS[&"move_forward_p2"][0], KEYS[&"move_back_p2"][0], KEYS[&"use_station_p2"][0], KEYS[&"throw_food_p2"][0], KEYS[&"use_station_p2"][1], KEYS[&"dash_p2"][0]]
 ]
 var count = 1
 var touch
@@ -40,28 +40,28 @@ func work(p):
 		return true
 	var id = pad(p)
 	return (
-		(p < 2 and Input.is_key_pressed(keys[p][6]))
-		or (id >= 0 and Input.is_joy_button_pressed(id, JOY_BUTTON_X))
+		(p < 2 and (Input.is_key_pressed(keys[p][4]) or Input.is_key_pressed(keys[p][6])))
+		or (id >= 0 and Input.is_joy_button_pressed(id, JOY_BUTTON_A))
 	)
 
 
 func action(event):
-	if event is InputEventJoypadButton and event.pressed:
+	if event is InputEventJoypadButton:
 		for p in count:
-			if pad(p) == event.device:
+			if pad(p) == event.device and (event.pressed or event.button_index == JOY_BUTTON_Y):
 				return [
 					p,
 					(
 						{
 							JOY_BUTTON_A: "use",
-							JOY_BUTTON_Y: "rotate",
+							JOY_BUTTON_Y: "aim_throw" if event.pressed else "throw_food",
 							JOY_BUTTON_B: "dash",
 							JOY_BUTTON_START: "advance"
 						}
 						. get(event.button_index, "")
 					)
 				]
-	if event is InputEventKey and event.pressed and not event.echo:
+	if event is InputEventKey and not event.echo:
 		for p in mini(count, 2):
 			if (
 				event.keycode == KEY_SHIFT
@@ -71,5 +71,5 @@ func action(event):
 				continue
 			var idx = keys[p].find(event.keycode)
 			if idx >= 0:
-				return [p, ACTIONS[idx]]
+				return [p, ACTIONS[idx] if event.pressed else ("throw_food" if idx == 5 else "")]
 	return [0, ""]

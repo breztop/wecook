@@ -12,7 +12,7 @@ const Layout := preload("res://modes/free_kitchen/free_layout.gd")
 const State := preload("res://kitchen/rules/kitchen_state.gd")
 const IngredientIcons := preload("res://ui/ingredient_icons.gd")
 const FreeSkin := preload("res://modes/free_kitchen/free_kitchen_skin.gd")
-const HISTORY_LIMIT := 32
+const History := preload("res://kitchen/layout/edit_history.gd")
 const INK := Color("#392438")
 const IVORY := Color("#fffcf2")
 var world: Node3D
@@ -25,8 +25,7 @@ var _palette: OptionButton
 var _category: OptionButton
 var _undo_button: Button
 var _redo_button: Button
-var _undo: Array[Dictionary] = []
-var _redo: Array[Dictionary] = []
+var edits := History.new()
 var _preset: OptionButton
 var _play: Button
 var _rotate: Button
@@ -50,8 +49,7 @@ func _ready() -> void:
 
 func bind(kitchen: Node3D, items: Array, value: StringName, keep_history := false) -> void:
 	if not keep_history or preset != value or draft != items:
-		_undo.clear()
-		_redo.clear()
+		edits.clear()
 	world = kitchen
 	draft = items.duplicate(true)
 	preset = value
@@ -194,11 +192,7 @@ func _snapshot() -> Dictionary:
 
 
 func _remember() -> void:
-	_undo.append(_snapshot())
-	if _undo.size() > HISTORY_LIMIT:
-		_undo.pop_front()
-	_redo.clear()
-
+	edits.remember(_snapshot())
 
 func _restore(snapshot: Dictionary) -> void:
 	draft = snapshot.layout.duplicate(true)
@@ -212,18 +206,13 @@ func _restore(snapshot: Dictionary) -> void:
 
 
 func undo() -> void:
-	if _undo.is_empty():
-		return
-	_redo.append(_snapshot())
-	_restore(_undo.pop_back())
+	var next := edits.step(_snapshot(),false)
+	if not next.is_empty(): _restore(next)
 
 
 func redo() -> void:
-	if _redo.is_empty():
-		return
-	_undo.append(_snapshot())
-	_restore(_redo.pop_back())
-
+	var next := edits.step(_snapshot(),true)
+	if not next.is_empty(): _restore(next)
 
 func _build_storage() -> void:
 	_storage = PanelContainer.new()
@@ -315,15 +304,17 @@ func select_cell(cell: Vector2i) -> bool:
 			return false
 		var choice: Dictionary = palette[_palette.selected]
 		return add_at(choice.type, int(choice.stock), cell)
-	if at >= 0:
-		selected = at
-		_refresh()
-		return true
-	if selected >= 0 and Layout.can_place(draft, cell, draft[selected].id):
-		_remember()
-		draft[selected].cell = [cell.x, cell.y]
-		_emit_change()
-		return true
+	var plan := Layout.edit_plan(draft, selected, at, cell, false)
+	match plan.action:
+		Layout.Core.Edit.SELECT:
+			selected = Layout.Core.commit_plan(draft,plan)
+			_refresh()
+			return true
+		Layout.Core.Edit.MOVE:
+			_remember()
+			selected = Layout.Core.commit_plan(draft,plan)
+			_emit_change()
+			return true
 	if selected >= 0:
 		_selection.text = _t("该处无法放置", "Cell unavailable")
 	return false
@@ -355,8 +346,11 @@ func add_at(type: String, stock: int, cell: Vector2i) -> bool:
 func rotate_selected() -> void:
 	if selected < 0:
 		return
+	var plan := Layout.edit_plan(draft, selected, -1, Layout.cell_of(draft[selected]), true)
+	if plan.action != Layout.Core.Edit.ROTATE:
+		return
 	_remember()
-	draft[selected].turn = (int(draft[selected].turn) + 1) % 4
+	selected = Layout.Core.commit_plan(draft,plan)
 	_emit_change()
 
 
@@ -382,8 +376,8 @@ func _refresh() -> void:
 	_play.disabled = not error.is_empty()
 	_rotate.disabled = selected < 0
 	_remove.disabled = selected < 0
-	_undo_button.disabled = _undo.is_empty()
-	_redo_button.disabled = _redo.is_empty()
+	_undo_button.disabled = edits.past.is_empty()
+	_redo_button.disabled = edits.future.is_empty()
 	if adding:
 		_selection.text = _t("选择空格放置设备", "Tap an empty tile to place")
 	elif selected >= 0:

@@ -166,14 +166,14 @@ func _editor_roundtrip() -> void:
 	editor.play_requested.emit(edited)
 	check(not mode.edit_mode and mode.world.stations.size() == n+2, "Editor play uses edited world")
 	mode.edit_current_layout()
-	check(mode.edit_mode and mode.layout == edited and not editor._undo.is_empty(), "Return to editor preserves layout and history")
+	check(mode.edit_mode and mode.layout == edited and not editor.edits.past.is_empty(), "Return to editor preserves layout and history")
 	editor.undo()
 	check(mode.layout.size() == n+1, "Undo persists across play")
 	editor.redo()
 	check(mode.layout == edited, "Redo restores exact edited layout")
 	editor.undo()
 	check(editor.add_at("fryer",0,Vector2i(0,5)), "Branch edit after undo")
-	check(editor._redo.is_empty(), "New edit clears redo branch")
+	check(editor.edits.future.is_empty(), "New edit clears redo branch")
 	var invalid: Array = mode.layout.duplicate(true)
 	for i in range(invalid.size()-1,-1,-1):
 		if invalid[i].type == "pass":
@@ -295,7 +295,7 @@ func _run() -> void:
 	await process_frame
 	var recovered := Layout.load_named("recent", draft_directory)
 	check(restored.edit_mode and restored.layout == recovered.stations and restored.world.stations.size() == recovered.stations.size(), "New instance restores latest local draft")
-	check(restored.editor._undo.is_empty(), "A new session doesn't restore stale undo stack")
+	check(restored.editor.edits.past.is_empty(), "A new session doesn't restore stale undo stack")
 	restored.queue_free()
 	await process_frame
 	check(Layout.delete_named("recent", draft_directory) == OK, "Cleanup isolated recovery draft")

@@ -171,6 +171,7 @@ position = Vector3(4.72,0,4.72)
 station_id = &"plates2"
 [node name="Motion" type="Node3D" parent="World"]
 script = ExtResource("motion")
+deck_seam_tolerance = 0.0001
 [node name="BakeryStreet" parent="World/Motion" instance=ExtResource("scenery")]
 position = Vector3(0,0,-3.45)
 scale = Vector3(1.12,1,1.12)

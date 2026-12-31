@@ -22,7 +22,7 @@ func scenario(held:String):
 		if r.s.stations[i].kind=="counter":counters.append(i)
 	for id in counters:r.use(0,lettuce);r.use(0,id)
 	r.use(1,lettuce);r.use(1,board)
-	r.workers[1]=board;Rules.Cooking.tick(r.s,r.workers,Menu.rules(2).chop_time+.1);r.workers[1]=-1
+	r.workers[1]=board;r.cook_tick(r.workers,Menu.rules(2).chop_time+.1);r.workers[1]=-1
 	r.use(1,board);r.use(0,rack if held=="plate" else lettuce)
 	check(r.s.hands==[held,cut] and r.s.stations[board].item=="","actual two held ingredients and empty board")
 	check(counters.all(func(id):return r.s.stations[id].item==raw and Rules.Cooking.simulate(r.s,r.s.stations[id],cut).is_empty()),"all counters actually blocked")
@@ -39,7 +39,7 @@ func scenario(held:String):
 		r.tick(.1)
 		if r.s.stations[guest.table].item=="dirty":break
 	r.use(chef,guest.table);var sink:=find(r,"sink");r.use(chef,sink)
-	r.workers[chef]=sink;Rules.Cooking.tick(r.s,r.workers,Menu.rules(2).wash_time+.1);r.workers[chef]=-1
+	r.workers[chef]=sink;r.cook_tick(r.workers,Menu.rules(2).wash_time+.1);r.workers[chef]=-1
 	check(r.s.stock==4 and r.s.hands[chef]=="","actual plate conservation")
 func run():
 	scenario("plate")

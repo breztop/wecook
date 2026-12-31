@@ -128,7 +128,7 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 		if stage>=0:return _guide(stage,"设备正在使用，海鲜先放交接桌。")
 	if free:
 		var rinse_work:=_find(s,["rinse"],func(m):return Cooking.work(s,m))
-		if rinse_work>=0:return _guide(rinse_work,"空手面对清洗台，按住工作清洗海鲜。")
+		if rinse_work>=0:return _guide(rinse_work,"空手面对清洗台，长按交互键清洗海鲜。")
 		# A washed ingredient is only useful if it can move to a legal
 		# downstream device. Clear the occupied prep board first.
 		var blocked_rinse:=-1
@@ -140,7 +140,7 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 				return _guide(rinse,"海鲜已洗净，取走再切配。" if item==crab else "龙虾已洗净，取走直接蒸制。")
 			blocked_rinse=rinse;blocked_item=item
 		var board:=_find(s,["board"],func(m):return m.item==crab and Cooking.work(s,m))
-		if board>=0:return _guide(board,"空手面对砧板，按住工作切螃蟹。")
+		if board>=0:return _guide(board,"空手面对砧板，长按交互键切螃蟹。")
 		# A staged raw ingredient or chopped crab should go to the actual
 		# currently free device, before catching another seafood item.
 		for guest in waits:

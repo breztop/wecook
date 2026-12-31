@@ -108,14 +108,14 @@ func run():
 	game.room.draw(game.rules.s, .016)
 	check(game.room.customers.size() == 1, "guest model")
 	var net = game.link
-	var frame = [17, game.rules.s, game.motion(), 4]
+	var frame = [17, game.rules.kitchen.wire_state(game.rules.s), game.motion(), 17]
 	var packet = Net.encode(frame)
 	print("snapshot: ", packet.size(), " bytes")
 	net.playing = true
 	var replica = []
 	net.state_received.connect(func(data): replica.append(data))
 	net.receive(1, packet)
-	net.receive(1, Net.encode([15, game.rules.s, game.motion(), 2]))
+	net.receive(1, Net.encode([15, game.rules.kitchen.wire_state(game.rules.s), game.motion(), 15]))
 	check(replica.size() == 1 and replica[0][1].hands[0] == "lettuce", "snapshot ordering")
 	net.playing = false
 	game.home()

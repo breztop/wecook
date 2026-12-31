@@ -18,7 +18,7 @@ func take(r,p:int,kind:String):
 	check(result in ["拿取","放下"],"real use "+kind+": "+result)
 func work(r,p:int,kind:String,seconds:float):
 	r.workers[p]=find(r,kind)
-	Rules.Cooking.tick(r.s,r.workers,seconds)
+	r.cook_tick(r.workers,seconds)
 	r.workers[p]=-1
 func setup(players:int,pork:bool)->Array:
 	var r:=Rules.new(players,"quick",0,0,0,1,"standard",12,8)
@@ -39,7 +39,7 @@ func shape(r,players:int,pork:bool):
 	var p:=players-1
 	hint(r,"取面粉")
 	take(r,0,"flour");hint(r,"和面台")
-	take(r,0,"bao_mix");hint(r,"按住工作键和面")
+	take(r,0,"bao_mix");hint(r,"长按交互键和面")
 	work(r,0,"bao_mix",Menu.rules(10).mix_time+.02)
 	hint(r,"和面完成")
 	take(r,0,"bao_mix");hint(r,"放发酵台")
@@ -50,11 +50,11 @@ func shape(r,players:int,pork:bool):
 		take(r,p,"board");work(r,p,"board",Menu.rules(10).chop_time+.02);take(r,p,"board")
 		hint(r,"切肉先放空桌");take(r,p,"counter")
 	else:hint(r,"发酵中")
-	Rules.Cooking.tick(r.s,r.workers,Menu.State.BAO_PROOF_TIME+.02)
+	r.cook_tick(r.workers,Menu.State.BAO_PROOF_TIME+.02)
 	hint(r,"发酵完成")
 	take(r,0,"bao_proof");hint(r,"擀皮台" if pork else "成形台")
 	if pork:
-		take(r,0,"bao_roll");hint(r,"按住工作键擀皮")
+		take(r,0,"bao_roll");hint(r,"长按交互键擀皮")
 		work(r,0,"bao_roll",Menu.State.BAO_ROLL_TIME+.02)
 		hint(r,"擀皮完成");take(r,0,"bao_roll");hint(r,"皮放成形台")
 		take(r,0,"bao_form");hint(r,"切肉")
@@ -86,7 +86,7 @@ func run():
 			var guest:Dictionary=fixture[1]
 			if guest.is_empty():continue
 			shape(r,players,pork)
-			Rules.Cooking.tick(r.s,r.workers,Menu.rules(10).steam_time+.02)
+			r.cook_tick(r.workers,Menu.rules(10).steam_time+.02)
 			hint(r,"面点已蒸熟")
 			take(r,players-1,"rack");hint(r,"手持净盘")
 			take(r,players-1,"steam");hint(r,"送到已点餐")
@@ -96,7 +96,7 @@ func run():
 			var burnt=burn_fixture[0]
 			if burn_fixture[1].is_empty():continue
 			shape(burnt,players,pork)
-			Rules.Cooking.tick(burnt.s,burnt.workers,Menu.rules(10).steam_time+Menu.rules(10).burn_grace+.1)
+			burnt.cook_tick(burnt.workers,Menu.rules(10).steam_time+Menu.rules(10).burn_grace+.1)
 			check(burnt.s.stations[find(burnt,"steam")].item==Menu.key(I.BAO_BURNT),"real steamed food burnt")
 			hint(burnt,"烧焦了")
 			take(burnt,players-1,"steam");hint(burnt,"丢进垃圾桶")

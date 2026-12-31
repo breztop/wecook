@@ -82,6 +82,7 @@ func run():
 	check(s.stations[4].item == "dirty","wash stopped")
 	stand(1,Vector2i(1,-3),Vector3.FORWARD)
 	game.drive(1,Vector2.ZERO,false,.016)
+	interact(1,4)
 	game.drive(1,Vector2.ZERO,true,.016)
 	game.rules.tick(2.1)
 	check(s.stock == 4,"clean plates returned")

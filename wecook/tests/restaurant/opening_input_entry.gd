@@ -55,14 +55,23 @@ func use(id:int,keyboard:=false):
 	else:
 		var at:Vector2=r.controls.touch.buttons[&"use_station"]
 		touch(at,true);touch(at,false)
-func work(id:int,time:float):
+func work(id:int,time:float,keyboard:=false):
 	check(aim(s.stations[id].cell,id),"actual work aim")
-	var at:Vector2=r.controls.touch.buttons[&"work"]
-	touch(at,true,5)
-	check(r.controls.work(0),"actual held work touch")
+	var at:Vector2=r.controls.touch.buttons[&"use_station"]
+	if keyboard:
+		var event:=InputEventKey.new()
+		event.keycode=KEY_E;event.physical_keycode=KEY_E;event.pressed=true
+		Input.parse_input_event(event);Input.flush_buffered_events()
+	else: touch(at,true,5)
+	check(r.controls.work(0),"actual held interaction keyboard" if keyboard else "actual held interaction touch")
 	for i in ceili((time+.06)/.05):
 		r.drive(0,Vector2.ZERO,r.controls.work(0),.05);r.rules.tick(.05)
-	touch(at,false,5);r.drive(0,Vector2.ZERO,false,.05)
+	if keyboard:
+		var event:=InputEventKey.new()
+		event.keycode=KEY_E;event.physical_keycode=KEY_E;event.pressed=false
+		Input.parse_input_event(event);Input.flush_buffered_events()
+	else:touch(at,false,5)
+	r.drive(0,Vector2.ZERO,false,.05)
 	check(not r.controls.work(0),"actual released work")
 func capture(dir:String,name:String):
 	if dir.is_empty():return
@@ -93,12 +102,27 @@ func run():
 	r.set_physics_process(false);s=r.rules.s
 	check(s.chapter==1 and s.players==1 and is_instance_valid(r.controls.touch),"actual shared touch pad")
 	var decor:=station("decor")
-	use(decor,true);check(s.moving[0]==decor,"keyboard E picks up decoration")
+	check(aim(s.stations[decor].cell,decor),"actual decor target")
+	var chef=r.room.chefs[0]
+	chef.dash(chef.facing)
+	var use_at:Vector2=r.controls.touch.buttons[&"use_station"]
+	touch(use_at,true);touch(use_at,false)
+	check(r.controls.buffer.has(0) and s.moving[0]<0,"same touch press buffered during real dash")
+	r.consume_interaction(0,false,.05)
+	check(s.moving[0]<0,"no interaction before dash ends")
+	chef.dash_left=0.0
+	r.consume_interaction(0,false,.05)
+	check(s.moving[0]==decor and not r.controls.buffer.has(0),"shared dash buffer applies exactly one legal pickup")
+	r.consume_interaction(0,false,.05)
+	check(s.moving[0]==decor,"buffer consumed once")
+	check(r.controls.touch.buttons.has(&"rotate"),"carrying furniture exposes rotate")
+	await capture(out,"furniture_held")
 	r.room.draw(s,0)
 	var dst:=Map.grid(r.room.opening_destination_guide.position)
 	check(aim(dst),"actual legal highlighted placement")
 	key(KEY_E)
 	check(s.tutorial_placed and s.moving[0]==-1,"keyboard E places decor")
+	check(not r.controls.touch.buttons.has(&"rotate"),"placed furniture restores layout")
 	await capture(out,"keyboard_decoration")
 	var focus:=root.gui_get_focus_owner()
 	if focus:focus.release_focus()
@@ -111,20 +135,28 @@ func run():
 	check(not waits.is_empty(),"actual seated guest")
 	if waits.is_empty():game.queue_free();await process_frame;quit(1);return
 	var table:int=waits[0].table
+	check(aim(s.stations[table].cell,table) and r.touch_context(0)==["点餐",true,false],"actual order enabled")
 	use(table,true);check(s.guests[0].state=="wait","keyboard E takes order")
+	check(r.touch_context(0)==["Serve",false,false],"wrong/empty food cannot serve")
 	use(station("lettuce"));check(s.hands[0]=="lettuce","touch takes lettuce")
-	var board:=station("board");use(board);work(board,Menu.rules(2).chop_time)
+	var board:=station("board");use(board)
+	r._refresh_touch()
+	check(r.controls.touch.verb=="Chop" and not r.controls.touch.buttons.has(&"work"),"canonical Chop on shared button")
+	await capture(out,"chop_ready")
+	work(board,Menu.rules(2).chop_time)
 	check(s.stations[board].item==Menu.key(Menu.I.CUT_LETTUCE),"touch chops actual lettuce")
 	use(station("rack"));use(board)
 	check(s.hands[0]==Menu.key(Menu.I.SALAD_DISH),"touch plates shared salad")
 	await capture(out,"touch_salad")
+	check(aim(s.stations[table].cell,table) and r.touch_context(0)==["Serve",true,false],"matching dish enables Serve")
 	use(table,true)
 	for i in 250:
 		r.rules.tick(.1)
 		if s.stations[table].item=="dirty":break
 	check(s.served==1 and s.stations[table].item=="dirty","keyboard served first real customer")
-	use(table);use(station("sink"));work(station("sink"),Menu.rules(2).wash_time)
-	check(s.stock==4 and s.hands[0]=="","touch actual washed plate")
+	check(aim(s.stations[table].cell,table) and r.touch_context(0)==["Take",true,false],"actual dirty plate enables Take")
+	use(table);use(station("sink"));work(station("sink"),Menu.rules(2).wash_time,true)
+	check(s.stock==4 and s.hands[0]=="","keyboard E held to wash actual plate")
 	key(KEY_ESCAPE);await process_frame
 	check(s.paused,"keyboard Escape pauses")
 	click(button("返回地图"));await process_frame;await process_frame

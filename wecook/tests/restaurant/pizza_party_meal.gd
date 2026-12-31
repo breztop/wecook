@@ -28,6 +28,7 @@ func cook()->bool:
 			if not await use(src,func():return state().hands[p]==raw,"guest take "+raw):return false
 			if not await use(board,func():return state().stations[board].item==raw,"guest place "+raw):return false
 			input.working=true
+			restaurant.local_action(0,"use")
 			if not await wait_for(func():return state().stations[board].item==chopped,"guest chop "+raw):return false
 			input.working=false
 			if not await use(board,func():return state().hands[p]==chopped,"guest retrieve "+chopped):return false
@@ -47,6 +48,7 @@ func cook()->bool:
 		if not await use(table,func():return state().hands[p]=="dirty","guest collect dirty"):return false
 		if not await use(sink,func():return state().stations[sink].item=="dirty","guest load actual sink"):return false
 		input.working=true
+		restaurant.local_action(0,"use")
 		if not await wait_for(func():return state().stock==initial_stock,"guest wash plate"):return false
 		input.working=false
 		print("PIZZA MEAL guest washed actual plate")
@@ -62,6 +64,11 @@ func cook()->bool:
 		if not await wait_for(func():return state().stations[oven].item==Menu.key(Menu.I.HOT_PIZZA),"real baked pizza",20):return false
 		if not await use(oven,func():return state().hands[p]==dish,"host plates real pizza"):return false
 		if not await use(table,func():return state().hands[p]=="","host serves pizza"):return false
+		var course:=preload("res://modes/restaurant/data/tutorial_course.gd")
+		var recovery:=course.service_step(state())
+		if recovery.get("target",-1)!=oven or not recovery.get("message","").contains("取出空烤盘"):
+			push_error("real LAN spent tray guide missing: "+str(recovery));return false
+		print("PIZZA LAN SPENT TRAY GUIDE actual oven=",oven," actual empty tray=",state().stations[oven].item," guide=",recovery)
 		if not await use(oven,func():return state().hands[p]==empty_tray,"host collects empty tray"):return false
 		if not await use(tray,func():return state().stations[tray].item==empty_tray,"host returns actual tray"):return false
 		print("PIZZA MEAL host baked opposite oven, plated, served and returned tray")

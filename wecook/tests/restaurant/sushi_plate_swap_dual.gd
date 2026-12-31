@@ -19,7 +19,7 @@ func scenario(wants_roll:bool,partner_free:bool):
 		r.use(0,find(r,"rice"));r.use(0,stove)
 	fish(r,0,rack)
 	if wants_roll:
-		r.use(0,find(r,"nori"));Rules.Cooking.tick(r.s,[],Menu.rules(5).boil_time+.1);r.use(0,stove)
+		r.use(0,find(r,"nori"));r.cook_tick([],Menu.rules(5).boil_time+.1);r.use(0,stove)
 	check(r.s.hands[0]==wanted,"actual completed matching dish")
 	r.use(0,pass_id);r.use(0,rack)
 	if not partner_free:r.use(1,find(r,"catch"))
@@ -42,13 +42,13 @@ func scenario(wants_roll:bool,partner_free:bool):
 		r.tick(.1)
 		if r.s.stations[guest.table].item=="dirty":break
 	r.use(chef,guest.table);var sink:=find(r,"sink");r.use(chef,sink)
-	r.workers[chef]=sink;Rules.Cooking.tick(r.s,r.workers,Menu.rules(5).wash_time+.1);r.workers[chef]=-1
+	r.workers[chef]=sink;r.cook_tick(r.workers,Menu.rules(5).wash_time+.1);r.workers[chef]=-1
 	check(r.s.stock==before+1 and r.s.hands[chef]=="","actual washed plate")
 	var board:=find(r,"board")
 	if partner_free:
 		r.use(1,find(r,"catch"));r.use(1,board)
 	else:r.use(1,board)
-	r.workers[1]=board;Rules.Cooking.tick(r.s,r.workers,Menu.rules(5).chop_time+.1);r.workers[1]=-1
+	r.workers[1]=board;r.cook_tick(r.workers,Menu.rules(5).chop_time+.1);r.workers[1]=-1
 	var stock:int=r.s.stock
 	if not partner_free:r.use(0,pass_id)
 	r.use(0,board)

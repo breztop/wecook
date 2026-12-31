@@ -115,7 +115,7 @@ func full_service():
 			act(r,p,ret)
 			p+=1
 	check(p==2 and s.stations[ret].units==2,"two dirty plates at canonical return")
-	Cook.tick(s,[],0.2)
+	r.cook_tick([],0.2)
 	check(s.stations[ret].item=="dirty" and s.stations[ret].units==2,"return tick preserves stack")
 	act(r,1,ret)
 	check(s.hands[1]=="dirty" and s.hand_units[1]==2,"pick up dirty stack")
@@ -124,10 +124,10 @@ func full_service():
 	act(r,1,sink)
 	check(s.stations[sink].units==2,"sink accepts stack")
 	r.workers[1]=sink
-	Cook.tick(s,r.workers,Menu.rules(2).wash_time+.01)
+	r.cook_tick(r.workers,Menu.rules(2).wash_time+.01)
 	balanced(s,"one washed")
 	check(s.stations[sink].units==1 and s.stock==3,"first clean plate")
-	Cook.tick(s,r.workers,Menu.rules(2).wash_time+.01)
+	r.cook_tick(r.workers,Menu.rules(2).wash_time+.01)
 	balanced(s,"all washed")
 	check(s.stations[sink].item=="" and s.stock==s.plates,"all plates restored")
 
@@ -147,8 +147,11 @@ func cookware():
 	var dst: Dictionary = r.machine("counter",Vector2i.RIGHT)
 	src.item="plate"
 	dst.item="plate"
+	s.stations.append(src)
+	s.stations.append(dst)
+	r.kitchen.rebuild_slots(s)
 	var snapshot := [src.duplicate(),dst.duplicate(),s.stock]
-	check(not Cook.transfer(s,src,dst) and snapshot==[src,dst,s.stock],"blocked logistics unchanged")
+	check(not Cook.transfer(s,src,dst,r.kitchen) and snapshot==[src,dst,s.stock],"blocked logistics unchanged")
 
 func washer_cycle():
 	var r := Rules.new(2,"practice",2)
@@ -161,12 +164,13 @@ func washer_cycle():
 	# One dirty plate from a previous service: all remaining stock is clean.
 	s.stations[0].item = "dirty"
 	s.stations[0].units = 1
-	s.stock -= 1
+	r.kitchen.rebuild_slots(s)
+	r.kitchen.add_stock(s,-1)
 	act(r,0,0)
 	act(r,0,1)
 	check(washer.item=="dirty" and s.hands[0]=="","single dirty plate inserted")
 	check(not Cook.work(s,washer),"automatic washer needs no work input")
-	Cook.tick(s,[],Menu.rules(2).wash_time+.01)
+	r.cook_tick([],Menu.rules(2).wash_time+.01)
 	check(washer.item=="plate","automatic wash completes")
 	balanced(s,"washer ready")
 	# A finished washer is a collection point, never a preparation counter.
@@ -187,8 +191,9 @@ func washer_cycle():
 	check(Cook.hint(s,washer,"dirty",2)=="洗碗机一次只洗一个脏盘","multi-plate rejection explains limit")
 	# The completed output is also eligible for existing automation transfer.
 	washer.item="plate"
-	s.stock-=1
-	check(Cook.transfer(s,washer,s.stations[4]),"grabber uses canonical clean output transfer")
+	r.kitchen.rebuild_slots(s)
+	r.kitchen.add_stock(s,-1)
+	check(Cook.transfer(s,washer,s.stations[4],r.kitchen),"grabber uses canonical clean output transfer")
 	balanced(s,"automated washer output")
 	check(s.stock==s.plates and washer.item=="","one output consumed once")
 
@@ -216,7 +221,7 @@ func overnight():
 	act(r,1,5)
 	check(s.stations[5].item=="pot" and s.stations[6].item=="","pot in freezer")
 	s.phase = "summary"
-	Rules.Day.next_day(s)
+	Rules.Day.next_day(s,r.kitchen)
 	check(s.stations[3].item=="" and s.stations[5].item=="","clear plated and vessel items overnight")
 	check(s.stations[4].item==Menu.key(I.TOMATO) and s.stations[6].item=="pot","loose food survives and stove restores pot")
 	balanced(s,"next day no refrigerated extra plate")
@@ -229,10 +234,11 @@ func overnight():
 	# Refrigerated ingredients do not retain stale fire/processing metadata.
 	s.stations[4].time = 9.0
 	s.stations[4].units = 3
+	r.kitchen.rebuild_slots(s)
 	s.stations[4].guest = 4
 	s.stations[4].fire = true
 	s.stations[4].cooldown = .3
-	Rules.Day.next_day(s)
+	Rules.Day.next_day(s,r.kitchen)
 	var cold: Dictionary = s.stations[4]
 	check(cold.item==Menu.key(I.TOMATO) and cold.time==0.0 and cold.units==0 and cold.guest==-1 and not cold.has("fire") and not cold.has("cooldown"),"only refrigerated food state is preserved")
 	balanced(s,"second day no accumulated vessels")

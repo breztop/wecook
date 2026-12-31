@@ -62,14 +62,14 @@ static func _sale_allowed(s, id: int) -> String:
 	return ""
 
 
-static func buy(s, kind, players):
+static func buy(s, kind, players,kitchen):
 	if s.phase != "prep" or s.paused or not s.offers.has(kind) or not Menu.SHOP.has(kind):
 		return "今日未供应"
 	var cost = price(s, kind)
 	if s.money < cost:
 		return "金币不足"
 	if kind == "plates":
-		s.stock += 2
+		kitchen.add_stock(s,2)
 		s.plates += 2
 	elif not place(s, kind, players):
 		return "没有合适的空位"

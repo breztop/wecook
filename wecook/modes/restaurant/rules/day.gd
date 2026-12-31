@@ -102,13 +102,11 @@ static func start(s, mode, family, layout, theme, seed_value, variant := "standa
 		s.stations = Layout.make(s.layout,s.family,chapter*101,Tutorial.DISHES[chapter-1])
 		if chapter == 6:
 			s.rep = 4
-			s.stock = 6
 			s.plates = 6
 			refresh(s)
 	elif mode != "quick":
 		s.stations = Layout.make(layout, family, s.seed)
 		s.money = 80 if mode == "career" else 1000
-		s.stock = 6
 		s.plates = 6
 		s.rep = 5
 		refresh(s)
@@ -192,6 +190,37 @@ static func interval(s):
 	return maxf(10, 28.0 - s.day * .75 - (s.players - 1) * 2) * (0.68 if peak else 1.0) * (.85 if s.get("daily", "") == "day_rush" else 1.0)
 
 
+# Mode-local admission pacing. The authored menu, guest budget, patience
+# and economics stay intact. The interval is a stagger between guests,
+# not a reason to leave an otherwise healthy restaurant empty.
+static func service_target(s, capacity: int) -> int:
+	if s.mode == "quick" and s.chapter == 1 and s.day == 1:
+		return 1
+	return mini(maxi(1,capacity),2 if s.players == 1 else 3)
+
+
+static func arrival_gap(s, size: int) -> float:
+	if s.mode == "practice" or (s.mode == "quick" and s.chapter == 1 and s.day == 1):
+		return interval(s)*size
+	# Keep a genuine entrance stagger. Advanced single-chef recipes still
+	# need lead time, but do not wait the entire original service interval.
+	var ratio:=0.48 if s.players==1 else 0.58
+	return maxf(9.0,interval(s)*ratio)*size
+
+
+# Before the order is accepted, let a busy chef greet the next guest.
+# Actual cooking/serving deadlines still use patience(s), unchanged.
+static func order_patience(s) -> float:
+	if finale(s):
+		return 105.0-4.0*s.day
+	if s.mode == "quick":
+		if s.players == 1:
+			return maxf(65.0,interval(s)*1.35)
+		if s.chapter > 1:
+			return 90.0
+	return 65.0
+
+
 static func patience(s):
 	if s.mode == "quick":
 		var base:float = Tutorial.daily_value(s.chapter,s.day,"patience",Tutorial.PATIENCE[s.chapter-1])
@@ -231,13 +260,10 @@ static func keeps_overnight(item: String) -> bool:
 	return true
 
 
-static func next_day(s):
+static func next_day(s,kitchen):
 	s.day += 1
 	s.phase = "prep"
-	s.stock = s.plates
-	s.hands.fill("")
-	s.hand_heat.fill(0.0)
-	s.hand_units.fill(0)
+	kitchen.reset_inventory(s)
 	s.guests.clear()
 	s.reserved_table = -1
 	for m in s.stations:

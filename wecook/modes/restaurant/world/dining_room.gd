@@ -1,4 +1,5 @@
 extends Node3D
+const Target := preload("res://kitchen/world/interaction_target.gd")
 const Map = preload("res://modes/restaurant/levels/corner.gd")
 const Menu = preload("res://modes/restaurant/data/menu.gd")
 const Cooking = preload("res://modes/restaurant/rules/cooking.gd")
@@ -16,6 +17,8 @@ const Logistics = preload("res://modes/restaurant/automation/automation_system.g
 const Tutorial := preload("res://modes/restaurant/data/tutorial_course.gd")
 var food_plan_key: Array = []
 var station_art := StationArt.new()
+var station_effects := preload("res://kitchen/world/service_effects.gd").new()
+var _effects_round := -1
 var view_camera := ViewCamera.new()
 var camera = Camera3D.new()
 var chefs = []
@@ -26,6 +29,7 @@ var customers = []
 var last_station_updates := 0
 var revision = -1
 var _aim_cache := {}
+var work_focus := {}
 enum Placement { BLOCKED, SERVICE_BLOCKED, READY }
 const PLACEMENT_COLORS := [Color("ff604ca0"),Color("ffc867b5"),Color("58ecac99")]
 var _placement_cache := {}
@@ -135,6 +139,8 @@ func _guest_badge(label: Label3D, value: String) -> void:
 func _ready():
 	font.font_names = ["Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC"]
 	font.font_weight = 800
+	station_effects.external_sampling = true
+	add_child(station_effects)
 	add_child(camera)
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.current = true
@@ -198,6 +204,8 @@ func _ready():
 
 
 func reset(s: Dictionary, preview: bool):
+	station_effects.reset()
+	_effects_round = -1
 	home = preview
 	view_camera.snap = true
 	revision = -1
@@ -391,12 +399,9 @@ func _build_station(m: Dictionary, s: Dictionary, key: Array) -> Dictionary:
 				port.position=direction*.50+Vector3.UP*(item.position.y+.14)
 	item.oven = is_instance_valid(pizza_oven)
 	var base_anchor: Vector3 = item.position
-	var steam = null
-	if kind in ["grill","stove","fryer","steam","soup","seafood_grill","griddle"]:
-		steam = preload("res://assets/equipment/seafood/effects/seafood_process_effect.tscn").instantiate()
-		steam.effect_type = 0 if kind in ["stove","steam","soup"] else 1
-		steam.position = item.position + Vector3.UP*.055
-		root.add_child(steam)
+	# Only floor steam/grill have the original mechanism-specific emitter.
+	# All ordinary cooking particles now come from shared service_effects.
+	var steam := StationArt.FloorStation.mount_process_fx(root,Cooking.kind_of(kind),item.position) if kind in ["steam","seafood_grill"] else null
 	var rinse = root.find_child("RinseAppliance",true,false) if kind == "rinse" else null
 	var knife = root.find_child("K_CUTTING_BOARD_knife",true,false) if kind == "board" else null
 	var stream = root.find_child("WaterStream",true,false) if kind == "sink" else null
@@ -462,20 +467,15 @@ func service_route_clear(s:Dictionary) -> bool:
 func placement_state(p:int,s:Dictionary,cell:Vector2i) -> int:
 	var held:int=s.moving[p]
 	if held<0 or held>=s.stations.size():return Placement.BLOCKED
-	var proposal:Dictionary=s.stations[held].duplicate()
-	proposal.cell=cell
+	var proposal:Dictionary=Map.proposal(s.stations[held],cell,false)
 	var occupied:=occupied_by_chefs(s)
 	var players:=player_cells(s)
 	var key: Array=[s.round,s.revision,held,cell,proposal.rot,occupied,players]
 	var cached:Dictionary=_placement_cache.get(p,{})
 	if cached.get("key",[])==key:return cached.status
 	placement_evaluations+=1
-	var status:=Placement.BLOCKED
-	var footprint:=Map.blocks(proposal)
-	if Map.fits(s.stations,proposal,held) and not occupied.any(func(at):return footprint.has(at)):
-		var proposed:Array=s.stations.duplicate()
-		proposed[held]=proposal
-		status=Placement.READY if Map.accessible(proposed,players) else Placement.SERVICE_BLOCKED
+	var plan := Map.edit_plan(s.stations,held,-1,cell,false,occupied)
+	var status := Map.Core.preview_plan(s.stations,plan,func(proposed):return Map.accessible(proposed,players))
 	_placement_cache[p]={"key":key,"status":status}
 	return status
 
@@ -502,12 +502,10 @@ func split_feedback(id:int,s:Dictionary) -> String:
 # Both local selection and authoritative validation use this same footprint.
 # For dual-cell counters and sinks, approach either side of the real model.
 static func _target_diff(pos: Vector3, machine: Dictionary) -> Vector3:
-	var diff := Map.world(machine.cell)-pos
+	var center := Map.world(machine.cell)
 	if machine.kind in ["pass","sink"]:
-		var other := Map.world(Map.blocks(machine)[1])-pos
-		if other.length_squared() < diff.length_squared(): diff=other
-	diff.y=0.0
-	return diff
+		return Target.closest_center(pos,center,Map.world(Map.blocks(machine)[1]))
+	return Target.planar(center-pos)
 
 
 # Client explicitly supplies the highlighted id. The host does not need its
@@ -517,7 +515,7 @@ func can_reach(p: int, id: int, s: Dictionary) -> bool:
 	if id < 0 or id >= s.stations.size() or p < 0 or p >= s.players: return false
 	var chef=chefs[p]
 	var diff:=_target_diff(chef.position,s.stations[id])
-	return diff.length() < 1.88 and diff.normalized().dot(chef.facing) > .35
+	return Target.reachable(diff,Target.DINING_AUTH_REACH,chef.facing,Target.DINING_AUTH_DOT,false)
 
 
 # Movement, highlighting and the HUD frequently query the same pose.
@@ -536,6 +534,14 @@ func aim(p: int, s: Dictionary) -> Dictionary:
 	return result.duplicate()
 
 
+# Display uses the actual locked work target; a fresh press still calls aim.
+func display_aim(p: int, s: Dictionary) -> Dictionary:
+	var target: Variant = work_focus.get(p)
+	if target is int and target >= 0 and target < s.stations.size():
+		return {"id":target,"cell":s.stations[target].cell}
+	return aim(p,s)
+
+
 func _scan_aim(p: int, s: Dictionary) -> Dictionary:
 	var chef = chefs[p]
 	var dir = chef.facing
@@ -544,13 +550,8 @@ func _scan_aim(p: int, s: Dictionary) -> Dictionary:
 	var score = INF
 	for i in s.stations.size():
 		var diff := _target_diff(chef.position,s.stations[i])
-		var length_sq := diff.length_squared()
-		if length_sq >= 1.73*1.73 or length_sq <= 0.0:
-			continue
-		var distance := sqrt(length_sq)
-		var dot: float = diff.dot(dir)/distance
-		var rank := distance - .85 * dot
-		if dot > .44 and rank < score:
+		var rank := Target.dining_rank(diff,dir)
+		if rank < score:
 			score = rank
 			best = i
 	if best >= 0 and p < s.players and s.moving[p] < 0:
@@ -778,7 +779,7 @@ func draw(s: Dictionary, dt: float):
 		_set_chef_present(actor, true)
 		actor.hand_view.display(s.hands[i],s.hand_units[i])
 		actor.celebrating = s.phase == "won"
-		var target = aim(i, s)
+		var target = display_aim(i, s)
 		if target.id>=0 and s.stations[target.id].kind=="split":focused_split[target.id]=true
 		marks[i].visible = not home and i < s.players and (target.id >= 0 or s.moving[i] >= 0)
 		marks[i].position = Map.world(target.cell)
@@ -796,6 +797,11 @@ func draw(s: Dictionary, dt: float):
 			for tile in preview.get_children():
 				if tile.material_override.albedo_color!=tint:
 					tile.material_override.albedo_color=tint
+	if _effects_round != s.round:
+		station_effects.reset()
+		_effects_round = s.round
+	var effect_active: bool = not home and not s.paused and s.phase == "open"
+	var effect_beat: bool = station_effects.begin_external(s.elapsed, not effect_active)
 	last_station_updates = 0
 	var locale := TranslationServer.get_locale()
 	for i in stations.size():
@@ -818,6 +824,32 @@ func draw(s: Dictionary, dt: float):
 		if is_instance_valid(v.pizza_oven) and m.item not in ["",Menu.key(Menu.I.TRAY_0)]:live = true
 		var key: Array = [s.round,s.family,s.phase,s.paused,home,locale,m.item,m.units,m.time,moving,burning,
 			s.stock if m.kind == "rack" else 0,s.bin if m.kind == "trash" else 0,m.get("filter","") if m.kind == "grab" else "",s.spills.size() if m.kind=="cleaner" else 0]
+		# Sample actual work progression independently of cached visual geometry.
+		var previous_time: float = v.last_time
+		var previous_item: String = v.last_item
+		var previous_units: int = v.get("last_units",m.units)
+		v.last_units = m.units
+		if m.time > previous_time or (m.item != previous_item and m.time > 0):
+			v.work_age = 0.0
+		else:
+			v.work_age += dt
+		v.last_time = m.time
+		v.last_item = m.item
+		var slot = null
+		var knife_rotation := 0.0
+		if Cooking.kind_of(m.kind) >= 0:
+			slot = Cooking.slot_for(s,m)
+			slot.working = effect_active and v.work_age < .20 and Cooking.work(s,m)
+			if is_instance_valid(v.knife):knife_rotation = station_effects.knife_angle(slot)
+			if effect_active and moving < 0:
+				var washed: bool = m.kind == "sink" and previous_time > 0.0 and m.units < previous_units
+				var rules = Menu.rules(s.family)
+				var heat_limit: float = Menu.State.FoodRules.heat_time(slot,rules) + rules.burn_grace
+				station_effects.sample_station(StringName(str(i)),slot,v.item.global_position,heat_limit,effect_beat,washed)
+		if effect_active and burning:
+			station_effects._play(&"alarm",.30)
+		elif effect_active and m.kind in Menu.Book.AUTO and m.item != "":
+			station_effects._play(&"conveyor",.45)
 		if not live and key == v.draw_key:
 			continue
 		v.draw_key = key
@@ -836,14 +868,6 @@ func draw(s: Dictionary, dt: float):
 		var duration := Cooking.processing(s,m) if not home else 0.0
 		if duration > 0:
 			title = "%s %d%%" % [tr(Menu.MACHINES[m.kind][0]), int(100 * m.time / duration)]
-		# Replicated station time indicates actual work. Brief hysteresis bridges
-		# the 20 Hz guest snapshots, but released work stops animating.
-		if m.time > v.last_time or (m.item != v.last_item and m.time > 0):
-			v.work_age = 0.0
-		else:
-			v.work_age += dt
-		v.last_time = m.time
-		v.last_item = m.item
 		var working: bool = not home and not s.paused and s.phase == "open" and v.work_age < .20 and duration > 0
 		var heating: bool = not home and not s.paused and s.phase == "open" and duration > 0
 		if is_instance_valid(v.pizza_oven):
@@ -851,7 +875,7 @@ func draw(s: Dictionary, dt: float):
 		if is_instance_valid(v.steam):
 			v.steam.call("set_active",heating)
 		if is_instance_valid(v.knife):
-			v.knife.rotation.z = -absf(sin(m.time*13.0))*.52 if working else 0.0
+			v.knife.rotation.z = knife_rotation
 		if is_instance_valid(v.stream):
 			v.stream.visible = working
 		if is_instance_valid(v.rinse):

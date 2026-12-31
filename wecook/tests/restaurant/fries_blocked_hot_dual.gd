@@ -10,7 +10,7 @@ func guide(r,id:int,token:String):
 func chop(r,p:int):
 	var board:=find(r,"board")
 	r.use(p,find(r,"potato"));r.use(p,board)
-	r.workers[p]=board;Rules.Cooking.tick(r.s,r.workers,Menu.rules(8).chop_time+.01);r.workers[p]=-1
+	r.workers[p]=board;r.cook_tick(r.workers,Menu.rules(8).chop_time+.01);r.workers[p]=-1
 	r.use(p,board)
 func scenario(other_free:bool):
 	var r:=Rules.new(2,"quick",0,0,0,1,"standard",12,3)
@@ -32,7 +32,7 @@ func scenario(other_free:bool):
 	r.use(0,rack);r.use(0,pass0);r.use(1,rack);r.use(1,pass1)
 	chop(r,1)
 	if not other_free:r.use(0,find(r,"potato"))
-	Rules.Cooking.tick(r.s,[],Menu.rules(8).cook_time+.1)
+	r.cook_tick([],Menu.rules(8).cook_time+.1)
 	check(r.s.hands[1]==cut and r.s.stations[board].item=="" and r.s.stations[pass0].item=="plate" and r.s.stations[pass1].item=="plate","actual staged potato and clean plates")
 	check(r.s.stations[fryer].item==Menu.key(I.HOT_POTATO),"actual hot batch")
 	if other_free:
@@ -52,7 +52,7 @@ func scenario(other_free:bool):
 		r.tick(.1)
 		if r.s.stations[g.table].item=="dirty":break
 	r.use(chef,g.table);var sink:=find(r,"sink");r.use(chef,sink)
-	r.workers[chef]=sink;Rules.Cooking.tick(r.s,r.workers,Menu.rules(8).wash_time+.1);r.workers[chef]=-1
+	r.workers[chef]=sink;r.cook_tick(r.workers,Menu.rules(8).wash_time+.1);r.workers[chef]=-1
 	check(r.s.stock==3 and r.s.hands[chef]=="" and r.s.stations[pass1].item=="plate","actual washed plate plus spare staged clean plate")
 func run():
 	scenario(true)

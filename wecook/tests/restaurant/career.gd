@@ -48,7 +48,7 @@ func service():
 			r.use(0,find(s,"lettuce"))
 			r.use(0,find(s,"board"))
 			r.workers[0] = find(s,"board")
-			Rules.Cooking.tick(s,r.workers,Menu.rules(2).chop_time+.01)
+			r.cook_tick(r.workers,Menu.rules(2).chop_time+.01)
 			r.workers[0] = -1
 			r.use(1,find(s,"rack"))
 			r.use(1,find(s,"board"))
@@ -65,7 +65,7 @@ func service():
 			r.use(0,i)
 			r.use(0,find(s,"sink"))
 			r.workers[0] = find(s,"sink")
-			Rules.Cooking.tick(s,r.workers,Menu.rules(2).wash_time+.01)
+			r.cook_tick(r.workers,Menu.rules(2).wash_time+.01)
 			r.workers[0] = -1
 		if s.phase != "open": break
 	check(s.phase == "summary" and s.served == s.total and s.missed == 0,"real day completed")

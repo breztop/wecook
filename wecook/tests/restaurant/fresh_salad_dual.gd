@@ -27,7 +27,7 @@ func take(r,p:int,kind:String):
 func chop(r,p:int,source:String):
 	take(r,p,source);take(r,p,"board")
 	r.workers[p]=find(r,"board")
-	Rules.Cooking.tick(r.s,r.workers,Menu.rules(2).chop_time+.01)
+	r.cook_tick(r.workers,Menu.rules(2).chop_time+.01)
 	r.workers[p]=-1;take(r,p,"board")
 func advice(r,token:String,kind:String):
 	var plan:=T.service_step(r.s)

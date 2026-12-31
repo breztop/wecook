@@ -101,7 +101,7 @@ func _wash():
 	# Other waiting orders can legitimately take priority over cleaning;
 	# after the last guest or low stock the shared guide directs work.
 	if state.guests.all(func(g):return g.state!="wait") or state.stock<=1:
-		await present(sink,"按住工作清洗","wash" if washed==0 else "")
+		await present(sink,"长按交互键清洗","wash" if washed==0 else "")
 	var before:int=state.stock
 	hold_work(sink,Menu.rules(0).wash_time)
 	check(state.stock==before+1 and state.stations[sink].item=="","actual clean plate restored")

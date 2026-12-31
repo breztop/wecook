@@ -44,7 +44,7 @@ static func splitter_feedback(s,index:int,at:Dictionary) -> String:
 # Read from a single state, then commit non-overlapping pairs. Even in a ring
 # each item advances at most one cell in a logistics tick. The commit rechecks
 # the public hand plan, because multiple racks share one finite plate count.
-static func step(s):
+static func step(s,runtime):
 	var at = Map.occupied(s.stations)
 	var jobs = []
 	var locked = {}
@@ -74,7 +74,7 @@ static func step(s):
 		locked[dst] = true
 		jobs.append([s.stations[src],s.stations[dst],m,used_port])
 	for job in jobs:
-		if not Cook.transfer(s,job[0],job[1]):
+		if not Cook.transfer(s,job[0],job[1],runtime):
 			continue
 		var m = job[2]
 		m.cooldown = maxi(0, 3 - m.level)
@@ -83,11 +83,11 @@ static func step(s):
 			m.side = job[3] == Map.DIRECTIONS[(m.rot+3)%4]
 
 
-static func tick(s, dt):
+static func tick(s, dt,runtime):
 	s.clock += dt
 	while s.clock >= .2:
 		s.clock -= .2
-		step(s)
+		step(s,runtime)
 
 
 # Read-only presentation sample. Cooldown increases are written exclusively

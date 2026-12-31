@@ -77,13 +77,12 @@ func run():
 			),
 			"day transition"
 		)
-	host.rules.s.hands[2] = "plate"
-	host.work_target[2] = 0
+	host.rules.kitchen.set_hand(host.rules.s,2,host.rules.Menu.I.PLATE)
+	host.hold_targets[2] = 0
 	host.clean_time[2] = {"cell":Vector2i.ZERO,"time":.4}
-	host.wash_lock[2] = 1
-	host.pending_use[2] = Time.get_ticks_msec() + 10000
+	host.controls.buffer[2] = 10.0
 	host.room.chefs[2].position = Map.world(Vector2i(-5,0))
-	host.rules.s.stock -= 1
+	host.rules.kitchen.add_stock(host.rules.s,-1)
 	host.link.lost(83)
 	peers[83].queue_free()
 	peers.erase(83)
@@ -98,7 +97,7 @@ func run():
 		check(not ghost.visible and ghost.collision_layer == 0, "departed avatar removed on every peer")
 		check(Map.grid(ghost.position) not in peer.room.player_cells(peer.rules.s), "departed avatar does not reserve a cell")
 		check(peer.room.chefs[3].visible and peer.room.chefs[3].collision_layer == 2, "remaining seat remains physical")
-	check(not host.work_target.has(2) and not host.clean_time.has(2) and host.wash_lock[2] == -1 and host.pending_use[2] == 0, "departure clears held controls")
+	check(not host.hold_targets.has(2) and not host.clean_time.has(2) and not host.controls.buffer.has(2), "departure clears held controls")
 	var old_state = host.rules.s.duplicate(true)
 	host.departed(2)
 	host.act(2,"buy","counter")

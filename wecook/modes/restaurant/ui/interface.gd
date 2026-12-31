@@ -57,6 +57,7 @@ var until = 0
 var settings = ConfigFile.new()
 var _tutorial: Label
 var _tutorial_panel: Panel
+var _edit_controls: HBoxContainer
 var _hud_shop: Control
 var _hud_right: Control
 
@@ -92,6 +93,7 @@ func clear(name_page: String, dim := false):
 	_tutorial = null
 	_tutorial_panel = null
 	_hud_shop = null
+	_edit_controls = null
 	_hud_right = null
 	status_cards.clear()
 	_status_cache.clear()
@@ -307,6 +309,13 @@ func hud(s: Dictionary, owner: bool, mode: String, actor := -1):
 			var manage = row(shop) if touch_enabled else shop
 			action(manage, "卖出目标", "sell")
 			action(manage, "升级目标", "upgrade")
+		if owner and s.mode != "quick":
+			# Keep undo/redo out of the shop/joystick column. The upper-left
+			# top strip has room without moving the three main action buttons.
+			_edit_controls = row(root)
+			_edit_controls.position = Vector2(12,8)
+			for button in [action(_edit_controls,"撤销","undo_layout"),action(_edit_controls,"重做","redo_layout")]:
+				button.custom_minimum_size = Vector2(76,42)
 		if owner:
 			action(shop, "开始营业 ↵", "advance", "", ORANGE)
 	var right = panel(
@@ -334,9 +343,9 @@ func hud(s: Dictionary, owner: bool, mode: String, actor := -1):
 			view_changed.emit(value)
 		)
 	if not touch_enabled:
-		label(right, "WASD 移动\nE 拿放 / 点餐\n空格 工作\nShift 冲刺", 15)
+		label(right, "WASD 移动\nE / 空格 交互\nQ 投掷 / 旋转\nShift 冲刺", 15)
 	if not touch_enabled and mode.begins_with("同屏"):
-		label(right, "P2  方向键\n/ 拿放   0 工作\n. 旋转", 15)
+		label(right, "P2  方向键\n/ 或 0 交互\n. 投掷 / 旋转", 15)
 	if s.phase == "prep":
 		if not touch_enabled:
 			label(right, "Q 旋转家具", 15)
@@ -386,6 +395,7 @@ func _position_hud_sides() -> void:
 	if page != "hud":
 		return
 	var safe := preload("res://ui/screen_layout.gd").safe_rect(root)
+	if is_instance_valid(_edit_controls): _edit_controls.position = safe.position + Vector2(12,8)
 	if touch_enabled:
 		if is_instance_valid(_hud_shop):
 			_hud_shop.position = safe.position + Vector2(12, 60)

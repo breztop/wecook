@@ -202,7 +202,7 @@ func run():
 			# Optional purchases use yesterday's actual earnings. Branch the
 			# test state, so the unassisted service replay stays reproducible.
 			var branch := Rules.new(2,"quick",0,0,0,1,"standard",12,6)
-			branch.s = r.s.duplicate(true)
+			branch.restore_snapshot(r.s.duplicate(true))
 			var initial_plates: int = branch.s.plates
 			check(branch.buy("plates",spawn)=="已购买" and branch.s.plates==initial_plates+2,"buy clean plates")
 			var patience: float = Rules.Day.patience(branch.s)

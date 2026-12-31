@@ -676,13 +676,25 @@ func race_burger_status(state:State,actor:int)->Dictionary:
 			State.Item.EMPTY:desc.append(tr("idle"))
 			_:desc.append(tr(State.ITEM_NAMES[slot.item]))
 	var held:=state.held_item(actor)
+	var staged_plate:=false
+	for id in state.slots:
+		var slot:State.Slot=state.slots[id]
+		if slot.kind==State.Kind.COUNTER and slot.item==State.Item.PLATE:
+			staged_plate=staged_plate or state.resolve_hand(actor,id)==State.HandAction.SURFACE_TAKE
+	var staged_order:=-1
+	if held in [State.Item.EMPTY,State.Item.PLATE]:
+		staged_order=_staged_order(state,actor,[State.Item.BURGER_DISH,State.Item.CHEESEBURGER_DISH,State.Item.GREEN_BURGER_DISH])
 	var action:=ledger.get_slice("\n",1) if "\n" in ledger else ""
 	if state.matching_order(held)>=0:action=tr("Serve the finished dish")
+	elif staged_order>=0 and (held==State.Item.EMPTY or ready.is_empty()):
+		action=tr("Swap for a staged meal") if held==State.Item.PLATE else tr("Take staged %s")%tr(state.orders[staged_order].recipe.title)
 	elif held==State.Item.CUT_BEEF and ids.any(func(id):return state.can_use(actor,id)):
 		action=tr("Cook the cut beef")
 	elif held==State.Item.PLATE and not ready.is_empty():
 		var legal:=ready.filter(func(id):return state.can_use(actor,id))
 		if not legal.is_empty():action=tr("Plate pan %d first")%(first+1) if legal.size()>1 else tr("Plate the hot beef")
+	elif held==State.Item.EMPTY and not ready.is_empty() and staged_plate:
+		action=tr("Take staged clean plate")
 	elif held==State.Item.EMPTY and not ready.is_empty() and state.clean_plates>0:
 		action=tr("Take a plate beside the sink") if state.drained_plates==state.clean_plates else tr("Take plate for hot beef")
 	elif held==State.Item.EMPTY and burnt:
@@ -770,14 +782,26 @@ func race_seafood_status(state:State,actor:int)->Dictionary:
 	elif held in dishes and free_counter:action=tr("No matching order · stage it")
 	elif held==State.Item.DIRTY_PLATES:pass
 	elif held in State.RINSE_MAP:
-		action=tr("Rinse seafood") if rinse and state.can_use(actor,&"rinse") else tr("Rinse occupied · stage seafood")
+		if rinse and state.resolve_hand(actor,&"rinse")==State.HandAction.RINSE_PLACE:
+			action=tr("Rinse seafood")
+		elif free_counter:
+			action=tr("Rinse occupied · stage seafood")
+		else:
+			action=tr("No storage · may discard" if state.resolve_hand(actor,&"waste")==State.HandAction.DISCARD else "Counter occupied")
 	elif held==State.Item.CRAB:
 		if board_action==State.HandAction.PREP_TRANSFER:
 			action=tr("Chop the clean crab")
 		elif board and board.item!=State.Item.EMPTY:
 			action=tr("Board occupied · stage crab") if free_counter else tr("Board occupied")
 	elif held in prepared:
-		action=tr("Steam the prepared seafood") if ids.any(func(id):return state.can_use(actor,id)) else tr("Both steamers busy · stage seafood")
+		if ids.any(func(id):return state.can_use(actor,id)):
+			action=tr("Steam the prepared seafood")
+		elif free_counter or (board and board.item==State.Item.EMPTY and board_action==State.HandAction.PREP_TRANSFER):
+			action=tr("Both steamers busy · stage seafood")
+		else:
+			# Independent chefs cannot clear a full surface with full hands;
+			# offer the real waste action only when it is legal, never force it.
+			action=tr("No storage · may discard" if state.resolve_hand(actor,&"waste")==State.HandAction.DISCARD else "Counter occupied")
 	elif held==State.Item.BURNT:action=tr("Clear burnt seafood · reuse steamer")
 	elif staged>=0 and (legal_hot.is_empty() or state.orders[staged].expires_at-state.elapsed<limit):
 		action=tr("Swap for a staged meal") if held==State.Item.PLATE else tr("Take staged %s")%tr(state.orders[staged].recipe.title)

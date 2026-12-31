@@ -43,7 +43,7 @@ func _make_tomato(reverse:bool,table:int,shown:bool):
 	use(raw_pass)
 	check(state.hands[0]==raw and state.stations[raw_pass].item=="","reused exact existing ingredient")
 	use(board)
-	await present(board,"空手按住工作","staged_board")
+	await present(board,"空手长按交互键","staged_board")
 	hold_work(board,Menu.rules(2).chop_time);use(board)
 	check(state.hands[0]==cut,"actual reused lettuce now cut")
 	await present(counter,"番茄盘与切好的生菜组合","staged_combine")

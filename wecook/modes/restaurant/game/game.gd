@@ -4,12 +4,16 @@ const Rules = preload("res://modes/restaurant/rules/restaurant.gd")
 const Menu = preload("res://modes/restaurant/data/menu.gd")
 const Map = preload("res://modes/restaurant/levels/corner.gd")
 const Net = preload("res://modes/restaurant/network/network_session.gd")
+const PlayerMotion := preload("res://network/player_sync.gd")
+const Target := preload("res://kitchen/world/interaction_target.gd")
+const Hold := preload("res://game/hold_action.gd")
+var flight = preload("res://modes/restaurant/world/food_flight_adapter.gd").new()
+var aim_throw := {}
 var room = preload("res://modes/restaurant/world/dining_room.gd").new()
 var ui = preload("res://modes/restaurant/ui/interface.gd").new()
 var link = Net.new()
 var rules = Rules.new()
 var playing = false
-var remote = {}
 var controls = preload("res://modes/restaurant/game/local_input.gd").new()
 var store = preload("res://modes/restaurant/game/store.gd").new()
 var slot = 1
@@ -19,18 +23,14 @@ var resume = {}
 var clean_time = {}
 var recorded = ""
 var ambiance = AudioStreamPlayer.new()
-var cooking_sound = AudioStreamPlayer.new()
 var last_screen = ""
 var frame = 0
 var goal = []
-var correction = Vector3.ZERO
-var history = {}
-var guest_idle_since := -1
-var wash_lock = [-1, -1]
-var work_target := {}
-var effects = AudioStreamPlayer.new()
+var motion_players: Dictionary[int, PlayerMotion] = {}
+var hold_targets := {}
+var guest_use_pending := false
+var effects = preload("res://game/sound_stage.gd").new()
 var dirty = false
-var pending_use = [0, 0]
 var _view_scope := ""
 var _view_save := Timer.new()
 
@@ -47,15 +47,18 @@ var stop := 0
 func _ready():
 	ui.embedded = embedded
 	if embedded:
-		effects.bus = &"Kitchen"
-		cooking_sound.bus = &"Kitchen"
 		ambiance.bus = &"Environment"
 	add_child(room)
+	room.work_focus = hold_targets
+	flight.room=room
+	room.add_child(flight)
+	flight.flight.thrown.connect(func(_actor): sound("throw"))
 	add_child(link)
 	add_child(ui)
+	effects.effects_only = true
 	add_child(effects)
+	room.station_effects.sound.connect(effects.play)
 	add_child(ambiance)
-	add_child(cooking_sound)
 	ambiance.stream = preload("res://assets/audio/market.ogg")
 	ambiance.volume_db = -26
 	ambiance.finished.connect(ambient)
@@ -73,7 +76,6 @@ func _ready():
 	link.loaded.connect(prepare_network)
 	link.started.connect(start_network)
 	link.failed.connect(disconnected)
-	link.controls.connect(remote_input)
 	link.requested.connect(remote_action)
 	link.state_received.connect(apply_frame)
 	link.notice.connect(feedback)
@@ -153,32 +155,8 @@ func ambient():
 		ambiance.play()
 
 
-func update_audio(s):
-	if DisplayServer.get_name() == "headless" or s.paused or s.phase != "open":
-		return
-	if not cooking_sound.playing and frame % 30 == 0:
-		var cue = "alarm" if s.stations.any(func(m):return m.get("fire",false)) else ""
-		for i in s.stations.size():
-			if cue == "alarm": break
-			var m = s.stations[i]
-			if i in rules.workers and m.kind == "board":
-				cue = "chop"
-				break
-			if m.kind in Rules.Cooking.HEAT and m.item != "" and frame % 120 == 0:
-				cue = "sizzle"
-			elif m.kind in Menu.Book.AUTO and m.item != "" and cue == "" and frame % 90 == 0:
-				cue = "conveyor"
-		if cue != "":
-			cooking_sound.volume_db = -10
-			cooking_sound.stream = load("res://assets/audio/" + cue + ".wav")
-			cooking_sound.play()
-
-
 func sound(id: String):
-	if DisplayServer.get_name() == "headless":
-		return
-	effects.stream = load("res://assets/audio/" + id + ".wav")
-	effects.play()
+	effects.play(StringName(id))
 
 
 func departed(i):
@@ -188,16 +166,13 @@ func departed(i):
 	s.offline.append(i)
 	s.moving[i] = -1
 	rules.workers[i] = -1
-	if Menu.item_id(s.hands[i]) in Menu.State.PLATE_MASK or s.hands[i] == "dirty":
-		s.stock += maxi(1,s.hand_units[i]) if s.hands[i] == "dirty" else 1
-	s.hands[i] = ""
-	s.hand_units[i] = 0
-	s.hand_heat[i] = 0.0
-	remote.erase(i)
-	work_target.erase(i)
+	var held = rules.kitchen.held(i)
+	if held in Menu.State.PLATE_MASK or held == Menu.I.DIRTY_PLATES:
+		rules.kitchen.add_stock(s,maxi(1,rules.kitchen.held_units(i)) if held == Menu.I.DIRTY_PLATES else 1)
+	rules.kitchen.set_hand(s,i,Menu.I.EMPTY)
+	hold_targets.erase(i)
 	clean_time.erase(i)
-	wash_lock[i] = -1
-	pending_use[i] = 0
+	controls.buffer.erase(i)
 	dirty = true
 	ui.notify("P%d 已离开" % (i + 1))
 
@@ -238,6 +213,29 @@ func owner() -> bool:
 func prepare_network():
 	begin(link.capacity, choice if link.host else (Tutorial.options(stop) if embedded else {}))
 	playing = false
+	if party:
+		for peer in party.members:
+			var p: int = party.members[peer]-1
+			var player := PlayerMotion.new()
+			player.name = "CookMotion%d" % p
+			player.set_meta("nl_net_id",0x7300+p)
+			add_child(player)
+			motion_players[p] = player
+			var error := player.setup_actor(room.chefs[p],peer,link.host,_local_motion_axis,
+				func(axis,dt):move_chef(p,axis,dt),func():return _motion_active(p))
+			if not error.is_empty():
+				push_error(error)
+				link.fail("Could not synchronize the kitchen.")
+				return
+			player.reset(rules.s.round)
+
+
+func _motion_active(p: int) -> bool:
+	return playing and not rules.s.paused and rules.s.phase in ["open","prep"] and p not in rules.s.offline
+
+
+func _local_motion_axis() -> Vector2:
+	return controls.direction(0) if ui.page == "hud" else Vector2.ZERO
 
 
 func start_network():
@@ -279,13 +277,12 @@ func begin(count: int, options: Dictionary = {}):
 		and options.get("mode") == "career"
 		and resume.players == count
 	):
-		rules.s = resume
-		rules.resize_slots()
+		rules.restore_snapshot(resume)
 	elif rules.s.mode == "career" and owner() and rules.s.get("variant", "standard") in ["standard", "endless"]:
 		# Permanent rewards apply to new branches only, never to reloads.
 		if store.profile.best >= 3:
 			rules.s.plates += 1
-			rules.s.stock += 1
+			rules.kitchen.add_stock(rules.s,1)
 		if store.profile.best >= 6:
 			rules.s.money += 10
 		if store.profile.wins > 0:
@@ -299,16 +296,11 @@ func begin(count: int, options: Dictionary = {}):
 			room.chefs[i].position = rules.s.positions[i]
 		rules.s.erase("positions")
 	resume = {}
-	history.clear()
-	guest_idle_since = -1
-	correction = Vector3.ZERO
 	goal = []
-	remote.clear()
-	wash_lock.resize(count)
-	wash_lock.fill(-1)
-	work_target.clear()
-	pending_use.resize(count)
-	pending_use.fill(0)
+	for player in motion_players.values(): player.reset(rules.s.round)
+	hold_targets.clear()
+	guest_use_pending = false
+	controls.buffer.clear()
 	playing = true
 	last_screen = ""
 	dirty = true
@@ -321,9 +313,14 @@ func screen():
 	if key == last_screen:
 		return
 	last_screen = key
+	if owner():
+		for player in motion_players.values():
+			if player.round_id != s.round: player.reset(s.round)
 	dirty = true
-	wash_lock.fill(-1)
-	work_target.clear()
+	hold_targets.clear()
+	guest_use_pending = false
+	controls.buffer.clear()
+	aim_throw.clear()
 	clean_time.clear()
 	rules.workers.fill(-1)
 	if not s.paused and s.phase == "prep":
@@ -341,6 +338,7 @@ func screen():
 			mode = ("公网" if link.online else "局域网") + (" · P%d" % (link.local_slot + 1))
 		_configure_view(s.players)
 		ui.hud(s, owner(), mode, int(link.local_slot) if link.active else -1)
+		_refresh_touch()
 		sound("ready")
 
 
@@ -376,7 +374,7 @@ func command(cmd: String, arg := ""):
 		"quick":
 			launch(ui.players, {"mode":"quick","chapter":ui.tutorial_chapter})
 		"touch":
-			local_action(0, arg)
+			input_action(0,arg)
 		"campaign", "practice":
 			resume = {}
 			launch(ui.players, ui.options("practice" if cmd == "practice" else "career"))
@@ -433,6 +431,13 @@ func command(cmd: String, arg := ""):
 			if owner() and rules.s.phase in ["open", "prep"]:
 				rules.s.paused = not rules.s.paused
 				screen()
+		"undo_layout", "redo_layout":
+			if owner():
+				var msg = rules.restore_edit(cmd=="redo_layout",room.occupied_by_chefs(rules.s))
+				if rules.s.revision != room.revision: room.rebuild(rules.s)
+				dirty=true
+				save_prep()
+				ui.notify(msg)
 		"advance":
 			if owner():
 				var msg = rules.advance(room.player_cells(rules.s))
@@ -445,7 +450,11 @@ func command(cmd: String, arg := ""):
 
 
 func _unhandled_key_input(event: InputEvent):
-	if event is InputEventKey and event.pressed and not event.echo:
+	if event is InputEventKey and not event.echo:
+		if not event.pressed:
+			var released = controls.action(event)
+			if released[1] == "throw_food": input_action(released[0],released[1])
+			return
 		if ui.page == "bindings":
 			ui.rebind(event.keycode)
 			return
@@ -453,7 +462,7 @@ func _unhandled_key_input(event: InputEvent):
 
 
 func _unhandled_input(event):
-	if event is InputEventJoypadButton and event.pressed:
+	if event is InputEventJoypadButton:
 		handle_input(event)
 
 
@@ -485,11 +494,41 @@ func handle_input(event):
 		return
 	if rules.s.paused or rules.s.phase not in ["open", "prep"]:
 		return
-	if action in ["dash", "use", "rotate"]:
-		if action == "use" and room.chefs[p if owner() else link.local_slot].dash_left > 0:
-			pending_use[p] = Time.get_ticks_msec() + 250
-		else:
-			local_action(p, action)
+	input_action(p,action)
+
+
+# The same press buffer as cooperative and arena modes. Restaurant adapts only
+# the target and local player index; transport still carries the existing use.
+func input_action(p:int, action:String) -> void:
+	if action=="cancel_throw":
+		aim_throw.erase(p)
+		return
+	if not playing or rules.s.paused or rules.s.phase not in ["open","prep"] or ui.page!="hud":
+		aim_throw.erase(p)
+		return
+	if action == "use":
+		consume_interaction(p,true,0.0)
+	elif action=="aim_throw":
+		var seat:int=p if owner() else link.local_slot
+		if rules.s.phase=="prep" and rules.s.moving[seat]>=0: local_action(p,"rotate")
+		elif flight.can_throw(seat): aim_throw[p]=true
+	elif action=="throw_food":
+		if aim_throw.has(p):
+			aim_throw.erase(p)
+			local_action(p,"throw_food")
+	elif action in ["dash","rotate"]:
+		local_action(p,action)
+
+
+func consume_interaction(p:int, pressed:bool, delta:float) -> void:
+	var actor_id:int= p if owner() else link.local_slot
+	var s:Dictionary=rules.s
+	if actor_id<0 or actor_id>=s.players or actor_id in s.offline:return
+	var target:Dictionary=room.aim(actor_id,s)
+	var actor=room.chefs[actor_id]
+	var available:bool=flight.nearby(actor_id)>0 or target.id>=0 or (s.phase=="prep" and s.moving[actor_id]>=0) or (s.phase=="open" and Map.grid(actor.position) in s.spills)
+	if controls.consume_buffered_use(p,pressed,available,delta,actor.dash_left):
+		local_action(p,"use")
 
 
 func local_action(p: int, cmd: String, arg := ""):
@@ -497,23 +536,45 @@ func local_action(p: int, cmd: String, arg := ""):
 		act(p, cmd, arg)
 	else:
 		var target = room.aim(link.local_slot, rules.s)
+		if cmd == "use":
+			guest_use_pending = true
+			var seat: int = link.local_slot
+			var floor: Variant = floor_target(seat)
+			Hold.press(hold_targets,seat,floor if floor != null else target.id,floor != null or station_work(seat,target.id))
+			if floor != null:
+				arg = "spill:%d,%d" % [floor.x,floor.y]
+				target.id = -1
 		link.request(cmd, arg, rules.s.round, target.id, rules.s.revision)
 
 
-func remote_input(direction, work):
-	remote[link.sender_slot] = [Time.get_ticks_msec(), direction, work]
-
-
 func remote_action(cmd, arg, epoch, id, revision):
-	if not playing or epoch != rules.s.round or revision != rules.s.revision:
+	if not playing or epoch != rules.s.round:
+		return
+	if cmd in ["use","release_use"]:
+		hold_targets.erase(link.sender_slot)
+		clean_time.erase(link.sender_slot)
+	if cmd == "release_use" or revision != rules.s.revision:
 		return
 	# A nearby explicitly selected station remains valid during small
 	# prediction differences. Never re-target it to the host's neighbour.
+	if cmd == "use" and arg.begins_with("spill:"):
+		var cell: Variant = floor_target(link.sender_slot)
+		if cell != null and arg == "spill:%d,%d" % [cell.x,cell.y]:
+			act(link.sender_slot,cmd,arg)
+		else:
+			link.reply("请靠近目标后重试")
+		return
+	if cmd == "use" and rules.s.phase == "open" and flight.nearby(link.sender_slot)>0:
+		act(link.sender_slot,cmd,arg)
+		return
 	if cmd == "use" and rules.s.phase == "open" and id >= 0:
 		if room.can_reach(link.sender_slot,id,rules.s):
 			act(link.sender_slot,cmd,arg,id)
 		else:
 			link.reply("请靠近目标后重试")
+		return
+	if cmd == "use" and rules.s.phase == "open":
+		link.reply("请靠近目标后重试")
 		return
 	if (
 		cmd in ["use", "rotate", "upgrade", "sell", "filter", "copy"]
@@ -526,6 +587,7 @@ func remote_action(cmd, arg, epoch, id, revision):
 
 func act(p, cmd, arg, requested_id := -1):
 	var s = rules.s
+	flight.refresh(s,rules.workers,rules.kitchen)
 	if p < 0 or p >= s.players or p in s.offline:
 		return
 	if s.paused or s.phase not in ["open", "prep"]:
@@ -536,24 +598,43 @@ func act(p, cmd, arg, requested_id := -1):
 		target.id = requested_id
 		target.cell = s.stations[requested_id].cell
 	var msg = ""
+	if cmd == "throw_food":
+		if s.phase=="open" and flight.launch(p,Vector2.ZERO):
+			hold_targets.erase(p)
+			dirty=true
+		_refresh_touch()
+		return
 	if cmd == "dash":
 		if actor.cooldown <= 0:
 			actor.dash(actor.facing)
+			hold_targets.erase(p)
 			msg = "冲刺"
 	elif cmd == "buy":
 		msg = rules.buy(arg, room.occupied_by_chefs(s))
 	elif cmd not in ["use", "rotate"]:
 		msg = Rules.Economy.manage(s, cmd, arg, target.id, room.occupied_by_chefs(s))
 	elif s.phase == "prep":
+		if cmd == "rotate" and s.moving[p] < 0: return
 		var cells = room.occupied_by_chefs(s)
 		msg = rules.arrange(p, target.id, target.cell, cmd == "rotate", cells)
 		if msg in ["已放置","已旋转"] and not room.service_route_clear(s):
 			msg="已旋转 · 通道受阻" if cmd=="rotate" else "已放置 · 通道受阻"
 	elif cmd == "use":
-		msg = rules.use(p, target.id)
-		work_target.erase(p)
-		if target.id >= 0 and s.hands[p] == "" and Rules.Cooking.work(s,s.stations[target.id]):
-			work_target[p] = target.id
+		hold_targets.erase(p)
+		clean_time.erase(p)
+		if actor.dash_left > 0: return
+		if flight.pick(p,flight.nearby(p)):
+			dirty=true
+			_refresh_touch()
+			return
+		var spill: Variant = floor_target(p) if requested_id < 0 else null
+		if spill != null:
+			Hold.press(hold_targets,p,spill,true)
+			return
+		# Hold uses the same canonical action as the cooperative interaction button.
+		if not rules.kitchen.live_work(s,target.id,p):
+			msg = rules.use(p, target.id)
+		Hold.press(hold_targets,p,target.id,station_work(p,target.id))
 		actor.reach()
 		if msg == "上菜":
 			actor.gesture(&"serve")
@@ -566,6 +647,7 @@ func act(p, cmd, arg, requested_id := -1):
 		link.reply(msg)
 	else:
 		feedback(msg)
+	_refresh_touch()
 
 
 func feedback(msg):
@@ -575,145 +657,102 @@ func feedback(msg):
 	sound({"拿取": "pickup", "上菜": "serve", "已点餐": "service_bell", "冲刺": "dash"}.get(msg, "place"))
 
 
-func drive(p: int, dir: Vector2, work: bool, dt: float):
+func floor_target(p: int) -> Variant:
+	var cell = Map.grid(room.chefs[p].position)
+	return cell if rules.s.phase == "open" and rules.s.hands[p] == "" and cell in rules.s.spills else null
+
+
+func station_work(p: int, id: int, aimed: bool = true) -> bool:
+	var s: Dictionary = rules.s
+	if s.phase != "open" or s.hands[p] != "" or id < 0 or id >= s.stations.size(): return false
+	var reachable: bool = room.can_reach(p,id,s) if aimed else Target.reachable(room._target_diff(room.chefs[p].position,s.stations[id]),Target.DINING_AUTH_REACH,Vector3.ZERO,-2.0,false)
+	return reachable and rules.kitchen.live_work(s,id,p)
+
+
+func valid_hold(p: int, target: Variant) -> bool:
+	if target is Vector2i:
+		return floor_target(p) == target
+	return station_work(p,target,false)
+
+
+func move_chef(p: int, dir: Vector2, dt: float):
 	var chef = room.chefs[p]
-	var cell = Map.grid(chef.position)
-	var floor_dirty = cell in rules.s.spills
+	var floor_dirty = Map.grid(chef.position) in rules.s.spills
 	chef.drive(Vector3(dir.x, 0, dir.y) * (.6 if floor_dirty else 1.0), dt, true)
-	# A spill is its own work target. Never accumulate progress across
-	# different cells, or clean a station at the same time.
-	cell = Map.grid(chef.position)
-	if work and rules.s.phase == "open" and rules.s.hands[p] == "" and cell in rules.s.spills:
-		var previous: Dictionary = clean_time.get(p,{})
-		var progress: float = previous.get("time",0.0) if previous.get("cell") == cell else 0.0
-		progress = minf(1.5,progress+dt)
-		clean_time[p] = {"cell":cell,"time":progress}
-		wash_lock[p] = -2
-		rules.workers[p] = -1
-		chef.washing = true
-		chef.work_time = progress
+
+
+func drive(p: int, dir: Vector2, work: bool, dt: float):
+	move_chef(p,dir,dt)
+	work_step(p,work,dt)
+
+
+func work_step(p: int, work: bool, dt: float):
+	var chef = room.chefs[p]
+	var target: Variant = Hold.retain(hold_targets,p,work and chef.dash_left <= 0,func(id):return valid_hold(p,id))
+	rules.workers[p] = -1
+	Hold.animate(chef,-1.0)
+	if target is Vector2i:
+		var progress: float = minf(1.5,clean_time.get(p,{}).get("time",0.0)+dt)
+		clean_time[p] = {"cell":target,"time":progress}
+		Hold.animate(chef,progress,true)
 		if progress >= 1.5 and owner():
-			rules.s.spills.erase(cell)
+			rules.s.spills.erase(target)
+			hold_targets.erase(p)
 			clean_time.erase(p)
 			dirty = true
 		return
 	clean_time.erase(p)
-	var id: int = room.aim(p, rules.s).id if work else -1
-	var washing := false
-	var preferred: int = work_target.get(p,-1)
-	if preferred >= 0 and not room.can_reach(p,preferred,rules.s):
-		work_target.erase(p)
-		preferred = -1
-	if not work:
-		wash_lock[p] = -1
-	elif wash_lock[p] != -2:
-		# Once a hold begins, keep its exact target until release or leaving
-		# reach. On a remote player, use the last explicitly placed item if
-		# it remains a valid work target despite small pose disagreement.
-		if wash_lock[p] >= 0:
-			id = wash_lock[p]
-		elif link.active and link.host and p > 0 and preferred >= 0 and Rules.Cooking.work(rules.s,rules.s.stations[preferred]):
-			id = preferred
-		if room.can_reach(p,id,rules.s) and rules.s.hands[p] == "" and Rules.Cooking.work(rules.s,rules.s.stations[id]):
-			wash_lock[p] = id
-			washing = true
-		elif wash_lock[p] >= 0:
-			wash_lock[p] = -2
-	rules.workers[p] = id if washing else -1
-	chef.washing = washing
-	chef.work_time = rules.s.stations[id].time if washing else -1.0
+	if target != null:
+		rules.workers[p] = target
+		var station = rules.s.stations[target]
+		Hold.animate(chef,station.time,station.kind in ["sink","rinse","cleaner"])
 
 
+# Movement has its own shared PlayerMotion sync. Only mode-specific work
+# presentation remains on the business frame.
 func motion() -> Array:
 	var poses = []
-	for actor in room.chefs.slice(0, rules.s.players):
-		poses.append(
-			[actor.position, actor.facing, actor.cooldown, actor.dash_left, actor.work_time]
-		)
+	for actor in room.chefs.slice(0,rules.s.players):
+		poses.append([actor.work_time,actor.washing])
 	return poses
 
 
 func apply_frame(packet: Array):
-	if not playing:
-		return
+	if not playing: return
 	var s = packet[1]
 	var reset = s.round != rules.s.round or goal.is_empty()
 	var updated = s.money != rules.s.money or s.offers != rules.s.offers or s.hold != rules.s.hold
-	rules.s = s
+	rules.restore_snapshot(s)
 	goal = packet[2]
 	if reset:
-		room.reset(s, false)
-		history.clear()
-		guest_idle_since = -1
-		correction = Vector3.ZERO
-		for i in s.players:
-			room.chefs[i].position = goal[i][0]
-			room.chefs[i].face(goal[i][1])
-	var local = room.chefs[link.local_slot]
-	var authoritative: Array = goal[link.local_slot]
-	# Once the host acknowledges a neutral movement input, reconcile the
-	# stopped cook against its present position, not another delayed
-	# prediction. Repeated idle snapshots must converge, not oscillate.
-	if guest_idle_since >= 0 and packet[3] >= guest_idle_since and local.dash_left <= 0 and authoritative[3] <= 0:
-		correction = authoritative[0] - local.position
-		local.face(authoritative[1])
-	elif history.has(packet[3]):
-		correction = authoritative[0] - history[packet[3]]
-	for seq in history.keys():
-		if seq <= packet[3]:
-			history.erase(seq)
-	if authoritative[0].distance_to(local.position) > 1.8:
-		local.position = authoritative[0]
-		correction = Vector3.ZERO
-		history.clear()
+		# Layout changes do not reset the shared movement history or peer pose.
+		var positions := []
+		for i in s.players: positions.append(room.chefs[i].position)
+		room.reset(s,false)
+		for i in s.players: room.chefs[i].position = positions[i]
+	flight.refresh(s,rules.workers,rules.kitchen)
+	flight.flight.replica=true
+	var loose=s.get("flight",PackedInt32Array())
+	if loose is PackedInt32Array: flight.apply_packet(loose)
 	screen()
-	if updated and ui.page == "market":
-		ui.market(s)
+	if updated and ui.page == "market": ui.market(s)
 
 
 func guest_step(dt: float, allow_local_input: bool):
-	var dir = controls.direction(0) if allow_local_input else Vector2.ZERO
 	var work = controls.work(0) if allow_local_input else false
-	if not dir.is_zero_approx():
-		guest_idle_since = -1
-	if frame % 2 == 0:
-		link.send_input(dir, work)
-		if dir.is_zero_approx() and guest_idle_since < 0:
-			guest_idle_since = link.sequence
-		history[link.sequence] = room.chefs[link.local_slot].position
-		history.erase(link.sequence - 90)
-	var actor = room.chefs[link.local_slot]
-	var step = correction * .28
-	var before: Vector3 = actor.position
-	actor.move_and_collide(step)
-	var applied: Vector3 = actor.position - before
-	correction -= step
-	# Pending predictions are in the corrected coordinate frame as well.
-	# Otherwise the next ACK measures a correction we already applied.
-	if not applied.is_zero_approx():
-		for seq in history:
-			history[seq] += applied
-	drive(link.local_slot, dir, work, dt)
+	if guest_use_pending and not work:
+		guest_use_pending = false
+		link.request("release_use","",rules.s.round,-1,rules.s.revision)
+	work_step(link.local_slot,work,dt)
 	if goal.size() == rules.s.players:
 		for i in rules.s.players:
-			if i == link.local_slot or i in rules.s.offline:
-				continue
-			var other = room.chefs[i]
-			other.position = other.position.lerp(goal[i][0], minf(dt * 22, 1))
-			other.face(goal[i][1])
-			other.cooldown = goal[i][2]
-			other.dash_left = goal[i][3]
-			other.work_time = goal[i][4]
-			other.washing = other.work_time >= 0
-		actor.cooldown = goal[link.local_slot][2]
-		if actor.dash_left <= 0 and goal[link.local_slot][3] > 0:
-			actor.dash_direction = goal[link.local_slot][1]
-			actor.dash_left = goal[link.local_slot][3]
+			if i == link.local_slot or i in rules.s.offline: continue
+			Hold.animate(room.chefs[i],goal[i][0],goal[i][1])
 
 
 func context(p: int) -> Dictionary:
 	var s = rules.s
-	var id = room.aim(p, s).id
+	var id = room.display_aim(p, s).id
 	var hand: String = s.hands[p]
 	var held := tr("空手") if hand.is_empty() else tr(Menu.ITEMS[hand][0])
 	var hint := tr("面向工作台") if id < 0 else ""
@@ -730,7 +769,7 @@ func context(p: int) -> Dictionary:
 			if s.mode != "quick" and Menu.SHOP.has(station.kind) and station.item == "" and not station.get("pickup",false) and s.stations.any(func(m):return m.kind=="research"):
 				hint += " · " + (("Copy $%d" if ui.english() else "复制 $%d") % Rules.Economy.copy_price(s,station))
 		elif station.get("fire",false):
-			hint = name_text + " · " + tr("按住工作键灭火") + " %d%%" % int(100*clampf(station.time/Rules.Cooking.FIRE_WORK_TIME,0.0,1.0))
+			hint = name_text + " · " + tr("长按交互键灭火") + " %d%%" % int(100*clampf(station.time/Rules.Cooking.FIRE_WORK_TIME,0.0,1.0))
 		else:
 			var instruction := Rules.Cooking.hint(s,station,hand,s.hand_units[p],s.hand_heat[p])
 			if not instruction.is_empty():
@@ -751,13 +790,50 @@ func context(p: int) -> Dictionary:
 		hint=tr(["此处无法摆放","通道受阻 · 营业前调整","可摆放 · 通道畅通"][status])
 		key=""
 	if s.phase == "open" and hand.is_empty() and Map.grid(room.chefs[p].position) in s.spills:
-		hint = tr("地面污渍 · 按住工作清理")
+		hint = tr("地面污渍 · 长按交互键清理")
 		var progress: Dictionary = clean_time.get(p,{})
 		if progress.get("cell") == Map.grid(room.chefs[p].position):
 			hint += " %d%%" % int(100*progress.time/1.5)
 	var item: int = preload("res://modes/restaurant/world/kitchen_item_view.gd").shared_food(key)
 	var texture: Texture2D = preload("res://ui/ingredient_icons.gd").for_item(item)
 	return {"held":held,"hint":hint,"icon":texture,"preview":hand.is_empty(),"player":p+1,"route_blocked":s.phase=="prep" and not room.service_route_clear(s)}
+
+
+func touch_context(p: int) -> Array:
+	var s = rules.s
+	var id: int = room.display_aim(p,s).id
+	var hand: String = s.hands[p]
+	if s.phase == "prep":
+		if s.moving[p] >= 0:
+			return ["Place",room.placement_state(p,s,room.aim(p,s).cell)>0,true]
+		return ["Take",id>=0 and not s.moving.has(id) and not s.stations[id].get("pickup",false) and s.stations[id].kind not in ["wall","window"],false]
+	if s.phase != "open" or s.paused: return ["Use",false,false]
+	if hand.is_empty() and Map.grid(room.chefs[p].position) in s.spills: return ["清理",true,false]
+	if flight.nearby(p)>0: return ["Take",true,false]
+	if id < 0: return ["Use",false,false]
+	var m:Dictionary=s.stations[id]
+	if m.get("fire",false): return ["清理",hand.is_empty(),false]
+	if m.kind=="table" or m.get("pickup",false):
+		if m.item=="dirty" and hand.is_empty():return ["Take",true,false]
+		if m.guest<0:return ["Use",false,false]
+		var g:Dictionary=s.guests[m.guest]
+		if g.state=="order":
+			return ["点餐",not rules.customers.party(s,g).any(func(member):return member.state=="enter"),false]
+		return ["Serve",g.state=="wait" and g.dish==hand,false]
+	var runtime = rules.kitchen
+	if runtime.bind(s,id) == null: return ["Use",false,false]
+	var core = runtime.state
+	var label = preload("res://ui/touch_pad.gd").station_verb(core,p+1,Rules.Cooking.station_id(id))
+	var legal = runtime.live_work(s,id,p) or runtime.live_can_use(s,id,p)
+	return [label,legal,false]
+
+
+func _refresh_touch() -> void:
+	flight.refresh(rules.s,rules.workers,rules.kitchen)
+	if is_instance_valid(controls.touch):
+		var p:int = 0 if owner() else link.local_slot
+		var action = touch_context(p)
+		controls.touch.update_context(action[0],action[1],action[2],flight.can_throw(p))
 
 
 func contexts() -> Array:
@@ -776,43 +852,51 @@ func _physics_process(dt):
 		return
 	frame += 1
 	var s = rules.s
+	flight.refresh(s,rules.workers,rules.kitchen)
 	if not s.paused and s.phase in ["open", "prep"]:
 		# Market/recipe panels are local overlays, not a room pause.
 		# Neutralize polled keyboard/gamepad input and stale queued use,
 		# while leaving the host clock and other peers running normally.
 		var allow_local_input: bool = ui.page == "hud"
 		if not allow_local_input:
-			pending_use.fill(0)
+			controls.buffer.clear()
+			aim_throw.clear()
 		if owner():
 			for i in s.players:
 				if i in s.offline:
 					continue
-				if link.active and i > 0:
-					var move = remote.get(i, [0, Vector2.ZERO, false])
-					if Time.get_ticks_msec() - move[0] > 300:
-						move = [0, Vector2.ZERO, false]
-					drive(i, move[1], move[2], dt)
+				if link.active:
+					work_step(i,hold_targets.has(i) if i > 0 else (allow_local_input and controls.work(0)),dt)
 				else:
 					drive(i, controls.direction(i) if allow_local_input else Vector2.ZERO, controls.work(i) if allow_local_input else false, dt)
 		else:
 			guest_step(dt, allow_local_input)
-		for p in controls.count:
-			if pending_use[p] > 0 and room.chefs[p if owner() else link.local_slot].dash_left <= 0:
-				if pending_use[p] >= Time.get_ticks_msec():
-					local_action(p, "use")
-				pending_use[p] = 0
+		for p in controls.buffer.keys():
+			consume_interaction(p,false,dt)
 		if owner():
+			if s.phase=="open": flight.step(dt)
 			rules.tick(dt)
 			screen()
-	update_audio(s)
+	flight.refresh(s,rules.workers,rules.kitchen)
+	for i in s.players: flight.aim(i,aim_throw.has(i if owner() else 0) and (owner() or i==link.local_slot),Vector2.ZERO)
+	if owner():
+		if s.phase=="open": s.flight=flight.encode()
+		else: s.erase("flight")
+	flight.flight.render()
 	if link.playing and link.host and (dirty or frame % 3 == 0):
-		link.publish(s, motion(), dirty)
+		link.publish(s, motion(), dirty,rules.kitchen)
 		dirty = false
 	room.draw(s, dt if not s.paused else 0.0)
 	ui.update(s, contexts() if ui.page == "hud" else [])
 	if is_instance_valid(controls.touch):
 		var local_chef = room.chefs[0 if owner() else link.local_slot]
 		controls.touch.set_dash_cooldown(local_chef.cooldown / local_chef.COOLDOWN)
+		_refresh_touch()
+
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
+		aim_throw.clear()
 
 
 func _exit_tree():

@@ -120,7 +120,7 @@ func _wash():
 	var sink:=station("sink")
 	await present(sink,"放入水槽")
 	use(sink)
-	await present(sink,"按住工作清洗","new_sink" if washed==0 else "")
+	await present(sink,"长按交互键清洗","new_sink" if washed==0 else "")
 	var stock:int=state.stock
 	hold_work(sink,Menu.rules(8).wash_time)
 	check(state.stock==stock+1 and state.stations[sink].item=="","real clean plate restored")

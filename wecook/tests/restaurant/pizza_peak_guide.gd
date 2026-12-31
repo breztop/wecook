@@ -13,7 +13,7 @@ func chop(r,p:int,side:int,raw:String):
 	r.use(p,nth(r,raw,side if raw in ["dough","redfruit","cheese"] else 0))
 	var board:=nth(r,"board",side)
 	r.use(p,board);r.workers[p]=board
-	Rules.Cooking.tick(r.s,r.workers,Menu.rules(3).chop_time+.01);r.workers[p]=-1
+	r.cook_tick(r.workers,Menu.rules(3).chop_time+.01);r.workers[p]=-1
 	r.use(p,board)
 func fill(r,p:int,side:int,ingredients:Array):
 	for raw in ingredients:
@@ -54,7 +54,7 @@ func _staged_raw_demand():
 	check(is_same(cached,Tutorial.service_step(r.s)),"stable demand and unchanged tray reuse cached marker")
 	r.use(0,c1);guide(r,o1,"配料齐全");r.use(0,o1)
 	check(Rules.Cooking.processing(r.s,r.s.stations[o0])>0 and Rules.Cooking.processing(r.s,r.s.stations[o1])>0,"two genuine bakes for two real accepted orders")
-	Rules.Cooking.tick(r.s,[],Menu.rules(3).bake_time+.1)
+	r.cook_tick([],Menu.rules(3).bake_time+.1)
 	r.use(0,nth(r,"rack",0));r.use(1,nth(r,"rack",1))
 	r.use(0,o1);r.use(1,o0)
 	check(r.s.hands==[first.dish,second.dish],"both canonical plates")
@@ -89,16 +89,16 @@ func run():
 	check(r.s.stations[tray0].item==Menu.key(I.BASE_23),"actual chicken tray")
 	r.use(1,tray1);guide(r,oven0,"配料齐全")
 	r.use(1,oven0)
-	Rules.Cooking.tick(r.s,[],3.0)
+	r.cook_tick([],3.0)
 	r.use(0,tray0);guide(r,oven1,"配料齐全")
 	r.use(0,oven1)
 	check(Rules.Cooking.processing(r.s,r.s.stations[oven0])>0 and Rules.Cooking.processing(r.s,r.s.stations[oven1])>0,"both actual ovens heating")
 	r.use(1,nth(r,"rack",1));r.use(1,staged)
-	Rules.Cooking.tick(r.s,[],Menu.rules(3).bake_time+.1)
+	r.cook_tick([],Menu.rules(3).bake_time+.1)
 	guide(r,staged,"先取交接桌净盘")
 	r.use(1,staged)
 	var window:float=Tutorial.PizzaLesson._window(r.s,r.s.stations[oven0])
-	Rules.Cooking.tick(r.s,[],maxf(0.0,window-3.9))
+	r.cook_tick([],maxf(0.0,window-3.9))
 	guide(r,oven0,"用净盘取出")
 	check(Tutorial.service_step(r.s).urgent,"actual older bake urgent marker")
 	r.use(1,oven0)
@@ -114,7 +114,7 @@ func run():
 	r.use(0,oven1);r.use(0,tray1)
 	fill(r,0,0,["dough","redfruit","cheese"])
 	r.use(0,tray0);r.use(0,oven0)
-	Rules.Cooking.tick(r.s,[],Menu.rules(3).bake_time+.1)
+	r.cook_tick([],Menu.rules(3).bake_time+.1)
 	r.use(0,nth(r,"rack",0));r.use(0,oven0)
 	guide(r,plain.table,"原味披萨完成")
 	check(r.use(0,plain.table)=="上菜" and chicken.state=="eat" and plain.state=="eat","actual complete family service")

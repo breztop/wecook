@@ -36,16 +36,16 @@ func run():
 	check(found,"cycle reaches real tomato filter")
 	s.phase="open"
 	var before=source.duplicate(true)
-	A.step(s)
+	A.step(s,r.kitchen)
 	check(grab.item=="" and source==before,"unmatched source not consumed")
 	s.phase="prep"
 	for i in choices.size():
 		Rules.Economy.manage(s,"filter","",1,[])
 		if grab.filter=="lettuce":break
 	s.phase="open"
-	A.step(s)
+	A.step(s,r.kitchen)
 	check(grab.item=="lettuce" and counter.item=="","matched stock retrieved by public plan one step only")
-	for i in 4:A.step(s)
+	for i in 4:A.step(s,r.kitchen)
 	check(counter.item=="lettuce","auto output follows orientation")
 	check(r.use(1,2)=="拿取" and s.hands[1]=="lettuce","other player receives actual ingredient")
 	s.stations.clear()
@@ -57,7 +57,8 @@ func run():
 	var north=put(s,"counter",Vector2i(0,-1))
 	feeder.item="redfruit"
 	split.item="lettuce"
-	A.step(s)
+	r.kitchen.rebuild_slots(s)
+	A.step(s,r.kitchen)
 	check(south.item=="redfruit" and north.item=="lettuce" and split.item=="","splitter uses free alternate when preferred is reserved")
 	check(A.outputs(split)[0]==Vector2i.DOWN,"next preference is opposite actual output")
 	# Automatic trash obeys the same five-discard limit as manual use.
@@ -65,15 +66,17 @@ func run():
 	var belt=put(s,"belt",Vector2i(0,0),1)
 	var bin=put(s,"trash",Vector2i(1,0),0)
 	belt.item="lettuce"
+	r.kitchen.rebuild_slots(s)
 	s.bin=4
-	A.step(s)
+	A.step(s,r.kitchen)
 	check(belt.item=="" and s.bin==5,"automatic discard counted")
 	belt.item="redfruit"
+	r.kitchen.rebuild_slots(s)
 	belt.cooldown=0
-	A.step(s)
+	A.step(s,r.kitchen)
 	check(belt.item=="redfruit" and s.bin==5,"full bin blocks transport")
 	check(r.use(0,1)=="垃圾已清空","player clears bin")
-	A.step(s)
+	A.step(s,r.kitchen)
 	check(belt.item=="" and s.bin==1,"transport resumes")
 	# Render the same direction vectors from the actual existing station art.
 	var game=Game.instantiate()

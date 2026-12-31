@@ -16,12 +16,12 @@ func first_guest(r):
 	return {}
 func raw_to_pan(r,p:int,kind:String):
 	r.use(p,find(r,kind));r.use(p,find(r,"board"))
-	r.workers[p]=find(r,"board");Rules.Cooking.tick(r.s,r.workers,Menu.rules(1).chop_time+.1);r.workers[p]=-1
+	r.workers[p]=find(r,"board");r.cook_tick(r.workers,Menu.rules(1).chop_time+.1);r.workers[p]=-1
 	r.use(p,find(r,"board"));r.use(p,find(r,"grill"))
-	Rules.Cooking.tick(r.s,[],Menu.rules(1).cook_time+.1)
+	r.cook_tick([],Menu.rules(1).cook_time+.1)
 func base(r,p:int):
 	r.use(p,find(r,"rice"));r.use(p,find(r,"stove"))
-	Rules.Cooking.tick(r.s,[],Menu.rules(1).boil_time+.1)
+	r.cook_tick([],Menu.rules(1).boil_time+.1)
 	r.use(p,find(r,"rack"));r.use(p,find(r,"stove"));r.use(p,find(r,"wrap"))
 func run():
 	var r:=Rules.new(1,"quick",0,0,0,1,"standard",12,10)

@@ -41,11 +41,18 @@ func _ready()->void:
 		meter.position.y=item_view.position.y+.47
 
 	# Only the new seafood floor appliances use this reusable display effect.
-	if kind in [State.Kind.STEAM,State.Kind.SEAFOOD_GRILL]:
-		process_fx = ProcessFX.instantiate() as CPUParticles3D
-		process_fx.set("effect_type", 0 if kind == State.Kind.STEAM else 1)
-		process_fx.position = item_view.position + Vector3.UP*.055
-		add_child(process_fx)
+	process_fx = mount_process_fx(self,kind,item_view.position)
+
+# The floor fixture's special presentation belongs to the same two appliances
+# in every mode. Ordinary heat sources use service_effects, not a second emitter.
+static func mount_process_fx(parent: Node3D, kind: int, anchor: Vector3) -> CPUParticles3D:
+	if kind not in [State.Kind.STEAM,State.Kind.SEAFOOD_GRILL]:
+		return null
+	var fx := ProcessFX.instantiate() as CPUParticles3D
+	fx.set("effect_type", 0 if kind == State.Kind.STEAM else 1)
+	fx.position = anchor + Vector3.UP*.055
+	parent.add_child(fx)
+	return fx
 
 func render_slot(state: State, focus_mask: int, smooth := false) -> void:
 	super.render_slot(state, focus_mask, smooth)

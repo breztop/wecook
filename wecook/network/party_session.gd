@@ -4,7 +4,7 @@ extends Node
 const Modes := preload("res://modes/mode_catalog.gd")
 const Mode := Modes.Mode
 const RoomLog := preload("res://network/room_log.gd")
-const VERSION := 35
+const VERSION := 36
 # Preserve all protocol 27 IDs. MODE retains the original 1v1 command number.
 enum Message { HELLO = 101, LOAD, READY, START, UPDATE, BARRIER, USE, REJECT, ACTION, MAP, DRIVE, GATE, SIDES, MODE, SWITCH, ROSTER }
 enum Switch { OFFER, ACCEPT, REJECT, COMMIT, CANCEL }

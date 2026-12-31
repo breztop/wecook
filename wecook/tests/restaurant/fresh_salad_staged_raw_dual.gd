@@ -24,7 +24,7 @@ func run():
 	var half_pass:=find(r,"counter")
 	var raw_pass:int=r.s.stations.find(r.s.stations.filter(func(m):return m.kind=="counter")[1])
 	r.use(0,find(r,"redfruit"));r.use(0,board)
-	r.workers[0]=board;Rules.Cooking.tick(r.s,r.workers,Menu.rules(2).chop_time+.1);r.workers[0]=-1
+	r.workers[0]=board;r.cook_tick(r.workers,Menu.rules(2).chop_time+.1);r.workers[0]=-1
 	r.use(0,board);r.use(0,rack);r.use(0,half_pass)
 	r.use(1,find(r,"lettuce"));r.use(1,raw_pass)
 	check(r.s.hands==["",""] and r.s.stations[half_pass].item==Menu.key(I.TOMATO_DISH) and r.s.stations[raw_pass].item=="lettuce","actual staged raw and half, two cooks empty handed")
@@ -35,13 +35,13 @@ func run():
 	check(Tutorial.service_step(r.s).get("target",-1)!=raw_pass,"no false staged pickup when board blocked")
 	# Complete the actual chop before taking the tomato from the board.
 	# Keep that extra cut ingredient rather than discarding it.
-	r.workers[0]=board;Rules.Cooking.tick(r.s,r.workers,Menu.rules(2).chop_time+.1);r.workers[0]=-1
+	r.workers[0]=board;r.cook_tick(r.workers,Menu.rules(2).chop_time+.1);r.workers[0]=-1
 	r.use(0,board)
 	check(r.s.hands[0]==Menu.key(I.CUT_TOMATO) and r.s.hands[1]=="" and r.s.stations[board].item=="","actual board released")
 	guide(r,raw_pass,"取交接桌生菜")
 	r.use(1,raw_pass);r.use(1,board)
-	guide(r,board,"空手按住工作")
-	r.workers[1]=board;Rules.Cooking.tick(r.s,r.workers,Menu.rules(2).chop_time+.1);r.workers[1]=-1
+	guide(r,board,"空手长按交互键")
+	r.workers[1]=board;r.cook_tick(r.workers,Menu.rules(2).chop_time+.1);r.workers[1]=-1
 	r.use(1,board);guide(r,half_pass,"番茄盘与切好的生菜组合")
 	r.use(1,half_pass)
 	if r.s.hands[1]=="":r.use(1,half_pass)
@@ -50,7 +50,7 @@ func run():
 		r.tick(.1)
 		if r.s.stations[g.table].item=="dirty":break
 	r.use(1,g.table);var sink:=find(r,"sink");r.use(1,sink)
-	r.workers[1]=sink;Rules.Cooking.tick(r.s,r.workers,Menu.rules(2).wash_time+.1);r.workers[1]=-1
+	r.workers[1]=sink;r.cook_tick(r.workers,Menu.rules(2).wash_time+.1);r.workers[1]=-1
 	check(r.s.stock==4 and r.s.hands[1]=="","actual plate conservation")
 	print("FRESH STAGED RAW DUAL ",checks," checks ",errors," failures")
 	quit(int(errors>0))

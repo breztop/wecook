@@ -139,7 +139,7 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 		if not uncovered.is_empty():
 			var kind:="bao_roll" if wants_pork else "bao_form"
 			var dest:=_place_on(s,kind,dough)
-			if dest>=0:return _guide(dest,"发酵面团放擀皮台，按住工作擀皮。" if wants_pork else "发酵面团放成形台，按住工作做馒头。")
+			if dest>=0:return _guide(dest,"发酵面团放擀皮台，长按交互键擀皮。" if wants_pork else "发酵面团放成形台，长按交互键做馒头。")
 		var stage:=_stage(s,dough)
 		if stage>=0:return _guide(stage,"对应面点正在准备，面团先放空桌。" if uncovered.is_empty() else "成形设备正在使用，面团先放空桌。")
 		return _guide(-1,"对应面点正在准备，面团先保留。")
@@ -157,7 +157,7 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 		if form>=0:
 			var f:Dictionary=s.stations[form]
 			if Cooking.work(s,f) and Cooking.processing(s,f)>0.0:
-				return _guide(form,"面点还未完成成形，空手按住工作。")
+				return _guide(form,"面点还未完成成形，空手长按交互键。")
 			if f.item==wrapper:
 				var source:=_take(s,["counter","board"],cut)
 				if source>=0 and _place_on(s,"bao_form",cut)>=0:
@@ -175,7 +175,7 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 				if source>=0:
 					return _guide(source,"发酵完成，取面团去擀皮台。" if wants_pork else "发酵完成，取面团去成形台。")
 		var roll_work:=_find(s,["bao_roll"],func(m):return Cooking.work(s,m) and Cooking.processing(s,m)>0.0)
-		if roll_work>=0:return _guide(roll_work,"空手按住工作键擀皮。")
+		if roll_work>=0:return _guide(roll_work,"空手长按交互键擀皮。")
 		var wrapper_source:=_take(s,["counter","bao_roll"],wrapper)
 		if wrapper_source>=0 and _place_on(s,"bao_form",wrapper)>=0:
 			return _guide(wrapper_source,"擀皮完成，取面皮放成形台。")

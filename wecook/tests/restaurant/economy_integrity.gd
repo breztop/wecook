@@ -166,8 +166,8 @@ func run():
 	for touch in [false,true]:
 		game.begin(2,{"mode":"quick","chapter":6})
 		game.set_physics_process(false)
-		Rules.Day.next_day(game.rules.s)
-		Rules.Day.next_day(game.rules.s)
+		Rules.Day.next_day(game.rules.s,game.rules.kitchen)
+		Rules.Day.next_day(game.rules.s,game.rules.kitchen)
 		game.ui.touch_enabled=touch
 		game.rules.s.money=1000
 		game.refresh_screen()

@@ -57,10 +57,10 @@ static func _choose(s:Dictionary)->Dictionary:
 		if return_board>=0:return _guide(return_board,"空桌已满，把切好的生菜放回砧板，再用净盘装盘。")
 	if hands.has(raw):
 		var board:=_place(s,board_kinds,raw)
-		if board>=0:return _guide(board,"将食材放到砧板，按住工作切菜。")
+		if board>=0:return _guide(board,"将食材放到砧板，长按交互键切菜。")
 	if free:
 		var work_board:=_find(s,board_kinds,func(m):return m.item==raw and Cooking.work(s,m))
-		if work_board>=0:return _guide(work_board,"对着砧板按住工作键切菜。")
+		if work_board>=0:return _guide(work_board,"对着砧板长按交互键切菜。")
 		if _assemble(s,plate)>=0:
 			var staged_plate:=_take(s,counter_kinds,plate)
 			if staged_plate>=0:return _guide(staged_plate,"取回空桌净盘，再去装盘。")
@@ -75,7 +75,7 @@ static func _choose(s:Dictionary)->Dictionary:
 		# holding it or a chopped ingredient is waiting to be plated.
 		if not hands.has(raw) and not hands.has(cut) and _find(s,board_kinds+counter_kinds,func(m):return m.item in [raw,cut])<0:
 			var source:=_take(s,["lettuce"],raw)
-			if source>=0:return _guide(source,"取生菜，放砧板后按住工作。")
+			if source>=0:return _guide(source,"取生菜，放砧板后长按交互键。")
 	# Recover from taking a clean plate or chopped lettuce too early.
 	# For co-op, another free cook can prep the lettuce instead; this
 	# branch is reached only after any useful free-hand action above.

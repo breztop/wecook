@@ -31,7 +31,7 @@ func run():
 				hint(r,"煮意面时切配料")
 				use(r,source);use(r,"board");process(r,"board",Menu.rules(r.s.family).chop_time);use(r,"board");use(r,"grill")
 				if r.s.stations[find(r,"stove")].item==Menu.key(I.PASTA_RAW):hint(r,"同时加热")
-				Rules.Cooking.tick(r.s,r.workers,Menu.rules(r.s.family).boil_time+.05)
+				r.cook_tick(r.workers,Menu.rules(r.s.family).boil_time+.05)
 				use(r,"rack");hint(r,"用净盘取出")
 				use(r,"stove")
 				use(r,"counter");hint(r,"交接桌上的意面盘");use(r,"counter")
@@ -43,11 +43,11 @@ func run():
 				use(r,"noodles");use(r,"stove")
 				hint(r,"另一人切配料")
 				use(r,source);use(r,"board");process(r,"board",Menu.rules(r.s.family).chop_time);use(r,"board");use(r,"grill")
-				Rules.Cooking.tick(r.s,r.workers,Menu.rules(r.s.family).cook_time+.05)
+				r.cook_tick(r.workers,Menu.rules(r.s.family).cook_time+.05)
 				use(r,"rack");use(r,"grill")
 				if r.s.stations[find(r,"stove")].item==Menu.key(I.PASTA_RAW):
 					hint(r,"保留配料盘")
-					Rules.Cooking.tick(r.s,r.workers,Menu.rules(r.s.family).boil_time+.05)
+					r.cook_tick(r.workers,Menu.rules(r.s.family).boil_time+.05)
 				hint(r,"加入煮好的意面")
 				use(r,"stove")
 			check(r.s.hands[0]==guest.dish,"actual canonical pasta")
@@ -63,7 +63,7 @@ func run():
 						r.use(0,g.table);found=true;break
 				if found:break
 			use(r,source);use(r,"board");process(r,"board",Menu.rules(r.s.family).chop_time);use(r,"board");use(r,"grill")
-			Rules.Cooking.tick(r.s,r.workers,Menu.rules(r.s.family).cook_time+Menu.rules(r.s.family).burn_grace+.1)
+			r.cook_tick(r.workers,Menu.rules(r.s.family).cook_time+Menu.rules(r.s.family).burn_grace+.1)
 			check(r.s.stations[find(r,"grill")].item==Menu.key(I.PAN_BURNT),"real burnt topping")
 			hint(r,"取出烧焦食物")
 			use(r,"grill");hint(r,"丢弃烧焦食物");use(r,"trash")

@@ -15,7 +15,7 @@ func _wash():
 	await present(sink,"放入水槽")
 	use(sink)
 	if state.guests.all(func(g):return g.state!="wait") or state.stock<=1:
-		await present(sink,"按住工作清洗","wash" if washed==0 else "")
+		await present(sink,"长按交互键清洗","wash" if washed==0 else "")
 	var before:int=state.stock
 	hold_work(sink,Menu.rules(0).wash_time)
 	if state.phase!="open" and state.stock==before:

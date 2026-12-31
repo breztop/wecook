@@ -34,7 +34,7 @@ func run():
 		use(r,"cheese");use(r,"board");process(r,"board",Menu.rules(r.s.family).chop_time);use(r,"board")
 		if Rules.Cooking.processing(r.s,r.s.stations[grill])>0:hint(r,"芝士先放空桌")
 		use(r,"counter")
-		Rules.Cooking.tick(r.s,[],Menu.rules(r.s.family).cook_time+.01)
+		r.cook_tick([],Menu.rules(r.s.family).cook_time+.01)
 		var actor:int=players-1
 		if players==1:r.use(actor,find(r,"rack"))
 		r.use(actor,grill);r.use(actor,find(r,"bun"))

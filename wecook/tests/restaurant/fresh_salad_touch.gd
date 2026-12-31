@@ -69,7 +69,7 @@ func _wash():
 	check(state.stations[sink].item=="dirty","real two-cell sink holding dirty")
 	# Exact shared wash-state guidance, not another request to collect
 	# the plate that is already in the sink.
-	await present(sink,"按住工作清洗","sink" if dirty_cycles==0 else "")
+	await present(sink,"长按交互键清洗","sink" if dirty_cycles==0 else "")
 	var before:int=state.stock
 	hold_work(sink,Menu.rules(2).wash_time)
 	check(state.stock==before+1 and state.stations[sink].item=="","real clean plate restored")

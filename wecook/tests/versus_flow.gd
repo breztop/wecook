@@ -226,7 +226,7 @@ func _make_pizza(recipe:int)->void:
 
 # Seafood floor pools span 2x2 tiles, so route along the clear main aisle
 # and approach the actual reach footprint; never use the 1x1 grid shortcut.
-func _sea_visit(id:StringName,hold:=0.0)->void:
+func _sea_visit(id:StringName,hold:=0.0,expect_reject:=false)->void:
 	var station=kitchen.stations[id]
 	var signz:=1.0 if station.position.z<0 else -1.0
 	var target:Vector3=station.position+Vector3(0,0,signz*(station.reach_size.y*.5+.43))
@@ -255,6 +255,16 @@ func _sea_visit(id:StringName,hold:=0.0)->void:
 	var timer:float=slot.timer
 	var washed_before:int=kitchen.state.plates_washed
 	var plan:=kitchen.state.resolve_hand_plan(1,id)
+	if expect_reject:
+		_check(plan.x==State.HandAction.REJECT,"actual full seafood station rejects")
+		if is_instance_valid(game.touch):
+			game.touch.update_actions(kitchen,1)
+			_check(not game.touch.available,"actual unavailable seafood touch")
+		_press_station(true);await create_timer(.12).timeout;_press_station(false)
+		await create_timer(.10).timeout
+		_check(kitchen.state.held_item(1)==hand and slot.item==item and is_equal_approx(slot.timer,timer),"actual full surface input preserves food and work")
+		print("SEAFOOD STORAGE LAN REJECT ",id," hand ",hand," item ",item," elapsed ",kitchen.state.elapsed)
+		return
 	var title:=""
 	if id==&"rinse" and plan.x==State.HandAction.HOLD:title="Rinse now"
 	elif slot.kind==State.Kind.STEAM and plan.y==State.FoodOp.LOAD_APPLIANCE:title="Steam now"
@@ -364,6 +374,63 @@ func _sea_second()->void:
 	print("SEAFOOD LAN lobster+wash ",kitchen.state.score," elapsed ",kitchen.state.elapsed)
 
 
+# Actual rematch with full counters. Each independent chef demonstrates
+# one full path: the manual rinse or both steamers. Never inject state.
+func _sea_storage_catch(id:StringName)->void:
+	while kitchen.state.slots[id].item==State.Item.EMPTY:await process_frame
+	await _sea_visit(id)
+
+func _sea_storage_lobster()->void:
+	await _sea_storage_catch(&"catch_lobster")
+	await _sea_visit(&"rinse");await _sea_visit(&"rinse",State.RINSE_TIME);await _sea_visit(&"rinse")
+	_check(kitchen.state.held_item(1)==State.Item.LOBSTER_RAW,"real extra washed lobster")
+
+func _sea_storage_rematch(barrier:String)->void:
+	var state:=kitchen.state
+	# Three genuine staged food items occupy every counter, not a synthetic fixture.
+	for id in [&"bench",&"bench_2",&"bench_3"]:
+		await _sea_storage_catch(&"catch_crab" if id==&"bench_2" else &"catch_lobster")
+		await _sea_visit(id)
+		_check(state.slots[id].item!=State.Item.EMPTY,"actual counter filled "+str(id))
+	var tag:="rinse" if host else "steam"
+	if host:
+		await _sea_storage_catch(&"catch_crab");await _sea_visit(&"rinse")
+		await _sea_storage_catch(&"catch_lobster")
+		_check(state.held_item(1)==State.Item.DIRTY_LOBSTER and state.slots[&"rinse"].item==State.Item.DIRTY_CRAB and not state.can_use(1,&"rinse"),"actual full manual rinse")
+		_sea_feedback(tr("No storage · may discard"))
+		await _sea_visit(&"rinse",0.0,true)
+	else:
+		for id in [&"steam",&"steam_2"]:
+			await _sea_storage_lobster();await _sea_visit(id)
+		await _sea_storage_lobster()
+		_check(not state.can_use(1,&"steam") and not state.can_use(1,&"steam_2") and not state.can_use(1,&"prep"),"actual occupied steamers and unavailable board")
+		_sea_feedback(tr("No storage · may discard"))
+		await _sea_visit(&"bench",0.0,true)
+	for id in [&"bench",&"bench_2",&"bench_3"]:
+		_check(state.slots[id].item!=State.Item.EMPTY and state.resolve_hand(1,id)==State.HandAction.REJECT,"actual all counters still reject")
+	_check(state.resolve_hand(1,&"waste")==State.HandAction.DISCARD,"actual optional waste action")
+	_sea_feedback(tr("No storage · may discard"))
+	await _sea_visit(&"waste")
+	_check(state.held_item(1)==State.Item.EMPTY and state.food_discarded==1 and state.clean_plates==3,"actual chosen discard, no extra food or plate loss")
+	print("SEAFOOD STORAGE LAN VERIFIED ",tag," elapsed ",state.elapsed," discarded ",state.food_discarded)
+	if failures!=0:quit(1);return
+	# Different real rematch routes have different durations. Let the other
+	# process complete its own assertions before either forfeits.
+	var role:="host" if host else "guest"
+	var marker:=barrier.path_join(role+".storage.ok")
+	var peer:=barrier.path_join(("guest" if host else "host")+".storage.ok")
+	_check(not FileAccess.file_exists(marker),"fresh rematch storage marker")
+	var f:=FileAccess.open(marker+".tmp",FileAccess.WRITE)
+	_check(f!=null,"write exact storage marker")
+	if f==null:quit(1);return
+	f.store_string(tag);f.close()
+	_check(DirAccess.rename_absolute(marker+".tmp",marker)==OK,"atomic storage marker")
+	var deadline:=Time.get_ticks_msec()+55000
+	while not FileAccess.file_exists(peer) and Time.get_ticks_msec()<deadline:await process_frame
+	_check(FileAccess.file_exists(peer) and FileAccess.get_file_as_string(peer)==("steam" if host else "rinse"),"both actual storage routes verified before forfeit")
+	if failures!=0:quit(1);return
+
+
 # Actual independent burger race uses the existing orthogonal station driver,
 # shared preparation/cooking/assembly and the finite plate cycle.
 func _burger_feedback(token:String="")->void:
@@ -427,6 +494,7 @@ func _burger_first()->void:
 	await _burger_plate(second,&"plates")
 	await _sushi_visit(&"bench_2")
 	_check(kitchen.state.slots[&"bench"].item==State.Item.BURGER_DISH and kitchen.state.slots[&"bench_2"].item==State.Item.BURGER_DISH and kitchen.state.clean_plates==0,"both real cooked plates staged")
+	_burger_feedback(tr("Take staged %s")%tr(kitchen.state.orders[0].recipe.title))
 	await _sushi_visit(&"bench")
 	_burger_feedback(tr("Serve the finished dish"))
 	await _sushi_visit(&"hatch")
@@ -472,6 +540,7 @@ func _run() -> void:
 	var pizza := "--pizza" in args
 	var pizza_reject := pizza and "--pizza-tray-reject" in args
 	var seafood := "--seafood" in args
+	var seafood_storage := seafood and "--seafood-storage" in args
 	var burger := "--burger" in args
 	var online := "--online" in args
 	var seconds := 600
@@ -488,7 +557,7 @@ func _run() -> void:
 	game.lan.relay_test = "--relay" in args
 	game.record_path = "user://duel_test.cfg"
 	root.add_child(game)
-	var watchdog := create_timer(seconds + 50 if full else 240 if burger else 220 if pizza else 145 if seafood else 280 if bao_reject else 190 if bao else 210 if fry_rescue else 130 if fry else 115 if heat else 135 if "--sashimi-covered" in args else 85)
+	var watchdog := create_timer(seconds + 50 if full else 240 if burger else 220 if pizza else 260 if seafood_storage else 145 if seafood else 280 if bao_reject else 190 if bao else 210 if fry_rescue else 130 if fry else 115 if heat else 135 if "--sashimi-covered" in args else 85)
 	watchdog.timeout.connect(func(): push_error("Duel timed out"); quit(1))
 	game.lan.disconnected.connect(func(message): print("DISCONNECT ", message))
 	if not host:
@@ -758,26 +827,32 @@ func _run() -> void:
 	if bao_reject:
 		_check(not verify_barrier.is_empty(),"actual Bao rejection test needs a fresh two-peer verification barrier")
 		if failures!=0:quit(1);return
+	if seafood_storage:
+		_check(not verify_barrier.is_empty(),"actual Seafood storage test needs a fresh two-peer verification barrier")
+		if failures!=0:quit(1);return
 	if not verify_barrier.is_empty():
 		# Test-only coordination between these two local processes. The
 		# actual score/HUD assertions above must succeed on both peers
 		# before either is allowed to jump its local test clock to the bell.
-		_check(not full and (pizza_reject or bao_reject or not (heat or fry or bao or pizza or seafood or burger)) and verify_barrier.is_absolute_path() and DirAccess.dir_exists_absolute(verify_barrier),"valid Pizza/Bao/sashimi test barrier")
-		var marker_text:="635/3/0/2/1/tied" if pizza_reject else "255/2/0/4/tied" if bao_reject else "215/2"
-		var stop_at:=175.5 if pizza_reject else 115.5 if bao_reject else 47.5
+		_check(not full and (pizza_reject or bao_reject or seafood_storage or not (heat or fry or bao or pizza or seafood or burger)) and verify_barrier.is_absolute_path() and DirAccess.dir_exists_absolute(verify_barrier),"valid Pizza/Bao/Seafood/sashimi test barrier")
+		var marker_text:="635/3/0/2/1/tied" if pizza_reject else "255/2/0/4/tied" if bao_reject else "280/2/0/2/3/tied" if seafood_storage else "215/2"
+		var stop_at:=175.5 if pizza_reject else 115.5 if bao_reject else 85.0 if seafood_storage else 47.5
 		if pizza_reject:
 			_check(kitchen.state.elapsed>=172 and kitchen.state.elapsed<174.01 and kitchen.state.score==635 and kitchen.state.served==3 and kitchen.state.missed==0 and kitchen.state.food_burned==0 and kitchen.state.clean_plates==1 and kitchen.state.plates_washed==2 and duel.opponent_score==635 and duel.opponent_served==3 and duel.score_bar.theirs.text=="635" and duel.score_bar.gap.text==tr("Tied"),"real exact Pizza peers before barrier")
 			print("PIZZA BARRIER LOCAL ", "host" if host else "guest"," elapsed ",kitchen.state.elapsed," score ",kitchen.state.score," rival ",duel.opponent_score,"/",duel.opponent_served," gap ",duel.score_bar.gap.text," washed ",kitchen.state.plates_washed," missed ",kitchen.state.missed)
 		elif bao_reject:
 			_check(kitchen.state.elapsed>=112 and kitchen.state.elapsed<114.01 and kitchen.state.score==255 and kitchen.state.served==2 and kitchen.state.missed==0 and kitchen.state.clean_plates==4 and duel.opponent_score==255 and duel.opponent_served==2 and duel.score_bar.theirs.text=="255" and duel.score_bar.gap.text==tr("Tied"),"real exact Bao peers before barrier")
 			print("BAO BARRIER LOCAL ", "host" if host else "guest"," elapsed ",kitchen.state.elapsed," score ",kitchen.state.score," rival ",duel.opponent_score,"/",duel.opponent_served," gap ",duel.score_bar.gap.text," missed ",kitchen.state.missed," plates ",kitchen.state.clean_plates)
+		elif seafood_storage:
+			_check(kitchen.state.elapsed>=82.0 and kitchen.state.elapsed<83.51 and kitchen.state.score==280 and kitchen.state.served==2 and kitchen.state.missed==0 and kitchen.state.food_burned==0 and kitchen.state.food_discarded==0 and kitchen.state.clean_plates==3 and kitchen.state.plates_washed==2 and duel.opponent_score==280 and duel.opponent_served==2 and duel.score_bar.theirs.text=="280" and duel.score_bar.gap.text==tr("Tied"),"real exact Seafood peers before barrier")
+			print("SEAFOOD BARRIER LOCAL ","host" if host else "guest"," elapsed ",kitchen.state.elapsed," score ",kitchen.state.score," rival ",duel.opponent_score,"/",duel.opponent_served," clean ",kitchen.state.clean_plates," washed ",kitchen.state.plates_washed," missed ",kitchen.state.missed)
 		else:
 			_check(kitchen.state.elapsed<46.01 and kitchen.state.score==215 and kitchen.state.served==2 and duel.opponent_score==215 and duel.opponent_served==2,"real exact peer scores before barrier")
 		if failures!=0:quit(1);return
 		var role:="host" if host else "guest"
 		var marker:=verify_barrier.path_join(role+".ok")
 		var peer:=verify_barrier.path_join(("guest" if host else "host")+".ok")
-		if bao_reject or pizza_reject:
+		if bao_reject or pizza_reject or seafood_storage:
 			_check(not FileAccess.file_exists(marker),"fresh per-role marker")
 			if failures!=0:quit(1);return
 		var file:=FileAccess.open(marker+".tmp",FileAccess.WRITE)
@@ -791,12 +866,12 @@ func _run() -> void:
 			await process_frame
 		_check(kitchen.state.elapsed<stop_at and FileAccess.file_exists(peer) and FileAccess.get_file_as_string(peer)==marker_text,"both real verified scores before first possible expiry")
 		if failures!=0:quit(1);return
-		print("PIZZA BARRIER VERIFIED " if pizza_reject else "BAO BARRIER VERIFIED " if bao_reject else "SASHIMI BARRIER VERIFIED ",role," elapsed ",kitchen.state.elapsed," peer ",FileAccess.get_file_as_string(peer))
+		print("PIZZA BARRIER VERIFIED " if pizza_reject else  "BAO BARRIER VERIFIED " if bao_reject else "SEAFOOD BARRIER VERIFIED " if seafood_storage else "SASHIMI BARRIER VERIFIED ",role," elapsed ",kitchen.state.elapsed," peer ",FileAccess.get_file_as_string(peer))
 	if not full:
 		# Both processes advance toward the same selected deadline without
 		# repeating the physics loop for 5/10/15 minutes.
 		if bao_reject:print("BAO CLOCK BEFORE ",kitchen.state.elapsed," local ",kitchen.state.score," missed ",kitchen.state.missed," rival ",duel.opponent_score)
-		duel.start_tick -= (seconds - (154 if burger else 84 if seafood else 176 if pizza else 116 if bao else 82 if fry else 78 if heat else 48)) * Engine.physics_ticks_per_second
+		duel.start_tick -= (seconds - (154 if burger else 86 if seafood_storage else 84 if seafood else 176 if pizza else 116 if bao else 82 if fry else 78 if heat else 48)) * Engine.physics_ticks_per_second
 		if bao_reject:
 			while kitchen.state.elapsed<float(seconds)-5.0:await process_frame
 			print("BAO CLOCK AFTER ",kitchen.state.elapsed," local ",kitchen.state.score," served ",kitchen.state.served," missed ",kitchen.state.missed," penalty ",kitchen.state.late_deductions," rival ",duel.opponent_score)
@@ -817,6 +892,8 @@ func _run() -> void:
 	if seafood:_sea_feedback(tr("idle"))
 	if burger:_burger_feedback(tr("idle"))
 	if not (heat or fry or bao or pizza or seafood or burger):_sashimi_feedback(tr("Streak %d")%0)
+	if seafood_storage:
+		await _sea_storage_rematch(verify_barrier)
 	if bao_reject:
 		await _bao_reject_rematch()
 		while kitchen.state.elapsed<82 and (duel.opponent_served!=1 or duel.opponent_score!=105):await process_frame

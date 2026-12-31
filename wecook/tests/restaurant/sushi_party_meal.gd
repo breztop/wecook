@@ -14,6 +14,7 @@ func cook()->bool:
 		if not await use(fish,func():return state().hands[p]=="catch","guest take fish"):return false
 		if not await use(board,func():return state().stations[board].item=="catch","guest place fish"):return false
 		input.working=true
+		restaurant.local_action(0,"use")
 		if not await wait_for(func():return state().stations[board].item==cut,"guest cut fish"):return false
 		input.working=false
 		if not await use(rack,func():return state().hands[p]=="plate","guest take plate"):return false
@@ -30,6 +31,7 @@ func cook()->bool:
 		if not await use(table,func():return state().hands[p]=="dirty","guest collect dirty plate"):return false
 		if not await use(sink,func():return state().stations[sink].item=="dirty","guest load actual sink"):return false
 		input.working=true
+		restaurant.local_action(0,"use")
 		if not await wait_for(func():return state().stock==initial_stock,"guest wash actual sink"):return false
 		input.working=false
 		print("SUSHI MEAL guest washed via network")

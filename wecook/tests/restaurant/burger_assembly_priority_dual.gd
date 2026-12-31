@@ -13,7 +13,7 @@ func scenario(classic_waiting:bool,base_held:bool):
 	var beef_pass:int=r.s.stations.find_custom(func(m):return m.kind=="counter" and m.cell!=r.s.stations[base_pass].cell)
 	base(r,0,false);r.use(0,base_pass)
 	chop(r,1,"raw");r.use(1,grill)
-	Rules.Cooking.tick(r.s,[],Menu.rules(0).cook_time+.1)
+	r.cook_tick([],Menu.rules(0).cook_time+.1)
 	r.use(1,find(r,"rack"));r.use(1,grill);r.use(1,beef_pass)
 	chop(r,1,"cheese");r.use(1,board)
 	check(r.s.stations[base_pass].item=="burger" and r.s.stations[board].item==Menu.key(I.CUT_CHEESE) and r.s.stations[beef_pass].item==Menu.key(I.BEEF_DISH) and r.s.hands==["",""],"actual ready pair plus spare partial")
@@ -56,7 +56,7 @@ func scenario(classic_waiting:bool,base_held:bool):
 		if table<0:return
 		var sink:=find(r,"sink")
 		r.use(i,table);r.use(i,sink)
-		r.workers[i]=sink;Rules.Cooking.tick(r.s,r.workers,Menu.rules(0).wash_time+.1);r.workers[i]=-1
+		r.workers[i]=sink;r.cook_tick(r.workers,Menu.rules(0).wash_time+.1);r.workers[i]=-1
 	check(r.s.stock==4 and r.s.hands==["",""],"actual two plates restored")
 func run():
 	scenario(false,false)

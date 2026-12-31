@@ -4,10 +4,12 @@ signal shift_finished
 
 const State := preload("res://kitchen/rules/kitchen_state.gd")
 const Controls := preload("res://game/local_input.gd")
+const Hold := preload("res://game/hold_action.gd")
 const Station := preload("res://kitchen/world/kitchen_station.gd")
 const Cook := preload("res://actors/kitchen_player.gd")
 const ROAST_RULES := preload("res://levels/shared/roast.tres")
-const REACH := 0.84
+const Target := preload("res://kitchen/world/interaction_target.gd")
+const REACH := Target.CAMPAIGN_REACH
 
 @export var item_models: Dictionary[State.Item, PackedScene] = {}
 
@@ -416,8 +418,7 @@ func _step(delta: float) -> void:
 				flight.pick(actor_id, ground)
 			elif target:
 				var result := try_interact_result(actor_id, target)
-				if result in [UseResult.HOLD, UseResult.APPLIED]:
-					_hold_targets[actor_id] = target
+				Hold.press(_hold_targets, actor_id, target, result in [UseResult.HOLD, UseResult.APPLIED] and state.resolve_hand(actor_id,target) == State.HandAction.HOLD)
 		if not controls.use_held(actor_id):
 			_hold_targets.erase(actor_id)
 	advance_work(delta, _hold_targets)
@@ -460,16 +461,13 @@ func drive_actor(actor_id: int, axis: Vector2, delta: float) -> void:
 func advance_work(delta: float, holds: Dictionary[int, StringName]) -> void:
 	for actor_id in actor_ids:
 		var cook := cooks[actor_id]
-		var locked: StringName = holds.get(actor_id, &"")
+		var locked: Variant = Hold.retain(holds, actor_id, not fallen(actor_id) and cook.dash_left <= 0, func(id): return _can_reach(cook,id) and state.resolve_hand(actor_id,id) == State.HandAction.HOLD)
 		if fallen(actor_id):
-			holds.erase(actor_id)
 			set_recovery(actor_id, 0.0 if recovery[actor_id] <= delta + 0.000001 else recovery[actor_id] - delta)
 			if not fallen(actor_id):
 				mark(actor_id, Cue.RESPAWN)
-		elif _can_reach(cook, locked):
+		elif locked != null:
 			focused[actor_id] = locked
-		else:
-			holds.erase(actor_id)
 	flight.advance(delta, holds)
 	state.advance(delta, holds)
 	if motion:
@@ -530,7 +528,7 @@ func try_interact_result(actor_id: int, station_id: StringName) -> UseResult:
 
 func _can_reach(cook: Cook, station_id: StringName) -> bool:
 	var station: Station = stations.get(station_id)
-	return station != null and station.horizontal_offset(cook.global_position).length() <= REACH
+	return station != null and Target.reachable(station.horizontal_offset(cook.global_position),REACH)
 
 
 # The guest moves ahead of the last host snapshot. Preview the station the
@@ -553,16 +551,10 @@ func target_for(cook: Cook) -> StringName:
 		if station.kind == State.Kind.CATCH and not station.focus_available(state):
 			continue
 		var offset := station.horizontal_offset(cook.global_position)
-		var distance := offset.length()
-		if distance > REACH:
+		if not Target.reachable(offset,REACH):
 			continue
-		var center := (station.global_position - cook.global_position).slide(Vector3.UP)
-		var towards := center.normalized() if not center.is_zero_approx() else offset.normalized()
-		var rank := distance + .055 * center.length() - towards.dot(cook.facing) * .32
-		if state.can_use(cook.cook_number, id):
-			rank -= .12
-		if focused.get(cook.cook_number, &"") == id:
-			rank -= .035
+		var center := Target.planar(station.global_position-cook.global_position)
+		var rank := Target.campaign_rank(offset,center,cook.facing,state.can_use(cook.cook_number,id),focused.get(cook.cook_number,&"")==id)
 		if rank < best_rank or (is_equal_approx(rank, best_rank) and String(id) < String(best)):
 			best = id
 			best_rank = rank
@@ -597,11 +589,9 @@ func refresh_world() -> void:
 		cook.aiming = flight.aiming[actor_id] and (state.held_item(actor_id) in State.RAW or state.held_item(actor_id) in State.CHOPPED)
 		cook.set_process(not shift_paused and (state.phase == State.Phase.RUNNING or cook.celebrating))
 		var slot: State.Slot = state.slots.get(focused.get(actor_id, &""))
-		cook.work_time = -1.0
-		if workers & actor_id and slot != null and slot.working and state.held_item(actor_id) == State.Item.EMPTY:
-			if (slot.kind == State.Kind.PREP and slot.item in State.CHOPPABLE) or (slot.kind == State.Kind.SINK and slot.stack > 0) or (slot.kind == State.Kind.RINSE and State.RINSE_MAP.has(slot.item)):
-				cook.washing = slot.kind in [State.Kind.SINK,State.Kind.RINSE]
-				cook.work_time = slot.timer
+		Hold.animate(cook, -1.0)
+		if workers & actor_id and slot != null and slot.working and state.resolve_hand(actor_id, focused[actor_id]) == State.HandAction.HOLD:
+			Hold.animate(cook, slot.timer, slot.kind in [State.Kind.SINK,State.Kind.RINSE])
 		cook.hand_view.show_item(state.held_item(actor_id), state.dirty_hands.get(actor_id, 1))
 	if not preview_only:
 		effects.sample()

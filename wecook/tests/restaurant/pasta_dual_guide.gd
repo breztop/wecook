@@ -9,12 +9,12 @@ func guide(r,id:int,token:String):
 func chop(r,p:int,source:String):
 	var board:=find(r,"board")
 	r.use(p,find(r,source));r.use(p,board)
-	r.workers[p]=board;Rules.Cooking.tick(r.s,r.workers,Menu.rules(7).chop_time+.01);r.workers[p]=-1
+	r.workers[p]=board;r.cook_tick(r.workers,Menu.rules(7).chop_time+.01);r.workers[p]=-1
 	r.use(p,board);r.use(p,find(r,"grill"))
 func stage_cut(r,p:int,source:String,dest:int):
 	var board:=find(r,"board")
 	r.use(p,find(r,source));r.use(p,board)
-	r.workers[p]=board;Rules.Cooking.tick(r.s,r.workers,Menu.rules(7).chop_time+.01);r.workers[p]=-1
+	r.workers[p]=board;r.cook_tick(r.workers,Menu.rules(7).chop_time+.01);r.workers[p]=-1
 	if dest!=board:r.use(p,board);r.use(p,dest)
 	check(Menu.item_id(r.s.stations[dest].item) in Menu.State.PAN_FOOD,"actual staged cut topping")
 
@@ -47,7 +47,7 @@ func staged_topping_orders():
 		guide(r,grill,"已切配料放入空煎锅")
 		r.use(0,grill)
 		check(Menu.item_id(r.s.stations[grill].item) in Menu.State.PAN_FOOD.values(),"real pan loads")
-		Rules.Cooking.tick(r.s,[],Menu.rules(7).boil_time+.1)
+		r.cook_tick([],Menu.rules(7).boil_time+.1)
 		r.use(1,find(r,"rack"));r.use(1,stove);r.use(1,grill)
 		check(r.s.hands[1]==dish and r.s.stations[first].item==wrong,"real matching finished dish, other cut preserved")
 		guide(r,guest.table,"送到已点餐")
@@ -75,7 +75,7 @@ func run():
 		# An actual wrong mushroom topping was cooked. Stage it, rather
 		# than spending the neutral pasta plate on the wrong order.
 		chop(r,1,"cap")
-		Rules.Cooking.tick(r.s,[],Menu.rules(7).boil_time+.1)
+		r.cook_tick([],Menu.rules(7).boil_time+.1)
 		r.use(0,rack);r.use(0,stove);r.use(0,first)
 		guide(r,rack,"不是当前订单所需")
 		r.use(1,rack);guide(r,grill,"不是当前订单所需")
@@ -84,7 +84,7 @@ func run():
 		check(r.s.stations[second].item==Menu.key(I.SAUTEED_MUSHROOM_DISH) and r.s.stations[first].item==Menu.key(I.PASTA_DISH),"real separated matching and unmatched halves")
 		guide(r,find(r,"redfruit"),"取当前订单的标记配料")
 		r.use(0,first);chop(r,1,"redfruit")
-		Rules.Cooking.tick(r.s,[],Menu.rules(7).cook_time+.1)
+		r.cook_tick([],Menu.rules(7).cook_time+.1)
 		r.use(1,rack);r.use(1,grill)
 		check(r.s.hands==[Menu.key(I.PASTA_DISH),Menu.key(I.SAUCE_DISH)],"two actual half plates")
 		guide(r,first,"一人先将配料盘放空桌")
@@ -99,7 +99,7 @@ func run():
 		# Reuse the actual spare for the next correct beef pasta.
 		r.use(0,find(r,"noodles"));r.use(0,stove)
 		chop(r,1,"raw")
-		Rules.Cooking.tick(r.s,[],Menu.rules(7).boil_time+.1)
+		r.cook_tick([],Menu.rules(7).boil_time+.1)
 		guide(r,first,"先取交接桌净盘")
 		before=r.s.stock
 		r.use(0,first)

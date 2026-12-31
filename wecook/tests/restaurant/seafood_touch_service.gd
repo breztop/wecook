@@ -30,7 +30,7 @@ func _prep(crab:bool,show:bool=false,expect_source:bool=true):
 		wrong_sink=true
 	await present(rinse,"不能放洗盘水槽","rinse_select" if show else "")
 	use(rinse)
-	await present(rinse,"按住工作清洗海鲜","rinse_work" if show else "")
+	await present(rinse,"长按交互键清洗海鲜","rinse_work" if show else "")
 	hold_work(rinse,Menu.State.FoodRules.RINSE_TIME)
 	check(state.stations[rinse].item==clean_item,"actual seafood rinsed")
 	await present(rinse,"取走","rinse_ready" if show else "")
@@ -39,7 +39,7 @@ func _prep(crab:bool,show:bool=false,expect_source:bool=true):
 		var board:=station("board")
 		await present(board,"放砧板切配","crab_cut" if show else "")
 		use(board)
-		await present(board,"按住工作切螃蟹")
+		await present(board,"长按交互键切螃蟹")
 		hold_work(board,Menu.rules(4).chop_time)
 		use(board);chopped+=1
 		check(state.hands[0]==Menu.key(Menu.I.CUT_CRAB),"actual cut crab")
@@ -81,7 +81,7 @@ func _wash():
 	await present(sink,"放入水槽")
 	use(sink)
 	if state.guests.all(func(g):return g.state!="wait") or state.stock<=1:
-		await present(sink,"按住工作清洗","wash" if washed==0 else "")
+		await present(sink,"长按交互键清洗","wash" if washed==0 else "")
 	var before:int=state.stock
 	hold_work(sink,Menu.rules(4).wash_time)
 	if state.phase!="open" and state.stock==before:return

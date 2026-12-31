@@ -19,13 +19,13 @@ func use(r, kind: String):
 	if id >= 0: r.use(0,id)
 func process(r, kind: String, time: float):
 	r.workers[0] = find(r,kind)
-	Rules.Cooking.tick(r.s,r.workers,time+.01)
+	r.cook_tick(r.workers,time+.01)
 	r.workers[0] = -1
 func salad(r,p := 0):
 	r.use(p,find(r,"lettuce"))
 	r.use(p,find(r,"board"))
 	r.workers[p] = find(r,"board")
-	Rules.Cooking.tick(r.s,r.workers,Menu.rules(2).chop_time+.01)
+	r.cook_tick(r.workers,Menu.rules(2).chop_time+.01)
 	r.workers[p] = -1
 	r.use(p,find(r,"rack"))
 	r.use(p,find(r,"board"))
@@ -60,7 +60,7 @@ func tutorial(players: int):
 					r.use(p,s.stations.find(m))
 					r.use(p,find(r,"sink"))
 					r.workers[p]=find(r,"sink")
-					Rules.Cooking.tick(s,r.workers,Menu.rules(2).wash_time+.01)
+					r.cook_tick(r.workers,Menu.rules(2).wash_time+.01)
 					r.workers[p]=-1
 			if s.phase != "open": break
 		check(s.phase == ("won" if day == 3 else "summary"),"tutorial day completion")

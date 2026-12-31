@@ -12,14 +12,14 @@ func chop(r,p:int,kind:String):
 	r.use(p,find(r,kind))
 	r.use(p,find(r,"board"))
 	r.workers[p]=find(r,"board")
-	Rules.Cooking.tick(r.s,r.workers,Menu.rules(0).chop_time+.01)
+	r.cook_tick(r.workers,Menu.rules(0).chop_time+.01)
 	r.workers[p]=-1
 	r.use(p,find(r,"board"))
 
 func base(r,p:int,verify_hint:=true):
 	chop(r,p,"raw")
 	r.use(p,find(r,"grill"))
-	Rules.Cooking.tick(r.s,[],Menu.rules(0).cook_time+.01)
+	r.cook_tick([],Menu.rules(0).cook_time+.01)
 	r.use(p,find(r,"rack"))
 	r.use(p,find(r,"grill"))
 	if verify_hint and r.s.guests.any(func(g):return g.state=="wait"):plan(r,find(r,"bun"),"还缺面包")
@@ -100,7 +100,7 @@ func run():
 	# pickup recommendation from the old generic tutorial.
 	base(r,0);r.use(0,counter)
 	chop(r,1,"raw");r.use(1,find(r,"grill"))
-	Rules.Cooking.tick(r.s,[],Menu.rules(0).cook_time+Menu.rules(0).burn_grace+.1)
+	r.cook_tick([],Menu.rules(0).cook_time+Menu.rules(0).burn_grace+.1)
 	plan(r,find(r,"grill"),"空手取出焦锅")
 	r.use(1,find(r,"grill"))
 	plan(r,find(r,"trash"),"保留空锅")

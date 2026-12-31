@@ -1,5 +1,6 @@
 extends StaticBody3D
 
+const Target := preload("res://kitchen/world/interaction_target.gd")
 const State := preload("res://kitchen/rules/kitchen_state.gd")
 const ItemView := preload("res://kitchen/world/kitchen_item_view.gd")
 const MINT := Color("#8ef1d8")
@@ -157,12 +158,7 @@ func focus_available(_state: State) -> bool:
 
 
 func horizontal_offset(from: Vector3) -> Vector3:
-	var local := to_local(from)
-	var half := reach_size * 0.5
-	var edge := Vector3(clampf(local.x, -half.x, half.x), local.y, clampf(local.z, -half.y, half.y))
-	var offset := to_global(edge) - from
-	offset.y = 0
-	return offset
+	return Target.box_offset(self,from,reach_size)
 
 
 func _process(delta: float) -> void:
@@ -266,7 +262,7 @@ func render_slot(state: State, focus_mask: int, smooth := false) -> void:
 				text = tr("Take clean seafood")
 				color = MINT
 		State.Kind.PREP:
-			knife.rotation.z = -absf(sin(slot.timer * 13.0)) * 0.52 if slot.working and slot.item in State.CHOPPABLE else 0.0
+			knife.rotation.z = preload("res://kitchen/world/service_effects.gd").knife_angle(slot)
 			if slot.item in State.CHOPPABLE:
 				progress = slot.timer / state.rules.chop_time
 				text = tr("CHOPPING  %d%%") % floori(slot.timer / state.rules.chop_time * 100)

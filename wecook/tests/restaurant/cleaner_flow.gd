@@ -90,6 +90,7 @@ func run():
 	# Actual manual work clears the original assigned puddle. A new spill
 	# must not inherit almost three seconds of work from the old one.
 	game.room.chefs[0].position=Map.world(a)
+	game.act(0,"use","")
 	game.drive(0,Vector2.ZERO,true,1.51)
 	check(not s.spills.has(a),"real manual cleaning removes assigned spill")
 	s.spills=[b]

@@ -9,7 +9,7 @@ func guide(r,id:int,token:String):
 func fish(r,p:int,plate_source:int):
 	r.use(p,find(r,"catch"));r.use(p,find(r,"board"))
 	r.workers[p]=find(r,"board")
-	Rules.Cooking.tick(r.s,r.workers,Menu.rules(5).chop_time+.01);r.workers[p]=-1
+	r.cook_tick(r.workers,Menu.rules(5).chop_time+.01);r.workers[p]=-1
 	r.use(p,plate_source);r.use(p,find(r,"board"))
 	check(r.s.hands[p]==Menu.key(I.FISH_PLATE),"actual fish plate")
 func _raw_pot_handoff():
@@ -82,7 +82,7 @@ func run():
 		check(r.s.stations[normal.table].item=="dirty","actual dirty plate pending while reserve staged")
 		r.use(1,find(r,"rice"));r.use(1,find(r,"stove"))
 		fish(r,0,rack);r.use(0,find(r,"nori"))
-		Rules.Cooking.tick(r.s,[],Menu.rules(5).boil_time+.1)
+		r.cook_tick([],Menu.rules(5).boil_time+.1)
 		r.use(1,rack);r.use(1,find(r,"stove"))
 		check(r.s.hands==[Menu.key(I.FISH_NORI),Menu.key(I.RICE_PLATE)],"actual independent two partial plates")
 		guide(r,second,"一人先将配料盘放空桌")

@@ -465,16 +465,16 @@ static func _bao_advice(s:Dictionary,waiting:Array,localized:bool)->String:
 		var tip:=""
 		match held:
 			I.FLOUR:
-				kind="bao_mix";tip="面粉放和面台，空手按住工作。"
+				kind="bao_mix";tip="面粉放和面台，空手长按交互键。"
 			I.BAO_KNEADED:
 				kind="bao_proof";tip="将面团放发酵台，发酵会自动完成。"
 			I.BAO_PROOFED:
 				kind="bao_roll" if wants_pork else "bao_form"
-				tip="发酵面团放擀皮台，按住工作擀皮。" if wants_pork else "发酵面团放成形台，按住工作做馒头。"
+				tip="发酵面团放擀皮台，长按交互键擀皮。" if wants_pork else "发酵面团放成形台，长按交互键做馒头。"
 			I.BAO_WRAPPER:
 				kind="bao_form";tip="将擀好的皮放成形台，再加入切好的肉。"
 			I.PORK:
-				kind="board";tip="猪肉放砧板，按住工作切肉。"
+				kind="board";tip="猪肉放砧板，长按交互键切肉。"
 			I.CUT_PORK:
 				kind="bao_form";tip="将切好的肉加入成形台上的面皮。"
 			I.RAW_MANTOU,I.RAW_PORK_BAO:
@@ -507,7 +507,7 @@ static func _bao_advice(s:Dictionary,waiting:Array,localized:bool)->String:
 			if not _active_station(m):continue
 			if m.kind=="bao_form" and Cooking.work(s,m):
 				if Cooking.processing(s,m)>0:
-					return _say("面点还未完成成形，空手按住工作。",[],localized)
+					return _say("面点还未完成成形，空手长按交互键。",[],localized)
 			if m.kind=="bao_roll" and Menu.item_id(m.item)==I.BAO_WRAPPER:
 				var take:=Cooking.simulate(s,m,"")
 				if not take.is_empty() and not form.is_empty() and not Cooking.simulate(s,form,take.hand).is_empty():
@@ -524,9 +524,9 @@ static func _bao_advice(s:Dictionary,waiting:Array,localized:bool)->String:
 					if dest.kind=="bao_proof" and _active_station(dest) and not take.is_empty() and not Cooking.simulate(s,dest,take.hand).is_empty():
 						return _say("和面完成，取面团放发酵台。",[],localized)
 			if m.kind=="bao_mix" and Cooking.work(s,m):
-				return _say("空手按住工作键和面。",[],localized)
+				return _say("空手长按交互键和面。",[],localized)
 			if m.kind=="bao_roll" and Cooking.work(s,m):
-				return _say("空手按住工作键擀皮。",[],localized)
+				return _say("空手长按交互键擀皮。",[],localized)
 		if not steam.is_empty() and Cooking.processing(s,steam)>0.0:
 			if s.stock>0 and not s.hands.has("plate"):
 				return _say("蒸制中，先取净盘准备出笼。",[],localized)
@@ -538,7 +538,7 @@ static func _bao_advice(s:Dictionary,waiting:Array,localized:bool)->String:
 		if not form.is_empty() and Menu.item_id(form.item)==I.BAO_WRAPPER and pork_order:
 			return _say("面皮已就绪，先切猪肉填馅。",[],localized)
 		if s.stations.any(func(m):return m.kind=="bao_mix" and m.item==""):
-			return _say("取面粉放和面台，按住工作。",[],localized)
+			return _say("取面粉放和面台，长按交互键。",[],localized)
 	return ""
 
 
@@ -586,7 +586,7 @@ static func _suggest(s: Dictionary, localized: bool) -> String:
 	var dirty: bool = s.stations.any(func(m):return m.item == "dirty")
 	var recovering_held:bool=(s.chapter==7 and s.hands.any(func(h):return Menu.item_id(h) in Menu.State.BURNT or Menu.item_id(h) in [I.SKILLET,I.POT])) or (s.chapter==8 and s.hands.has(Menu.key(I.BAO_BURNT)))
 	if "dirty" in s.hands or (dirty and not recovering_held and (waiting.is_empty() or s.stock <= 1)):
-		return _say("收走脏盘放水槽，按住工作清洗。",[],localized)
+		return _say("收走脏盘放水槽，长按交互键清洗。",[],localized)
 	if s.chapter==6:
 		var pizza:=_pizza_advice(s,orders,localized)
 		if not pizza.is_empty():return pizza
@@ -618,7 +618,7 @@ static func _suggest(s: Dictionary, localized: bool) -> String:
 		for m in s.stations:
 			var action := _progress(s,m,held,relevant)
 			match action:
-				"chop": return _say("将食材放到砧板，按住工作切菜。",[],localized)
+				"chop": return _say("将食材放到砧板，长按交互键切菜。",[],localized)
 				"heat": return _say("放入%s，留意加热进度。",[_station_name(m)],localized)
 				"plate": return _say("面向%s按拿放装盘。",[_station_name(m)],localized)
 				"combine": return _say("面向%s按拿放组合食材。",[_station_name(m)],localized)
@@ -633,8 +633,8 @@ static func _suggest(s: Dictionary, localized: bool) -> String:
 			if Cooking.processing(s,m) <= 0.0: continue
 			if edge.verb == "Chop":
 				if not s.hands.has(""):
-					return _say("先将手中物品放到空桌，空手按住工作。",[],localized)
-				return _say("对着砧板按住工作键切菜。",[],localized)
+					return _say("先将手中物品放到空桌，空手长按交互键。",[],localized)
+				return _say("对着砧板长按交互键切菜。",[],localized)
 			return _say("留意加热进度，食物熟了再取。",[],localized)
 	# Find a staged ingredient that can actually be combined or processed.
 	# Prefer leaving cooked food at the station and collecting an available
@@ -682,7 +682,7 @@ static func _suggest(s: Dictionary, localized: bool) -> String:
 				break
 		if not present:
 			if plan.any(func(edge):return edge.verb == "Chop" and step.out in edge.inputs):
-				return _say("取%s放砧板，按住工作。",[_name(step.out)],localized)
+				return _say("取%s放砧板，长按交互键。",[_name(step.out)],localized)
 			return _say("取%s，按菜谱准备。",[_name(step.out)],localized)
 	if s.stock <= 0: return _say("先清洗脏盘，再装盘。",[],localized)
 	return _say("取所需配料，按菜谱组合装盘。",[],localized)

@@ -204,6 +204,23 @@ func held_item(actor_id: int) -> Item:
 	return hands.get(actor_id, Item.EMPTY)
 
 
+# One explicit inventory mutation for snapshot restore, business interactions
+# and flight commits, including the matching held heat and dirty plate count.
+func set_actor_inventory(actor: int,item: Item,heat := 0.0,units := 0) -> void:
+	hands[actor] = item
+	pot_times[actor] = heat
+	dirty_hands[actor] = maxi(1,units) if item == Item.DIRTY_PLATES else 0
+
+
+func flight_set_hand(actor: int, item: Item, heat: float) -> void:
+	set_actor_inventory(actor,item,heat if item in POTS or item in SKILLETS else 0.0)
+
+
+
+func flight_place(id: StringName, item: Item) -> void:
+	place_item(slots[id], item)
+
+
 func notice_for(actor_id: int) -> String:
 	return notices.get(actor_id, "") if elapsed < _notice_deadlines.get(actor_id, 0.0) else ""
 
@@ -731,6 +748,9 @@ func touch_action_label(actor:int,id:StringName)->String:
 	if slot==null:return ""
 	# Continuous bao work can use the very same item ID before/after
 	# the timer. The canonical action (not the item) decides the verb.
+	# A filled wrapper is pressed, not picked up, until both side bits are set.
+	if slot.kind==Kind.BAO_CRIMP and resolve_hand(actor,id)==HandAction.CRIMP:
+		return "Press"
 	if slot.kind in [Kind.BAO_MIX,Kind.BAO_ROLL,Kind.BAO_FORM]:
 		if resolve_hand(actor,id)==HandAction.HOLD:
 			match slot.kind:
@@ -822,7 +842,7 @@ func action_hint(actor_id: int, station_id: StringName, resolved := -1) -> Strin
 		# Preserve the original introductory proof-rack guard as well.
 		if held != Item.EMPTY and action == HandAction.REJECT:
 			var intro_proof := slot.kind == Kind.BAO_PROOF and rules.auto_plates and rules.recipes.size() == 1 and rules.recipes[0].components == Recipe.MANTOU
-			if intro_proof or _two_bun_auto_hint():
+			if slot.kind == Kind.BAO_CRIMP or intro_proof or _two_bun_auto_hint():
 				return "Set down your held item first" if slot.item != Item.EMPTY else "Bring the right ingredient"
 		return bao_hint(slot)
 	# The two-bun auto-return kitchen needs the real steamer stage, rather

@@ -70,7 +70,7 @@ static func _plate_care(s:Dictionary,hands:Array,allow_collection:bool)->Diction
 		if sink>=0:return _guide(sink,"把手中脏盘放入水槽。")
 	if not allow_collection or not hands.has(""):return {}
 	var sink_work:=_find(s,["sink"],func(m):return m.item=="dirty" and Cooking.work(s,m))
-	if sink_work>=0:return _guide(sink_work,"空手面对水槽，按住工作清洗。")
+	if sink_work>=0:return _guide(sink_work,"空手面对水槽，长按交互键清洗。")
 	var dirty_table:=_find(s,["table"],func(m):return m.item=="dirty")
 	if dirty_table>=0:return _guide(dirty_table,"餐桌有脏盘，按拿放收脏盘。")
 	# Counters also accept actual dirty stacks for a partner to collect.

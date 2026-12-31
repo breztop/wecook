@@ -20,6 +20,7 @@ func cook()->bool:
 		if not await use(flour,func():return state().hands[p]=="flour","guest take flour"):return false
 		if not await use(mix,func():return state().stations[mix].item=="flour","guest loads mixer"):return false
 		input.working=true
+		restaurant.local_action(0,"use")
 		if not await wait_for(func():return state().stations[mix].item==kneaded,"real knead",22):return false
 		input.working=false
 		if not await use(mix,func():return state().hands[p]==kneaded,"guest takes kneaded dough"):return false
@@ -28,6 +29,7 @@ func cook()->bool:
 		if not await use(proof,func():return state().hands[p]==proofed,"guest retrieves proofed dough"):return false
 		if not await use(form,func():return state().stations[form].item==proofed,"guest loads mantou form"):return false
 		input.working=true
+		restaurant.local_action(0,"use")
 		if not await wait_for(func():return state().stations[form].item==raw and state().stations[form].time>=Menu.State.BAO_FORM_TIME,"actual hold-to-form",15):return false
 		input.working=false
 		if not await use(form,func():return state().hands[p]==raw,"guest retrieves formed mantou"):return false
@@ -43,6 +45,7 @@ func cook()->bool:
 		if not await use(table,func():return state().hands[p]=="dirty","guest collects dirty plate"):return false
 		if not await use(sink,func():return state().stations[sink].item=="dirty","guest loads actual sink"):return false
 		input.working=true
+		restaurant.local_action(0,"use")
 		if not await wait_for(func():return state().stock==initial_stock,"guest wash actual plate"):return false
 		input.working=false
 		print("BAO MEAL guest washed")

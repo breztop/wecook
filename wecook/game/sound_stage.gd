@@ -68,6 +68,8 @@ var volume := 0.8
 signal settings_changed
 var muted := false
 var active := false
+# Embedded activities reuse the voice pool without changing global settings.
+var effects_only := false
 # Fixed-fps tests can exit before the dummy mixing thread releases its voices.
 var silent := DisplayServer.get_name() == "headless" or ("Dummy" in OS.get_cmdline_args() and not "--write-movie" in OS.get_cmdline_args())
 
@@ -87,7 +89,11 @@ func _ready() -> void:
 	add_child(background)
 	background.bus = AMBIENT
 	background.volume_db = -17
-	adjust(volume)
+	if effects_only:
+		active = true
+		set_process_unhandled_key_input(false)
+	else:
+		adjust(volume)
 
 
 func adjust(value: float) -> void:

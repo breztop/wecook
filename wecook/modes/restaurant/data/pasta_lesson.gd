@@ -133,6 +133,16 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 				var stage:=_place(s,["counter"],pasta)
 				if stage>=0:return _guide(stage,"这份配料不是当前订单所需，意面盘先放空桌。")
 	if waits.is_empty():return _plate_care(s,hands,true)
+	# A partially cooked pasta pot can legally leave the range. Reuse its
+	# existing heat instead of stranding the vessel and suggesting new food.
+	if stove>=0 and s.stations[stove].item=="":
+		var raw_pot:=Menu.key(I.PASTA_RAW)
+		var put:=Cooking.simulate(s,s.stations[stove],raw_pot)
+		if not put.is_empty() and put.hand=="" and put.item==raw_pot:
+			if hands.has(raw_pot):return _guide(stove,"意面还没煮熟，放回煮面台。")
+			if free:
+				var staged:=_take(s,["counter"],raw_pot)
+				if staged>=0:return _guide(staged,"取回未熟意面锅，放回煮面台。")
 	if stove>=0 and s.stations[stove].item==Menu.key(I.PASTA_READY):
 		var p:=Cooking.simulate(s,s.stations[stove],plate)
 		if not p.is_empty() and p.hand==pasta:

@@ -16,6 +16,7 @@ func cook()->bool:
 		if not await use(potato,func():return state().hands[p]=="potato","guest take potato"):return false
 		if not await use(board,func():return state().stations[board].item=="potato","guest place potato"):return false
 		input.working=true
+		restaurant.local_action(0,"use")
 		if not await wait_for(func():return state().stations[board].item==cut,"guest cut potato"):return false
 		input.working=false
 		if not await use(board,func():return state().hands[p]==cut,"guest collect chopped potato"):return false
@@ -31,6 +32,7 @@ func cook()->bool:
 		if not await use(table,func():return state().hands[p]=="dirty","guest collect dirty plate"):return false
 		if not await use(sink,func():return state().stations[sink].item=="dirty","guest load actual new sink"):return false
 		input.working=true
+		restaurant.local_action(0,"use")
 		if not await wait_for(func():return state().stock==initial_stock,"guest wash actual new sink"):return false
 		input.working=false
 		print("FRY MEAL guest washed via network")

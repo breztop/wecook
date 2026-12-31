@@ -89,7 +89,7 @@ static func _choose_fresh(s:Dictionary)->Dictionary:
 	if hands.has(tomato_plate) or tomato_staged>=0:
 		if free:
 			var board:=_find(s,["board"],func(m):return m.item==raw_lettuce and Cooking.work(s,m))
-			if board>=0:return _guide(board,"番茄盘还缺生菜，空手按住工作切菜。")
+			if board>=0:return _guide(board,"番茄盘还缺生菜，空手长按交互键切菜。")
 			# Reuse an existing raw handoff only when the real board can
 			# accept it. Do not suggest another source or a blocked pickup.
 			if _place(s,["board"],raw_lettuce)>=0:

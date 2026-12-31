@@ -21,11 +21,11 @@ func ready_raw(r,p:int,crab:bool):
 	check(r.s.hands[p]==dirty,"actual catch")
 	r.use(p,find(r,"sink"));check(r.s.hands[p]==dirty,"plate sink rejects seafood")
 	r.use(p,rinse);r.workers[p]=rinse
-	Rules.Cooking.tick(r.s,r.workers,Menu.State.FoodRules.RINSE_TIME+.01);r.workers[p]=-1
+	r.cook_tick(r.workers,Menu.State.FoodRules.RINSE_TIME+.01);r.workers[p]=-1
 	r.use(p,rinse);check(r.s.hands[p]==clean,"actual rinse")
 	if crab:
 		r.use(p,board);r.workers[p]=board
-		Rules.Cooking.tick(r.s,r.workers,Menu.rules(4).chop_time+.01);r.workers[p]=-1
+		r.cook_tick(r.workers,Menu.rules(4).chop_time+.01);r.workers[p]=-1
 		r.use(p,board);check(r.s.hands[p]==Menu.key(I.CUT_CRAB),"actual crab chopping")
 func waiting_orders(r,n:int)->Array:
 	var waits:Array=[]
@@ -40,7 +40,7 @@ func waiting_orders(r,n:int)->Array:
 func rinse_only(r,p:int,kind:String,clean:String):
 	var rinse:=find(r,"rinse")
 	r.use(p,find(r,kind));r.use(p,rinse)
-	r.workers[p]=rinse;Rules.Cooking.tick(r.s,r.workers,Menu.State.FoodRules.RINSE_TIME+.01);r.workers[p]=-1
+	r.workers[p]=rinse;r.cook_tick(r.workers,Menu.State.FoodRules.RINSE_TIME+.01);r.workers[p]=-1
 	check(r.s.stations[rinse].item==clean,"actual cleaned seafood retained in rinse")
 
 func blocked_crab_board():
@@ -59,9 +59,9 @@ func blocked_crab_board():
 	guide(r,board,"砧板螃蟹已切好")
 	r.use(0,board);guide(r,steam0,"螃蟹已切好");r.use(0,steam0)
 	guide(r,rinse,"取走再切配");r.use(1,rinse);guide(r,board,"放砧板切配");r.use(1,board)
-	r.workers[1]=board;Rules.Cooking.tick(r.s,r.workers,Menu.rules(4).chop_time+.01);r.workers[1]=-1
+	r.workers[1]=board;r.cook_tick(r.workers,Menu.rules(4).chop_time+.01);r.workers[1]=-1
 	r.use(1,board);r.use(1,steam1)
-	Rules.Cooking.tick(r.s,[],Menu.rules(4).steam_time+.1)
+	r.cook_tick([],Menu.rules(4).steam_time+.1)
 	r.use(0,pass0);r.use(0,steam0);r.use(1,pass1);r.use(1,steam1)
 	check(r.s.hands==[waits[0].dish,waits[1].dish],"actual both steamed crabs")
 	check(r.use(0,waits[0].table)=="上菜" and r.use(1,waits[1].table)=="上菜","both genuine crab orders served")
@@ -105,15 +105,15 @@ func run():
 	ready_raw(r,0,true);r.use(0,counter)
 	ready_raw(r,1,false)
 	r.use(1,steam1)
-	Rules.Cooking.tick(r.s,[],3.0)
+	r.cook_tick([],3.0)
 	r.use(0,counter);r.use(0,steam0)
 	check(Rules.Cooking.processing(r.s,r.s.stations[steam0])>0.0 and Rules.Cooking.processing(r.s,r.s.stations[steam1])>0.0,"two actual steamers independently heating")
 	r.use(1,find(r,"rack"));r.use(1,second)
-	Rules.Cooking.tick(r.s,[],Menu.rules(4).steam_time+.1)
+	r.cook_tick([],Menu.rules(4).steam_time+.1)
 	guide(r,second,"取交接桌净盘")
 	r.use(1,second)
 	var window:=Tutorial.SeafoodLesson._window(r.s,r.s.stations[steam1])
-	Rules.Cooking.tick(r.s,[],maxf(0.0,window-3.9))
+	r.cook_tick([],maxf(0.0,window-3.9))
 	guide(r,steam1,"用净盘取出")
 	check(Tutorial.service_step(r.s).urgent,"actual earlier steamer urgency")
 	r.use(1,steam1)
@@ -128,7 +128,7 @@ func run():
 	var sink:=find(r,"sink")
 	r.use(0,crab.table);guide(r,sink,"放入水槽")
 	r.use(0,sink);r.workers[0]=sink
-	Rules.Cooking.tick(r.s,r.workers,Menu.rules(4).wash_time+.1);r.workers[0]=-1
+	r.cook_tick(r.workers,Menu.rules(4).wash_time+.1);r.workers[0]=-1
 	check(r.s.stock==r.s.plates-1,"real plate stock restored once")
 	print("SEAFOOD DUAL ",checks," checks ",errors," failures")
 	quit(int(errors>0))

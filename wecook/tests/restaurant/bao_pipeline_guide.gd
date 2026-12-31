@@ -8,12 +8,12 @@ func guide(r,id:int,token:String):
 	var step:=Tutorial.service_step(r.s)
 	check(step.get("target",-1)==id and step.get("message","").contains(token),"actual guide "+str(step)+" target "+str(id)+" token "+token)
 func work(r,p:int,kind:String,seconds:float):
-	r.workers[p]=find(r,kind);Rules.Cooking.tick(r.s,r.workers,seconds);r.workers[p]=-1
+	r.workers[p]=find(r,kind);r.cook_tick(r.workers,seconds);r.workers[p]=-1
 func dough(r,p:int):
 	r.use(p,find(r,"flour"));r.use(p,find(r,"bao_mix"))
 	work(r,p,"bao_mix",Menu.rules(10).mix_time+.01)
 	r.use(p,find(r,"bao_mix"));r.use(p,find(r,"bao_proof"))
-	Rules.Cooking.tick(r.s,[],Menu.State.BAO_PROOF_TIME+.01)
+	r.cook_tick([],Menu.State.BAO_PROOF_TIME+.01)
 	r.use(p,find(r,"bao_proof"))
 	check(r.s.hands[p]==Menu.key(I.BAO_PROOFED),"actual neutral proofed dough")
 func full_pass_recovery():
@@ -51,11 +51,11 @@ func full_pass_recovery():
 		r.use(0,form);guide(r,form,"还未完成成形")
 		work(r,0,"bao_form",Menu.State.BAO_FORM_TIME+.01)
 		r.use(0,form);r.use(0,steam)
-		r.use(0,rack);Rules.Cooking.tick(r.s,[],Menu.rules(10).steam_time+.1);r.use(0,steam)
+		r.use(0,rack);r.cook_tick([],Menu.rules(10).steam_time+.1);r.use(0,steam)
 		check(r.s.hands[0]==waits[0].dish and r.s.stations[second].item==Menu.key(I.BAO_PROOFED),"genuine older pork while later dough preserved")
 		check(r.use(0,waits[0].table)=="上菜","actual older pork served")
 		r.use(1,second);r.use(1,form);work(r,1,"bao_form",Menu.State.BAO_FORM_TIME+.01);r.use(1,form);r.use(1,steam)
-		r.use(1,rack);Rules.Cooking.tick(r.s,[],Menu.rules(10).steam_time+.1);r.use(1,steam)
+		r.use(1,rack);r.cook_tick([],Menu.rules(10).steam_time+.1);r.use(1,steam)
 		check(r.s.hands[1]==waits[1].dish and r.use(1,waits[1].table)=="上菜","actual younger mantou served")
 
 func run():
@@ -106,14 +106,14 @@ func run():
 	guide(r,first,"面团先放空桌")
 	r.use(0,first)
 	check(r.s.stations[first].item==Menu.key(I.BAO_PROOFED),"third real neutral dough preserved")
-	r.use(1,rack);Rules.Cooking.tick(r.s,[],Menu.rules(10).steam_time+.1)
+	r.use(1,rack);r.cook_tick([],Menu.rules(10).steam_time+.1)
 	guide(r,steam,"手持净盘")
 	r.use(1,steam);guide(r,pork.table,"肉包完成")
 	check(r.use(1,plain.table)=="请核对订单" and r.s.hands[1]==pork.dish,"wrong table rejected and preserved")
 	check(r.use(1,pork.table)=="上菜","oldest real pork served")
 	guide(r,second,"成形已完成")
 	r.use(1,second);r.use(1,steam)
-	r.use(1,rack);Rules.Cooking.tick(r.s,[],Menu.rules(10).steam_time+.1)
+	r.use(1,rack);r.cook_tick([],Menu.rules(10).steam_time+.1)
 	r.use(1,steam);guide(r,plain.table,"馒头完成")
 	check(r.use(1,plain.table)=="上菜","real plain served")
 	# The stored dough is still neutral, then can satisfy a real later

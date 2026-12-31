@@ -25,7 +25,7 @@ func make_tray(r,side:int,dish:int)->void:
 	for raw in ingredients:
 		checked_use(r,nth(r,raw,side if raw in ["dough","redfruit","cheese"] else 0))
 		checked_use(r,board)
-		r.workers[0]=board;Rules.Cooking.tick(r.s,r.workers,Menu.rules(r.s.family).chop_time+.05);r.workers[0]=-1
+		r.workers[0]=board;r.cook_tick(r.workers,Menu.rules(r.s.family).chop_time+.05);r.workers[0]=-1
 		checked_use(r,board);checked_use(r,tray)
 	checked_use(r,tray)
 	hint(r,"配料齐全")
@@ -55,7 +55,7 @@ func run():
 			check(Rules.Cooking.processing(r.s,r.s.stations[oven])>0,"actual oven heating")
 			var pending:bool=r.s.guests.any(func(g):return g.state=="order")
 			hint(r,"先接" if pending else "先准备净盘")
-			Rules.Cooking.tick(r.s,r.workers,Menu.rules(r.s.family).bake_time+.05)
+			r.cook_tick(r.workers,Menu.rules(r.s.family).bake_time+.05)
 			hint(r,"先取净盘")
 			checked_use(r,nth(r,"rack",side));hint(r,"用净盘取出")
 			checked_use(r,oven)
@@ -66,7 +66,7 @@ func run():
 			# An actual second pizza is left until the shared oven burns;
 			# no fixture or hand injection. Empty tray recovery is canonical.
 			make_tray(r,side,wanted);checked_use(r,oven)
-			Rules.Cooking.tick(r.s,r.workers,Menu.rules(r.s.family).bake_time+Menu.rules(r.s.family).burn_grace+.1)
+			r.cook_tick(r.workers,Menu.rules(r.s.family).bake_time+Menu.rules(r.s.family).burn_grace+.1)
 			check(r.s.stations[oven].item==Menu.key(I.BURNT_TRAY),"actual burnt tray")
 			hint(r,"取回空烤盘")
 			checked_use(r,oven);check(r.s.hands[0]==Menu.key(I.TRAY_0),"actual empty tray recovered")

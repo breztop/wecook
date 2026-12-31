@@ -49,7 +49,7 @@ func _wash():
 	await present(sink,"放入水槽")
 	use(sink)
 	if Fry.step(state).get("target",-2)==sink:
-		await present(sink,"按住工作清洗","sink" if washed==0 else "")
+		await present(sink,"长按交互键清洗","sink" if washed==0 else "")
 	var stock:int=state.stock
 	hold_work(sink,Menu.rules(8).wash_time)
 	# A final guest may leave sooner than the full wash animation.

@@ -31,6 +31,8 @@ var previous := {}
 var last_sound := {}
 var clock := 0.0
 var finished := false
+var external_sampling := false
+var presentation_paused := false
 @onready var kitchen := get_parent()
 
 
@@ -65,7 +67,7 @@ func reset() -> void:
 
 
 func _process(delta: float) -> void:
-	if kitchen.shift_paused:
+	if presentation_paused if external_sampling else kitchen.shift_paused:
 		return
 	for i in range(particles.size() - 1, -1, -1):
 		var p := particles[i]
@@ -141,6 +143,74 @@ func _animate_plate_exchange(actor: int, held: int) -> bool:
 	return false
 
 
+# Sample the same canonical slot in every mode; no simulation or mutation.
+static func knife_angle(slot: State.Slot) -> float:
+	return -absf(sin(slot.timer * 13.0)) * 0.52 if slot.working and slot.item in State.CHOPPABLE else 0.0
+
+
+func begin_external(at_clock: float, paused: bool) -> bool:
+	presentation_paused = paused
+	if paused:
+		return false
+	if at_clock < clock:
+		reset()
+	clock = at_clock
+	return _change("beat", floori(clock * 15))
+
+
+func sample_station(id: StringName, slot: State.Slot, position: Vector3, heat_limit: float, beat: bool, washed: bool = false) -> void:
+	var changed: bool = _previous_items.get(id, State.Item.EMPTY) != slot.item
+	if changed:
+		_previous_items[id] = slot.item
+	var at := position + Vector3.UP * 0.11
+	match slot.kind:
+		State.Kind.MIXER, State.Kind.OVEN, State.Kind.STEAM, State.Kind.GRIDDLE, State.Kind.SOUP, State.Kind.SEAFOOD_GRILL:
+			if changed and (slot.item in _mix_ready or slot.item in _cooked_ready):
+				_play(&"ready")
+			if changed and slot.item == State.Item.BURNT:
+				_play(&"burn")
+			if slot.timer > 0 and slot.item != State.Item.BURNT:
+				match slot.kind:
+					State.Kind.MIXER: _play(&"mixer", 0.44)
+					State.Kind.STEAM, State.Kind.SOUP: _play(&"steam", 0.6)
+					State.Kind.OVEN: _play(&"oven", 0.8)
+					_: _play(&"sizzle", 0.5)
+				if beat:
+					_burst(at, CLOUD, 1, 0.08, 1.1)
+		State.Kind.PREP:
+			if beat and slot.working and slot.item in State.CHOPPABLE:
+				_burst(at, FIRE if slot.item == State.Item.PEPPER else MINT, 2, 0.059, 1.44, 10)
+				_play(&"knife" if floori(clock * 5) % 2 else &"chop", 0.19)
+		State.Kind.STOVE,State.Kind.RANGE, State.Kind.PAN, State.Kind.FRYER:
+			if slot.item in State.CHOPPED or slot.item in State.BOILING or slot.item in State.FRYING or (slot.item in State.DISHES or slot.item in State.FULL_POTS or slot.item in State.HOT):
+				_play(&"boil" if slot.kind == State.Kind.RANGE else &"sizzle", 0.41)
+				if beat:
+					_burst(at, CLOUD, 2 if (slot.item in State.DISHES or slot.item in State.FULL_POTS or slot.item in State.HOT) else 1, 0.102, 1.05)
+					_burst(at + Vector3(0, -0.12, 0.32), FIRE, 2, 0.088, 1.0, 10)
+					_burst(at, GOLD, 1, 0.047, 0.79, 8)
+				if (slot.item in State.DISHES or slot.item in State.FULL_POTS or slot.item in State.HOT):
+					if changed:
+						_burst(at, GOLD, 9, 0.09, 2.1, 8)
+						_play(&"ready")
+					var left := heat_limit - slot.timer
+					if left <= 3:
+						_play(&"alarm", maxf(0.18, left * 0.28))
+			elif slot.item in State.BURNT:
+				if changed:
+					_play(&"burn")
+				if beat:
+					_burst(at, SMOKE, 2, 0.235, 1.31)
+		State.Kind.SINK:
+			if beat and slot.working and slot.timer > 0:
+				_burst(at, WATER, 3, 0.103, 1.92, 8)
+				_burst(at, CLOUD, 1, 0.087, 0.82)
+				_play(&"wash", 0.34)
+			if washed:
+				_burst(at, MINT, 12, 0.105, 2.4, 9)
+				_play(&"clean")
+				_play(&"ceramic")
+
+
 func sample() -> void:
 	if kitchen.shift_paused or finished:
 		return
@@ -205,75 +275,20 @@ func sample() -> void:
 	for id in kitchen.stations:
 		var station = kitchen.stations[id]
 		var slot := state.slots[id]
-		# Counters still participate in the confirmed plate-glide history, but
-		# passive stations have no particles/sounds to sample or transform.
-		var changed: bool = _previous_items.get(id, State.Item.EMPTY) != slot.item
-		if changed:
-			_previous_items[id] = slot.item
-		match slot.kind:
-			State.Kind.MIXER, State.Kind.OVEN, State.Kind.STEAM, State.Kind.GRIDDLE, State.Kind.SOUP, State.Kind.SEAFOOD_GRILL:
-				if changed and (slot.item in _mix_ready or slot.item in _cooked_ready):
-					_play(&"ready")
-				if changed and slot.item == State.Item.BURNT:
-					_play(&"burn")
-				if slot.timer > 0 and slot.item != State.Item.BURNT:
-					match slot.kind:
-						State.Kind.MIXER: _play(&"mixer", 0.44)
-						State.Kind.STEAM, State.Kind.SOUP: _play(&"steam", 0.6)
-						State.Kind.OVEN: _play(&"oven", 0.8)
-						_: _play(&"sizzle", 0.5)
-					if beat:
-						var at: Vector3 = station.item_view.global_position + Vector3.UP * 0.11
-						_burst(at, CLOUD, 1, 0.08, 1.1)
-			State.Kind.PREP:
-				if beat and slot.working and slot.item in State.CHOPPABLE:
-					var at: Vector3 = station.item_view.global_position + Vector3.UP * 0.11
-					_burst(at, FIRE if slot.item == State.Item.PEPPER else MINT, 2, 0.059, 1.44, 10)
-					_play(&"knife" if floori(clock * 5) % 2 else &"chop", 0.19)
-			State.Kind.STOVE,State.Kind.RANGE, State.Kind.PAN, State.Kind.FRYER:
-				if slot.item in State.CHOPPED or slot.item in State.BOILING or slot.item in State.FRYING or (slot.item in State.DISHES or slot.item in State.FULL_POTS or slot.item in State.HOT):
-					_play(&"boil" if slot.kind == State.Kind.RANGE else &"sizzle", 0.41)
-					if beat:
-						var at: Vector3 = station.item_view.global_position + Vector3.UP * 0.11
-						_burst(at, CLOUD, 2 if (slot.item in State.DISHES or slot.item in State.FULL_POTS or slot.item in State.HOT) else 1, 0.102, 1.05)
-						_burst(at + Vector3(0, -0.12, 0.32), FIRE, 2, 0.088, 1.0, 10)
-						_burst(at, GOLD, 1, 0.047, 0.79, 8)
-					if (slot.item in State.DISHES or slot.item in State.FULL_POTS or slot.item in State.HOT):
-						if changed:
-							var at: Vector3 = station.item_view.global_position + Vector3.UP * 0.11
-							_burst(at, GOLD, 9, 0.09, 2.1, 8)
-							_play(&"ready")
-						var left := state.heat_time(slot) + state.rules.burn_grace - slot.timer
-						if left <= 3:
-							_play(&"alarm", maxf(0.18, left * 0.28))
-				elif slot.item in State.BURNT:
-					if changed:
-						_play(&"burn")
-					if beat:
-						var at: Vector3 = station.item_view.global_position + Vector3.UP * 0.11
-						_burst(at, SMOKE, 2, 0.235, 1.31)
-			State.Kind.SINK:
-				if beat and slot.working and slot.timer > 0:
-					var at: Vector3 = station.item_view.global_position + Vector3.UP * 0.11
-					_burst(at, WATER, 3, 0.103, 1.92, 8)
-					_burst(at, CLOUD, 1, 0.087, 0.82)
-					_play(&"wash", 0.34)
-				if _change("washed", state.plates_washed):
-					var at: Vector3 = station.item_view.global_position + Vector3.UP * 0.11
-					_burst(at, MINT, 12, 0.105, 2.4, 9)
-					_play(&"clean")
-					_play(&"ceramic")
-			State.Kind.HATCH:
-				if station.pass_section != 2 and _change("served", state.served):
-					var at: Vector3 = station.item_view.global_position + Vector3.UP * 0.11
-					station.trim.dispatch(state.last_dish)
-					if station.pass_style == 0:
-						_play(&"service_bell")
-					_burst(at, GOLD, 16, 0.155, 3.25, 9)
-					_play(&"combo" if state.streak > 1 else &"serve")
-					for cook in kitchen.cooks.values():
-						if cook.position.distance_to(station.position) < 1.95:
-							cook.gesture(&"serve")
+		var washed := slot.kind == State.Kind.SINK and _change("washed", state.plates_washed)
+		var heat_limit := state.heat_time(slot) + state.rules.burn_grace if slot.kind in [State.Kind.STOVE, State.Kind.RANGE, State.Kind.PAN, State.Kind.FRYER] else 0.0
+		sample_station(id, slot, station.item_view.global_position, heat_limit, beat, washed)
+		if slot.kind == State.Kind.HATCH:
+			if station.pass_section != 2 and _change("served", state.served):
+				var at: Vector3 = station.item_view.global_position + Vector3.UP * 0.11
+				station.trim.dispatch(state.last_dish)
+				if station.pass_style == 0:
+					_play(&"service_bell")
+				_burst(at, GOLD, 16, 0.155, 3.25, 9)
+				_play(&"combo" if state.streak > 1 else &"serve")
+				for cook in kitchen.cooks.values():
+					if cook.position.distance_to(station.position) < 1.95:
+						cook.gesture(&"serve")
 	if _change("expired", state.missed):
 		_play(&"expired")
 	if _change("issued", state.orders.size() + state.served + state.missed) and state.phase == State.Phase.RUNNING:

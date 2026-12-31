@@ -97,7 +97,7 @@ func meal(table:int,exhausted:bool,show:bool):
 	use(lettuce)
 	await present(board,"砧板")
 	use(board)
-	await present(board,"按住工作","chop" if show else "")
+	await present(board,"长按交互键","chop" if show else "")
 	hold_work(board,Menu.rules(2).chop_time)
 	var staged:=-1
 	for i in state.stations.size():
@@ -119,7 +119,7 @@ func meal(table:int,exhausted:bool,show:bool):
 	use(dirty)
 	await present(sink,"放入水槽")
 	use(sink)
-	await present(sink,"按住工作清洗","wash" if show else "")
+	await present(sink,"长按交互键清洗","wash" if show else "")
 	before=state.stock
 	hold_work(sink,Menu.rules(2).wash_time)
 	check(state.stock==before+1 and state.stations[sink].item=="","actual washing restored plate")

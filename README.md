@@ -2,7 +2,7 @@
 
 原创厨房游戏，包含合作世界的 47 关、街角小馆经营（十个正式教学营业关）和八个双人对抗赛场。另有独立厨艺挑战、自由厨房和布局编辑器。支持本地游玩及 2–4 人组队，房主负责推进游戏。
 
-当前源码 **0.9.198 / 联机兼容协议 35 / Godot 4.8**。测试模式重启清除战役进度，保留设置。饮料美术库已入仓，尚未接入食谱和关卡。
+当前源码 **0.10.2 / 联机协议 36 / Godot 4.8**。测试模式重启清除战役进度，保留设置。饮料美术库已入仓，尚未接入食谱和关卡。
 
 ## 启动
 
@@ -15,7 +15,7 @@ git submodule update --init -- deps/netlink wecook/addons/bre_boot_splash
 python3 scripts/sync_netlink.py
 ```
 
-用Godot 4.8打开 [wecook/project.godot](wecook/project.godot)，等待导入后F5。联机两端必须使用相同兼容协议。0.9.198继续使用协议35，协议34客户端不能和新版组队；请同步更新双方。
+用Godot 4.8打开 [wecook/project.godot](wecook/project.godot)，等待导入后F5。联机两端统一使用协议36；游戏尚未发行，不保留旧版协议兼容。
 
 - 首页厨艺挑战、自由厨房为独立本地玩法，不进入联机房间；自由布局保存在设备本地。
 - 本地游玩或联机组队后，在世界地图右上角切换合作世界、街角小馆和对抗赛场。联机由房主驾驶餐车。
@@ -26,6 +26,8 @@ python3 scripts/sync_netlink.py
 - 手机横屏：左侧摇杆移动，Use交互与长按，Dash冲刺，Throw拖动瞄准和释放。
 
 ## 版本更新
+
+[0.10.2 三模式共用底座及六关公开更新](docs/releases/0.10.2-public-batch.md)
 
 [0.9.198 三模式第38–40轮公开范围](docs/releases/0.9.198-public-batch.md) · [0.9.198 竞技6](docs/releases/0.9.198.md) · [0.9.197 上菜5](docs/releases/0.9.197.md) · [0.9.196 合作43](docs/releases/0.9.196.md) · [0.9.195 竞技5](docs/releases/0.9.195.md) · [0.9.194 上菜4](docs/releases/0.9.194.md) · [0.9.193 合作42](docs/releases/0.9.193.md) · [0.9.192 竞技4](docs/releases/0.9.192.md) · [0.9.191 上菜3](docs/releases/0.9.191.md) · [0.9.190 合作41](docs/releases/0.9.190.md)
 

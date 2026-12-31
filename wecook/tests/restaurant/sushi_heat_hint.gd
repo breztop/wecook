@@ -35,12 +35,12 @@ func run():
 			use(r,"nori")
 			check(r.s.hands[0]==Menu.key(I.FISH_NORI),"actual partial sushi")
 			if Rules.Cooking.processing(r.s,r.s.stations[find(r,"stove")])>0:hint(r,"米饭正在煮")
-			Rules.Cooking.tick(r.s,[],Menu.rules(r.s.family).boil_time+.05)
+			r.cook_tick([],Menu.rules(r.s.family).boil_time+.05)
 			hint(r,"米饭已熟")
 			use(r,"stove")
 		else:
 			# The same real graph also supports the reverse assembly order.
-			Rules.Cooking.tick(r.s,[],Menu.rules(r.s.family).boil_time+.05)
+			r.cook_tick([],Menu.rules(r.s.family).boil_time+.05)
 			use(r,"stove")
 			check(r.s.hands[0]==Menu.key(I.FISH_RICE),"actual rice-first partial sushi")
 			hint(r,"将海苔加入鱼肉米饭盘")

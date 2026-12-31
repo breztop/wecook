@@ -1,7 +1,7 @@
 extends SceneTree
 const Game=preload("res://modes/restaurant/game/game.tscn")
 const Map=preload("res://modes/restaurant/levels/corner.gd")
-const Network=preload("res://addons/netlink/nodes/nl_network.gd")
+const Player=preload("res://network/player_sync.gd")
 class HeldInput extends "res://modes/restaurant/game/local_input.gd":
 	var axis:=Vector2.RIGHT
 	var working:=true
@@ -10,23 +10,12 @@ class HeldInput extends "res://modes/restaurant/game/local_input.gd":
 
 var checks:=0
 var failures:=0
-var packets:Array=[]
 func _initialize():run.call_deferred()
 func check(ok:bool,why:String):
 	checks+=1
 	if not ok:failures+=1;push_error(why)
 func step(game,frames:int):
 	for i in frames:game._physics_process(1.0/60.0)
-func capture(data:PackedByteArray,target:int,_reliable:bool):
-	var reader:=NLBitReader.new(data)
-	var command:=reader.read_varint()
-	reader.read_varint()
-	var payload:=reader.read_blob()
-	if command==game_input_message():
-		packets.append([target,bytes_to_var(payload)])
-func game_input_message()->int:
-	return preload("res://modes/restaurant/network/network_session.gd").Msg.INPUT
-
 func run():
 	var game=Game.instantiate()
 	root.add_child(game);game.begin(2,{"mode":"career","family":2,"seed":2})
@@ -35,11 +24,11 @@ func run():
 	var start1:Vector3=game.room.chefs[0].position
 	var start2:Vector3=game.room.chefs[1].position
 	game.command("shop")
-	game.pending_use[0]=Time.get_ticks_msec()+10000
+	game.controls.buffer[0]=10.0
 	step(game,20)
 	check(game.room.chefs[0].position.distance_to(start1)<.01,"market blocks P1 keyboard or gamepad polling")
 	check(game.room.chefs[1].position.distance_to(start2)<.01,"same-device P2 also blocked in full-screen market")
-	check(game.pending_use[0]==0 and game.rules.s.moving.all(func(v):return v<0),"stale queued press is cancelled")
+	check(not game.controls.buffer.has(0) and game.rules.s.moving.all(func(v):return v<0),"stale queued press is cancelled")
 	game.command("back")
 	step(game,12)
 	check(game.room.chefs[0].position.distance_to(start1)>.25,"ordinary movement restored after market")
@@ -63,41 +52,29 @@ func run():
 	check(s.elapsed>before_time+.2 and not s.paused,"guide is local and room clock still runs")
 	check(s.stations[board].time==before_work and game.rules.workers[0]<0,"guide masks held chopping input")
 	game.command("back")
+	step(game,5)
+	check(s.stations[board].time==before_work,"held button alone does not reacquire after overlay")
+	game.local_action(0,"use")
 	step(game,20)
-	check(s.stations[board].time>before_work,"chopping resumes on HUD")
-	# Host's local guide cannot prevent a remote chef from moving.
-	game.link.active=true;game.link.host=true;game.link.playing=false
-	game.controls.count=1
+	check(s.stations[board].time>before_work,"fresh press resumes chopping on HUD")
+	# The shared PlayerMotion reads a neutral local axis behind a guide, while
+	# its independent remote actor callback remains active. The real LAN tests
+	# exercise the same NetLink drive loop and reliable release on two peers.
 	input.axis=Vector2.RIGHT
+	game.command("guide")
+	check(game._local_motion_axis()==Vector2.ZERO,"guide masks shared local motion input")
+	check(game._motion_active(1),"local overlay does not stop remote actor")
 	var remote_chef=game.room.chefs[1]
 	remote_chef.position=Map.world(Vector2i(1,-2));remote_chef.velocity=Vector3.ZERO
-	chef.velocity=Vector3.ZERO;start1=chef.position;start2=remote_chef.position
-	game.command("guide")
-	game.remote[1]=[Time.get_ticks_msec(),Vector2.RIGHT,false]
-	step(game,12)
-	check(chef.position.distance_to(start1)<.01,"host local chef blocked")
-	check(remote_chef.position.distance_to(start2)>.2,"remote chef drives normally while host reads")
-	game.link.active=false
+	start2=remote_chef.position
+	var player=Player.new();game.add_child(player)
+	var err: String=player.setup_actor(remote_chef,2,true,func(): return Vector2.RIGHT,
+		func(axis,dt):game.move_chef(1,axis,dt),func():return game._motion_active(1))
+	check(err.is_empty(),"remote shared motion registered")
+	for i in 12:player._simulate(Vector2.RIGHT,1.0/60.0)
+	check(remote_chef.position.distance_to(start2)>.2,"remote motion continues while guide open")
+	game.command("back")
+	check(game._local_motion_axis()==Vector2.RIGHT,"shared motion input resumes on HUD")
 	game.queue_free();await process_frame
-	# Real serialized INPUT packets from the guest carry neutral input
-	# during a local overlay, rather than pausing the host.
-	var guest=Game.instantiate()
-	var transport=Network.new();root.add_child(transport);guest.link.net=transport
-	root.add_child(guest);guest.begin(2,{"mode":"career","family":2,"seed":2})
-	guest.set_physics_process(false)
-	var guest_input:=HeldInput.new();guest_input.count=1;guest.controls=guest_input;guest.ui.controls=guest_input
-	guest.link.active=true;guest.link.host=false;guest.link.local_slot=1
-	transport.command().is_host=false;transport.command().send_bytes=capture
-	guest.command("guide")
-	var at:Vector3=guest.room.chefs[1].position
-	step(guest,12)
-	check(packets.size()>=5 and packets.all(func(p):return p[0]==1 and p[1][1]==Vector2.ZERO and p[1][2]==false),"guest sends neutral movement and work packets")
-	check(guest.room.chefs[1].position.distance_to(at)<.01,"guest prediction stays stationary behind guide")
-	guest.command("back");packets.clear()
-	step(guest,12)
-	check(packets.size()>=5 and packets.all(func(p):return p[1][1]==Vector2.RIGHT and p[1][2]==true),"guest packets restore input on return")
-	check(guest.room.chefs[1].position.distance_to(at)>.2,"guest prediction resumes")
-	guest.link.active=false;guest.queue_free();transport.queue_free()
-	await process_frame
 	print("Restaurant local overlays: ",checks," checks, ",failures," failures")
 	quit(int(failures>0))
