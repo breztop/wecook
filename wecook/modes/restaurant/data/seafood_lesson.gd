@@ -44,22 +44,9 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 			var p:=Cooking.simulate(s,m,item)
 			return not p.is_empty() and p.hand=="")
 		if trash>=0:return _guide(trash,"将烧焦海鲜丢进垃圾桶，重新制作。")
-	if hands.has(plate) and not ready.is_empty() and ready[0].window<=4.0:
-		var urgent:=_guide(ready[0].id,"海鲜已蒸熟，用净盘取出。");urgent.urgent=true
-		return urgent
-	for guest in waits:
-		if hands.has(guest.dish):
-			return _guide(guest.table,"清蒸螃蟹完成，送到标记餐桌。" if guest.dish==Menu.key(I.STEAMED_CRAB_DISH) else "清蒸龙虾完成，送到标记餐桌。")
-	if free:
-		for guest in waits:
-			var staged:=_take(s,["counter","board"],guest.dish)
-			if staged>=0:return _guide(staged,"取交接桌海鲜，送给对应顾客。")
-	if not ready.is_empty():
-		var plan:Dictionary={}
-		if hands.has(plate):plan=_guide(ready[0].id,"海鲜已蒸熟，用净盘取出。")
-		elif staged_plate>=0:plan=_guide(staged_plate,"海鲜已蒸熟，取交接桌净盘。")
-		elif rack>=0:plan=_guide(rack,"海鲜已蒸熟，先取净盘。")
-		if not plan.is_empty():plan.urgent=ready[0].window<=4.0;return plan
+	var service:=_service(s,hands,waits,func(g):return "清蒸螃蟹完成，送到标记餐桌。" if g.dish==Menu.key(I.STEAMED_CRAB_DISH) else "清蒸龙虾完成，送到标记餐桌。",
+		func(_g):return "取交接桌海鲜，送给对应顾客。",Callable(),{} if ready.is_empty() else ready[0],[staged_plate,rack],["海鲜已蒸熟，用净盘取出。","海鲜已蒸熟，取交接桌净盘。","海鲜已蒸熟，先取净盘。"],4.0)
+	if not service.is_empty():return service
 	var burn:=_find(s,["steam"],func(m):return m.item==burnt and not m.get("fire",false))
 	if burn>=0:
 		if free and not Cooking.simulate(s,s.stations[burn],"").is_empty():return _guide(burn,"蒸笼海鲜烧焦了，空手取走丢弃。")

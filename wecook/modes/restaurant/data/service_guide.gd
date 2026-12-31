@@ -5,6 +5,7 @@ extends RefCounted
 const Menu:=preload("res://modes/restaurant/data/menu.gd")
 const Cooking:=preload("res://modes/restaurant/rules/cooking.gd")
 const I:=Menu.I
+const Advice:=preload("res://kitchen/rules/kitchen_advice.gd")
 const Demand:=preload("res://kitchen/rules/order_demand.gd")
 static var _advice_cache:Dictionary={}
 
@@ -28,10 +29,7 @@ static func _place(s:Dictionary,kinds:Array,item:String)->int:
 		return not plan.is_empty() and plan.hand=="" and plan.item==item)
 
 static func _assemble(s:Dictionary,held:String,dish_id:int=I.SALAD_DISH)->int:
-	var dish:=Menu.key(dish_id)
-	return _find(s,["counter","board"],func(m):
-		var plan:=Cooking.simulate(s,m,held)
-		return not plan.is_empty() and (plan.hand==dish or plan.item==dish))
+	return _matching_assembly(s,held,[Menu.key(dish_id)]).get("target",-1)
 
 # The same queries serve every lesson and the general tutorial fallback.
 static func _stage(s:Dictionary,item:String)->int:
@@ -63,20 +61,48 @@ static func _heat_window(s:Dictionary,m:Dictionary)->float:
 	return maxf(0.0,Menu.State.FoodRules.remaining_heat(Cooking.slot_for(s,m),Menu.rules(s.family),true))
 
 static func _ready_appliances(s:Dictionary,waits:Array,window_for:Callable)->Array:
-	var result:Array=[]
+	var slots:Dictionary={}
 	for i in s.stations.size():
-		var window:float=window_for.call(s,s.stations[i])
-		if window<0.0:continue
-		var p:=Cooking.simulate(s,s.stations[i],Menu.key(I.PLATE))
-		if p.is_empty() or p.hand=="":continue
-		var due:=INF
-		for g in waits:
-			if g.dish==p.hand:due=minf(due,g.left)
-		result.append({"id":i,"window":window,"due":due})
-	result.sort_custom(func(a,b):
-		if is_inf(a.due)!=is_inf(b.due):return not is_inf(a.due)
-		return a.due<b.due if is_equal_approx(a.window,b.window) else a.window<b.window)
-	return result
+		if window_for.call(s,s.stations[i])>=0.0:slots[i]=Cooking.slot_for(s,s.stations[i])
+	return Advice.heat_candidates(slots,Menu.rules(s.family),_menu_orders(waits),func(id,_slot):
+		var p:=Cooking.simulate(s,s.stations[id],Menu.key(I.PLATE))
+		return {"item":Menu.item_id(p.get("hand","")),"legal":not p.is_empty() and p.hand!=""},Advice.HeatPriority.MATCH_THEN_BURN,true,true)
+
+
+# Only translate the restaurant's real guest order and legal simulation.
+# Advice.meal selects a single target/action for the same inventory as race.
+static func _menu_orders(waits:Array)->Array:
+	return waits.map(func(g):return {"item":Menu.item_id(g.dish),"due":float(g.get("left",INF)),"target":g.get("pickup",-1) if g.get("pickup",-1)>=0 else g.table})
+
+
+static func _service(s:Dictionary,hands:Array,waits:Array,served:Callable,staged:Callable,swap:Callable=Callable(),hot:Dictionary={},plates:Array=[-1,-1],hot_messages:Array=[],urgent_window:=-1.0)->Dictionary:
+	var choice:=Advice.meal(_menu_orders(waits),hands.map(Menu.item_id),func(item):
+		var key:=Menu.key(item)
+		if hands.has(""):
+			var source:=_take(s,["counter","board"],key)
+			if source>=0:return source
+		elif swap.is_valid() and hands.has(Menu.key(I.PLATE)):
+			var source:=_find(s,["counter"],func(m):
+				if m.item!=key:return false
+				var p:=Cooking.simulate(s,m,Menu.key(I.PLATE))
+				return p.get("hand","")==key and p.get("item","")==Menu.key(I.PLATE))
+			if source>=0:return source
+		return null,hot,null,Advice.MealPriority.STAGED_FIRST,plates[0] if plates[0]>=0 else null,plates[1] if plates[1]>=0 else null,false,urgent_window)
+	match choice.get("action",-1):
+		Advice.Meal.SERVE:
+			return _guide(choice.target,served.call(waits[choice.order]))
+		Advice.Meal.STAGED:return _guide(choice.target,staged.call(waits[choice.order]))
+		Advice.Meal.SWAP:return _guide(choice.target,swap.call(waits[choice.order]))
+		Advice.Meal.HOT,Advice.Meal.STAGED_PLATE,Advice.Meal.RACK:
+			var step:=_guide(choice.target,hot_messages[choice.action-Advice.Meal.HOT])
+			if urgent_window>=0.0:step.urgent=hot.get("window",INF)<=urgent_window
+			return step
+	return {}
+
+
+static func _hot_collection(s:Dictionary,hands:Array,ready:int,staged:int,rack:int,messages:Array)->Dictionary:
+	var decision:=Advice.hot_collection(hands.map(Menu.item_id),ready if ready>=0 else null,staged if staged>=0 else null,rack if rack>=0 else null)
+	return _guide(decision.target,messages[decision.action-Advice.Meal.HOT]) if not decision.is_empty() else {}
 
 
 # Shared legal plated assembly plan, including the spare plate that
@@ -89,6 +115,40 @@ static func _matching_assembly(s:Dictionary,held:String,wanted:Array,kinds:Array
 		if p.is_empty():continue
 		if (p.hand!=held and p.hand in wanted) or (p.item!=m.item and p.item in wanted):
 			return {"target":i,"result":p,"spare":p.hand=="plate" or p.item=="plate"}
+	return {}
+
+
+# One real two-component assembly plan for all lessons. A held component
+# can combine directly, be staged for a teammate, or be retrieved from an
+# existing surface. The caller selects the stage of its real workflow;
+# the actual simulated shared hand transition is the only legal criterion.
+enum Assembly {HELD, HANDOFF, RETRIEVE}
+static func _assembly_move(s:Dictionary,hands:Array,parts:Array,wanted:Array,move:Assembly,groups:Array=[["counter","board"]])->Dictionary:
+	for part in parts:
+		if move==Assembly.RETRIEVE:
+			if not hands.has(""):return {}
+			var source:=_take(s,["counter","board"],part)
+			if source<0:continue
+			for kinds in groups:
+				var merge:=_matching_assembly(s,part,wanted,kinds)
+				if not merge.is_empty() and merge.target!=source:return {"target":source,"part":part}
+		elif hands.has(part):
+			if move==Assembly.HELD:
+				for group in groups.size():
+					var merge:=_matching_assembly(s,part,wanted,groups[group])
+					if not merge.is_empty():
+						merge.part=part
+						merge.group=group
+						return merge
+			else:
+				var stage:=_stage(s,part)
+				if stage<0:continue
+				var prospective:Dictionary=s.stations[stage].duplicate()
+				prospective.item=part
+				for other in hands:
+					if other in ["",part]:continue
+					var p:=Cooking.simulate(s,prospective,other)
+					if not p.is_empty() and (p.hand in wanted or p.item in wanted):return {"target":stage,"part":part,"other":other}
 	return {}
 
 

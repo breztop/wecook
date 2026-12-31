@@ -33,13 +33,13 @@ func run():
 		draw(.1)
 		slot.timer=s.stations[id].time
 		other.sample_station(&"board",slot,Vector3.ZERO,0.0,other.begin_external(s.elapsed,false))
-		check(is_equal_approx(visual("board").knife.rotation.z,Fx.knife_angle(slot)),"same shared knife angle")
+		check(is_equal_approx(visual("board").fixture.knife.rotation.z,Fx.knife_angle(slot)),"same shared knife angle")
 	check(actual==canonical and &"knife" in actual and &"chop" in actual,"identical canonical chop sound sequence: "+str(actual)+" / "+str(canonical))
 	check(game.room.station_effects.particles.size()==other.particles.size() and not other.particles.is_empty(),"identical shared particle count")
 	var before:=actual.size()
 	s.elapsed+=.4
 	draw(.4)
-	check(actual.size()==before and is_zero_approx(visual("board").knife.rotation.z),"released work has no cue and knife stops")
+	check(actual.size()==before and is_zero_approx(visual("board").fixture.knife.rotation.z),"released work has no cue and knife stops")
 	s.paused=true
 	s.elapsed+=1.0
 	draw(.1)

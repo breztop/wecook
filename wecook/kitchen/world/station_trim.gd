@@ -348,6 +348,15 @@ static func configure_meter(meter: MeshInstance3D, at: Vector3) -> void:
 	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	meter.material_override = paint
 
+static func paint_meter(meter:MeshInstance3D,progress:float,color:Color,shown:bool,interpolated:=false) -> void:
+	meter.visible=shown
+	if not shown:return
+	if not interpolated:
+		meter.scale.x=progress
+		meter.position.x=.54*(progress-1)
+	meter.material_override.albedo_color=color
+
+
 static func open_crate(visual: Node3D) -> void:
 	var lid := visual.find_child("K_INGREDIENT_CRATE_lid", true, false) as Node3D
 	if lid:

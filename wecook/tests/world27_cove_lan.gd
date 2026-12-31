@@ -114,35 +114,13 @@ func guest_flow()->void:
 	check(await wash_pair(),"actual final two dirty plates returned and washed")
 	print("COVE LAN guest total washes ",room.state.plates_washed," elapsed ",room.state.elapsed)
 func run():
-	var args:=OS.get_cmdline_user_args();var host:=args[0]=="host";actor=1 if host else 2
-	game=load("res://game/game.tscn").instantiate();game.campaign_path="";game.audio.silent=true;game.lan.match_log.enabled=false;root.add_child(game)
-	if not host:await create_timer(.65).timeout
-	game._open_lobby("",false,false);game.page.set_online(false);game.page.port.text=args[1]
-	if host:game.campaign.all_levels=true;game.campaign.last=23;game.page.host.pressed.emit()
-	else:game.page.address.text="127.0.0.1";game.page.join.pressed.emit()
-	await game.lan.map_entered;await process_frame
-	check(game.page.progress.stars.size()==47,"actual campaign sync")
-	if host:game.page.park(Order.stop_for_id(23));await create_timer(.4).timeout;game.page.get_node("Briefing/CoOp").pressed.emit()
-	var deadline:=Time.get_ticks_msec()+11000
-	while not game.lan._round_live and Time.get_ticks_msec()<deadline:
-		if host and game.choosing and game.lan.synced:
-			for button in game.page.find_children("*","Button",true,false):
-				if button.text==tr("Start"):button.pressed.emit();break
-		await process_frame
-	if not game.lan._round_live:check(false,"real start");quit(1);return
-	room=game.kitchen;motion=room.motion
+	var args:=OS.get_cmdline_user_args();var host:=args[0]=="host"
+	if not await start_lan_level(23, 11000, true):return
 	check(game._level_index==23 and room.networked and room.stations.size()==21 and not room.state.rules.auto_plates and room.state.rules.recipes.size()==4,"official new cove27 actual source")
 	if host:await host_flow()
 	else:await guest_flow()
 	check(await until_done(func():return room.state.served==4 and room.state.clean_plates==4 and room.state.plates_washed==4,100000),"both real four dishes and four washes")
 	print("COVE LAN ",args[0]," served ",room.state.served," stock ",room.state.clean_plates," washed ",room.state.plates_washed," elapsed ",room.state.elapsed)
-	if host:await create_timer(1.0).timeout;game._return_to_map()
-	else:await game.lan.map_entered
-	await process_frame
-	check(game.page is Game.MapPage and game.page.selected==Order.stop_for_id(23),"actual returned to displayed27 flag")
+	await return_lan_map(23, 1.0)
 	print("COVE LAN ",args[0],": ",failures," failures")
-	await create_timer(.8).timeout
-	if host:game._show_home()
-	else:
-		while game.lan.active:await process_frame
-	game.queue_free();await process_frame;await process_frame;await create_timer(1.).timeout;quit(int(failures>0))
+	await close_lan_game(.8, 2, 1.)

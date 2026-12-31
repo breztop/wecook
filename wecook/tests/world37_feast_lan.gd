@@ -79,22 +79,9 @@ func guest_flow()->void:
 	check(await go(FEAST_EAST),"guest real terminal position")
 
 func run()->void:
-	var args:=OS.get_cmdline_user_args();var host:=args[0]=="host";actor=1 if host else 2
-	game=load("res://game/game.tscn").instantiate();game.campaign_path="";game.audio.silent=true;game.lan.match_log.enabled=false;root.add_child(game)
-	if not host:await create_timer(.65).timeout
-	game._open_lobby("",false,false);game.page.set_online(false);game.page.port.text=args[1]
-	if host:game.campaign.all_levels=true;game.campaign.last=33;game.page.host.pressed.emit()
-	else:game.page.address.text="127.0.0.1";game.page.join.pressed.emit()
-	await game.lan.map_entered;await process_frame
-	if host:game.page.park(Order.stop_for_id(33));await create_timer(.4).timeout;game.page.get_node("Briefing/CoOp").pressed.emit()
-	var deadline:=Time.get_ticks_msec()+11000
-	while not game.lan._round_live and Time.get_ticks_msec()<deadline:
-		if host and game.choosing and game.lan.synced:
-			for button in game.page.find_children("*","Button",true,false):
-				if button.text==tr("Start"):button.pressed.emit();break
-		await process_frame
-	if not game.lan._round_live:check(false,"actual start");quit(1);return
-	room=game.kitchen;motion=room.motion;build_safe();check(game._level_index==33 and room.networked,"formal display37")
+	var args:=OS.get_cmdline_user_args();var host:=args[0]=="host"
+	if not await start_lan_level(33):return
+	build_safe();check(game._level_index==33 and room.networked,"formal display37")
 	if host:await host_flow()
 	else:await guest_flow()
 	check(await until_done(func():return is_instance_valid(room) and room.state.served==2 and room.state.plates_washed==2 and room.state.clean_plates==4 and room.state.slots[FEAST_TRAY].item==Item.TRAY_0,150000),"both real burger and pizza, tray and plates")
@@ -102,13 +89,5 @@ func run()->void:
 		check(await until_done(func():return room.cooks[2].position.distance_to(at(FEAST_EAST))<.36,16000),"guest actual terminal location")
 		await create_timer(.9).timeout
 	print("FEAST LAN ",args[0]," served ",room.state.served," washed ",room.state.plates_washed," clean ",room.state.clean_plates," tray ",room.state.slots[FEAST_TRAY].item," elapsed ",room.state.elapsed," failures ",failures)
-	if host:game._return_to_map()
-	else:await game.lan.map_entered
-	await process_frame;check(game.page is Game.MapPage and game.page.selected==Order.stop_for_id(33),"actual return flag37")
-	if host:game._show_home()
-	else:
-		while game.lan.active:await process_frame
-	game.queue_free();await process_frame
-	# Allow normal deferred network close callbacks to finish before quitting.
-	await create_timer(.25).timeout
-	quit(int(failures>0))
+	await return_lan_map(33)
+	await close_lan_game(0.0, 1, .25)

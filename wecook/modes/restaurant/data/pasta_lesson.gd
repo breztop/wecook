@@ -61,24 +61,17 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 		var recover:=_cookware_recovery(s,hands,fixture[0],Menu.key(fixture[1]),Menu.key(fixture[2]),[
 			"丢弃烧焦食物，保留空锅。","将空锅放回加热设备。","取出烧焦食物，清理后重做。","食物已烧焦，手中物品先放空桌。"])
 		if not recover.is_empty():return recover
-	for g in waits:
-		if hands.has(g.dish):return _guide(g.table,_dish_message(g.dish))
-	if free:
-		for g in waits:
-			var staged:=_take(s,["counter","board"],g.dish)
-			if staged>=0:return _guide(staged,"取交接桌意面，送给对应顾客。")
+	var service:=_service(s,hands,waits,func(g):return _dish_message(g.dish),func(_g):return "取交接桌意面，送给对应顾客。")
+	if not service.is_empty():return service
 	var care:=_plate_care(s,hands,false)
 	if not care.is_empty():return care
-	# Existing half plates can combine in either direction only if the
-	# actual final dish is wanted. Preserve the returned clean plate.
-	for part in parts:
-		if not hands.has(part):continue
-		var merge:=_matching_assembly(s,part,wanted)
-		if not merge.is_empty():
-			return _guide(merge.target,"两盘可组合意面，净盘保留再用。" if merge.spare else "将交接桌配料组合成意面。")
-		var hot:=_matching_assembly(s,part,wanted,["stove","grill"])
-		if not hot.is_empty():
-			return _guide(hot.target,"意面已熟，加入热配料。" if part==pasta else "配料已熟，加入煮好的意面。")
+	var assembly_groups:=[["counter","board"],["stove","grill"]]
+	var assembly:=_assembly_move(s,hands,parts,wanted,Assembly.HELD,assembly_groups)
+	if not assembly.is_empty():
+		var message:=""
+		if assembly.group==0:message="两盘可组合意面，净盘保留再用。" if assembly.spare else "将交接桌配料组合成意面。"
+		else:message="意面已熟，加入热配料。" if assembly.part==pasta else "配料已熟，加入煮好的意面。"
+		return _guide(assembly.target,message)
 	# The wrong cooked sauce is legal but should not consume the neutral
 	# pasta plate for another customer's dish. Keep it as a staged half.
 	for sauce in sauces:
@@ -90,26 +83,10 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 		if Menu.item_id(held) in [I.TOMATO_PASTA_DISH,I.BEEF_PASTA_DISH,I.MUSHROOM_PASTA_DISH] and not wanted.has(held):
 			var stage:=_place(s,["counter"],held)
 			if stage>=0:return _guide(stage,"暂时没有对应订单，意面先放空桌。")
-	# Two chefs holding complementary plates must stage one before the
-	# other can merge. The prospective station is tested by simulation.
-	for part in parts:
-		if not hands.has(part):continue
-		var stage:=_place(s,["counter"],part)
-		if stage<0:continue
-		var m:Dictionary=s.stations[stage].duplicate()
-		m.item=part
-		for other in hands:
-			if other==part or other=="":continue
-			var p:=Cooking.simulate(s,m,other)
-			if not p.is_empty() and (p.hand in wanted or p.item in wanted):
-				return _guide(stage,"一人先将配料盘放空桌，另一人组合意面。")
-	if free:
-		for part in parts:
-			var source:=_take(s,["counter","board"],part)
-			if source<0:continue
-			var merge:=_matching_assembly(s,part,wanted,["counter","board","stove","grill"])
-			if not merge.is_empty() and merge.target!=source:
-				return _guide(source,"取交接桌上的意面盘，加入熟配料。" if part==pasta else "取交接桌上的配料盘，加入熟意面。")
+	var handoff:=_assembly_move(s,hands,parts,wanted,Assembly.HANDOFF)
+	if not handoff.is_empty():return _guide(handoff.target,"一人先将配料盘放空桌，另一人组合意面。")
+	var retrieve:=_assembly_move(s,hands,parts,wanted,Assembly.RETRIEVE,[["counter","board","stove","grill"]])
+	if not retrieve.is_empty():return _guide(retrieve.target,"取交接桌上的意面盘，加入熟配料。" if retrieve.part==pasta else "取交接桌上的配料盘，加入熟意面。")
 	# Detect a cooked-but-unrequested sauce in the real pan. Plate and
 	# stage it to keep the pan available for the required order.
 	if grill>=0 and not waits.is_empty():

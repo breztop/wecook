@@ -18,7 +18,7 @@ func run():
 		var kinds=[]
 		check(terrace.find_children("*","CollisionObject3D",true,false).is_empty(),"exterior cannot change collision")
 		for prop in terrace.get_children():
-			var bounds:AABB=prop.transform*art._bounds(prop)
+			var bounds:AABB=prop.transform*preload("res://kitchen/world/kitchen_item_view.gd").model_bounds(prop)
 			check(bounds.size.length()>.01,"actual mesh: "+str(prop.name))
 			check(bounds.position.z>=5.54-.05,"does not intrude inside kitchen: "+str(prop.name))
 			check(bounds.end.x<=-1.75 or bounds.position.x>=1.75,"clear entrance: "+str(prop.name))

@@ -29,7 +29,7 @@ func _run() -> void:
 		check(cloth.position.is_zero_approx() and cloth.scale.is_equal_approx(Vector3.ONE*1.16),"flag cloth local transform retained before attaching")
 	root.add_child(page)
 	page.set_physics_process(false)
-	check(page._count() == 8 and page.selected == 0, "eight actual arena venues")
+	check(page._count() == 9 and page.selected == 0, "nine actual arena venues")
 	check(page.route.target == District.arena_stop(0), "van starts at first stop")
 	check(page.arena_duration == 300 and page.duration_picker.item_count == 3, "5/10/15 minutes")
 	for i in Map.ARENA_DURATIONS.size():

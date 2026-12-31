@@ -25,7 +25,7 @@ func _blocked_pair(first:Dictionary,second:Dictionary):
 	check(Rules.Cooking.simulate(state,state.stations[board],clean).is_empty(),"occupied board rejects clean crab")
 	check(Rules.Cooking.simulate(state,emptied,clean).is_empty(),"rinse will reject returned clean crab")
 	check(Rules.Cooking.simulate(state,state.stations[pass0],clean).is_empty() and Rules.Cooking.simulate(state,state.stations[pass1],clean).is_empty(),"both full passes reject clean crab")
-	check(Seafood._load(state,"steam",cut)>=0 and Seafood._load(state,"steam",clean)<0,"legal cut crab steamer, whole crab rejected")
+	check(Seafood._place_on(state,"steam",cut)>=0 and Seafood._place_on(state,"steam",clean)<0,"legal cut crab steamer, whole crab rejected")
 	print("SEAFOOD ACTUAL BLOCKED RINSE first_left=",first.left," second_left=",second.left," board=",board," rinse=",rinse," plan=",Seafood.step(state))
 	if baseline:await present(rinse,"取走再切配","blocked_before")
 	else:await present(board,"砧板螃蟹已切好","blocked_after")

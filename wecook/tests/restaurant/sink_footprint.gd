@@ -25,8 +25,8 @@ func run():
 		var sink:=Layout.machine("sink",Vector2i.ZERO,rot)
 		var blocks:=Map.blocks(sink)
 		var built=room._build_station(sink,game.rules.s,[])
-		var fixture=built.root.get_node("CoopVisual")
-		var bounds:AABB=fixture.transform*room.station_art._bounds(fixture)
+		var fixture=built.root.get_node("Visual")
+		var bounds:AABB=fixture.transform*preload("res://kitchen/world/kitchen_item_view.gd").model_bounds(fixture)
 		var cell_center:=Map.world(blocks[1])
 		var min_x:=minf(0,cell_center.x)-.61
 		var max_x:=maxf(0,cell_center.x)+.61
@@ -40,7 +40,7 @@ func run():
 			room.chefs[0].position=Map.world(cell+direction)
 			room.chefs[0].facing=-Map.world(direction).normalized()
 			check(room.aim(0,{"stations":[sink],"players":2,"moving":[-1,-1]}).id==0,"both cells target same sink")
-		check(built.stream!=null and not built.stream.visible,"shared water effect")
+		check(built.fixture.stream!=null and not built.fixture.stream.visible,"shared water effect")
 		built.root.queue_free()
 	var original=room.stations[sink_id]
 	check(original.root.find_children("*","CollisionShape3D",true,false).size()==2,"actual gameplay room uses both collisions")

@@ -11,7 +11,7 @@ const Shadow = preload("res://kitchen/world/contact_shadow.gd")
 const Stage = preload("res://assets/restaurant/stage/restaurant_stage.tscn")
 const ViewCamera = preload("res://modes/restaurant/world/dining_camera.gd")
 const StationArt = preload("res://modes/restaurant/world/station_art.gd")
-const PizzaOven = preload("res://kitchen/world/pizza_oven.gd")
+const Station = preload("res://kitchen/world/kitchen_station.gd")
 const Day = preload("res://modes/restaurant/rules/day.gd")
 const Logistics = preload("res://modes/restaurant/automation/automation_system.gd")
 const Tutorial := preload("res://modes/restaurant/data/tutorial_course.gd")
@@ -324,96 +324,55 @@ func rebuild(s: Dictionary):
 
 
 func _build_station(m: Dictionary, s: Dictionary, key: Array) -> Dictionary:
-	var root = Node3D.new()
+	var kind: String = m.kind
+	var id: String = Menu.MACHINES[kind][1]
+	if m.level > 1:id += "_MK" + str(m.level)
+	var yaw:float=m.rot*PI/2.0
+	var fixture := station_art.create_station(kind,id,yaw,Menu.item_id(kind),kind=="oven" and s.family==3)
+	var root:Node3D = fixture if fixture else Node3D.new()
 	zone.add_child(root)
-	root.position = Map.world(m.cell)
-	var kind = m.kind
-	var height = .71
-	var id = Menu.MACHINES[kind][1]
-	if m.level > 1:
-		id += "_MK" + str(m.level)
-	var center = Vector3.ZERO
-	var item_anchor := Vector3.INF
-	var pizza_oven: Node3D
-	if kind in ["pass","sink"]:
-		var offset = Map.world(Map.blocks(m)[1] - m.cell)
-		barrier(root, offset + Vector3.UP * .56, Vector3(1.09, 1.12, 1.09))
-		if kind == "pass": center = offset * .5
-	if kind == "table":
-		height = station_art.dining_table(root, s.theme, m.rot * PI/2.0)
-		if not m.get("detached", false):
-			var seat = Map.world(Map.chair(m) - m.cell)
-			station_art.dining_chair(root, seat, m.rot * PI/2.0, s.theme)
-			barrier(root, seat + Vector3.UP * .52, Vector3(.95, 1, .95))
-	elif kind == "chair":
-		height = station_art.dining_chair(root, Vector3.ZERO, PI + m.rot * PI/2.0, s.theme)
-	elif kind in ["wall", "window", "door"]:
-		height = station_art.partition(root, kind, m.rot)
+	root.position=Map.world(m.cell)
+	var item:View
+	var meter:MeshInstance3D
+	if fixture:
+		item=fixture.item_view
+		meter=fixture.meter
+		if kind in ["pass","sink"]:
+			var offset=Map.world(Map.blocks(m)[1]-m.cell)
+			barrier(root,offset+Vector3.UP*.56,Vector3(1.09,1.12,1.09))
+			if kind=="pass":
+				var second:=root.get_node("Visual").duplicate() as Node3D
+				root.add_child(second)
+				second.position=offset
+				item.position+=offset*.5
 	else:
-		var pizza: bool = kind == "oven" and s.family == 3
-		var shared := "counter" if pizza else StationArt.shared_kind(kind, id)
-		if not shared.is_empty():
-			var anchor := station_art.mount(root, shared, m.rot * PI/2.0)
-			if anchor != Vector3.INF:
-				item_anchor = anchor
-				height = anchor.y
-				if pizza:
-					# Same hearth, chimney, fire and indicator as the campaign.
-					pizza_oven = PizzaOven.new()
-					root.add_child(pizza_oven)
-					pizza_oven.rotation.y = m.rot*PI/2.0
-					item_anchor = Vector3(0,1.01,.355).rotated(Vector3.UP,pizza_oven.rotation.y)
-					height = item_anchor.y
-				if kind == "pass":
-					var second := Node3D.new()
-					root.add_child(second)
-					second.position = center * 2
-					station_art.mount(second, shared, m.rot * PI/2.0)
-					var trim := StationArt.Trim.new()
-					root.add_child(trim)
-					trim.rotation.y = m.rot * PI/2.0
-					trim.service_counter(0, 1)
-			else:
-				shared = ""
-		if shared.is_empty():
-			height = station_art.appliance(root, kind, id, m.rot * PI/2.0)
-	root.add_child(Shadow.new(1.65, 1.65, 4))
-	barrier(root, Vector3.UP * .56, Vector3(1.09, 1.12, 1.09))
-	var item = View.new()
-	root.add_child(item)
-	item.position = center + (Vector3.UP*height if item_anchor == Vector3.INF else item_anchor)
-	# Existing grabber mesh has a lower claw, not a serving surface on
-	# its top; position the item near the actual output arm.
-	if kind == "grab":
-		item.position = Vector3(0,.90 if m.level==1 else .94,.30).rotated(Vector3.UP,m.rot*PI/2.0)
-	var ports: Array[MeshInstance3D] = []
+		var height:=.71
+		match kind:
+			"table":
+				height=station_art.dining_table(root,s.theme,yaw)
+				if not m.get("detached",false):
+					var seat=Map.world(Map.chair(m)-m.cell)
+					station_art.dining_chair(root,seat,yaw,s.theme)
+					barrier(root,seat+Vector3.UP*.52,Vector3(.95,1,.95))
+			"chair":height=station_art.dining_chair(root,Vector3.ZERO,PI+yaw,s.theme)
+			"wall","window","door":height=station_art.partition(root,kind,m.rot)
+			_:height=station_art.appliance(root,kind,id,yaw)
+		root.add_child(Shadow.new(1.65,1.65,4))
+		barrier(root,Vector3.UP*.56,Vector3(1.09,1.12,1.09))
+		item=View.new()
+		root.add_child(item)
+		item.position=Vector3.UP*height
+		if kind=="grab":item.position=Vector3(0,.90 if m.level==1 else .94,.30).rotated(Vector3.UP,yaw)
+		meter=MeshInstance3D.new()
+		StationArt.Trim.configure_meter(meter,Vector3(0,height+.42,.01))
+		meter.hide()
+		root.add_child(meter)
+	var ports:Array[MeshInstance3D]=[]
 	if kind in Menu.Book.AUTO:
-		ports = station_art.automation_ports(root,Logistics.outputs(m),item.position.y)
+		ports=station_art.automation_ports(root,Logistics.outputs(m),item.position.y)
 		if kind=="split":
-			# Keep both arrowheads visible beside a carried plate, rather
-			# than hiding the preference under the actual food mesh.
-			for port in ports:
-				var direction:=port.basis.z
-				port.position=direction*.50+Vector3.UP*(item.position.y+.14)
-	item.oven = is_instance_valid(pizza_oven)
-	var base_anchor: Vector3 = item.position
-	# Only floor steam/grill have the original mechanism-specific emitter.
-	# All ordinary cooking particles now come from shared service_effects.
-	var steam := StationArt.FloorStation.mount_process_fx(root,Cooking.kind_of(kind),item.position) if kind in ["steam","seafood_grill"] else null
-	var rinse = root.find_child("RinseAppliance",true,false) if kind == "rinse" else null
-	var knife = root.find_child("K_CUTTING_BOARD_knife",true,false) if kind == "board" else null
-	var stream = root.find_child("WaterStream",true,false) if kind == "sink" else null
-	if stream: stream.hide()
-	if id == "CRATE":
-		station_art.stock(root, item, kind, m.rot * PI/2.0)
-	var meter := MeshInstance3D.new()
-	StationArt.Trim.configure_meter(meter, Vector3(0, height + .42, .01))
-	meter.material_override.albedo_color = Color("#8ef1d8")
-	meter.hide()
-	root.add_child(meter)
-	return {"root":root, "item":item, "anchor":base_anchor, "ports":ports, "pizza_oven":pizza_oven, "steam":steam, "rinse":rinse, "knife":knife, "stream":stream, "last_time":0.0, "last_item":"", "work_age":INF, "meter":meter, "cleaner_lamp":root.find_child("CleaningActive",true,false) if kind=="cleaner" else null, "hint":"", "visual_key":key,
-		"draw_key":[], "slot":null, "catch":Cooking.kind_of(kind) == Menu.K.CATCH,
-		"garnish":root.get_node_or_null("CoopVisual/CoopTrim")}
+			for port in ports:port.position=port.basis.z*.50+Vector3.UP*(item.position.y+.14)
+	return {"root":root,"fixture":fixture,"item":item,"anchor":item.position,"ports":ports,"last_time":0.0,"last_item":"","work_age":INF,"meter":meter,"cleaner_lamp":root.find_child("CleaningActive",true,false) if kind=="cleaner" else null,"hint":"","visual_key":key,"draw_key":[],"slot":null}
 
 
 # Hidden/unused seats must not reserve physical space or retain held visuals.
@@ -818,8 +777,10 @@ func draw(s: Dictionary, dt: float):
 		# No gameplay state is cached or modified, including on replica peers.
 		var moving: int = s.moving.find(i)
 		var burning: bool = m.get("fire",false)
-		var live: bool = v.work_age < .20 or burning or v.has("flame") or v.catch or m.kind in ["rinse","table"] or m.get("pickup",false)
-		if is_instance_valid(v.pizza_oven) and m.item not in ["",Menu.key(Menu.I.TRAY_0)]:live = true
+		var fixture:Station=v.fixture
+		var capture:bool=fixture!=null and fixture.kind==Menu.K.CATCH
+		var live:bool=v.work_age<.20 or burning or v.has("flame") or capture or m.kind in ["rinse","table"] or m.get("pickup",false)
+		if fixture!=null and fixture.oven!=null and m.item not in ["",Menu.key(Menu.I.TRAY_0)]:live=true
 		var key: Array = [s.round,s.family,s.phase,s.paused,home,locale,m.item,m.units,m.time,moving,burning,
 			s.stock if m.kind == "rack" else 0,s.bin if m.kind == "trash" else 0,m.get("filter","") if m.kind == "grab" else "",s.spills.size() if m.kind=="cleaner" else 0]
 		# Sample actual work progression independently of cached visual geometry.
@@ -835,10 +796,8 @@ func draw(s: Dictionary, dt: float):
 		v.last_item = m.item
 		if key!=v.draw_key and Cooking.kind_of(m.kind)>=0:v.slot=Cooking.slot_for(s,m)
 		var slot:Menu.State.Slot = v.slot
-		var knife_rotation := 0.0
 		if slot!=null:
 			slot.working = effect_active and v.work_age < .20 and Cooking.work(s,m)
-			if is_instance_valid(v.knife):knife_rotation = station_effects.knife_angle(slot)
 			if effect_active and moving < 0:
 				var washed: bool = m.kind == "sink" and previous_time > 0.0 and m.units < previous_units
 				var rules = Menu.rules(s.family)
@@ -857,31 +816,25 @@ func draw(s: Dictionary, dt: float):
 		if m.kind in Menu.sources and Menu.MACHINES[m.kind][1] == "CRATE":
 			item = m.kind
 			title = Menu.ITEMS[item][0]
-		elif v.catch:
+		elif capture:
 			title = Menu.ITEMS[m.kind][0] if item != "" else tr("等待补充")
 		elif m.kind == "rack":
 			title = tr("净盘") + " ×" + str(s.stock) if item == "" else Menu.ITEMS[item][0]
 		else:
 			title = Menu.MACHINES[m.kind][0] if item == "" else Menu.ITEMS[item][0]
-		var duration:float=0.0
-		if not home:
-			duration=Menu.State.FoodRules.processing_duration(slot,Menu.rules(s.family)) if slot!=null else (Cooking.processing(s,m) if m.kind=="cleaner" else 0.0)
+		var duration:=0.0
+		if fixture!=null and slot!=null:
+			duration=fixture.render_content(slot,Menu.rules(s.family),s.elapsed,effect_active)
+		elif slot!=null:
+			v.item.show_slot(slot,-1,6)
+			duration=Menu.State.FoodRules.processing_duration(slot,Menu.rules(s.family))
+		else:
+			v.item.show_item(Menu.item_id(item),clampi(m.units,1,6) if item=="dirty" else 1)
+			if m.kind=="cleaner":duration=Cooking.processing(s,m)
+		if home:duration=0.0
 		if duration > 0:
 			title = "%s %d%%" % [tr(Menu.MACHINES[m.kind][0]), int(100 * m.time / duration)]
-		var working: bool = not home and not s.paused and s.phase == "open" and v.work_age < .20 and duration > 0
-		var heating: bool = not home and not s.paused and s.phase == "open" and duration > 0
-		if is_instance_valid(v.pizza_oven):
-			v.pizza_oven.update_fire(Menu.item_id(m.item),s.elapsed,Menu.rules(s.family).bake_time+Menu.rules(s.family).burn_grace-m.time)
-		if is_instance_valid(v.steam):
-			v.steam.call("set_active",heating)
-		if is_instance_valid(v.knife):
-			v.knife.rotation.z = knife_rotation
-		if is_instance_valid(v.stream):
-			v.stream.visible = working
-		if is_instance_valid(v.rinse):
-			v.rinse.call("set_washing",working)
-			var anchor = v.rinse.get_node("CleanOutputAnchor" if Menu.item_id(item) in Menu.State.RINSE_MAP.values() else "DirtyInputAnchor")
-			v.item.position = v.root.to_local(anchor.global_position)
+		var heating:bool=effect_active and duration>0.0
 		if m.kind=="cleaner":
 			if duration>0.0:
 				title=tr("自动清扫中")+" %d%%"%int(100*clampf(m.time/duration,0,1))
@@ -937,36 +890,20 @@ func draw(s: Dictionary, dt: float):
 			v.erase("fire_smoke")
 		if moving >= 0:
 			title = "P%d 搬运" % (moving + 1)
-		if slot!=null:
-			v.item.show_slot(slot,-1,6)
-		else:
-			v.item.show_item(Menu.item_id(item),clampi(m.units,1,6) if item=="dirty" else 1)
-		if m.kind=="rinse" and v.item.get_child_count() and v.item.get_child(0).has_method("set_carried"):
-			v.item.get_child(0).call("set_carried",true)
-		if v.catch:
-			var offset := Menu.State.catch_offset(slot) * .28
-			v.item.position=v.anchor+offset.rotated(Vector3.UP,m.rot*PI/2.0)
-			if v.item.get_child_count() and v.item.get_child(0).has_method("set_carried"):
-				v.item.get_child(0).call("set_carried",true)
 
 		v.hint = tr(title)
 		var ready_window:float=Tutorial.FryLesson.remaining(s,m)
 		var ready_meter:bool=not home and ready_window>=0.0
 		var processing := duration > 0 or burning or ready_meter
-		var garnish = v.garnish
-		if garnish and garnish.burner:
-			garnish.burner.visible = heating or (not home and not s.paused and s.phase == "open" and (Menu.item_id(m.item) in Menu.State.FULL_POTS or Menu.item_id(m.item) in Menu.State.HOT))
-		v.meter.visible = processing
-		if processing:
-			if ready_meter:
-				# The same progress mesh now shrinks during the real safe
-				# serving window. No extra geometry, timer or collision.
-				v.meter.scale.x=clampf(ready_window/Menu.rules(s.family).burn_grace,.03,1.0)
-				v.meter.material_override.albedo_color=Color("#ff786a") if ready_window<=4.0 else Color("#ffd36b")
-			else:
-				v.meter.scale.x = clampf(m.time / (Cooking.FIRE_WORK_TIME if burning else duration),.03,1.0)
-				v.meter.material_override.albedo_color = Color("#ff875c") if burning else Color("#8ef1d8")
-			v.meter.position.x = .54 * (v.meter.scale.x - 1)
+		var progress:=0.0
+		var color:=Station.MINT
+		if ready_meter:
+			progress=clampf(ready_window/Menu.rules(s.family).burn_grace,.03,1.0)
+			color=Color("#ff786a") if ready_window<=4.0 else Color("#ffd36b")
+		elif processing:
+			progress=clampf(m.time/(Cooking.FIRE_WORK_TIME if burning else duration),.03,1.0)
+			if burning:color=Color("#ff875c")
+		Station.Trim.paint_meter(v.meter,progress,color,processing)
 
 	for dst in arrivals:
 		var src: int = arrivals[dst]

@@ -20,7 +20,7 @@ func run():
 			check(is_equal_approx(setting.rotation.y,rot*PI/2.0),"direction follows table")
 			check(setting.find_children("*","CollisionObject3D",true,false).is_empty(),"decoration no collision")
 			for part in setting.get_children():
-				var b: AABB = table.global_transform.affine_inverse()*part.global_transform*(part.get_aabb() if part is MeshInstance3D else art._bounds(part))
+				var b: AABB = table.global_transform.affine_inverse()*part.global_transform*(part.get_aabb() if part is MeshInstance3D else preload("res://kitchen/world/kitchen_item_view.gd").model_bounds(part))
 				check(b.position.y>=.89-.005,"above table")
 				check(b.end.y<=1.06,"does not obscure customer")
 				check(b.size.length()>.001,"real mesh")

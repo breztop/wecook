@@ -27,24 +27,10 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 		var recovery:=_cookware_recovery(s,hands,cooker,Menu.key(I.POT_BURNT),Menu.key(I.POT),[
 			"清理焦锅，保留空锅。","将空锅放回煮饭台。","米饭已烧焦，空手取出焦锅。","米饭已烧焦，手中物品先放空桌。"])
 		if not recovery.is_empty():return recovery
-	for guest in waits:
-		if hands.has(guest.dish):
-			return _guide(guest.table,"鱼肉刺身完成，送到已点餐的标记餐桌。" if guest.dish==fish else "鱼肉寿司完成，送到已点餐的标记餐桌。")
-	if free:
-		for guest in waits:
-			var ready:=_take(s,["counter","board"],guest.dish)
-			if ready>=0:return _guide(ready,"取交接桌刺身，送给对应顾客。" if guest.dish==fish else "取交接桌寿司，送给对应顾客。")
-	# A completed plate can be exchanged directly with a clean plate
-	# on its counter. Prefer an empty-handed teammate above, otherwise
-	# check the same canonical transfer and retain the spare clean plate.
-	if hands.has(plate):
-		for guest in waits:
-			var exchange:=_find(s,["counter"],func(m):
-				if m.item!=guest.dish:return false
-				var p:=Cooking.simulate(s,m,plate)
-				return p.get("hand","")==guest.dish and p.get("item","")==plate)
-			if exchange>=0:
-				return _guide(exchange,"用净盘交换刺身，净盘保留再用。" if guest.dish==fish else "用净盘交换寿司，净盘保留再用。")
+	var service:=_service(s,hands,waits,func(g):return "鱼肉刺身完成，送到已点餐的标记餐桌。" if g.dish==fish else "鱼肉寿司完成，送到已点餐的标记餐桌。",
+		func(g):return "取交接桌刺身，送给对应顾客。" if g.dish==fish else "取交接桌寿司，送给对应顾客。",
+		func(g):return "用净盘交换刺身，净盘保留再用。" if g.dish==fish else "用净盘交换寿司，净盘保留再用。")
+	if not service.is_empty():return service
 	var care:=_plate_care(s,hands,false)
 	if not care.is_empty():return care
 	if waits.is_empty():return _plate_care(s,hands,true)
@@ -76,24 +62,10 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 			var stage:=_place(s,["counter"],part)
 			if stage>=0:return _guide(stage,"顾客点刺身，寿司先放空桌。" if part==roll else "顾客点刺身，寿司配料先放空桌。")
 		return _plate_care(s,hands,s.stock<=1)
-	for part in parts:
-		if not hands.has(part):continue
-		var merge:=_merge(s,part)
-		if not merge.is_empty():return merge
-	# Two compatible plated halves in two real hands need an actual
-	# counter to merge. Check the canonical hand planner on that
-	# candidate state before advising a transfer.
-	for part in parts:
-		if not hands.has(part):continue
-		var stage:=_place(s,["counter"],part)
-		if stage<0:continue
-		var staged:Dictionary=s.stations[stage].duplicate()
-		staged.item=part
-		for other in hands:
-			if other==part or other=="":continue
-			var p:=Cooking.simulate(s,staged,other)
-			if not p.is_empty() and (p.hand==roll or p.item==roll):
-				return _guide(stage,"一人先将配料盘放空桌，另一人组合寿司。")
+	var assembly:=_assembly_move(s,hands,parts,[roll],Assembly.HELD)
+	if not assembly.is_empty():return _guide(assembly.target,"两盘可组合寿司，净盘保留再用。" if assembly.spare else "将交接桌配料组合成寿司。")
+	var handoff:=_assembly_move(s,hands,parts,[roll],Assembly.HANDOFF)
+	if not handoff.is_empty():return _guide(handoff.target,"一人先将配料盘放空桌，另一人组合寿司。")
 	# Retrieve an actual staged half before asking for more ingredients.
 	# If the cooked rice can finish that half, don't spend another plate.
 	if free:

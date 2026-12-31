@@ -8,7 +8,6 @@ extends "res://kitchen/world/kitchen_station.gd"
 # the opaque full-floor highlight with a narrow noninteractive perimeter.
 @export var outline_focus := false
 const ProcessFX := preload("res://assets/equipment/seafood/effects/seafood_process_effect.tscn")
-var process_fx: CPUParticles3D
 func _ready()->void:
 	super._ready()
 	if floor_fixture==null:return
@@ -29,7 +28,10 @@ func _ready()->void:
 		rinse_clean_anchor=to_local(rinse_machine.get_node("CleanOutputAnchor").global_position)
 		item_view.position=rinse_dirty_anchor
 	elif fixture.has_node("FoodAnchor"):
-		item_view.position=to_local(fixture.get_node("FoodAnchor").global_position)
+		# Movable floor equipment originally uses the inner vessel marker;
+		# retain that exact height (soup/grill differ by less than a cm).
+		var anchor:=fixture.find_child("FoodAnchor",true,false) as Node3D if movable else fixture.get_node("FoodAnchor") as Node3D
+		item_view.position=to_local(anchor.global_position)
 	if live_display!=null and fixture.has_node("FoodAnchor"):
 		var display:=live_display.instantiate() as Node3D
 		fixture.get_node("FoodAnchor").add_child(display)
@@ -38,7 +40,8 @@ func _ready()->void:
 	status.position=item_view.position+Vector3(0,.65,0)
 	title.position=item_view.position+Vector3(0,.85,0)
 	if not _preview:
-		meter.position.y=item_view.position.y+.47
+		meter.position.y=item_view.position.y+(.42 if movable else .47)
+	item_base_anchor=item_view.position
 
 	# Only the new seafood floor appliances use this reusable display effect.
 	process_fx = mount_process_fx(self,kind,item_view.position)
@@ -59,12 +62,10 @@ func render_slot(state: State, focus_mask: int, smooth := false) -> void:
 	# The catch status already says "Catch seafood"/"Waiting for seafood".
 	# Do not stack an identical title over the live item on these pools.
 	if outline_focus and kind==State.Kind.CATCH:title.hide()
-	if process_fx == null:return
-	var slot := state.slots[station_id]
-	# Actual raw-to-cooked phase only. No idle, ready or burnt smoke,
-	# and no new authority, timer or protocol fields.
-	var processing: bool = not _preview and state.phase == State.Phase.RUNNING and State.FoodRules.processing_duration(slot,state.rules) > 0
-	process_fx.call("set_active",processing)
+func render_content(slot:State.Slot,rules:State.Rules,elapsed:float,active:bool,rack_count:=-1,smooth:=false) -> float:
+	var duration:=super.render_content(slot,rules,elapsed,active,rack_count,smooth)
+	if process_fx:process_fx.call("set_active",active and duration>0)
+	return duration
 
 static func pool_focus_outline(footprint:Vector2)->ArrayMesh:
 	# Four narrow opaque bars in a single mesh, no new physics shape.

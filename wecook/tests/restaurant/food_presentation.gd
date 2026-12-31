@@ -31,7 +31,7 @@ func run():
 	var s = r.s
 	var oven_id := find(r,"oven")
 	var ov = game.room.stations[oven_id]
-	check(is_instance_valid(ov.pizza_oven) and ov.item.oven,"campaign pizza hearth and portion scale")
+	check(is_instance_valid(ov.fixture.oven) and ov.item.oven,"campaign pizza hearth and portion scale")
 	for step in 300:
 		r.tick(.1)
 		if not s.guests.is_empty() and s.guests[0].state == "order": break
@@ -45,7 +45,7 @@ func run():
 	use(r,"tray")
 	use(r,"oven")
 	game.room.draw(s,.04)
-	check(ov.item._displayed == I.BASE_7 and ov.pizza_oven.fire.scale.y > .6,"raw assembled pizza hearth visible")
+	check(ov.item._displayed == I.BASE_7 and ov.fixture.oven.fire.scale.y > .6,"raw assembled pizza hearth visible")
 	process(r,"oven",Menu.rules(3).bake_time)
 	game.room.draw(s,.04)
 	check(ov.item._displayed == I.HOT_PIZZA,"baked pizza at hearth anchor")
@@ -73,19 +73,18 @@ func run():
 	# Inspect all four orientations of the original floor anchors, including
 	# the nonzero x/z offsets which a height-only adapter used to discard.
 	var art := StationArt.new()
-	for name in ["seafood_catch","seafood_floor_steam","seafood_floor_soup","seafood_floor_grill","seafood_floor_rinse","bao_roll","bao_form","bao_proof"]:
+	for kind in ["dirty_crab","steam","soup","seafood_grill","rinse","bao_roll","bao_form","bao_proof"]:
 		for rot in 4:
-			var node := Node3D.new()
+			var node:=art.create_station(kind,Menu.MACHINES[kind][1],rot*PI/2,Menu.item_id(kind),false)
 			root.add_child(node)
-			var at: Vector3 = art.mount(node,name,rot*PI/2)
 			var target := node.find_child("FoodAnchor",true,false) as Node3D
-			if target == null: target = node.find_child("DirtyInputAnchor",true,false) as Node3D
-			check(target != null and at.distance_to(node.to_local(target.global_position)) < .005,"full anchor %s rotation %d" % [name,rot])
+			if target == null: target=node.find_child("DirtyInputAnchor",true,false) as Node3D
+			check(target!=null and node.item_view.position.distance_to(node.to_local(target.global_position))<.005,"full anchor %s rotation %d"%[kind,rot])
 			node.queue_free()
 	# Same cell in next cuisine must not retain a pizza-specific hearth.
 	game.begin(2,{"mode":"practice","family":6,"seed":1})
 	var cake_oven := find(game.rules,"oven")
-	check(not is_instance_valid(game.room.stations[cake_oven].pizza_oven),"generic cake oven retained")
+	check(not is_instance_valid(game.room.stations[cake_oven].fixture.oven),"generic cake oven retained")
 	game.queue_free()
 	await process_frame
 	print("Restaurant food presentation: %d checks, %d failures" % [total,errors])

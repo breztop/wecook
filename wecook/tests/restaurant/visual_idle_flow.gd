@@ -39,13 +39,13 @@ func run():
 	r.tick(.31)
 	game.room.draw(s,.02)
 	check(view.meter.scale.x>.03,"work progress increases")
-	check(is_instance_valid(view.knife) and absf(view.knife.rotation.z)>.01,"knife animates")
+	check(is_instance_valid(view.fixture.knife) and absf(view.fixture.knife.rotation.z)>.01,"knife animates")
 	r.workers[0]=-1
 	game.room.draw(s,.25)
-	check(is_zero_approx(view.knife.rotation.z),"idle chopping animation stops without new snapshot")
+	check(is_zero_approx(view.fixture.knife.rotation.z),"idle chopping animation stops without new snapshot")
 	s.paused=true
 	game.room.draw(s,.01)
-	check(is_zero_approx(view.knife.rotation.z),"paused work is inactive")
+	check(is_zero_approx(view.fixture.knife.rotation.z),"paused work is inactive")
 	s.paused=false
 	# Complete the same first order: dough already on board, then tomato/cheese.
 	r.workers[0]=board

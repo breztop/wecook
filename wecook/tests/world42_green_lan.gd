@@ -1,10 +1,13 @@
 extends "res://tests/world41_pork_lan.gd"
 const GREEN_WEST:=Vector2i(-10,0)
 const GREEN_EAST:=Vector2i(10,0)
+func green_level_id()->int:return 38
+func green_bounds()->Rect2i:return Rect2i(-14, -10, 29, 16)
 func build_safe()->void:
 	safe.clear()
-	for x in range(-14,15):
-		for z in range(-10,6):
+	var bounds:=green_bounds()
+	for x in range(bounds.position.x,bounds.end.x):
+		for z in range(bounds.position.y,bounds.end.y):
 			var p:=at(Vector2i(x,z));var ok:=room.flight._clear(p)
 			for d in [Vector3.ZERO,Vector3(.29,0,0),Vector3(-.29,0,0),Vector3(0,0,.29),Vector3(0,0,-.29)]:
 				if room.motion.support(p+d)==null:ok=false
@@ -99,23 +102,11 @@ func guest_flow()->void:
 		print("GREEN LAN GUEST meal ",i+1," auto plates ",room.state.clean_plates," elapsed ",room.state.elapsed)
 		if not pork_expect(await go(GREEN_EAST),"actual east clear region"):return
 func run()->void:
-	var args:=OS.get_cmdline_user_args();var host:=args[0]=="host";actor=1 if host else 2
-	game=load("res://game/game.tscn").instantiate();game.campaign_path="";game.audio.silent=true;game.lan.match_log.enabled=false;root.add_child(game)
-	if not host:await create_timer(.65).timeout
-	game._open_lobby("",false,false);game.page.set_online(false);game.page.port.text=args[1]
-	if host:game.campaign.all_levels=true;game.campaign.last=38;game.page.host.pressed.emit()
-	else:game.page.address.text="127.0.0.1";game.page.join.pressed.emit()
-	await game.lan.map_entered;await process_frame
-	if host:game.page.park(Order.stop_for_id(38));await create_timer(.4).timeout;game.page.get_node("Briefing/CoOp").pressed.emit()
-	var deadline:=Time.get_ticks_msec()+11000
-	while not game.lan._round_live and Time.get_ticks_msec()<deadline:
-		if host and game.choosing and game.lan.synced:
-			for button in game.page.find_children("*","Button",true,false):
-				if button.text==tr("Start"):button.pressed.emit();break
-		await process_frame
-	if not game.lan._round_live:check(false,"actual start");quit(1);return
-	room=game.kitchen;motion=room.motion;build_safe()
-	if not pork_expect(game._level_index==38 and room.networked and room.state.rules.auto_plates and room.state.rules.plate_stock==4,"formal display42 finite automatic plates"):return
+	var args:=OS.get_cmdline_user_args();var host:=args[0]=="host"
+	var level_id:=green_level_id()
+	if not await start_lan_level(level_id):return
+	build_safe()
+	if not pork_expect(game._level_index==level_id and room.networked and room.state.rules.auto_plates and room.state.rules.plate_stock==4,"formal display%d finite automatic plates" % Order.display_number(level_id)):return
 	if host:
 		green_host_trace()
 		await host_flow()
@@ -126,12 +117,5 @@ func run()->void:
 		if not pork_expect(await until_done(func():return pork_east(),16000),"guest actual terminal east region"):return
 		await create_timer(.9).timeout
 	print("GREEN LAN ",args[0]," served ",room.state.served," auto plates ",room.state.clean_plates," washed ",room.state.plates_washed," elapsed ",room.state.elapsed," failures ",failures)
-	if host:game._return_to_map()
-	else:await game.lan.map_entered
-	await process_frame;check(game.page is Game.MapPage and game.page.selected==Order.stop_for_id(38),"actual return flag42")
-	if host:game._show_home()
-	else:
-		while game.lan.active:await process_frame
-	game.queue_free();await process_frame
-	await create_timer(.25).timeout
-	quit(int(failures>0))
+	await return_lan_map(level_id)
+	await close_lan_game(0.0, 1, .25)

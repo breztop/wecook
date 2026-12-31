@@ -27,15 +27,15 @@ func _run() -> void:
 			var m = s.stations[i]
 			var v = room.stations[i]
 			if Menu.MACHINES[m.kind][1] == "CATCH":
-				check(v.root.has_node("CoopVisual"),"shared live capture fixture")
+				check(v.root.has_node("Visual"),"shared live capture fixture")
 				check(v.item.get_child_count() > 0,"live catch model")
-				check(not v.root.has_node("CoopStockTrim"),"no duplicate crate")
+				check(v.fixture.kind==State.Kind.CATCH,"no duplicate crate")
 			elif m.kind in ["mixer","oven","griddle"]:
-				check(v.root.has_node("CoopVisual"),"shared appliance "+m.kind)
+				check(v.root.has_node("Visual"),"shared appliance "+m.kind)
 			elif Menu.MACHINES[m.kind][1] == "CRATE":
 				found += 1
-				check(v.root.has_node("CoopVisual"), "shared stock shell "+m.kind)
-				check(v.root.has_node("CoopStockTrim"), "shared stock trim "+m.kind)
+				check(v.root.has_node("Visual"), "shared stock shell "+m.kind)
+				check(v.fixture.trim!=null and v.fixture.kind==State.Kind.CRATE, "shared stock trim "+m.kind)
 				var lid = v.root.find_child("K_INGREDIENT_CRATE_lid",true,false)
 				check(lid != null and not lid.visible,"open crate "+m.kind)
 				check(v.item.get_child_count() > 0, "stock food "+m.kind)
@@ -59,15 +59,12 @@ func _run() -> void:
 	for key in Menu.sources:
 		if Menu.MACHINES[key][1] != "CRATE":
 			continue
-		var parent := Node3D.new()
-		room.add_child(parent)
-		var anchor: Vector3 = room.station_art.mount(parent,"crate",0)
-		var stock = View.new()
-		parent.add_child(stock)
-		stock.position = anchor
-		room.station_art.stock(parent,stock,key,0)
-		check(stock.get_child_count() > 0,"all source keys "+key)
-		parent.queue_free()
+		var fixture=room.station_art.create_station(key,"CRATE",0,Menu.item_id(key),false)
+		room.add_child(fixture)
+		var slot:=State.Slot.new(State.Kind.CRATE,Menu.item_id(key))
+		fixture.render_content(slot,Menu.rules(0),0.0,false)
+		check(fixture.item_view.get_child_count() > 0,"all source keys "+key)
+		fixture.queue_free()
 	for dish in Menu.PRICES:
 		var view = View.new()
 		room.add_child(view)

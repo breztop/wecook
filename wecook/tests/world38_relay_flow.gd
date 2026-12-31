@@ -9,11 +9,14 @@ func _run()->void:
 	for actor in [1,2]:
 		regions[actor]=reachable(kitchen,kitchen.spawns[actor].position)
 		var actual:=targets_for(actor)
+		check(regions[actor].size()==129 and actual.size()==55,"repaired connected grid and actual target count")
 		print("WORLD38 P",actor," connected ",regions[actor].size()," actual ",actual.size(),"/",kitchen.stations.size())
 		for station in kitchen.stations.values():
 			check(actual.has(station.station_id),"real target P%d %s"%[actor,station.station_id])
 	check(regions[1]==regions[2],"two cooks share original connected chain")
 	check(kitchen.stations.size()==55,"all 55 workstations retained")
+	check(kitchen.motion.tracks.size()==1 and kitchen.motion.tracks[0].size()==13,"original 13-stop belt retained")
+	check(kitchen.state.rules.duration==394 and kitchen.state.rules.order_schedule.size()==16 and kitchen.state.rules.plate_stock==4,"original time, tickets and finite plates preserved")
 	check(kitchen.motion.support(Vector3(0,0,0))==null,"open center remains water")
 	kitchen.set_view(0);kitchen.set_zoom(3)
 	for station in kitchen.stations.values():

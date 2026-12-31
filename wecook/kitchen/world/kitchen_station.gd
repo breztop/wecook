@@ -21,12 +21,17 @@ const BLUE := Color("#a7c4ff")
 @export var station_label: String
 @export var reach_size := Vector2(1.65, 1.15)
 
+# Layout-driven stations use the same fixture and renderer as authored
+# kitchens, but keep the restaurant's grid collision, meter and label policy.
+var movable := false
+var movable_yaw := 0.0
 var _preview := false
 var _progress := 0.0
 var meter: MeshInstance3D
 var pan: Node3D
 var knife: Node3D
 var stream: Node3D
+var process_fx: CPUParticles3D
 const Trim := preload("res://kitchen/world/station_trim.gd")
 var trim: Trim
 
@@ -40,6 +45,7 @@ var rinse_machine: Node3D
 var capture_machine: Node3D
 var rinse_dirty_anchor: Vector3
 var rinse_clean_anchor: Vector3
+var item_base_anchor: Vector3
 const APPLIANCES := {
 	State.Kind.BAO_MIX: "res://assets/equipment/appliances/K_STAND_MIXER.glb",
 	State.Kind.BAO_PROOF: "res://assets/equipment/bao/proof_slot_visual.tscn",
@@ -86,17 +92,26 @@ func _ready() -> void:
 	# before entering the tree. Eager Node.new() allocations become orphaned.
 	meter = MeshInstance3D.new()
 	trim = Trim.new()
+	if movable:
+		$Visual.rotation.y += movable_yaw
+		item_view.position = item_view.position.rotated(Vector3.UP,movable_yaw)
+		# The runtime layout owns the two-cell fixtures' occupancy.
+		var collision := $Collision as CollisionShape3D
+		collision.shape = BoxShape3D.new()
+		collision.shape.size = Vector3(1.09,1.12,1.09)
+		collision.position.y = .56
 	if kind == State.Kind.PIZZA_TRAY:
-		mount_tray_visual(self)
+		mount_tray_visual($Visual if movable else self)
 		item_view.position.y = .91
 	elif kind == State.Kind.OVEN and pizza_oven:
 		oven = Oven.new()
 		add_child(oven)
 		item_view.oven = true
-		item_view.position = Vector3(0,1.01,.355)
+		item_view.position = Vector3(0,1.01,.355).rotated(Vector3.UP,movable_yaw)
+		oven.rotation.y = movable_yaw
 		status.position.y = 1.98
 		title.position.y = 2.21
-	elif kind in APPLIANCES:
+	elif kind in APPLIANCES and not (movable and get("floor_fixture") != null):
 		var appliance := mount_appliance_visual($Visual,kind)
 		var machine: Node3D = appliance.machine
 		if kind == State.Kind.BAO_CRIMP:
@@ -110,11 +125,16 @@ func _ready() -> void:
 			rinse_dirty_anchor = to_local(machine.get_node("DirtyInputAnchor").global_position)
 			rinse_clean_anchor = to_local(machine.get_node("CleanOutputAnchor").global_position)
 			item_view.position = rinse_dirty_anchor
-		elif (kind in State.BAO_KINDS or kind in [State.Kind.SOUP, State.Kind.SEAFOOD_GRILL]) and machine.has_node("FoodAnchor"):
+		elif (movable or kind in State.BAO_KINDS or kind in [State.Kind.SOUP, State.Kind.SEAFOOD_GRILL]) and machine.has_node("FoodAnchor"):
 			item_view.position = to_local(machine.get_node("FoodAnchor").global_position)
 		status.position.y = item_view.position.y + (0.73 if kind == State.Kind.BAO_CRIMP else 0.46)
 	_preview = get_viewport().has_meta("kitchen_preview")
-	add_child(trim)
+	var trim_in_visual := movable and kind in [State.Kind.PLATES, State.Kind.RETURNS, State.Kind.RANGE, State.Kind.PAN, State.Kind.FRYER]
+	if trim_in_visual:
+		$Visual.add_child(trim)
+	else:
+		add_child(trim)
+		trim.rotation.y = movable_yaw
 	if kind == State.Kind.HATCH:
 		trim.service_counter(pass_style, pass_section, pass_outfeed)
 	elif kind == State.Kind.PLATES and compact and $Visual/Mat.visible:
@@ -127,28 +147,39 @@ func _ready() -> void:
 	elif kind == State.Kind.CRATE:
 		if not custom_crate_trim:
 			trim.market(crate_item)
-	elif not _preview and (not compact or kind in [State.Kind.RANGE,State.Kind.PAN,State.Kind.FRYER]):
+	elif not _preview and ((not compact and not movable) or kind in [State.Kind.RANGE,State.Kind.PAN,State.Kind.FRYER]):
 		trim.dress(kind)
-	if compact and kind not in [State.Kind.HATCH, State.Kind.DRAIN, State.Kind.CRATE, State.Kind.RETURNS]:
+	if compact and kind not in [State.Kind.HATCH, State.Kind.DRAIN, State.Kind.CRATE, State.Kind.RETURNS] and (not movable or kind in [State.Kind.RANGE,State.Kind.PAN,State.Kind.FRYER]):
 		trim.scale = Vector3(0.72,0.92,0.99)
 	if _preview:
 		add_child(meter)
 		meter.hide()
 	else:
-		add_child(preload("res://kitchen/world/contact_shadow.gd").new(1.49 if compact else 2.35, 1.49 if compact else 1.79, 5.0))
-		selection.material_override = selection.material_override.duplicate()
-		Trim.configure_meter(meter, Vector3(0, 1.47, 0.01))
+		add_child(preload("res://kitchen/world/contact_shadow.gd").new(1.65 if movable else (1.49 if compact else 2.35), 1.65 if movable else (1.49 if compact else 1.79),4 if movable else 5.0))
+		if not movable:selection.material_override=selection.material_override.duplicate()
+		Trim.configure_meter(meter, Vector3(0,item_view.position.y+.42 if movable else 1.47,0.01))
 		add_child(meter)
+		if movable:
+			# Restaurant players use the 2D HUD and grid focus mark.
+			set_process(false)
+			meter.hide()
+			for node in [title,status,selection]:
+				node.hide()
+				node.queue_free()
 	if kind == State.Kind.STOVE:
 		pan = $Visual/Pan
-	title.text = station_label
-	title.font = preload("res://assets/ui/fonts/LilitaOne-Regular.ttf")
-	status.font = title.font
+	if not movable:
+		title.text = station_label
+		title.font = preload("res://assets/ui/fonts/LilitaOne-Regular.ttf")
+		status.font = title.font
 	if kind == State.Kind.CRATE:
 		# The stock crate is always open. The kit ships with its lid closed.
 		Trim.open_crate($Visual)
+		if movable:
+			item_view.rotation.y = movable_yaw
 	elif kind == State.Kind.PREP:
 		knife = $Visual.find_child("K_CUTTING_BOARD_knife", true, false)
+	item_base_anchor = item_view.position
 
 
 # Most stations retain their ordinary focus even when an action is rejected.
@@ -187,6 +218,40 @@ func _notification(what: int) -> void:
 		_cached_visual_kind = -1
 
 
+# The content belongs to the fixture rather than to a particular map or
+# controller. Restaurant snapshots supply the same Slot and Rules values.
+func render_content(slot: State.Slot,rules: State.Rules,elapsed:float,active:bool,rack_count:=-1,smooth:=false) -> float:
+	var duration:=State.FoodRules.processing_duration(slot,rules)
+	if oven:
+		oven.update_fire(slot.item,elapsed,rules.bake_time+rules.burn_grace-slot.timer)
+	item_view.show_slot(slot,rack_count,6 if movable else 2147483647)
+	match kind:
+		State.Kind.CATCH:
+			if movable:
+				item_view.position = item_base_anchor+State.catch_offset(slot).rotated(Vector3.UP,movable_yaw)*.28
+			if item_view.get_child_count():
+				var visual := item_view.get_child(0) as Node3D
+				if visual.has_method("set_carried"):visual.call("set_carried",true)
+				if not movable:
+					var at := State.catch_offset(slot)
+					visual.position = visual.position.lerp(at,.32) if smooth else at
+		State.Kind.RINSE:
+			item_view.position = rinse_clean_anchor if slot.item in State.RINSE_MAP.values() else rinse_dirty_anchor
+			if rinse_machine:rinse_machine.call("set_washing",slot.working and State.RINSE_MAP.has(slot.item))
+			if item_view.get_child_count() and item_view.get_child(0).has_method("set_carried"):
+				item_view.get_child(0).call("set_carried",true)
+		State.Kind.SINK:
+			if stream:stream.visible=slot.working and slot.timer>0 and slot.stack>0
+		State.Kind.PREP:
+			knife.rotation.z=preload("res://kitchen/world/service_effects.gd").knife_angle(slot)
+		State.Kind.RANGE,State.Kind.PAN,State.Kind.FRYER:
+			if trim.burner:
+				var hot := slot.item in State.FULL_POTS or slot.item in State.HOT
+				var cooking := slot.item in State.BOILING or slot.item in State.FRYING or slot.item in State.CHOPPED
+				trim.burner.visible=active and (duration>0 or hot) if movable else (cooking or hot)
+	return duration
+
+
 func render_slot(state: State, focus_mask: int, smooth := false) -> void:
 	var slot := state.slots[station_id]
 	var passive := kind in PASSIVE_VISUAL_KINDS
@@ -209,23 +274,7 @@ func render_slot(state: State, focus_mask: int, smooth := false) -> void:
 	if selection.visible:
 		selection.material_override.albedo_color = title.modulate
 		selection.material_override.emission = title.modulate
-	if oven:
-		oven.update_fire(slot.item, state.elapsed, state.rules.bake_time + state.rules.burn_grace - slot.timer)
-	item_view.show_slot(slot,state.rack_count(slot) if kind in [State.Kind.PLATES,State.Kind.DRAIN] else -1)
-	match kind:
-		State.Kind.CATCH:
-			if item_view.get_child_count():
-				var visual := item_view.get_child(0) as Node3D
-				if visual.has_method("set_carried"): visual.call("set_carried",true)
-				var at := State.catch_offset(slot)
-				visual.position = visual.position.lerp(at,.32) if smooth else at
-		State.Kind.RINSE:
-			item_view.position = rinse_clean_anchor if slot.item in State.RINSE_MAP.values() else rinse_dirty_anchor
-			if rinse_machine: rinse_machine.call("set_washing",slot.working and State.RINSE_MAP.has(slot.item))
-			if item_view.get_child_count() and item_view.get_child(0).has_method("set_carried"):
-				item_view.get_child(0).call("set_carried",true)
-		State.Kind.SINK:
-			if stream:stream.visible=slot.working and slot.timer>0 and slot.stack>0
+	render_content(slot,state.rules,state.elapsed,not _preview and state.phase == State.Phase.RUNNING,state.rack_count(slot) if kind in [State.Kind.PLATES,State.Kind.DRAIN] else -1,smooth)
 
 	if _preview:
 		status.hide()
@@ -253,7 +302,6 @@ func render_slot(state: State, focus_mask: int, smooth := false) -> void:
 				text = tr("Take clean seafood")
 				color = MINT
 		State.Kind.PREP:
-			knife.rotation.z = preload("res://kitchen/world/service_effects.gd").knife_angle(slot)
 			if slot.item in State.CHOPPABLE:
 				progress = slot.timer / state.rules.chop_time
 				text = tr("CHOPPING  %d%%") % floori(slot.timer / state.rules.chop_time * 100)
@@ -263,7 +311,6 @@ func render_slot(state: State, focus_mask: int, smooth := false) -> void:
 		State.Kind.RANGE, State.Kind.PAN, State.Kind.FRYER:
 			var heating := slot.item in State.BOILING or slot.item in State.FRYING or slot.item in State.CHOPPED
 			var cooking := heating or slot.item in State.FULL_POTS or slot.item in State.HOT
-			trim.burner.visible = cooking
 			if heating:
 				progress = slot.timer/state.heat_time(slot)
 				text = tr("Cooking rice") if slot.item == State.Item.POT_RAW else tr("Cooking")
@@ -321,12 +368,7 @@ func render_slot(state: State, focus_mask: int, smooth := false) -> void:
 	var interpolate := smooth and meter.visible and show_meter and absf(progress - _progress) < 0.25
 	_progress = progress
 	set_process(interpolate)
-	meter.visible = show_meter
-	if meter.visible:
-		if not interpolate:
-			meter.scale.x = progress
-			meter.position.x = 0.54 * (progress - 1)
-		meter.material_override.albedo_color = color
+	Trim.paint_meter(meter,progress,color,show_meter,interpolate)
 	status.visible = kind >= State.Kind.MIXER or selection.visible or kind in [State.Kind.PREP, State.Kind.STOVE,State.Kind.RANGE, State.Kind.PAN, State.Kind.FRYER] or (
 			kind in [State.Kind.SINK, State.Kind.RETURNS] and slot.stack > 0)
 	if status.text != text:

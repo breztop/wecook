@@ -8,8 +8,8 @@ const SHOPS := Tutorial.BASE_NAMES + ["Headquarters","Practice","Downtown"] + Tu
 # Arena stops are a separate district index, not campaign level numbers.
 const Arena := preload("res://modes/versus/arena_catalog.gd")
 const ARENA_NAMES := Arena.NAMES
-const ARENA_STOPS := [Vector3(-8,0,0), Vector3(8,0,0), Vector3(0,0,7.4), Vector3(8,0,7.4), Vector3(-8,0,7.4), Vector3(0,0,0), Vector3(8,0,14.0), Vector3(-8,0,14.0)]
-const ARENA_EXTENT := Vector3(19,0,19)
+const ARENA_STOPS := [Vector3(-8,0,0), Vector3(8,0,0), Vector3(0,0,7.4), Vector3(8,0,7.4), Vector3(-8,0,7.4), Vector3(0,0,0), Vector3(8,0,14.0), Vector3(-8,0,14.0), Vector3(0,0,17.2)]
+const ARENA_EXTENT := Vector3(19,0,23)
 const BUILDINGS := ["CS_RAMEN_STALL","Clockhouse","CS_SUSHI_CART","CS_SHOP_A",
 	"CS_SHOP_B","Bakery","NoodleBar","Orchard","CS_SHOP_B","CS_RAMEN_STALL","Bakery","CS_SUSHI_CART","CS_SHOP_A"]
 
@@ -123,6 +123,9 @@ static func _arena(route) -> void:
 			continue
 		if i==7:
 			_burger_venue(route,p)
+			continue
+		if i==8:
+			_pasta_venue(route,p)
 			continue
 		var court := p + Vector3(0,0,-5.25)
 		route.block(court + Vector3.DOWN * .08,Vector3(12.2,.18,6.3),"d9b27e" if i == 0 else "b6c4bc")
@@ -330,3 +333,20 @@ static func _burger_venue(route,p:Vector3)->void:
 	route.details.place(&"SwitchRim",p+Vector3.UP*.015,0,Vector3.ONE*.89)
 	route.flags.append(route._flag(p+Vector3(0,0,1.55)))
 	route.labels.append(route._caption(p+Vector3(0,.26,-1.55),"08"))
+
+
+# Ninth venue sits beyond the older south court. Two matching market
+# storefronts preserve the independent race identity and the first eight stops.
+static func _pasta_venue(route, p: Vector3) -> void:
+	var court := p + Vector3(0,0,3.55)
+	route.block(court+Vector3.DOWN*.08,Vector3(5.9,.18,3.8),"b9c6a5")
+	route.details.contact(court,5.6,3.5)
+	for side in [-1,1]:
+		var shop := court+Vector3(side*1.62,0,.12)
+		route._model("CS_SHOP_A",shop,.74,PI)
+		route.vehicle.reserve(shop,1.32)
+		route.block(shop+Vector3(0,.1,-1.11),Vector3(2.65,.20,.16),"d76357" if side<0 else "538dcc")
+		route.details.place(&"Planter",shop+Vector3(side*1.3,0,-.95),0,Vector3.ONE*.42)
+	route.details.place(&"SwitchRim",p+Vector3.UP*.015,0,Vector3.ONE*.89)
+	route.flags.append(route._flag(p+Vector3(0,0,1.55)))
+	route.labels.append(route._caption(p+Vector3(0,.26,-1.55),"09"))

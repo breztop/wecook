@@ -46,23 +46,6 @@ static func _nearest_plate(s:Dictionary,oven:int,kinds:Array)->int:
 		if d<distance:result=i;distance=d
 	return result
 
-static func _ready_step(s:Dictionary,hands:Array,ready:Array)->Dictionary:
-	if ready.is_empty():return {}
-	var chosen:Dictionary=ready[0]
-	var oven:int=chosen.id
-	var urgent:bool=chosen.window<=4.0
-	var plan:Dictionary={}
-	if hands.has(Menu.key(I.PLATE)):
-		plan=_guide(oven,"披萨已熟，用净盘取出。")
-	elif hands.has(""):
-		var staged:=_nearest_plate(s,oven,["counter","board"])
-		if staged>=0:plan=_guide(staged,"披萨已熟，先取交接桌净盘。")
-		else:
-			var rack:=_nearest_plate(s,oven,["rack"])
-			if rack>=0:plan=_guide(rack,"披萨已熟，先取净盘再装盘。")
-	if not plan.is_empty():plan.urgent=urgent
-	return plan
-
 # Completed raw pizzas can be passed on ordinary counters as well as
 # held in hands. Only suggest a truly retrievable tray with a legal
 # empty oven and a waiting order not already covered by another oven.
@@ -106,17 +89,11 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 	var empty_tray:=Menu.key(I.TRAY_0)
 	var burnt:=Menu.key(I.BURNT_TRAY)
 	var ready:=_ready_appliances(s,waits,_window)
-	var ready_step:=_ready_step(s,hands,ready)
-	# In a genuine two-cook situation another held clean plate can
-	# rescue an urgent bake without asking the plated cook to drop it.
-	if hands.has(plate) and ready_step.get("urgent",false):return ready_step
-	for g in waits:
-		if hands.has(g.dish):return _guide(_target(g),_serve_message(g))
-	if free:
-		for g in waits:
-			var staged:=_take(s,["counter","board"],g.dish)
-			if staged>=0:return _guide(staged,"取交接桌披萨，送给对应顾客。")
-	if not ready_step.is_empty():return ready_step
+	var hot:Dictionary={} if ready.is_empty() else ready[0]
+	var staged_plate:=_nearest_plate(s,hot.id,["counter","board"]) if free and not hot.is_empty() else -1
+	var nearest_rack:=_nearest_plate(s,hot.id,["rack"]) if free and staged_plate<0 and not hot.is_empty() else -1
+	var service:=_service(s,hands,waits,_serve_message,func(_g):return "取交接桌披萨，送给对应顾客。",Callable(),hot,[staged_plate,nearest_rack],["披萨已熟，用净盘取出。","披萨已熟，先取交接桌净盘。","披萨已熟，先取净盘再装盘。"],4.0)
+	if not service.is_empty():return service
 	var care:=_plate_care(s,hands,false)
 	if not care.is_empty():return care
 	# An empty tray removed from the oven belongs in an actual empty

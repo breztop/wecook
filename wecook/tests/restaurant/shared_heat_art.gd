@@ -17,13 +17,13 @@ func run():
 			var v:Dictionary=game.room.stations[i]
 			if m.kind in ["grill","stove","fryer","soup","griddle"]:
 				ordinary+=1
-				check(is_instance_valid(v.steam)!=fixed,"generic heat emitter mode parity "+m.kind)
+				check(is_instance_valid(v.fixture.process_fx)!=fixed,"generic heat emitter mode parity "+m.kind)
 			elif m.kind in ["steam","seafood_grill"]:
 				floor_count+=1
-				check(is_instance_valid(v.steam) and v.steam.scene_file_path=="res://assets/equipment/seafood/effects/seafood_process_effect.tscn","same floor process component")
-				check(v.steam.position.is_equal_approx(v.item.position+Vector3.UP*.055),"same floor effect anchor")
+				check(is_instance_valid(v.fixture.process_fx) and v.fixture.process_fx.scene_file_path=="res://assets/equipment/seafood/effects/seafood_process_effect.tscn","same floor process component")
+				check(v.fixture.process_fx.position.is_equal_approx(v.item.position+Vector3.UP*.055),"same floor effect anchor")
 			elif game.room.station_art.shared_kind(m.kind,Menu.MACHINES[m.kind][1])!="":
-				check(v.root.has_node("CoopVisual"),"canonical visual instantiated "+m.kind)
+				check(v.root.has_node("Visual"),"canonical visual instantiated "+m.kind)
 	check(ordinary>0 and floor_count>0,"both heat fixture categories exercised")
 	print("SHARED HEAT ART ",checks," checks ",failures," failures; ordinary=",ordinary," floor=",floor_count," fixed=",fixed)
 	game.queue_free()

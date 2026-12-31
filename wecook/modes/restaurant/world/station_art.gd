@@ -1,12 +1,11 @@
 extends RefCounted
-## Borrow only the cooperation fixtures' Visual subtree and exact item anchor.
-## Never mount their StaticBody, station script, selection or interaction rules.
+## Restaurant furniture and map-specific fixture selection. Kitchen appliances
+## are the actual shared Station scenes, not reconstructed Visual templates.
 const State := preload("res://kitchen/rules/kitchen_state.gd")
 const Item := State.Item
 const Trim := preload("res://kitchen/world/station_trim.gd")
 const ItemView := preload("res://kitchen/world/kitchen_item_view.gd")
 const Station := preload("res://kitchen/world/kitchen_station.gd")
-const FloorStation := preload("res://kitchen/components/seafood_floor_fixture.gd")
 const COMPONENTS := "res://kitchen/components/"
 const SHARED := {
 	"board": "board", "counter": "counter", "rack": "plates",
@@ -19,7 +18,6 @@ const SHARED := {
 }
 const TABLETOP := ["mixer", "belt", "left", "right", "drop", "split", "grab"]
 # Owned by one restaurant. Shared GLB/material resources are not copied.
-var _templates: Dictionary = {}
 var _linens: Dictionary = {}
 var _port_mesh: ArrayMesh
 var _port_material: StandardMaterial3D
@@ -33,97 +31,20 @@ static func shared_kind(kind: String, model: String) -> String:
 	return "crate" if model == "CRATE" else SHARED.get(kind, "")
 
 
-func mount(root: Node3D, name: String, rotation_y: float, scale_y := 1.0) -> Vector3:
-	if not _templates.has(name):
-		var countertop_appliance := {"mixer":State.Kind.MIXER, "oven":State.Kind.OVEN, "griddle":State.Kind.GRIDDLE}
-		var base := "counter" if name == "pizza_tray" or name in countertop_appliance else name
-		var scene := load(COMPONENTS + base + ".tscn") as PackedScene
-		var fixture := scene.instantiate()
-		var visual := fixture.get_node_or_null("Visual") as Node3D
-		var anchor := fixture.get_node_or_null("ItemAnchor") as Node3D
-		if visual == null or anchor == null:
-			fixture.free()
-			return Vector3.INF
-		var item_anchor := anchor.position
-		var kind: int = countertop_appliance.get(name, fixture.kind)
-		var floor_art: PackedScene = fixture.floor_fixture if fixture is FloorStation else null
-		fixture.remove_child(visual)
-		if floor_art:
-			for child in visual.get_children(): child.free()
-			var machine: Node3D = floor_art.instantiate()
-			machine.name = "SharedFloorMachine"
-			visual.add_child(machine)
-			machine.owner = visual
-		fixture.free()
-		# Keep imported nested scenes instanced. Reassign only the visual
-		# nodes that were owned by the temporary outer station.
-		for node in visual.find_children("*", "", true, false):
-			if node.owner == null:
-				node.owner = visual
-		var packed := PackedScene.new()
-		if packed.pack(visual) != OK:
-			visual.free()
-			return Vector3.INF
-		visual.free()
-		_templates[name] = {"scene":packed, "anchor":item_anchor,"kind":kind,"floor":floor_art!=null}
-	var template: Dictionary = _templates[name]
-	var instance: Node3D = template.scene.instantiate()
-	instance.name = "CoopVisual"
-	instance.rotation.y += rotation_y
-	instance.scale.y *= scale_y
-	root.add_child(instance)
-	var item_anchor: Vector3 = template.anchor
-	var resolved := false
-	if template.floor:
-		var machine := instance.get_node("SharedFloorMachine")
-		var anchor: Node3D = machine.find_child("FoodAnchor",true,false)
-		if anchor == null: anchor = machine.find_child("DirtyInputAnchor",true,false)
-		if anchor:
-			item_anchor = root.to_local(anchor.global_position)
-			resolved = true
-	elif name == "pizza_tray":
-		Station.mount_tray_visual(instance)
-		item_anchor.y = .91
-	elif template.kind in Station.APPLIANCES:
-		var mounted := Station.mount_appliance_visual(instance,template.kind)
-		item_anchor.y = mounted.height
-		var anchor: Node3D = mounted.machine.get_node_or_null("FoodAnchor")
-		if anchor:
-			item_anchor = root.to_local(anchor.global_position)
-			resolved = true
-	if name == "crate":
-		Trim.open_crate(instance)
-	elif name in ["plates", "returns", "range", "pan", "fryer"]:
-		var garnish := Trim.new()
-		instance.add_child(garnish)
-		garnish.name = "CoopTrim"
-		match name:
-			"plates":
-				garnish.clean_tray()
-			"returns":
-				garnish.returns_tray()
-			_:
-				var kind: State.Kind = {"range":State.Kind.RANGE, "pan":State.Kind.PAN, "fryer":State.Kind.FRYER}[name]
-				garnish.dress(kind)
-				garnish.scale = Vector3(.72,.92,.99)
-	# Imported appliance anchors already resolve to the rotated station's
-	# coordinates. Generic ItemAnchor comes from the original station scene.
-	if resolved:
-		return item_anchor
-	return Vector3(item_anchor.x,item_anchor.y*scale_y,item_anchor.z).rotated(Vector3.UP,rotation_y)
-
-
-# The same cooperative crate trim and stock population, including the original
-# icon and category colour. Restaurant-only supplies also use the common layout.
-func stock(root: Node3D, view, key: String, yaw: float) -> void:
-	var trim := Trim.new()
-	root.add_child(trim)
-	trim.name = "CoopStockTrim"
-	trim.rotation.y = yaw
-	view.rotation.y = yaw
-	var food_id: int = preload("res://modes/restaurant/data/menu.gd").item_id(key)
-	trim.market(food_id)
-	view.show_stock(food_id)
+func create_station(kind: String, model: String, yaw: float, stock: int, pizza: bool) -> Station:
+	var name := shared_kind(kind,model)
+	if name.is_empty():return null
+	var countertop := {"mixer":State.Kind.MIXER,"oven":State.Kind.OVEN,"griddle":State.Kind.GRIDDLE,"pizza_tray":State.Kind.PIZZA_TRAY}
+	var scene := load(COMPONENTS + ("counter" if name in countertop else name) + ".tscn") as PackedScene
+	var fixture := scene.instantiate() as Station
+	fixture.kind = countertop.get(name,fixture.kind)
+	fixture.movable = true
+	fixture.movable_yaw = yaw
+	fixture.pizza_oven = pizza
+	fixture.crate_item = stock as State.Item
+	if kind == "pass":fixture.pass_section=1
+	if fixture.has_node("Drain"):fixture.get_node("Drain").free()
+	return fixture
 
 
 # All functional furniture is bounded to its own existing 1.2 m grid cell.
@@ -132,24 +53,12 @@ const TABLE := preload("res://assets/furniture/furnishings/FU_TABLE_ROUND.glb")
 const CHAIR := preload("res://assets/furniture/furnishings/FU_CHAIR.glb")
 const FURNITURE_TONES := ["b47748", "9b6e43", "7b746c", "a05f3e", "629780", "535d79", "b17b45", "b67572", "4c8f94", "b38b55"]
 
-func _bounds(node: Node3D) -> AABB:
-	var result := AABB()
-	var found := false
-	# Relative to node; includes nested GLTF transforms.
-	for mesh in node.find_children("*", "MeshInstance3D", true, false):
-		if mesh.mesh == null:
-			continue
-		var aabb: AABB = node.global_transform.affine_inverse() * mesh.global_transform * mesh.get_aabb()
-		result = result.merge(aabb) if found else aabb
-		found = true
-	return result
-
 func _fit(root: Node3D, model: PackedScene, extent: Vector3, at: Vector3, yaw: float) -> Node3D:
 	var holder := Node3D.new()
 	root.add_child(holder)
 	var obj := model.instantiate() as Node3D
 	holder.add_child(obj)
-	var bounds := _bounds(obj)
+	var bounds := ItemView.model_bounds(obj)
 	if bounds.size.x <= .001 or bounds.size.y <= .001 or bounds.size.z <= .001:
 		return holder
 	# Uniform horizontal rotation around an exactly centred footprint;
@@ -224,11 +133,15 @@ func appliance(root: Node3D, kind: String, id: String, yaw: float) -> float:
 	var size := Vector3(.97,.88,.97)
 	if kind in TABLETOP:
 		base = .62
-		mount(root,"counter",yaw,.72)
-		var support := root.get_node_or_null("CoopVisual") as Node3D
-		if support != null:
-			support.scale.x *= .96
-			support.scale.z *= .96
+		# Automation hardware needs only a decorative, lowered support,
+		# not a second interactive kitchen station.
+		var counter := preload("res://kitchen/components/counter.tscn").instantiate()
+		var support := counter.get_node("Visual") as Node3D
+		counter.remove_child(support)
+		counter.free()
+		root.add_child(support)
+		support.rotation.y=yaw
+		support.scale=Vector3(.96,.72,.96)
 		size = Vector3(.98,.31,.88)
 		if kind == "mixer":
 			size = Vector3(.78,.54,.67)

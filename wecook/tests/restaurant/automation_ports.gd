@@ -97,7 +97,7 @@ func run():
 				check(arrow.basis.z.distance_to(direction)<.001 and arrow.position.slide(Vector3.UP).dot(direction)>.4,"exact direction and positioning")
 				check(arrow.mesh==room.station_art._port_mesh,"one shared marker mesh")
 			if kind=="grab":
-				check(v.root.has_node("CoopVisual") and v.item.position.y > .85 and v.item.position.y < 1.0 and v.item.position.slide(Vector3.UP).dot(Vector3(Map.DIRECTIONS[rot].x,0,Map.DIRECTIONS[rot].y))>.29,"portion near claw rather than floating over arm")
+				check(v.root.has_node("Visual") and v.item.position.y > .85 and v.item.position.y < 1.0 and v.item.position.slide(Vector3.UP).dot(Vector3(Map.DIRECTIONS[rot].x,0,Map.DIRECTIONS[rot].y))>.29,"portion near claw rather than floating over arm")
 			room.zone.remove_child(v.root)
 			v.root.queue_free()
 	check(room.zone.get_child_count()==original,"no test scene leftovers")

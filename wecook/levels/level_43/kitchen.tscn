@@ -99,11 +99,11 @@ position = Vector3(3.54, 0, -5.9)
 station_id = &"waste"
 
 [node name="Returns" parent="World/Stations" instance=ExtResource("returns")]
-position = Vector3(4.72, 0, -4.72)
+position = Vector3(4.72, 0, -5.9)
 station_id = &"returns"
 
 [node name="Steam" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(5.9, 0, -3.54)
+position = Vector3(5.9, 0, -5.9)
 station_id = &"steam"
 kind = 16
 station_label = "Steam"
@@ -117,7 +117,7 @@ pass_style = 1
 station_label = "Serve"
 
 [node name="Steam2" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(5.9, 0, -2.36)
+position = Vector3(-4.72, 0, -5.9)
 station_id = &"steam_2"
 kind = 16
 station_label = "Steam"
@@ -135,7 +135,7 @@ position = Vector3(-2.36, 0, -1.18)
 station_id = &"bench_3"
 
 [node name="Fish" parent="World/Stations" instance=ExtResource("stock_fish")]
-position = Vector3(5.9, 0, -1.18)
+position = Vector3(7.08, 0, -4.72)
 station_id = &"fish"
 
 [node name="Bench4" parent="World/Stations" instance=ExtResource("counter")]
@@ -195,7 +195,7 @@ position = Vector3(7.08, 0, 4.72)
 station_id = &"bench_8"
 
 [node name="Bench9" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-7.08, 0, 5.9)
+position = Vector3(-3.54, 0, 1.18)
 station_id = &"bench_9"
 
 [node name="Bench10" parent="World/Stations" instance=ExtResource("counter")]
@@ -239,7 +239,7 @@ position = Vector3(5.9, 0, 5.9)
 station_id = &"bench_13"
 
 [node name="Bench14" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(7.08, 0, 5.9)
+position = Vector3(4.72, 0, 1.18)
 station_id = &"bench_14"
 
 [node name="Motion" type="Node3D" parent="World"]

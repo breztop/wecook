@@ -5419,3 +5419,12 @@ msgstr "龙虾已洗净，取走直接蒸制。"
 
 msgid "龙虾已洗净，直接放空蒸笼。"
 msgstr "龙虾已洗净，直接放空蒸笼。"
+
+msgid "Pasta Race"
+msgstr "意面赛"
+
+msgid "Two pots · Three pasta dishes · Wash plates"
+msgstr "双锅 · 三道意面 · 清洗餐盘"
+
+msgid "Boil pasta, chop and pan-fry toppings, serve and wash plates."
+msgstr "煮意面、切配煎料、出餐并清洗餐盘。"

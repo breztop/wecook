@@ -65,18 +65,11 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 			if held=="":continue
 			var stage:=_stage(s,held)
 			if stage>=0:return _guide(stage,"蒸笼面点烧焦了，手中物品先放空桌。")
-	for guest in waits:
-		if hands.has(guest.dish):
-			return _guide(guest.table,"肉包完成，送到已点餐的标记餐桌。" if guest.dish==pork else "馒头完成，送到已点餐的标记餐桌。")
-	if free:
-		for guest in waits:
-			var staged:=_take(s,["counter","board"],guest.dish)
-			if staged>=0:return _guide(staged,"取交接桌面点，送给对应顾客。")
 	var plated:=Cooking.simulate(s,steam,plate)
-	if not plated.is_empty() and Menu.item_id(plated.hand) in [I.MANTOU_DISH,I.PORK_BAO_DISH]:
-		if hands.has(plate):return _guide(steam_id,"手持净盘，面向蒸笼装盘。")
-		if staged_plate>=0:return _guide(staged_plate,"面点已蒸熟，取交接桌净盘装盘。")
-		if rack>=0:return _guide(rack,"面点已蒸熟，取净盘装盘。")
+	var hot:Dictionary={"id":steam_id} if not plated.is_empty() and Menu.item_id(plated.hand) in [I.MANTOU_DISH,I.PORK_BAO_DISH] else {}
+	var service:=_service(s,hands,waits,func(g):return "肉包完成，送到已点餐的标记餐桌。" if g.dish==pork else "馒头完成，送到已点餐的标记餐桌。",
+		func(_g):return "取交接桌面点，送给对应顾客。",Callable(),hot,[staged_plate,rack],["手持净盘，面向蒸笼装盘。","面点已蒸熟，取交接桌净盘装盘。","面点已蒸熟，取净盘装盘。"])
+	if not service.is_empty():return service
 	var care:=_plate_care(s,hands,false)
 	if not care.is_empty():return care
 	# Formed work comes first. While the only steamer is occupied,
@@ -126,6 +119,11 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 	if hands.has(cut):
 		var stage:=_stage_cut(s,cut)
 		if not stage.is_empty():return stage
+	# A wrapper already reserves its pork order, but the filling is not
+	# complete yet. Follow the real held/load/work states before waiting.
+	if form>=0 and s.stations[form].item==wrapper and hands.has(Menu.key(I.PORK)):
+		var board:=_place(s,["board"],Menu.key(I.PORK))
+		if board>=0:return _guide(board,"猪肉放砧板，长按交互键切肉。")
 	if free:
 		var ready:=_ready_raw(s,waits,raw_items)
 		if not ready.is_empty():return ready
@@ -137,6 +135,8 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 				var source:=_take(s,["counter","board"],cut)
 				if source>=0 and _place_on(s,"bao_form",cut)>=0:
 					return _guide(source,"取交接台或砧板上的切肉，加入面皮。")
+				var board:=_find(s,["board"],func(m):return m.item==Menu.key(I.PORK) and Cooking.work(s,m))
+				if board>=0:return _guide(board,"空手面对砧板，长按交互键切配。")
 				if not hands.has(cut) and not hands.has(Menu.key(I.PORK)):
 					var raw:=_take(s,["pork"],Menu.key(I.PORK))
 					if raw>=0 and _place(s,["board"],Menu.key(I.PORK))>=0:

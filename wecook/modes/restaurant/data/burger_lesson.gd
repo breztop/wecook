@@ -26,28 +26,9 @@ static func _choose(s:Dictionary)->Dictionary:
 		var recovery:=_cookware_recovery(s,hands,grill,Menu.key(I.PAN_BURNT),Menu.key(I.SKILLET),[
 			"清理焦锅，保留空锅。","将空锅放回煎锅台。","牛肉已烧焦，空手取出焦锅。","牛肉已烧焦，手中物品先放空桌。"])
 		if not recovery.is_empty():return recovery
-	# When both cooks hold different complete orders, take the actual
-	# shortest waiting deadline. Never suggest adding cheese to a burger
-	# which already has a matching customer.
-	var target:Dictionary={}
-	for g in waits:
-		if hands.has(g.dish) and (target.is_empty() or g.left<target.left):target=g
-	if not target.is_empty():
-		return _guide(target.table,"原味汉堡完成，送到已点餐的标记餐桌。" if target.dish==base else "芝士汉堡完成，送到已点餐的标记餐桌。")
-	if free:
-		# Only an actually retrievable completed dish is actionable. Compare
-		# the earliest accepted guest for each recipe; array arrival order
-		# can differ from the real remaining patience after reverse ordering.
-		var staged_guest:Dictionary={}
-		var staged_id:=-1
-		for g:Dictionary in [_first(waits,base),cheese]:
-			if g.is_empty() or (not staged_guest.is_empty() and g.left>=staged_guest.left):continue
-			var ready:=_take(s,["counter","board"],g.dish)
-			if ready>=0:
-				staged_guest=g
-				staged_id=ready
-		if staged_id>=0:
-			return _guide(staged_id,"取交接桌的原味汉堡，送到对应餐桌。" if staged_guest.dish==base else "取交接桌的芝士汉堡，送到对应餐桌。")
+	var service:=_service(s,hands,_ordered(s),func(g):return "原味汉堡完成，送到已点餐的标记餐桌。" if g.dish==base else "芝士汉堡完成，送到已点餐的标记餐桌。",
+		func(g):return "取交接桌的原味汉堡，送到对应餐桌。" if g.dish==base else "取交接桌的芝士汉堡，送到对应餐桌。")
+	if not service.is_empty():return service
 	var care:=_plate_care(s,hands,waits.is_empty() or s.stock<=1)
 	if not care.is_empty():return care
 	if waits.is_empty():return {}
@@ -83,12 +64,10 @@ static func _choose(s:Dictionary)->Dictionary:
 		var appliance:Dictionary=s.stations[grill]
 		var plan:=Cooking.simulate(s,appliance,plate)
 		if not plan.is_empty() and plan.hand==beef:
-			if hands.has(plate):return _guide(grill,"牛肉已熟，用净盘取出，再加面包。")
-			if free:
-				var plated:=_take(s,["counter","board"],plate)
-				if plated>=0:return _guide(plated,"牛肉已熟，先取交接桌净盘。")
-				var rack:=_take(s,["rack"],plate)
-				if rack>=0:return _guide(rack,"牛肉已熟，先取净盘。")
+			var plated:=_take(s,["counter","board"],plate) if free else -1
+			var rack:=_take(s,["rack"],plate) if free else -1
+			var collect:=_hot_collection(s,hands,grill,plated,rack,["牛肉已熟，用净盘取出，再加面包。","牛肉已熟，先取交接桌净盘。","牛肉已熟，先取净盘。"])
+			if not collect.is_empty():return collect
 	# One provider owns the actual parallel heat/staging advice.
 	if not cheese.is_empty():
 		var source:=_take(s,["cheese"],raw)

@@ -56,6 +56,24 @@ func run():
 	check(g.context(0).hint=="可摆放 · 通道畅通","Chinese green feedback")
 	g.local_action(0,"use")
 	check(s.stations[leaf].cell==Vector2i(-3,-4) and Map.accessible(s.stations,room.player_cells(s)),"original legal operating layout restored")
+	# Relocate/rotate a real shared node using the same move command as the
+	# player, then verify its scene instance, footprint and food anchor.
+	room.draw(s,0)
+	var previous:Node3D=room.stations[leaf].root
+	var old_rot:int=s.stations[leaf].rot
+	g.local_action(0,"use")
+	check(s.moving[0]==leaf,"actual pickup before rotation")
+	g.local_action(0,"rotate")
+	check(s.moving[0]==leaf and s.stations[leaf].rot==(old_rot+1)%4,"actual carried stock rotates")
+	room.draw(s,0)
+	var moved=room.stations[leaf]
+	check(moved.fixture==moved.root and moved.root!=previous,"rotation builds the real shared fixture, not a copied visual")
+	check(moved.root.global_position.is_equal_approx(Map.world(s.stations[leaf].cell)),"real fixture occupies the committed cell")
+	check(is_equal_approx(moved.fixture.get_node("Visual").rotation.y,s.stations[leaf].rot*PI/2.0),"actual visual yaw follows the grid")
+	check(moved.root.find_children("*","CollisionShape3D",true,false).size()==1,"single-cell stock has one collision only")
+	check(moved.item.get_child_count()>0,"stock view remains populated after rotating")
+	g.local_action(0,"use")
+	check(s.moving[0]==-1,"real placement after rotation")
 	check(g.rules.advance(room.player_cells(s))=="开始营业" and s.phase=="open","actual first tutorial opens successfully")
 	g.queue_free();await process_frame
 	print("Restaurant placement preview: ",checks," checks, ",failures," failures")

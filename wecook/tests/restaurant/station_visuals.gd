@@ -19,8 +19,8 @@ func _run() -> void:
 		var kind: String = state.stations[i].kind
 		if kind in ["board","counter","rack","sink","stove","fryer"]:
 			var visual = room.stations[i]
-			check(visual.root.has_node("CoopVisual"), "shared visual "+kind)
-			check(visual.root.get_node("CoopVisual").find_children("*","CollisionObject3D",true,false).is_empty(),"shared art no collision "+kind)
+			check(visual.root.has_node("Visual"), "shared visual "+kind)
+			check(visual.root.get_node("Visual").find_children("*","CollisionObject3D",true,false).is_empty(),"shared art no collision "+kind)
 			if kind == "board":
 				check(visual.item.position.y > .85, "board item on shared worktop")
 	for visual in room.stations:

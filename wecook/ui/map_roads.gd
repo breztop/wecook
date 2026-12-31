@@ -95,10 +95,31 @@ func build_arena(details, stops: Array) -> MeshInstance3D:
 				_district_segment(details,p+Vector3.RIGHT*1.45,Vector3(x_positions[i+1]-1.45,0,row))
 	for x in x_positions:
 		_district_segment(details,Vector3(x,0,1.45),Vector3(x,0,7.4-1.45))
-	for i in range(6,stops.size()):
+	for i in range(6,mini(8,stops.size())):
 		var pier:Vector3=stops[i]
 		_district_segment(details,Vector3(pier.x,0,7.4+1.45),pier-Vector3.BACK*1.45)
 		details.place(&"Landing",pier)
+	# The central heat court occupies the direct north-south approach.
+	# Approach the ninth landing via the outer two old pier spurs instead.
+	if stops.size()>8:
+		var ninth:Vector3=stops[8]
+		for side in [-1,1]:
+			var branch:=Vector3(side*8.0,0,14.0)
+			var bend:=Vector3(side*4.4,0,ninth.z)
+			var a:=branch+branch.direction_to(bend)*1.45
+			var b:=ninth+Vector3(side*1.45,0,0)
+			# One continuous ribbon follows the two approach legs, with
+			# a rounded turn instead of a disconnected extra landing.
+			var pre:=bend+bend.direction_to(a)*1.0
+			var post:=bend+bend.direction_to(b)*1.0
+			var points:=PackedVector3Array()
+			var first:=maxi(2,roundi(a.distance_to(pre)))
+			for j in first:points.append(a.lerp(pre,float(j)/first))
+			for j in 5:points.append(pre.bezier_interpolate(bend,bend,post,float(j)/4))
+			var last:=maxi(2,roundi(post.distance_to(b)))
+			for j in range(1,last+1):points.append(post.lerp(b,float(j)/last))
+			_ribbon(details,points,ROAD,false)
+		details.place(&"Landing",ninth)
 	return _finish()
 
 

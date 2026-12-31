@@ -54,12 +54,8 @@ func _mixed_staged():
 	check(older.dish=="deluxe" and later.dish=="burger","different actual daily orders")
 	use(second);_tick(12.0);use(first)
 	check(later.left<older.left,"actual later arrival now has earlier accepted deadline")
-	# Accept remaining day's orders to avoid unrelated ordering timeouts.
-	var remaining:Array[int]=[]
-	for n in 2:
-		var table:=customer()
-		if table<0:return
-		use(table);remaining.append(table)
+	# The production admission cap is two outstanding guests for a solo
+	# lesson. Finish this reversed pair before admitting the remaining guests.
 	var classic_counter:=station("counter",1)
 	var cheese_counter:=station("counter")
 	await _make_base(false,true)
@@ -91,7 +87,10 @@ func _mixed_staged():
 	await _staged_advice(cheese_counter,"取交接桌的芝士汉堡","remaining_deluxe")
 	use(cheese_counter);await _serve(first,"correct_deluxe")
 	await _wash();await _wash()
-	for table in remaining:
+	for n in 2:
+		var table:=customer()
+		if table<0:return
+		use(table)
 		var g:Dictionary=state.guests[state.stations[table].guest]
 		var wants:bool=g.dish=="deluxe"
 		await _make_base(wants)
