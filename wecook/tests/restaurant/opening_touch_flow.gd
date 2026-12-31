@@ -54,7 +54,7 @@ func run():
 	check(marker.visible and map.grid(marker.position)==target,"valid suggestion restored")
 	check(is_same(marker,room.opening_destination_guide),"same marker after candidate changes")
 	game.ui.update(s,game.contexts())
-	check(game.ui._tutorial.text.contains("标记"),"actual tip explains optional spot")
+	check(game.ui.gameplay.get_node("Layout/LessonCoach/Text").text.contains("标记"),"actual tip explains optional spot")
 	await capture(output,"carry")
 	# Move to a real empty adjacent tile and face suggested cell.
 	var taken:Dictionary=map.occupied(s.stations)

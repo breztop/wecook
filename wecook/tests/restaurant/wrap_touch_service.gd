@@ -6,6 +6,8 @@ var washed:=0
 var dishes:Dictionary={}
 var checked_wrong:=false
 var staged:=false
+var baseline:=false
+var swaps:Dictionary={}
 
 func tick(seconds:float):
 	for i in ceili(seconds/.1):game.rules.tick(.1)
@@ -44,6 +46,26 @@ func meal(g:Dictionary,show:bool):
 		tick(maxf(0.0,Menu.rules(1).cook_time-state.stations[pan].time)+.1)
 	await present(pan,"组合卷饼","combine" if show else "")
 	use(pan);check(state.hands[0]==g.dish,"actual requested finished wrap")
+	if state.day==4 and not swaps.has(g.dish):
+		# A full hand with a clean plate can legally swap with a staged wrap.
+		# Keep the extra plate usable instead of forcing two pointless trips.
+		use(pass_id);use(rack)
+		var before:int=state.stock
+		var plate:=Menu.key(Menu.I.PLATE)
+		check(state.stations[pass_id].item==g.dish and state.hands[0]==plate,"actual staged wrap and clean plate")
+		var plan:=Rules.Cooking.simulate(state,state.stations[pass_id],plate)
+		check(plan.get("hand","")==g.dish and plan.get("item","")==plate and plan.get("stock",-1)==before,"legal direct exchange")
+		var step:=Tutorial.service_step(state)
+		print("WRAP ACTUAL SWAP ",g.dish," target=",pass_id," advice=",step," legal=",plan)
+		if baseline:
+			check(step.get("target",-1)==pass_id and step.get("message","").contains("熟配料"),"old guide mislabels direct plate exchange as combining filling")
+			game.room.draw(state,0);game.ui.update(state,game.contexts())
+			await capture(output_dir,"swap_before_"+str(id))
+		else:
+			await present(pass_id,"用净盘交换卷饼","swap_after_"+str(id))
+		use(pass_id)
+		check(state.hands[0]==g.dish and state.stations[pass_id].item==plate and state.stock==before,"preserve spare plate through exchange")
+		swaps[g.dish]=true
 	if not checked_wrong:
 		for k in state.stations.size():
 			if state.stations[k].kind=="table" and k!=g.table:
@@ -51,6 +73,10 @@ func meal(g:Dictionary,show:bool):
 	await present(g.table,"送到标记餐桌","serve" if show else "")
 	use(g.table);check(state.hands[0]=="","actual service accepted")
 	served+=1;dishes[g.dish]=dishes.get(g.dish,0)+1
+	if state.stations[pass_id].item==Menu.key(Menu.I.PLATE):
+		var stock:int=state.stock
+		use(pass_id);use(rack)
+		check(state.hands[0]=="" and state.stock==stock+1,"return the retained clean plate to the rack")
 
 func wash():
 	var table:=dirty_table()
@@ -69,7 +95,8 @@ func wash():
 func run():
 	root.size=Vector2i(1200,675)
 	var args:=OS.get_cmdline_user_args()
-	if not args.is_empty():output_dir=args[0]
+	baseline="--baseline" in args
+	if not args.is_empty() and args[0]!="--baseline":output_dir=args[0]
 	TranslationServer.set_locale("zh_CN")
 	game=Game.instantiate();root.add_child(game);game.ui.touch_enabled=true
 	var path:="user://wrap-course10-touch-%d/"%OS.get_process_id()
@@ -119,6 +146,6 @@ func run():
 	game.ui.store=saved;game.ui.tutorial_chapter=10;game.ui.quick();await process_frame
 	check(game.ui.root.find_children("*","Label",true,false).any(func(l):return l.text.contains("已完成 · 21/21")),"actual reopened completion")
 	await capture(output_dir,"completed")
-	check(state.served==21 and served==21 and washed>0 and dishes.size()==3 and checked_wrong and staged,"all 21 real dishes")
+	check(state.served==21 and served==21 and washed>0 and dishes.size()==3 and checked_wrong and staged and swaps.size()==3,"all 21 real dishes and all three wrap exchanges")
 	print("WRAP TOUCH ",checks," checks ",errors," failures; served=",served," washed=",washed," dishes=",dishes)
 	game.queue_free();await process_frame;quit(int(errors>0))

@@ -18,7 +18,7 @@ func _return_tray(side:int,show:=""):
 		var put:=Rules.Cooking.simulate(state,state.stations[station("tray",side)],take.get("hand",""))
 		check(take.get("hand","")==empty and take.get("item","x")=="" and put.get("hand","x")=="" and put.get("item","")==empty,"canonical recovery legal")
 		game.room.draw(state,0);game.ui.update(state,game.contexts())
-		print("PIZZA SPENT TOUCH pending=",next.dish," ovens=",station("oven"),"/",station("oven",1)," trays=",station("tray"),"/",station("tray",1)," plan=",Tutorial.service_step(state)," HUD=",game.ui._tutorial.text)
+		print("PIZZA SPENT TOUCH pending=",next.dish," ovens=",station("oven"),"/",station("oven",1)," trays=",station("tray"),"/",station("tray",1)," plan=",Tutorial.service_step(state)," HUD=",game.ui.gameplay.get_node("Layout/LessonCoach/Text").text)
 		if spent_baseline:
 			check(Tutorial.service_step(state).is_empty(),"old guide lacks real tray recovery")
 			check(not is_instance_valid(game.room.opening_service_guide) or not game.room.opening_service_guide.visible,"old HUD has no relevant marker")

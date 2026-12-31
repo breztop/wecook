@@ -85,7 +85,7 @@ func run():
 	drag(7, pad.center + Vector2.RIGHT * 95, Vector2.RIGHT * 95)
 	touch(8, pad.buttons[&"use_station"], true)
 	game.command("pause")
-	check(game.controls.touch == null and not game.controls.work(0), "pause release")
+	check(is_instance_valid(game.controls.touch) and not game.controls.touch.visible and game.controls.touch.fingers.is_empty() and not game.controls.work(0), "shared pause hides pad and releases work")
 	check(game.controls.direction(0) == Vector2.ZERO, "pause movement release")
 	game.command("pause")
 	game.command("guide")

@@ -42,7 +42,7 @@ func run():
 	check(s.stations[leaf].cell==Vector2i(-1,-3) and s.moving[0]==-1,"temporary rearrangement remains allowed")
 	check(g.ui.toast.text=="已放置 · 通道受阻","actual placement gives immediate route warning")
 	g.ui.update(s,g.contexts())
-	check(g.ui._tutorial.text=="通道受阻 · 营业前调整","tutorial does not falsely tell user to open")
+	check(g.ui.gameplay.get_node("Layout/LessonCoach/Text").text=="通道受阻 · 营业前调整","tutorial does not falsely tell user to open")
 	check(not Map.accessible(s.stations,room.player_cells(s)),"actual staged layout blocks a required route")
 	check(g.rules.advance(room.player_cells(s))=="请留出通往桌椅、设备和入口的通道" and s.phase=="prep","opening uses same route check")
 	# Restore the original shelf using the actual move action, not a

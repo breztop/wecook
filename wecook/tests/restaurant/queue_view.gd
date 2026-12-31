@@ -46,7 +46,7 @@ func run():
 			var s=r.s
 			await process_frame
 			var rect:=root.get_visible_rect()
-			var bottom:float=game.ui.status_strip.position.y
+			var bottom:float=game.ui.gameplay.bottom.get_global_rect().position.y
 			for g in s.guests:
 				var at=Room.guest_world(g.pos)
 				var feet=camera.unproject_position(at)

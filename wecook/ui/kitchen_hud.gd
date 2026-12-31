@@ -47,6 +47,8 @@ class View:
 
 var cards: Array[Panel] = []
 var players: Array[Panel] = []
+var player_ids: Array[int] = [1, 2]
+var campaign_badges := true
 var _missed := 0
 var _served := 0
 var _feedback_until := 0.0
@@ -72,16 +74,29 @@ func _ready() -> void:
 	bubble_timer.one_shot = true
 	add_child(bubble_timer)
 	bubble_timer.timeout.connect(bubble.hide)
-	for index in LIMIT:
-		var card := CARD.instantiate() as Panel
+	if campaign_badges:
+		for index in LIMIT:
+			var card := CARD.instantiate() as Panel
+			card.hide()
+			orders.add_child(card)
+			card.position.x = 216 * index
+			cards.append(card)
+	else:
+		empty.hide()
+		bottom.get_node("ScoreBadge").hide()
+		bottom.get_node("TimeBadge").hide()
+		bottom.get_node("Feedback").hide()
+	var first: Panel = bottom.get_node("PlayerStatus")
+	first.configure_actor(player_ids[0])
+	players.append(first)
+	var factor := 1.0 if player_ids.size() <= 2 else 780.0 / (399.0 * player_ids.size() - 17.0)
+	for i in range(1, player_ids.size()):
+		var card := Widgets.player_card(bottom, player_ids[i])
 		card.hide()
-		orders.add_child(card)
-		card.position.x = 216 * index
-		cards.append(card)
-	var second := Widgets.player_card(bottom, 2)
-	second.hide()
-	second.position.x = 646
-	players.assign([bottom.get_node("PlayerStatus"), second])
+		players.append(card)
+	for i in players.size():
+		players[i].position = Vector2(247 + i * 399 * factor, 70 * (1 - factor))
+		players[i].scale = Vector2.ONE * factor
 
 
 func mobile_layout(actor: int, online: bool) -> void:
@@ -120,6 +135,17 @@ func _safe_layout() -> void:
 
 
 func display(view: View, level := 0, connection := "") -> void:
+	var lesson := $Layout/LessonCoach
+	lesson.visible = not view.lesson_tip.is_empty()
+	if lesson.visible and lesson.get_node("Text").text != view.lesson_tip:
+		lesson.get_node("Text").text = view.lesson_tip
+	for i in players.size():
+		var panel := players[i]
+		panel.visible = i < view.held.size()
+		if panel.visible:
+			panel.call("display_status", view.held[i], view.hints[i], view.icons[i], view.preview_icons[i], view.ingredients[i])
+
+	if not campaign_badges: return
 	if _level != level:
 		_level = level
 		top.get_node("LevelBadge/Level").text = "%02d" % WorldOrder.display_number(level)
@@ -167,15 +193,6 @@ func display(view: View, level := 0, connection := "") -> void:
 	$Toast.position.y = 109 + 15 * clampf((_feedback_until - view.elapsed - 1.38) / 0.22, 0, 1)
 	bottom.get_node("Feedback").visible = view.held.size() == 1
 	bottom.get_node("Feedback/Coach").text = view.race_status if not view.race_status.is_empty() else view.coach
-	var lesson := $Layout/LessonCoach
-	lesson.visible = not view.lesson_tip.is_empty()
-	if lesson.visible and lesson.get_node("Text").text != view.lesson_tip:
-		lesson.get_node("Text").text = view.lesson_tip
-	for i in players.size():
-		var panel := players[i]
-		panel.visible = i < view.held.size()
-		if panel.visible:
-			panel.call("display_status", view.held[i], view.hints[i], view.icons[i], view.preview_icons[i], view.ingredients[i])
 
 
 # Independent races use the same bottom feedback panel for live

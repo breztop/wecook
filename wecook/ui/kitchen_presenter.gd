@@ -172,7 +172,7 @@ func race_sashimi_status(state:State,actor:int)->Dictionary:
 		# oldest cut ingredient even if the rack reports zero clean plates.
 		# Only suppress a later prepared meal when that actual option exists.
 		var early_plate:bool=(held==State.Item.EMPTY and recovery.blank and recovery.cut) or (held==State.Item.PLATE and recovery.plate_cut)
-		if staged>0 and out.urgent and (state.clean_plates>0 or early_plate):staged=-1
+		if staged>0 and out.urgent and ((state.clean_plates>0 and recovery.cut) or early_plate):staged=-1
 	var order:=state.orders[maxi(0,maxi(match_idx,staged))]
 	var award:=state.rules.award(order.recipe.points,state.streak)
 	var header:=combo+" · "+tr("Next +%d")%award

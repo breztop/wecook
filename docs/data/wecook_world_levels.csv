@@ -46,3 +46,4 @@ world_number,stable_scene,name,scene_path,rules_path,duration_s,minimum_deliveri
 45,level_42,Steam Banquet,res://levels/level_42/kitchen.tscn,res://levels/level_42/level_42.tres,360.0,5,4,Steamed mantou; Pork bao; Green bao; Beef carrot bao; Shrimp bao; Scallion roll,15,no,1330;1925;2520,1330;1925;2520
 46,level_43,Red Wall Kitchen,res://levels/level_43/kitchen.tscn,res://levels/level_43/level_43.tres,318.0,4,4,Steamed fish; Beef dumplings; Carrot dumplings; Shrimp dumplings,12,no,370;545;740,690;1275;2075
 47,level_44,The Last Conveyor,res://levels/level_44/kitchen.tscn,res://levels/level_44/level_44.tres,318.0,4,4,Steamed fish; Beef dumplings; Carrot dumplings; Shrimp dumplings,12,no,370;545;740,690;1275;2075
+48,level_48,Dual Dispatch Kitchen,res://levels/level_48/kitchen.tscn,res://levels/level_48/level_48.tres,330.0,5,4,Steamed fish; Beef dumplings; Carrot dumplings; Shrimp dumplings,14,no,495;720;960,835;1515;2430

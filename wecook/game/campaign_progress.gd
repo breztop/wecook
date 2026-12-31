@@ -5,7 +5,7 @@ const IO := preload("res://game/save_io.gd")
 
 var level_count := preload("res://levels/catalog.gd").NAMES.size()
 # Zero-based boundaries. The first ten levels still use the four switches.
-const GROUPS := [10, 14, 20, 26, 32, 38, 44]
+const GROUPS := [10, 14, 20, 26, 32, 38, 45]
 const GROUP_NAMES := ["Rolling Hills", "Red Canyon", "Lake Basin", "Golden Dunes", "Snow Ridge", "Volcanic Rim"]
 const COST := [3, 8, 12, 16, 18]
 var stars := PackedInt32Array()

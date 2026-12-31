@@ -14,7 +14,7 @@ func _tray_advice(id:int,name:String):
 	game.room.draw(state,0);game.ui.update(state,game.contexts())
 	check(plan.is_empty(),"baseline missing staged raw tray target")
 	check(not is_instance_valid(game.room.opening_service_guide) or not game.room.opening_service_guide.visible,"baseline lacks pooled tray target")
-	print("PIZZA BASELINE STAGED RAW target=",plan," HUD=",game.ui._tutorial.text)
+	print("PIZZA BASELINE STAGED RAW target=",plan," HUD=",game.ui.gameplay.get_node("Layout/LessonCoach/Text").text)
 	await capture(output_dir,name)
 
 func _parallel(first:Dictionary,second:Dictionary):

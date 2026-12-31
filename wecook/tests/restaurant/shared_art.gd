@@ -52,8 +52,8 @@ func _run() -> void:
 					check(room.aim(0,s).id == i,"actual focus "+m.kind)
 					check(data.hint.contains(game.tr(Menu.MACHINES[m.kind][0])), "target name "+m.kind)
 					game.ui.update(s, game.contexts())
-					check(game.ui.status_cards[0].get_node("InteractionHint").text == data.hint,"actual bottom hint")
-					check(game.ui.status_cards.size() == 2, "both players use shared card")
+					check(game.ui.gameplay.players[0].get_node("InteractionHint").text == data.hint,"actual bottom hint")
+					check(game.ui.gameplay.players.size() == 2, "both players use shared card")
 		check(found > 0,"family has sources %d"%family)
 	# Direct stock fallback for restaurant-only ingredients, even if absent from default layout.
 	for key in Menu.sources:

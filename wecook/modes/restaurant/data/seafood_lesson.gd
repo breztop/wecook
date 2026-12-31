@@ -45,7 +45,7 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 			return not p.is_empty() and p.hand=="")
 		if trash>=0:return _guide(trash,"将烧焦海鲜丢进垃圾桶，重新制作。")
 	var service:=_service(s,hands,waits,func(g):return "清蒸螃蟹完成，送到标记餐桌。" if g.dish==Menu.key(I.STEAMED_CRAB_DISH) else "清蒸龙虾完成，送到标记餐桌。",
-		func(_g):return "取交接桌海鲜，送给对应顾客。",Callable(),{} if ready.is_empty() else ready[0],[staged_plate,rack],["海鲜已蒸熟，用净盘取出。","海鲜已蒸熟，取交接桌净盘。","海鲜已蒸熟，先取净盘。"],4.0)
+		func(_g):return "取交接桌海鲜，送给对应顾客。",func(_g):return "用净盘交换海鲜，净盘保留再用。",{} if ready.is_empty() else ready[0],[staged_plate,rack],["海鲜已蒸熟，用净盘取出。","海鲜已蒸熟，取交接桌净盘。","海鲜已蒸熟，先取净盘。"],4.0)
 	if not service.is_empty():return service
 	var burn:=_find(s,["steam"],func(m):return m.item==burnt and not m.get("fire",false))
 	if burn>=0:

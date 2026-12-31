@@ -56,13 +56,13 @@ func hold_work(id:int,seconds:float):
 	check(not game.controls.work(0),"touch release")
 
 func layout_ok():
-	var panel:Control=game.ui._tutorial_panel
+	var panel:Control=game.ui.gameplay.get_node("Layout/LessonCoach")
 	var safe:=Screen.safe_rect(game.ui.root)
-	var rect:=panel.get_rect()
+	var rect:=panel.get_global_rect()
 	check(safe.encloses(rect),"service hint inside usable screen")
-	check(not rect.intersects(game.ui._hud_right.get_rect()),"service hint avoids right controls")
+	check(not rect.intersects(game.ui._hud_right.get_global_rect()),"service hint avoids right controls")
 	if is_instance_valid(game.ui._hud_shop) and game.ui._hud_shop.visible:
-		check(not rect.intersects(game.ui._hud_shop.get_rect()),"service hint avoids prep controls")
+		check(not rect.intersects(game.ui._hud_shop.get_global_rect()),"service hint avoids prep controls")
 
 func present(target:int,token:String,name:=""):
 	game.room.draw(state,0)
@@ -70,7 +70,7 @@ func present(target:int,token:String,name:=""):
 	var step:=Tutorial.service_step(state)
 	check(step.get("target",-2)==target,"plan actual station %d got %s"%[target,step])
 	check(Tutorial.hint(state).contains(token),"specific advice "+Tutorial.hint(state)+" expected "+token)
-	check(game.ui._tutorial.text==Tutorial.hint(state,true),"actual HUD agrees with localized shared interaction key")
+	check(game.ui.gameplay.get_node("Layout/LessonCoach/Text").text==Tutorial.hint(state,true),"actual HUD agrees with localized shared interaction key")
 	for ch in Tutorial.hint(state):check(ThemeRes.default_font.has_char(ch.unicode_at(0)),"font glyph "+ch)
 	TranslationServer.set_locale("en")
 	var message:=Tutorial.hint(state,true)

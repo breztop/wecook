@@ -32,8 +32,8 @@ func _staged_advice(id:int,token:String,name:String):
 	# ("给"). Record that baseline visual defect without aborting the
 	# real negative-control run.
 	game.room.draw(state,0);game.ui.update(state,game.contexts())
-	check(Burger.step(state).get("target",-1)==id and game.ui._tutorial.text.contains(token),"baseline actual staged target and HUD")
-	check(not ThemeRes.default_font.has_char("给".unicode_at(0)) and game.ui._tutorial.text.contains("给"),"baseline staged hint has a missing glyph")
+	check(Burger.step(state).get("target",-1)==id and game.ui.gameplay.get_node("Layout/LessonCoach/Text").text.contains(token),"baseline actual staged target and HUD")
+	check(not ThemeRes.default_font.has_char("给".unicode_at(0)) and game.ui.gameplay.get_node("Layout/LessonCoach/Text").text.contains("给"),"baseline staged hint has a missing glyph")
 	check(game.room.opening_service_guide.visible and game.room.opening_service_guide.position.is_equal_approx(Map.world(state.stations[id].cell)),"baseline pooled target is visible")
 	await capture(output_dir,name)
 

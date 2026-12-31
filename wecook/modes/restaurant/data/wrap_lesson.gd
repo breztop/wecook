@@ -34,7 +34,7 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 			"丢弃烧焦食物，保留空锅。","将空锅放回加热设备。",
 			"取出烧焦食物，清理后重做。","食物已烧焦，手中物品先放空桌。"])
 		if not recovery.is_empty():return recovery
-	var service:=_service(s,hands,waits,func(_g):return "卷饼完成，送到标记餐桌。",func(_g):return "取交接桌卷饼，送给对应顾客。")
+	var service:=_service(s,hands,waits,func(_g):return "卷饼完成，送到标记餐桌。",func(_g):return "取交接桌卷饼，送给对应顾客。",func(_g):return "用净盘交换卷饼，净盘保留再用。")
 	if not service.is_empty():return service
 	var care:=_plate_care(s,hands,false)
 	if not care.is_empty():return care

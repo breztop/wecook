@@ -8,11 +8,11 @@ const MINT = Color("76e4cc")
 const SUN = Color("ffd278")
 const ORANGE = Color("f2a354")
 const Widgets := preload("res://ui/hud_widgets.gd")
+const HUD := preload("res://ui/kitchen_hud.gd")
+const HUD_SCENE := preload("res://ui/gameplay_hud.tscn")
+const PAUSE_SCENE := preload("res://ui/pause_menu.tscn")
 const UI_THEME = preload("res://assets/ui/moon_dock_theme.tres")
 signal command(action: String, arg: String)
-signal view_changed(value: float)
-var view_value := 3.0
-var individual_view := false
 var embedded := false
 var party_size := 0
 var root = Control.new()
@@ -51,12 +51,10 @@ var served_count: Label
 var queue_summary: Label
 var balance: Label
 var toast: Label
-var status_cards: Array[Panel] = []
-var status_strip: Control
+var gameplay: HUD
+var pause_page: Control
 var until = 0
 var settings = ConfigFile.new()
-var _tutorial: Label
-var _tutorial_panel: Panel
 var _edit_controls: HBoxContainer
 var _hud_shop: Control
 var _hud_right: Control
@@ -89,13 +87,11 @@ func clear(name_page: String, dim := false):
 	if controls:
 		controls.touch = null
 	page = name_page
-	_tutorial = null
-	_tutorial_panel = null
 	_hud_shop = null
 	_edit_controls = null
 	_hud_right = null
-	status_cards.clear()
-	status_strip = null
+	gameplay = null
+	pause_page = null
 	queue_summary = null
 	for node in root.get_children():
 		root.remove_child(node)
@@ -189,43 +185,32 @@ func _hud_ticket(parent: Control, width: float, variation: StringName, size: int
 
 func hud(s: Dictionary, owner: bool, mode: String, actor := -1):
 	clear("hud")
-	# Match the campaign HUD's separate paper tickets and yellow score
-	# badge, rather than a full dark-green status banner.
-	var top_cards := Widgets.row(root)
-	top_cards.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	top_cards.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	top_cards.position.y = 10
+	gameplay = HUD_SCENE.instantiate()
+	gameplay.campaign_badges = false
+	gameplay.player_ids.assign([actor + 1] if actor >= 0 else range(1, s.players + 1))
+	root.add_child(gameplay)
+	if touch_enabled: gameplay.mobile_layout(1, false)
+	gameplay.top.get_node("Pause").text = "Menu"
+	gameplay.top.get_node("Pause").pressed.connect(command.emit.bind("menu", ""))
+	gameplay.top.get_node("LevelBadge/Level").text = "%02d" % s.chapter if s.mode == "quick" else ""
+	gameplay.top.get_node("LevelBadge/Shift").text = tr(Tutorial.NAMES[s.chapter-1]) if s.mode == "quick" else tr("Restaurant")
+	gameplay.top.get_node("Link").text = mode
+	# The canonical Orders rail shows restaurant-specific business data
+	# rather than campaign tickets. All common controls and status use HUD.
+	var top_cards := Widgets.row(gameplay.orders)
 	stats = _hud_ticket(top_cards, 226, &"Ticket", 19)
-	# The beginner cannot purchase equipment; its scarce clean plates
-	# matter for the next action, not its cash balance.
-	var opening:bool=s.mode=="quick" and s.chapter==1
+	var opening: bool = s.mode == "quick" and s.chapter == 1
 	balance = _hud_ticket(top_cards, 112, &"Honey", 18 if opening else 21)
 	reputation = _hud_ticket(top_cards, 108, &"Ticket", 18)
 	served_count = _hud_ticket(top_cards, 110, &"Ticket", 18)
-	status_strip = Control.new()
-	status_strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(status_strip)
-	var ids := [actor] if actor >= 0 else range(s.players)
-	for p in ids:
-		status_cards.append(Widgets.player_card(status_strip,p+1))
-	_layout_status()
-	toast = label(root, "", 20, SUN)
-	toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	toast.position.y = 65
-	toast.add_theme_color_override("font_outline_color", INK)
-	toast.add_theme_constant_override("outline_size", 4)
+	toast = gameplay.get_node("Toast/Message")
 	if s.mode == "quick":
-		# Existing paper-ticket palette, without an interactive control.
-		_tutorial_panel = Panel.new()
-		_tutorial_panel.theme_type_variation = &"Ticket"
-		_tutorial_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		root.add_child(_tutorial_panel)
-		_tutorial = label(_tutorial_panel,"",20,INK)
-		_tutorial.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-		_tutorial.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_tutorial.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_tutorial.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		_tutorial.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var lesson: Panel = gameplay.get_node("Layout/LessonCoach")
+		# Business tickets occupy the top row; use the same lesson widget
+		# below it, with width for restaurant-specific instructions.
+		lesson.position = Vector2(365, 64)
+		lesson.size = Vector2(550, 76)
+		lesson.get_node("Text").size = Vector2(534, 72)
 	var safe := preload("res://ui/screen_layout.gd").safe_rect(root)
 	var upper_left := safe.position + Vector2(12, 60)
 	var upper_right := Vector2(safe.end.x - root.size.x - 12, safe.position.y + 66)
@@ -260,13 +245,6 @@ func hud(s: Dictionary, owner: bool, mode: String, actor := -1):
 			var manage = row(shop) if touch_enabled else shop
 			action(manage, "卖出目标", "sell")
 			action(manage, "升级目标", "upgrade")
-		if owner and s.mode != "quick":
-			# Keep undo/redo out of the shop/joystick column. The upper-left
-			# top strip has room without moving the three main action buttons.
-			_edit_controls = row(root)
-			_edit_controls.position = Vector2(12,8)
-			for button in [action(_edit_controls,"撤销","undo_layout"),action(_edit_controls,"重做","redo_layout")]:
-				button.custom_minimum_size = Vector2(76,42)
 		if owner:
 			action(shop, "开始营业 ↵", "advance", "", ORANGE)
 	var right = panel(
@@ -274,35 +252,18 @@ func hud(s: Dictionary, owner: bool, mode: String, actor := -1):
 		Control.PRESET_TOP_RIGHT if touch_enabled else Control.PRESET_CENTER_RIGHT
 	)
 	_hud_right = right.get_parent()
-	label(right, mode, 17)
 	if Day.DAILY.has(s.get("daily", "")):
 		label(right, tr(Day.DAILY[s.daily]).split("·")[0].strip_edges(), 15, ORANGE)
-	if individual_view:
-		var view_row = row(right)
-		label(view_row, "View", 16)
-		var slider := HSlider.new()
-		slider.name = "RestaurantView"
-		slider.min_value = 0
-		slider.max_value = 3
-		slider.step = .1
-		slider.value = view_value
-		slider.custom_minimum_size.y = 36
-		slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		view_row.add_child(slider)
-		slider.value_changed.connect(func(value):
-			view_value = value
-			view_changed.emit(value)
-		)
-	if not touch_enabled:
-		label(right, "WASD 移动\nE / 空格 交互\nQ 投掷 / 旋转\nShift 冲刺", 15)
-	if not touch_enabled and mode.begins_with("同屏"):
-		label(right, "P2  方向键\n/ 或 0 交互\n. 投掷 / 旋转", 15)
 	if s.phase == "prep":
 		if not touch_enabled:
 			label(right, "Q 旋转家具", 15)
 		if s.mode != "quick":
 			action(right, "抓取过滤", "filter")
 			action(right, "复制目标", "copy")
+			if owner:
+				_edit_controls = row(right)
+				for button in [action(_edit_controls,"撤销","undo_layout"),action(_edit_controls,"重做","redo_layout")]:
+					button.custom_minimum_size = Vector2(60,42)
 	else:
 		progress_bar = ProgressBar.new()
 		progress_bar.max_value = s.total
@@ -311,7 +272,6 @@ func hud(s: Dictionary, owner: bool, mode: String, actor := -1):
 		right.add_child(progress_bar)
 		queue_summary = label(right, "", 15)
 	action(right, "菜谱" if touch_enabled else "菜谱  Tab", "guide")
-	action(right, "暂停" if owner else "退出房间", "pause" if owner else "leave", "", SUN)
 
 	if touch_enabled:
 		for control in right.get_children():
@@ -323,64 +283,33 @@ func hud(s: Dictionary, owner: bool, mode: String, actor := -1):
 		var preferences := ConfigFile.new()
 		SaveIO.load_config(preferences,preload("res://ui/preferences.gd").FILE)
 		touch.sensitivity = clampi(preferences.get_value("game", "sensitivity", 1), 0, 2)
-		root.add_child(touch)
+		gameplay.add_child(touch)
 		touch.pressed.connect(func(key): command.emit("touch", key))
 	_position_hud_sides.call_deferred()
 
 
-func _layout_status() -> void:
-	if not is_instance_valid(status_strip) or status_cards.is_empty():
-		return
-	var safe := preload("res://ui/screen_layout.gd").safe_rect(root)
-	var width := 390.0 * status_cards.size() - 8.0
-	var factor := minf(1.0, (safe.size.x * (.70 if touch_enabled else .96)) / width)
-	status_strip.scale = Vector2.ONE * factor
-	status_strip.position = Vector2(safe.get_center().x - width * factor * .5, safe.end.y - 78 * factor)
-	for i in status_cards.size():
-		status_cards[i].position = Vector2(390 * i, 0)
-
-
 func _position_hud_sides() -> void:
-	if not is_instance_valid(root) or not root.is_inside_tree():return
-	_layout_status()
-	if page != "hud":
-		return
+	if not is_instance_valid(root) or not root.is_inside_tree() or page != "hud":return
 	var safe := preload("res://ui/screen_layout.gd").safe_rect(root)
-	if is_instance_valid(_edit_controls): _edit_controls.position = safe.position + Vector2(12,8)
 	if touch_enabled:
-		if is_instance_valid(_hud_shop):
-			_hud_shop.position = safe.position + Vector2(12, 60)
-		if is_instance_valid(_hud_right):
-			_hud_right.position = Vector2(safe.end.x - 12 - _hud_right.size.x, safe.position.y + 66)
-	if is_instance_valid(_tutorial):
-		var left := safe.position.x + 12.0
-		var right := safe.end.x - 12.0
-		if touch_enabled and is_instance_valid(_hud_shop):
-			left = maxf(left,_hud_shop.position.x+_hud_shop.size.x+8)
-		if touch_enabled and is_instance_valid(_hud_right):
-			right = minf(right,_hud_right.position.x-8)
-		var available := maxf(150.0,right-left)
-		var desired := font.get_string_size(_tutorial.text,HORIZONTAL_ALIGNMENT_LEFT,-1,20).x + 42.0
-		var width := minf(minf(650.0,available),maxf(200.0,desired))
-		var height := 54.0 if desired > width else 38.0
-		_tutorial_panel.position = Vector2((left+right-width)*.5,safe.position.y+94)
-		_tutorial_panel.size = Vector2(width,height)
-		_tutorial.position = Vector2(14,2)
-		_tutorial.size = Vector2(width-28,height-4)
+		if is_instance_valid(_hud_shop): _hud_shop.position = safe.position + Vector2(12, 60)
+		if is_instance_valid(_hud_right): _hud_right.position = Vector2(safe.end.x - 12 - _hud_right.size.x, safe.position.y + 120)
 
 
 func update(s: Dictionary, contexts: Array):
-	if is_instance_valid(_tutorial):
-		var message := Tutorial.hint(s,true)
+	if page not in ["hud", "personal", "room_menu"] or not is_instance_valid(gameplay):return
+	var view := HUD.View.new()
+	if s.mode == "quick":
+		view.lesson_tip = Tutorial.hint(s,true)
 		if s.phase=="prep" and contexts.any(func(c):return c.get("route_blocked",false)):
-			message=tr("通道受阻 · 营业前调整")
-		if _tutorial.text != message:
-			_tutorial.text = message
-			_position_hud_sides()
-			_position_hud_sides.call_deferred()
-
-	if page != "hud":
-		return
+			view.lesson_tip=tr("通道受阻 · 营业前调整")
+	for data: Dictionary in contexts:
+		view.held.append(data.held)
+		view.hints.append(data.hint)
+		view.icons.append(data.icon)
+		view.preview_icons.append(data.preview)
+		view.ingredients.append([])
+	gameplay.display(view)
 	var progress = "准备开店"
 	if s.phase == "open":
 		progress_bar.value = s.spawned
@@ -423,12 +352,8 @@ func update(s: Dictionary, contexts: Array):
 		if balance.get_theme_color("font_color")!=ink:
 			balance.add_theme_color_override("font_color",ink)
 		served_count.text=("Served %d/%d" if english() else "已服务 %d/%d")%[s.served,total]
-	for i in mini(status_cards.size(), contexts.size()):
-		var card := status_cards[i]
-		var data: Dictionary = contexts[i]
-		card.call("display_status",data.held,data.hint,data.icon,data.preview)
-	if Time.get_ticks_msec() > until:
-		toast.text = ""
+	if Time.get_ticks_msec() > until: toast.text = ""
+	toast.get_parent().visible = not toast.text.is_empty()
 
 
 func notify(message: String):
@@ -437,17 +362,42 @@ func notify(message: String):
 		market_status.text = market_feedback
 	if page == "hud" and message != "":
 		toast.text = tr(message)
+		toast.get_parent().show()
 		until = Time.get_ticks_msec() + 1900
+
+
+func menu(audio, online: bool, owner: bool, personal: bool, camera, change_view: Callable) -> void:
+	if is_instance_valid(pause_page):
+		root.remove_child(pause_page)
+		pause_page.queue_free()
+	page = "personal" if personal else "room_menu"
+	if is_instance_valid(controls.touch): controls.touch.hide()
+	pause_page = PAUSE_SCENE.instantiate()
+	root.add_child(pause_page)
+	pause_page.configure(audio, online, not owner, personal)
+	pause_page.set_zoom(camera.zoom, change_view)
+	if camera.actor < 0:
+		pause_page.get_node("Dialog/View").hide()
+		pause_page.get_node("Dialog/ViewLabel").hide()
+	var actions := {"Primary":"close_menu" if personal else "pause", "Secondary":"restart", "Map":"leave", "Leave":"leave", "Room":"pause", "Personal":"menu"}
+	for key in actions:
+		pause_page.get_node("Dialog/" + key).pressed.connect(command.emit.bind(actions[key], ""))
+	preload("res://ui/screen_layout.gd").fit_page(pause_page)
+
+
+func close_menu() -> void:
+	if is_instance_valid(pause_page):
+		root.remove_child(pause_page)
+		pause_page.queue_free()
+		pause_page = null
+	page = "hud"
+	if is_instance_valid(controls.touch): controls.touch.show()
 
 
 func overlay(s: Dictionary, owner: bool):
 	clear("overlay", true)
 	var col = panel(Vector2.ZERO, 430, PAPER, Control.PRESET_CENTER)
-	var title = (
-		"暂停营业"
-		if s.paused
-		else {"won": "三日挑战成功", "lost": "信誉耗尽", "summary": "今日打烊"}.get(s.phase, "准备中")
-	)
+	var title = {"won": "三日挑战成功", "lost": "信誉耗尽", "summary": "今日打烊"}.get(s.phase, "准备中")
 	if s.phase == "won" and Day.finale(s):title="Five-day challenge complete" if english() else "五日挑战成功"
 	if s.phase == "won" and s.mode == "career":
 		match s.get("variant", "standard"):
@@ -484,9 +434,7 @@ func overlay(s: Dictionary, owner: bool):
 			var best: int = store.profile.timed_records.get(record_key, revenue - costs)
 			label(col, ("Best profit $%d" if english() else "同人数同菜系最高净利 $%d") % best, 16)
 	if owner:
-		if s.paused:
-			action(col, "继续", "pause", "", SUN)
-		elif s.phase == "summary":
+		if s.phase == "summary":
 			if s.pending:
 				label(col, "选择明日经营策略" if s.get("variant", "standard") == "timed" else "为餐厅选一项长期改变", 18)
 				for key in s.pending:

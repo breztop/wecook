@@ -133,7 +133,9 @@ func action_hint(actor_id: int, station_id: StringName, resolved := -1) -> Strin
 	if station_id in BARRIERS:
 		return "Hold to clear obstacle" if held_item(actor_id)==Item.EMPTY else "Free your hands first"
 	if station_id in FACTORIES:
-		return "Factory producing" if slots[station_id].timer>0.001 else "Take crate"
+		if carrying(actor_id):return "Place crate first"
+		if slots[station_id].timer>0.001:return "Factory producing"
+		return "Take crate" if held_item(actor_id)==Item.EMPTY else "Free your hands first"
 	if carrying(actor_id):return "Place crate first"
 	if slots[station_id].kind == Kind.HATCH:
 		return tr("Serve P%d order") % team_of(station_id) if _team_order(team_of(station_id), held_item(actor_id)) >= 0 else tr("No active order at P%d hatch") % team_of(station_id)

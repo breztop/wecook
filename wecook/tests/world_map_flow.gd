@@ -153,12 +153,14 @@ func _run() -> void:
 	for group in Progress.GROUPS.size() - 1:
 		var start: int = Progress.GROUPS[group]
 		var end: int = Progress.GROUPS[group + 1]
-		check(not grouped.available(end - 1), "group initially locked")
-		grouped.stars[start - 1] = 1
+		check(not grouped.available(Order.level_id(Order.stop_from_physical(end - 1))), "group initially locked")
+		grouped.stars[Order.level_id(Order.stop_from_physical(start - 1))] = 1
 		for index in range(start, end):
-			check(grouped.available(index), "group flag %d" % (index + 1))
+			var stop := Order.stop_from_physical(index)
+			var id := Order.level_id(stop)
+			check(grouped.available(id), "group flag %d" % (stop + 1))
 			if index < end - 1:
-				grouped.stars[index] = 1
+				grouped.stars[id] = 1
 	var preview = map.get_node("Briefing/Preview")
 	map.park(1)
 	map.park(4)
@@ -244,7 +246,7 @@ func _run() -> void:
 		map.park(index)
 		check(route.vehicle.clear_at(Layout.campaign_stop(index), 15), "parking %d" % index)
 		check(route.labels[index].text == "%02d" % (index + 1) and route.target == Layout.campaign_stop(index), "map flag %d" % (index + 1))
-	check(route.labels[4].visible and route.labels[46].visible and map.get_node("Briefing/Next").disabled, "all flags on one map")
+	check(route.labels[4].visible and route.labels[Order.IDS.size()-1].visible and map.get_node("Briefing/Next").disabled, "all flags on one map")
 	map.park(Order.stop_for_id(9))
 	var terrain_ref = weakref(grid)
 	var batch_ref = weakref(route.get_node("Landing").multimesh)

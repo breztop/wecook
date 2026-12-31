@@ -40,7 +40,7 @@ func _normal(guest:Dictionary,reverse:bool=false):
 
 func _heat_advice(id:int,token:String,name:String):
 	game.room.draw(state,0);game.ui.update(state,game.contexts())
-	print("PASTA INTERRUPTED ",name," plan=",Tutorial.service_step(state)," expected=",id," HUD=",game.ui._tutorial.text)
+	print("PASTA INTERRUPTED ",name," plan=",Tutorial.service_step(state)," expected=",id," HUD=",game.ui.gameplay.get_node("Layout/LessonCoach/Text").text)
 	if "--heat-baseline" in OS.get_cmdline_user_args():
 		check(Tutorial.service_step(state).get("target",-1)!=id,"old guide missing real heat recovery")
 		await capture(output_dir,"heat_"+name+"_before")

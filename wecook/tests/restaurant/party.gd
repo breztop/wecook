@@ -64,6 +64,19 @@ func run():
 	assert(restaurant.rules.s.chapter == chapter)
 	assert(restaurant.stop == stop)
 	assert(restaurant.rules.s.phase == "open")
+	if "--hud" in args:
+		assert(restaurant.ui.gameplay.scene_file_path == "res://ui/gameplay_hud.tscn")
+		assert(restaurant.ui.root.find_child("RestaurantView",true,false) == null)
+		restaurant.command("menu")
+		assert(restaurant.ui.page == "personal" and restaurant.ui.pause_page.scene_file_path == "res://ui/pause_menu.tscn")
+		assert(restaurant.controls.blocked and not restaurant.rules.s.paused)
+		var zoom := 1.4 if host else 2.4
+		restaurant.ui.pause_page.get_node("Dialog/View").value = zoom
+		await create_timer(.6).timeout
+		assert(not restaurant.rules.s.paused and is_equal_approx(restaurant.room.view_camera.zoom,zoom))
+		restaurant.command("close_menu")
+		assert(restaurant.ui.page == "hud" and not restaurant.controls.blocked and not restaurant.rules.s.paused)
+		print("SHARED HUD LAN ", args[0], " zoom ", restaurant.room.view_camera.zoom, " personal menu did not pause")
 	if "--cook" in args or "--throw" in args:
 		var meal:RefCounted
 		if "--throw" in args:

@@ -50,6 +50,7 @@ const NAMES := [
 	"Plate Workshop",
 	"Pasta Workshop",
 	"Fryer Workshop",
+	"Dual Dispatch Kitchen",
 ]
 
 

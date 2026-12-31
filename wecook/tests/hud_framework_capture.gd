@@ -27,10 +27,10 @@ func restaurant_geometry(game):
 	var ui = game.ui
 	var safe: Rect2 = preload("res://ui/screen_layout.gd").safe_rect(ui.root)
 	var pad = game.controls.touch
-	var cards: Array = ui.status_cards
+	var cards: Array = ui.gameplay.players
 	var left: Control = ui._hud_shop
 	var right: Control = ui._hud_right
-	geometry("restaurant", [left,right,ui._edit_controls,ui.status_strip]+cards)
+	geometry("restaurant", [left,right,ui._edit_controls,ui.gameplay.bottom]+cards)
 	if is_instance_valid(left):
 		check(safe.grow(1).encloses(left.get_global_rect()),"shop fully inside safe area")
 		check(not left.get_global_rect().intersects(right.get_global_rect()),"side panels clear")
@@ -123,7 +123,7 @@ func run():
 	await capture("restaurant_service")
 	dining.command("pause")
 	await process_frame
-	check(dining.ui.page=="overlay","actual pause overlay")
+	check(dining.ui.pause_page.scene_file_path=="res://ui/pause_menu.tscn","actual same pause overlay")
 	await capture("restaurant_pause")
 	dining.queue_free()
 	await process_frame

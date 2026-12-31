@@ -31,9 +31,9 @@ var motion_players: Dictionary[int, PlayerMotion] = {}
 var hold_targets := {}
 var guest_use_pending := false
 var effects = preload("res://game/sound_stage.gd").new()
+var audio
 var dirty = false
-var _view_scope := ""
-var _view_save := Timer.new()
+var view_owner
 
 
 signal returned
@@ -47,8 +47,8 @@ var stop := 0
 
 func _ready():
 	ui.embedded = embedded
-	if embedded:
-		ambiance.bus = &"Environment"
+	ambiance.bus = &"Environment"
+	if audio == null: audio = effects
 	add_child(room)
 	room.work_focus = hold_targets
 	flight.room=room
@@ -68,11 +68,6 @@ func _ready():
 	ui.controls = controls
 	controls.keys = ui.settings.get_value("controls", "keys", controls.keys)
 	ui.command.connect(command)
-	ui.view_changed.connect(_change_view)
-	_view_save.one_shot = true
-	_view_save.wait_time = .35
-	_view_save.timeout.connect(func(): SaveIO.save_config(ui.settings,"user://restaurant/settings.cfg"))
-	add_child(_view_save)
 	link.departed.connect(departed)
 	link.loaded.connect(prepare_network)
 	link.started.connect(start_network)
@@ -329,7 +324,7 @@ func screen():
 	if s.phase in ["won", "lost", "summary"] and recorded != key:
 		recorded = key
 		store.finish(s)
-	if s.paused or s.phase not in ["prep", "open"]:
+	if s.phase not in ["prep", "open"]:
 		ui.overlay(s, owner())
 		if s.phase == "won":
 			sound("win")
@@ -338,30 +333,30 @@ func screen():
 		if link.active:
 			mode = ("公网" if link.online else "局域网") + (" · P%d" % (link.local_slot + 1))
 		_configure_view(s.players)
-		ui.hud(s, owner(), mode, int(link.local_slot) if link.active else -1)
-		_refresh_touch()
+		if not s.paused or not is_instance_valid(ui.gameplay):
+			ui.hud(s, owner(), mode, int(link.local_slot) if link.active else -1)
+			_refresh_touch()
+		if s.paused: ui.menu(audio, link.active, owner(), false, room.view_camera, _change_view)
 		sound("ready")
 
 
 func _configure_view(count: int) -> void:
-	var scope := "online" if link.active else ("solo" if count == 1 else "shared")
-	if scope != _view_scope:
-		_view_scope = scope
-		var cfg := ConfigFile.new()
-		SaveIO.load_config(cfg,preload("res://ui/preferences.gd").FILE)
-		var fallback := float(cfg.get_value("game", "zoom" if scope == "online" else "zoom_local", 1.0 if scope == "online" else 3.0))
-		ui.view_value = clampf(ui.settings.get_value("view", scope, fallback), 0.0, 3.0)
-	ui.individual_view = scope != "shared"
-	var actor: int = int(link.local_slot) if link.active else (0 if count == 1 else -1)
-	room.view_camera.set_view(actor, ui.view_value if ui.individual_view else 3.0)
+	var cfg := ConfigFile.new()
+	SaveIO.load_config(cfg, preload("res://ui/preferences.gd").FILE)
+	var actor := int(link.local_slot) if link.active else (0 if count == 1 else -1)
+	room.view_camera.set_view(actor, float(cfg.get_value("game", "zoom" if link.active else "zoom_local", 1.0 if link.active else 3.0)) if actor >= 0 else 3.0)
 
 
 func _change_view(value: float) -> void:
-	if not ui.individual_view:
-		return
+	if room.view_camera.actor < 0: return
 	room.view_camera.set_view(room.view_camera.actor, value)
-	ui.settings.set_value("view", _view_scope, value)
-	_view_save.start()
+	if is_instance_valid(view_owner): view_owner._set_local_zoom(value)
+	else:
+		var cfg := ConfigFile.new()
+		var file := preload("res://ui/preferences.gd").FILE
+		SaveIO.load_config(cfg, file)
+		cfg.set_value("game", "zoom" if link.active else "zoom_local", value)
+		SaveIO.save_config(cfg, file)
 
 
 func refresh_screen():
@@ -428,6 +423,20 @@ func command(cmd: String, arg := ""):
 		"restart":
 			if owner():
 				begin(rules.s.players, settings)
+		"menu":
+			if not playing or rules.s.phase not in ["prep", "open"]: return
+			if link.active:
+				if ui.page == "personal": command("close_menu")
+				else:
+					controls.reset_context(true, controls.touch)
+					aim_throw.clear()
+					ui.menu(audio, true, owner(), true, room.view_camera, _change_view)
+			else: command("pause")
+		"close_menu":
+			if rules.s.paused: ui.menu(audio, link.active, owner(), false, room.view_camera, _change_view)
+			else:
+				ui.close_menu()
+				controls.reset_context(false, controls.touch)
 		"pause":
 			if owner() and rules.s.phase in ["open", "prep"]:
 				rules.s.paused = not rules.s.paused
@@ -478,8 +487,9 @@ func handle_input(event):
 			refresh_screen()
 		return
 	if key == KEY_ESCAPE:
-		command("pause" if owner() else "leave")
+		command("menu")
 		return
+	if ui.page in ["personal", "room_menu"]:return
 	if key == KEY_TAB and rules.s.phase in ["open", "prep"] and not rules.s.paused:
 		ui.guide(rules.s)
 		return
@@ -889,7 +899,7 @@ func _physics_process(dt):
 		link.publish(s, motion(), dirty,rules.kitchen)
 		dirty = false
 	room.draw(s, dt if not s.paused else 0.0)
-	ui.update(s, contexts() if ui.page == "hud" else [])
+	ui.update(s, contexts() if ui.page in ["hud", "personal", "room_menu"] else [])
 	if is_instance_valid(controls.touch):
 		var local_chef = room.chefs[0 if owner() else link.local_slot]
 		controls.touch.set_dash_cooldown(local_chef.cooldown / local_chef.COOLDOWN)
@@ -902,7 +912,5 @@ func _notification(what: int) -> void:
 
 
 func _exit_tree():
-	if is_instance_valid(_view_save) and not _view_save.is_stopped():
-		SaveIO.save_config(ui.settings,"user://restaurant/settings.cfg")
 	if embedded and playing:
 		save_prep()

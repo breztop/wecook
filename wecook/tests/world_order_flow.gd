@@ -83,6 +83,37 @@ func _run() -> void:
 	check(game.kitchen.scene_file_path==Catalog.folder(second)+"kitchen.tscn", "actual correct kitchen")
 	check(game.kitchen.co_op and game.kitchen.cooks[2].visible, "two-player entry")
 	check(game.hud.top.get_node("LevelBadge/Level").text=="02", "HUD uses displayed number")
+	game._return_to_map()
+	await process_frame
+	map = game.page
+	map.progress.all_levels = true
+	var last := Order.IDS.size()-1
+	check(last == 47 and Order.level_id(last) == 47 and Order.physical_stop(last) == 44, "new display48 has unique stable and physical identity")
+	var new_link := -1
+	for i in Layout.LINKS.size():
+		if Layout.LINKS[i][0] == 44 and Layout.LINKS[i][1] == 45: new_link = i
+	check(new_link >= 0, "new flag linked to previous landing")
+	if new_link >= 0:
+		for point in Layout.path(new_link):
+			check(map.route.vehicle.clear_at(point,15), "new road driveable %s support=%s props=%s"%[point,map.route.vehicle.terrain.supports_car(point),map.route.vehicle.clear_of_props(point)])
+	map.park(last)
+	check(map.get_node("Briefing/Name").text.begins_with("48"),"actual new flag name")
+	if "--capture" in OS.get_cmdline_user_args():
+		for frame in 5: await process_frame
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("user://world48_flag.png")
+	map._enter()
+	game._start_shift(true)
+	await process_frame
+	check(game.kitchen.scene_file_path == Catalog.folder(47)+"kitchen.tscn" and game.kitchen.co_op, "real new two-player scene entry")
+	check(game.hud.top.get_node("LevelBadge/Level").text == "48", "new displayed HUD")
+	if "--capture" in OS.get_cmdline_user_args():
+		for frame in 5: await process_frame
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("user://world48_kitchen.png")
+	game._return_to_map()
+	await process_frame
+	check(game.page is Game.MapPage and game.page.selected == last, "return to new flag")
 	game.queue_free()
 	await process_frame
 	print("WORLD ORDER: ", checks," checks, ", failures," failures, first ids ",first,"/",second)

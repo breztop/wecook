@@ -16,8 +16,11 @@ func _run() -> void:
 	game.begin(1, {"mode":"practice"})
 	await process_frame
 	var room = game.room
-	var slider = game.ui.root.find_child("RestaurantView", true, false)
-	check(slider is HSlider and game.ui.individual_view, "single device view control")
+	check(game.ui.root.find_child("RestaurantView",true,false)==null,"no independent view slider")
+	game.command("menu")
+	await process_frame
+	var slider = game.ui.pause_page.get_node("Dialog/View")
+	check(slider is HSlider and room.view_camera.actor >= 0 and game.ui.pause_page.scene_file_path == "res://ui/pause_menu.tscn", "actual identical pause view control")
 	slider.value = 1.0
 	room.draw(game.rules.s, 0.0)
 	check(room.view_camera.actor == 0 and room.view_camera.zoom == 1.0, "slider controls local view")
@@ -25,10 +28,13 @@ func _run() -> void:
 	slider.value = 3.0
 	room.draw(game.rules.s, 0.0)
 	check(room.camera.size > near_size and room.view_camera.zoom == 3.0, "full overview")
+	game.command("pause")
 	game.begin(4, {"mode":"practice"})
 	await process_frame
-	check(not game.ui.individual_view and room.view_camera.actor == -1, "one-device four chefs share overview")
-	check(game.ui.root.find_child("RestaurantView",true,false) == null, "no personal slider in shared screen")
+	check(room.view_camera.actor == -1, "one-device four chefs share overview")
+	game.command("menu")
+	check(not game.ui.pause_page.get_node("Dialog/View").visible, "no personal slider in shared screen")
+	game.command("pause")
 	var state = game.rules.s.duplicate(true)
 	# Verify same local-view renderer for every possible assigned network seat,
 	# across portrait-safe/narrow landscape and wide aspect ratios.

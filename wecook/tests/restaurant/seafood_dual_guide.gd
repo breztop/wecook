@@ -69,9 +69,9 @@ func blocked_crab_board():
 func blocked_lobster_steam():
 	var r:=Rules.new(2,"quick",0,0,0,1,"standard",12,9)
 	r.s.day=4;r.advance(Rules.Layout.SPAWNS.slice(0,2))
-	var waits:=waiting_orders(r,4)
-	check(waits.size()==4,"actual four waiting seafood orders")
-	if waits.size()<4:return
+	var waits:=waiting_orders(r,3)
+	check(waits.size()==3,"actual three waiting seafood orders")
+	if waits.size()<3:return
 	var rinse:=find(r,"rinse");var rack:=find(r,"rack")
 	var pass0:=find(r,"counter");var pass1:=nth(r,"counter",1)
 	var steam0:=nth(r,"steam",0);var steam1:=nth(r,"steam",1)

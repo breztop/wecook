@@ -1092,6 +1092,9 @@ msgstr "Lettuce salad is ready; serve the marked table."
 msgid "生菜沙拉已放好，取番茄切配。"
 msgstr "Salad is staged; take and chop a tomato."
 
+msgid "用净盘交换海鲜，净盘保留再用。"
+msgstr "Swap your clean plate for the steamed seafood; the plate remains for reuse."
+
 msgid "用净盘交换刺身，净盘保留再用。"
 msgstr "Swap your clean plate for sashimi; the plate remains for reuse."
 
@@ -1685,3 +1688,9 @@ msgstr "Lobster rinsed. Take it out and steam it whole."
 
 msgid "龙虾已洗净，直接放空蒸笼。"
 msgstr "Lobster rinsed. Put it in a free steamer."
+
+msgid "Crate ready"
+msgstr "Crate ready"
+
+msgid "用净盘交换卷饼，净盘保留再用。"
+msgstr "Swap the clean plate for the wrap and keep the clean plate for reuse."

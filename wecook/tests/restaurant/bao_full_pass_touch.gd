@@ -29,7 +29,7 @@ func _mixed(pork:Dictionary,plain:Dictionary):
 		game.room.draw(state,0);game.ui.update(state,game.contexts())
 		check(Bao.step(state).is_empty(),"baseline no legal recovery target")
 		check(not is_instance_valid(game.room.opening_service_guide) or not game.room.opening_service_guide.visible,"baseline marker absent")
-		print("BAO BASELINE FULL PASS HUD=",game.ui._tutorial.text)
+		print("BAO BASELINE FULL PASS HUD=",game.ui.gameplay.get_node("Layout/LessonCoach/Text").text)
 		await capture(output_dir,"return_before")
 	else:await present(board,"切肉先放回砧板","return_after")
 	use(board)

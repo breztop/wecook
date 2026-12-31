@@ -15,7 +15,7 @@ func _pot_advice(id:int,token:String,name:String):
 	game.room.draw(state,0);game.ui.update(state,game.contexts())
 	check(missing.is_empty(),"old missing pot recovery target")
 	check(not is_instance_valid(game.room.opening_service_guide) or not game.room.opening_service_guide.visible,"old pooled target absent")
-	print("SUSHI ACTUAL POT RECOVERY baseline target=",missing," hint=",game.ui._tutorial.text)
+	print("SUSHI ACTUAL POT RECOVERY baseline target=",missing," hint=",game.ui.gameplay.get_node("Layout/LessonCoach/Text").text)
 	await capture(output_dir,name)
 
 func _normal(roll:bool,spare:bool=false,reverse:bool=false):

@@ -8,7 +8,7 @@ const IDS := [
 	10, 11, 12, 13, 14, 15, 16, 17, 19, 18,
 	20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
 	30, 31, 32, 33, 34, 35, 36, 37, 38, 39,
-	40, 41, 42, 43,
+	40, 41, 42, 43, 47,
 ]
 # Negative slots denote the centre of a starter island, already served by
 # the original roads. Ordinary slots retain their physical road topology.
@@ -17,10 +17,10 @@ const PHYSICAL := [
 	10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
 	20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
 	30, 31, 32, 33, 34, 35, 36, 37, 38, 39,
-	40, 41, 42, 43,
+	40, 41, 42, 43, 44,
 ]
 const TUTORIAL_IDS := [44,45,46]
-const DISPLAY_GROUPS := [13,17,23,29,35,41,47]
+const DISPLAY_GROUPS := [13,17,23,29,35,41,48]
 
 static func tutorial(id: int) -> bool:
 	return id in TUTORIAL_IDS

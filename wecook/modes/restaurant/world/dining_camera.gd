@@ -8,6 +8,7 @@ const TILT := -43.0
 const HEIGHT := 16.0
 const Map = preload("res://modes/restaurant/levels/corner.gd")
 const Service = preload("res://modes/restaurant/customers/service.gd")
+const Screen := preload("res://ui/screen_layout.gd")
 # HUD logical viewport is at least 720 high from the shared stretch settings:
 # 78-unit player strip + margin below the play area, and top ticket/tutorial.
 const HUD_BOTTOM := .865
@@ -25,14 +26,20 @@ static func overview_frame(viewport: Vector2, queue_count: int, tutorial: bool) 
 	var front := maxf(7.5,last.y*Map.PITCH+.42)
 	var rear := -5.45*slant-1.8*upright
 	var end := front*slant+.38*upright
-	var top := TUTORIAL_TOP if tutorial else HUD_TOP
-	var size := maxf(base,(end-rear)/(HUD_BOTTOM-top))
+	# The actual shared HUD scales its authored 1280×720 layout in
+	# narrow views. Fit the dining queue to the same visible rail.
+	var margin := minf(Screen.user_margin, viewport.x * .08)
+	var scale := minf((viewport.x - margin * 2) / 1280.0, viewport.y / 720.0)
+	var center_y := viewport.y * .5
+	var bottom := minf(HUD_BOTTOM, (center_y + 268 * scale) / viewport.y)
+	var top := maxf(TUTORIAL_TOP if tutorial else HUD_TOP, (center_y - (220 if tutorial else 300) * scale) / viewport.y)
+	var size := maxf(base,(end-rear)/(bottom-top))
 	# The preferred original origin is kept unless a boundary actually
 	# needs shifting. Projected depth is independent of camera height.
-	var lo := end-(HUD_BOTTOM-.5)*size
+	var lo := end-(bottom-.5)*size
 	var hi := rear+(.5-top)*size
 	var depth := clampf(0.0,minf(lo,hi),maxf(lo,hi))
-	return {"origin":origin+Vector3(0.0,0.0,depth/slant),"anchor":origin,"size":size,"base":base,"bottom":HUD_BOTTOM,"top":top}
+	return {"origin":origin+Vector3(0.0,0.0,depth/slant),"anchor":origin,"size":size,"base":base,"bottom":bottom,"top":top}
 
 var actor := -1
 var zoom := FULL

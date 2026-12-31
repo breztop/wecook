@@ -2401,7 +2401,7 @@ msgid "LAN market duel"
 msgstr "局域网街市攻防"
 
 msgid "Free your hands first"
-msgstr "请先腾出双手"
+msgstr "请先放下物品"
 
 msgid "Clear obstacle"
 msgstr "清理障碍"
@@ -4826,6 +4826,9 @@ msgstr "生菜沙拉完成，送到标记餐桌。"
 msgid "生菜沙拉已放好，取番茄切配。"
 msgstr "生菜沙拉已放好，取番茄切配。"
 
+msgid "用净盘交换海鲜，净盘保留再用。"
+msgstr "用净盘交换海鲜，净盘保留再用。"
+
 msgid "用净盘交换刺身，净盘保留再用。"
 msgstr "用净盘交换刺身，净盘保留再用。"
 
@@ -5428,3 +5431,12 @@ msgstr "双锅 · 三道意面 · 清洗餐盘"
 
 msgid "Boil pasta, chop and pan-fry toppings, serve and wash plates."
 msgstr "煮意面、切配煎料、出餐并清洗餐盘。"
+
+msgid "Crate ready"
+msgstr "箱子已备好"
+
+msgid "用净盘交换卷饼，净盘保留再用。"
+msgstr "用净盘交换卷饼，净盘保留再用。"
+
+msgid "Dual Dispatch Kitchen"
+msgstr "双线转运厨房"

@@ -397,8 +397,8 @@ func _notification(what: int) -> void:
 			return
 		if page and page.has_meta("restaurant") and not (is_instance_valid(exit_prompt) and exit_prompt.visible):
 			var restaurant = page.get_child(0)
-			if restaurant.playing and (not lan.active or lan.hosting):
-				restaurant.command("pause")
+			if restaurant.playing:
+				restaurant.command("menu")
 			else:
 				restaurant.leave_restaurant()
 			return
@@ -592,6 +592,8 @@ func _open_restaurant(index: int) -> void:
 	container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var restaurant = load("res://modes/restaurant/game/game.tscn").instantiate()
 	restaurant.embedded = true
+	restaurant.audio = audio
+	restaurant.view_owner = self
 	restaurant.stop = index
 	restaurant.session = lan if not lan.members.is_empty() else null
 	restaurant.returned.connect(func():
@@ -1036,7 +1038,7 @@ func _set_local_zoom(value: float) -> void:
 		zoom = value
 	else:
 		zoom_local = value
-	kitchen.set_zoom(value)
+	if is_instance_valid(kitchen): kitchen.set_zoom(value)
 	var cfg := ConfigFile.new()
 	SaveIO.load_config(cfg,Preferences.FILE)
 	cfg.set_value("game", "zoom" if lan.active else "zoom_local", value)

@@ -222,8 +222,10 @@ func clash_status(actor:int)->Dictionary:
 	var s:=duel_state()
 	if s==null or s.phase!=State.Phase.RUNNING:return {"text":"","urgent":false}
 	var timer:=s.slots[DuelState.FACTORIES[actor-1]].timer
-	var own:=tr("Take crate") if timer<=.01 else tr("Factory %ds")%ceili(timer)
-	var status:=tr("Place crate") if s.carrying(actor) and placement_cell(actor)!=null else tr("Choose a free floor tile") if s.carrying(actor) else tr("Hold to clear obstacle") if touch_station(actor) in DuelState.BARRIERS else tr("Carry and place obstacles")
+	var empty:=s.held_item(actor)==State.Item.EMPTY and not s.carrying(actor)
+	var own:=tr("Take crate" if empty else "Crate ready") if timer<=.01 else tr("Factory %ds")%ceili(timer)
+	var target:=touch_station(actor)
+	var status:=tr("Place crate") if s.carrying(actor) and placement_cell(actor)!=null else tr("Choose a free floor tile") if s.carrying(actor) else tr(s.action_hint(actor,target)) if target in DuelState.BARRIERS or target in DuelState.FACTORIES and not empty else tr("Carry and place obstacles")
 	return {"text":own+"\n"+status,"urgent":s.carrying(actor)}
 
 

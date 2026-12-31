@@ -121,7 +121,7 @@ const LANDINGS := [
 	Vector2(22,38), Vector2(12,29), Vector2(-3,31), Vector2(-14,40), Vector2(-4,50), Vector2(13,51),
 	Vector2(-30,38), Vector2(-46,47), Vector2(-60,36), Vector2(-49,23), Vector2(-67,17), Vector2(-59,1),
 	Vector2(-65,-16), Vector2(-54,-29), Vector2(-40,-36), Vector2(-24,-32), Vector2(-13,-44), Vector2(2,-37),
-	Vector2(19,-39), Vector2(32,-48), Vector2(47,-41), Vector2(52,-26), Vector2(39,-17), Vector2(24,-22)
+	Vector2(19,-39), Vector2(32,-48), Vector2(47,-41), Vector2(52,-26), Vector2(39,-17), Vector2(24,-22), Vector2(17,-17)
 ]
 # From, to, signed curve offset, optional bridge.
 const LINKS := [
@@ -130,7 +130,7 @@ const LINKS := [
 	[19,21,0,true],[21,22,2],[22,23,2],[23,24,1],[24,25,2],[25,26,2],[26,21,2],
 	[24,27,0,true],[27,28,-2],[28,29,2],[29,30,2],[30,31,-3],[31,32,2],
 	[32,33,0,true],[33,34,-3],[34,35,2],[35,36,2],[36,37,-3],[37,38,3],
-	[38,39,0,true],[39,40,-2],[40,41,-2],[41,42,-2],[42,43,-2],[43,44,-2],[44,39,0,true],
+	[38,39,0,true],[39,40,-2],[40,41,-2],[41,42,-2],[42,43,-2],[43,44,-2],[44,39,0,true],[44,45,2],
 	# Return roads share the destination district's entrance gate.
 	[1,32,0,true], [3,36,0,true], [7,23,0,true], [9,44,0,true], [11,20,0,true]
 ]
