@@ -110,10 +110,18 @@ func run():
 	guide(r,steam,"手持净盘")
 	r.use(1,steam);guide(r,pork.table,"肉包完成")
 	check(r.use(1,plain.table)=="请核对订单" and r.s.hands[1]==pork.dish,"wrong table rejected and preserved")
+	# With two actual occupied hands and a finished bun on the pass,
+	# the ready steamer must still win over the legal plate exchange.
+	r.use(0,second);r.use(0,steam);r.use(1,second)
+	r.use(0,first);r.use(1,rack)
+	r.cook_tick([],Menu.rules(10).steam_time+.1)
+	check(r.s.hands==[Menu.key(I.BAO_PROOFED),Menu.key(I.PLATE)] and r.s.stations[second].item==pork.dish,"actual blocked hands with finished pork staged and hot mantou")
+	guide(r,steam,"手持净盘")
+	# Both original orders remain valid; consume no additional plate.
+	r.use(0,first);r.use(1,second)
+	check(r.s.hands[1]==pork.dish and r.s.stations[second].item==Menu.key(I.PLATE),"actual swap retains clean plate")
 	check(r.use(1,pork.table)=="上菜","oldest real pork served")
-	guide(r,second,"成形已完成")
-	r.use(1,second);r.use(1,steam)
-	r.use(1,rack);r.cook_tick([],Menu.rules(10).steam_time+.1)
+	r.use(1,second);guide(r,steam,"手持净盘")
 	r.use(1,steam);guide(r,plain.table,"馒头完成")
 	check(r.use(1,plain.table)=="上菜","real plain served")
 	# The stored dough is still neutral, then can satisfy a real later

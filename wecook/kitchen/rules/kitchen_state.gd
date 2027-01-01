@@ -777,8 +777,8 @@ func touch_action_label(actor:int,id:StringName)->String:
 	# A raw grain loading a real empty stove pot is not the same as
 	# adding cooked rice or placing the empty vessel back on the range.
 	if slot.kind==Kind.RANGE:
-		if held==Item.RICE and slot.item==Item.POT and resolve_hand(actor,id)==HandAction.SURFACE_PLACE:
-			return "Cook rice"
+		if held in [Item.RICE,Item.PASTA] and slot.item==Item.POT and resolve_hand(actor,id)==HandAction.SURFACE_PLACE:
+			return "Boil pasta" if held==Item.PASTA else "Cook rice"
 		if held==Item.POT and slot.item==Item.EMPTY and resolve_hand(actor,id)==HandAction.SURFACE_PLACE:
 			return "Return pot"
 	if held in [Item.POT_READY,Item.FISH_PLATE,Item.FISH_NORI,Item.FISH_RICE,Item.CUCUMBER_PLATE,Item.CUCUMBER_NORI,Item.CUCUMBER_RICE,Item.PLATE,Item.NORI] or slot.item in [Item.POT_READY,Item.FISH_NORI,Item.FISH_RICE,Item.FISH_ROLL,Item.CUCUMBER_NORI,Item.CUCUMBER_RICE,Item.CUCUMBER_ROLL]:
@@ -790,6 +790,10 @@ func touch_action_label(actor:int,id:StringName)->String:
 				return "Pour rice" if plan.y==FoodOp.COMBINE_SURFACE else "Add rice"
 			if plan.z in [Item.FISH_NORI,Item.FISH_ROLL,Item.CUCUMBER_NORI,Item.CUCUMBER_ROLL] and (held==Item.NORI or _surface_item(slot)==Item.NORI):
 				return "Add nori"
+	if slot.kind==Kind.PAN and held==Item.PASTA_DISH and slot.item in HOT:
+		var plan:=resolve_hand_plan(actor,id)
+		if plan.x==HandAction.COMBINE and plan.y==FoodOp.COMBINE_HAND:
+			return "Add topping"
 	# Seafood work must expose the actual continuous rinse and steamer
 	# operations. Loading and plating are never just generic Place.
 	if slot.kind==Kind.RINSE and slot.item in [Item.DIRTY_CRAB,Item.DIRTY_LOBSTER] and resolve_hand(actor,id)==HandAction.HOLD:
@@ -918,6 +922,8 @@ func action_hint(actor_id: int, station_id: StringName, resolved := -1) -> Strin
 				return "Bring a clean plate"
 			return "Take" if slot.item == Item.BURNT else "Fry chopped food"
 		Kind.RANGE:
+			if slot.item in [Item.PASTA_BURNT,Item.POT_BURNT] and held != Item.EMPTY and action == HandAction.REJECT:
+				return "Set down your held item first"
 			return "Take pot" if slot.item else "Place pot"
 		Kind.CRATE:
 			return "Take " + ITEM_NAMES[slot.stock].to_lower() if held == Item.EMPTY else "Hands full"

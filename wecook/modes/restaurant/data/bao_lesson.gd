@@ -67,8 +67,11 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 			if stage>=0:return _guide(stage,"蒸笼面点烧焦了，手中物品先放空桌。")
 	var plated:=Cooking.simulate(s,steam,plate)
 	var hot:Dictionary={"id":steam_id} if not plated.is_empty() and Menu.item_id(plated.hand) in [I.MANTOU_DISH,I.PORK_BAO_DISH] else {}
+	# Keep the existing hot-steamer collection priority for a held plate.
+	var swap:=Callable()
+	if hot.is_empty():swap=func(_g):return "用净盘交换面点，净盘保留再用。"
 	var service:=_service(s,hands,waits,func(g):return "肉包完成，送到已点餐的标记餐桌。" if g.dish==pork else "馒头完成，送到已点餐的标记餐桌。",
-		func(_g):return "取交接桌面点，送给对应顾客。",Callable(),hot,[staged_plate,rack],["手持净盘，面向蒸笼装盘。","面点已蒸熟，取交接桌净盘装盘。","面点已蒸熟，取净盘装盘。"])
+		func(_g):return "取交接桌面点，送给对应顾客。",swap,hot,[staged_plate,rack],["手持净盘，面向蒸笼装盘。","面点已蒸熟，取交接桌净盘装盘。","面点已蒸熟，取净盘装盘。"])
 	if not service.is_empty():return service
 	var care:=_plate_care(s,hands,false)
 	if not care.is_empty():return care

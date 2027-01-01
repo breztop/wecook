@@ -1784,3 +1784,12 @@ msgstr "Chop window %.1fs"
 
 msgid "Finely chopped! Keep going"
 msgstr "Finely chopped! Keep going"
+
+msgid "用净盘交换披萨，净盘保留再用。"
+msgstr "Swap the clean plate for the pizza; reuse the clean plate."
+
+msgid "用净盘交换意面，净盘保留再用。"
+msgstr "Swap the clean plate for the pasta; reuse the clean plate."
+
+msgid "用净盘交换面点，净盘保留再用。"
+msgstr "Swap the clean plate for the steamed buns; reuse the clean plate."

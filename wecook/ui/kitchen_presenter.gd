@@ -70,7 +70,7 @@ func hud_view(state: State, focused: Dictionary[int, StringName], paused: bool, 
 			view.race_status=feedback.text
 			view.race_urgent=feedback.urgent or (not state.rules.auto_plates and view.race_urgent)
 			view.race_font_max=28
-	view.coach = SHIFT_GUIDE if paused and state.rules.recipes[0].components < State.Recipe.FISH else _coach.guidance(state, actor)
+	view.coach = SHIFT_GUIDE if paused and state.rules.recipes[0].components < State.Recipe.FISH else _coach.guidance(state, 2 if co_op and local_player==0 and match_one<0 and match_two>=0 else actor)
 	for id in range(1, 3 if co_op else 2):
 		var held := state.held_item(id)
 		var slot: State.Slot = state.slots.get(focused.get(id, &""))
@@ -117,12 +117,21 @@ func _sashimi_recovery(inventory:Advice,held:int,wanted_cut:int,cut_requested:bo
 	var counter:=[State.Kind.COUNTER]
 	var empty:=held==State.Item.EMPTY
 	var raw:=State.Item.FISH if wanted_cut==State.Item.CUT_FISH else State.Item.SHRIMP
+	# A held plate can finish any actual live order; retain ticket order
+	# when both species have a legal cut, not merely the oldest species.
+	var plate_cut:=State.Item.EMPTY
+	if held==State.Item.PLATE:
+		for ticket in inventory.state.orders:
+			var cut:=State.Item.CUT_FISH if ticket.recipe.components==State.Recipe.FISH else State.Item.CUT_SHRIMP
+			if inventory.has(surfaces,[cut],[State.HandAction.COMBINE],State.FoodOp.COMBINE_HAND):
+				plate_cut=cut
+				break
 	return {
 		"staged":inventory.race_stage_order([State.Item.FISH_PLATE,State.Item.SHRIMP_PLATE]),
 		"blank":empty and inventory.has(counter,[State.Item.PLATE],[State.HandAction.SURFACE_TAKE]),
 		"cut":empty and inventory.has(surfaces,[wanted_cut],[State.HandAction.SURFACE_TAKE,State.HandAction.PREP_TRANSFER]),
 		"partial":empty and inventory.has([State.Kind.PREP],[raw],[State.HandAction.HOLD]),
-		"plate_cut":held==State.Item.PLATE and inventory.has(surfaces,[wanted_cut],[State.HandAction.COMBINE],State.FoodOp.COMBINE_HAND),
+		"plate_cut":plate_cut,
 		"plate_surface":cut_requested and inventory.has(counter,[State.Item.PLATE],[State.HandAction.COMBINE],State.FoodOp.COMBINE_SURFACE),
 		"stage_plate":(held==State.Item.PLATE or (held in [State.Item.CUT_FISH,State.Item.CUT_SHRIMP] and not cut_requested)) and inventory.has(counter,[State.Item.EMPTY],[State.HandAction.SURFACE_PLACE]),
 	}
@@ -171,7 +180,7 @@ func race_sashimi_status(state:State,actor:int)->Dictionary:
 		# A real staged blank or a blank already in hand can rescue the
 		# oldest cut ingredient even if the rack reports zero clean plates.
 		# Only suppress a later prepared meal when that actual option exists.
-		var early_plate:bool=(held==State.Item.EMPTY and recovery.blank and recovery.cut) or (held==State.Item.PLATE and recovery.plate_cut)
+		var early_plate:bool=(held==State.Item.EMPTY and recovery.blank and recovery.cut) or (held==State.Item.PLATE and recovery.plate_cut==wanted_cut)
 		if staged>0 and out.urgent and ((state.clean_plates>0 and recovery.cut) or early_plate):staged=-1
 	var order:=state.orders[maxi(0,maxi(match_idx,staged))]
 	var award:=state.rules.award(order.recipe.points,state.streak)
@@ -185,8 +194,8 @@ func race_sashimi_status(state:State,actor:int)->Dictionary:
 		action=tr("Take staged %s")%tr(order.recipe.title)
 	elif held_cut and not cut_requested and recovery.stage_plate:
 		action=tr("Order covered · stage cut") if cut_needed>0 else tr("No matching order · stage it")
-	elif held==State.Item.PLATE and recovery.plate_cut:
-		action=tr("Plate sliced fish" if want_fish else "Plate sliced shrimp")
+	elif held==State.Item.PLATE and recovery.plate_cut!=State.Item.EMPTY:
+		action=tr("Plate sliced fish" if recovery.plate_cut==State.Item.CUT_FISH else "Plate sliced shrimp")
 	elif held==State.Item.PLATE and recovery.stage_plate:
 		action=tr("Stage empty plate")
 	elif held in [State.Item.CUT_FISH,State.Item.CUT_SHRIMP] and recovery.plate_surface:
@@ -227,6 +236,14 @@ func race_plate_status(state: State, actor: int) -> String:
 		next=tr("Bring dirty plates to the sink")
 	elif held==State.Item.PLATE or held in State.PLATE_MASK:
 		next=tr("Use your plate to finish the dish")
+		# A lone burnt pasta pot cannot be cleared while holding a plate. Preserve
+		# a real usable topping/pot/staged meal or a live heat cycle before advising return.
+		if held==State.Item.PLATE and state.slots.values().any(func(slot):return slot.item==State.Item.PASTA_BURNT):
+			var inventory:=Advice.new(state,actor)
+			var usable:=state.slots.keys().any(func(id):return inventory.plan(id).x in [State.HandAction.COMBINE,State.HandAction.SPECIAL,State.HandAction.PLATE_SWAP,State.HandAction.MERGE_PLATES])
+			var heating:=state.slots.values().any(func(slot):return slot.kind in [State.Kind.RANGE,State.Kind.PAN] and Advice.heat_phase(slot,state.rules)==Advice.HeatPhase.HEATING)
+			if not usable and not heating and inventory.has([State.Kind.PLATES,State.Kind.DRAIN],[State.Item.EMPTY],[State.HandAction.RACK_TRANSFER]):
+				next=tr("Return clean plate")
 	elif state.clean_plates==0:
 		if held!=State.Item.EMPTY and (state.awaiting_pickup>0 or state.in_sink>0):
 			next=tr("Free your hands to wash")
@@ -944,6 +961,10 @@ func fryer_lesson_tip(state: State, co_op: bool) -> String:
 	if State.Item.FRIES_DISH in hands or pass_item == State.Item.FRIES_DISH:
 		return prefix + tr("Serve the finished fries")
 	if fryer in State.BURNT or hands.any(func(item):return item in State.BURNT):
+		if fryer in State.BURNT and not hands.any(func(item):return item in State.BURNT):
+			for actor in range(1,3 if co_op else 2):
+				if hands[actor-1]==State.Item.PLATE and state.resolve_hand(actor,&"plates")==State.HandAction.RACK_TRANSFER:
+					return prefix + tr("Return clean plate")
 		return prefix + tr("Discard burnt food · try again")
 	if fryer == State.Item.HOT_POTATO:
 		return prefix + tr("Collect fries with a plate" if State.Item.PLATE in hands else "Take a plate · collect fries")

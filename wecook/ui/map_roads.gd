@@ -120,6 +120,10 @@ func build_arena(details, stops: Array) -> MeshInstance3D:
 			for j in range(1,last+1):points.append(post.lerp(b,float(j)/last))
 			_ribbon(details,points,ROAD,false)
 		details.place(&"Landing",ninth)
+	if stops.size()>9:
+		var tenth:Vector3=stops[9]
+		_district_segment(details,stops[6]+Vector3.RIGHT*1.45,tenth+Vector3.LEFT*1.45)
+		details.place(&"Landing",tenth)
 	return _finish()
 
 

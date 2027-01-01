@@ -52,6 +52,28 @@ func seek(seconds: float) -> void:
 		collider.shape.size.z = bridge.extent.y * 2
 
 
+# Advice only: a ground throw is checked at impact, not at launch. The
+# opposite drift direction makes today's visible deck a misleading target.
+func landing_risk(point: Vector3, station: StringName) -> bool:
+	if station != &"":
+		return false # a real accepted moving station tracks its anchor
+	for dt in [Pass.TIME - 1.0/60.0, Pass.TIME]:
+		var future: float = clock + dt
+		var at := Vector2(point.x,point.z)
+		var on_deck := false
+		for deck in [upper,lower]:
+			var pos: Vector3 = deck.home + deck.offset(future)
+			if Rect2(Vector2(pos.x,pos.z)-deck.extent,deck.extent*2).has_point(at):
+				on_deck=true
+		if bridge.visible:
+			var lower_pos := lower.home + lower.offset(future)
+			var extent := Vector2(bridge.extent.x,lower_pos.z-lower.extent.y+.01)
+			if Rect2(Vector2(bridge.position.x,bridge.position.z)-extent,extent*2).has_point(at):
+				on_deck=true
+		if not on_deck:return true
+	return false
+
+
 func _splash(at: Vector3) -> void:
 	var effects = $"../..".effects
 	effects._burst(Vector3(at.x, WATER_Y, at.z), Color("#c3fff6"), 12, 0.085, 2.5, 10.0)

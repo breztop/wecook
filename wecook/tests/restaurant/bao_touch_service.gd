@@ -10,6 +10,7 @@ var wrong_rejected:=false
 var burned_recovered:=false
 var stage_plate_used:=false
 var same_item_checked:=false
+var swapped:=false
 
 func _tick(seconds:float):
 	for i in ceili(seconds/.1):game.rules.tick(.1)
@@ -107,11 +108,30 @@ func _burn():
 
 func _serve(g:Dictionary,show:=""):
 	check(state.hands[0]==g.dish,"actual matching bun")
+	var pass_id:=station("counter")
+	var exchange:bool=not swapped and state.stations[pass_id].item==""
+	if exchange:
+		use(pass_id);use(station("rack"))
+		var stock:int=state.stock
+		check(state.stations[pass_id].item==g.dish and state.hands[0]=="plate","actual finished bun and held clean plate")
+		var legal:=Rules.Cooking.simulate(state,state.stations[pass_id],"plate")
+		check(legal.get("hand","")==g.dish and legal.get("item","")=="plate","canonical finished bun exchange")
+		if not output_dir.is_empty():
+			await create_timer(2.0).timeout
+			check(aim_cell(state.stations[pass_id].cell,pass_id),"actual pass aim")
+			game._refresh_touch()
+		await present(pass_id,"用净盘交换面点","plate_swap")
+		use(pass_id)
+		check(state.hands[0]==g.dish and state.stations[pass_id].item=="plate" and state.stock==stock,"actual exchange preserves clean plate")
+		swapped=true
 	await present(g.table,"送到已点餐",show)
 	if g.dish==Menu.key(Menu.I.PORK_BAO_DISH):pork_bao+=1
 	else:mantou+=1
 	use(g.table)
 	check(state.hands[0]=="","actual served")
+	if exchange:
+		use(pass_id);use(station("rack"))
+		check(state.hands[0]=="" and state.stations[pass_id].item=="","same spare plate returned")
 	served_count+=1
 
 func _wash():
@@ -220,6 +240,6 @@ func run():
 		check(state.phase==("won" if day==4 else "summary"),"actual daily result")
 		check(today==state.total and state.missed==0,"all daily guests")
 		if errors:break
-	check(state.served==18 and served_count==18 and washed==18 and mantou==11 and pork_bao==7 and pipeline and wrong_rejected and burned_recovered and stage_plate_used and same_item_checked,"full eighteen actual buns and wash/recovery/pipeline")
+	check(state.served==18 and served_count==18 and washed==18 and mantou==11 and pork_bao==7 and pipeline and wrong_rejected and burned_recovered and stage_plate_used and same_item_checked and swapped,"full eighteen actual buns and wash/recovery/pipeline")
 	print("BAO TOUCH ",checks," checks ",errors," failures; served=",served_count," washes=",washed," mantou=",mantou," pork=",pork_bao)
 	game.queue_free();await process_frame;quit(int(errors>0))

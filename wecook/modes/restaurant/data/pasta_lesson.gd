@@ -61,7 +61,11 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 		var recover:=_cookware_recovery(s,hands,fixture[0],Menu.key(fixture[1]),Menu.key(fixture[2]),[
 			"丢弃烧焦食物，保留空锅。","将空锅放回加热设备。","取出烧焦食物，清理后重做。","食物已烧焦，手中物品先放空桌。"])
 		if not recover.is_empty():return recover
-	var service:=_service(s,hands,waits,func(g):return _dish_message(g.dish),func(_g):return "取交接桌意面，送给对应顾客。")
+	# Retain the existing ready-pot/pan collection priority.
+	var swap:=Callable()
+	if (stove<0 or Cooking.simulate(s,s.stations[stove],plate).get("hand","")!=pasta) and (grill<0 or Cooking.simulate(s,s.stations[grill],plate).get("hand","") not in sauces):
+		swap=func(_g):return "用净盘交换意面，净盘保留再用。"
+	var service:=_service(s,hands,waits,func(g):return _dish_message(g.dish),func(_g):return "取交接桌意面，送给对应顾客。",swap)
 	if not service.is_empty():return service
 	var care:=_plate_care(s,hands,false)
 	if not care.is_empty():return care

@@ -92,5 +92,33 @@ func _run()->void:
 	use_connected(&"plates",1);check(kitchen.state.held_item(1)==Item.FISH_PLATE,"second genuine required dish")
 	use_connected(&"hatch",1);use_connected(&"work_8",1);use_connected(&"hatch",1)
 	check(kitchen.state.served==2 and kitchen.state.score==215 and kitchen.state.clean_plates==2,"both same-species actual live tickets served")
+	# A real later shrimp is already sliced, but the oldest fish has no
+	# prepared ingredient. The held blank has a legal matching combine.
+	# Do not tell players to stage their plate and walk away from that food.
+	local.restart();local.phase=local.Phase.PLAYING;local._set_blocked(false)
+	reset_room(local.kitchens[0])
+	prep_left(&"shrimp",&"prep_3",kitchen.state.rules.chop_time)
+	use_connected(&"plates",1)
+	check(kitchen.state.matching_order(Item.SHRIMP_PLATE)<0 and kitchen.state.resolve_hand_plan(1,&"prep_3").y==State.FoodOp.COMBINE_HAND,"real prepared nonmatching shrimp and legal plate combine")
+	cue(0,tr("Stage empty plate"))
+	kitchen.advance_work(maxf(0,8.01-kitchen.state.elapsed),{})
+	check(kitchen.state.orders[0].recipe.components==State.Recipe.FISH and kitchen.state.matching_order(Item.SHRIMP_PLATE)==1 and kitchen.state.held_item(1)==Item.PLATE and kitchen.state.resolve_hand_plan(1,&"prep_3").y==State.FoodOp.COMBINE_HAND,"real later matching cut with held plate, first fish still older")
+	cue(0,tr("Plate sliced shrimp"));button(0,&"prep_3","Plate")
+	await picture(dir,"later_prepared_plate")
+	use_connected(&"prep_3",1);use_connected(&"hatch_2",1)
+	check(kitchen.state.served==1 and kitchen.state.score==100 and kitchen.state.clean_plates==2 and kitchen.state.food_discarded==0,"actual later shrimp served and automatic plates conserved")
+	# Same legal operation on the other side, but the oldest fish can also
+	# be plated. The new hint must preserve its original priority.
+	reset_room(local.kitchens[1])
+	prep_left(&"fish",&"prep",kitchen.state.rules.chop_time)
+	prep_left(&"shrimp",&"prep_3",kitchen.state.rules.chop_time)
+	kitchen.advance_work(maxf(0,8.01-kitchen.state.elapsed),{})
+	use_connected(&"plates",1)
+	check(kitchen.state.matching_order(Item.FISH_PLATE)==0 and kitchen.state.matching_order(Item.SHRIMP_PLATE)==1 and kitchen.state.resolve_hand_plan(1,&"prep").y==State.FoodOp.COMBINE_HAND and kitchen.state.resolve_hand_plan(1,&"prep_3").y==State.FoodOp.COMBINE_HAND,"both actual cuts and live orders; older legal fish still preferred")
+	cue(1,tr("Plate sliced fish"));button(1,&"prep","Plate");await picture(dir,"older_prepared_plate")
+	use_connected(&"prep",1);use_connected(&"hatch",1)
+	use_connected(&"plates",1);cue(1,tr("Plate sliced shrimp"))
+	use_connected(&"prep_3",1);use_connected(&"hatch_2",1)
+	check(kitchen.state.served==2 and kitchen.state.score==215 and kitchen.state.clean_plates==2,"actual both older and later dishes served")
 	print("SASHIMI COVER ",checks," checks ",failures," failures")
 	game.queue_free();await process_frame;quit(int(failures>0))

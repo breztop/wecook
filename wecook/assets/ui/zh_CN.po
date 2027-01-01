@@ -5536,3 +5536,18 @@ msgstr "连切时间 %.1f秒"
 
 msgid "Finely chopped! Keep going"
 msgstr "切得真细！继续切"
+
+msgid "用净盘交换披萨，净盘保留再用。"
+msgstr "用净盘交换披萨，净盘保留再用。"
+
+msgid "用净盘交换意面，净盘保留再用。"
+msgstr "用净盘交换意面，净盘保留再用。"
+
+msgid "Burrito Relay Race"
+msgstr "卷饼接力竞速"
+
+msgid "Two prep wings · Three burritos · Wash plates"
+msgstr "双区备料 · 三款卷饼 · 洗盘"
+
+msgid "用净盘交换面点，净盘保留再用。"
+msgstr "用净盘交换面点，净盘保留再用。"

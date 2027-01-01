@@ -558,7 +558,7 @@ func _run() -> void:
 	game.lan.relay_test = "--relay" in args
 	game.record_path = "user://duel_test.cfg"
 	root.add_child(game)
-	var watchdog := create_timer(seconds + 50 if full else 280 if burger_burnt else 240 if burger else 220 if pizza else 260 if seafood_storage else 145 if seafood else 280 if bao_reject else 190 if bao else 210 if fry_rescue else 130 if fry else 115 if heat else 135 if "--sashimi-covered" in args else 85)
+	var watchdog := create_timer(seconds + 50 if full else 280 if burger_burnt else 240 if burger else 220 if pizza else 260 if seafood_storage else 145 if seafood else 280 if bao_reject else 190 if bao else 210 if fry_rescue else 130 if fry else 115 if heat else 135 if "--sashimi-covered" in args or "--sashimi-later-plate" in args else 85)
 	watchdog.timeout.connect(func(): push_error("Duel timed out"); quit(1))
 	game.lan.disconnected.connect(func(message): print("DISCONNECT ", message))
 	if not host:
@@ -877,7 +877,22 @@ func _run() -> void:
 		# Both processes advance toward the same selected deadline without
 		# repeating the physics loop for 5/10/15 minutes.
 		if bao_reject:print("BAO CLOCK BEFORE ",kitchen.state.elapsed," local ",kitchen.state.score," missed ",kitchen.state.missed," rival ",duel.opponent_score)
+		# Verified scores do not order the test-only clock changes. The
+		# guest FINAL must never reach the host before its own deadline.
+		var clock_marker:=verify_barrier.path_join("host_clock.ok")
+		if not verify_barrier.is_empty() and not host:
+			var until_clock:=Time.get_ticks_msec()+3000
+			while not FileAccess.file_exists(clock_marker) and Time.get_ticks_msec()<until_clock:await process_frame
+			_check(FileAccess.file_exists(clock_marker),"host advances verified clock first")
+			if failures!=0:quit(1);return
 		duel.start_tick -= (seconds - (154 if burger else 86 if seafood_storage else 84 if seafood else 176 if pizza else 116 if bao else 82 if fry else 78 if heat else 48)) * Engine.physics_ticks_per_second
+		if not verify_barrier.is_empty() and host:
+			_check(not FileAccess.file_exists(clock_marker),"fresh host clock marker")
+			var clock_file:=FileAccess.open(clock_marker+".tmp",FileAccess.WRITE)
+			if clock_file==null:quit(1);return
+			clock_file.store_string(str(duel.start_tick));clock_file.close()
+			_check(DirAccess.rename_absolute(clock_marker+".tmp",clock_marker)==OK,"host advanced verified clock atomically")
+			if failures!=0:quit(1);return
 		if bao_reject:
 			while kitchen.state.elapsed<float(seconds)-5.0:await process_frame
 			print("BAO CLOCK AFTER ",kitchen.state.elapsed," local ",kitchen.state.score," served ",kitchen.state.served," missed ",kitchen.state.missed," penalty ",kitchen.state.late_deductions," rival ",duel.opponent_score)
@@ -926,6 +941,22 @@ func _run() -> void:
 		await _sashimi_covered_rematch()
 		while kitchen.state.elapsed<38 and duel.opponent_served<1:await process_frame
 		_check(duel.opponent_served==1,"both peers finished actual covered rematch scenario")
+	if "--sashimi-later-plate" in args:
+		await _sushi_visit(&"shrimp")
+		await _sushi_visit(&"prep_3",ceili(kitchen.state.rules.chop_time*60)+6)
+		await _sushi_visit(&"plates")
+		while kitchen.state.elapsed<8.01:await process_frame
+		var state:=kitchen.state
+		_check(state.orders[0].recipe.components==State.Recipe.FISH and state.matching_order(State.Item.SHRIMP_PLATE)==1 and state.held_item(1)==State.Item.PLATE and state.resolve_hand_plan(1,&"prep_3").y==State.FoodOp.COMBINE_HAND,"later live shrimp cut and legal held plate while fish still oldest")
+		_sashimi_feedback(tr("Plate sliced shrimp"))
+		await _sushi_visit(&"prep_3")
+		_check(state.held_item(1)==State.Item.SHRIMP_PLATE,"actual later plate assembled")
+		await _sushi_visit(&"hatch_2")
+		_check(state.served==1 and state.score==100 and state.clean_plates==2 and state.food_discarded==0 and state.missed==0,"actual later shrimp served and auto-return conserved")
+		while state.elapsed<23 and (duel.opponent_served!=1 or duel.opponent_score!=100 or duel.score_bar.theirs.text!="100"):await process_frame
+		_check(duel.opponent_served==1 and duel.opponent_score==100 and duel.score_bar.theirs.text=="100" and duel.score_bar.gap.text==tr("Tied"),"both real later shrimp scores")
+		print("SASHIMI LATER PLATE LAN ", "host" if host else "guest"," elapsed ",state.elapsed," score ",state.score," peer ",duel.opponent_score)
+		if failures!=0:quit(1);return
 	if not host:
 		await create_timer(0.4).timeout
 		duel.forfeit()

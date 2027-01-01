@@ -19,6 +19,20 @@ func until(done:Callable, seconds:float, message:String)->void:
 # moves along the real keyboard walkable aisles and checks actual focus.
 func _use(station:StringName,frames:int=1,actor:int=1)->void:
 	_check(kitchen.focused.get(actor,&"")==station,"physical focus "+String(station))
+	var state:=kitchen.state
+	var slot:State.Slot=state.slots[station]
+	var held:=state.held_item(actor)
+	var title:=""
+	if slot.kind==State.Kind.RANGE and held==State.Item.PASTA and slot.item==State.Item.POT:title="Boil pasta"
+	elif slot.kind==State.Kind.PAN and held==State.Item.PASTA_DISH and slot.item in State.HOT:title="Add topping"
+	if not title.is_empty():
+		_check(state.can_use(actor,station) and preload("res://ui/touch_pad.gd").station_verb(state,actor,station)==title,"actual canonical pasta verb "+title)
+		if "--touch" in OS.get_cmdline_user_args():
+			_check(is_instance_valid(game.touch),"actual touch control available")
+			if is_instance_valid(game.touch):
+				game.touch.update_actions(kitchen,actor)
+				_check(game.touch.available and game.touch._button_title(&"use_station")==tr(title),"real pasta touch button "+title)
+		print("PASTA LAN ACTION ",title," elapsed ",state.elapsed)
 	_press_station(true)
 	await create_timer(maxf(.14,float(frames)/60.0)).timeout
 	_press_station(false)
@@ -54,11 +68,16 @@ func _run()->void:
 	var args:=OS.get_cmdline_user_args()
 	host=args[0]=="host"
 	driver=1
+	var barrier:=""
+	for arg in args:
+		if arg.begins_with("--verification-barrier="):barrier=arg.trim_prefix("--verification-barrier=")
+	_check(not barrier.is_empty() and barrier.is_absolute_path() and DirAccess.dir_exists_absolute(barrier),"fresh paired verification directory required")
+	if failures!=0:quit(1);return
 	game=load("res://game/game.tscn").instantiate()
 	game.campaign_path="";game.audio.silent=true;game.lan.match_log.enabled=false
 	game.record_path="user://pasta_duel_test.cfg"
 	root.add_child(game)
-	var watchdog:=create_timer(145)
+	var watchdog:=create_timer(180)
 	watchdog.timeout.connect(func():push_error("pasta arena watchdog");quit(1))
 	if not host:
 		TranslationServer.set_locale("en")
@@ -108,14 +127,53 @@ func _run()->void:
 	# Both peers advance only the remaining closing bell by the same
 	# fixed offset, after actual cooking, walking, score and wash checks.
 	await until(func():return s.elapsed>=85.0,40,"synchronized short real test window")
+	await until(func():return duel.opponent_score==305 and duel.score_bar.theirs.text=="305",2,"actual opponent scoreboard follows verified score")
+	_check(s.elapsed<88 and s.score==305 and s.served==2 and s.missed==0 and s.food_burned==0 and s.clean_plates==2 and s.plates_washed==2 and duel.opponent_served==2 and duel.score_bar.gap.text==tr("Tied"),"real exact scoreboard before time advance")
+	_check(duel.score_bar.mine_orders.text==tr("Served %d")%2 and duel.score_bar.rival_orders.text==tr("Served %d")%2,"visible both service counts")
+	if failures!=0:quit(1);return
+	var role:="host" if host else "guest"
+	var marker:=barrier.path_join(role+".ok")
+	var peer:=barrier.path_join(("guest" if host else "host")+".ok")
+	var text:="305/2/0/2/2/tied"
+	_check(not FileAccess.file_exists(marker),"fresh actual peer marker")
+	var file:=FileAccess.open(marker+".tmp",FileAccess.WRITE)
+	if file==null:quit(1);return
+	file.store_string(text);file.close()
+	_check(DirAccess.rename_absolute(marker+".tmp",marker)==OK,"atomic local score marker")
+	await until(func():return FileAccess.file_exists(peer),3,"other peer verified actual score")
+	_check(FileAccess.get_file_as_string(peer)==text and s.elapsed<90,"both exact scores before clock advance")
+	if failures!=0:quit(1);return
+	print("PASTA LAN BARRIER ",role," elapsed ",s.elapsed," score ",s.score," peer ",text)
 	duel.start_tick-=(300-85)*Engine.physics_ticks_per_second
 	await game.lan.finished
 	_check(duel.round_data.totals.size()==2*Match.Stat.COUNT and duel.round_data.winner()==0,"real draw result after accelerated bell")
 	_check(duel.round_data.totals[Match.Stat.SERVED]==2 and duel.round_data.totals[Match.Stat.COUNT+Match.Stat.SERVED]==2,"both actual service tallies retained")
 	_check(game.page is Duel.PanelPage and not FileAccess.file_exists(game.record_path),"actual versus result, no campaign record")
 	print("PASTA LAN ACCELERATED RESULT ",args[0]," ",JSON.stringify(Array(duel.round_data.totals)))
-	game.lan.close()
-	await create_timer(.3).timeout
+	if host:game.page.back_to_room.emit()
+	game.page.ready_button.pressed.emit()
+	await game.lan.started
+	_check(kitchen.state.served==0 and kitchen.state.clean_plates==2 and duel.opponent_score==0 and duel.opponent_served==0,"actual rematch resets both inventory and public score")
+	if not host:
+		await create_timer(.4).timeout
+		duel.forfeit()
+	await game.lan.finished
+	_check(duel.round_data.winner()==1 and duel.round_data.forfeited==2,"actual guest forfeit")
+	await create_timer(.5).timeout
+	game.page.ready_button.pressed.emit()
+	await game.lan.started
+	if host:
+		await create_timer(.4).timeout
+		duel.forfeit()
+	await game.lan.finished
+	_check(duel.round_data.winner()==2 and duel.round_data.forfeited==1,"actual host forfeit")
+	if host:_check(game.lan.switch_mode(&"arena"),"return to arena district")
+	await until(func():return game.lan.mode_id==&"arena" and game.page is Game.MapPage and game.page.district==&"arena" and not game._flying and not game._preparing,15,"actual arena map returned")
+	if host:_check(game.page.selected==8,"same ninth flag retained")
+	await create_timer(.8).timeout
+	if host:game._show_home()
+	else:
+		while game.lan.active:await process_frame
 	game.queue_free();await process_frame
 	print("PASTA LAN ",args[0]," failures ",failures)
 	quit(int(failures>0))

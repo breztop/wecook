@@ -11,6 +11,7 @@ var concurrent:=false
 var recovered:=false
 var staged_used:=false
 var wrong_rejected:=false
+var swap_seen:=false
 
 func _tick(seconds:float):
 	for i in ceili(seconds/.1):game.rules.tick(.1)
@@ -107,7 +108,25 @@ func _normal(g:Dictionary,side:int,show:=""):
 	use(oven);use(station("rack",side));_oven_ready(side)
 	await present(oven,"用净盘取出","ready" if not show.is_empty() else "")
 	use(oven)
+	var pass_id:=station("counter")
+	var first_swap:bool=not swap_seen and state.stations[pass_id].item==""
+	if first_swap:
+		use(pass_id);use(station("rack",side))
+		var stock:int=state.stock
+		check(state.hands[0]=="plate" and state.stations[pass_id].item==g.dish,"actual finished pizza and carried clean plate")
+		var legal:=Rules.Cooking.simulate(state,state.stations[pass_id],"plate")
+		check(legal.get("hand","")==g.dish and legal.get("item","")=="plate","canonical plate swap")
+		if not output_dir.is_empty():
+			await create_timer(2.0).timeout
+			check(aim_cell(state.stations[pass_id].cell,pass_id),"real pass aim")
+		await present(pass_id,"用净盘交换披萨","plate_swap")
+		use(pass_id)
+		check(state.hands[0]==g.dish and state.stations[pass_id].item=="plate" and state.stock==stock,"actual pizza exchanged without losing plate")
+		swap_seen=true
 	await _serve(g,show)
+	if first_swap:
+		use(pass_id);use(station("rack",side))
+		check(state.hands[0]=="" and state.stations[pass_id].item=="","retained plate returned")
 	await _return_tray(side)
 	_tick(6.0)
 	await _clean()
@@ -144,13 +163,21 @@ func _parallel(first:Dictionary,second:Dictionary):
 	await present(oven1,"用净盘取出","urgent_oven")
 	check(Tutorial.service_step(state).get("urgent",false),"actual urgent oven shared marker")
 	use(oven1)
+	# A staged pizza must not distract the held-plate chef from the
+	# other real oven once it reaches the existing 4s urgent window.
+	use(counter);use(station("rack"))
+	_tick(maxf(0.0,Tutorial.PizzaLesson._window(state,state.stations[oven0])-3.9))
+	await present(oven0,"用净盘取出","urgent_before_swap")
+	check(Tutorial.service_step(state).get("urgent",false),"urgent oven wins over legal staged swap")
+	use(counter)
+	check(state.hands[0]==second.dish and state.stations[counter].item=="plate","staged pizza still swappable")
 	if first.dish!=second.dish:
 		use(_target(first))
 		check(state.hands[0]==second.dish,"wrong different pizza rejected and retained")
 		wrong_rejected=true
 	await _serve(second,"correct_order")
 	# No further simulated time before the already-ready other oven.
-	use(station("rack"));await present(oven0,"用净盘取出","second_oven")
+	use(counter);await present(oven0,"用净盘取出","second_oven")
 	use(oven0);await _serve(first)
 	await _return_tray(0);await _return_tray(1)
 	_tick(6.0);await _clean()
@@ -200,6 +227,6 @@ func run():
 		check(state.phase==("won" if day==5 else "summary"),"actual daily result")
 		check(today==state.total and state.missed==0,"all daily guests")
 		if errors:break
-	check(state.served==33 and served_count==33 and washed>0 and takeouts>0 and families>0 and reservations>0 and counts.size()==3 and concurrent and recovered and staged_used and wrong_rejected,"all 33 actual dishes including advanced guests, two ovens and tray recovery")
+	check(state.served==33 and served_count==33 and washed>0 and takeouts>0 and families>0 and reservations>0 and counts.size()==3 and concurrent and recovered and staged_used and wrong_rejected and swap_seen,"all 33 actual dishes including advanced guests, two ovens and tray recovery")
 	print("PIZZA TOUCH ",checks," checks ",errors," failures; served=",served_count," washes=",washed," takeaway=",takeouts," family=",families," reservation=",reservations," dishes=",counts)
 	game.queue_free();await process_frame;quit(int(errors>0))

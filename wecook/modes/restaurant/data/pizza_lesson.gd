@@ -92,7 +92,7 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 	var hot:Dictionary={} if ready.is_empty() else ready[0]
 	var staged_plate:=_nearest_plate(s,hot.id,["counter","board"]) if free and not hot.is_empty() else -1
 	var nearest_rack:=_nearest_plate(s,hot.id,["rack"]) if free and staged_plate<0 and not hot.is_empty() else -1
-	var service:=_service(s,hands,waits,_serve_message,func(_g):return "取交接桌披萨，送给对应顾客。",Callable(),hot,[staged_plate,nearest_rack],["披萨已熟，用净盘取出。","披萨已熟，先取交接桌净盘。","披萨已熟，先取净盘再装盘。"],4.0)
+	var service:=_service(s,hands,waits,_serve_message,func(_g):return "取交接桌披萨，送给对应顾客。",func(_g):return "用净盘交换披萨，净盘保留再用。",hot,[staged_plate,nearest_rack],["披萨已熟，用净盘取出。","披萨已熟，先取交接桌净盘。","披萨已熟，先取净盘再装盘。"],4.0)
 	if not service.is_empty():return service
 	var care:=_plate_care(s,hands,false)
 	if not care.is_empty():return care

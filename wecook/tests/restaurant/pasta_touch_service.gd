@@ -12,6 +12,7 @@ var reused:=false
 var preserved_used:=false
 var pot_recovered:=false
 var pan_recovered:=false
+var swapped:=false
 
 func _tick(seconds:float):
 	for i in ceili(seconds/.1):game.rules.tick(.1)
@@ -110,10 +111,36 @@ func _normal(guest:Dictionary,reverse:bool=false):
 
 func _serve(guest:Dictionary,show:=""):
 	check(state.hands[0]==guest.dish,"actual matching dish")
+	var pass_id:=station("counter")
+	var exchange:bool=not swapped and state.stations[pass_id].item==""
+	if exchange:
+		use(pass_id)
+		# Maintain the existing hot-pot collection priority, even with
+		# a completed dish waiting on the counter.
+		_boil();_ready("stove");use(station("rack"))
+		await present(station("stove"),"用净盘取出","hot_before_swap")
+		use(station("stove"))
+		check(state.hands[0]==Menu.key(Menu.I.PASTA_DISH),"actual hot pasta collected")
+		use(station("trash")) # Deliberately clear this test-only extra batch.
+		check(state.hands[0]=="plate","clean plate retained after clearing test batch")
+		var stock:int=state.stock
+		check(state.stations[pass_id].item==guest.dish,"actual finished pasta on pass")
+		var legal:=Rules.Cooking.simulate(state,state.stations[pass_id],"plate")
+		check(legal.get("hand","")==guest.dish and legal.get("item","")=="plate","canonical finished meal plate exchange")
+		if not output_dir.is_empty():
+			await create_timer(2.0).timeout
+			check(aim_cell(state.stations[pass_id].cell,pass_id),"actual pass aim")
+		await present(pass_id,"用净盘交换意面","plate_swap")
+		use(pass_id)
+		check(state.hands[0]==guest.dish and state.stations[pass_id].item=="plate" and state.stock==stock,"actual exchange retains plate")
+		swapped=true
 	await present(guest.table,"送到已点餐",show)
 	counts[guest.dish]=counts.get(guest.dish,0)+1
 	use(guest.table)
 	check(state.hands[0]=="","actual served")
+	if exchange:
+		use(pass_id);use(station("rack"))
+		check(state.hands[0]=="" and state.stations[pass_id].item=="","spare plate returned")
 	served_count+=1
 
 func _clean():
@@ -212,6 +239,6 @@ func run():
 		check(state.phase==("won" if day==4 else "summary"),"actual daily result")
 		check(today==state.total and state.missed==0,"all daily guests")
 		if errors:break
-	check(state.served==22 and served_count==22 and counts.size()==3 and washed>0 and wrong_rejected and wrong_staged and merged and reused and preserved_used and pot_recovered and pan_recovered,"all 22 actual dishes, preservation, merge and both recovery paths")
+	check(state.served==22 and served_count==22 and counts.size()==3 and washed>0 and wrong_rejected and wrong_staged and merged and reused and preserved_used and pot_recovered and pan_recovered and swapped,"all 22 actual dishes, preservation, merge and both recovery paths")
 	print("PASTA TOUCH ",checks," checks ",errors," failures; served=",served_count," washes=",washed," dishes=",counts)
 	game.queue_free();await process_frame;quit(int(errors>0))

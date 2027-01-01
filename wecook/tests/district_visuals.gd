@@ -39,8 +39,8 @@ func _run() -> void:
 		print("DISTRICT OBSTACLES ",id," ",route.vehicle.obstacles.size())
 		# Old restaurant stops 0..11 each reserve one storefront and tree;
 		# appended stops 12 and 13 each add one storefront and one tree.
-		# The ninth pasta arena adds two matching storefront reservations.
-		check(route.vehicle.obstacles.size() == (51 if id == &"arena" else 28), "authored obstacle count")
+		# The tenth wrap arena adds two more matching storefront reservations.
+		check(route.vehicle.obstacles.size() == (53 if id == &"arena" else 28), "authored obstacle count")
 		check(route.details.instances.is_empty(), "shared detail batches flushed")
 		check(route.has_node("Meadow") and route.has_node("Scree"), "coastal decoration")
 		check(is_equal_approx(route.camera.environment.ambient_light_energy, .235 * .86), "co-op ambient lighting")
@@ -80,6 +80,10 @@ func _run() -> void:
 				check(route.vehicle.clear_at(Vector3(-8,0,z),0), "clear southwest arena spur")
 			for x in [-1.62,1.62]:
 				check(is_equal_approx(route.vehicle.obstacles.get(Vector3(0,0,17.2)+Vector3(0,0,3.55)+Vector3(x,0,.12),-1.0),1.32*1.32),"authored ninth arena storefront reservation")
+			for x in range(8,15):
+				check(route.vehicle.clear_at(Vector3(x,0,14),0), "clear tenth arena east spur")
+			for z in [-1.62,1.62]:
+				check(is_equal_approx(route.vehicle.obstacles.get(Vector3(14,0,14)+Vector3(3.55,0,0)+Vector3(.12,0,z),-1.0),1.32*1.32),"authored tenth arena storefront reservation")
 			var crowd := 0
 			var batches := 0
 			for child in route.get_children():

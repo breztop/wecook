@@ -46,7 +46,7 @@ func _staged_raw_demand():
 	guide(r,c0,"取交接桌的完整烤盘")
 	r.use(1,c0);guide(r,o0,"配料齐全");r.use(1,o0)
 	check(Rules.Cooking.processing(r.s,r.s.stations[o0])>0 and r.s.stations[c1].item==Menu.key(I.BASE_7),"one actual bake covers first order")
-	check(Tutorial.service_step(r.s).is_empty(),"do not recommend duplicate tray when only accepted order covered")
+	guide(r,second.table,"另一人先接单") # Do not recommend duplicate tray when the accepted order is covered.
 	check(r.use(0,second.table)=="已点餐","real second accepted order")
 	guide(r,c1,"取交接桌的完整烤盘")
 	var cached:=Tutorial.service_step(r.s)
