@@ -1,0 +1,225 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://modes/entertainment/fish_dodge.gd" id="script"]
+[ext_resource type="PackedScene" path="res://assets/equipment/utensils/K_CUTTING_BOARD.glb" id="board"]
+[ext_resource type="PackedScene" path="res://assets/ingredients/live/LIVING_FISH_CLEAN_RAW.glb" id="fish"]
+[ext_resource type="PackedScene" path="res://assets/equipment/utensils/K_KNIFE.glb" id="knife"]
+[ext_resource type="Script" path="res://game/sound_stage.gd" id="sound"]
+[ext_resource type="Theme" path="res://assets/ui/moon_dock_theme.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://assets/restaurant/tex_wood_planks.png" id="wood"]
+[ext_resource type="Shader" path="res://modes/entertainment/board_grain.gdshader" id="grain"]
+[ext_resource type="PackedScene" path="res://assets/dishes/sushi/D_SUSHI_FISH_SASHIMI.tscn" id="slice"]
+[ext_resource type="PackedScene" path="res://assets/dishes/shared_parts/porcelain_rim_plate.glb" id="plate"]
+[ext_resource type="PackedScene" path="res://assets/cafe/parts/lemon_wheel.glb" id="lemon"]
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 1
+background_color = Color(0.118, 0.24, 0.24, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.92, 0.93, 1, 1)
+ambient_light_energy = 0.34
+
+[sub_resource type="StandardMaterial3D" id="tablemat"]
+albedo_color = Color(0.46, 0.42, 0.36, 1)
+albedo_texture = ExtResource("wood")
+roughness = 0.83
+uv1_scale = Vector3(2, 2, 2)
+
+[sub_resource type="BoxMesh" id="desk"]
+material = SubResource("tablemat")
+size = Vector3(22, 0.5, 15)
+
+[sub_resource type="ShaderMaterial" id="grainmat"]
+shader = ExtResource("grain")
+
+[sub_resource type="PlaneMesh" id="surface"]
+material = SubResource("grainmat")
+size = Vector2(11.85, 6.92)
+
+[sub_resource type="StandardMaterial3D" id="ringmat"]
+albedo_color = Color(1, 0.93, 0.62, 1)
+shading_mode = 0
+
+[sub_resource type="TorusMesh" id="ring"]
+material = SubResource("ringmat")
+inner_radius = 0.17
+outer_radius = 0.21
+rings = 12
+ring_segments = 24
+
+[node name="FishDodge" type="Node3D"]
+script = ExtResource("script")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-54, -32, 0)
+light_color = Color(1, 0.89, 0.73, 1)
+light_energy = 0.70
+shadow_enabled = true
+shadow_blur = 2.8
+directional_shadow_max_distance = 26.0
+
+[node name="Fill" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-52, 148, 0)
+light_color = Color(0.8, 0.9, 1, 1)
+light_energy = 0.14
+
+[node name="Desk" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.25, 0)
+mesh = SubResource("desk")
+
+[node name="Board" parent="." instance=ExtResource("board")]
+scale = Vector3(26, 20, 20)
+
+[node name="Grain" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.581, 0)
+mesh = SubResource("surface")
+
+[node name="Fish" type="Node3D" parent="."]
+
+[node name="Model" parent="Fish" instance=ExtResource("fish")]
+rotation_degrees = Vector3(0, -90, 80)
+scale = Vector3(16.3, 16.3, 16.3)
+
+[node name="Knife" type="Node3D" parent="."]
+
+[node name="Model" parent="Knife" instance=ExtResource("knife")]
+rotation_degrees = Vector3(56, 90, 0)
+scale = Vector3(10.0, 10.0, 10.0)
+
+[node name="Aim" type="MeshInstance3D" parent="."]
+mesh = SubResource("ring")
+
+[node name="Garnish" type="Node3D" parent="."]
+
+[node name="Marks" type="Node3D" parent="."]
+
+[node name="Reward" type="Node3D" parent="."]
+position = Vector3(-6.25, 0, -1.9)
+visible = false
+
+[node name="Model" parent="Reward" instance=ExtResource("slice")]
+scale = Vector3(6, 6, 6)
+
+[node name="LemonPlate" type="Node3D" parent="."]
+position = Vector3(-5.27, 0.58, -2.15)
+
+[node name="Plate" parent="LemonPlate" instance=ExtResource("plate")]
+scale = Vector3(5.6, 5.6, 5.6)
+
+[node name="Lemon1" parent="LemonPlate" instance=ExtResource("lemon")]
+position = Vector3(-0.24, 0.20, 0.17)
+rotation_degrees = Vector3(0, 12, 0)
+scale = Vector3(11, 11, 11)
+
+[node name="Lemon2" parent="LemonPlate" instance=ExtResource("lemon")]
+position = Vector3(0.20, 0.24, -0.12)
+rotation_degrees = Vector3(0, -15, 0)
+scale = Vector3(11, 11, 11)
+
+[node name="Camera" type="Camera3D" parent="."]
+position = Vector3(0, 13, 3.35)
+rotation_degrees = Vector3(-75.55, 0, 0)
+projection = 1
+size = 8.1
+current = true
+
+[node name="Effects" type="Node" parent="."]
+script = ExtResource("sound")
+effects_only = true
+
+[node name="Hud" type="CanvasLayer" parent="."]
+layer = 3
+
+[node name="UI" type="Control" parent="Hud"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("theme")
+
+[node name="Title" type="Label" parent="Hud/UI"]
+offset_left = 30.0
+offset_top = 18.0
+offset_right = 320.0
+offset_bottom = 74.0
+theme_type_variation = &"Display"
+theme_override_font_sizes/font_size = 35
+theme_override_colors/font_color = Color(1, 0.96, 0.83, 1)
+theme_override_colors/font_outline_color = Color(0.24, 0.13, 0.08, 1)
+theme_override_constants/outline_size = 8
+text = "Slippery fish"
+
+[node name="Stats" type="PanelContainer" parent="Hud/UI"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -260.0
+offset_top = 18.0
+offset_right = 260.0
+offset_bottom = 83.0
+mouse_filter = 2
+theme_type_variation = &"Ticket"
+
+[node name="Rows" type="VBoxContainer" parent="Hud/UI/Stats"]
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Text" type="Label" parent="Hud/UI/Stats/Rows"]
+mouse_filter = 2
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "120  /  0"
+
+[node name="RewardText" type="Label" parent="Hud/UI/Stats/Rows"]
+visible = false
+mouse_filter = 2
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+text = "15.0"
+
+[node name="Back" type="Button" parent="Hud/UI"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -143.0
+offset_top = 18.0
+offset_right = -25.0
+offset_bottom = 77.0
+theme_type_variation = &"Paper"
+text = "Back"
+
+[node name="Footer" type="PanelContainer" parent="Hud/UI"]
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -340.0
+offset_top = -95.0
+offset_right = 340.0
+offset_bottom = -20.0
+mouse_filter = 2
+theme_type_variation = &"Ticket"
+
+[node name="Row" type="HBoxContainer" parent="Hud/UI/Footer"]
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Cue" type="Label" parent="Hud/UI/Footer/Row"]
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 23
+horizontal_alignment = 1
+vertical_alignment = 1
+mouse_filter = 2
+text = "Tap the fish to chop"
+
+[node name="Start" type="Button" parent="Hud/UI/Footer/Row"]
+custom_minimum_size = Vector2(142, 58)
+focus_mode = 0
+theme_type_variation = &"Paper"
+text = "Start"

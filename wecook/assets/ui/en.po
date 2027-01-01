@@ -1721,3 +1721,66 @@ msgstr "Swap the clean plate for the burger; reuse the clean plate."
 
 msgid "空桌已满，把净盘放回盘架。"
 msgstr "The counters are full. Return the clean plate to the rack."
+
+msgid "Mini games"
+msgstr "Mini games"
+
+msgid "Slippery fish"
+msgstr "Slippery fish"
+
+msgid "Tap the fish to chop"
+msgstr "Tap the fish to chop"
+
+msgid "Perfect! Next fish"
+msgstr "Perfect! Next fish"
+
+msgid "Chopped a vegetable!"
+msgstr "Chopped a vegetable!"
+
+msgid "Too slow! The fish got away"
+msgstr "Too slow! The fish got away"
+
+msgid "That was the board!"
+msgstr "That was the board!"
+
+msgid "Time %d  Fish %d  Cuts %d  Veg %d"
+msgstr "Time %d  Fish %d  Cuts %d  Veg %d"
+
+msgid "Caught %d fish / %d cuts · best %d"
+msgstr "Caught %d fish / %d cuts · best %d"
+
+msgid "Again"
+msgstr "Again"
+
+msgid "Paused"
+msgstr "Paused"
+
+msgid "Watch that tail!"
+msgstr "Watch that tail!"
+
+msgid "Keep chopping the pieces (%d)"
+msgstr "Keep chopping the pieces (%d)"
+
+msgid "Finely chopped! Keep cutting or try another fish"
+msgstr "Finely chopped! Keep cutting or try another fish"
+
+msgid "Next fish"
+msgstr "Next fish"
+
+msgid "Not today, chef!"
+msgstr "Not today, chef!"
+
+msgid "Catch me if you can!"
+msgstr "Catch me if you can!"
+
+msgid "Still slippery!"
+msgstr "Still slippery!"
+
+msgid "Another slippery fish!"
+msgstr "Another slippery fish!"
+
+msgid "Chop window %.1fs"
+msgstr "Chop window %.1fs"
+
+msgid "Finely chopped! Keep going"
+msgstr "Finely chopped! Keep going"

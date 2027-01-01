@@ -5473,3 +5473,66 @@ msgstr "用净盘交换汉堡，净盘保留再用。"
 
 msgid "空桌已满，把净盘放回盘架。"
 msgstr "空桌已满，把净盘放回盘架。"
+
+msgid "Mini games"
+msgstr "娱乐关"
+
+msgid "Slippery fish"
+msgstr "滑溜溜的鱼"
+
+msgid "Tap the fish to chop"
+msgstr "点击鱼或蔬菜，试试刀法！"
+
+msgid "Perfect! Next fish"
+msgstr "完美！下一条鱼"
+
+msgid "Chopped a vegetable!"
+msgstr "切好了一份蔬菜！"
+
+msgid "Too slow! The fish got away"
+msgstr "又躲开啦！"
+
+msgid "That was the board!"
+msgstr "只切到了砧板！"
+
+msgid "Time %d  Fish %d  Cuts %d  Veg %d"
+msgstr "时间 %d  鱼 %d  切中 %d  蔬菜 %d"
+
+msgid "Caught %d fish / %d cuts · best %d"
+msgstr "切中 %d 条鱼 / 落刀 %d 次 · 最佳 %d"
+
+msgid "Again"
+msgstr "再来一次"
+
+msgid "Paused"
+msgstr "已暂停"
+
+msgid "Watch that tail!"
+msgstr "小心！它又要逃啦！"
+
+msgid "Keep chopping the pieces (%d)"
+msgstr "继续切碎（%d块）"
+
+msgid "Finely chopped! Keep cutting or try another fish"
+msgstr "切得很细了！继续切或换一条鱼"
+
+msgid "Next fish"
+msgstr "下一条鱼"
+
+msgid "Not today, chef!"
+msgstr "今天不行，大厨！"
+
+msgid "Catch me if you can!"
+msgstr "有本事抓我呀！"
+
+msgid "Still slippery!"
+msgstr "滑不溜秋！"
+
+msgid "Another slippery fish!"
+msgstr "下一条滑溜鱼！"
+
+msgid "Chop window %.1fs"
+msgstr "连切时间 %.1f秒"
+
+msgid "Finely chopped! Keep going"
+msgstr "切得真细！继续切"

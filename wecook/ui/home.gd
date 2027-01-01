@@ -12,10 +12,11 @@ func _ready() -> void:
 	$Briefing/Multiplayer.pressed.connect(multiplayer_requested.emit)
 	$Briefing/Challenge.pressed.connect(local_mode_requested.emit.bind(&"challenge"))
 	$Briefing/FreeKitchen.pressed.connect(local_mode_requested.emit.bind(&"free_kitchen"))
+	$Briefing/Entertainment.pressed.connect(local_mode_requested.emit.bind(&"fish_dodge"))
 	var mode_font := FontVariation.new()
 	mode_font.base_font = preload("res://assets/ui/fonts/LilitaOne-Regular.ttf")
 	mode_font.fallbacks = [preload("res://assets/ui/fonts/Chinese.otf"), preload("res://cookbook/cookbook_bookface.otf")]
-	for button in [$Briefing/Challenge, $Briefing/FreeKitchen, $Briefing/Cookbook]:
+	for button in [$Briefing/Challenge, $Briefing/FreeKitchen, $Briefing/Entertainment, $Briefing/Cookbook]:
 		button.add_theme_font_override("font", mode_font)
 	var bob := create_tween().set_loops().set_trans(Tween.TRANS_SINE)
 	bob.tween_property($Logo, "position:y", -10.0, 1.5).as_relative()

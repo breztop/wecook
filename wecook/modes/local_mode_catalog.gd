@@ -6,6 +6,7 @@ const SCENES := {
 	&"local_duel_split": "res://modes/local_duel/local_duel_split.tscn",
 	&"challenge": "res://modes/challenge/challenge.tscn",
 	&"free_kitchen": "res://modes/free_kitchen/free_kitchen.tscn",
+	&"fish_dodge": "res://modes/entertainment/fish_dodge.tscn",
 }
 
 static func create(id: StringName) -> Node:

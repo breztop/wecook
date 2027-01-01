@@ -151,22 +151,32 @@ text = "Cookbook"
 [node name="Challenge" type="Button" parent="Briefing"]
 offset_left = 10.0
 offset_top = 254.0
-offset_right = 188.0
+offset_right = 126.0
 offset_bottom = 310.0
 focus_mode = 0
 theme_type_variation = &"Paper"
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 18
 text = "Challenges"
 
 [node name="FreeKitchen" type="Button" parent="Briefing"]
-offset_left = 198.0
+offset_left = 132.0
+offset_top = 254.0
+offset_right = 248.0
+offset_bottom = 310.0
+focus_mode = 0
+theme_type_variation = &"Paper"
+theme_override_font_sizes/font_size = 18
+text = "Free kitchen"
+
+[node name="Entertainment" type="Button" parent="Briefing"]
+offset_left = 254.0
 offset_top = 254.0
 offset_right = 372.0
 offset_bottom = 310.0
 focus_mode = 0
 theme_type_variation = &"Paper"
-theme_override_font_sizes/font_size = 22
-text = "Free kitchen"
+theme_override_font_sizes/font_size = 18
+text = "Mini games"
 
 [node name="Error" type="Panel" parent="."]
 offset_left = 590.0
