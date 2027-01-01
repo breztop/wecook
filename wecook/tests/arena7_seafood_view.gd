@@ -142,6 +142,21 @@ func _run()->void:
 	kitchen.refresh_world()
 	check(kitchen.state.slots[&"steam"].item==Item.BURNT,"actual missed steam window produces shared burnt food")
 	cue(0,tr("Clear burnt seafood · reuse steamer"),true);await frame(dir,"burnt")
+	use_connected(&"plates",1)
+	check(kitchen.state.resolve_hand(1,&"steam")==State.HandAction.REJECT and kitchen.state.resolve_hand(1,&"plates")==State.HandAction.RACK_TRANSFER,"actual held plate blocks burnt steamer but can be returned")
+	var before_plate:=kitchen.state.clean_plates
+	var cook=kitchen.cooks[1]
+	var station=kitchen.stations[&"steam"]
+	for cell in approaches[&"steam"]:
+		cook.position=Vector3(cell.x*.59,.025,cell.y*.59)
+		cook.face((station.position-cook.position).slide(Vector3.UP).normalized())
+		if kitchen.target_for(cook)==&"steam":break
+	check(kitchen.target_for(cook)==&"steam","burnt steamer actually reachable")
+	check(kitchen.try_interact_result(1,&"steam")==Kitchen.UseResult.REJECTED and kitchen.state.held_item(1)==Item.PLATE and kitchen.state.slots[&"steam"].item==Item.BURNT and kitchen.state.clean_plates==before_plate,"failed steam interaction preserves food and plate")
+	kitchen.advance_work(2.1,{}) # expire actual rejection notice
+	cue(0,tr("Return clean plate"),true);touch_usable(0,&"plates");await frame(dir,"burnt_plate")
+	use_connected(&"plates",1)
+	check(kitchen.state.held_item(1)==Item.EMPTY and kitchen.state.clean_plates==3,"actual legal rack return preserves plates")
 	use_connected(&"steam",1);check(kitchen.state.held_item(1)==Item.BURNT,"actual heater cleared")
 	cue(0,tr("Clear burnt seafood · reuse steamer"))
 	use_connected(&"waste",1)

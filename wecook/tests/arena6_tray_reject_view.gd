@@ -91,6 +91,8 @@ func _run()->void:
 		check(kitchen.state.slots[other_oven].item==Item.BURNT_TRAY,"actual burnt tray")
 		use_connected(&"plates",1)
 		await reject(side,other_oven,FULL,"oven_burnt_plate_%d"%side,dir)
+		check(kitchen.state.resolve_hand(1,&"plates")==State.HandAction.RACK_TRANSFER, "legal rack plate return")
+		cue(side,tr("Return clean plate"),true);touch_usable(side,&"plates");await frame(dir,"recover_plate_%d"%side)
 		use_connected(&"plates",1);use_connected(other_oven,1);use_connected(other_tray,1)
 		check(kitchen.state.slots[other_tray].item==Item.TRAY_0 and kitchen.state.slots[other_oven].item==Item.EMPTY,"actual burnt tray recovered")
 		check(kitchen.state.clean_plates==1 and kitchen.state.food_burned==1,"unchanged finite plates and burned count")

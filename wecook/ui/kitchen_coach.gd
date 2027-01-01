@@ -63,25 +63,25 @@ func guidance(state: State, actor_id: int) -> String:
 				if state.slots[id].item==raw and state.resolve_hand(actor_id,id)==State.HandAction.HOLD:
 					return "Finish slicing fish" if fish else "Finish slicing shrimp"
 			return "Slice fish first" if fish else "Slice shrimp first"
-		if state.rules.auto_plates and state.rules.recipes.size()==1 and mask==State.Recipe.FISH_ROLL:
+		if (state.rules.auto_plates and state.rules.recipes.size()==1 and mask==State.Recipe.FISH_ROLL) or (state.rules.recipes.size()==2 and state.rules.recipes.all(func(r):return r.components in [State.Recipe.CUCUMBER_ROLL,State.Recipe.FISH_ROLL,State.Recipe.SHRIMP]) and state.rules.recipes.any(func(r):return r.components==State.Recipe.CUCUMBER_ROLL)):
 			var held:=state.held_item(actor_id)
-			# Use the same resolved verbs as the touch controller; a fish
-			# plate can add rice or nori in either order.
+			# Fish and cucumber sushi use the same resolved interaction verbs.
 			for id in state.slots:
 				var verb:=state.touch_action_label(actor_id,id)
 				if verb in ["Cook rice","Add rice","Add nori","Pour rice","Return pot"]:
 					return verb
-				if verb=="Plate" and held in [State.Item.CUT_FISH,State.Item.PLATE]:
-					return "Plate sliced fish"
-			if held==State.Item.FISH:
+				if verb=="Plate" and held in [State.Item.CUT_FISH,State.Item.CUT_CUCUMBER,State.Item.CUT_SHRIMP,State.Item.PLATE]:
+					return "Plate sliced fish" if held==State.Item.CUT_FISH or (held==State.Item.PLATE and mask==State.Recipe.FISH_ROLL) else ("Plate sliced shrimp" if held==State.Item.CUT_SHRIMP else "Plate")
+			if held in [State.Item.FISH,State.Item.CUCUMBER,State.Item.SHRIMP]:
 				return "Put the ingredient on the prep board and keep holding Use."
 			if held==State.Item.EMPTY:
 				if state.orders.is_empty():return "Waiting for orders"
+				if mask==State.Recipe.SHRIMP:return "Slice shrimp first"
 				for slot in state.slots.values():
 					if slot.kind==State.Kind.RANGE and slot.item==State.Item.POT_RAW:
-						return "Slice fish while rice cooks"
+						return "Slice fish while rice cooks" if mask==State.Recipe.FISH_ROLL else "Pick up cucumber"
 					if slot.kind==State.Kind.RANGE and slot.item==State.Item.POT_READY:
-						return "Slice fish first"
+						return "Slice fish first" if mask==State.Recipe.FISH_ROLL else "Pick up cucumber"
 					if slot.kind==State.Kind.RANGE and slot.item==State.Item.POT_BURNT:
 						return "Take the burnt rice pot"
 				if state.slots.values().any(func(slot):return slot.kind==State.Kind.RANGE and slot.item==State.Item.POT):

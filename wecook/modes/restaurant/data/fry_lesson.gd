@@ -41,6 +41,10 @@ static func _choose_fry(s:Dictionary)->Dictionary:
 	# assign the real least-time-remaining guest without guessing.
 	if not first.is_empty() and hands.has(fries) and not (window>=0.0 and seconds<=4 and hands.has(plate)):
 		return _guide(first.table,"薯条已装盘，先送剩余时间最少的顾客。" if waits.size()>1 else "薯条已装盘，送到标记餐桌。")
+	# Reuse the shared legal plate exchange when no cook is empty-handed.
+	if not free and hands.has(plate) and not (window>=0.0 and seconds<=4):
+		var swap:=_service(s,hands,waits,func(_g):return "薯条已装盘，送到标记餐桌。",func(_g):return "取已装盘薯条，送剩余时间最少的顾客。",func(_g):return "用净盘交换薯条，净盘保留再用。")
+		if not swap.is_empty():return swap
 	# A fully plated batch on a real surface is ready to serve just
 	# like a held dish. In this quick lesson an already burnt fryer
 	# cannot catch fire; clear it after serving the waiting customer.

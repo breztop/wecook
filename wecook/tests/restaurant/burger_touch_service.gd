@@ -145,7 +145,17 @@ func run():
 			use(cheese)
 			check(state.hands[0]=="burger","wrong burger not consumed by cheese order")
 			wrong_rejected=true
+			# A finished meal staged on the pass can be collected with the
+			# clean plate already in hand; the canonical exchange keeps it.
+			var pass_id:=station("counter",1)
+			use(pass_id);use(station("rack"))
+			check(state.hands[0]=="plate" and state.stations[pass_id].item=="burger","actual staged classic and carried clean plate")
+			await present(pass_id,"用净盘交换汉堡","plate_swap")
+			use(pass_id)
+			check(state.hands[0]=="burger" and state.stations[pass_id].item=="plate","legal exchange retains clean plate")
 			await _serve(classic,"classic_target")
+			use(pass_id);use(station("rack"))
+			check(state.hands[0]=="" and state.stations[pass_id].item=="","clean plate returned to rack without loss")
 			await _make_base(true)
 			await _finish_cheese()
 			await _serve(cheese,"deluxe_target")

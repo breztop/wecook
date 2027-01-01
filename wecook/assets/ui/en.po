@@ -1712,3 +1712,12 @@ msgstr "Rush day: three fried dishes; keep plates washed."
 
 msgid "用净盘交换沙拉，净盘保留再用。"
 msgstr "Swap the clean plate for the salad; reuse the clean plate."
+
+msgid "用净盘交换薯条，净盘保留再用。"
+msgstr "Swap the clean plate for the fries; reuse the clean plate."
+
+msgid "用净盘交换汉堡，净盘保留再用。"
+msgstr "Swap the clean plate for the burger; reuse the clean plate."
+
+msgid "空桌已满，把净盘放回盘架。"
+msgstr "The counters are full. Return the clean plate to the rack."

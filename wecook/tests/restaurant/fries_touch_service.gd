@@ -180,7 +180,16 @@ func run():
 			else:
 				var buffered:bool=state.stations[station("counter")].item==Menu.key(Menu.I.CUT_POTATO)
 				await _normal(buffered,day==2 and today==0)
-			await _serve(table)
+			if day==1 and today==0:
+				var pass_id:=station("counter",1)
+				use(pass_id);use(station("rack"))
+				await present(pass_id,"用净盘交换薯条","plate_swap")
+				use(pass_id)
+				check(state.hands[0]==Menu.key(Menu.I.FRIES_DISH) and state.stations[pass_id].item=="plate","real fries swap preserves second clean plate")
+				await _serve(table)
+				use(pass_id);use(station("rack"))
+				check(state.hands[0]=="" and state.stations[pass_id].item=="","spare clean plate returned")
+			else:await _serve(table)
 			await _wash()
 			today+=1
 		for i in 1200:

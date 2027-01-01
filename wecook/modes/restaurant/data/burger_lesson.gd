@@ -26,8 +26,13 @@ static func _choose(s:Dictionary)->Dictionary:
 		var recovery:=_cookware_recovery(s,hands,grill,Menu.key(I.PAN_BURNT),Menu.key(I.SKILLET),[
 			"清理焦锅，保留空锅。","将空锅放回煎锅台。","牛肉已烧焦，空手取出焦锅。","牛肉已烧焦，手中物品先放空桌。"])
 		if not recovery.is_empty():return recovery
+	# Keep the existing ready-pan priority for a carried clean plate.
+	var swap:=Callable()
+	if grill<0 or Cooking.simulate(s,s.stations[grill],plate).get("hand","")!=beef:
+		swap=func(_g):return "用净盘交换汉堡，净盘保留再用。"
 	var service:=_service(s,hands,_ordered(s),func(g):return "原味汉堡完成，送到已点餐的标记餐桌。" if g.dish==base else "芝士汉堡完成，送到已点餐的标记餐桌。",
-		func(g):return "取交接桌的原味汉堡，送到对应餐桌。" if g.dish==base else "取交接桌的芝士汉堡，送到对应餐桌。")
+		func(g):return "取交接桌的原味汉堡，送到对应餐桌。" if g.dish==base else "取交接桌的芝士汉堡，送到对应餐桌。",
+		swap)
 	if not service.is_empty():return service
 	var care:=_plate_care(s,hands,waits.is_empty() or s.stock<=1)
 	if not care.is_empty():return care

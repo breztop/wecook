@@ -441,6 +441,8 @@ func race_pizza_status(state:State,actor:int)->Dictionary:
 		action=tr("Return the empty tray")
 	elif held==State.Item.DIRTY_PLATES or (state.clean_plates==0 and held==State.Item.EMPTY and (state.awaiting_pickup>0 or state.in_sink>0)):
 		pass # retain the shared physical washing guidance
+	elif held==State.Item.PLATE and heat.burnt and heat.ready.is_empty() and not heat.heating and inventory.by_kind.get(State.Kind.PLATES,[]).any(func(id):return state.resolve_hand(actor,id)==State.HandAction.RACK_TRANSFER):
+		action=tr("Return clean plate")
 	elif held==State.Item.EMPTY and heat.burnt:
 		action=tr("Recover burnt tray")
 	elif held==State.Item.EMPTY and emptied:
@@ -495,6 +497,8 @@ func race_burger_status(state:State,actor:int)->Dictionary:
 	if not meal_text.is_empty():action=meal_text
 	elif held==State.Item.CUT_BEEF and ids.any(func(id):return state.can_use(actor,id)):
 		action=tr("Cook the cut beef")
+	elif held==State.Item.PLATE and heat.burnt and heat.ready.is_empty() and not heat.heating and inventory.by_kind.get(State.Kind.PLATES,[]).any(func(id):return state.resolve_hand(actor,id)==State.HandAction.RACK_TRANSFER):
+		action=tr("Return clean plate")
 	elif held==State.Item.EMPTY and heat.burnt:
 		action=tr("Clear the burnt pan")
 	elif held==State.Item.PAN_BURNT:
@@ -563,6 +567,8 @@ func race_seafood_status(state:State,actor:int)->Dictionary:
 			# offer the real waste action only when it is legal, never force it.
 			action=tr("No storage · may discard" if state.resolve_hand(actor,&"waste")==State.HandAction.DISCARD else "Counter occupied")
 	elif held==State.Item.BURNT:action=tr("Clear burnt seafood · reuse steamer")
+	elif held==State.Item.PLATE and heat.burnt and heat.ready.is_empty() and not heat.heating and inventory.by_kind.get(State.Kind.PLATES,[]).any(func(id):return state.resolve_hand(actor,id)==State.HandAction.RACK_TRANSFER):
+		action=tr("Return clean plate")
 	elif held==State.Item.EMPTY and state.clean_plates==0:pass
 	elif held==State.Item.EMPTY and heat.burnt:action=tr("Clear burnt seafood · reuse steamer")
 	elif held==State.Item.EMPTY and rinse and rinse.item!=State.Item.EMPTY:
@@ -918,10 +924,10 @@ func pasta_lesson_tip(state: State, co_op: bool) -> String:
 	if pasta == State.Item.PASTA_READY and sauce == State.Item.HOT_TOMATO:
 		return prefix + tr("Take a plate · collect pasta and sauce")
 	if pasta in [State.Item.PASTA_RAW, State.Item.PASTA_READY]:
-		if sauce not in [State.Item.CUT_TOMATO, State.Item.HOT_TOMATO]:
+		if sauce not in [State.Item.PAN_TOMATO, State.Item.HOT_TOMATO]:
 			return prefix + tr("Pasta heating · chop and fry tomato")
 		return prefix + tr("Watch both pots · take a plate")
-	if sauce in [State.Item.CUT_TOMATO, State.Item.HOT_TOMATO]:
+	if sauce in [State.Item.PAN_TOMATO, State.Item.HOT_TOMATO]:
 		return prefix + tr("Sauce heating · boil pasta")
 	return prefix + tr("Boil pasta · chop and fry tomato · combine")
 

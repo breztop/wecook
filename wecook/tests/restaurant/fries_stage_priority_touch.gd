@@ -17,7 +17,7 @@ func _stage_and_burn():
 	_load(false)
 	_tick(Menu.rules(8).cook_time+Menu.rules(8).burn_grace+.1)
 	check(Menu.item_id(state.stations[fryer].item) in Menu.State.BURNT and not state.stations[fryer].get("fire",false),"second batch actually burned")
-	# All three day-one orders were accepted through the real guest system at
+	# Both concurrent day-one orders were accepted through the real guest system at
 	# different times. Let the oldest actual countdown reach twelve seconds.
 	var guest:Dictionary=state.guests[state.stations[urgent_table].guest]
 	_tick(maxf(0.0,guest.left-12.0))
@@ -95,18 +95,18 @@ func run():
 		var today:=0
 		if day==1:
 			var orders:Array[int]=[]
-			for n in 3:
+			for n in 2:
 				var table:=customer()
 				if table<0:quit(1);return
 				use(table);orders.append(table)
 			urgent_table=orders[0]
 			await _stage_and_burn()
 			await _wash()
-			for n in range(1,3):
+			for n in range(1,2):
 				await _normal(false)
 				await _serve(orders[n])
 				await _wash()
-			today=3
+			today=2
 		if day==3:
 			var one:=customer()
 			if one<0:quit(1);return

@@ -767,11 +767,11 @@ func touch_action_label(actor:int,id:StringName)->String:
 	# Pizza tray loading, assembly and plating use the same existing
 	# value-only FoodOp plan, including ordinary counter/board joins.
 	var held:=held_item(actor)
-	# Sashimi is assembled by the same canonical combine plan. Expose
-	# plating only when the result is a real sliced fish or shrimp dish.
-	if (held in [Item.CUT_FISH,Item.CUT_SHRIMP] and (slot.item==Item.PLATE or slot.kind in [Kind.PLATES,Kind.DRAIN])) or (held==Item.PLATE and slot.item in [Item.CUT_FISH,Item.CUT_SHRIMP]):
+	# Sliced food is assembled by the same canonical combine plan. Expose
+	# plating only when the result is a real sliced ingredient on a plate.
+	if (held in [Item.CUT_FISH,Item.CUT_SHRIMP,Item.CUT_CUCUMBER] and (slot.item==Item.PLATE or slot.kind in [Kind.PLATES,Kind.DRAIN])) or (held==Item.PLATE and slot.item in [Item.CUT_FISH,Item.CUT_SHRIMP,Item.CUT_CUCUMBER]):
 		var plan:=resolve_hand_plan(actor,id)
-		if plan.x==HandAction.COMBINE and plan.y in [FoodOp.COMBINE_HAND,FoodOp.COMBINE_SURFACE] and plan.z in [Item.FISH_PLATE,Item.SHRIMP_PLATE]:
+		if plan.x==HandAction.COMBINE and plan.y in [FoodOp.COMBINE_HAND,FoodOp.COMBINE_SURFACE] and plan.z in [Item.FISH_PLATE,Item.SHRIMP_PLATE,Item.CUCUMBER_PLATE]:
 			return "Plate"
 	# Rice and sushi use exactly the shared resolved surface/hand plan.
 	# A raw grain loading a real empty stove pot is not the same as
@@ -781,14 +781,14 @@ func touch_action_label(actor:int,id:StringName)->String:
 			return "Cook rice"
 		if held==Item.POT and slot.item==Item.EMPTY and resolve_hand(actor,id)==HandAction.SURFACE_PLACE:
 			return "Return pot"
-	if held in [Item.POT_READY,Item.FISH_PLATE,Item.FISH_NORI,Item.FISH_RICE,Item.PLATE,Item.NORI] or slot.item in [Item.POT_READY,Item.FISH_NORI,Item.FISH_RICE,Item.FISH_ROLL]:
+	if held in [Item.POT_READY,Item.FISH_PLATE,Item.FISH_NORI,Item.FISH_RICE,Item.CUCUMBER_PLATE,Item.CUCUMBER_NORI,Item.CUCUMBER_RICE,Item.PLATE,Item.NORI] or slot.item in [Item.POT_READY,Item.FISH_NORI,Item.FISH_RICE,Item.FISH_ROLL,Item.CUCUMBER_NORI,Item.CUCUMBER_RICE,Item.CUCUMBER_ROLL]:
 		var plan:=resolve_hand_plan(actor,id)
-		if plan.x==HandAction.PLATE_SWAP and slot.item in [Item.FISH_NORI,Item.FISH_RICE,Item.FISH_ROLL]:
+		if plan.x==HandAction.PLATE_SWAP and slot.item in [Item.FISH_NORI,Item.FISH_RICE,Item.FISH_ROLL,Item.CUCUMBER_NORI,Item.CUCUMBER_RICE,Item.CUCUMBER_ROLL]:
 			return "Swap"
 		if plan.x==HandAction.COMBINE and plan.y in [FoodOp.COMBINE_HAND,FoodOp.COMBINE_SURFACE]:
-			if plan.z in [Item.FISH_RICE,Item.FISH_ROLL] and (held==Item.POT_READY or _surface_item(slot)==Item.POT_READY):
+			if plan.z in [Item.FISH_RICE,Item.FISH_ROLL,Item.CUCUMBER_RICE,Item.CUCUMBER_ROLL] and (held==Item.POT_READY or _surface_item(slot)==Item.POT_READY):
 				return "Pour rice" if plan.y==FoodOp.COMBINE_SURFACE else "Add rice"
-			if plan.z in [Item.FISH_NORI,Item.FISH_ROLL] and (held==Item.NORI or _surface_item(slot)==Item.NORI):
+			if plan.z in [Item.FISH_NORI,Item.FISH_ROLL,Item.CUCUMBER_NORI,Item.CUCUMBER_ROLL] and (held==Item.NORI or _surface_item(slot)==Item.NORI):
 				return "Add nori"
 	# Seafood work must expose the actual continuous rinse and steamer
 	# operations. Loading and plating are never just generic Place.
@@ -906,6 +906,8 @@ func action_hint(actor_id: int, station_id: StringName, resolved := -1) -> Strin
 			if slot.item in CHOPPED:
 				return "Cooking"
 			if slot.kind == Kind.PAN:
+				if slot.item == Item.PAN_BURNT and held != Item.EMPTY and action == HandAction.REJECT:
+					return "Set down your held item first"
 				if slot.item == Item.EMPTY:
 					return "Place pan"
 				if slot.item in SKILLETS and held == Item.EMPTY:

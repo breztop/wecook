@@ -34,6 +34,8 @@
 [ext_resource type="PackedScene" path="res://kitchen/components/pan.tscn" id="lesson_pan"]
 [ext_resource type="PackedScene" path="res://kitchen/components/stock/pasta.tscn" id="lesson_stock_pasta"]
 
+[ext_resource type="PackedScene" path="res://assets/shared/table_decor/cargo_crate_counter.tscn" id="cargo_decor"]
+
 [sub_resource type="Environment" id="world"]
 background_mode = 1
 background_color = Color(0.09, 0.22, 0.29, 1)
@@ -345,9 +347,8 @@ station_id = &"work_3"
 position = Vector3(5.9, 0, -4.72)
 station_id = &"work_4"
 
-[node name="Work5" parent="World/Stations" instance=ExtResource("counter")]
+[node name="Work5Decor" parent="World/Stations" instance=ExtResource("cargo_decor")]
 position = Vector3(7.08, 0, -4.72)
-station_id = &"work_5"
 
 [node name="Work6" parent="World/Stations" instance=ExtResource("counter")]
 position = Vector3(-7.08, 0, -3.54)

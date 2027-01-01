@@ -148,6 +148,25 @@ func _run()->void:
 	kitchen.refresh_world()
 	check(kitchen.state.slots[&"pan"].item==Item.PAN_BURNT,"actual burnt skillet")
 	cue(0,tr("Clear the burnt pan"),true);await picture(dir,"burnt")
+	use_connected(&"plates",1)
+	check(kitchen.state.resolve_hand(1,&"pan")==State.HandAction.REJECT and kitchen.state.resolve_hand(1,&"plates")==State.HandAction.RACK_TRANSFER,"held clean plate blocks burnt pan but rack return is legal")
+	var before_plate:=kitchen.state.clean_plates
+	var cook=kitchen.cooks[1]
+	var station=kitchen.stations[&"pan"]
+	for cell in approaches[&"pan"]:
+		cook.position=Vector3(cell.x*.59,.025,cell.y*.59)
+		cook.face((station.position-cook.position).slide(Vector3.UP).normalized())
+		if kitchen.target_for(cook)==&"pan":break
+	check(kitchen.target_for(cook)==&"pan","burnt pan actually reachable")
+	check(kitchen.state.action_hint(1,&"pan")=="Set down your held item first","blocked burnt pan contextual hint reflects real held plate")
+	check(kitchen.try_interact_result(1,&"pan")==Kitchen.UseResult.REJECTED and kitchen.state.held_item(1)==Item.PLATE and kitchen.state.slots[&"pan"].item==Item.PAN_BURNT and kitchen.state.clean_plates==before_plate,"failed pan interaction preserves skillet and plate")
+	check(kitchen.state.notice_for(1)=="Set down your held item first","actual rejection notice reflects blocked interaction")
+	await picture(dir,"burnt_reject")
+	kitchen.advance_work(2.5,{}) # allow the canonical 2.4-second rejection notice to expire
+	check(kitchen.state.notice_for(1).is_empty(),"return prompt no longer masked by rejection")
+	cue(0,tr("Return clean plate"),true);touch_usable(0,&"plates");await picture(dir,"burnt_plate")
+	use_connected(&"plates",1)
+	check(kitchen.state.held_item(1)==Item.EMPTY and kitchen.state.clean_plates==2,"actual rack return preserves plate stock")
 	use_connected(&"pan",1);check(kitchen.state.held_item(1)==Item.PAN_BURNT,"actual burnt skillet held")
 	use_connected(&"waste",1);check(kitchen.state.held_item(1)==Item.SKILLET,"actual returned empty skillet")
 	cue(0,tr("Return empty pan"));use_connected(&"pan",1)

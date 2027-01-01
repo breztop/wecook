@@ -226,4 +226,9 @@ static func _cookware_recovery(s:Dictionary,hands:Array,station:int,burnt:String
 			if held=="":continue
 			var stage:=_place(s,["counter"],held)
 			if stage>=0:return _guide(stage,messages[3])
+		if hands.has(Menu.key(I.PLATE)):
+			var rack:=_find(s,["rack"],func(m):
+				var plan:=Cooking.simulate(s,m,Menu.key(I.PLATE))
+				return plan.get("hand","?")=="" and plan.get("stock",-1)==s.stock+1)
+			if rack>=0:return _guide(rack,"空桌已满，把净盘放回盘架。")
 	return {}

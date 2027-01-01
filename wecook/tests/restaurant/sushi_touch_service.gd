@@ -39,11 +39,36 @@ func _fish(with_spare:bool=false):
 func _burn():
 	var stove:=station("stove")
 	_rice()
-	use(station("rack"))
+	# A normal crowded kitchen can have every pass occupied by raw fish.
+	# Return the carried clean plate rather than suggesting unusable space.
+	var occupied:Array[int]=[]
+	for i in state.stations.size():
+		if state.stations[i].kind!="counter":continue
+		if state.stations[i].item=="":
+			use(station("catch"));use(i);occupied.append(i)
+		check(state.stations[i].item!="","actual occupied pass")
+	var rack:=station("rack")
+	use(rack)
 	_tick(Menu.rules(5).boil_time+Menu.rules(5).burn_grace+.1)
 	check(state.stations[stove].item==Menu.key(Menu.I.POT_BURNT),"real burnt pot")
 	use(stove)
 	check(state.hands[0]=="plate","burnt pot rejected with clean plate")
+	var count:int=state.stock
+	var legal:=Rules.Cooking.simulate(state,state.stations[rack],"plate")
+	check(legal.get("stock",-1)==count+1 and legal.get("hand","?")=="","canonical rack returns clean plate")
+	if not output_dir.is_empty():
+		await create_timer(2.0).timeout
+		check(aim_cell(state.stations[rack].cell,rack),"actual rack aim")
+	await present(rack,"净盘放回盘架","full_pass_burnt")
+	use(rack)
+	check(state.hands[0]=="" and state.stock==count+1,"real clean plate returned without loss")
+	# Clear only the explicitly staged work and replay the established
+	# empty-pass branch to preserve both recovery options in one test.
+	for i in occupied:
+		use(i);use(station("trash"))
+		check(state.stations[i].item=="" and state.hands[0]=="","actual raw prep cleared")
+	use(rack)
+	check(state.hands[0]=="plate" and state.stock==count,"same plate still available")
 	var prep:=station("counter")
 	await present(prep,"手中物品先放空桌","preserve_plate")
 	use(prep)

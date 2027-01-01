@@ -1,20 +1,109 @@
 [gd_scene format=3]
+
 [ext_resource type="Script" path="res://assets/equipment/seafood/soup_kettle_visual.gd" id="script"]
 [ext_resource type="PackedScene" path="res://assets/equipment/utensils/K_POT.glb" id="pot"]
+
 [sub_resource type="StandardMaterial3D" id="base_mat"]
 albedo_color = Color(0.23,0.29,0.30,1)
 roughness = 0.45
+
+[sub_resource type="StandardMaterial3D" id="belt_mat"]
+albedo_color = Color(0.74,0.39,0.17,1)
+metallic = 0.35
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="steel"]
+albedo_color = Color(0.58,0.66,0.70,1)
+metallic = 0.55
+roughness = 0.38
+
+[sub_resource type="StandardMaterial3D" id="grip"]
+albedo_color = Color(0.15,0.25,0.27,1)
+roughness = 0.65
+
 [sub_resource type="CylinderMesh" id="base_mesh"]
 top_radius = 0.265
 bottom_radius = 0.28
 height = 0.07
 material = SubResource("base_mat")
+
+[sub_resource type="CylinderMesh" id="belt"]
+top_radius = 0.224
+bottom_radius = 0.224
+height = 0.046
+cap_top = false
+cap_bottom = false
+radial_segments = 32
+material = SubResource("belt_mat")
+
+[sub_resource type="CylinderMesh" id="shaft"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.28
+radial_segments = 12
+material = SubResource("steel")
+
+[sub_resource type="CapsuleMesh" id="ladle_grip"]
+radius = 0.019
+height = 0.105
+radial_segments = 12
+rings = 4
+material = SubResource("grip")
+
+[sub_resource type="SphereMesh" id="ladle_bowl"]
+radius = 0.058
+height = 0.045
+radial_segments = 16
+rings = 8
+material = SubResource("steel")
+
+[sub_resource type="TorusMesh" id="ladle_rim"]
+inner_radius = 0.046
+outer_radius = 0.058
+rings = 16
+ring_segments = 8
+material = SubResource("steel")
+
 [node name="SoupKettleVisual" type="Node3D"]
 script = ExtResource("script")
+
 [node name="Burner" type="MeshInstance3D" parent="."]
 mesh = SubResource("base_mesh")
 position = Vector3(0,0.035,0)
+
 [node name="Pot" parent="." instance=ExtResource("pot")]
 position = Vector3(0,0.075,0)
+scale = Vector3(1,1.48,1)
+
+[node name="CopperBand" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.204,0)
+mesh = SubResource("belt")
+
+[node name="CopperRimBand" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.408,0)
+scale = Vector3(1.025,0.52,1.025)
+mesh = SubResource("belt")
+
+[node name="Ladle" type="Node3D" parent="."]
+position = Vector3(0.241,0.327,0.105)
+rotation = Vector3(0.12,0,-0.15)
+
+[node name="Shaft" type="MeshInstance3D" parent="Ladle"]
+position = Vector3(0,0.14,0)
+mesh = SubResource("shaft")
+
+[node name="Grip" type="MeshInstance3D" parent="Ladle"]
+position = Vector3(0,0.298,0)
+mesh = SubResource("ladle_grip")
+
+[node name="Bowl" type="MeshInstance3D" parent="Ladle"]
+position = Vector3(0,-0.012,0)
+rotation = Vector3(0.62,0,0)
+mesh = SubResource("ladle_bowl")
+
+[node name="Rim" type="MeshInstance3D" parent="Ladle/Bowl"]
+position = Vector3(0,0.006,0)
+mesh = SubResource("ladle_rim")
+
 [node name="FoodAnchor" type="Marker3D" parent="."]
 position = Vector3(0,0.24,0)
