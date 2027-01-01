@@ -96,6 +96,8 @@ def main():
     (out / "export_presets.generated.cfg").write_text(data)
     print(f"Release resource roots: {len(roots)}; full catalog fallback: {fallback}", flush=True)
     if args.export:
+        if fallback and not args.full_assets:
+            parser.error("Catalog fallback would include unused assets; make resource paths explicit or pass --full-assets intentionally.")
         def interrupted(*_):
             raise KeyboardInterrupt
         signal.signal(signal.SIGTERM, interrupted)

@@ -14,11 +14,11 @@ const TAUNTS := ["Not today, chef!","Watch that tail!","Catch me if you can!","S
 const FishVisual := preload("res://modes/entertainment/fish_cut_visual.gd")
 const LIMIT := Vector2(1.85, .65)
 const DECOR := [
-	["bulb/F_BULB_TOMATO", Vector2(2.90,-2.66), 7.0, .1],
-	["bulb/F_BULB_TOMATO", Vector2(4.12,-2.58), 5.6, .4],
-	["sweep/F_SWEEP_CUCUMBER", Vector2(-3.76,-2.43), 7.0, -.35],
-	["leaf/F_LEAF_SPRING_ONION", Vector2(3.73,2.47), 7.4, .65],
-	["bulb/F_BULB_ONION", Vector2(-3.85,2.37), 6.6, -.2],
+	[["res://assets/ingredients/bulb/F_BULB_TOMATO_RAW.glb","res://assets/ingredients/bulb/F_BULB_TOMATO_CUT.glb"], Vector2(2.90,-2.66), 7.0, .1],
+	[["res://assets/ingredients/bulb/F_BULB_TOMATO_RAW.glb","res://assets/ingredients/bulb/F_BULB_TOMATO_CUT.glb"], Vector2(4.12,-2.58), 5.6, .4],
+	[["res://assets/ingredients/sweep/F_SWEEP_CUCUMBER_RAW.glb","res://assets/ingredients/sweep/F_SWEEP_CUCUMBER_CUT.glb"], Vector2(-3.76,-2.43), 7.0, -.35],
+	[["res://assets/ingredients/leaf/F_LEAF_SPRING_ONION_RAW.glb","res://assets/ingredients/leaf/F_LEAF_SPRING_ONION_CUT.glb"], Vector2(3.73,2.47), 7.4, .65],
+	[["res://assets/ingredients/bulb/F_BULB_ONION_RAW.glb","res://assets/ingredients/bulb/F_BULB_ONION_CUT.glb"], Vector2(-3.85,2.37), 6.6, -.2],
 ]
 @onready var fish: Node3D = $Fish
 @onready var knife: Node3D = $Knife
@@ -133,8 +133,7 @@ func _spawn_garnish() -> void:
 
 func _vegetable(holder: Node3D, spec: Array, cut: bool) -> void:
 	for old in holder.get_children():old.free()
-	var path:String="res://assets/ingredients/"+spec[0]+("_CUT.glb" if cut else "_RAW.glb")
-	var source:=load(path) as PackedScene
+	var source:=load(spec[0][int(cut)]) as PackedScene
 	# The existing cut food models already contain cut-face materials.
 	# Several smaller clusters are spread independently across the board.
 	for i in (4 if cut else 1):

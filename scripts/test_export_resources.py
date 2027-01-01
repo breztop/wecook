@@ -1,4 +1,6 @@
 import tempfile
+import subprocess
+import sys
 from pathlib import Path
 import unittest
 from export_resources import make_closure, release_preset, temporary_preset
@@ -69,6 +71,28 @@ class ResourceClosure(unittest.TestCase):
             roots, fallback = make_closure(root)
             self.assertFalse(fallback)
             self.assertEqual(roots, ['assets/cafe/cup.glb', 'assets/cafe/global.gd', 'assets/cafe/logic.gd'])
+    def test_real_game_catalog_stays_selective(self):
+        project = Path(__file__).resolve().parents[1] / 'wecook'
+        roots, fallback = make_closure(project)
+        self.assertFalse(fallback, "Game export would silently include the entire asset catalog")
+        for ingredient in ('bulb/F_BULB_TOMATO', 'sweep/F_SWEEP_CUCUMBER',
+                           'leaf/F_LEAF_SPRING_ONION', 'bulb/F_BULB_ONION'):
+            for stage in ('RAW', 'CUT'):
+                self.assertIn(f'assets/ingredients/{ingredient}_{stage}.glb', roots)
+    def test_unexpected_fallback_blocks_export(self):
+        with tempfile.TemporaryDirectory() as path:
+            project = Path(path) / 'project'
+            project.mkdir()
+            (project / 'app.gd').write_text('var item = "res://assets/ingredients/" + key')
+            (project / 'export_presets.cfg').write_text('export_filter="all_resources"\n')
+            output = Path(path) / 'should_not_exist.pck'
+            result = subprocess.run([sys.executable, str(Path(__file__).with_name('export_resources.py')),
+                                     '--project', str(project), '--mode', 'pack',
+                                     '--export', 'Android', str(output)],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn('--full-assets intentionally', result.stderr)
+            self.assertFalse(output.exists())
     def test_restore(self):
         with tempfile.TemporaryDirectory() as path:
             preset = Path(path)/'export_presets.cfg'
