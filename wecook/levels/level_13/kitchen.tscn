@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://kitchen/world/kitchen.gd" id="session"]
+[ext_resource type="Script" path="res://levels/level_13/pizza_kitchen.gd" id="session"]
 [ext_resource type="Resource" path="res://levels/level_13/level_13.tres" id="rules"]
 [ext_resource type="Script" path="res://levels/level_13/islands.gd" id="controller"]
 [ext_resource type="PackedScene" path="res://actors/cook.tscn" id="cook"]

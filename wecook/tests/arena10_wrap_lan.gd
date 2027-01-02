@@ -136,6 +136,32 @@ func _run()->void:
 	game.page.ready_button.pressed.emit()
 	await game.lan.started
 	_check(kitchen.state.served==0 and kitchen.state.clean_plates==2 and duel.opponent_score==0 and duel.opponent_served==0,"actual rematch resets both inventory and public score")
+	# Actual rematch: block both rice pots, stage the third portion and reuse it.
+	s=kitchen.state
+	await _sushi_visit(&"rice");await _sushi_visit(&"stove")
+	await _sushi_visit(&"rice");await _sushi_visit(&"stove_2")
+	await _sushi_visit(&"rice")
+	_check(s.held_item(1)==State.Item.RICE and not s.can_use(1,&"stove") and not s.can_use(1,&"stove_2") and s.resolve_hand(1,&"bench_4")==State.HandAction.SURFACE_PLACE,"actual blocked third rice and legal bench")
+	var panel:Control=game.hud.bottom.get_node("Feedback")
+	_check(panel.visible and panel.get_node("Coach").text.contains(tr("Stage item · free hands")),"actual blocked rice HUD feedback")
+	await _sushi_visit(&"bench_4")
+	_check(s.held_item(1)==State.Item.EMPTY and s.slots[&"bench_4"].item==State.Item.RICE,"actual staged rice preserved")
+	await until(func():return s.slots[&"stove"].item==State.Item.POT_READY,20,"real cooked rice")
+	await _sushi_visit(&"plates");await _sushi_visit(&"stove");await _sushi_visit(&"wrap")
+	await _sushi_visit(&"bench_3");await _sushi_visit(&"bench_4")
+	_check(s.held_item(1)==State.Item.RICE and s.can_use(1,&"stove") and panel.visible and panel.get_node("Coach").text.contains(tr("Cook rice")),"same staged rice now legal, ready cue")
+	await _sushi_visit(&"stove")
+	_check(s.slots[&"stove"].item==State.Item.POT_RAW and s.slots[&"bench_4"].item==State.Item.EMPTY,"same staged portion cooking")
+	print("WRAP LAN STAGING ",role," elapsed ",s.elapsed)
+	var stage_marker:=barrier.path_join(role+"-stage.ok")
+	var stage_peer:=barrier.path_join(("guest" if host else "host")+"-stage.ok")
+	var stage_file:=FileAccess.open(stage_marker+".tmp",FileAccess.WRITE)
+	if stage_file==null:quit(1);return
+	stage_file.store_string("PASS");stage_file.close()
+	_check(DirAccess.rename_absolute(stage_marker+".tmp",stage_marker)==OK,"atomic staging marker")
+	await until(func():return FileAccess.file_exists(stage_peer),10,"both actual rematch staging verified")
+	_check(FileAccess.get_file_as_string(stage_peer)=="PASS","peer actual staging marker")
+	if failures!=0:quit(1);return
 	if not host:
 		await create_timer(.4).timeout
 		duel.forfeit()

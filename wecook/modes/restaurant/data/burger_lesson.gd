@@ -22,10 +22,11 @@ static func _choose(s:Dictionary)->Dictionary:
 	var plate:=Menu.key(I.PLATE)
 	var cheese:=_first(waits,deluxe)
 	var grill:=_find(s,["grill"],func(m):return not m.get("fire",false))
+	var recovery:Dictionary={}
 	if grill>=0:
-		var recovery:=_cookware_recovery(s,hands,grill,Menu.key(I.PAN_BURNT),Menu.key(I.SKILLET),[
+		recovery=_cookware_recovery(s,hands,grill,Menu.key(I.PAN_BURNT),Menu.key(I.SKILLET),[
 			"清理焦锅，保留空锅。","将空锅放回煎锅台。","牛肉已烧焦，空手取出焦锅。","牛肉已烧焦，手中物品先放空桌。"])
-		if not recovery.is_empty():return recovery
+		if not recovery.is_empty() and s.stations[grill].item!=Menu.key(I.PAN_BURNT):return recovery
 	# Keep the existing ready-pan priority for a carried clean plate.
 	var swap:=Callable()
 	if grill<0 or Cooking.simulate(s,s.stations[grill],plate).get("hand","")!=beef:
@@ -34,6 +35,9 @@ static func _choose(s:Dictionary)->Dictionary:
 		func(g):return "取交接桌的原味汉堡，送到对应餐桌。" if g.dish==base else "取交接桌的芝士汉堡，送到对应餐桌。",
 		swap)
 	if not service.is_empty():return service
+	# An already burnt skillet cannot advance to fire in this lesson.
+	# A finished matching order is safe to serve before clearing it.
+	if not recovery.is_empty():return recovery
 	var care:=_plate_care(s,hands,waits.is_empty() or s.stock<=1)
 	if not care.is_empty():return care
 	if waits.is_empty():return {}

@@ -77,7 +77,7 @@ func _run()->void:
 	game.campaign_path="";game.audio.silent=true;game.lan.match_log.enabled=false
 	game.record_path="user://pasta_duel_test.cfg"
 	root.add_child(game)
-	var watchdog:=create_timer(180)
+	var watchdog:=create_timer(240)
 	watchdog.timeout.connect(func():push_error("pasta arena watchdog");quit(1))
 	if not host:
 		TranslationServer.set_locale("en")
@@ -144,8 +144,25 @@ func _run()->void:
 	_check(FileAccess.get_file_as_string(peer)==text and s.elapsed<90,"both exact scores before clock advance")
 	if failures!=0:quit(1);return
 	print("PASTA LAN BARRIER ",role," elapsed ",s.elapsed," score ",s.score," peer ",text)
-	duel.start_tick-=(300-85)*Engine.physics_ticks_per_second
-	await game.lan.finished
+	# Guest FINAL is only legal after the host's own deadline. The first
+	# barrier proves scores, not clock ordering: explicitly advance the host
+	# first so a faster guest cannot send an early FINAL that is discarded.
+	var host_clock:=barrier.path_join("host_clock.ok")
+	if host:
+		duel.start_tick-=(300-85)*Engine.physics_ticks_per_second
+		var clock_file:=FileAccess.open(host_clock+".tmp",FileAccess.WRITE)
+		if clock_file==null:quit(1);return
+		clock_file.store_string(str(duel.start_tick));clock_file.close()
+		_check(DirAccess.rename_absolute(host_clock+".tmp",host_clock)==OK,"host closing clock advanced after both score markers")
+	else:
+		await until(func():return FileAccess.file_exists(host_clock),3,"host closing clock must advance first")
+		duel.start_tick-=(300-85)*Engine.physics_ticks_per_second
+	await until(func():return not duel._local_final.is_empty(),3,"actual final local stats generated")
+	_check(Match.valid_stats(duel._local_final,s.rules),"legitimate accelerated final stats")
+	print("PASTA LAN FINAL LOCAL ",role," stats ",JSON.stringify(Array(duel._local_final))," host peer ",JSON.stringify(Array(duel._peer_final)))
+	if failures!=0:quit(1);return
+	# A result may already have been processed while the diagnostic sampled.
+	if duel.phase!=Duel.Phase.RESULTS:await game.lan.finished
 	_check(duel.round_data.totals.size()==2*Match.Stat.COUNT and duel.round_data.winner()==0,"real draw result after accelerated bell")
 	_check(duel.round_data.totals[Match.Stat.SERVED]==2 and duel.round_data.totals[Match.Stat.COUNT+Match.Stat.SERVED]==2,"both actual service tallies retained")
 	_check(game.page is Duel.PanelPage and not FileAccess.file_exists(game.record_path),"actual versus result, no campaign record")
@@ -154,6 +171,32 @@ func _run()->void:
 	game.page.ready_button.pressed.emit()
 	await game.lan.started
 	_check(kitchen.state.served==0 and kitchen.state.clean_plates==2 and duel.opponent_score==0 and duel.opponent_served==0,"actual rematch resets both inventory and public score")
+	# Both peers perform real movement and staging in the new round.
+	s=kitchen.state
+	await _sushi_visit(&"pasta");await _sushi_visit(&"stove")
+	await _sushi_visit(&"pasta");await _sushi_visit(&"stove_2")
+	await _sushi_visit(&"pasta")
+	_check(s.held_item(1)==State.Item.PASTA and not s.can_use(1,&"stove") and not s.can_use(1,&"stove_2") and s.resolve_hand(1,&"bench")==State.HandAction.SURFACE_PLACE,"actual blocked third pasta and legal bench")
+	var panel:Control=game.hud.bottom.get_node("Feedback")
+	_check(panel.visible and panel.get_node("Coach").text.contains(tr("Stage item · free hands")),"actual blocked pasta HUD feedback")
+	await _sushi_visit(&"bench")
+	_check(s.held_item(1)==State.Item.EMPTY and s.slots[&"bench"].item==State.Item.PASTA,"actual staged pasta preserved")
+	await until(func():return s.slots[&"stove"].item==State.Item.PASTA_READY,20,"real boiled pasta")
+	await _sushi_visit(&"plates");await _sushi_visit(&"stove")
+	await _sushi_visit(&"bench_2");await _sushi_visit(&"bench")
+	_check(s.held_item(1)==State.Item.PASTA and s.can_use(1,&"stove") and panel.visible and panel.get_node("Coach").text.contains(tr("Boil pasta")),"same staged portion now legal, ready cue")
+	await _sushi_visit(&"stove")
+	_check(s.slots[&"stove"].item==State.Item.PASTA_RAW and s.slots[&"bench"].item==State.Item.EMPTY,"same staged dry portion cooking")
+	print("PASTA LAN STAGING ",role," elapsed ",s.elapsed)
+	var stage_marker:=barrier.path_join(role+"-stage.ok")
+	var stage_peer:=barrier.path_join(("guest" if host else "host")+"-stage.ok")
+	var stage_file:=FileAccess.open(stage_marker+".tmp",FileAccess.WRITE)
+	if stage_file==null:quit(1);return
+	stage_file.store_string("PASS");stage_file.close()
+	_check(DirAccess.rename_absolute(stage_marker+".tmp",stage_marker)==OK,"atomic staging marker")
+	await until(func():return FileAccess.file_exists(stage_peer),10,"both actual rematch staging verified")
+	_check(FileAccess.get_file_as_string(stage_peer)=="PASS","peer actual staging marker")
+	if failures!=0:quit(1);return
 	if not host:
 		await create_timer(.4).timeout
 		duel.forfeit()

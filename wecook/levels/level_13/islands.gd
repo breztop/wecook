@@ -71,6 +71,7 @@ func seek(seconds: float) -> void:
 	for i in fields.size():
 		fields[i].set_shader_parameter("clock",seconds)
 		fields[i].set_shader_parameter("incoming",i == entrance)
+		fields[i].set_shader_parameter("switch_in",portal_remaining(seconds))
 	# Observe both local and replicated crossings, without a new network event.
 	for cook in $"../..".cooks.values():
 		var pos: Vector3 = cook.position
@@ -100,3 +101,7 @@ func support(point: Vector3) -> Piece:
 
 func portal_count() -> int:
 	return 1
+
+
+func portal_remaining(seconds:float)->float:
+	return PORTAL_INTERVAL-fposmod(seconds,PORTAL_INTERVAL)

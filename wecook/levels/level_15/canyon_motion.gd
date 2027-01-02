@@ -3,6 +3,9 @@ extends "res://levels/shared/shift_motion.gd"
 const MineShuttle := preload("res://levels/level_15/mine_shuttle.gd")
 const DIVIDERS := [Vector3(-7.08,0,0),Vector3(-2.36,0,0),Vector3(2.36,0,0),Vector3(3.54,0,0),Vector3(7.08,0,0)]
 @onready var shuttle:MineShuttle=$MineShuttle
+var dock_arrows:Array[Dictionary]=[]
+var arrow_art:=Art.new()
+var arrow_phase:=Vector3i(-2,0,0)
 
 func _dress()->void:
 	for key in [&"oven",&"oven_2"]:
@@ -31,12 +34,70 @@ func _dress()->void:
 		var span:=Vector2(deck.get("tiles"))*1.18
 		for side in [-1,1]:
 			trim.box(deck.position+Vector3(0,-.12,side*span.y*.5),Vector3(span.x,.12,.09),"a66e48")
+	# Flush lane chevrons at all four actual boarding lips. Only the
+	# illuminated dock suggests boarding; collision remains unchanged.
+	add_child(arrow_art)
+	for dock in [0,1]:
+		var z:float=-2.95 if dock==0 else 2.95
+		var multimesh:=MultiMesh.new()
+		multimesh.transform_format=MultiMesh.TRANSFORM_3D
+		multimesh.mesh=BoxMesh.new()
+		multimesh.instance_count=4
+		var index:=0
+		for side in [-1.0,1.0]:
+			var at:=Vector3(side*2.12,.029,z)
+			trim.box(at,Vector3(.60,.028,.82),"60443a")
+			for wing in [-1.0,1.0]:
+				var basis:=Basis(Vector3.UP,-side*wing*.65).scaled_local(Vector3(.42,.013,.095))
+				multimesh.set_instance_transform(index,Transform3D(basis,at+Vector3(side*.09,.022,wing*.19)))
+				index+=1
+		var arrows:=MultiMeshInstance3D.new()
+		arrows.multimesh=multimesh
+		arrows.material_override=arrow_art.paint("62bf92",true).duplicate()
+		arrows.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		arrow_art.add_child(arrows)
+		dock_arrows.append({"dock":dock,"arrows":[arrows]})
 	trim.batch_details(6.0)
 
 func reset(duo:bool)->void:
 	super.reset(duo)
 	$WestRim.set_blocked(duo)
 	$EastRim.set_blocked(duo)
+
+func seek(seconds:float)->void:
+	super.seek(seconds)
+	var status:=shuttle.timeline(seconds)
+	var warning:=shuttle.warning_active(status)
+	var lit:=shuttle.warning_lit(status)
+	var phase:=Vector3i(int(status.dock) if status.stopped else -1,int(warning),int(lit))
+	if phase==arrow_phase:return
+	arrow_phase=phase
+	for entry in dock_arrows:
+		var open:bool=status.stopped and status.dock==entry.dock
+		var color:=shuttle.SIGNAL_READY if open else shuttle.SIGNAL_CLOSED
+		if open and warning:color=shuttle.SIGNAL_RED if lit else shuttle.SIGNAL_DARK
+		for arrow in entry.arrows:
+			var mat:StandardMaterial3D=arrow.material_override
+			mat.albedo_color=color
+			mat.emission=color
+			mat.emission_enabled=open and (not warning or lit)
+			mat.emission_energy_multiplier=.6
+
+func landing_risk(point:Vector3,station:StringName)->bool:
+	if station!=&"":return false
+	# Static supported banks are safe even while the cart is travelling.
+	var floor_piece:=support(point)
+	if floor_piece!=null and floor_piece!=shuttle:return false
+	# Predict support at actual flight arrival using the same dock timetable.
+	# Never imply that a travelling cart can catch food.
+	var arrival:=shuttle.timeline(clock+Pass.TIME)
+	if not arrival.stopped:return true
+	var center:=shuttle.home+shuttle.travel*float(arrival.offset)
+	var d:Vector3=(point-center).abs()
+	return d.x>=shuttle.extent.x or d.z>=shuttle.extent.y
+
+func landing_warning()->String:
+	return tr("May land in ravine")
 
 func support(point:Vector3)->Piece:
 	for wall in DIVIDERS:
@@ -52,7 +113,7 @@ func carry(cook:CharacterBody3D,before:Vector3,delta:float,can_fall:=false)->boo
 	# way onto the bank before zero is safe; anyone still on it falls.
 	var previous:=support(before)
 	var next:=support(cook.position)
-	if next==shuttle and not shuttle.docked_at(clock+delta):
+	if (next==shuttle or (previous==shuttle and next==null)) and not shuttle.docked_at(clock+delta):
 		if can_fall:
 			return true
 		# Replica prediction only: wait for the normal host recovery snapshot.

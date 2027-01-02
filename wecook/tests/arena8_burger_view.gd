@@ -101,6 +101,13 @@ func _run()->void:
 		var pics:=dir if side==0 else ""
 		load_patty(first,side);load_patty(second,side)
 		cue(side,tr("Prepare a clean plate"));await picture(pics,"parallel")
+		# A third prepared patty is legitimate, but neither hot appliance accepts it.
+		use_connected(&"beef",1);use_connected(&"prep",1,kitchen.state.rules.chop_time);use_connected(&"prep",1)
+		check(kitchen.state.held_item(1)==Item.CUT_BEEF and not kitchen.state.can_use(1,first) and not kitchen.state.can_use(1,second),"actual third patty blocked by both loaded pans")
+		check(kitchen.state.resolve_hand(1,&"bench_4")==State.HandAction.SURFACE_PLACE,"actual legal staging surface")
+		cue(side,tr("Stage item · free hands"));touch_usable(side,&"bench_4");await picture(pics,"blocked_patty")
+		use_connected(&"bench_4",1)
+		check(kitchen.state.held_item(1)==Item.EMPTY and kitchen.state.slots[&"bench_4"].item==Item.CUT_BEEF,"staged actual cut beef conserved")
 		wait_patty(second)
 		check(kitchen.state.slots[first].item==Item.HOT_BEEF,"actual both hot")
 		use_connected(&"plates",1)
@@ -129,7 +136,7 @@ func _run()->void:
 		check(kitchen.state.served==2 and kitchen.state.score==370,"actual second cheese burger")
 		await picture(pics,"depleted")
 		wash_two(side);await picture(pics,"washed")
-		wait_ticket(2);load_patty(first,side);wait_patty(first)
+		wait_ticket(2);use_connected(&"bench_4",1);cue(side,tr("Cook the cut beef"));use_connected(first,1);wait_patty(first)
 		plate_patty(first,&"drain")
 		burger_topping(&"cheese",side);burger_topping(&"lettuce",side)
 		check(kitchen.state.held_item(1)==Item.GREEN_BURGER_DISH,"canonical green burger")

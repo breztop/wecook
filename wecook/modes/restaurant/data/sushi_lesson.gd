@@ -23,14 +23,18 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 	var cut:=Menu.key(I.CUT_FISH)
 	var parts:=[fish_nori,fish_rice,rice_plate,rice_nori,nori_plate,fish,cut]
 	var cooker:=_find(s,["stove"],func(m):return not m.get("fire",false))
+	var recovery:Dictionary={}
 	if cooker>=0:
-		var recovery:=_cookware_recovery(s,hands,cooker,Menu.key(I.POT_BURNT),Menu.key(I.POT),[
+		recovery=_cookware_recovery(s,hands,cooker,Menu.key(I.POT_BURNT),Menu.key(I.POT),[
 			"清理焦锅，保留空锅。","将空锅放回煮饭台。","米饭已烧焦，空手取出焦锅。","米饭已烧焦，手中物品先放空桌。"])
-		if not recovery.is_empty():return recovery
+		if not recovery.is_empty() and s.stations[cooker].item!=Menu.key(I.POT_BURNT):return recovery
 	var service:=_service(s,hands,waits,func(g):return "鱼肉刺身完成，送到已点餐的标记餐桌。" if g.dish==fish else "鱼肉寿司完成，送到已点餐的标记餐桌。",
-		func(g):return "取交接桌刺身，送给对应顾客。" if g.dish==fish else "取交接桌寿司，送给对应顾客。",
+		func(g):return "取交接桌刺身，送到对应餐桌。" if g.dish==fish else "取交接桌寿司，送到对应餐桌。",
 		func(g):return "用净盘交换刺身，净盘保留再用。" if g.dish==fish else "用净盘交换寿司，净盘保留再用。")
 	if not service.is_empty():return service
+	# A finished matching dish can be served before clearing an already
+	# burnt, non-burning pot. Preserve other cookware recovery priorities.
+	if not recovery.is_empty():return recovery
 	var care:=_plate_care(s,hands,false)
 	if not care.is_empty():return care
 	if waits.is_empty():return _plate_care(s,hands,true)

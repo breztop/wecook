@@ -5,6 +5,8 @@ const Store:=preload("res://modes/restaurant/game/store.gd")
 const Burger:=Tutorial.BurgerLesson
 var baseline:=false
 var assembly_checked:=false
+var burnt_baseline:=false
+var burnt_service_checked:=false
 var closing_washes:=0
 
 func _wash():
@@ -79,11 +81,44 @@ func _mixed_staged():
 		await _serve(table);await _wash()
 	assembly_checked=true
 
+# A cooked and plated order is safe; an already burnt training skillet
+# cannot progress to fire. Serve the real waiting guest before cleaning.
+func _burnt_service(table:int):
+	var grill:=station("grill")
+	var counter:=station("counter")
+	var bin:=station("trash")
+	use(counter)
+	check(state.stations[counter].item=="burger","real finished classic staged")
+	_load()
+	_tick(Menu.rules(0).cook_time+Menu.rules(0).burn_grace+.1)
+	check(state.stations[grill].item==Menu.key(Menu.I.PAN_BURNT) and state.hands[0]=="","real burnt skillet alongside finished order")
+	var plan:=Burger.step(state)
+	print("BURGER BURNT SERVICE target=",plan," pass=",counter," grill=",grill)
+	if burnt_baseline:
+		await present(grill,"空手取出焦锅","burnt_service_before")
+	else:
+		await present(counter,"取交接桌的原味汉堡","burnt_service_after")
+	use(counter)
+	check(state.hands[0]=="burger","real staged dish retrieved")
+	if burnt_baseline:
+		await present(station("counter"),"手中物品先放空桌","burnt_held_before")
+	else:
+		await present(table,"送到已点餐","burnt_held_after")
+	use(table)
+	check(state.hands[0]=="" and state.stations[table].item=="burger" and state.guests[state.stations[table].guest].state=="eat" and state.stations[grill].item==Menu.key(Menu.I.PAN_BURNT),"actual dish served before cleanup")
+	normal+=1;served_count+=1
+	await present(grill,"空手取出焦锅","burnt_cleanup")
+	use(grill);await present(bin,"保留空锅");use(bin)
+	await present(grill,"放回煎锅台");use(grill)
+	check(state.stations[grill].item==Menu.key(Menu.I.SKILLET),"actual empty skillet restored")
+	burnt_service_checked=true
+
 func run():
 	root.size=Vector2i(1200,675)
 	var args:=OS.get_cmdline_user_args()
 	baseline="--baseline" in args
-	if not args.is_empty() and args[0]!="--baseline":output_dir=args[0]
+	burnt_baseline="--burnt-baseline" in args
+	if not args.is_empty() and not args[0].begins_with("--"):output_dir=args[0]
 	TranslationServer.set_locale("zh_CN")
 	game=Game.instantiate();root.add_child(game);game.ui.touch_enabled=true
 	var path:="user://burger-course4-test-%d-%d/"%[OS.get_process_id(),Time.get_ticks_usec()]
@@ -120,7 +155,9 @@ func run():
 			if recover:await _recover()
 			await _make_base(wants_cheese,false,recover)
 			if wants_cheese:await _finish_cheese()
-			await _serve(table);await _wash();today+=1
+			if recover:await _burnt_service(table)
+			else:await _serve(table)
+			await _wash();today+=1
 		for i in 1600:
 			if state.phase!="open":break
 			game.rules.tick(.1)
@@ -135,6 +172,6 @@ func run():
 	game.ui.store=reloaded;game.ui.tutorial_chapter=4;game.ui.quick();await process_frame
 	check(game.ui.root.find_children("*","Label",true,false).any(func(l):return l.text.contains("已完成 · 13/13")),"actual reopened completion")
 	await capture(output_dir,"completed")
-	check(state.served==13 and served_count==13 and washed>=12 and washed+closing_washes==13 and normal>0 and deluxe>0 and wrong_rejected and pan_recovered and staged_beef and assembly_checked,"all thirteen real dishes and plate handling")
+	check(state.served==13 and served_count==13 and washed>=12 and washed+closing_washes==13 and normal>0 and deluxe>0 and wrong_rejected and pan_recovered and staged_beef and assembly_checked and burnt_service_checked,"all thirteen real dishes and plate handling")
 	print("BURGER ASSEMBLY PRIORITY TOUCH ",checks," checks ",errors," failures classic=",normal," deluxe=",deluxe," washes=",washed," closing=",closing_washes," baseline=",baseline)
 	game.queue_free();await process_frame;await create_timer(.25).timeout;await process_frame;quit(int(errors>0))

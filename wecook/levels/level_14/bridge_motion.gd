@@ -5,10 +5,12 @@ const WARNING_SECONDS := 3.0
 const LANDING_INSET := 0.62
 var bridge_signals: Array[Dictionary] = []
 var bridges: Array[Piece] = []
+var signal_art := Art.new()
 
 
 func _dress() -> void:
 	bridges.assign([$Platform0, $Platform1])
+	add_child(signal_art)
 	# The mechanism scaffold remains visible when the deck retracts.
 	for index in bridges.size():
 		var deck: Piece = bridges[index]
@@ -34,7 +36,7 @@ func _dress() -> void:
 			# Four visible landings: metal arrow inlay + readiness beacon.
 			var sign_at := lip + Vector3(side*0.38,0.0,0.72)
 			trim.box(sign_at+Vector3.UP*0.055,Vector3(0.76,0.11,0.38),"413949")
-			var lamp := trim.box(sign_at+Vector3.UP*0.13,Vector3(0.64,0.085,0.27),"66efb3",true)
+			var lamp := signal_art.box(sign_at+Vector3.UP*0.13,Vector3(0.64,0.085,0.27),"66efb3",true)
 			lamp.material_override = lamp.material_override.duplicate()
 			lamp.material_override.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 			for z in [-0.16,0.16]:
@@ -49,6 +51,9 @@ func _dress() -> void:
 			for i in int(deck.get("tiles").x):
 				var at: Vector3 = deck.position+Vector3((i+0.5)*1.18-span.x*0.5,-0.17,side*(span.y*0.5+0.07))
 				trim.box(at,Vector3(0.12,0.14,0.15),"e3c38a")
+	# Only stationary hydraulic cradles and island trim. Lamps are
+	# separate, and the retracting bridge artwork is never batched here.
+	preload("res://kitchen/world/static_mesh_batch.gd").batch_region(trim,4.0,3)
 
 
 func seek(seconds: float) -> void:
@@ -57,7 +62,7 @@ func seek(seconds: float) -> void:
 		var deck: Piece = beacon.deck
 		var phase := fposmod(seconds + deck.delay, deck.period)
 		var open_until: float = deck.get("open_seconds")
-		var remaining := open_until-phase if phase < open_until else deck.period-phase
+		var remaining := bridge_remaining(deck,seconds)
 		var warning := phase < open_until and remaining <= WARNING_SECONDS
 		var is_open := phase < open_until
 		# During the last three open seconds the LED pulses red at 2Hz.
@@ -109,3 +114,9 @@ func throw_distance(start: Vector3, direction: Vector3, distance: float) -> floa
 			var end_x := deck.position.x - side*(deck.extent.x+LANDING_INSET)
 			return maxf(distance, (end_x-start.x)/direction.x)
 	return distance
+
+
+func bridge_remaining(deck:Piece,seconds:float)->float:
+	var phase:=fposmod(seconds+deck.delay,deck.period)
+	var open_until:float=deck.get("open_seconds")
+	return open_until-phase if phase<open_until else deck.period-phase

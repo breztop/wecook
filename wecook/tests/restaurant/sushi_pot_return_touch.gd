@@ -4,6 +4,8 @@ extends "res://tests/restaurant/sushi_touch_service.gd"
 const Store:=preload("res://modes/restaurant/game/store.gd")
 const Sushi:=Tutorial.SushiLesson
 var baseline:=false
+var burnt_baseline:=false
+var burnt_served:=false
 var moved:=false
 var closing_washes:=0
 
@@ -83,7 +85,8 @@ func run():
 	root.size=Vector2i(1200,675)
 	var args:=OS.get_cmdline_user_args()
 	baseline="--baseline" in args
-	if not args.is_empty() and args[0]!="--baseline":output_dir=args[0]
+	burnt_baseline="--burnt-baseline" in args
+	if not args.is_empty() and not args[0].begins_with("--"):output_dir=args[0]
 	TranslationServer.set_locale("zh_CN")
 	game=Game.instantiate();root.add_child(game);game.ui.touch_enabled=true
 	var path:="user://sushi-course5-test-%d-%d/"%[OS.get_process_id(),Time.get_ticks_usec()]
@@ -119,7 +122,33 @@ func run():
 			await _normal(false);use(roll_table)
 			check(state.hands[0]==Menu.key(Menu.I.FISH_PLATE),"real wrong dish retained")
 			wrong_rejected=true
-			await _serve(fish_table,"sashimi_target");await _wash()
+			# Actual completed plate and a burnt (non-spreading) rice pot.
+			var pass_id:=station("counter")
+			var stove:=station("stove")
+			use(pass_id);_rice()
+			_tick(Menu.rules(5).boil_time+Menu.rules(5).burn_grace+.1)
+			check(state.stations[stove].item==Menu.key(Menu.I.POT_BURNT) and not state.stations[stove].get("fire",false),"actual safe burnt pot")
+			check(state.stations[pass_id].item==Menu.key(Menu.I.FISH_PLATE),"actual staged matching sashimi")
+			if burnt_baseline:
+				var old:=Sushi.step(state)
+				check(old.get("target",-1)==stove,"old prompt wrongly prefers burnt pot")
+				game.room.draw(state,0);game.ui.update(state,game.contexts())
+				await capture(output_dir,"burnt_staged_before")
+			else:await present(pass_id,"取交接桌刺身","burnt_staged_after")
+			use(pass_id)
+			if burnt_baseline:
+				var old:=Sushi.step(state)
+				check(old.get("target",-1)!=fish_table and old.get("message","").contains("手中物品先放空桌"),"old prompt tells player to stage finished dish")
+				game.room.draw(state,0);game.ui.update(state,game.contexts())
+				await capture(output_dir,"burnt_held_before")
+				use(fish_table);served_count+=1;sashimi+=1
+			else:await _serve(fish_table,"burnt_held_after")
+			check(state.hands[0]=="" and state.stations[stove].item==Menu.key(Menu.I.POT_BURNT),"served while safe burnt pot unchanged")
+			burnt_served=true
+			# Once dish served, the original recovery remains available.
+			use(stove);use(station("trash"));use(stove)
+			check(state.stations[stove].item==Menu.key(Menu.I.POT),"actual burnt pot recovered")
+			await _wash()
 			await _burn();await _two_plates()
 			await _serve(roll_table,"roll_target");await _wash()
 			today=2
@@ -145,6 +174,6 @@ func run():
 	game.ui.store=reloaded;game.ui.tutorial_chapter=5;game.ui.quick();await process_frame
 	check(game.ui.root.find_children("*","Label",true,false).any(func(l):return l.text.contains("已完成 · 15/15")),"actual reloaded course record")
 	await capture(output_dir,"completed")
-	check(state.served==15 and served_count==15 and washed>=14 and washed+closing_washes==15 and sashimi>0 and sushi>0 and merged and reused and pan_recovered and wrong_rejected and moved,"complete real fifteen dishes, cookware and plate handling")
-	print("SUSHI POT RETURN TOUCH ",checks," checks ",errors," failures sashimi=",sashimi," sushi=",sushi," washes=",washed," closing=",closing_washes," baseline=",baseline)
+	check(state.served==15 and served_count==15 and washed>=14 and washed+closing_washes==15 and sashimi>0 and sushi>0 and merged and reused and pan_recovered and wrong_rejected and moved and burnt_served,"complete real fifteen dishes, cookware and plate handling")
+	print("SUSHI POT RETURN TOUCH ",checks," checks ",errors," failures sashimi=",sashimi," sushi=",sushi," washes=",washed," closing=",closing_washes," baseline=",baseline," burnt_baseline=",burnt_baseline)
 	game.queue_free();await process_frame;quit(int(errors>0))

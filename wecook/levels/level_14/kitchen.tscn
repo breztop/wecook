@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://kitchen/world/kitchen.gd" id="session"]
+[ext_resource type="Script" path="res://levels/level_14/bridge_kitchen.gd" id="session"]
 [ext_resource type="Script" path="res://levels/level_14/bridge_motion.gd" id="controller"]
 [ext_resource type="Script" path="res://levels/level_14/castle_deck.gd" id="deck"]
 [ext_resource type="Script" path="res://levels/level_14/castle_scenery.gd" id="scenery"]

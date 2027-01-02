@@ -252,6 +252,12 @@ func race_plate_status(state: State, actor: int) -> String:
 		elif state.awaiting_pickup>0:
 			next=tr("Collect dirty plates at the return")
 		else:next=tr("All plates are in use")
+	elif state.rules.recipes.size()==3 and ((held==State.Item.PASTA and state.rules.recipes.all(func(r):return r.components & State.Recipe.PASTA)) or (held==State.Item.RICE and state.rules.recipes.all(func(r):return r.components & State.Recipe.WRAP))):
+		var inventory:=Advice.new(state,actor)
+		if inventory.has([State.Kind.RANGE],[State.Item.POT]):
+			next=tr("Boil pasta" if held==State.Item.PASTA else "Cook rice")
+		elif inventory.has([State.Kind.COUNTER],[State.Item.EMPTY],[State.HandAction.SURFACE_PLACE]):
+			next=tr("Stage item · free hands")
 	elif state.drained_plates==state.clean_plates and held==State.Item.EMPTY:
 		next=tr("Take a plate beside the sink")
 	return status if next.is_empty() else status+"\n"+next
@@ -514,8 +520,11 @@ func race_burger_status(state:State,actor:int)->Dictionary:
 	var meal_text:=_meal_text(state,meal,heat,ids,["Plate the hot beef","Plate pan %d first","Take plate for hot beef"])
 	var action:=ledger.get_slice("\n",1) if "\n" in ledger else ""
 	if not meal_text.is_empty():action=meal_text
-	elif held==State.Item.CUT_BEEF and ids.any(func(id):return state.can_use(actor,id)):
-		action=tr("Cook the cut beef")
+	elif held==State.Item.CUT_BEEF:
+		if ids.any(func(id):return state.can_use(actor,id)):
+			action=tr("Cook the cut beef")
+		elif inventory.has([State.Kind.COUNTER,State.Kind.PREP],[State.Item.EMPTY],[State.HandAction.SURFACE_PLACE,State.HandAction.PREP_TRANSFER]):
+			action=tr("Stage item · free hands")
 	elif held==State.Item.PLATE and heat.burnt and heat.ready.is_empty() and not heat.heating and inventory.by_kind.get(State.Kind.PLATES,[]).any(func(id):return state.resolve_hand(actor,id)==State.HandAction.RACK_TRANSFER):
 		action=tr("Return clean plate")
 	elif held==State.Item.EMPTY and heat.burnt:

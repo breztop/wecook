@@ -969,7 +969,30 @@ func _run() -> void:
 		_check(kitchen.state.held_item(1)==State.Item.EMPTY and kitchen.state.clean_plates==2 and kitchen.state.slots[dead].item==State.Item.PAN_BURNT,"actual legal rack return preserves plate and burnt skillet")
 		_burger_feedback(tr("Clear the burnt pan"))
 		print("BURGER BURNT LAN VERIFIED ", "host" if host else "guest"," elapsed ",kitchen.state.elapsed," clean ",kitchen.state.clean_plates)
-		while kitchen.state.elapsed<58:await process_frame
+		var live:=&"pan_2" if host else &"pan"
+		await _burger_load(live)
+		await _sushi_visit(&"beef");await _sushi_visit(&"prep",ceili(kitchen.state.rules.chop_time*60)+6);await _use(&"prep",1,driver)
+		_check(kitchen.state.held_item(1)==State.Item.CUT_BEEF and not kitchen.state.can_use(1,dead) and not kitchen.state.can_use(1,live),"actual rematch blocked cut beef")
+		_check(kitchen.state.resolve_hand(1,&"bench_4")==State.HandAction.SURFACE_PLACE,"real available staging")
+		_burger_feedback(tr("Stage item · free hands"))
+		await _sushi_visit(&"bench_4")
+		_check(kitchen.state.held_item(1)==State.Item.EMPTY and kitchen.state.slots[&"bench_4"].item==State.Item.CUT_BEEF,"real staged cut beef conserved")
+		await _sushi_visit(dead);await _sushi_visit(&"waste");await _sushi_visit(dead)
+		_check(kitchen.state.slots[dead].item==State.Item.SKILLET and kitchen.state.food_discarded==1,"actual burnt skillet restored")
+		await _sushi_visit(&"bench_4");_burger_feedback(tr("Cook the cut beef"));await _sushi_visit(dead)
+		_check(kitchen.state.held_item(1)==State.Item.EMPTY and kitchen.state.slots[dead].item==State.Item.PAN_BEEF,"real saved patty cooks")
+		print("BURGER BLOCKED LAN VERIFIED ",kitchen.state.elapsed," clean ",kitchen.state.clean_plates)
+		if failures!=0:quit(1);return
+		var recovery:=verify_barrier.path_join(("host" if host else "guest")+".burger.ok")
+		var other:=verify_barrier.path_join(("guest" if host else "host")+".burger.ok")
+		var f:=FileAccess.open(recovery+".tmp",FileAccess.WRITE)
+		if f==null:quit(1);return
+		f.store_32(2);f.close()
+		_check(DirAccess.rename_absolute(recovery+".tmp",recovery)==OK,"atomic actual burger recovery marker")
+		var timeout:=Time.get_ticks_msec()+15000
+		while not FileAccess.file_exists(other) and Time.get_ticks_msec()<timeout:await process_frame
+		var peer_file:=FileAccess.open(other,FileAccess.READ)
+		_check(peer_file!=null and peer_file.get_length()==4 and peer_file.get_32()==2,"both actual blocked beef recovery verified")
 		if failures!=0:quit(1);return
 	if not (heat or fry or bao or pizza or seafood or burger):_sashimi_feedback(tr("Streak %d")%0)
 	if seafood_storage:
@@ -1178,7 +1201,8 @@ func _use(station:StringName,frames:int=1,actor:int=1)->void:
 				_check(game.touch.available and game.touch._button_title(&"use_station")==tr(title),"visible actual fry touch button "+title)
 			print("FRY PLATE ACTION ",title," elapsed ",kitchen.state.elapsed)
 	elif game.lan.mode_id==&"versus_burger" and station in [&"pan",&"pan_2"]:
-		var title:="Cook" if kitchen.state.held_item(actor)==State.Item.CUT_BEEF else "Plate"
+		var held:=kitchen.state.held_item(actor)
+		var title:="Plate" if held in State.PLATE_ITEMS else ("Take" if held==State.Item.EMPTY else "Cook")
 		_check(kitchen.focused.get(actor)==station and kitchen.state.can_use(actor,station),"actual focused burger pan "+title)
 		if is_instance_valid(game.touch):
 			game.touch.update_actions(kitchen,actor)

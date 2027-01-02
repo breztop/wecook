@@ -3,6 +3,7 @@ extends "res://tests/restaurant/fries_touch_service.gd"
 ## clearing another already-burnt batch. No invented guest or item state.
 const Store:=preload("res://modes/restaurant/game/store.gd")
 var baseline:=false
+var rack_baseline:=false
 var urgent_table:=-1
 var handled:=false
 var closing_washes:=0
@@ -34,11 +35,35 @@ func _stage_and_burn():
 	check(state.hands[0]==Menu.key(Menu.I.FRIES_DISH),"actual plated fries collected")
 	await _serve(urgent_table,true)
 	check(Menu.item_id(state.stations[fryer].item) in Menu.State.BURNT,"serve ready meal before cleanup")
+	# The cook has occupied every surface before noticing the stale batch.
+	# Three real raw potatoes block all legal plate staging.
+	var rack:=station("rack")
+	var board:=station("board")
+	var pass0:=station("counter")
+	for target in [pass0,pass_id,board]:
+		use(station("potato"));use(target)
+	use(rack)
+	check(state.hands[0]=="plate" and Fry._stage(state,"plate")<0 and Fry._place(state,["board"],"plate")<0,"actual full surfaces reject clean plate")
+	check(Fry._return_clean_plate(state)==rack,"real rack return available")
+	print("FRY FULL BURNT plan=",Fry.step(state)," hint=",Tutorial.hint(state)," rack=",rack," stock=",state.stock)
+	if rack_baseline:
+		check(Fry.step(state).is_empty(),"old full burnt fryer has no actionable target")
+		game.room.draw(state,0);game.ui.update(state,game.contexts())
+		await capture(output_dir,"full_burnt")
+	else:
+		await present(rack,"空桌已满，把净盘放回盘架。","full_burnt")
+	use(rack)
+	check(state.stock==stock and state.hands[0]=="","canonical rack restocks clean plate")
 	await present(fryer,"空手取出","cleanup")
 	use(fryer)
 	await present(station("trash"),"丢进垃圾桶","discard")
 	use(station("trash"))
 	check(state.stations[fryer].item=="" and state.hands[0]=="" and state.stock==stock,"actual burn removed without losing plate")
+	for target in [pass0,pass_id,board]:
+		check(state.stations[target].item=="potato","surplus raw potato was not mutated by recovery")
+		if target==board:hold_work(board,Menu.rules(8).chop_time)
+		use(target);use(station("trash"))
+		check(state.stations[target].item=="" and state.hands[0]=="","actual surplus cleanup")
 	burned_recovered=true;handled=true
 
 func _wash():
@@ -66,7 +91,8 @@ func run():
 	root.size=Vector2i(1200,675)
 	var args:=OS.get_cmdline_user_args()
 	baseline="--baseline" in args
-	if not args.is_empty() and args[0]!="--baseline":output_dir=args[0]
+	rack_baseline="--rack-baseline" in args
+	if not args.is_empty() and not args[0].begins_with("--"):output_dir=args[0]
 	TranslationServer.set_locale("zh_CN")
 	game=Game.instantiate();root.add_child(game);game.ui.touch_enabled=true
 	var path:="user://fry-course3-test-%d-%d/"%[OS.get_process_id(),Time.get_ticks_usec()]

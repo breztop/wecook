@@ -354,13 +354,13 @@ msgstr "Take the staged pasta plate and add the cooked topping."
 msgid "取交接桌上的配料盘，加入熟意面。"
 msgstr "Take the staged topping plate and add cooked pasta."
 
-msgid "取交接桌刺身，送给对应顾客。"
+msgid "取交接桌刺身，送到对应餐桌。"
 msgstr "Take sashimi from the pass to its customer."
 
 msgid "取交接桌卷饼，送给对应顾客。"
 msgstr "Collect the wrap from the pass and serve the matching guest."
 
-msgid "取交接桌寿司，送给对应顾客。"
+msgid "取交接桌寿司，送到对应餐桌。"
 msgstr "Take sushi from the pass to its customer."
 
 msgid "取交接桌已切配料，放入空煎锅。"

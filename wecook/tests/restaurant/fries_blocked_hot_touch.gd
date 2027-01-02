@@ -43,8 +43,11 @@ func _blocked_hot():
 	use(board);use(fryer);use(pass1);_wait_hot();await present(fryer,"拿盘装盘","reuse_spare");use(fryer)
 	var second:int=Fry._deadline_guest(state).table
 	await _serve(second);await _wash()
+	# The original two tables cannot seat all three day-one guests at once.
+	var third:=customer()
+	if third<0:return
+	use(third)
 	await _normal(false)
-	var third:int=Fry._deadline_guest(state).table
 	await _serve(third);await _wash()
 	handled=true
 
@@ -102,7 +105,7 @@ func run():
 		var today:=0
 		if day==1:
 			var orders:Array[int]=[]
-			for n in 3:
+			for n in 2:
 				var table:=customer()
 				if table<0:quit(1);return
 				use(table);orders.append(table)

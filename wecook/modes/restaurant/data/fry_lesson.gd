@@ -69,6 +69,9 @@ static func _choose_fry(s:Dictionary)->Dictionary:
 			var stage:=_stage(s,held)
 			if stage>=0:
 				return _guide(stage,"炸锅已烧焦，净盘先放空桌，再空手取出。" if held==plate else "炸锅已烧焦，土豆先放空桌，再空手取出。")
+		if hands.has(plate):
+			var return_rack:=_return_clean_plate(s)
+			if return_rack>=0:return _guide(return_rack,"空桌已满，把净盘放回盘架。")
 	# Prefer an existing staged plate, not the rack. Useful even when
 	# the rack is exhausted; both are the same canonical hand action.
 	var staged_plate:=_take(s,["counter"],plate) if free else -1
