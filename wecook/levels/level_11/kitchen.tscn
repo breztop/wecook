@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://kitchen/world/kitchen.gd" id="session"]
+[ext_resource type="Script" path="res://levels/level_11/ore_kitchen.gd" id="session"]
 [ext_resource type="Resource" path="res://levels/level_11/level_11.tres" id="rules"]
 [ext_resource type="Script" path="res://levels/level_11/mine_motion.gd" id="controller"]
 [ext_resource type="PackedScene" path="res://actors/cook.tscn" id="cook"]
@@ -10,6 +10,8 @@
 [ext_resource type="Script" path="res://levels/level_11/gorge.gd" id="scenery"]
 
 [ext_resource type="PackedScene" path="res://kitchen/components/counter.tscn" id="counter"]
+[ext_resource type="PackedScene" path="res://assets/shared/table_decor/cargo_crate_counter.tscn" id="cargo_decor"]
+[ext_resource type="PackedScene" path="res://assets/shared/table_decor/fishing_basket_counter.tscn" id="basket_decor"]
 [ext_resource type="PackedScene" path="res://kitchen/components/range.tscn" id="range"]
 [ext_resource type="PackedScene" path="res://kitchen/components/stock/wrap.tscn" id="stock_wrap"]
 [ext_resource type="PackedScene" path="res://kitchen/components/plates.tscn" id="plates"]
@@ -72,9 +74,8 @@ position = Vector3(5.31, 0.025, 2.95)
 
 [node name="Stations" type="Node3D" parent="World"]
 
-[node name="End" parent="World/Stations" instance=ExtResource("counter")]
+[node name="EndDecor" parent="World/Stations" instance=ExtResource("cargo_decor")]
 position = Vector3(-8.85, 0, -5.31)
-station_id = &"end"
 
 [node name="Work" parent="World/Stations" instance=ExtResource("counter")]
 position = Vector3(-7.67, 0, -5.31)
@@ -138,9 +139,8 @@ station_id = &"work_7"
 position = Vector3(8.85, 0, -0.59)
 station_id = &"work_8"
 
-[node name="Work9" parent="World/Stations" instance=ExtResource("counter")]
+[node name="Work9Decor" parent="World/Stations" instance=ExtResource("basket_decor")]
 position = Vector3(-8.85, 0, 5.31)
-station_id = &"work_9"
 
 [node name="Prep" parent="World/Stations" instance=ExtResource("board")]
 position = Vector3(-7.67, 0, 5.31)
@@ -222,17 +222,15 @@ station_id = &"shuttle_2"
 position = Vector3(-4.13, 0, -5.31)
 station_id = &"work_14"
 
-[node name="Work15" parent="World/Stations" instance=ExtResource("counter")]
+[node name="Work15Decor" parent="World/Stations" instance=ExtResource("cargo_decor")]
 position = Vector3(8.85, 0, -5.31)
-station_id = &"work_15"
 
 [node name="Work16" parent="World/Stations" instance=ExtResource("counter")]
 position = Vector3(-1.77, 0, 5.31)
 station_id = &"work_16"
 
-[node name="Work17" parent="World/Stations" instance=ExtResource("counter")]
+[node name="Work17Decor" parent="World/Stations" instance=ExtResource("basket_decor")]
 position = Vector3(8.85, 0, 5.31)
-station_id = &"work_17"
 
 [node name="West1" parent="World/Stations" instance=ExtResource("counter")]
 position = Vector3(-8.85, 0, 1.77)
@@ -308,6 +306,7 @@ station_id = &"edge_9"
 
 [node name="Motion" type="Node3D" parent="World"]
 script = ExtResource("controller")
+deck_seam_tolerance = 0.0002
 
 [node name="Scenery" type="Node3D" parent="World/Motion"]
 position = Vector3(0, 0, 0)

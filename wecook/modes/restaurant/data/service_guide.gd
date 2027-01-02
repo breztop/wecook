@@ -206,6 +206,14 @@ static func _plate_care(s:Dictionary,hands:Array,allow_collection:bool)->Diction
 	return {}
 
 
+# A clean plate can return only through the shared hand plan, including
+# the increased finite rack stock. Every lesson uses the same decision.
+static func _return_clean_plate(s:Dictionary)->int:
+	return _find(s,["rack"],func(m):
+		var plan:=Cooking.simulate(s,m,Menu.key(I.PLATE))
+		return plan.get("hand","?")=="" and plan.get("stock",-1)==s.stock+1)
+
+
 # Shared removable cookware recovery. The trash returns the real empty
 # vessel; it must be reinstalled in its actual heat fixture, not discarded.
 # Fixed steamers have no removable vessel; use an empty vessel key.
@@ -228,8 +236,6 @@ static func _cookware_recovery(s:Dictionary,hands:Array,station:int,burnt:String
 			var stage:=_place(s,["counter"],held)
 			if stage>=0:return _guide(stage,messages[3])
 		if hands.has(Menu.key(I.PLATE)):
-			var rack:=_find(s,["rack"],func(m):
-				var plan:=Cooking.simulate(s,m,Menu.key(I.PLATE))
-				return plan.get("hand","?")=="" and plan.get("stock",-1)==s.stock+1)
+			var rack:=_return_clean_plate(s)
 			if rack>=0:return _guide(rack,"空桌已满，把净盘放回盘架。")
 	return {}

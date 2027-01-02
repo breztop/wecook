@@ -2,6 +2,9 @@ extends "res://kitchen/world/stage_device.gd"
 
 @export var cargo_x := 0.0
 var wheels: Array[Node3D] = []
+const SIGNAL_COLORS:=preload("res://kitchen/world/campaign_deck.gd").SIGNAL_COLORS
+var signal_paint:StandardMaterial3D
+var signal_state:=-1
 
 
 func _ready() -> void:
@@ -37,6 +40,14 @@ func _ready() -> void:
 			for spoke in 3:
 				wheel.box(Vector3.ZERO, Vector3(0.38, 0.037, 0.038), "a66c46").rotation.z = spoke * PI / 3
 			wheels.append(wheel)
+	signal_paint=StandardMaterial3D.new()
+	signal_paint.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	var light_mesh:=BoxMesh.new();light_mesh.size=Vector3(.56,.11,.20);light_mesh.material=signal_paint
+	var batch:=MultiMesh.new();batch.transform_format=MultiMesh.TRANSFORM_3D;batch.mesh=light_mesh;batch.instance_count=2
+	for i in 2:
+		batch.set_instance_transform(i,Transform3D(Basis.IDENTITY,Vector3(0,.56,-.66 if i==0 else .66)))
+	var lamp:=MultiMeshInstance3D.new();lamp.multimesh=batch
+	add_child(lamp)
 
 
 # Both carts use the same rail. The second car departs half a cycle later,
@@ -46,7 +57,18 @@ func offset(seconds: float) -> Vector3:
 	return travel * smoothstep(0.0, 0.17, minf(phase, 0.5 - phase))
 
 
+func departure_phase(seconds:float)->int:
+	var now:=offset(seconds)
+	if now.distance_to(offset(maxf(0,seconds-.05)))>.006:return 2
+	if now.distance_to(offset(seconds+.85))>.08:return 1
+	return 0
+
+
 func seek(seconds: float) -> void:
 	super.seek(seconds)
+	var phase:=departure_phase(seconds)
+	if signal_paint and phase!=signal_state:
+		signal_paint.albedo_color=SIGNAL_COLORS[phase]
+		signal_state=phase
 	for wheel in wheels:
 		wheel.rotation.z = (home.x - position.x) / 0.203

@@ -118,6 +118,16 @@ func _run()->void:
 		await actual_action(side,"Both steamers busy · stage seafood","board_spare"+suffix,dir)
 		use_connected(&"prep",1)
 		check(state.slots[&"prep"].item==Item.CUT_CRAB and state.food_discarded==2,"board-only staged crab remains")
+		# A newly rinsed crab cannot use either steamer directly, and the
+		# board and every counter are already occupied. The advice must
+		# offer the canonical legal discard, not just restate the blockage.
+		catch_food(&"catch_crab");rinse_held(true)
+		check(state.held_item(1)==Item.CRAB and state.slots[&"prep"].item==Item.CUT_CRAB and state.resolve_hand(1,&"waste")==State.HandAction.DISCARD,"actual fully blocked clean crab")
+		for id in BENCHES:blocked_surface(side,id)
+		blocked_surface(side,&"prep")
+		await actual_action(side,"No storage · may discard","board_full"+suffix,dir)
+		touch_usable(side,&"waste");use_connected(&"waste",1)
+		check(state.held_item(1)==Item.EMPTY and state.food_discarded==3 and state.slots[&"prep"].item==Item.CUT_CRAB,"discard only this extra crab, preserve board seafood")
 		# Recover both actual hot dishes rather than resetting. No rule,
 		# plate supply or work clock was changed by the recovery.
 		wait_hot(second)

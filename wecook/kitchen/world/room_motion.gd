@@ -52,6 +52,8 @@ func height(point: Vector3) -> float:
 
 func reset(duo: bool) -> void:
 	for deck in decks:
+		if deck is Deck and is_instance_valid(deck.signal_mesh):
+			deck.signal_mesh.visible = duo
 		if deck.solo_only:
 			deck.visible = not duo
 			deck.get_node("Floor").collision_layer = 0 if duo else 1

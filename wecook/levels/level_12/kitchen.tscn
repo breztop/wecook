@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://kitchen/world/kitchen.gd" id="session"]
+[ext_resource type="Script" path="res://levels/level_12/wheel_kitchen.gd" id="session"]
 [ext_resource type="Resource" path="res://levels/level_12/level_12.tres" id="rules"]
 [ext_resource type="Script" path="res://kitchen/world/room_motion.gd" id="controller"]
 [ext_resource type="PackedScene" path="res://actors/cook.tscn" id="cook"]
@@ -21,6 +21,8 @@
 [ext_resource type="PackedScene" path="res://kitchen/components/returns.tscn" id="returns"]
 [ext_resource type="PackedScene" path="res://kitchen/components/pass.tscn" id="pass"]
 [ext_resource type="PackedScene" path="res://kitchen/components/pan.tscn" id="pan"]
+
+[ext_resource type="PackedScene" path="res://assets/shared/table_decor/cargo_crate_counter.tscn" id="cargo_decor"]
 
 [sub_resource type="Environment" id="world"]
 background_mode = 1
@@ -87,9 +89,8 @@ station_id = &"work_2"
 position = Vector3(-5.9, 0, -5.31)
 station_id = &"beef"
 
-[node name="Work3" parent="World/Stations" instance=ExtResource("counter")]
+[node name="Work3Decor" parent="World/Stations" instance=ExtResource("cargo_decor")]
 position = Vector3(2.36, 0, -5.31)
-station_id = &"work_3"
 
 [node name="Cheese" parent="World/Stations" instance=ExtResource("stock_cheese")]
 position = Vector3(-4.72, 0, -5.31)

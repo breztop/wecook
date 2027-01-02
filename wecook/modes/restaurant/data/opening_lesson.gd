@@ -7,10 +7,9 @@ extends "service_guide.gd"
 static func _choose(s:Dictionary)->Dictionary:
 	var hands:=_active_hands(s)
 	var free:bool=hands.has("")
-	var wait:Dictionary={}
+	var waits:=_ordered(s)
 	var order:Dictionary={}
 	for guest in s.guests:
-		if guest.state=="wait" and wait.is_empty():wait=guest
 		if guest.state=="order" and order.is_empty():order=guest
 	var dish:=Menu.key(I.SALAD_DISH)
 	var raw:=Menu.key(I.LETTUCE)
@@ -20,16 +19,16 @@ static func _choose(s:Dictionary)->Dictionary:
 	var board_kinds:=["board"]
 	# Match the real table state; the displayed target is not a guessed
 	# destination or the last guest that happened to enter.
-	if not wait.is_empty():
-		var service:=_service(s,hands,[wait],func(_g):return "面向已点餐的顾客餐桌，按拿放上菜。",func(_g):return "取走做好的沙拉，再送给顾客。",func(_g):return "用净盘交换沙拉，净盘保留再用。")
+	if not waits.is_empty():
+		var service:=_service(s,hands,waits,func(_g):return "面向已点餐的顾客餐桌，按拿放上菜。",func(_g):return "取走做好的沙拉，再送给顾客。",func(_g):return "用净盘交换沙拉，净盘保留再用。")
 		if not service.is_empty():return service
 	# The shared helper distinguishes actual plate collection, loading
 	# and washing, with the existing first-lesson priority.
-	var plate_step:=_plate_care(s,hands,wait.is_empty() or s.stock<=0)
+	var plate_step:=_plate_care(s,hands,waits.is_empty() or s.stock<=0)
 	if not plate_step.is_empty():return plate_step
 	# With no accepted order, highlight only a seated guest actually ready
 	# to order. While a guest walks, eats, or leaves, nothing flashes.
-	if wait.is_empty():
+	if waits.is_empty():
 		if not order.is_empty():
 			return _guide(order.table,"顾客已入座，面向餐桌按拿放点餐。")
 		if s.guests.any(func(g):return g.state in ["eat","ready"]):
@@ -86,9 +85,7 @@ static func _choose(s:Dictionary)->Dictionary:
 	# clean plate. No guest has eaten yet, so a wash instruction is
 	# impossible. The canonical rack accepts a clean plate back.
 	if hands.has(plate):
-		var rack:=_find(s,["rack"],func(m):
-			var plan:=Cooking.simulate(s,m,plate)
-			return not plan.is_empty() and plan.hand=="" and plan.stock==s.stock+1)
+		var rack:=_return_clean_plate(s)
 		if rack>=0:return _guide(rack,"空桌已满，把净盘放回盘架，再取生菜。")
 	var fallback_care:=_plate_care(s,hands,true)
 	if not fallback_care.is_empty():return fallback_care

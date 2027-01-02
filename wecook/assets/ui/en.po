@@ -1793,3 +1793,21 @@ msgstr "Swap the clean plate for the pasta; reuse the clean plate."
 
 msgid "用净盘交换面点，净盘保留再用。"
 msgstr "Swap the clean plate for the steamed buns; reuse the clean plate."
+
+msgid "清洗蛤蜊后放入汤锅，准备净盘。开始营业。"
+msgstr "Rinse clams, cook in the soup pot, and collect a clean plate. Open for business."
+
+msgid "新增蒜蓉扇贝，汤锅和烤炉可同时使用。"
+msgstr "Garlic scallops join the menu. Use the soup pot and grill in parallel."
+
+msgid "新增烤鱿鱼，先切配再烤。"
+msgstr "Grilled squid joins the menu. Chop it before grilling."
+
+msgid "三种海鲜混合点餐，及时出餐和洗盘。"
+msgstr "Serve all three seafood dishes, and wash plates promptly."
+
+msgid "将食材放到清洗台，长按交互键清洗。"
+msgstr "Put the ingredient on the rinse station and hold the interaction button."
+
+msgid "对着清洗台长按交互键清洗。"
+msgstr "Face the rinse station and hold the interaction button."

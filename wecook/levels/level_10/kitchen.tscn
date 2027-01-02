@@ -22,6 +22,8 @@
 [ext_resource type="PackedScene" path="res://kitchen/components/bin.tscn" id="bin"]
 [ext_resource type="PackedScene" path="res://kitchen/components/board.tscn" id="board"]
 
+[ext_resource type="PackedScene" path="res://assets/shared/table_decor/cargo_crate_counter.tscn" id="cargo_decor"]
+
 [sub_resource type="Environment" id="world"]
 background_mode = 1
 background_color = Color(0.030257, 0.007751, 0.022013, 1)
@@ -71,9 +73,8 @@ position = Vector3(5.9, 0.025, 0)
 
 [node name="Stations" type="Node3D" parent="World"]
 
-[node name="Rim" parent="World/Stations" instance=ExtResource("counter")]
+[node name="RimDecor" parent="World/Stations" instance=ExtResource("cargo_decor")]
 position = Vector3(-7.67, 0, -4.72)
-station_id = &"rim"
 
 [node name="Work" parent="World/Stations" instance=ExtResource("counter")]
 position = Vector3(-6.49, 0, -4.72)
@@ -91,9 +92,8 @@ station_id = &"stove_2"
 position = Vector3(-2.95, 0, -4.72)
 station_id = &"work_3"
 
-[node name="Work4" parent="World/Stations" instance=ExtResource("counter")]
+[node name="Work4Decor" parent="World/Stations" instance=ExtResource("cargo_decor")]
 position = Vector3(-1.77, 0, -4.72)
-station_id = &"work_4"
 
 [node name="Mushroom" parent="World/Stations" instance=ExtResource("stock_mushroom")]
 position = Vector3(-7.67, 0, -3.54)
@@ -147,9 +147,8 @@ station_id = &"work_8"
 position = Vector3(5.31, 0, -4.72)
 station_id = &"sink"
 
-[node name="Work9" parent="World/Stations" instance=ExtResource("counter")]
+[node name="Work9Decor" parent="World/Stations" instance=ExtResource("cargo_decor")]
 position = Vector3(7.67, 0, -4.72)
-station_id = &"work_9"
 
 [node name="Work10" parent="World/Stations" instance=ExtResource("counter")]
 position = Vector3(7.67, 0, -3.54)
@@ -192,7 +191,7 @@ position = Vector3(1.77, 0, 3.54)
 station_id = &"work_12"
 
 [node name="Plates2" parent="World/Stations" instance=ExtResource("plates")]
-position = Vector3(2.95, 0, 4.72)
+position = Vector3(6.49, 0, 4.72)
 station_id = &"plates_2"
 
 [node name="Work13" parent="World/Stations" instance=ExtResource("counter")]
@@ -209,6 +208,7 @@ station_id = &"shuttle"
 
 [node name="Motion" type="Node3D" parent="World"]
 script = ExtResource("controller")
+deck_seam_tolerance = 0.0002
 
 [node name="Scenery" type="Node3D" parent="World/Motion"]
 position = Vector3(0, 0, 0)
@@ -265,6 +265,7 @@ script = ExtResource("deck")
 tiles = Vector2i(2, 1)
 style = 6
 retract = true
+retract_signal = true
 period = 14.0
 
 [node name="TestBridge" type="Node3D" parent="World/Motion"]

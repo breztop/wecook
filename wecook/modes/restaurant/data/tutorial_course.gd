@@ -13,10 +13,10 @@ const BaoLesson := preload("bao_lesson.gd")
 const SeafoodLesson := preload("seafood_lesson.gd")
 const WrapLesson := preload("wrap_lesson.gd")
 const BASE_NAMES = ["Salad Counter","Fresh Salads","Fry Station","Burger Counter","Sushi Counter","Pizza Kitchen"]
-const EXTRA_NAMES = ["Pasta Bistro","Steamed Bun Courtyard","Harbour Seafood Counter","Market Wrap Bar","Twin Fry Café"]
+const EXTRA_NAMES = ["Pasta Bistro","Steamed Bun Courtyard","Harbour Seafood Counter","Market Wrap Bar","Twin Fry Café","Harbour Soup & Grill"]
 const NAMES = BASE_NAMES + EXTRA_NAMES
-const LESSONS = ["Place furniture · Chop and plate","Two ingredients · Plate assembly","Fry and watch the heat","Cook beef · Assemble burgers","Boil rice · Roll sushi","Five-day pizza service · Coordinate kitchen and tables","Boil pasta · Three sauces · Share the pass","Knead and proof · Fill buns · Steam and serve","Rinse seafood · Two steamers · Share the pass","Boil rice · Fry fillings · Assemble wraps","Two fryers · Fries and nuggets · Combo plates"]
-const FAMILY = [2,2,8,0,5,3,7,10,4,1,8]
+const LESSONS = ["Place furniture · Chop and plate","Two ingredients · Plate assembly","Fry and watch the heat","Cook beef · Assemble burgers","Boil rice · Roll sushi","Five-day pizza service · Coordinate kitchen and tables","Boil pasta · Three sauces · Share the pass","Knead and proof · Fill buns · Steam and serve","Rinse seafood · Two steamers · Share the pass","Boil rice · Fry fillings · Assemble wraps","Two fryers · Fries and nuggets · Combo plates","Rinse clams · Soup pot · Seafood grill"]
+const FAMILY = [2,2,8,0,5,3,7,10,4,1,8,4]
 const DISHES = [
 	[I.SALAD_DISH],
 	[I.SALAD_DISH,I.TOMATO_SALAD_DISH],
@@ -28,11 +28,12 @@ const DISHES = [
 	[I.MANTOU_DISH,I.PORK_BAO_DISH],
 	[I.STEAMED_CRAB_DISH,I.STEAMED_LOBSTER_DISH],
 	[I.BEEF_WRAP_DISH,I.MUSHROOM_WRAP_DISH,I.CHICKEN_WRAP_DISH],
-	[I.FRIES_DISH,I.NUGGETS_DISH,I.COMBO_DISH]
+	[I.FRIES_DISH,I.NUGGETS_DISH,I.COMBO_DISH],
+	[I.CLAM_SOUP_DISH,I.GARLIC_SCALLOPS_DISH,I.GRILLED_SQUID_DISH]
 ]
-const CUSTOMERS = [[2,2,2],[3,3,4],[3,4,4],[4,4,5],[4,5,6],[4,5,6,8,10],[4,5,6,7],[3,4,5,6],[4,5,5,6],[4,5,6,6],[5,6,7,8]]
-const INTERVAL = [30.0,28.0,28.0,26.0,25.0,24.0,27.0,52.0,42.0,44.0,20.0]
-const PATIENCE = [150.0,145.0,150.0,155.0,165.0,175.0,165.0,200.0,185.0,190.0,165.0]
+const CUSTOMERS = [[2,2,2],[3,3,4],[3,4,4],[4,4,5],[4,5,6],[4,5,6,8,10],[4,5,6,7],[3,4,5,6],[4,5,5,6],[4,5,6,6],[5,6,7,8],[4,5,6,7]]
+const INTERVAL = [30.0,28.0,28.0,26.0,25.0,24.0,27.0,52.0,42.0,44.0,20.0,30.0]
+const PATIENCE = [150.0,145.0,150.0,155.0,165.0,175.0,165.0,200.0,185.0,190.0,165.0,190.0]
 # Progressive daily lessons use one data shape. Menus refer to canonical
 # dish indices; no duplicated recipes, appliances or cooking rules.
 const DAILY = {
@@ -108,6 +109,13 @@ const DAILY = {
 			"新增鸡块，切鸡肉后放另一座炸锅。",
 			"新增双拼，把薯条和鸡块组合到同一盘。",
 			"高峰日三种炸物混合点餐，及时洗盘。"
+		]},
+	12: {"menu":[1,2,3,3],"interval":[34.0,31.0,28.0,25.0],"solo_interval":[48.0,45.0,44.0,42.0],"patience":[190.0,185.0,180.0,175.0],
+		"show_before_decor":true,"prep":[
+			"清洗蛤蜊后放入汤锅，准备净盘。开始营业。",
+			"新增蒜蓉扇贝，汤锅和烤炉可同时使用。",
+			"新增烤鱿鱼，先切配再烤。",
+			"三种海鲜混合点餐，及时出餐和洗盘。"
 		]}
 }
 
@@ -216,7 +224,7 @@ static func _progress(s: Dictionary, m: Dictionary, held: int, relevant: Diction
 	if hand != held:
 		for edge in Menu.graph().edges:
 			if edge.kind == Cooking.kind_of(m.kind) and edge.loaded == item and relevant.has(edge.out) and held in edge.inputs:
-				return "chop" if edge.verb == "Chop" else "heat"
+				return "rinse" if edge.verb == "Rinse" else "chop" if edge.verb == "Chop" else "heat"
 	return ""
 
 
@@ -281,6 +289,7 @@ static func _suggest(s: Dictionary, localized: bool) -> String:
 			var action := _progress(s,m,held,relevant)
 			match action:
 				"chop": return _say("将食材放到砧板，长按交互键切菜。",[],localized)
+				"rinse": return _say("将食材放到清洗台，长按交互键清洗。",[],localized)
 				"heat": return _say("放入%s，留意加热进度。",[_station_name(m)],localized)
 				"plate": return _say("面向%s按拿放装盘。",[_station_name(m)],localized)
 				"combine": return _say("面向%s按拿放组合食材。",[_station_name(m)],localized)
@@ -293,6 +302,7 @@ static func _suggest(s: Dictionary, localized: bool) -> String:
 			if edge.kind != Cooking.kind_of(m.kind) or edge.loaded != item or not relevant.has(edge.out):
 				continue
 			if Cooking.processing(s,m) <= 0.0: continue
+			if edge.verb == "Rinse": return _say("对着清洗台长按交互键清洗。",[],localized)
 			if edge.verb == "Chop":
 				if not s.hands.has(""):
 					return _say("先将手中物品放到空桌，空手长按交互键。",[],localized)

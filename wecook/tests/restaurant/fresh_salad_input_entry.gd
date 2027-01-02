@@ -73,8 +73,10 @@ func run():
 	check(s.stock==4 and s.hands[0]=="","touch actual washed plate")
 	key(KEY_ESCAPE);await process_frame
 	check(s.paused,"keyboard Escape pauses")
-	click(button("返回地图"));await process_frame;await process_frame
+	await capture_root(out,"shared_pause")
+	click(r.ui.pause_page.get_node_or_null("Dialog/Map") if is_instance_valid(r.ui.pause_page) else null);await process_frame;await process_frame
 	check(game.page is Game.MapPage and game.page.selected==1,"actual mouse returns to lesson 2 parking")
+	await capture_root(out,"returned_map")
 	print("FRESH INPUT ENTRY ",checks," checks ",failures," failures; served=1 washed=1")
 	game.queue_free();await process_frame;await create_timer(.25).timeout;await process_frame
 	quit(int(failures>0))

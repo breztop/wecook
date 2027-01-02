@@ -2,7 +2,7 @@ extends Resource
 const Map = preload("res://modes/restaurant/levels/corner.gd")
 const Seed := preload("res://modes/restaurant/data/restaurant_seed.gd")
 const Menu = preload("res://modes/restaurant/data/menu.gd")
-const NAMES = ["街角小店", "长街餐厅", "中庭餐厅", "双区厨房", "花园餐厅", "城市大店","意面小馆","蒸包庭院","海鲜港湾","市集卷饼铺","双锅炸物店"]
+const NAMES = ["街角小店", "长街餐厅", "中庭餐厅", "双区厨房", "花园餐厅", "城市大店","意面小馆","蒸包庭院","海鲜港湾","市集卷饼铺","双锅炸物店","海港汤烤店"]
 const THEMES = ["CITY", "COUNTRY", "ALPINE", "AUTUMN", "TURBO", "WITCH", "BANQUET", "ROMANTIC", "HARBOR","MARKET"]
 const TITLES = ["街角", "田园", "雪山", "金秋", "工业", "魔法", "宴会", "浪漫", "海港","市集"]
 const SPAWNS = [Vector2i(-1, -2), Vector2i(1, -2), Vector2i(-3, -2), Vector2i(3, -2)]
@@ -17,7 +17,8 @@ const WALLS = [
 	[-6,-4,-1,1,4,6],
 	[-6,-4,-1,1,4,6],
 	[-6,-4,-1,1,4,6],
-	[-6,-5,-2,2,5,6]
+	[-6,-5,-2,2,5,6],
+	[-6,-4,-2,2,4,6]
 ]
 const SEATING = [
 	[-4, -3, 3, 4], [-5, -4, -3, -2], [-2, -1, 1, 2], [-5, -4, 4, 5], [-4, -3, 2, 3], [2, 3, 4, 5],
@@ -25,7 +26,8 @@ const SEATING = [
 	[-5,-2,2,5],
 	[-5,-3,3,5],
 	[-5,-2,2,5],
-	[-5,-2,2,5]
+	[-5,-2,2,5],
+	[-5,-3,3,5]
 ]
 
 # Fixed teaching work zones, mirrored as a unit by the layout seed. The
@@ -63,7 +65,10 @@ const LESSON_ZONES = {
 		"sink":Vector2i(-2,-1),"trash":Vector2i(6,-2)},
 	10: {"potato":Vector2i(-6,-4),"hen":Vector2i(-2,-4),
 		"board":[Vector2i(-5,-4),Vector2i(-3,-4)],"fryer":[Vector2i(4,-4),Vector2i(5,-4)],
-		"counter":[Vector2i(0,-3),Vector2i(3,-1)],"rack":Vector2i(3,-4),"sink":Vector2i(-2,-1),"trash":Vector2i(6,-4)}
+		"counter":[Vector2i(0,-3),Vector2i(3,-1)],"rack":Vector2i(3,-4),"sink":Vector2i(-2,-1),"trash":Vector2i(6,-4)},
+	11: {"dirty_clam":Vector2i(-6,-4),"rinse":Vector2i(-5,-4),"soup":Vector2i(-3,-4),
+		"scallop_raw":Vector2i(2,-4),"squid_raw":Vector2i(3,-4),"board":Vector2i(4,-4),"seafood_grill":Vector2i(5,-4),
+		"counter":[Vector2i(0,-3),Vector2i(4,-2)],"rack":Vector2i(0,-4),"sink":Vector2i(-2,-1),"trash":Vector2i(6,-4)}
 }
 
 

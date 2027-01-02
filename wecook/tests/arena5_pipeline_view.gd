@@ -71,7 +71,7 @@ func _run()->void:
 	var args:=OS.get_cmdline_user_args()
 	var paths:=Array(args).filter(func(a):return not a.begins_with("--"))
 	var dir:String=paths[0] if not paths.is_empty() else ""
-	root.size=Vector2i(1200,675);TranslationServer.set_locale("zh_CN")
+	root.size=Vector2i(844,390) if "--phone" in args else Vector2i(1200,675);TranslationServer.set_locale("zh_CN")
 	var game:Game=load("res://game/game.tscn").instantiate()
 	game.campaign_path="";game.audio.silent=true;game.lan.match_log.enabled=false
 	root.add_child(game);game._district=&"arena";game._show_map(false);await process_frame
@@ -177,5 +177,24 @@ func _run()->void:
 	feedback(0,tr("No matching order · stage it"))
 	use_connected(&"bench_2",1)
 	check(kitchen.state.served==1 and kitchen.state.score==105 and kitchen.state.slots[&"bench_2"].item==Item.MANTOU_DISH and kitchen.state.clean_plates==3,"later identical bun safely staged on real existing plate")
+	# Two live uncovered orders, one proofing dough and prepared filling:
+	# use the second real rack instead of advising passive waiting.
+	local.restart();local.phase=local.Phase.PLAYING;local._set_blocked(false)
+	reset_room(local.kitchens[0])
+	kitchen.advance_work(30.01,{})
+	chop(&"pork",&"prep",1);use_connected(&"bench_2",1)
+	proof(&"proof1")
+	check(kitchen.state.orders.size()==2 and kitchen.state.slots[&"proof1"].item==Item.BAO_KNEADED and kitchen.state.slots[&"proof2"].item==Item.EMPTY,"actual two uncovered orders and one free rack")
+	feedback(0,tr("Knead second dough"))
+	await frame(dir,"parallel_proof")
+	TranslationServer.set_locale("en");feedback(0,tr("Knead second dough"));await frame(dir,"parallel_english");TranslationServer.set_locale("zh_CN")
+	proof(&"proof2")
+	feedback(0,tr("Proofing is automatic"))
+	check(kitchen.state.slots[&"proof1"].item in [Item.BAO_KNEADED,Item.BAO_PROOFED] and kitchen.state.slots[&"proof2"].item==Item.BAO_KNEADED,"actual parallel occupied racks")
+	wait_proof(&"proof1");use_connected(&"proof1",1);roll_wrapper();use_connected(&"form",1);use_connected(&"bench_2",1);use_connected(&"form",1);use_connected(&"form",1,State.BAO_FORM_TIME);use_connected(&"form",1);use_connected(&"steam",1)
+	wait_proof(&"proof2");use_connected(&"proof2",1);form_mantou();use_connected(&"steam_2",1)
+	hot(&"steam_2");use_connected(&"plates",1);collect(&"steam",Item.PORK_BAO_DISH);use_connected(&"hatch",1)
+	use_connected(&"plates",1);collect(&"steam_2",Item.MANTOU_DISH);use_connected(&"hatch",1)
+	check(kitchen.state.served==2 and kitchen.state.score==255 and kitchen.state.clean_plates==4,"actual parallel proof completed both orders and returned plates")
 	print("ARENA5 PIPELINE ",checks," checks ",failures," failures")
 	game.queue_free();await process_frame;quit(int(failures>0))

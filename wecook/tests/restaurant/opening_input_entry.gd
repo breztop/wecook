@@ -15,7 +15,9 @@ func check(ok:bool,why:String):
 	checks+=1
 	if not ok:failures+=1;push_error(why)
 func click(control:Control):
-	check(is_instance_valid(control) and control.is_visible_in_tree(),"actual mouse button visible")
+	var visible:=is_instance_valid(control) and control.is_visible_in_tree()
+	check(visible,"actual mouse button visible")
+	if not visible:return
 	var at:=control.get_global_rect().get_center()
 	for down in [true,false]:
 		var event:=InputEventMouseButton.new()
@@ -159,7 +161,7 @@ func run():
 	check(s.stock==4 and s.hands[0]=="","keyboard E held to wash actual plate")
 	key(KEY_ESCAPE);await process_frame
 	check(s.paused,"keyboard Escape pauses")
-	click(button("返回地图"));await process_frame;await process_frame
+	click(r.ui.pause_page.get_node_or_null("Dialog/Map") if is_instance_valid(r.ui.pause_page) else null);await process_frame;await process_frame
 	check(game.page is Game.MapPage and game.page.selected==0,"actual mouse returns to starter parking")
 	print("OPENING INPUT ENTRY ",checks," checks ",failures," failures; served=1 washed=1")
 	game.queue_free();await process_frame;await create_timer(.25).timeout;await process_frame

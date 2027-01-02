@@ -68,6 +68,11 @@ func _run()->void:
 	use_connected(&"oven",1);use_connected(&"bench_2",1)
 	check(kitchen.state.slots[&"bench_2"].item==Item.TRAY_0,"actual returned tray temporarily on ordinary counter")
 	use_connected(&"bench",1);use_connected(&"hatch",1)
+	use_connected(&"plates",1)
+	check(kitchen.state.resolve_hand(1,&"bench_2")==State.HandAction.REJECT and kitchen.state.resolve_hand(1,&"plates")==State.HandAction.RACK_TRANSFER,"actual held plate blocks staged empty tray and rack return legal")
+	cue(0,tr("Return clean plate"));touch_usable(0,&"plates");await frame(dir,"free_plate")
+	TranslationServer.set_locale("en");await process_frame;cue(0,tr("Return clean plate"));TranslationServer.set_locale("zh_CN");await process_frame
+	use_connected(&"plates",1)
 	cue(0,tr("Return tray from counter"));touch_usable(0,&"bench_2");await frame(dir,"return_tray")
 	use_connected(&"bench_2",1);use_connected(&"tray",1)
 	# Build both finished raw trays before baking, and load oven2 first.

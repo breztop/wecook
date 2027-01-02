@@ -3063,6 +3063,9 @@ msgstr "发酵中·先切猪肉"
 msgid "Proofing is automatic"
 msgstr "正在自动发酵"
 
+msgid "Knead second dough"
+msgstr "开始和第二份面"
+
 msgid "Take flour · knead dough"
 msgstr "取面粉·开始和面"
 
@@ -5551,3 +5554,27 @@ msgstr "双区备料 · 三款卷饼 · 洗盘"
 
 msgid "用净盘交换面点，净盘保留再用。"
 msgstr "用净盘交换面点，净盘保留再用。"
+
+msgid "Harbour Soup & Grill"
+msgstr "海港汤烤店"
+
+msgid "Rinse clams · Soup pot · Seafood grill"
+msgstr "清洗蛤蜊 · 汤锅 · 海鲜烤炉"
+
+msgid "清洗蛤蜊后放入汤锅，准备净盘。开始营业。"
+msgstr "清洗蛤蜊后放入汤锅，准备净盘。开始营业。"
+
+msgid "新增蒜蓉扇贝，汤锅和烤炉可同时使用。"
+msgstr "新增蒜蓉扇贝，汤锅和烤炉可同时使用。"
+
+msgid "新增烤鱿鱼，先切配再烤。"
+msgstr "新增烤鱿鱼，先切配再烤。"
+
+msgid "三种海鲜混合点餐，及时出餐和洗盘。"
+msgstr "三种海鲜混合点餐，及时出餐和洗盘。"
+
+msgid "将食材放到清洗台，长按交互键清洗。"
+msgstr "将食材放到清洗台，长按交互键清洗。"
+
+msgid "对着清洗台长按交互键清洗。"
+msgstr "对着清洗台长按交互键清洗。"

@@ -8,9 +8,45 @@ const PITCH := 1.18
 @export var ramp := false
 @export var begin := 0.0
 @export var retract := false
+@export var retract_signal := false
 @export var landing := false
 var art := Art.new()
 var ropes := Art.new()
+const SIGNAL_COLORS := [Color("#57ed88"), Color("#ffcc48"), Color("#ff5656")]
+var signal_mesh: MultiMeshInstance3D
+var signal_paint: StandardMaterial3D
+var _signal_phase := -1
+
+
+func bind(stations: Dictionary) -> void:
+	super.bind(stations)
+	if not retract_signal or not retract:
+		return
+	# Banks stay visible when the bridge itself is retracted. Reuse one
+	# mesh/material; these are presentation only, never collision.
+	signal_paint = StandardMaterial3D.new()
+	signal_paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var stripe := BoxMesh.new()
+	stripe.size = Vector3(.18,.055,extent.y*1.6)
+	stripe.material = signal_paint
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.mesh = stripe
+	batch.instance_count = 2
+	for i in 2:
+		var edge := (extent.x+.17)*(-1 if i==0 else 1)
+		batch.set_instance_transform(i,Transform3D(Basis.IDENTITY,home+Vector3(edge,.075,0)))
+	signal_mesh = MultiMeshInstance3D.new()
+	signal_mesh.name = name + "Signal"
+	signal_mesh.multimesh = batch
+	get_parent().add_child(signal_mesh)
+
+
+func bridge_phase(seconds: float) -> int:
+	var phase := fposmod(seconds+delay,period)
+	var closes := period*.6
+	return 2 if phase>=closes else (1 if closes-phase<=2.5 else 0)
+
 
 
 func height_at(point: Vector3) -> float:
@@ -142,5 +178,10 @@ func seek(seconds: float) -> void:
 		visible = phase < 0.6
 		$Floor.collision_layer = int(visible)
 		art.position.y = -0.38*smoothstep(0.52,0.6,phase)
+		if is_instance_valid(signal_mesh):
+			var value := bridge_phase(seconds)
+			if value != _signal_phase:
+				signal_paint.albedo_color = SIGNAL_COLORS[value]
+				_signal_phase = value
 	if style == 1 and begin > 0:
 		ropes.visible = seconds < begin

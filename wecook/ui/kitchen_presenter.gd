@@ -460,7 +460,7 @@ func race_pizza_status(state:State,actor:int)->Dictionary:
 		action=tr("Return the empty tray")
 	elif held==State.Item.DIRTY_PLATES or (state.clean_plates==0 and held==State.Item.EMPTY and (state.awaiting_pickup>0 or state.in_sink>0)):
 		pass # retain the shared physical washing guidance
-	elif held==State.Item.PLATE and heat.burnt and heat.ready.is_empty() and not heat.heating and inventory.by_kind.get(State.Kind.PLATES,[]).any(func(id):return state.resolve_hand(actor,id)==State.HandAction.RACK_TRANSFER):
+	elif held==State.Item.PLATE and (heat.burnt or emptied or (not inventory.raw([State.Kind.COUNTER],[State.Item.TRAY_0]).is_empty() and trays.any(func(id):return state.slots[id].item==State.Item.EMPTY))) and heat.ready.is_empty() and not heat.heating and inventory.by_kind.get(State.Kind.PLATES,[]).any(func(id):return state.resolve_hand(actor,id)==State.HandAction.RACK_TRANSFER):
 		action=tr("Return clean plate")
 	elif held==State.Item.EMPTY and heat.burnt:
 		action=tr("Recover burnt tray")
@@ -575,7 +575,7 @@ func race_seafood_status(state:State,actor:int)->Dictionary:
 		if board_action==State.HandAction.PREP_TRANSFER:
 			action=tr("Chop the clean crab")
 		elif board and board.item!=State.Item.EMPTY:
-			action=tr("Board occupied · stage crab") if free_counter else tr("Board occupied")
+			action=tr("Board occupied · stage crab") if free_counter else tr("No storage · may discard" if state.resolve_hand(actor,&"waste")==State.HandAction.DISCARD else "Board occupied")
 	elif held in prepared:
 		if ids.any(func(id):return state.can_use(actor,id)):
 			action=tr("Steam the prepared seafood")
@@ -734,7 +734,11 @@ func race_bao_status(state: State, actor: int) -> Dictionary:
 		elif proofing:
 			if pork_waiting and prep.item==State.Item.PORK and state.resolve_hand(actor,&"prep")==State.HandAction.HOLD:
 				next=tr("Hold to chop")
-			else:next=tr("Proofing · chop pork" if pork_waiting and not filling_ready and prep.item==State.Item.EMPTY else "Proofing is automatic")
+			elif pork_waiting and not filling_ready and prep.item==State.Item.EMPTY:
+				next=tr("Proofing · chop pork")
+			elif mix.item==State.Item.EMPTY and not inventory.raw([State.Kind.BAO_PROOF],[State.Item.EMPTY]).is_empty() and uncovered.size()>inventory.raw([State.Kind.BAO_PROOF,State.Kind.COUNTER],[State.Item.BAO_KNEADED,State.Item.BAO_PROOFED]).size():
+				next=tr("Knead second dough")
+			else:next=tr("Proofing is automatic")
 		elif state.orders.is_empty():
 			next=tr("Waiting for orders")
 		elif uncovered.is_empty():

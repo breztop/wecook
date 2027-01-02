@@ -31,6 +31,14 @@ static func _choose_fresh(s:Dictionary)->Dictionary:
 	var plate_step:=_plate_care(s,hands,waits.is_empty() or s.stock<=1)
 	if not plate_step.is_empty():return plate_step
 	if waits.is_empty():return {}
+	# If every active cook holds a clean plate too early, an occupied
+	# board needing work and no legal surface action would prevent cutting.
+	# Prefer the earlier real dish-service choice and never hide legal plating.
+	if hands.has(plate) and hands.all(func(item):return item==plate):
+		var board:=_find(s,["board"],func(m):return m.item in [raw_lettuce,raw_tomato] and Cooking.work(s,m))
+		if board>=0 and _find(s,["counter","board"],func(m):return not Cooking.simulate(s,m,plate).is_empty())<0:
+			var rack:=_return_clean_plate(s)
+			if rack>=0:return _guide(rack,"空桌已满，把净盘放回盘架。")
 	# The wrong ingredient/dish should not occupy both hands or be thrown
 	# away simply because today's accepted order is the other salad.
 	if not wants_tomato:

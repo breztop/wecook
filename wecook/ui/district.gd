@@ -11,7 +11,7 @@ const ARENA_NAMES := Arena.NAMES
 const ARENA_STOPS := [Vector3(-8,0,0), Vector3(8,0,0), Vector3(0,0,7.4), Vector3(8,0,7.4), Vector3(-8,0,7.4), Vector3(0,0,0), Vector3(8,0,14.0), Vector3(-8,0,14.0), Vector3(0,0,17.2), Vector3(14,0,14.0)]
 const ARENA_EXTENT := Vector3(19,0,23)
 const BUILDINGS := ["CS_RAMEN_STALL","Clockhouse","CS_SUSHI_CART","CS_SHOP_A",
-	"CS_SHOP_B","Bakery","NoodleBar","Orchard","CS_SHOP_B","CS_RAMEN_STALL","Bakery","CS_SUSHI_CART","CS_SHOP_A","Bakery"]
+	"CS_SHOP_B","Bakery","NoodleBar","Orchard","CS_SHOP_B","CS_RAMEN_STALL","Bakery","CS_SUSHI_CART","CS_SHOP_A","Bakery","CS_RAMEN_STALL"]
 
 
 static func stop(i: int) -> Vector3:

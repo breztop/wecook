@@ -4,11 +4,11 @@ UTF-8 CSV，可用 Excel、LibreOffice、Python 或数据库读取。区分**当
 
 ## 最新世界关卡索引
 
-[wecook_world_levels.csv](wecook_world_levels.csv) 从当前 WorldOrder/Catalog/KitchenLevel 实际导出，按地图显示编号提供47关的稳定ID、场景和规则路径、时间、最低订单、盘数、菜名、教学标记以及单人基础/双人实际一至三星分数阈值（以分号分隔）。更新命令：
+[wecook_world_levels.csv](wecook_world_levels.csv) 从当前 WorldOrder/Catalog/KitchenLevel 实际导出，按地图显示编号提供48关的稳定ID、场景和规则路径、时间、最低订单、盘数、菜名、教学标记以及单人基础/双人实际一至三星分数阈值（以分号分隔）。更新命令：
 
 `godot --headless --path wecook --script tools/export_world_index.gd -- "$(pwd)/docs/data/wecook_world_levels.csv"`
 
-[wecook_other_mode_levels.csv](wecook_other_mode_levels.csv) 从 TutorialCourse、District 与 ArenaCatalog 实际入口导出街角小馆9个教学营业关及双人对抗7个赛场（逐日客数、双人和单人独立到店间隔、基础耐心、菜单、竞技可选时长、房间模式ID、本地场景、竞技出单间隔及耐心；总部、自由练习、市中心经营不计入教学关；显示关号和稳定district_stop独立）。竞技规则路径为实际源规则资源，通用比赛计时/订单生成另见 `res://modes/versus/versus_match.gd`。生成方法：
+[wecook_other_mode_levels.csv](wecook_other_mode_levels.csv) 从 TutorialCourse、District 与 ArenaCatalog 实际入口导出街角小馆12个教学营业关及双人对抗10个赛场（逐日客数、双人和单人独立到店间隔、基础耐心、菜单、竞技可选时长、房间模式ID、本地场景、竞技出单间隔及耐心；总部、自由练习、市中心经营不计入教学关；显示关号和稳定district_stop独立）。竞技规则路径为实际源规则资源，通用比赛计时/订单生成另见 `res://modes/versus/versus_match.gd`。生成方法：
 
 `godot --headless --path wecook --script tools/export_mode_index.gd -- "$(pwd)/docs/data/wecook_other_mode_levels.csv"`
 

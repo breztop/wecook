@@ -85,13 +85,14 @@ func exhaust_and_return():
 	check(state.stock==1 and state.hands[0]=="","return restored exactly one real clean plate")
 	await present(station("lettuce"),"取生菜","recovered")
 
-func meal(table:int,exhausted:bool,show:bool):
+func meal(table:int,exhausted:bool,show:bool,accepted:=false):
 	var lettuce:=station("lettuce")
 	var board:=station("board")
 	var rack:=station("rack")
 	var sink:=station("sink")
-	await present(table,"点餐","order" if show else "")
-	use(table)
+	if not accepted:
+		await present(table,"点餐","order" if show else "")
+		use(table)
 	if exhausted:await exhaust_and_return()
 	await present(lettuce,"取生菜","source" if show else "")
 	use(lettuce)
@@ -109,17 +110,17 @@ func meal(table:int,exhausted:bool,show:bool):
 	await present(board,"装盘")
 	use(board)
 	check(state.hands[0]==Menu.key(Menu.I.SALAD_DISH),"actual shared salad")
-	await present(table,"上菜","serve" if show else "")
+	await present(table,"上菜","serve" if show else ("priority" if accepted and state.guests.filter(func(g):return g.state=="wait").size()==2 else ""))
 	use(table);delivered+=1
 	check(state.hands[0]=="","actual serving")
 	var dirty:=dirty_table()
 	if dirty<0:return
 	progress()
-	await present(dirty,"收脏盘","collect" if show else "")
+	if not state.guests.any(func(g):return g.state=="wait"):await present(dirty,"收脏盘","collect" if show else "")
 	use(dirty)
 	await present(sink,"放入水槽")
 	use(sink)
-	await present(sink,"长按交互键清洗","wash" if show else "")
+	if not state.guests.any(func(g):return g.state=="wait"):await present(sink,"长按交互键清洗","wash" if show else "")
 	before=state.stock
 	hold_work(sink,Menu.rules(2).wash_time)
 	check(state.stock==before+1 and state.stations[sink].item=="","actual washing restored plate")
@@ -158,10 +159,29 @@ func run():
 		start.pressed.emit()
 		check(state.phase=="open" and state.total==2 and Rules.Day.interval(state)==[30.0,24.0,18.0][day-1],"same actual day count and arrival spacing")
 		await process_frame
-		for n in 2:
-			var table:=customer()
-			if table<0:quit(1);return
-			await meal(table,day==1 and n==0,day==1 and n==0)
+		if day==3:
+			# Two guests actually arrive. Greet the newer table first and
+			# delay the older table; the accepted service deadlines reverse.
+			for tick in 500:
+				if state.guests.filter(func(g):return g.state=="order").size()==2:break
+				game.rules.tick(.1)
+			var seated:Array=state.guests.filter(func(g):return g.state=="order")
+			check(seated.size()==2,"two real day-three guests seated")
+			if seated.size()!=2:quit(1);return
+			var first:int=seated[0].table
+			var second:int=seated[1].table
+			use(second)
+			for tick in 80:game.rules.tick(.1)
+			use(first)
+			check(seated[1].state=="wait" and seated[0].state=="wait" and seated[1].left<seated[0].left,"actual accepted deadlines reverse spawn order")
+			print("ORDER PRIORITY actual deadline first=",seated[0].left," second=",seated[1].left," tables=",first,"/",second)
+			await meal(second,false,false,true)
+			await meal(first,false,false,true)
+		else:
+			for n in 2:
+				var table:=customer()
+				if table<0:quit(1);return
+				await meal(table,day==1 and n==0,day==1 and n==0)
 		for i in 900:
 			if state.phase!="open":break
 			game.rules.tick(.1)

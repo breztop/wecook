@@ -212,6 +212,8 @@ func _make_pizza(recipe:int)->void:
 		_pizza_feedback(tr("Serve the finished dish"))
 		await _sushi_visit(&"hatch")
 		await _sushi_visit(&"bench")
+		_check(kitchen.state.resolve_hand(1,&"bench_2")==State.HandAction.REJECT and kitchen.state.resolve_hand(1,&"plates")==State.HandAction.RACK_TRANSFER,"actual staged tray needs free hands")
+		_pizza_feedback(tr("Return clean plate"))
 		await _sushi_visit(&"plates")
 		_pizza_feedback(tr("Return tray from counter"))
 		await _sushi_visit(&"bench_2")
@@ -413,6 +415,29 @@ func _sea_storage_rematch(barrier:String)->void:
 	await _sea_visit(&"waste")
 	_check(state.held_item(1)==State.Item.EMPTY and state.food_discarded==1 and state.clean_plates==3,"actual chosen discard, no extra food or plate loss")
 	print("SEAFOOD STORAGE LAN VERIFIED ",tag," elapsed ",state.elapsed," discarded ",state.food_discarded)
+	if host:
+		# Keep the existing full counters and still-dirty crab through
+		# the first discard. Rinse that real crab and occupy the board.
+		await _sea_visit(&"rinse",State.RINSE_TIME);await _sea_visit(&"rinse")
+		await _sea_visit(&"prep",0.8)
+		var board:=state.slots[&"prep"]
+		var progress:float=board.timer
+		_check(board.item==State.Item.CRAB and progress>0.0,"actual crab occupies partially worked board")
+		await _sea_storage_catch(&"catch_crab")
+		await _sea_visit(&"rinse");await _sea_visit(&"rinse",State.RINSE_TIME);await _sea_visit(&"rinse")
+		_check(state.held_item(1)==State.Item.CRAB and state.resolve_hand(1,&"prep")==State.HandAction.REJECT and state.resolve_hand(1,&"waste")==State.HandAction.DISCARD,"real clean crab has blocked board and legal waste")
+		for id in [&"bench",&"bench_2",&"bench_3"]:
+			_check(state.resolve_hand(1,id)==State.HandAction.REJECT,"all counters reject held crab")
+		_sea_feedback(tr("No storage · may discard"))
+		await _sea_visit(&"prep",0.0,true)
+		await _sea_visit(&"waste")
+		_check(state.held_item(1)==State.Item.EMPTY and state.food_discarded==2 and state.clean_plates==3 and board.item==State.Item.CRAB and is_equal_approx(board.timer,progress),"actual optional extra crab discard preserves board progress and plates")
+		# Complete the original crab immediately using the real input path.
+		await _sea_visit(&"prep",state.rules.chop_time);await _sea_visit(&"prep")
+		_check(state.held_item(1)==State.Item.CUT_CRAB,"original crab can resume")
+		await _sea_visit(&"steam")
+		_check(state.slots[&"steam"].item==State.Item.CUT_CRAB,"real same crab steams after recovery")
+		print("SEAFOOD CRAB BOARD LAN VERIFIED ",state.elapsed," discarded ",state.food_discarded," clean ",state.clean_plates)
 	if failures!=0:quit(1);return
 	# Different real rematch routes have different durations. Let the other
 	# process complete its own assertions before either forfeits.
@@ -951,8 +976,13 @@ func _run() -> void:
 		await _sea_storage_rematch(verify_barrier)
 	if bao_reject:
 		await _bao_reject_rematch()
-		while kitchen.state.elapsed<82 and (duel.opponent_served!=1 or duel.opponent_score!=105):await process_frame
-		_check(duel.opponent_served==1 and duel.opponent_score==105,"both actual recovered mantou in rematch")
+		# The parallel scenario deliberately waits for the second ticket at
+		# 30s and does extra pork preparation before the same rejection test.
+		# Still require both recovery scores before the first order's deadline.
+		var recovery_limit:=98.0 if "--bao-parallel-hint" in args else 82.0
+		while kitchen.state.elapsed<recovery_limit and (duel.opponent_served!=1 or duel.opponent_score!=105):await process_frame
+		_check(kitchen.state.elapsed<recovery_limit and duel.opponent_served==1 and duel.opponent_score==105,"both actual recovered mantou in rematch")
+		if failures!=0:quit(1);return
 	if fry_rescue:
 		await _fry_burnt_rescue_rematch()
 		while kitchen.state.elapsed<76:await process_frame
@@ -1319,7 +1349,19 @@ func _bao_reject_rematch()->void:
 	await _bao_visit(&"plates")
 	await _bao_visit(&"roll",0.0,"Bring the right ingredient")
 	await _bao_visit(&"plates")
+	if "--bao-parallel-hint" in OS.get_cmdline_user_args():
+		# Two real live tickets and prepared pork; one dough is not enough.
+		while state.elapsed<30.01:await process_frame
+		await _bao_visit(&"pork")
+		await _bao_visit(&"prep",state.rules.chop_time)
+		await _bao_visit(&"prep")
+		await _bao_visit(&"bench_3")
 	await _bao_prepare_dough(proof)
+	if "--bao-parallel-hint" in OS.get_cmdline_user_args():
+		var other:=&"proof2" if host else &"proof1"
+		_check(state.orders.size()==2 and state.slots[proof].item==State.Item.BAO_KNEADED and state.slots[other].item==State.Item.EMPTY and state.slots[&"bench_3"].item==State.Item.CUT_PORK,"actual LAN two tickets one dough, prepared pork")
+		_bao_feedback(tr("Knead second dough"))
+		print("BAO PARALLEL HINT LAN ", "host" if host else "guest"," elapsed ",state.elapsed)
 	while state.slots[proof].item!=State.Item.BAO_PROOFED:await process_frame
 	await _bao_visit(&"plates")
 	await _bao_visit(proof,0.0,"Set down your held item first")

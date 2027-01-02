@@ -92,6 +92,14 @@ func prepare(r, dish: String):
 				use(r,"board");process(r,"board",Menu.rules(r.s.family).chop_time);use(r,"board")
 			use(r,"steam");process(r,"steam",Menu.rules(r.s.family).steam_time);use(r,"rack");use(r,"steam")
 
+		I.CLAM_SOUP_DISH,I.GARLIC_SCALLOPS_DISH,I.GRILLED_SQUID_DISH:
+			var machine := "soup" if id==I.CLAM_SOUP_DISH else "seafood_grill"
+			if id==I.CLAM_SOUP_DISH:
+				use(r,"dirty_clam");use(r,"rinse");process(r,"rinse",Menu.State.FoodRules.RINSE_TIME);use(r,"rinse")
+			elif id==I.GRILLED_SQUID_DISH:
+				cut(r,"squid_raw");use(r,"board")
+			else:use(r,"scallop_raw")
+			use(r,machine);process(r,machine,Menu.rules(4).boil_time if machine=="soup" else Menu.rules(4).cook_time);use(r,"rack");use(r,machine)
 		I.BEEF_WRAP_DISH,I.MUSHROOM_WRAP_DISH,I.CHICKEN_WRAP_DISH:
 			var source: String = "raw" if id==I.BEEF_WRAP_DISH else "cap" if id==I.MUSHROOM_WRAP_DISH else "hen"
 			use(r,"rice");use(r,"stove");process(r,"stove",Menu.rules(1).boil_time)
@@ -135,7 +143,7 @@ func run():
 		r.tick(5.1)
 		check(s.served==1,"credit sale")
 		# Validate every second recipe against the installed subset too.
-		for variant in range(1,Course.menu(stop+1).size() if stop==10 else mini(2,Course.menu(stop+1).size())):
+		for variant in range(1,Course.menu(stop+1).size() if stop in [10,11] else mini(2,Course.menu(stop+1).size())):
 			var r2 := Rules.new(1,"quick",0,0,0,1,"standard",12,stop+1)
 			r2.advance([Vector2i(-1,-2)])
 			var dish: String = Course.menu(stop+1)[variant]

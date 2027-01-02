@@ -5,7 +5,7 @@ const SURFACE := preload("res://assets/restaurant/stage/surface.gdshader")
 const StaticBatch := preload("res://kitchen/world/static_mesh_batch.gd")
 # Static market exterior has lightweight repeated beams and awnings.
 # Use one measured cell policy per venue; retain local culling elsewhere.
-const VENUE_BATCH_CELL := [10.0,10.0,10.0,10.0,6.0,6.0,6.0,6.0,6.0,6.0,6.0]
+const VENUE_BATCH_CELL := [10.0,10.0,10.0,10.0,6.0,6.0,6.0,6.0,6.0,6.0,6.0,6.0]
 const TERRACES := [
 	preload("res://assets/restaurant/stage/components/storefront_terrace.tscn"),
 	preload("res://assets/restaurant/stage/components/terrace_country.tscn"),
@@ -18,6 +18,7 @@ const TERRACES := [
 	preload("res://assets/restaurant/stage/components/terrace_market.tscn"),
 	preload("res://assets/restaurant/stage/components/terrace_market.tscn"),
 	preload("res://assets/restaurant/stage/components/terrace_city.tscn"),
+	preload("res://assets/restaurant/stage/components/terrace_market.tscn"),
 ]
 const FLOWER_BORDER := preload("res://assets/restaurant/stage/components/flower_border.tscn")
 const GARDEN_ROW := preload("res://assets/restaurant/stage/components/garden_row.tscn")
@@ -34,6 +35,7 @@ const VENUES := [
 	preload("res://assets/restaurant/stage/venues/venue_9.tscn"),
 	preload("res://assets/restaurant/stage/venues/venue_2.tscn"),
 	preload("res://assets/restaurant/stage/venues/venue_6.tscn"),
+	preload("res://assets/restaurant/stage/venues/venue_9.tscn"),
 ]
 # Exterior, trim, kitchen floor, dining floor, pavement, garden/road.
 const PALETTES := [
@@ -48,6 +50,7 @@ const PALETTES := [
 	["d4e2dc","376f77","e5eee8","b4d5d1","bb9973","9f7d5b","c1d0ca","a8bcb5","6d9c9e"],
 	["ead1ae","997047","f0e5c8","d9c99d","b88957","977044","ccb89d","b5a78b","87966b"],
 	["e8c7a5","a45b42","e6dfca","c0cdc0","c78a59","9e7452","c3af9c","a69d89","788d80"],
+	["d8dfd4","396c77","e1e9df","bdcfca","c3a373","94775d","becac3","9daea9","638c91"],
 ]
 var parts: Dictionary = {}
 var art: Node3D
@@ -62,11 +65,11 @@ func configure(layout: int, theme: int) -> void:
 	add_child(art)
 	current_layout = clampi(layout,0,VENUES.size()-1)
 	var p: Array = PALETTES[current_layout]
-	var wood: String = p[1] if theme == 0 or (current_layout == 7 and theme == 7) or current_layout in [8,9,10] else ["527d77","876445","6f8f9c","915d4a","735d4c","746481","b09065","ad727d"][clampi(theme,0,7)]
+	var wood: String = p[1] if theme == 0 or (current_layout == 7 and theme == 7) or current_layout in [8,9,10,11] else ["527d77","876445","6f8f9c","915d4a","735d4c","746481","b09065","ad727d"][clampi(theme,0,7)]
 	# Dark continuous ground, pavement, raised solid building base.
 	_box(Vector3(0,-.52,0),Vector3(64,.24,54),p[8])
 	_floor(Vector3(0,-.385,0),Vector2(64,54),3,p[8],p[8],"667467")
-	if current_layout in [0,2,3,5,6,7,8,9,10]:
+	if current_layout in [0,2,3,5,6,7,8,9,10,11]:
 		_floor(Vector3(0,-.371,0),Vector2(30,21),2,p[6],p[7],"8d877a")
 	_box(Vector3(0,-.24,0),Vector3(21.2,.28,15.4),"9e8e78")
 	_floor(Vector3(0,-.095,0),Vector2(21.2,15.4),2,p[6],p[7],"82786b")
@@ -183,7 +186,7 @@ func configure(layout: int, theme: int) -> void:
 			_awning(0,-5.68,6.2,"ad6e50","e8d5b5")
 			for x in [-10.5,10.5]:
 				_garden_bed(x,2.1,2.4,4.5,"b9a48e","71965d")
-		8:
+		8,11:
 			_awning(-4.8,-5.68,4.2,"4e8690","e0eadc")
 			_awning(4.8,-5.68,4.2,"4e8690","e0eadc")
 			_floor(Vector3(12.8,-.350,0),Vector2(4.2,10.5),3,"478795","347984","478795")

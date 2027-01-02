@@ -52,5 +52,47 @@ func run():
 	r.use(1,g.table);var sink:=find(r,"sink");r.use(1,sink)
 	r.workers[1]=sink;r.cook_tick(r.workers,Menu.rules(2).wash_time+.1);r.workers[1]=-1
 	check(r.s.stock==4 and r.s.hands[1]=="","actual plate conservation")
+	# Independent real two-cook service: both picked up plates early while
+	# two counters hold raw lettuce and a raw lettuce waits on the board.
+	var blocked:=Rules.new(2,"quick",0,0,0,1,"standard",12,2)
+	blocked.s.day=2;blocked.advance(Rules.Layout.SPAWNS.slice(0,2))
+	var requested:Dictionary={}
+	for i in 600:
+		blocked.tick(.1)
+		for guest in blocked.s.guests:
+			if guest.state=="order" and guest.dish==Menu.key(I.TOMATO_SALAD_DISH):
+				blocked.use(0,guest.table);requested=guest;break
+		if not requested.is_empty():break
+	check(not requested.is_empty(),"actual second tomato order")
+	for i in blocked.s.stations.size():
+		if blocked.s.stations[i].kind!="counter":continue
+		blocked.use(0,find(blocked,"lettuce"));blocked.use(0,i)
+		check(blocked.s.stations[i].item=="lettuce","real full raw counter")
+	var b:=find(blocked,"board");var p:=find(blocked,"rack")
+	blocked.use(0,find(blocked,"lettuce"));blocked.use(0,b)
+	blocked.use(0,p);blocked.use(1,p)
+	check(blocked.s.hands==["plate","plate"] and blocked.s.stock==2,"both active hands blocked by premature plate")
+	guide(blocked,p,"放回盘架")
+	blocked.use(0,p)
+	check(blocked.s.hands==["","plate"] and blocked.s.stock==3,"one real return enables teammate work")
+	check(Tutorial.service_step(blocked.s).get("target",-1)!=p,"a free cook can work, no unnecessary rack return")
+	blocked.workers[0]=b;blocked.cook_tick(blocked.workers,Menu.rules(2).chop_time+.1);blocked.workers[0]=-1
+	blocked.use(0,p)
+	check(Rules.Cooking.simulate(blocked.s,blocked.s.stations[b],"plate").get("hand","")==Menu.key(I.SALAD_DISH),"actual legal completed lettuce plating")
+	check(Tutorial.service_step(blocked.s).get("target",-1)!=p,"legal ready plating is not blocked by return guidance")
+	blocked.use(0,p);blocked.use(1,b)
+	check(blocked.s.hands==["",Menu.key(I.SALAD_DISH)],"one actual plated base after optional stock return")
+	blocked.use(0,find(blocked,"redfruit"));blocked.use(0,b)
+	blocked.workers[0]=b;blocked.cook_tick(blocked.workers,Menu.rules(2).chop_time+.1);blocked.workers[0]=-1
+	guide(blocked,b,"切好的番茄与生菜沙拉组合")
+	blocked.use(1,b)
+	if blocked.s.hands[1]=="":blocked.use(1,b)
+	check(blocked.s.hands[1]==requested.dish and blocked.use(1,requested.table)=="上菜","actual recovered complete tomato salad")
+	for i in 250:
+		blocked.tick(.1)
+		if blocked.s.stations[requested.table].item=="dirty":break
+	blocked.use(0,requested.table);var wash:=find(blocked,"sink");blocked.use(0,wash)
+	blocked.workers[0]=wash;blocked.cook_tick(blocked.workers,Menu.rules(2).wash_time+.1);blocked.workers[0]=-1
+	check(blocked.s.stock==4 and blocked.s.hands==["",""],"real plate conservation after both-hands recovery")
 	print("FRESH STAGED RAW DUAL ",checks," checks ",errors," failures")
 	quit(int(errors>0))
