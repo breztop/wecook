@@ -12,40 +12,77 @@ var swaps:Dictionary={}
 func tick(seconds:float):
 	for i in ceili(seconds/.1):game.rules.tick(.1)
 
+# Start the filling first so both appliances are ready but pan is
+# nearer to burning. All inputs, waiting time and plate moves are real.
+func urgent_wrap(g:Dictionary,source:int):
+	var rice:=station("rice");var stove:=station("stove");var board:=station("board")
+	var rack:=station("rack");var wrap:=station("wrap");var pan:=station("grill");var pass_id:=station("counter")
+	use(source);use(board);hold_work(board,Menu.rules(1).chop_time);use(board);use(pan)
+	tick(Menu.rules(1).cook_time+.1)
+	use(rice);use(stove)
+	tick(Menu.rules(1).boil_time+.1)
+	var w:=Tutorial.WrapLesson._heat_window(state,state.stations[pan])
+	check(w>4.0 and Tutorial.service_step(state).get("message","").contains("米饭已煮熟"),"normal rice-first before urgency threshold")
+	tick(maxf(0.0,w-3.0))
+	var plate:=Menu.key(Menu.I.PLATE)
+	var legal_pan:=Rules.Cooking.simulate(state,state.stations[pan],plate)
+	var legal_rice:=Rules.Cooking.simulate(state,state.stations[stove],plate)
+	var pan_left:=Tutorial.WrapLesson._heat_window(state,state.stations[pan])
+	var rice_left:=Tutorial.WrapLesson._heat_window(state,state.stations[stove])
+	check(legal_pan.get("hand","")!=plate and not legal_pan.is_empty() and legal_rice.get("hand","")==Menu.key(Menu.I.RICE_PLATE),"both actual appliances legally ready")
+	check(pan_left>0.0 and pan_left<=4.0 and rice_left>pan_left,"actual pan urgent before rice")
+	print("WRAP EARLIER PAN ",pan_left," rice=",rice_left," guide=",Tutorial.service_step(state))
+	await present(rack,"配料已煎熟","urgent_plate")
+	use(rack)
+	await present(pan,"先装盘暂放","urgent_pan")
+	use(pan)
+	check(state.hands[0]==legal_pan.hand,"actual hot filling saved")
+	use(pass_id);use(rack)
+	await present(stove,"用净盘取出");use(stove)
+	await present(wrap,"加入饼皮");use(wrap)
+	await present(pass_id,"组合卷饼");use(pass_id)
+	if state.hands[0]!=g.dish and state.stations[pass_id].item==g.dish:
+		check(state.hands[0]==plate,"actual spare plate")
+		use(rack);use(pass_id)
+	check(state.hands[0]==g.dish,"actual requested wrap assembled after urgent recovery")
+
 func meal(g:Dictionary,show:bool):
 	var id:=Menu.item_id(g.dish)
 	var source:=station("raw" if id==Menu.I.BEEF_WRAP_DISH else "cap" if id==Menu.I.MUSHROOM_WRAP_DISH else "hen")
 	var rice:=station("rice");var stove:=station("stove");var board:=station("board")
 	var rack:=station("rack");var wrap:=station("wrap");var pan:=station("grill");var pass_id:=station("counter")
-	await present(rice,"取米饭","rice_source" if show else "")
-	use(rice);await present(stove,"空锅煮熟","rice_load" if show else "");use(stove)
-	await present(source,"标记配料","filling_source" if show else "");use(source)
-	await present(board,"放砧板","board_load" if show else "");use(board)
-	await present(board,"长按交互键","chop" if show else "")
-	hold_work(board,Menu.rules(1).chop_time)
-	await present(board,"取切好的配料")
-	use(board);await present(pan,"已切配料","pan_load" if show else "");use(pan)
-	var cooker:Dictionary=state.stations[stove]
-	tick(maxf(0.0,Menu.rules(1).boil_time-cooker.time)+.1)
-	check(cooker.item==Menu.key(Menu.I.POT_READY),"actual rice cooked")
-	await present(rack,"米饭已煮熟","rice_ready" if show else "")
-	use(rack);await present(stove,"用净盘取出");use(stove)
-	check(state.hands[0]==Menu.key(Menu.I.RICE_PLATE),"actual rice plate")
-	await present(wrap,"加入饼皮","wrap_assembly" if show else "")
-	use(wrap)
-	check(state.hands[0]==Menu.key(Menu.I.RICE_WRAP_DISH),"actual neutral wrap")
-	if show:
-		use(pass_id)
-		check(state.stations[pass_id].item==Menu.key(Menu.I.RICE_WRAP_DISH),"actual handoff")
-		staged=true
-		if state.stations[pan].item in [Menu.key(Menu.I.PAN_BEEF),Menu.key(Menu.I.PAN_MUSHROOM),Menu.key(Menu.I.PAN_CHICKEN)]:
-			tick(maxf(0.0,Menu.rules(1).cook_time-state.stations[pan].time)+.1)
-		await present(pass_id,"取交接桌米饭卷饼","staged_wrap")
-		use(pass_id)
+	if state.day==1 and served==0:
+		await urgent_wrap(g,source)
 	else:
-		tick(maxf(0.0,Menu.rules(1).cook_time-state.stations[pan].time)+.1)
-	await present(pan,"组合卷饼","combine" if show else "")
-	use(pan);check(state.hands[0]==g.dish,"actual requested finished wrap")
+		await present(rice,"取米饭","rice_source" if show else "")
+		use(rice);await present(stove,"空锅煮熟","rice_load" if show else "");use(stove)
+		await present(source,"标记配料","filling_source" if show else "");use(source)
+		await present(board,"放砧板","board_load" if show else "");use(board)
+		await present(board,"长按交互键","chop" if show else "")
+		hold_work(board,Menu.rules(1).chop_time)
+		await present(board,"取切好的配料")
+		use(board);await present(pan,"已切配料","pan_load" if show else "");use(pan)
+		var cooker:Dictionary=state.stations[stove]
+		tick(maxf(0.0,Menu.rules(1).boil_time-cooker.time)+.1)
+		check(cooker.item==Menu.key(Menu.I.POT_READY),"actual rice cooked")
+		await present(rack,"米饭已煮熟","rice_ready" if show else "")
+		use(rack);await present(stove,"用净盘取出");use(stove)
+		check(state.hands[0]==Menu.key(Menu.I.RICE_PLATE),"actual rice plate")
+		await present(wrap,"加入饼皮","wrap_assembly" if show else "")
+		use(wrap)
+		check(state.hands[0]==Menu.key(Menu.I.RICE_WRAP_DISH),"actual neutral wrap")
+		if show:
+			use(pass_id)
+			check(state.stations[pass_id].item==Menu.key(Menu.I.RICE_WRAP_DISH),"actual handoff")
+			staged=true
+			if state.stations[pan].item in [Menu.key(Menu.I.PAN_BEEF),Menu.key(Menu.I.PAN_MUSHROOM),Menu.key(Menu.I.PAN_CHICKEN)]:
+				tick(maxf(0.0,Menu.rules(1).cook_time-state.stations[pan].time)+.1)
+			await present(pass_id,"取交接桌米饭卷饼","staged_wrap")
+			use(pass_id)
+		else:
+			tick(maxf(0.0,Menu.rules(1).cook_time-state.stations[pan].time)+.1)
+		await present(pan,"组合卷饼","combine" if show else "")
+		use(pan);check(state.hands[0]==g.dish,"actual requested finished wrap")
 	if state.day==4 and not swaps.has(g.dish):
 		# A full hand with a clean plate can legally swap with a staged wrap.
 		# Keep the extra plate usable instead of forcing two pointless trips.

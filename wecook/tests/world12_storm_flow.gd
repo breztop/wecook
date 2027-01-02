@@ -68,6 +68,7 @@ func _run()->void:
 		check(scan().is_empty(),"all airborne fixtures reachable")
 		if duo:regions[2]=grid_region(kitchen.spawns[2].position)
 		report_tip(game,"空中阶段")
+		check(kitchen.state.can_use(1,&"lettuce") and kitchen.state.resolve_hand(1,&"lettuce")==State.HandAction.CRATE_TAKE,"actual airborne stock still usable")
 		await snap(dir,"air_%s"%duo)
 		chop(&"lettuce",&"prep",1);use_connected(&"plates",1)
 		check(kitchen.state.held_item(1)==Item.SALAD_DISH,"actual airborne salad")
@@ -89,6 +90,12 @@ func _run()->void:
 		await physics_frame
 		report_tip(game,"街市寿司")
 		check(kitchen.state.held_item(1)==Item.PLATE and kitchen.state.orders.size()==2,"actual held plate preserved and new orders")
+		var empty_actor:=2 if duo else 1
+		if duo:
+			for retired in [&"lettuce",&"tomato",&"cucumber"]:
+				check(not kitchen.state.can_use(empty_actor,retired) and kitchen.state.resolve_hand(empty_actor,retired)==State.HandAction.REJECT,"actual retired stock must be rejected by canonical decision")
+				kitchen.state.interact(empty_actor,retired)
+				check(kitchen.state.held_item(empty_actor)==Item.EMPTY,"retired stock cannot be obtained by shared state interaction")
 		var missing:=scan()
 		print("STREET missing ",missing," region ",regions[1].size())
 		check(missing.size()==6 and missing.keys().all(func(id):return kitchen.motion.Timeline.on_belt(id)),"only six inaccessible transit belt cells; all nonbelt workstations accessible")
@@ -120,11 +127,29 @@ func _run()->void:
 		kitchen.advance_work(maxf(0,kitchen.state.rules.boil_time-kitchen.state.slots[&"stove"].timer)+.01,{})
 		kitchen.refresh_world();use_connected(&"stove",1)
 		check(kitchen.state.held_item(1)==Item.FISH_ROLL,"actual sushi made from moving supply")
+		if duo:
+			kitchen.advance_work(maxf(0.,142.01-kitchen.state.elapsed),{})
+			game._refresh_hud()
+			var panel:=game.hud.get_node("Layout/LessonCoach")
+			check(panel.visible and panel.get_node("Text").text==tr("Your dish matches a ticket. Take it to the courier hatch."),"actual finished sushi receives shared serve guidance after phase introduction")
+			await snap(dir,"sushi_ready")
 		use_connected(&"hatch_2",1)
 		check(kitchen.state.served==2,"second actual service after transition")
 		use_connected(&"returns",1);use_connected(&"street_sink",1);use_connected(&"street_sink",1,kitchen.state.rules.wash_time)
 		check(kitchen.state.plates_washed==2 and kitchen.state.slots[&"street_drain"].stack>=1,"actual street sink routes to own drain")
 		game._refresh_hud();await snap(dir,"served_%s"%duo)
+		if duo:
+			# After both actual services, check the real later order schedule and HUD.
+			kitchen.advance_work(maxf(0.,205.01-kitchen.state.elapsed),{});game._refresh_hud()
+			var panel:=game.hud.get_node("Layout/LessonCoach")
+			check(kitchen.state.orders.size()>=4 and panel.visible,"actual late full-row shared hint")
+			for card in game.hud.cards:
+				if card.visible:check(not panel.get_global_rect().intersects(card.get_global_rect()),"actual full row remains visible")
+			await snap(dir,"street_full")
+			root.size=Vector2i(844,390);await process_frame;game._refresh_hud()
+			for card in game.hud.cards:
+				if card.visible:check(not panel.get_global_rect().intersects(card.get_global_rect()),"small street row remains visible")
+			await snap(dir,"street_full_small");root.size=Vector2i(1200,675)
 		if failures>0:break
 	print("WORLD12 ",checks," checks ",failures," failures")
 	game.queue_free();await process_frame;quit(int(failures>0))

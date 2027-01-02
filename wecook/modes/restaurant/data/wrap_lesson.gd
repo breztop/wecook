@@ -26,6 +26,14 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 	var wanted:=waits.map(func(g):return g.dish)
 	var stove:=_find(s,["stove"],func(m):return not m.get("fire",false))
 	var pan:=_find(s,["grill"],func(m):return not m.get("fire",false))
+	# Preserve the usual rice-first lesson unless both real plate actions
+	# are legal and the filling will burn before the rice.
+	var pan_first:=false
+	if stove>=0 and pan>=0 and Cooking.simulate(s,s.stations[stove],plate).get("hand","")==rice_plate:
+		var filling:=Cooking.simulate(s,s.stations[pan],plate)
+		if not filling.is_empty() and filling.hand!=plate:
+			var remaining:=_heat_window(s,s.stations[pan])
+			pan_first=remaining<=4.0 and remaining<_heat_window(s,s.stations[stove])
 	var fire:=_find(s,["stove","grill"],func(m):return m.get("fire",false) and Cooking.work(s,m))
 	if fire>=0 and free:return _guide(fire,"设备起火，空手面对设备长按交互键灭火。")
 	for f in [[stove,I.POT_BURNT,I.POT],[pan,I.PAN_BURNT,I.SKILLET]]:
@@ -57,7 +65,7 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 		if Menu.item_id(held) in [I.CUT_BEEF,I.CUT_MUSHROOM,I.CUT_CHICKEN]:
 			var dest:=_load(s,"grill",held)
 			if dest>=0:return _guide(dest,"已切配料放入空煎锅。")
-		if held==plate and stove>=0:
+		if held==plate and stove>=0 and not pan_first:
 			var p:=Cooking.simulate(s,s.stations[stove],held)
 			if p.get("hand","")==rice_plate:return _guide(stove,"米饭已煮熟，用净盘取出。")
 		if held==plate and pan>=0:
@@ -83,7 +91,7 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 		var staged_rice:=_take(s,["counter","board"],rice_plate)
 		if staged_rice>=0 and not _matching_assembly(s,rice_plate,[base],["wrap","counter","board"]).is_empty():
 			return _guide(staged_rice,"取交接桌米饭盘，加入饼皮。")
-		if stove>=0 and Cooking.simulate(s,s.stations[stove],plate).get("hand","")==rice_plate:
+		if stove>=0 and not pan_first and Cooking.simulate(s,s.stations[stove],plate).get("hand","")==rice_plate:
 			var source:=_plate_source(s)
 			if source>=0:return _guide(source,"米饭已煮熟，先取净盘。")
 		if pan>=0:
@@ -114,4 +122,6 @@ static func step(s:Dictionary)->Dictionary:
 	if not _active_lesson(s,10):return {}
 	var waits:=_ordered(s)
 	var extra:Array=waits.map(func(g):return g.table)
+	for m in s.stations:
+		if m.kind in ["stove","grill"]:extra.append(ceili(_heat_window(s,m)))
 	return _cached_step(s,func():return _choose(s,waits),extra)

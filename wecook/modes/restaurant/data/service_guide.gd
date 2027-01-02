@@ -208,6 +208,7 @@ static func _plate_care(s:Dictionary,hands:Array,allow_collection:bool)->Diction
 
 # Shared removable cookware recovery. The trash returns the real empty
 # vessel; it must be reinstalled in its actual heat fixture, not discarded.
+# Fixed steamers have no removable vessel; use an empty vessel key.
 static func _cookware_recovery(s:Dictionary,hands:Array,station:int,burnt:String,vessel:String,messages:Array)->Dictionary:
 	var appliance:Dictionary=s.stations[station]
 	if hands.has(burnt):
@@ -215,7 +216,7 @@ static func _cookware_recovery(s:Dictionary,hands:Array,station:int,burnt:String
 			var p:=Cooking.simulate(s,m,burnt)
 			return not p.is_empty() and p.hand==vessel)
 		if bin>=0:return _guide(bin,messages[0])
-	if hands.has(vessel):
+	if vessel!="" and hands.has(vessel):
 		var plan:=Cooking.simulate(s,appliance,vessel)
 		if not plan.is_empty() and plan.hand=="" and plan.item==vessel:return _guide(station,messages[1])
 	if appliance.item==burnt:

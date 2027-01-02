@@ -356,6 +356,8 @@ func race_heat_status(state: State, actor: int) -> Dictionary:
 		action=tr("Use staged clean plate")
 	elif held==State.Item.PLATE and plate_cut:
 		action=tr("Plate sliced fish")
+	elif held==State.Item.PLATE and heat.burnt and heat.ready.is_empty() and not heat.heating and inventory.has([State.Kind.PLATES,State.Kind.DRAIN],[State.Item.EMPTY],[State.HandAction.RACK_TRANSFER]):
+		action=tr("Return clean plate")
 	elif held==State.Item.EMPTY and staged_blank and (sliced_fish or not heat.ready.is_empty() or (sushi_waiting and not saved.is_empty())):
 		action=tr("Take staged clean plate")
 	elif held==State.Item.EMPTY and staged_blank and not state.orders.is_empty() and state.clean_plates==0:
@@ -853,6 +855,7 @@ func race_fryer_status(state: State, actor: int) -> Dictionary:
 	if not empty_fryers.is_empty():
 		for order in state.orders:
 			for item in chopped_ready:
+				if heat.heating and fryer_ids.any(func(id):return state.slots[id].item==item):continue
 				var component:int=State.PLATE_PARTS.get(State.FRY_FOOD.get(item,item),0)
 				if component>0 and (order.recipe.components & component)==component:
 					next_chopped=item;break
@@ -898,10 +901,10 @@ func race_fryer_status(state: State, actor: int) -> Dictionary:
 		next=tr("Collect a clean plate from a counter")
 	elif held==State.Item.EMPTY and state.clean_plates==0 and not staged.is_empty():
 		next=tr("Plates in use · retrieve a staged plate")
+	elif held==State.Item.EMPTY and next_chopped!=State.Item.EMPTY and (heat.ready.is_empty() or state.clean_plates==0):
+		next=tr("Take chopped potato" if next_chopped==State.Item.CUT_POTATO else "Take chopped chicken")
 	elif held==State.Item.EMPTY and (heat.heating or not heat.ready.is_empty()) and state.clean_plates>0:
 		next=tr("Take a plate · collect ready food")
-	elif held==State.Item.EMPTY and next_chopped!=State.Item.EMPTY:
-		next=tr("Take chopped potato" if next_chopped==State.Item.CUT_POTATO else "Take chopped chicken")
 	elif combo_waiting and held==State.Item.EMPTY:
 		next=tr("Prepare both for the combo")
 	result.text="\n".join(statuses) if next.is_empty() else "\n".join(statuses)+"\n"+next

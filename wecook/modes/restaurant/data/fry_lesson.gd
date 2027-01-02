@@ -5,8 +5,8 @@ extends "service_guide.gd"
 
 
 static func remaining(s:Dictionary,m:Dictionary)->float:
-	if s.mode!="quick" or s.chapter!=3 or s.phase!="open" or s.paused:return -1.0
-	if m.kind!="fryer" or Menu.item_id(m.item)!=I.HOT_POTATO:return -1.0
+	if s.mode!="quick" or s.chapter not in [3,11] or s.phase!="open" or s.paused:return -1.0
+	if m.kind!="fryer" or Menu.item_id(m.item) not in Menu.State.FRY_FOOD.values():return -1.0
 	return _heat_window(s,m)
 
 static func _deadline_guest(s:Dictionary)->Dictionary:

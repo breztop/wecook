@@ -164,6 +164,12 @@ func _run() -> void:
 	await _until(func():return s.lifetimes[0]<=0,8,"both observe guest clear")
 	print("SHARED_DUEL ", args[0], " local=",s.score," rival=",duel.opponent_score," clock=",s.elapsed)
 	if host:
+		# On the real shared map, an empty-handed player can inspect the
+		# rival factory, including its independently changing availability.
+		await _approach(&"b_factory",Vector2(4.72,0),&"move_forward")
+		var own:=tr("Factory %ds")%ceili(s.slots[&"a_factory"].timer) if s.slots[&"a_factory"].timer>.01 else tr("Take crate")
+		tactical("P1 · "+own,"P2 · "+tr(s.action_hint(1,&"b_factory")))
+		_check(s.can_use(1,&"b_factory")==(s.slots[&"b_factory"].timer<=.001),"rival factory availability matches real HUD")
 		await create_timer(1.0).timeout
 		# Use the real host tick-driven bell and result transport, not a
 		# synthetic result packet. Both selected ledgers advance together.

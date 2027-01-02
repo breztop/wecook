@@ -41,7 +41,17 @@ func support(point: Vector3) -> Piece:
 		return basket if basket.area().has_point(at) else null
 	if square.area().has_point(at):
 		return square
-	return arcade if arcade.area().has_point(at) else null
+	if arcade.area().has_point(at):
+		return arcade
+	# Both authored ground pieces share the same edge at z=-2.95.
+	# Rect2 half-open boundaries and floating-point rounding can leave
+	# an infinitesimal unsupported seam that blocks a grounded cook.
+	var lower:=square.area()
+	var upper:=arcade.area()
+	if absf(lower.position.y-upper.end.y)<.0002 and absf(at.y-lower.position.y)<.0002:
+		if at.x>=maxf(lower.position.x,upper.position.x) and at.x<minf(lower.end.x,upper.end.x):
+			return square
+	return null
 
 
 func seek(seconds: float) -> void:

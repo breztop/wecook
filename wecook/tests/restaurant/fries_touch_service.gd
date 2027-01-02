@@ -129,6 +129,8 @@ func _wash():
 func run():
 	root.size=Vector2i(1200,675)
 	var args:=OS.get_cmdline_user_args()
+	if "--chapter=11" in args:
+		await _twin_run(args);return
 	if not args.is_empty():output_dir=args[0]
 	TranslationServer.set_locale("zh_CN")
 	game=Game.instantiate();root.add_child(game);game.ui.touch_enabled=true
@@ -200,4 +202,111 @@ func run():
 		if errors:break
 	check(state.served==11 and served_count==11 and washed==11 and burned_recovered and next_batch and ordered_pair,"all three days, eleven real dishes and washes")
 	print("FRIES TOUCH ",checks," checks ",errors," failures; served=",served_count," washes=",washed)
+	game.queue_free();await process_frame;quit(int(errors>0))
+
+
+# Twin course uses the same real touch buttons and legal approach cells.
+# Distinct fryer timers are tested against the shared food rules, not the
+# restaurant display's own ready-window function.
+func _twin_window(fryer:int)->float:
+	return Menu.State.FoodRules.remaining_heat(Rules.Cooking.slot_for(state,state.stations[fryer]),Menu.rules(8),true)
+
+func _twin_meter(fryer:int,urgent:bool):
+	var meter:MeshInstance3D=game.room.stations[fryer].meter
+	var left:=_twin_window(fryer)
+	check(left>0.0 and (left<=4.0)==urgent,"actual independent fryer window")
+	check(meter.visible,"actual completed fryer retains countdown bar")
+	check(is_equal_approx(meter.scale.x,clampf(left/Menu.rules(8).burn_grace,.03,1.0)),"actual remaining heat bar ratio")
+	check(meter.material_override.albedo_color.is_equal_approx(Color("#ff786a") if urgent else Color("#ffd36b")),"actual independent danger color")
+
+func _twin_batch(chicken:bool,side:int)->int:
+	var board:=station("board",side)
+	use(station("hen" if chicken else "potato"));use(board)
+	hold_work(board,Menu.rules(8).chop_time);use(board)
+	check(state.hands[0]==Menu.key(Menu.I.CUT_CHICKEN if chicken else Menu.I.CUT_POTATO),"actual cut ingredient")
+	var fryer:=station("fryer",side)
+	use(fryer)
+	check(state.stations[fryer].item==Menu.key(Menu.I.CUT_CHICKEN if chicken else Menu.I.CUT_POTATO),"actual distinct fryer batch")
+	return fryer
+
+func _twin_run(args:PackedStringArray):
+	for arg in args:
+		if not arg.begins_with("--"):output_dir=arg
+	TranslationServer.set_locale("zh_CN")
+	game=Game.instantiate();root.add_child(game);game.ui.touch_enabled=true
+	game.begin(1,{"mode":"quick","chapter":11})
+	game.set_physics_process(false);state=game.rules.s
+	await process_frame;await process_frame
+	var decor:=station("decor")
+	use(decor)
+	for d in Map.DIRECTIONS:
+		var candidate:Vector2i=state.stations[decor].cell+d
+		if game.room.placement_state(0,state,candidate)==game.room.Placement.READY and aim_cell(candidate):break
+	tap(game.controls.touch);check(state.tutorial_placed,"actual decoration placement")
+	var total:Dictionary={}
+	var distinct:=false
+	var rack:=station("rack")
+	for day in range(1,5):
+		if day>1:game.screen();game.command("advance")
+		check(state.phase=="prep" and state.day==day,"actual day preparation")
+		var start:Button
+		for node in game.ui._hud_shop.find_children("*","Button",true,false):
+			if node.text.contains("开始营业"):start=node;break
+		check(is_instance_valid(start),"actual start button")
+		start.pressed.emit();await process_frame
+		check(state.total==[5,6,7,8][day-1] and Rules.Day.interval(state)==[37.0,40.0,43.0,42.0][day-1],"actual unchanged menu and solo interval")
+		var today:=0
+		while today<state.total and errors==0:
+			var table:=customer()
+			if table<0:break
+			use(table)
+			var guest:Dictionary=state.guests.filter(func(g):return g.table==table and g.state=="wait")[0]
+			var dish:=Menu.item_id(guest.dish)
+			var combo:=dish==Menu.I.COMBO_DISH
+			var first:=_twin_batch(dish==Menu.I.NUGGETS_DISH,0)
+			var second:=_twin_batch(true,1) if combo else -1
+			var last:=second if combo else first
+			_tick(maxf(0.0,Menu.rules(8).cook_time-state.stations[last].time)+.1)
+			check(Menu.item_id(state.stations[first].item) in [Menu.I.HOT_CHICKEN,Menu.I.HOT_POTATO],"actual first hot batch")
+			if combo:check(state.stations[second].item==Menu.key(Menu.I.HOT_CHICKEN),"actual second hot batch")
+			if combo and not distinct:
+				var early:=_twin_window(first)
+				var late:=_twin_window(second)
+				check(early>4.0 and late>early,"both real hot batches initially safe, distinct clocks")
+				game.room.draw(state,0);game.ui.update(state,game.contexts())
+				_twin_meter(first,false);_twin_meter(second,false)
+				await capture(output_dir,"twin_ready")
+				_tick(early-3.5)
+				game.room.draw(state,0);game.ui.update(state,game.contexts())
+				print("TWIN FRY METER raw remaining=",_twin_window(first),"/",_twin_window(second)," visible=",game.room.stations[first].meter.visible,"/",game.room.stations[second].meter.visible)
+				_twin_meter(first,true);_twin_meter(second,false)
+				await capture(output_dir,"twin_urgent")
+				distinct=true
+			use(rack);use(first)
+			if combo:
+				game.room.draw(state,0)
+				check(not game.room.stations[first].meter.visible,"plated fryer clears meter")
+				use(second)
+			check(state.hands[0]==guest.dish,"actual matching fried dish")
+			use(table)
+			check(state.hands[0]=="","actual service")
+			total[guest.dish]=total.get(guest.dish,0)+1
+			served_count+=1;today+=1
+			var dirty:=dirty_table()
+			if dirty<0:break
+			use(dirty);use(station("sink"))
+			var stock:int=state.stock
+			hold_work(station("sink"),Menu.rules(8).wash_time)
+			if state.phase=="open" or state.stock>stock:
+				check(state.stock==stock+1,"actual wash recovered one plate")
+				washed+=1
+		for i in 2200:
+			if state.phase!="open":break
+			game.rules.tick(.1)
+		check(state.phase==("won" if day==4 else "summary"),"actual day result")
+		check(today==state.total and state.missed==0,"all actual guests served")
+		if errors:break
+	check(distinct and served_count==26 and total.size()==3 and washed>=20,"complete twin course and independent meters")
+	await capture(output_dir,"twin_completed")
+	print("TWIN FRY TOUCH ",checks," checks ",errors," failures; served=",served_count," washes=",washed," dishes=",total)
 	game.queue_free();await process_frame;quit(int(errors>0))

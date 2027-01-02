@@ -33,7 +33,7 @@ func tactical(local,index:int,own:String,rival:String,urgent:=false)->void:
 
 func _run() -> void:
 	var args:=OS.get_cmdline_user_args()
-	root.size=Vector2i(1200,675)
+	root.size=Vector2i(844,390) if "--small" in args else Vector2i(1200,675)
 	TranslationServer.set_locale("zh_CN")
 	var local:=Local.instantiate()
 	local.duration_seconds=300
@@ -70,6 +70,21 @@ func _run() -> void:
 	await snap(args[0].path_join("factory-blocked.png"))
 	k.duel_state().interact(1,&"a_bin")
 	check(k.try_interact_result(1,&"a_factory")==Shared.UseResult.APPLIED,"actual own factory use")
+	# A rival may use the other factory; the targeted factory's readiness
+	# is distinct from the own-factory inventory line on the tactical HUD.
+	k.cooks[2].position=k.stations[&"a_factory"].position+Vector3(0,0,1.1)
+	k.cooks[2].face(Vector3.FORWARD)
+	k.cooks[1].position=Vector3(-8.26,0,1.18)
+	await physics_frame
+	k.focused[2]=k.target_for(k.cooks[2])
+	check(k.focused[2]==&"a_factory","real rival factory target")
+	check(k.duel_state().resolve_hand(2,&"a_factory")==Shared.State.HandAction.REJECT,"rival factory still producing")
+	k.refresh_world()
+	for i in 2:local._frame_side(i)
+	tactical(local,1,"P2 · "+tr("Take crate"),"P1 · "+tr("Factory producing"))
+	if local.pads.size()==2:check(not local.pads[1].available,"producing rival factory cannot take")
+	await snap(args[0].path_join("rival-producing.png"))
+	k.focused.erase(2)
 	k.cooks[1].position=Vector3(8.26,0,1.18)
 	k.cooks[1].face(Vector3.RIGHT)
 	k.cooks[2].position=Vector3(12.98,0,2.36)

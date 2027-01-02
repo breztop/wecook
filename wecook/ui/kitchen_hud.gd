@@ -192,16 +192,24 @@ func display(view: View, level := 0, connection := "") -> void:
 	_served = view.served
 	$Toast.visible = view.elapsed < _feedback_until
 	$Toast.position.y = 109 + 15 * clampf((_feedback_until - view.elapsed - 1.38) / 0.22, 0, 1)
-	if lesson.visible:
-		lesson.position = _lesson_home
+	layout_lesson(_lesson_home)
+	bottom.get_node("Feedback").visible = view.held.size() == 1
+	bottom.get_node("Feedback/Coach").text = view.race_status if not view.race_status.is_empty() else view.coach
+
+
+# The restaurant uses the same coach/toast geometry with its own home
+# position and no campaign order cards.
+func layout_lesson(home: Vector2, avoid_cards := true) -> void:
+	var lesson := $Layout/LessonCoach
+	if not lesson.visible: return
+	lesson.position = home
+	if avoid_cards:
 		for card in cards + _ghosts:
 			if card.visible and lesson.get_global_rect().intersects(card.get_global_rect()):
 				lesson.position = Vector2(orders.position.x, orders.position.y + orders.size.y + 4)
 				break
-		if $Toast.visible and lesson.get_global_rect().intersects($Toast.get_global_rect()):
-			lesson.position.y += ($Toast.get_global_rect().end.y - lesson.get_global_rect().position.y + 4) / $Layout.scale.y
-	bottom.get_node("Feedback").visible = view.held.size() == 1
-	bottom.get_node("Feedback/Coach").text = view.race_status if not view.race_status.is_empty() else view.coach
+	if $Toast.visible and lesson.get_global_rect().intersects($Toast.get_global_rect()):
+		lesson.position.y += ($Toast.get_global_rect().end.y - lesson.get_global_rect().position.y + 4) / $Layout.scale.y
 
 
 # Independent races use the same bottom feedback panel for live

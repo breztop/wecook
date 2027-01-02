@@ -533,6 +533,7 @@ func _run() -> void:
 	host = args[0] == "host"
 	var full := "--full-duel" in args
 	var heat := "--heat" in args
+	var heat_burnt:=heat and "--heat-burnt-recovery" in args
 	var fry := "--fry" in args
 	var fry_rescue := fry and "--fry-burnt-rescue" in args
 	var bao := "--bao" in args
@@ -558,7 +559,7 @@ func _run() -> void:
 	game.lan.relay_test = "--relay" in args
 	game.record_path = "user://duel_test.cfg"
 	root.add_child(game)
-	var watchdog := create_timer(seconds + 50 if full else 280 if burger_burnt else 240 if burger else 220 if pizza else 260 if seafood_storage else 145 if seafood else 280 if bao_reject else 190 if bao else 210 if fry_rescue else 130 if fry else 115 if heat else 135 if "--sashimi-covered" in args or "--sashimi-later-plate" in args else 85)
+	var watchdog := create_timer(seconds + 50 if full else 280 if burger_burnt else 240 if burger else 220 if pizza else 260 if seafood_storage else 145 if seafood else 280 if bao_reject else 190 if bao else 210 if fry_rescue else 130 if fry else 170 if heat_burnt else 115 if heat else 135 if "--sashimi-covered" in args or "--sashimi-later-plate" in args else 85)
 	watchdog.timeout.connect(func(): push_error("Duel timed out"); quit(1))
 	game.lan.disconnected.connect(func(message): print("DISCONNECT ", message))
 	if not host:
@@ -838,9 +839,9 @@ func _run() -> void:
 		# Test-only coordination between these two local processes. The
 		# actual score/HUD assertions above must succeed on both peers
 		# before either is allowed to jump its local test clock to the bell.
-		_check(not full and (burger_burnt or pizza_reject or bao_reject or seafood_storage or not (heat or fry or bao or pizza or seafood or burger)) and verify_barrier.is_absolute_path() and DirAccess.dir_exists_absolute(verify_barrier),"valid Burger/Pizza/Bao/Seafood/sashimi test barrier")
-		var marker_text:="600/3/0/2/1/tied" if burger_burnt else "635/3/0/2/1/tied" if pizza_reject else "255/2/0/4/tied" if bao_reject else "280/2/0/2/3/tied" if seafood_storage else "215/2"
-		var stop_at:=153.5 if burger_burnt else 175.5 if pizza_reject else 115.5 if bao_reject else 85.0 if seafood_storage else 47.5
+		_check(not full and (burger_burnt or pizza_reject or bao_reject or seafood_storage or heat or fry or not (heat or fry or bao or pizza or seafood or burger)) and verify_barrier.is_absolute_path() and DirAccess.dir_exists_absolute(verify_barrier),"valid Burger/Pizza/Bao/Seafood/Heat/Fry/sashimi test barrier")
+		var marker_text:="600/3/0/2/1/tied" if burger_burnt else "635/3/0/2/1/tied" if pizza_reject else "255/2/0/4/tied" if bao_reject else "280/2/0/2/3/tied" if seafood_storage else "385/3/0/2/tied" if heat else "430/3/0/2/tied" if fry else "215/2"
+		var stop_at:=153.5 if burger_burnt else 175.5 if pizza_reject else 115.5 if bao_reject else 85.0 if seafood_storage else 77.5 if heat else 83.5 if fry else 47.5
 		if burger_burnt:
 			_check(kitchen.state.elapsed>=150.0 and kitchen.state.elapsed<152.01 and kitchen.state.score==600 and kitchen.state.served==3 and kitchen.state.missed==0 and kitchen.state.food_burned==0 and kitchen.state.clean_plates==1 and kitchen.state.plates_washed==2 and duel.opponent_score==600 and duel.opponent_served==3 and duel.score_bar.theirs.text=="600" and duel.score_bar.gap.text==tr("Tied"),"actual exact burger scores before barrier")
 		elif pizza_reject:
@@ -852,13 +853,17 @@ func _run() -> void:
 		elif seafood_storage:
 			_check(kitchen.state.elapsed>=82.0 and kitchen.state.elapsed<83.51 and kitchen.state.score==280 and kitchen.state.served==2 and kitchen.state.missed==0 and kitchen.state.food_burned==0 and kitchen.state.food_discarded==0 and kitchen.state.clean_plates==3 and kitchen.state.plates_washed==2 and duel.opponent_score==280 and duel.opponent_served==2 and duel.score_bar.theirs.text=="280" and duel.score_bar.gap.text==tr("Tied"),"real exact Seafood peers before barrier")
 			print("SEAFOOD BARRIER LOCAL ","host" if host else "guest"," elapsed ",kitchen.state.elapsed," score ",kitchen.state.score," rival ",duel.opponent_score,"/",duel.opponent_served," clean ",kitchen.state.clean_plates," washed ",kitchen.state.plates_washed," missed ",kitchen.state.missed)
+		elif heat:
+			_check(kitchen.state.elapsed>=74 and kitchen.state.elapsed<76.01 and kitchen.state.score==385 and kitchen.state.served==3 and kitchen.state.missed==0 and kitchen.state.food_burned==0 and kitchen.state.plates_washed==2 and duel.opponent_score==385 and duel.opponent_served==3 and duel.score_bar.theirs.text=="385" and duel.score_bar.gap.text==tr("Tied"),"actual exact heat peers before barrier")
+		elif fry:
+			_check(kitchen.state.elapsed>=80 and kitchen.state.elapsed<82.01 and kitchen.state.score==430 and kitchen.state.served==3 and kitchen.state.missed==0 and kitchen.state.food_burned==0 and kitchen.state.clean_plates==2 and duel.opponent_score==430 and duel.opponent_served==3 and duel.score_bar.theirs.text=="430" and duel.score_bar.gap.text==tr("Tied"),"actual exact fry peers before barrier")
 		else:
 			_check(kitchen.state.elapsed<46.01 and kitchen.state.score==215 and kitchen.state.served==2 and duel.opponent_score==215 and duel.opponent_served==2,"real exact peer scores before barrier")
 		if failures!=0:quit(1);return
 		var role:="host" if host else "guest"
 		var marker:=verify_barrier.path_join(role+".ok")
 		var peer:=verify_barrier.path_join(("guest" if host else "host")+".ok")
-		if burger_burnt or bao_reject or pizza_reject or seafood_storage:
+		if burger_burnt or bao_reject or pizza_reject or seafood_storage or heat or fry:
 			_check(not FileAccess.file_exists(marker),"fresh per-role marker")
 			if failures!=0:quit(1);return
 		var file:=FileAccess.open(marker+".tmp",FileAccess.WRITE)
@@ -872,7 +877,7 @@ func _run() -> void:
 			await process_frame
 		_check(kitchen.state.elapsed<stop_at and FileAccess.file_exists(peer) and FileAccess.get_file_as_string(peer)==marker_text,"both real verified scores before first possible expiry")
 		if failures!=0:quit(1);return
-		print("BURGER BARRIER VERIFIED " if burger_burnt else "PIZZA BARRIER VERIFIED " if pizza_reject else  "BAO BARRIER VERIFIED " if bao_reject else "SEAFOOD BARRIER VERIFIED " if seafood_storage else "SASHIMI BARRIER VERIFIED ",role," elapsed ",kitchen.state.elapsed," peer ",FileAccess.get_file_as_string(peer))
+		print("BURGER BARRIER VERIFIED " if burger_burnt else "PIZZA BARRIER VERIFIED " if pizza_reject else  "BAO BARRIER VERIFIED " if bao_reject else "SEAFOOD BARRIER VERIFIED " if seafood_storage else "HEAT BARRIER VERIFIED " if heat else "FRY BARRIER VERIFIED " if fry else "SASHIMI BARRIER VERIFIED ",role," elapsed ",kitchen.state.elapsed," peer ",FileAccess.get_file_as_string(peer))
 	if not full:
 		# Both processes advance toward the same selected deadline without
 		# repeating the physics loop for 5/10/15 minutes.
@@ -912,6 +917,21 @@ func _run() -> void:
 	if pizza:_pizza_feedback(tr("idle"))
 	if seafood:_sea_feedback(tr("idle"))
 	if burger:_burger_feedback(tr("idle"))
+	if heat_burnt:
+		var dead:=&"stove" if host else &"stove_3"
+		await _sushi_visit(&"rice");await _sushi_visit(dead)
+		while kitchen.state.slots[dead].item in [State.Item.POT_RAW,State.Item.POT_READY]:await process_frame
+		_check(kitchen.state.slots[dead].item==State.Item.POT_BURNT and kitchen.state.food_burned==1,"actual rematch burnt rice")
+		await _sushi_visit(&"plates")
+		_check(kitchen.state.resolve_hand(1,dead)==State.HandAction.REJECT and kitchen.state.resolve_hand(1,&"plates")==State.HandAction.RACK_TRANSFER,"actual plate return legal, burnt rice blocked")
+		_heat_ledger("Return clean plate")
+		await _sushi_visit(&"plates")
+		_heat_ledger("Take the burnt rice pot")
+		await _sushi_visit(dead);await _sushi_visit(&"waste");await _sushi_visit(dead)
+		_check(kitchen.state.held_item(1)==State.Item.EMPTY and kitchen.state.clean_plates==2 and kitchen.state.slots[dead].item==State.Item.POT and kitchen.state.food_discarded==1,"actual pot and plate preserved after recovery")
+		print("HEAT BURNT LAN VERIFIED ", "host" if host else "guest"," elapsed ",kitchen.state.elapsed," clean ",kitchen.state.clean_plates)
+		while kitchen.state.elapsed<45:await process_frame
+		if failures!=0:quit(1);return
 	if burger_burnt:
 		var dead:=&"pan" if host else &"pan_2"
 		await _burger_load(dead)
@@ -935,7 +955,7 @@ func _run() -> void:
 		_check(duel.opponent_served==1 and duel.opponent_score==105,"both actual recovered mantou in rematch")
 	if fry_rescue:
 		await _fry_burnt_rescue_rematch()
-		while kitchen.state.elapsed<58:await process_frame
+		while kitchen.state.elapsed<76:await process_frame
 		_check(duel.opponent_served==1 and duel.opponent_score==110,"both actual rescued first rematch orders")
 	if "--sashimi-covered" in args:
 		await _sashimi_covered_rematch()
@@ -1023,6 +1043,15 @@ func _fry_burnt_rescue_rematch()->void:
 	await _sushi_visit(&"waste")
 	_check(state.slots[dead].item==State.Item.EMPTY and state.food_discarded==1 and state.clean_plates==2,"actual original burnt batch discarded and two plates")
 	print("FRY BURNT RESCUE LAN ", "host" if host else "guest"," score ",state.score," elapsed ",state.elapsed," burnt ",state.food_burned," discarded ",state.food_discarded," plates ",state.clean_plates)
+	# Both restored fryers are actually available. Leave a cut chicken
+	# on its board and begin potatoes, then inspect the live queue.
+	await _sushi_visit(&"chicken");await _sushi_visit(&"prep_2",ceili(state.rules.chop_time*60)+6)
+	await _load_fry(&"potato",&"prep",live)
+	_check(state.slots[live].item==State.Item.CUT_POTATO and state.slots[dead].item==State.Item.EMPTY and state.slots[&"prep_2"].item==State.Item.CUT_CHICKEN and state.clean_plates==2,"actual complementary cut waiting while potatoes heat")
+	_fry_feedback("Take chopped chicken")
+	await _sushi_visit(&"prep_2");await _sushi_visit(dead)
+	_check(state.slots[dead].item==State.Item.CUT_CHICKEN and state.clean_plates==2,"actual other fryer loads original queued chicken")
+	print("FRY QUEUE LAN VERIFIED ", "host" if host else "guest"," elapsed ",state.elapsed," plates ",state.clean_plates)
 
 # During the actual rematch, a live shrimp ticket already has a
 # finished plate; a second cut shrimp should preserve the spare blank.

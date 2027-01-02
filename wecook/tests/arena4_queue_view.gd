@@ -23,7 +23,7 @@ func _run()->void:
 	var args:=OS.get_cmdline_user_args()
 	var paths:=Array(args).filter(func(arg):return not arg.begins_with("--"))
 	var dir:String=paths[0] if not paths.is_empty() else ""
-	root.size=Vector2i(1200,675);TranslationServer.set_locale("zh_CN")
+	root.size=Vector2i(844,390) if "--phone" in args else Vector2i(1200,675);TranslationServer.set_locale("zh_CN")
 	var game:Game=load("res://game/game.tscn").instantiate()
 	game.campaign_path="";game.audio.silent=true;game.lan.match_log.enabled=false
 	root.add_child(game);game._district=&"arena";game._show_map(false);await process_frame
@@ -118,5 +118,28 @@ func _run()->void:
 	for room in local.kitchens:room.advance_work(300,empty)
 	local._finish();check(local.phase==local.Phase.RESULTS and local.round_data.winner()==0,"actual tie")
 	local.restart();check(local.kitchens[0].state.clean_plates==2 and local.kitchens[1].state.clean_plates==2,"actual rematch")
+	# A second fryer is empty while the first is cooking actual potatoes.
+	# Chicken has a live ticket and is already chopped on its board.
+	# Don't ask for a plate before a genuinely available parallel load.
+	local.phase=local.Phase.PLAYING;local._set_blocked(false)
+	reset_room(local.kitchens[0])
+	kitchen.advance_work(maxf(0,18.01-kitchen.state.elapsed),{})
+	use_connected(&"chicken",1);use_connected(&"prep_2",1,kitchen.state.rules.chop_time)
+	load_batch(&"potato",&"prep",&"fryer")
+	check(kitchen.state.slots[&"fryer"].item==Item.CUT_POTATO and kitchen.state.slots[&"fryer_2"].item==Item.EMPTY and kitchen.state.slots[&"prep_2"].item==Item.CUT_CHICKEN and kitchen.state.clean_plates==2 and kitchen.state.can_use(1,&"prep_2"),"real cooking north, empty south, chopped chicken and two clean plates")
+	status(local,0,tr("Take chopped chicken"));touch_usable(0,&"prep_2")
+	await picture(dir,"parallel_queue")
+	use_connected(&"prep_2",1)
+	check(kitchen.state.held_item(1)==Item.CUT_CHICKEN and kitchen.state.can_use(1,&"fryer_2"),"actual second fryer accepts queued chicken")
+	use_connected(&"fryer_2",1)
+	check(kitchen.state.slots[&"fryer_2"].item==Item.CUT_CHICKEN and kitchen.state.clean_plates==2,"both real batches cooking, untouched rack")
+	# With only a duplicate cut of the already-cooking ingredient, retain
+	# the normal plate advice; don't fill the second fryer unnecessarily.
+	local.restart();local.phase=local.Phase.PLAYING;local._set_blocked(false)
+	reset_room(local.kitchens[1])
+	load_batch(&"potato",&"prep",&"fryer")
+	use_connected(&"potato",1);use_connected(&"prep",1,kitchen.state.rules.chop_time)
+	check(kitchen.state.slots[&"fryer"].item==Item.CUT_POTATO and kitchen.state.slots[&"fryer_2"].item==Item.EMPTY and kitchen.state.slots[&"prep"].item==Item.CUT_POTATO,"actual duplicate staged cut while same batch cooks")
+	status(local,1,tr("Take a plate · collect ready food"))
 	print("FRY QUEUE ",checks," checks ",failures," failures")
 	game.queue_free();await process_frame;quit(int(failures>0))

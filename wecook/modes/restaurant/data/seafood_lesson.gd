@@ -49,11 +49,8 @@ static func _choose(s:Dictionary,waits:Array)->Dictionary:
 	if not service.is_empty():return service
 	var burn:=_find(s,["steam"],func(m):return m.item==burnt and not m.get("fire",false))
 	if burn>=0:
-		if free and not Cooking.simulate(s,s.stations[burn],"").is_empty():return _guide(burn,"蒸笼海鲜烧焦了，空手取走丢弃。")
-		for held in hands:
-			if held=="":continue
-			var stage:=_place(s,["counter"],held)
-			if stage>=0:return _guide(stage,"蒸笼海鲜烧焦了，手中物品先放空桌。")
+		var recovery:=_cookware_recovery(s,hands,burn,burnt,"",["将烧焦海鲜丢进垃圾桶，重新制作。","","蒸笼海鲜烧焦了，空手取走丢弃。","蒸笼海鲜烧焦了，手中物品先放空桌。"])
+		if not recovery.is_empty():return recovery
 	var care:=_plate_care(s,hands,false)
 	if not care.is_empty():return care
 	for held in hands:

@@ -56,3 +56,18 @@ func frame_landing(progress: float, impact: float, seconds: float) -> void:
 		_fit_view()
 		camera.position += Vector3(sin(seconds * 36), cos(seconds * 43), 0) * impact * 0.19
 	camera.rotation.z = 0.028 * sin(seconds * 3.6) * sin(progress * PI) + 0.012 * impact * sin(seconds * 33)
+
+
+# The ticket pause and switch to the street are real rule phases.
+# Phase-specific messages take priority over the shared live recipe coach.
+func phase_tip() -> String:
+	var seconds:=state.elapsed
+	if state.phase==State.Phase.FINISHED:return ""
+	if seconds<8.0:return tr("Airborne · serve salads and wash plates")
+	if seconds>=StormState.DESCENT and seconds<StormState.LANDED:
+		return tr("Landing in %ds · orders paused")%ceili(StormState.LANDED-seconds)
+	if seconds>=StormState.LANDED and seconds<142.0:
+		return tr("Street sushi · take food from moving belts")
+	if seconds>=110.0 and seconds<StormState.DESCENT and state.orders.size()<=2:
+		return tr("Landing soon · finish salads")
+	return ""

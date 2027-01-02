@@ -19,6 +19,8 @@
 [ext_resource type="Script" path="res://levels/level_08/basket.gd" id="deck"]
 [ext_resource type="Script" path="res://kitchen/world/stage_device.gd" id="device"]
 
+[ext_resource type="PackedScene" path="res://assets/shared/table_decor/cargo_crate_counter.tscn" id="cargo_decor"]
+
 [sub_resource type="Environment" id="world"]
 background_mode = 1
 background_color = Color(0.14497, 0.39929, 0.84337, 1)
@@ -92,10 +94,6 @@ pass_outfeed = 0.72
 [node name="Side" parent="World/Stations" instance=ExtResource("counter")]
 position = Vector3(-10.03, 0, 4.72)
 station_id = &"side"
-
-[node name="Port" parent="World/Stations" instance=ExtResource("counter")]
-position = Vector3(-10.03, 0, 5.9)
-station_id = &"port"
 
 [node name="Beef" parent="World/Stations" instance=ExtResource("stock_beef")]
 position = Vector3(-8.85, 0, 5.9)
@@ -209,6 +207,9 @@ position = Vector3(-7.67, 0, 3.54)
 script = ExtResource("deck")
 tiles = Vector2i(5, 5)
 style = 1
+
+[node name="PortCargo" parent="World/Motion/Larder" instance=ExtResource("cargo_decor")]
+position = Vector3(-2.36, 0, 2.36)
 
 [node name="Crossing" type="Node3D" parent="World/Motion"]
 position = Vector3(-2.36, 0, 3.54)

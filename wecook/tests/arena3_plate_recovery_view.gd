@@ -14,7 +14,7 @@ func _run()->void:
 	var args:=OS.get_cmdline_user_args()
 	var paths:=Array(args).filter(func(a):return not a.begins_with("--"))
 	var dir:String=paths[0] if not paths.is_empty() else ""
-	root.size=Vector2i(1200,675);TranslationServer.set_locale("zh_CN")
+	root.size=Vector2i(844,390) if "--small" in args else Vector2i(1200,675);TranslationServer.set_locale("zh_CN")
 	var game:Game=load("res://game/game.tscn").instantiate()
 	game.campaign_path="";game.audio.silent=true;game.lan.match_log.enabled=false
 	root.add_child(game);game._district=&"arena";game._show_map(false);await process_frame
@@ -99,5 +99,26 @@ func _run()->void:
 	local._finish();check(local.phase==local.Phase.RESULTS and local.round_data.winner()==0,"actual equal outcome")
 	local.restart();check(local.kitchens[0].state.clean_plates==2 and local.kitchens[1].state.clean_plates==2,"rematch resets real plates")
 	await picture(dir,"restart")
+	# A burnt rice pot cannot be recovered while carrying a clean plate.
+	# Exercise the actual finite rack/drain hand plans and preserve legitimate
+	# priority when real sliced fish is available before the burnt cleanup.
+	local.phase=local.Phase.PLAYING;local._set_blocked(false)
+	reset_room(local.kitchens[0])
+	start_rice(&"stove");kitchen.advance_work(kitchen.state.rules.boil_time+kitchen.state.rules.burn_grace+.1,{})
+	check(kitchen.state.slots[&"stove"].item==Item.POT_BURNT,"actual lone burnt rice pot")
+	use_connected(&"plates",1)
+	check(kitchen.state.held_item(1)==Item.PLATE and kitchen.state.resolve_hand(1,&"stove")==State.HandAction.REJECT and kitchen.state.resolve_hand(1,&"plates")==State.HandAction.RACK_TRANSFER,"blank cannot clear burnt rice, can return to rack")
+	feedback(0,tr("Return clean plate"));touch_ready(0,&"plates")
+	await picture(dir,"return_blank")
+	use_connected(&"plates",1);use_connected(&"stove",1);use_connected(&"waste",1);use_connected(&"stove",1)
+	check(kitchen.state.clean_plates==2 and kitchen.state.slots[&"stove"].item==Item.POT and kitchen.state.food_discarded==1,"real recovery returns both physical blank plates and reusable pot")
+	start_rice(&"stove");kitchen.advance_work(kitchen.state.rules.boil_time+kitchen.state.rules.burn_grace+.1,{})
+	use_connected(&"fish",1);use_connected(&"prep",1,kitchen.state.rules.chop_time)
+	use_connected(&"plates",1)
+	check(kitchen.state.resolve_hand(1,&"prep")==State.HandAction.COMBINE,"real sliced fish remains legal while rice burnt")
+	feedback(0,tr("Plate sliced fish"));touch_ready(0,&"prep")
+	await picture(dir,"blank_live_fish")
+	use_connected(&"prep",1)
+	check(kitchen.state.held_item(1)==Item.FISH_PLATE,"real plate still prioritizes valid ingredient")
 	print("HEAT RECOVERY checks ",checks," failures ",failures)
 	game.queue_free();await process_frame;quit(int(failures>0))

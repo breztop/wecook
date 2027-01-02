@@ -54,16 +54,11 @@ func advance(delta: float, held_work: Dictionary[int, StringName]) -> void:
 			belt_changed.emit(track[0])
 
 
-func can_use(actor: int, id: StringName) -> bool:
+# Preview and actual authority use this same canonical decision.
+func resolve_hand_plan(actor: int, id: StringName) -> Vector3i:
 	if id in SALAD_CRATES and elapsed >= LANDED:
-		return false
-	return super.can_use(actor, id)
-
-
-func interact(actor: int, id: StringName) -> void:
-	if id in SALAD_CRATES and elapsed >= LANDED:
-		return
-	super.interact(actor, id)
+		return _decision(HandAction.REJECT)
+	return super.resolve_hand_plan(actor, id)
 
 
 # Service in the balloon ends independently of the number of salads delivered.

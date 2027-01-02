@@ -354,6 +354,7 @@ func update(s: Dictionary, contexts: Array):
 		served_count.text=("Served %d/%d" if english() else "已服务 %d/%d")%[s.served,total]
 	if Time.get_ticks_msec() > until: toast.text = ""
 	toast.get_parent().visible = not toast.text.is_empty()
+	if s.mode == "quick": gameplay.layout_lesson(Vector2(365, 64), false)
 
 
 func notify(message: String):
